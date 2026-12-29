@@ -48,6 +48,73 @@ for (const rel of ['karty/_engine/map-engine.js', ...ROUTES.map((slug) => `karty
   assert.deepEqual(await readFile(path.join(DIST, rel)), await readFile(path.join(ROOT, rel)), `dist differs from source: ${rel}`);
 }
 
+// Page-side marker inspection plus the atomic negative controls. Serialised into the page by
+// page.evaluate, so it must stay self-contained (no outer-scope references). Modes:
+//   read          — inspect only (same assertions the positive checks use);
+//   mutate-attr   — data-map-x +1, inspect, restore attribute, all in one task;
+//   mutate-matrix — transform replaced with consolidated matrix at x+1, inspect, restore;
+//   mutate-layer  — #me-markers transform translated by 10px, inspect, restore.
+// The mutation, the read-back and the restore are one synchronous task so no engine render can
+// slip in between (the engine rewrites marker transforms from its own model every frame).
+function stageMarkerAssertion({ places, mode, id }) {
+  const inspect = () => {
+    const markers = [...document.querySelectorAll('#stage [data-screen-anchor="place"]')];
+    const svg = document.querySelector('#stage .me-canvas svg');
+    const rootMatrix = svg?.getScreenCTM();
+    const errors = [];
+    if (!rootMatrix) errors.push('missing SVG screen transform');
+    if (markers.length !== places.length) errors.push(`marker count ${markers.length} != ${places.length}`);
+    for (const p of places) {
+      const found = markers.filter((g) => g.getAttribute('data-place-id') === p.id);
+      if (found.length !== 1) { errors.push(`${p.id}: marker count ${found.length}`); continue; }
+      const g = found[0];
+      const x = g.getAttribute('data-map-x');
+      const y = g.getAttribute('data-map-y');
+      const m = g.transform.baseVal.consolidate()?.matrix;
+      if (x === null || y === null || x.trim() === '' || y.trim() === '' || Number(x) !== p.x || Number(y) !== p.y ||
+          !m || !Number.isFinite(m.e) || !Number.isFinite(m.f) || Math.abs(m.e - p.x) > 1e-4 || Math.abs(m.f - p.y) > 1e-4 || !(m.a > 0)) {
+        errors.push(`${p.id}: expected ${p.x},${p.y}; attrs ${g.getAttribute('data-map-x')},${g.getAttribute('data-map-y')}; matrix ${m?.e},${m?.f}`);
+      }
+      const screenMatrix = g.getScreenCTM();
+      if (!rootMatrix || !screenMatrix) { errors.push(`${p.id}: missing screen transform`); continue; }
+      const expectedScreen = new DOMPoint(p.x, p.y).matrixTransform(rootMatrix);
+      const markerScreen = new DOMPoint(0, 0).matrixTransform(screenMatrix);
+      if (![expectedScreen.x, expectedScreen.y, markerScreen.x, markerScreen.y].every(Number.isFinite) ||
+          Math.abs(expectedScreen.x - markerScreen.x) > 0.02 || Math.abs(expectedScreen.y - markerScreen.y) > 0.02) {
+        errors.push(`${p.id}: screen drift ${markerScreen.x - expectedScreen.x},${markerScreen.y - expectedScreen.y}`);
+      }
+    }
+    return errors;
+  };
+  if (mode === 'read') return inspect();
+  if (mode === 'mutate-attr' || mode === 'mutate-matrix') {
+    const g = document.querySelector(`#stage [data-screen-anchor="place"][data-place-id="${CSS.escape(id)}"]`);
+    if (mode === 'mutate-attr') {
+      const original = g.getAttribute('data-map-x');
+      g.setAttribute('data-map-x', String(Number(original) + 1));
+      const errors = inspect();
+      g.setAttribute('data-map-x', original);
+      return errors;
+    }
+    const original = g.getAttribute('transform');
+    const m = g.transform.baseVal.consolidate().matrix;
+    g.setAttribute('transform', `matrix(${m.a},${m.b},${m.c},${m.d},${m.e + 1},${m.f})`);
+    const errors = inspect();
+    g.setAttribute('transform', original);
+    return errors;
+  }
+  if (mode === 'mutate-layer') {
+    const layer = document.querySelector('#stage #me-markers');
+    const original = layer.getAttribute('transform');
+    layer.setAttribute('transform', 'translate(10,0)');
+    const errors = inspect();
+    if (original === null) layer.removeAttribute('transform');
+    else layer.setAttribute('transform', original);
+    return errors;
+  }
+  throw new Error(`unknown stageMarkerAssertion mode: ${mode}`);
+}
+
 const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -94,66 +161,21 @@ try {
           window.__placementFixture = window.MapEngine.createMap(stage, route, { backUrl: '/karty/' });
         }, slug);
         await page.waitForFunction((n) => document.querySelectorAll('#stage [data-screen-anchor="place"]').length === n, expected.length);
-        const inspect = () => page.evaluate((places) => {
-          const markers = [...document.querySelectorAll('#stage [data-screen-anchor="place"]')];
-          const svg = document.querySelector('#stage .me-canvas svg');
-          const rootMatrix = svg?.getScreenCTM();
-          const errors = [];
-          if (!rootMatrix) errors.push('missing SVG screen transform');
-          if (markers.length !== places.length) errors.push(`marker count ${markers.length} != ${places.length}`);
-          for (const p of places) {
-            const found = markers.filter((g) => g.getAttribute('data-place-id') === p.id);
-            if (found.length !== 1) { errors.push(`${p.id}: marker count ${found.length}`); continue; }
-            const g = found[0];
-            const x = g.getAttribute('data-map-x');
-            const y = g.getAttribute('data-map-y');
-            const m = g.transform.baseVal.consolidate()?.matrix;
-            if (x === null || y === null || x.trim() === '' || y.trim() === '' || Number(x) !== p.x || Number(y) !== p.y ||
-                !m || !Number.isFinite(m.e) || !Number.isFinite(m.f) || Math.abs(m.e - p.x) > 1e-4 || Math.abs(m.f - p.y) > 1e-4 || !(m.a > 0)) {
-              errors.push(`${p.id}: expected ${p.x},${p.y}; attrs ${g.getAttribute('data-map-x')},${g.getAttribute('data-map-y')}; matrix ${m?.e},${m?.f}`);
-            }
-            const screenMatrix = g.getScreenCTM();
-            if (!rootMatrix || !screenMatrix) { errors.push(`${p.id}: missing screen transform`); continue; }
-            const expectedScreen = new DOMPoint(p.x, p.y).matrixTransform(rootMatrix);
-            const markerScreen = new DOMPoint(0, 0).matrixTransform(screenMatrix);
-            if (![expectedScreen.x, expectedScreen.y, markerScreen.x, markerScreen.y].every(Number.isFinite) ||
-                Math.abs(expectedScreen.x - markerScreen.x) > 0.02 || Math.abs(expectedScreen.y - markerScreen.y) > 0.02) {
-              errors.push(`${p.id}: screen drift ${markerScreen.x - expectedScreen.x},${markerScreen.y - expectedScreen.y}`);
-            }
-          }
-          return errors;
-        }, expected);
+        const inspect = () => page.evaluate(stageMarkerAssertion, { places: expected, mode: 'read' });
         assert.deepEqual(await inspect(), [], `${slug}/${viewport.width}: initial placement`);
         const first = expected[0];
-        await page.evaluate((id) => {
-          const g = document.querySelector(`#stage [data-screen-anchor="place"][data-place-id="${CSS.escape(id)}"]`);
-          g.setAttribute('data-map-x', String(Number(g.getAttribute('data-map-x')) + 1));
-        }, first.id);
-        assert.ok((await inspect()).some((error) => error.startsWith(`${first.id}:`)), `${slug}: negative control did not detect coordinate drift`);
-        await page.evaluate(({ id, x }) => document.querySelector(`#stage [data-screen-anchor="place"][data-place-id="${CSS.escape(id)}"]`).setAttribute('data-map-x', String(x)), first);
+        // Negative controls mutate, inspect and restore inside ONE evaluate. The shared map
+        // engine re-derives marker transforms from its model between frames, so a mutation
+        // observed across two evaluate calls is silently reverted and the control turns into a
+        // race. A single synchronous task cannot be pre-empted by rAF, a timer or an observer.
+        const attributeDrift = await page.evaluate(stageMarkerAssertion, { places: expected, mode: 'mutate-attr', id: first.id });
+        assert.ok(attributeDrift.some((error) => error.startsWith(`${first.id}:`)), `${slug}: negative control did not detect coordinate drift`);
         assert.deepEqual(await inspect(), [], `${slug}: attribute-negative-control restoration`);
-        const originalTransform = await page.evaluate((id) => {
-          const g = document.querySelector(`#stage [data-screen-anchor="place"][data-place-id="${CSS.escape(id)}"]`);
-          const original = g.getAttribute('transform');
-          const m = g.transform.baseVal.consolidate().matrix;
-          g.setAttribute('transform', `matrix(${m.a},${m.b},${m.c},${m.d},${m.e + 1},${m.f})`);
-          return original;
-        }, first.id);
-        assert.ok((await inspect()).some((error) => error.startsWith(`${first.id}:`)), `${slug}: negative control did not detect rendered displacement`);
-        await page.evaluate(({ id, transform }) => document.querySelector(`#stage [data-screen-anchor="place"][data-place-id="${CSS.escape(id)}"]`).setAttribute('transform', transform), { id: first.id, transform: originalTransform });
+        const matrixDrift = await page.evaluate(stageMarkerAssertion, { places: expected, mode: 'mutate-matrix', id: first.id });
+        assert.ok(matrixDrift.some((error) => error.startsWith(`${first.id}:`)), `${slug}: negative control did not detect rendered displacement`);
         assert.deepEqual(await inspect(), [], `${slug}: matrix-negative-control restoration`);
-        const layerTransform = await page.evaluate(() => {
-          const layer = document.querySelector('#stage #me-markers');
-          const original = layer.getAttribute('transform');
-          layer.setAttribute('transform', 'translate(10,0)');
-          return original;
-        });
-        assert.ok((await inspect()).some((error) => error.includes('screen drift')), `${slug}: negative control did not detect displaced marker layer`);
-        await page.evaluate((original) => {
-          const layer = document.querySelector('#stage #me-markers');
-          if (original === null) layer.removeAttribute('transform');
-          else layer.setAttribute('transform', original);
-        }, layerTransform);
+        const layerDrift = await page.evaluate(stageMarkerAssertion, { places: expected, mode: 'mutate-layer' });
+        assert.ok(layerDrift.some((error) => error.includes('screen drift')), `${slug}: negative control did not detect displaced marker layer`);
         assert.deepEqual(await inspect(), [], `${slug}: layer-negative-control restoration`);
         const initialView = await page.locator('#stage .me-canvas svg').getAttribute('viewBox');
         await page.locator('#stage .me-zoom-btn[data-zoom="in"]').evaluate((button) => button.click());
