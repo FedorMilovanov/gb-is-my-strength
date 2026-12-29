@@ -105,11 +105,13 @@
 
 | файл | что сделано |
 | --- | --- |
-| `src/components/article-pilots/**` — 38 файлов (`serdce-*`, `gill-*`, `antisovetov`, `apostasy-series`, `genesis6`, `teen-series`, `diotrophes`, `nebo-sarsekim`, `kod-da-vinchi`, `pastor-series`-статья и др.) | `tabindex="-1"` на единственный `<main id="main-content">` компонента |
+| `src/components/article-pilots/**` — 37 файлов (`serdce-*`, `gill-*`, `antisovetov`, `apostasy-series`, `genesis6`, `teen-series`, `diotrophes`, `nebo-sarsekim`, `kod-da-vinchi`, `pastor-series`-статья и др.) | `tabindex="-1"` на единственный `<main id="main-content">` компонента |
 | `src/layouts/SeriesArticleLayout.astro` | `tabindex="-1"` на `<main id="main-content">` — для вариантов, где лэйаут всё же владеет ориентиром (в текущей сборке таких 0, правка на будущее) |
 | `scripts/gill-context-visual-parity-audit.js`, `scripts/gill-spravochnik-visual-parity-audit.js` | маркер `<main id="main-content">` → `/<main\s+id="main-content"(?:\s[^>]*)?>/` (допускает дополнительные атрибуты, требует тот же элемент) |
 
-Ни один файл не принадлежит открытой линии: проверено пересечением `gh pr list --json files`; единственное пересечение с #2622 — каталог `article-pilots/_shared/`, который не тронут. `HomeMain.astro`, `HardTextsMain.astro`, `BiografiiMain.astro`, `RodosloviyeBody.astro`, `Baptizm3DBody.astro` не тронуты (линии #2615, #2508, #2509, #2536, #2626/WebGL).
+Ни один файл не принадлежит открытой линии: проверено пересечением `gh pr list --json files`; единственное пересечение с #2622 — каталог `article-pilots/_shared/`, который не тронут.
+
+`DiotrophesDraft.astro` был в списке 38, но откатан: файл эксклюзивно принадлежит волне 10 (`diotrophes-wave10-product-draft.yml` — любая правка включает его «Enforce bounded Wave 10 diff», где все остальные файлы PR считаются неожиданными, то есть гейт падает от любого мультифайлового PR). Практической потери нет: `/articles/diotrefy-nashego-vremeni/` и так проходил контракт (его `main` рисует другой компонент), замер после отката — те же 6 остатков. `HomeMain.astro`, `HardTextsMain.astro`, `BiografiiMain.astro`, `RodosloviyeBody.astro`, `Baptizm3DBody.astro` не тронуты (линии #2615, #2508, #2509, #2536, #2626/WebGL).
 
 Проверка (Chromium, production-like `dist`, 116 маршрутов × 1440/390):
 `{"routes":116,"checks":850,"passed":850,"failed":0,"landmarkGap":6}` — проверок стало больше (734 → 850), потому что 58 маршрутов больше не уходят в ветку «привязанный остаток», а проходят полный сценарий `Tab → Enter → Tab`.
