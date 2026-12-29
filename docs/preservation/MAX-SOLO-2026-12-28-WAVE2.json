@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "recordType": "MAX_SOLO_WAVE2_CURRENT_STATE_PRESERVATION",
+  "generatedAt": "2026-12-28T18:22:23.199035Z",
+  "branch": "arena/df1fa29c-gb-is-my-strength",
+  "head": "01dda685ebaa8abc6a92c77ceb59936e562314d1",
+  "trackedDiff": {
+    "bytes": 127065,
+    "sha256": "5bde418cbda89684854517830a29760f13c9ced7b430dcc98e2522b85739bed9",
+    "patchPath": "audit/patches/max-solo-wave2-tracked-2026-12-28.patch",
+    "patchBytes": 127065,
+    "patchSha256": "5bde418cbda89684854517830a29760f13c9ced7b430dcc98e2522b85739bed9"
+  },
+  "preManifestUntrackedCount": 35,
+  "originalUntracked": {
+    "count": 31,
+    "bytes": 60554176,
+    "pngCount": 20,
+    "pngBytes": 60495992
+  },
+  "priorEvidenceCount": 3,
+  "untrackedFiles": [
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/README.md",
+      "bytes": 2109,
+      "sha256": "5535cddc4ce12064ccc8d5826e60a576ce3731abb7a02a07bf1caa70b894347d",
+      "class": "original_untracked"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/axe-sweep.mjs",
+      "bytes": 3959,
+      "sha256": "69c761451ecffd7004fafffb8b8efda3aa0c60480767153a7339818d1b459a3c",
+      "class": "original_untracked"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/deeplink-probe.mjs",
+      "bytes": 4720,
+      "sha256": "15b2586507d2c9432c7162fc3d4ea5aaa066d49562052af7212268e3ef309c7d",
+      "class": "original_untracked"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/headings-probe.mjs",
+      "bytes": 2012,
+      "sha256": "20e475436c783494e49384c629e7cf74e161eff92ad1fa9385ffe014429e5964",
+      "class": "original_untracked"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/integrity-probe.mjs",
+      "bytes": 4515,
+      "sha256": "de918451e3aec90f86954120648ab6b07ee7fc85ad359d7677e13aab6f37b3a8",
+      "class": "original_untracked"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/touch-probe.mjs",
+      "bytes": 3726,
+      "sha256": "ca6524aeeed10c2f478271641bdf3287bc1d1d1099c025155e2695a673c0a665",
+      "class": "original_untracked"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/w82-axe-summary.json",
+      "bytes": 8791,
+      "sha256": "6aebcfa1afa82a065604fb72acc52a588f21ddf16cdf15e66cc06d09381bb581",
+      "class": "original_untracked"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/w82-probe-results.json",
+      "bytes": 17198,
+      "sha256": "bbd69bd2d4c35e433b5314e53c7af3e4cecd7fd8e7318be28e7038e213563571",
+      "class": "original_untracked"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w83/chip-edge-probe.mjs",
+      "bytes": 3805,
+      "sha256": "98fe6871ada6062d01e38189e31cd4b566b5b98ba1e2809cabb738e4d90de5ac",
+      "class": "original_untracked"
+    },
+    {
+      "path": "audit/patches/max-solo-dependency-candidate-2026-12-28.patch",
+      "bytes": 57079,
+      "sha256": "9e5330839068332d58ba80740575db0f1da73ac9d60f4c103ee78d8a4034510a",
+      "class": "prior_evidence"
+    },
+    {
+      "path": "audit/patches/max-solo-wave2-tracked-2026-12-28.patch",
+      "bytes": 127065,
+      "sha256": "5bde418cbda89684854517830a29760f13c9ced7b430dcc98e2522b85739bed9",
+      "class": "wave2_evidence"
+    },
+    {
+      "path": "audit/patches/max-solo-xyflow-candidate-2026-12-28.patch",
+      "bytes": 6379,
+      "sha256": "1185d6a1e89b0e147ecef9d7de5abbc19a6dbbc69d2d12d8b6b4e9777eebfc6d",
+      "class": "prior_evidence"
+    },
+    {
+      "path": "docs/preservation/MAX-SOLO-2026-12-28.md",
+      "bytes": 11056,
+      "sha256": "51b0591755073e05ea492878d3e39e256027aeb378ba31f637cac83882888757",
+      "class": "prior_evidence"
+    },
+    {
+      "path": "genealogy-stories/01-living-atlas.png",
+      "bytes": 3314453,
+      "sha256": "1ed4028a295844bd8d6d243e8636e0d2d10faa6be7be36b14fa39fd2358d6f8d",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-stories/02-mobile-story-reader.png",
+      "bytes": 2164112,
+      "sha256": "ab3eb7ff9f799a72a1b25acadae6278a148699918aeeb765f3cd855fd97dc3b5",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-stories/03-abraham-journey-story.png",
+      "bytes": 3830980,
+      "sha256": "ea1b41d3a56381149b3eb274ad16beacedff9f4ebfa78f894af5250daea1d514",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-stories/04-david-king-story.png",
+      "bytes": 3620433,
+      "sha256": "7d298fc8c92cb28ae8d405f5c993ec2395d0ed11249ac2e96cc2ef7685bd04a4",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-stories/05-gospel-branches-story.png",
+      "bytes": 4008124,
+      "sha256": "8e1aaa5fc9dd6475d282217e1e7271903ecc7da71930b6c03bab2cee853aca92",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-stories/06-dark-story-mode.png",
+      "bytes": 2305677,
+      "sha256": "f84352c54a81bd268a2371dbd1b2fe8eab4a7e1d36464bfaccfb1ac7bd89a971",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-stories/07-minimal-story-workspace.png",
+      "bytes": 1111755,
+      "sha256": "ce7d141357f4ebec8016dbd7fc66fce241a596d97d7690b5a36cb8a3664211de",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-stories/08-manuscript-story-page.png",
+      "bytes": 4292054,
+      "sha256": "d6f39ad9cb424d80d7d2887233e08ce2177b8bca73089db1fba39cc02c181993",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-stories/09-map-story-atlas.png",
+      "bytes": 3837528,
+      "sha256": "93feeab9221952f38251f052f3f078cb9e7290a9c295f49203ed5ed48616e8f6",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-stories/10-story-chapter.png",
+      "bytes": 3271237,
+      "sha256": "e406e30e39ed88ea1f87e4a59b7bcea145b6df529a373bca2458a1553bfd0ce0",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-visuals/01-editorial-atlas.png",
+      "bytes": 1805817,
+      "sha256": "74e7375ca742e2050e6fc8845d4e9b23e2f0ab715f96e514831ed284a9416f4f",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-visuals/02-mobile-atlas.png",
+      "bytes": 1981937,
+      "sha256": "70fe37703c78cd4fad3f9941bc2f4e8781e7a4b1f1634632ee729278e25dfe7f",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-visuals/03-abraham-family.png",
+      "bytes": 3715495,
+      "sha256": "3e03ffad4c9ef595cef7aab6bcd0a0321c1a8dfc0ac8f0a2189ea0ef347504ff",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-visuals/04-twelve-tribes.png",
+      "bytes": 3916672,
+      "sha256": "177aefef41d102b66b8e89755dfdbed6e2fceb05d6d5527083ff7de5c4609444",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-visuals/05-chronology.png",
+      "bytes": 2563855,
+      "sha256": "c64cea69b2b4740666969de6a7da0b24e4f86efae12c895e0c832dc1b6a05ba9",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-visuals/06-dark-luxury.png",
+      "bytes": 2148868,
+      "sha256": "67c044ddb0fcda76f08b209c498027cf71e74e72f1b4c9758d57a1640f1abbfc",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-visuals/07-minimal-modern.png",
+      "bytes": 1338411,
+      "sha256": "70f83524b61121137982496a6881f31ae1d3405b7b24cd2a3bb123bd978b67c6",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-visuals/08-illuminated-manuscript.png",
+      "bytes": 4177393,
+      "sha256": "0e236c775e94e28700a8297f21895dea269e7c04bcc6b60daeef2f92e5757e07",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-visuals/09-map-atlas.png",
+      "bytes": 3652235,
+      "sha256": "d21571edeca4cbc0ba9f72b86faba51d4a13b70faeed4e8be57e78b0173610da",
+      "class": "original_untracked"
+    },
+    {
+      "path": "genealogy-visuals/10-genealogy-poster.png",
+      "bytes": 3438956,
+      "sha256": "fb7fdfc9a62cabdd8442028f8fe7164a4688a701f2912e8f6492f28cf9b75baa",
+      "class": "original_untracked"
+    },
+    {
+      "path": "scripts/legacy-reference-inventory-audit-contract-test.mjs",
+      "bytes": 5785,
+      "sha256": "349e274c6a53482e4424d54634a986949ba8ca000f73957d2b4113027b011438",
+      "class": "original_untracked"
+    },
+    {
+      "path": "scripts/lib/konfessii-byte-parity.cjs",
+      "bytes": 1564,
+      "sha256": "c8b12453b032889a18a366d3390315dfbb3569c75b6c7052e6bd4762b50c327a",
+      "class": "original_untracked"
+    }
+  ],
+  "manifestPath": "docs/preservation/MAX-SOLO-2026-12-28-WAVE2.json",
+  "finalExpectedUntrackedCount": 36,
+  "provenanceNote": "Created after the prior /tmp preservation directories disappeared and the tracked diff hash changed. This records the current bytes only; it does not restore or overwrite any file. The earlier MAX-SOLO-2026-12-28.md is retained as historical evidence and is not current-state authority. The wave2 patch is classified as new evidence, not as an original untracked material.",
+  "status": "LOCAL_UNCOMMITTED_EVIDENCE_NO_PUSH",
+  "wave2EvidenceCount": 1
+}

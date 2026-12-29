@@ -1,0 +1,45 @@
+{
+  "document": "MAX-SOLO-2026-12-28-WAVE2-RESULTS.md",
+  "evidence": [
+    {
+      "path": "audit/patches/max-solo-pr2404-exact-2026-12-28.patch",
+      "bytes": 6371,
+      "sha256": "6c5a521543e16a3c68f3eed28eabb62e376dbca17eb6fb6bace0399993b08c42"
+    },
+    {
+      "path": "audit/patches/max-solo-pr2563-exact-2026-12-28.patch",
+      "bytes": 98488,
+      "sha256": "5d1938789b0f85fc1c0086d1962664bcbf7cf2717675353a30b7f787f8d65a60"
+    },
+    {
+      "path": "audit/patches/max-solo-pr2563-compatible-subset-2026-12-28.patch",
+      "bytes": 8000,
+      "sha256": "11613a2572a066d3e1a7523b3e878d244ba2a18d962db5e154e03006f29f0b8b"
+    },
+    {
+      "path": "docs/preservation/MAX-SOLO-2026-12-28-WAVE2-RESULTS.md",
+      "bytes": 9234,
+      "sha256": "78e9a8c689d3305ee198f8a76afc0cc38f7ac88dc2ec0aab33f5f130aace256a"
+    },
+    {
+      "path": "docs/preservation/MAX-SOLO-2026-12-28-WAVE2-READBACKS.json",
+      "bytes": 8036,
+      "sha256": "f07bcbcfdfe5d85d46123807ecf9003cf6ca37f0a0d366a28ecc958297062c78"
+    },
+    {
+      "path": "docs/preservation/MAX-SOLO-2026-12-28-WAVE2.json",
+      "bytes": 8976,
+      "sha256": "1950f2cc709008722cb85722c65bc2e5f47a7f97dbc950880aced02c695205c8"
+    }
+  ],
+  "preservation_verification": {
+    "assigned_head": "01dda685ebaa8abc6a92c77ceb59936e562314d1",
+    "tracked_modifications": 19,
+    "untracked_paths": 42,
+    "canonical_tracked_patch": "audit/patches/max-solo-wave2-tracked-2026-12-28.patch",
+    "canonical_tracked_patch_sha256": "5bde418cbda89684854517830a29760f13c9ced7b430dcc98e2522b85739bed9",
+    "abbrev7_diff_sha256": "5bde418cbda89684854517830a29760f13c9ced7b430dcc98e2522b85739bed9",
+    "plain_diff_sha256": "fc57c64a35023fc04e78031590606dbaef98d1d8fc48702a1cba11d1ad808a45",
+    "note": "abbrev7 diff is byte-identical to the canonical patch; plain diff differs only in 9-character index object IDs."
+  }
+}

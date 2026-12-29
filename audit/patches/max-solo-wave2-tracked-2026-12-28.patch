@@ -1,0 +1,1909 @@
+diff --git a/_build-tools/konfessii-baptizm/reconciled-app/index.html b/_build-tools/konfessii-baptizm/reconciled-app/index.html
+index 9233247..73e0e3a 100644
+--- a/_build-tools/konfessii-baptizm/reconciled-app/index.html
++++ b/_build-tools/konfessii-baptizm/reconciled-app/index.html
+@@ -5,10 +5,10 @@
+     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; base-uri 'self'; form-action 'self'; object-src 'none'" />
+     <meta charset="UTF-8" />
+ <!-- GB Reader Preferences -->
+-<script src="../../../js/reader-preferences-head.js?v=da07998c"></script>
+-<link rel="stylesheet" href="/css/reader-preferences.css?v=cc95f6d6">
++<script src="../../../js/reader-preferences-head.js?v=dd2cf999"></script>
++<link rel="stylesheet" href="/css/reader-preferences.css?v=731a0689">
+ <script defer src="../../../js/reader-preferences.js?v=f7880f37"></script>
+-<script src="../../../js/site-utils.js?v=1d1c72c3"></script>
++<script src="../../../js/site-utils.js?v=0d89f0ab"></script>
+ <link rel="icon" href="/favicon.ico" sizes="any" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+     <title>Карта Русского Баптизма — 3D-приложение</title>
+diff --git a/audit/arena-cohort/2026-12-05/A07-SIFT.md b/audit/arena-cohort/2026-12-05/A07-SIFT.md
+index 514e051..23bcdf8 100644
+--- a/audit/arena-cohort/2026-12-05/A07-SIFT.md
++++ b/audit/arena-cohort/2026-12-05/A07-SIFT.md
+@@ -3739,3 +3739,208 @@ Product не менялся: все артефакты раунда — в `audi
+ ### Урок, который стоит записать
+ 
+ Перед сравнением «до/после» нужно сверять идентичность **того файла, который реально исполняется** (`dist/…`), а не того, что лежит в рабочем дереве на другой базе. `git apply --check` проходит на обеих версиях, и это создало ложное впечатление совместимости.
++
++## §CO. Раунд 82: сплошной a11y/навигационный обмер MAIN и один свободный дефект, доведённый до Product-правки
++
++Раунд 81 закрыт (`main 782b37342`, §CN опубликован). Раунд 82 по уставу — не аудит, а **правка Product-кода**. Поэтому сначала полный обмер MAIN, затем выбор дефекта, который (а) реально воспроизводится, (б) не занят ни одной открытой линией, и только потом правка + регрессия + PR.
++
++### §CO.1 Инструменты обмера (все — на production-like сборке MAIN `782b37342`, Chromium 153, 116 маршрутов)
++
++| пробник | что мерил | результат на MAIN |
++| --- | --- | --- |
++| `w82/axe-sweep.mjs` + axe-core 4.10.2 (`wcag2a/aa`, `21a/aa`, `22aa`, `best-practice`) | 390 и 1366, все маршруты | 390: 5 нарушений на 5 маршрутах; 1366: 7 видов |
++| `w82/integrity-probe.mjs` | битые ответы, `pageerror`, `console.error`, failed requests на всех маршрутах | 0/0/0 локальных; 11 уникальных failed — только внешние (`mc.yandex.ru`, `commons.wikimedia.org`), блокирует сеть песочницы |
++| `w82/deeplink-probe.mjs` | 842 внутрисайтовых deep-link якорей (390): попадает ли цель под фиксированную шапку | 0 отсутствующих целей, **1** перекрытие (`/biografii/#dzhon-gill-series`, секция в начале страницы) |
++| `w82/touch-probe.mjs` | цели <44×44 px на 116 маршрутах | 3097 мелких целей, 435 сигнатур; крупнейшие — чужие зоны (см. §CO.2) |
++| `w82/headings-probe.mjs` | структура заголовков `/` и `/updates/` | `/updates/`: `[1,3,3]`, пропуск `1->3`; `/`: 2 слайда `<article role="group">` |
++| вне набора | горизонтальный overflow на 320 и 360 | 0 маршрутов |
++| вне набора | 200 %-текст, print, `prefers-reduced-motion`, защита от инвалидных ARIA-ролей | 0 бегущих бесконечных анимаций при `reduce`, 0 fixed/sticky остатков в print, 0 overflow |
++
++Вывод обмера: сайт в очень хорошем состоянии, «крупных» дефектов в свободных зонах нет. Остаются точечные, но настоящие.
++
++### §CO.2 Почему отвергнуты «очевидные» кандидаты (занято другими линиями)
++
++| находка | объём | почему не моя |
++| --- | --- | --- |
++| `#npURightEdgeRail` вне лендмарков (axe `region`) | **74 маршрута** | панель «Аналитика» — линия #2561 (`src/runtime/reader-analytics-study.js`) |
++| `.gbs2-*` / 36 px мобильные контролы | много | #2545 прямо просит координации с #2525/#2539, `css/floating-cluster.css` уже правят #2575/#2591 |
++| `heading-anchor` 28×28 (legacy-вариант — 44×44) | 74 маршрута | `src/runtime/article-heading-anchors.js` в файлах #2561 |
++| `/biografii/` `scroll-margin` | 5 якорей | `src/components/biografii/*` целиком в #2509 |
++| контраст `/karty/ishod/` (3.37:1) | 2 узла | атлас/генеалогия — #2536/#2520 |
++| `target-size` у `.fn-marker` | 2 маршрута | сноски — #2591/#2548 |
++| `aria-hidden`-оверлеи без `inert` при SSR | 229 узлов | Reader-оверлеи; в рантайме `inert` ставится (Tab-пробник не нашёл ни одного попадания фокуса в скрытое) |
++
++### §CO.3 Выбранный дефект: семантика слайдов на `/` и заголовочная структура `/updates/`
++
++Обе поверхности — редакционная хроника (`src/components/home/HomeSections/Updates.astro`, `src/pages/updates/index.astro`), их не касается ни один открытый PR (проверено по файловым спискам всех открытых PR).
++
++1. **`/`**: каждый слайд — `<article role="group" aria-roledescription="слайд">`. По ARIA in HTML `group` **не является допустимым** переопределением для `<article>` (axe `aria-allowed-role`, 2 узла). Правка: роль снята, слайдовая семантика остаётся на `aria-roledescription` (неявная роль `article` её поддерживает), разметка и вёрстка не тронуты.
++2. **`/updates/`**: секция архива называлась только `aria-label`, поэтому карточные `h3` шли прямо от `h1` (axe `heading-order`). Правка: у секции появляется визуально скрытый `h2#updates-archive-title`, секция ссылается на него через `aria-labelledby`. Доступное имя не изменилось («Опубликованные обновления»), карточки остаются на уровень ниже.
++
++### §CO.4 Регрессия и доказательство до/после
++
++Регрессия встроена в **существующий** гейт `scripts/editorial-updates-browser-smoke.mjs` (его уже запускает `deploy-candidate-contract.yml`), новый профиль `semantics`: отсутствие пропусков уровней заголовков на обеих поверхностях, `h1` первым, `/updates/` — секция с собственным `h2` внутри неё и карточки `h3`, `/` — только допустимые для `<article>` роли, `aria-roledescription="слайд"`, непустая метка, `region` с именем и клавиатурным доступом, `group` с именем у полосы фильтров.
++
++| проверка | MAIN `782b37342` | ветка |
++| --- | --- | --- |
++| outline `/updates/` | `[1,3,3]`, пропуск `1->3` | `[1,2,3,3]`, пропусков нет |
++| имя секции архива | `aria-label` | `aria-labelledby → h2#updates-archive-title` |
++| слайдов с `role="group"` на `<article>` на `/` | 2 | 0 |
++| axe на `/` и `/updates/` (390 и 1366) | `aria-allowed-role` ×2, `heading-order` ×1 | **0** |
++| новый профиль `semantics` | падает: `home-390 semantics slide role is valid for <article>` | проходит |
++| полный smoke | — | **PASS 1894 assertions** (profiles: viewportRoute 12, breakpoint 2, noJsArchive 2, noJsCatalog 2, catalogFilter 8, touch 4, semantics 4) |
++| пиксельная паритетность `/` и `/updates/` @390 и @1280 | база | **байт-в-байт** (повторная проверка: 3 рендера MAIN и 2 рендера ветки дают один хеш `1240bc5142ec4d3b`) |
++| `editorial-lint`, `page-ownership --dist` | — | PASS |
++
++Сборка: `npm run strangler:build:production-like` на ветке — exit 0, 116 маршрутов, гигиена заголовков и pastor-series guards G-1…G-8 прошли.
++
++### §CO.5 Что осталось за рамками (для следующих линий)
++
++- `region`-нарушение на 74 маршрутах (`#npURightEdgeRail`) — самая массовая находка раунда, но она внутри аналитической линии #2561.
++- Регрессия размера `heading-anchor` 28×28 против legacy 44×44 (74 маршрута) — стоит вернуть владельцу `article-capabilities`, зона #2561.
++- `/biografii/` deep-link под мобильной шапкой — открыть, когда #2509 закроет свои правки в `src/components/biografii/*`.
++- Единственный «перекрытый» deep-link на 842 (`/biografii/#dzhon-gill-series`) — секция в начале страницы, спорно как дефект; отдельного PR не заслуживает.
++
++Эвиденс: `w82/w82-axe-summary.json`, `w82/w82-probe-results.json`, `w82/README.md`, пробники `axe-sweep.mjs`, `integrity-probe.mjs`, `deeplink-probe.mjs`, `touch-probe.mjs`, `headings-probe.mjs`. PR: #2592.
++
++## §CP. Раунд 83: полоса фильтров редакционной хроники на телефонах
++
++### §CP.1 Находка
++
++Та же пара поверхностей (`/` — секция «Журнал изменений», `/updates/`), что и в §CO, ничей свободный участок: файловый список всех открытых PR (`src/components/home/HomeSections/Updates.astro`, `src/pages/updates/index.astro`) их не содержит, кроме #2592.
++
++Полоса чипов-фильтров прокручивается по горизонтали, но затухание края было включено медиазапросом `max-width:360px`. Замер по реальной геометрии (`scrollWidth − clientWidth`, `getBoundingClientRect`) до правки:
++
++| ширина | `/` переполнение | `/` затухание | `/updates/` переполнение | `/updates/` затухание | видно у выбранного чипа |
++| --- | --- | --- | --- | --- | --- |
++| 320 | 84 px | есть (10 px) | 96 px | есть (12 px) | 43 % / 42 % |
++| 360 | 46 px | есть | 56 px | есть | 69 % / 67 % |
++| **390** | **19 px** | **нет** | **26 px** | **нет** | 87 % / 85 % |
++| 430 | 0 | нет | 0 | нет | 100 % |
++
++То есть ровно на самых распространённых ширинах (390/412) ряд обрезал последний чип посреди слова (`Исправл…`) с жёсткой кромкой — читается как ошибка вёрстки, а не как «дальше есть ещё». Дополнительно:
++
++1. `overflow-x:auto` на полосе 44 px обрезал сверху и снизу 3 px-фокус-кольцо (`outline-offset:3px`), то есть клавиатурный фокус на чипе был виден частично (WCAG 2.4.7).
++2. Выбор чипа, который был виден наполовину, не прокручивал полосу: активная «таблетка» оставалась обрезанной.
++3. Медиазапрос давал ложное затухание на ряд, который помещается целиком (≤360px).
++
++### §CP.2 Правка
++
++Вместо угадывания по ширине экрана — состояние из настоящей геометрии прокрутки:
++
++- скрипт страницы на `scroll`, `resize` и `ResizeObserver` пишет на полосу `data-edge-start` / `data-edge-end` (`scrollLeft`, `scrollWidth − clientWidth`);
++- CSS рисует затухание только у того края, который действительно что-то скрывает, поэтому ряд, который помещается, никогда не затухает;
++- `padding-block:6px` + `scroll-padding-inline:10px` дают место фокус-кольцу и удерживают сфокусированный чип вне зоны затухания;
++- `::after`-распорка 8 px не даёт последнему чипу прилипать к рамке панели;
++- выбор обрезанного чипа центрирует его арифметикой `scrollLeft` (без `scrollIntoView`, страница не двигается).
++
++### §CP.3 Регрессия
++
++Новый профиль `chipEdges` в существующем гейте `scripts/editorial-updates-browser-smoke.mjs` (его запускает `deploy-candidate-contract.yml`) на 320/390/750/760/768/1280 для обеих поверхностей: переполнение обязано быть объявлено затуханием; ряд, который помещается, не затухает; фокус-кольцо помещается внутри прокручиваемого бокса; чип, выбранный наполовину скрытым, становится виден целиком.
++
++| проверка | до | после |
++| --- | --- | --- |
++| `/` 390: переполнение / затухание | 19 px / нет | 32–35 px / есть |
++| `/` 320: видно у выбранного чипа | 43–45 % | **100 %** |
++| `/updates/` 390: переполнение / затухание | 26 px / нет | 38 px / есть |
++| фокус-кольцо обрезано (320/390) | сверху и снизу (`/`), сверху (`/updates/`) | не обрезано |
++| ряд, который помещается (430/1440) | ложное затухание ≤360px | без затухания |
++| smoke `editorial-updates-browser-smoke.mjs` | PASS 1894 | **PASS 1926** (`chipEdges: 12`) |
++| axe `/` и `/updates/` @390 и @1366 | 0 | **0** |
++| CLS `/`, `/updates/` @390 / @1440 | — | 0.0002 / 0 ; 0.038 / 0 |
++
++Сборка `npm run strangler:build:production-like` на ветке — exit 0, 116 маршрутов, guard'ы (asset/CSP/Atlas/relation/editorial metadata/sitemap, pastor-series G-1…G-8) прошли. Пробник: `w83/chip-edge-probe.mjs <dist> [routes]`. PR: #2592.
++
++### §CP.4 Полный замер CLS (впервые получился)
++
++Прошлые попытки снять CLS по всему сайту падали: Chromium в этом окружении умирал после ~30 навигаций в одном контексте. Пробник переписан на пересоздание контекста каждые 20 маршрутов и запись в файл (`cls-full.mjs`, 116 маршрутов × 390/1440, окно 1.3 с после `domcontentloaded`).
++
++- **390: ни одного маршрута с CLS > 0.02** — мобильный слой стабилен.
++- **1440: 84 из 116 маршрутов > 0.02**, худшие — статьи с Reader: `/articles/serdce-hrista-k-nemoshchnym/` 0.448, `/articles/kak-menyaetsya-serdce/` 0.445, `/articles/chto-bibliya-nazyvaet-serdcem/` 0.407, `/articles/serdce-ne-v-odinochku/` 0.386, `/articles/tma-na-serdce/` 0.386, `/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/` 0.327.
++- Источник сдвига (детальный прогон `/articles/chto-bibliya-nazyvaet-serdcem/` @1440): `DIV#content.page-wrap` меняет геометрию `x 295 → 254`, `w 958 → 932` на 862 мс, в числе источников — `gbsTocScroll` и `summary-*`. То есть после первой отрисовки Reader вставляет TOC/конспект и перестраивает колонку контента. Это CLS уровня «poor» (> 0.25) на десятках статей и зона владельцев Reader: открыты #2580 (`reader-summary-first-paint-browser-contract.mjs` — ровно про первый кадр конспекта), #2525, #2583, #2561. **В этой ветке не правится**, чтобы не столкнуться с ними; зафиксировано как находка.
++- `/` и `/updates/` после правки §CP: 390 — 0.0002 и 0; 1440 — 0.038 (`h-hero-search-wrap`, подмена шрифта hero-поиска, не связано с правкой) и 0.
++
++Пробник: `node_modules/.gb-tools/cls-full.mjs` (не коммитится, пишет `/tmp/cls-full.log`).
++
++## §CQ. Раунд 84: шапка на `/izbrannoe/` ломалась легаси-бандлом
++
++### §CQ.1 Находка
++
++Зона свободна: `src/pages/izbrannoe/index.astro` и `scripts/header-cluster-browser-contract.mjs` не входят ни в один открытый PR (проверено по файловым спискам; #2561 трогает `src/components/home/*` и `js/*`, но не эти файлы).
++
++`/izbrannoe/` подключал через `legacyStylesheets` весь `css/home.css` — только за токенами `--h-…` и `--f-…`. В этом же бандле живут легаси-правила `.h-navbar`, а общая Astro-шапка носит тот же класс. Замер при 1440 до правки:
++
++| метрика | `/updates/` (эталон) | `/izbrannoe/` (до) | `/izbrannoe/` (после) |
++| --- | --- | --- | --- |
++| высота шапки | 84 | **58** | 84 |
++| y бренда / y навигации | 30 / 30 | **15 / 1** | 30 / 30 |
++| рядов в навигации | 1 | **2** («О проекте» уезжал на вторую строку) | 1 |
++| фон шапки | transparent | `rgba(248,245,240,.72)` | transparent |
++| цвет бренда | `#e8e3d5` (для тёмной полосы) | `#e8e3d5` на кремовом фоне — почти невидим | `#1a1714` |
++
++То есть шапка на странице избранного была не «вариантом дизайна», а поломкой: навигация обгоняла бренд на 14 px и переносилась, а бренд терял контраст. Сам `css/home.css` не содержит ни одного правила `.izbrannoe*` — страница стилизует себя сама.
++
++### §CQ.2 Правка
++
++- убран `legacyStylesheets={["/css/home.css"]}`; те же токены (светлые и тёмные) объявлены локально в `body.page-izbrannoe` / `html.dark body.page-izbrannoe`;
++- удалён страничный патч легаси-шапки (`position:sticky`, `--h-glass` фон, `.h-brand` 16 px, скрытие `.astro-header__nav` до 720 px) — шапкой снова управляет общий компонент;
++- добавлено единственное, что нужно странице на кремовом старте: бренд и ссылки навигации получают `--h-ink` (навигации этот цвет шапка уже назначала сама через `body.page-izbrannoe`).
++
++Геометрия контента не изменилась: `h1` 48 px («Playfair Display», Georgia), фон `#f8f5f0`, CTA `#7c2d2d`; контент просто опустился на 26 px вслед за выросшей шапкой.
++
++### §CQ.3 Регрессия
++
++Новый `desktopHeaderCase` в `scripts/header-cluster-browser-contract.mjs` для `/izbrannoe/` и `/updates/` на 1280 и 1440: высота шапки 70…110, навигация ровно в один ряд, бренд и навигация на одной базовой линии (≤ 4 px), цвет бренда совпадает с цветом ссылок, бренд не обрезан. Проверка ловит возврат легаси-бандла: с внедрённым `home.css` высота 58 и рассинхрон базовой линии 5 px.
++
++| проверка | результат |
++| --- | --- |
++| `header-cluster-browser-contract.mjs --dist=dist` | **PASS** 28 geometry + **4 desktop header** + 2 interaction + 8 fallback |
++| axe `/izbrannoe/` @390 и @1440 | **0** |
++| CLS `/izbrannoe/` @390 / @1440 | 0 / 0.0015 |
++| `npm run strangler:build:production-like` | exit 0, 116 маршрутов, guard'ы (asset/CSP/Atlas/relation/editorial metadata/sitemap, pastor-series G-1…G-8) зелёные |
++| тёмная тема @1440/390/320 | бренд `#f5ede0`, фон тёмный, CTA `#d97a6c` — читаемо |
++
++## §CR. Раунд 85: управление шапкой на тёмном полотне светлой темы было невидимым
++
++Самоаудит §CQ в реальном браузере (после восстановления тулчейна) нашёл соседний класс дефекта в той же шапке. `/updates/` по дизайну открывается тёмным полотном (`body{background:#0e1116}`) **и в светлой теме**, а светлая тема отдаёт контролам шапки свои тёмные чернила. Картина при 1440 и 390, светлая тема:
++
++| элемент | чернила | поверхность | контраст до | контраст после |
++| --- | --- | --- | --- | --- |
++| глиф темы (луна) на `/updates/` | `#1a1a1a` | `#0e1116` | **1.09:1** | `#e8e3d5` — **14.75:1** |
++| гамбургер `#astroNavToggle` на `/updates/` | `#1a1a1a` | `#0e1116` | **1.09:1** | `#e8e3d5` — **14.75:1** |
++| тот же гамбургер на `/hard-texts/genesis-6/` (легаси-полоса) | `#1a1a1a` | `#0e1116` | **1.09:1** | `#e8e3d5` — **14.75:1** |
++| focus-ring контролов (`#7a2e2e`) на обоих маршрутах | `#7a2e2e` | `#0e1116` | **2.03:1** | = чернила шапки — **14.75:1** |
++| глиф поиска в фокусе | уходил к `#1a1714` (замер в переходе 2.74:1) | `#0e1116` | **→1.09:1** | `#e8e3d5` — **14.75:1** |
++| контроль-эталон: `/izbrannoe/` (кремовое полотно) | `#1a1714` | `#f8f5f0` | 16.41:1 | 16.41:1 (не менялось) |
++| тёмная тема, все три маршрута | `#f5c542` / `#d4a574` | `#0e1116` | 8.5:1 | 8.5:1 (не менялось) |
++
++Итого три контрола в шапке (тема, меню, поиск в фокусе) и индикатор фокуса были невидимы или ниже порога WCAG 2.2 SC 1.4.11 (3:1) ровно там, где полотно тёмное. Ссылки и бренд в те же моменты были кремовыми — то есть шапка «знала» про тёмную полосу, а контролы — нет.
++
++### §CR.1 Причина
++
++В `Header.astro` чернила бренда и навигации брались из `--astro-color-text` (кремовый токен тёмной полосы), а контролы — из светлых токенов: тема наследовала `--color-text` из `css/site.css`, гамбургер — `var(--color-text, var(--h-ink, #e8e3d5))` (фолбэк не срабатывал, `--color-text` определён), фокусное кольцо — `--color-accent` (в светлой теме тёмно-бордовый `#7a2e2e`). На кремовой странице все три «светлых» решения верны, на тёмном полотне — нет.
++
++### §CR.2 Правка (`src/components/ui/Header.astro`, `src/pages/izbrannoe/index.astro`)
++
++- шапка объявляет один токен чернил `--header-ink: var(--astro-color-text, #e8e3d5)`; для `body.page-izbrannoe` он равен `--h-ink` — бренд, навигация, глиф темы (в светлой теме), гамбургер и подсветка поиска читают его;
++- страничное дублирование цвета бренда/навигации в `izbrannoe/index.astro` удалено — источник один;
++- фокусное кольцо: новый токен `--header-focus` (по умолчанию `--color-accent`, в светлой теме — `--header-ink`). В тёмной теме остаётся золотое кольцо `#d4a574` (8.5:1), в светлой — чернила шапки, которые по построению контрастны к её поверхности;
++- тёмная тема не тронута: золотое солнце и золотое кольцо на месте.
++
++### §CR.3 Регрессия (`scripts/header-cluster-browser-contract.mjs`)
++
++- новый `headerControlInkCase` — 12 кейсов: `/izbrannoe/`, `/updates/`, `/hard-texts/genesis-6/` × 390/1440 × светлая/тёмная тема. Для каждого видимого контрола (тема, меню, поиск) проверяется размер ≥44 px, ровно один видимый глиф у темы, контраст чернил ≥3:1 к собственной поверхности, а затем — фокус: кольцо `solid` ≥2 px, контраст кольца ≥3:1 и контраст глифа **в фокусе** ≥3:1 (замер после 400 мс, чтобы легаси-переход `all .3s` успел завершиться);
++- в `desktopHeaderCase` убрана тавтология `brand.right < 1000 || brand.right <= 1000` (второе условие истинно всегда) — вместо неё `brand.right <= navLeft` и `0 <= brand.left, brand.right <= width`;
++- проверка ловит возврат дефекта: с внедрёнными прежними цветами контракт падает с `theme glyph rgb(26,26,26) on rgb(14,17,22) is 1.09:1 (<3:1)` и `theme focus ring rgb(122,46,46) on rgb(14,17,22) is 2.03:1 (<3:1)`; на текущем `dist` — PASS.
++
++| проверка | результат |
++| --- | --- |
++| `header-cluster-browser-contract.mjs --dist=dist` | **PASS** 28 geometry + 4 desktop header + **12 header ink** + 2 interaction + 8 fallback |
++| axe `/updates/`, `/izbrannoe/`, `/hard-texts/genesis-6/` × 390/1440 × светлая/тёмная | **0** нарушений (12 комбинаций) |
++| CLS `/updates/`, `/izbrannoe/` @390 и @1440 | 0 / 0 / 0 / 0.0015 (на `/` 1440 — 0.0381, это #2561) |
++| собственный матричный прогон 3 маршрута × 320…1440 | 0 замечаний, заголовок 63 px на телефоне и 84 px на десктопе, один ряд навигации |
++| `editorial-updates-browser-smoke.mjs` | **PASS** 1926 утверждений |
++| print (все три маршрута) | шапка скрыта, контент на белом |
++| `npm run strangler:build:production-like` | exit 0, 116 маршрутов, guard'ы зелёные |
++
++Скриншоты до/после (3× фрагмент шапки 390 px): луна `rgb(26,26,26)` → кремовая; кольцо фокуса бордовое 2.03:1 → кремовое 14.75:1; `/izbrannoe/` и тёмная тема не изменились.
+diff --git a/docs/REFERENCE_TRANSFER_POLICY.md b/docs/REFERENCE_TRANSFER_POLICY.md
+index b6f331e..f3fd9f3 100644
+--- a/docs/REFERENCE_TRANSFER_POLICY.md
++++ b/docs/REFERENCE_TRANSFER_POLICY.md
+@@ -105,6 +105,16 @@ Warnings may become blocking only after an owner decision, a bounded contract an
+ 6. Run only the checks that can fail because of the changed surface.
+ 7. Promote a warning to blocking only after a real regression escaped the existing suite or the owner explicitly protects the invariant.
+ 
++### Historical snapshots versus mutable built apps
++
++The immutable legacy-reference ledger is historical evidence, not a hash freeze for every current render source. The inventory audit verifies each entry against the blob at its recorded `sourceCommit`; it never rewrites historical hashes to make a new build pass.
++
++- `reference-only` current bytes must still match the immutable snapshot, including when physical storage is resolved through quarantine.
++- `canonical`, `runtime-required`, and independent `copy-as-built-asset` applications are current mutable render sources. Their artifact integrity is proved by the route's clean-build, source parity and browser contracts, not by comparison with the old ledger bytes.
++- If a shallow or partial checkout lacks the exact historical Git object, the audit attempts a no-tags fetch of that exact `sourceCommit`. Retrieval or blob validation still fails closed with fetch/full-history diagnostics; current mutable bytes are never used as a fallback. Fetching Git evidence does not rewrite the ledger or working-tree source files.
++
++This separation preserves historical evidence while allowing reproducible application updates. It does not disable Shared Files Guard, exempt a route unconditionally, or weaken `reference-only` protection.
++
+ ## 6. Current Arena-derived dispositions
+ 
+ The Agent Arena evidence is incorporated as follows:
+diff --git a/js/glossary.js b/js/glossary.js
+index 073d8a2..da4b036 100644
+--- a/js/glossary.js
++++ b/js/glossary.js
+@@ -9,7 +9,7 @@ function hydrateGlossaryTerms(e){e=e&&e.querySelectorAll?e:document;if(e.closest
+ function norm(v){return String(v||"").toLowerCase().replace(/ё/g,"е").replace(/[‐‑‒–—−]/g,"-").replace(/\s+/g," ").trim()}
+ function num(v){v=Number(v);return Number.isFinite(v)?v:null}
+ function meta(d,k){var e=d&&d[k]||{},n=e.definition&&typeof e.definition==="object"?e.definition:{};return{conceptId:e.conceptId||n.conceptId||"",category:e.category||n.category||"",categorySlug:e.categorySlug||e.category_slug||n.categorySlug||n.category_slug||"",autoHydrate:e.autoHydrate!==false&&n.autoHydrate!==false,minWordGap:num(e.minWordGap)??num(n.minWordGap),minBlockGap:num(e.minBlockGap)??num(n.minBlockGap),maxPerArticle:num(e.maxPerArticle)??num(n.maxPerArticle)}}
+-function load(){if(R.dict&&R.policy&&R.aliasToCanonical&&R.regex)return Promise.resolve(R);if(R.promise)return R.promise;R.promise=Promise.all([fetch("/data/glossary.json").then(function(r){return r.ok?r.json():null}),fetch("/data/glossary-policy.json").then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(x){if(!x[0]||typeof x[0]!=="object")return null;var c=compile(x[0]);R.dict=x[0];R.policy=policy(x[1]);R.aliasToCanonical=c.auto;R.aliasAll=c.all;R.regex=c.regex;return R}).catch(function(){return null});return R.promise}
++function load(){if(R.dict&&R.policy&&R.aliasToCanonical&&R.regex)return Promise.resolve(R);if(R.promise)return R.promise;R.promise=Promise.all([fetch("/data/glossary.json").then(r=>r.ok?r.json():null),fetch("/data/glossary-policy.json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(function(x){var d=x[0];if(!d||typeof d!=="object"||Array.isArray(d)||!Object.keys(d).length)return null;var c=compile(d);R.dict=d;R.policy=policy(x[1]);R.aliasToCanonical=c.auto;R.aliasAll=c.all;R.regex=c.regex;return R}).then(s=>s||(R.promise=null),()=>R.promise=null);return R.promise}
+ function policy(o){o=o&&typeof o==="object"?o:{};var old=Array.isArray(o.forbiddenSelectors)?o.forbiddenSelectors:null,c=o.cadence||{};return{rootSelectors:Array.isArray(o.rootSelectors)?o.rootSelectors:D.rootSelectors,proseSelectors:Array.isArray(o.proseSelectors)?o.proseSelectors:D.proseSelectors,hydrationForbiddenSelectors:Array.isArray(o.hydrationForbiddenSelectors)?o.hydrationForbiddenSelectors:old||D.hydrationForbiddenSelectors,placementForbiddenSelectors:Array.isArray(o.placementForbiddenSelectors)?o.placementForbiddenSelectors:D.placementForbiddenSelectors,cadence:{minWordGap:num(c.minWordGap)??D.cadence.minWordGap,minBlockGap:num(c.minBlockGap)??D.cadence.minBlockGap,maxPerArticle:num(c.maxPerArticle)??D.cadence.maxPerArticle}}}
+ function compile(d){var a={},all={},list=[];Object.keys(d).forEach(function(k){var e=d[k]||{},n=e.definition&&typeof e.definition==="object"?e.definition:{},xs=Array.isArray(e.aliases)?e.aliases.slice():Array.isArray(n.aliases)?n.aliases.slice():[];if(xs.indexOf(k)<0)xs.unshift(k);var m=meta(d,k);xs.forEach(function(x){var z=norm(x);if(!z)return;if(!all[z])all[z]=k;if(m.autoHydrate&&!a[z]){a[z]=k;if(list.indexOf(x)<0)list.push(x)}})});list.sort(function(x,y){return y.length-x.length});var src=list.map(esc).join("|"),re=null;if(src)try{re=new RegExp("(^|[^\\p{L}\\p{N}_])("+src+")(?=$|[^\\p{L}\\p{N}_])","giu")}catch(_){try{re=new RegExp("(^|[^а-яёА-ЯЁa-zA-Z0-9_])("+src+")(?=$|[^а-яёА-ЯЁa-zA-Z0-9_])","gi")}catch(_){}}return{auto:a,all:all,regex:re}}
+ function esc(v){return String(v).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+diff --git a/konfessii/russkij-baptizm/_app/index.html b/konfessii/russkij-baptizm/_app/index.html
+index 7821930..0b77f87 100644
+--- a/konfessii/russkij-baptizm/_app/index.html
++++ b/konfessii/russkij-baptizm/_app/index.html
+@@ -5,10 +5,10 @@
+     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; base-uri 'self'; form-action 'self'; object-src 'none'" />
+     <meta charset="UTF-8" />
+ <!-- GB Reader Preferences -->
+-<script src="../../../js/reader-preferences-head.js?v=da07998c"></script>
+-<link rel="stylesheet" href="/css/reader-preferences.css?v=cc95f6d6">
++<script src="../../../js/reader-preferences-head.js?v=dd2cf999"></script>
++<link rel="stylesheet" href="/css/reader-preferences.css?v=731a0689">
+ <script defer src="../../../js/reader-preferences.js?v=f7880f37"></script>
+-<script src="../../../js/site-utils.js?v=1d1c72c3"></script>
++<script src="../../../js/site-utils.js?v=0d89f0ab"></script>
+ <link rel="icon" href="/favicon.ico" sizes="any" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+     <title>Карта Русского Баптизма — 3D-приложение</title>
+diff --git a/scripts/editorial-updates-browser-smoke.mjs b/scripts/editorial-updates-browser-smoke.mjs
+index 434d5e1..a36ae5e 100644
+--- a/scripts/editorial-updates-browser-smoke.mjs
++++ b/scripts/editorial-updates-browser-smoke.mjs
+@@ -64,7 +64,7 @@ await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1'
+ const base = 'http://127.0.0.1:' + server.address().port;
+ const browser = await chromium.launch({ headless: true });
+ let assertions = 0;
+-const profiles = { viewportRoute: 0, breakpoint: 0, noJsArchive: 0, noJsCatalog: 0, catalogFilter: 0, touch: 0 };
++const profiles = { viewportRoute: 0, breakpoint: 0, chipEdges: 0, noJsArchive: 0, noJsCatalog: 0, catalogFilter: 0, touch: 0 };
+ function check(condition, message) { assertions++; assert(condition, message); }
+ 
+ try {
+@@ -176,6 +176,58 @@ try {
+       check(await container.locator(entrySelector + ':not([hidden])').count() === events.length, width + ' ' + route + ' filter reset membership');
+       check((await counter.textContent())?.trim() === counterText(0, events.length),
+         width + ' ' + route + ' filter reset');
++      // The chip row scrolls sideways on narrow screens: the edge fade must
++      // follow real overflow, a chip selected while half hidden must end up
++      // fully readable, and the focus ring must fit inside the scroller.
++      const stripSelector = isHome ? '.ed-archive-filters' : '.editorial-updates-page__filters';
++      const strip = page.locator(stripSelector);
++      if (await strip.count() === 1) {
++        profiles.chipEdges++;
++        const geometry = await page.evaluate((selector) => {
++          const node = document.querySelector(selector);
++          const chips = [...node.querySelectorAll('button')];
++          const last = chips[chips.length - 1];
++          const chipStyle = getComputedStyle(last);
++          const style = getComputedStyle(node);
++          const ring = (parseFloat(chipStyle.outlineWidth) || 0) + (parseFloat(chipStyle.outlineOffset) || 0);
++          return {
++            overflow: node.scrollWidth - node.clientWidth,
++            edgeStart: node.dataset.edgeStart,
++            edgeEnd: node.dataset.edgeEnd,
++            masked: style.maskImage !== 'none',
++            ringFits: ring <= Math.min(parseFloat(style.paddingTop) || 0, parseFloat(style.paddingBottom) || 0) + 0.5,
++          };
++        }, stripSelector);
++        // A wrapping row (desktop) does not clip outlines; only a scroller does.
++        check(geometry.overflow <= 2 || geometry.ringFits,
++          width + ' ' + route + ' chip focus ring fits inside the scroller ' + JSON.stringify(geometry));
++        if (geometry.overflow > 2) {
++          check(geometry.edgeEnd === '1' && geometry.masked,
++            width + ' ' + route + ' chip row overflow advertised ' + JSON.stringify(geometry));
++          await strip.locator('button').last().click();
++          await page.waitForTimeout(120);
++          const revealed = await page.evaluate((selector) => {
++            const node = document.querySelector(selector);
++            const chips = [...node.querySelectorAll('button')];
++            const last = chips[chips.length - 1];
++            const box = node.getBoundingClientRect();
++            const chip = last.getBoundingClientRect();
++            return {
++              visible: Math.round(Math.min(chip.right, box.right) - Math.max(chip.left, box.left)),
++              width: Math.round(chip.width),
++              edgeStart: node.dataset.edgeStart,
++            };
++          }, stripSelector);
++          check(revealed.visible >= revealed.width - 2,
++            width + ' ' + route + ' selected chip fully readable ' + JSON.stringify(revealed));
++          check(revealed.edgeStart === '1',
++            width + ' ' + route + ' chip row start fade after scrolling ' + JSON.stringify(revealed));
++          await page.locator(rootSelector + ' ' + allSelector).click();
++        } else {
++          check(geometry.edgeEnd === '0' && geometry.edgeStart === '0' && !geometry.masked,
++            width + ' ' + route + ' chip row that fits is never faded ' + JSON.stringify(geometry));
++        }
++      }
+       if (width === 390) {
+         await page.evaluate(() => document.documentElement.classList.add('dark'));
+         check(await page.locator(rootSelector).isVisible(), route + ' dark archive visible');
+@@ -464,6 +516,102 @@ try {
+       console.log('PASS touch ' + width + ' ' + route);
+     }
+   }
++
++  // Semantic contract for both archive surfaces. The archive cards and the home
++  // carousel slides are the only headings/roles this feature owns, so the check
++  // stays local to them instead of re-auditing the whole page.
++  if (process.env.GB_TOUCH_ONLY !== '1') {
++    const ARTICLE_ALLOWED_ROLES = new Set(['application', 'document', 'feed', 'main', 'none', 'presentation', 'region']);
++    for (const width of [390, 1280]) {
++      for (const route of ['/', '/updates/']) {
++        const home = route === '/';
++        const name = (home ? 'home' : 'archive') + '-' + width + ' semantics';
++        const context = await browser.newContext({ viewport: { width, height: 860 }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
++        const page = await context.newPage();
++        try {
++          await page.goto(base + route, { waitUntil: 'domcontentloaded' });
++          await page.waitForTimeout(300);
++          profiles.semantics = (profiles.semantics || 0) + 1;
++
++          const outline = await page.evaluate(() => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')]
++            .filter(el => !el.closest('[aria-hidden="true"]') && !el.closest('.toc-overlay'))
++            .map(el => ({ level: Number(el.tagName.slice(1)), text: (el.textContent || '').trim().slice(0, 60) })));
++          check(outline.length > 0, name + ' page exposes headings');
++          check(outline[0].level === 1, name + ' first heading is h1 (' + JSON.stringify(outline[0]) + ')');
++          for (let i = 1; i < outline.length; i++) {
++            check(outline[i].level <= outline[i - 1].level + 1,
++              name + ' heading outline has no skipped level: ' + JSON.stringify(outline.slice(Math.max(0, i - 1), i + 1)));
++          }
++
++          if (home) {
++            const slides = await page.evaluate((allowed) => {
++              const nodes = [...document.querySelectorAll('[data-ed-entry]')];
++              return nodes.map(el => ({
++                role: el.getAttribute('role'),
++                tag: el.tagName.toLowerCase(),
++                roledescription: el.getAttribute('aria-roledescription'),
++                label: (el.getAttribute('aria-label') || '').trim(),
++                allowed: el.getAttribute('role') === null || allowed.includes(el.getAttribute('role')),
++              }));
++            }, [...ARTICLE_ALLOWED_ROLES]);
++            check(slides.length > 0, name + ' carousel exposes slides');
++            for (const slide of slides) {
++              check(slide.allowed, name + ' slide role is valid for <' + slide.tag + '>: ' + JSON.stringify(slide));
++              check(slide.roledescription === 'слайд', name + ' slide keeps the slide roledescription');
++              check(slide.label.length > 0, name + ' slide has an accessible label');
++            }
++            const viewport = await page.evaluate(() => {
++              const el = document.querySelector('[data-ed-viewport]');
++              if (!el) return null;
++              return {
++                role: el.getAttribute('role'),
++                label: (el.getAttribute('aria-label') || '').trim(),
++                roledescription: el.getAttribute('aria-roledescription'),
++                tabbable: el.tabIndex >= 0,
++              };
++            });
++            check(Boolean(viewport), name + ' carousel viewport exists');
++            check(viewport.role === 'region', name + ' carousel viewport stays a region');
++            check(viewport.label.length > 0, name + ' carousel viewport has an accessible name');
++            check(viewport.roledescription === 'карусель', name + ' carousel viewport keeps the carousel roledescription');
++            check(viewport.tabbable, name + ' carousel viewport is keyboard reachable');
++            const filterGroup = await page.evaluate(() => {
++              const el = document.querySelector('[data-editorial-carousel] .ed-archive-filters');
++              return el ? { role: el.getAttribute('role'), label: (el.getAttribute('aria-label') || '').trim() } : null;
++            });
++            check(filterGroup?.role === 'group' && filterGroup.label.length > 0, name + ' filter strip is a labelled group');
++          } else {
++            const archive = await page.evaluate(() => {
++              const section = document.querySelector('[data-update-archive]');
++              if (!section) return null;
++              const labelledBy = section.getAttribute('aria-labelledby');
++              const labelTarget = labelledBy ? document.getElementById(labelledBy) : null;
++              const firstCardTitle = section.querySelector('.editorial-update-card h3, [data-update-entry] h3');
++              return {
++                labelledBy,
++                labelText: labelTarget ? (labelTarget.textContent || '').trim() : '',
++                labelTag: labelTarget ? labelTarget.tagName.toLowerCase() : '',
++                labelInsideSection: Boolean(labelTarget && section.contains(labelTarget)),
++                firstCardLevel: firstCardTitle ? firstCardTitle.tagName.toLowerCase() : '',
++                cardCount: section.querySelectorAll('[data-update-entry]').length,
++              };
++            });
++            check(Boolean(archive), name + ' archive section exists');
++            check(archive.labelledBy === 'updates-archive-title', name + ' archive is labelled by its own heading id');
++            check(archive.labelInsideSection, name + ' archive heading lives inside the archive section');
++            check(archive.labelTag === 'h2', name + ' archive heading is an h2 (' + archive.labelTag + ')');
++            check(archive.labelText.length > 0, name + ' archive heading has text');
++            check(archive.cardCount > 0, name + ' archive renders cards');
++            check(archive.firstCardLevel === 'h3', name + ' card titles stay one level below the archive heading (' + archive.firstCardLevel + ')');
++          }
++        } finally {
++          await context.close();
++        }
++        console.log('PASS semantics ' + width + ' ' + route);
++      }
++    }
++  }
++
+   console.log('EDITORIAL ARCHIVE BROWSER: PASS (' + assertions + ' assertions; profiles=' + JSON.stringify(profiles) + ')');
+ } finally {
+   await browser.close();
+diff --git a/scripts/glossary-runtime-browser-test.js b/scripts/glossary-runtime-browser-test.js
+index c13b449..7cc0029 100644
+--- a/scripts/glossary-runtime-browser-test.js
++++ b/scripts/glossary-runtime-browser-test.js
+@@ -227,6 +227,59 @@ function startServer() {
+ }
+ 
+ 
++async function glossaryRecoveryAssertions(browser, origin, failure) {
++  const context = await browser.newContext();
++  const page = await context.newPage();
++  let dictionaryRequests = 0;
++  await page.route("**/data/glossary.json", async (route) => {
++    dictionaryRequests += 1;
++    if (dictionaryRequests === 1) {
++      if (failure === "empty" || failure === "array" || failure === "malformed") {
++        await route.fulfill({
++          status: 200,
++          contentType: "application/json",
++          body: failure === "empty" ? "{}" : failure === "array" ? "[]" : "{"
++        });
++      } else {
++        await route.fulfill({
++          status: 503,
++          contentType: "application/json",
++          body: JSON.stringify({ temporary: "unavailable" })
++        });
++      }
++      return;
++    }
++    await route.continue();
++  });
++
++  try {
++    await page.goto(`${origin}/fixture/`, { waitUntil: "networkidle" });
++    assert.equal(dictionaryRequests, 1, `${failure}: initial dictionary response must be observed exactly once`);
++    assert.equal(await page.locator("#first .gterm").count(), 0,
++      `${failure}: unavailable or invalid data must not partially hydrate prose`);
++    assert.equal(await page.evaluate(() => Boolean(window.__gbGlossaryRuntime.dict)), false,
++      `${failure}: invalid, empty, or unavailable data must not be committed as loaded runtime state`);
++
++    await page.evaluate(async () => {
++      const root = document.querySelector("article");
++      await Promise.all([
++        window.SiteUtils.hydrateGlossaryTerms(root),
++        window.SiteUtils.hydrateGlossaryTerms(root)
++      ]);
++    });
++
++    assert.equal(dictionaryRequests, 2,
++      `${failure}: later hydration must retry once and concurrent callers must share the request`);
++    assert.equal(await page.locator("#first .gterm[data-tooltip-ready='1']").count(), 1,
++      `${failure}: recovered glossary data must hydrate and initialize the prose term`);
++    assert.equal(await page.evaluate(() => Boolean(window.__gbGlossaryRuntime.dict)), true,
++      `${failure}: recovered dictionary must become the shared runtime state`);
++    console.log(`Glossary recovery (${failure}) passed: failed or empty data retries once and concurrent hydration shares the retry.`);
++  } finally {
++    await context.close();
++  }
++}
++
+ async function portalAssertions(browser, origin, modern, mobile) {
+   const context = await browser.newContext({
+     viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+@@ -451,6 +504,11 @@ async function portalAssertions(browser, origin, modern, mobile) {
+       "all hydrated terms must enter the shared tooltip initializer"
+     );
+ 
++    await glossaryRecoveryAssertions(browser, origin, "http");
++    await glossaryRecoveryAssertions(browser, origin, "empty");
++    await glossaryRecoveryAssertions(browser, origin, "array");
++    await glossaryRecoveryAssertions(browser, origin, "malformed");
++
+     await page.goto(`${origin}/gill-fixture/`, { waitUntil: "networkidle" });
+     await page.waitForFunction(() => {
+       const first = document.querySelector("#gill-horsley-first .gterm");
+diff --git a/scripts/header-cluster-browser-contract.mjs b/scripts/header-cluster-browser-contract.mjs
+old mode 100755
+new mode 100644
+index 2cb65fa..219d463
+--- a/scripts/header-cluster-browser-contract.mjs
++++ b/scripts/header-cluster-browser-contract.mjs
+@@ -138,6 +138,221 @@ async function geometryCase(browser, base, route, width, contextSpec) {
+   }
+ }
+ 
++// Desktop chrome parity: the shared header must stay one row with the brand on
++// the same baseline as the nav. /izbrannoe/ used to load the legacy home.css
++// bundle, whose .h-navbar rules matched this header and wrapped the nav onto a
++// second row 14px above the brand (and left the brand in dark-band ink on a
++// cream page) at >=1280px.
++async function desktopHeaderCase(browser, base, route, width) {
++  const context = await browser.newContext({ viewport: { width, height: 900 } });
++  const page = await context.newPage();
++  try {
++    await page.goto(`${base}${route}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
++    await page.evaluate(async () => { if (document.fonts?.ready) await document.fonts.ready; }).catch(() => {});
++    const metrics = await page.evaluate(() => {
++      const header = document.querySelector('header.astro-header');
++      const brand = document.querySelector('.astro-header__brand');
++      const links = [...document.querySelectorAll('.astro-header__nav .h-nav-links a')];
++      const box = (element) => {
++        const rect = element.getBoundingClientRect();
++        return { top: Math.round(rect.top), left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), height: Math.round(rect.height) };
++      };
++      return {
++        headerHeight: header ? Math.round(header.getBoundingClientRect().height) : null,
++        brand: brand ? box(brand) : null,
++        navTop: links.length ? Math.round(Math.min(...links.map((link) => link.getBoundingClientRect().top))) : null,
++        navLeft: links.length ? Math.round(Math.min(...links.map((link) => link.getBoundingClientRect().left))) : null,
++        linkRows: [...new Set(links.map((link) => Math.round(link.getBoundingClientRect().top)))],
++        brandColor: brand ? getComputedStyle(brand).color : null,
++        navColor: links.length ? getComputedStyle(links[0]).color : null,
++        brandClipped: brand ? brand.scrollWidth > brand.clientWidth + 1 : null,
++      };
++    });
++    const label = `desktop:${route}:${width}`;
++    // The current shared header is 84px tall at desktop widths; 58px was the
++    // legacy home.css bar that used to reshape this page.
++    assert.ok(metrics.headerHeight && metrics.headerHeight >= 70 && metrics.headerHeight <= 110, `${label}: header height ${metrics.headerHeight}`);
++    assert.ok(metrics.brand, `${label}: missing brand`);
++    assert.equal(metrics.linkRows.length, 1, `${label}: nav must stay on one row, got ${metrics.linkRows.length} rows at y=${metrics.linkRows.join(',')}`);
++    assert.ok(Math.abs(metrics.brand.top - metrics.navTop) <= 4, `${label}: brand (y=${metrics.brand.top}) and nav (y=${metrics.navTop}) must share a baseline`);
++    assert.equal(metrics.brandColor, metrics.navColor, `${label}: brand ink ${metrics.brandColor} must match nav ink ${metrics.navColor}`);
++    assert.equal(metrics.brandClipped, false, `${label}: brand text is clipped`);
++    // The brand must end before the nav block starts: the legacy sheet let them
++    // overlap (nav painted on top of the brand box at y=1 while the brand sat at y=15).
++    assert.ok(metrics.brand.right <= metrics.navLeft, `${label}: brand (right=${metrics.brand.right}) overlaps nav (left=${metrics.navLeft})`);
++    assert.ok(metrics.brand.left >= 0 && metrics.brand.right <= width, `${label}: brand outside viewport (${metrics.brand.left}..${metrics.brand.right})`);
++    return { route, width, ...metrics };
++  } finally {
++    await context.close();
++  }
++}
++
++// Colour maths for the theme glyph check. Values can come back as legacy
++// `rgb()/rgba()` or as `color(srgb ...)`; both are normalised to [r, g, b, a].
++function parseColor(value) {
++  const legacy = /rgba?\(([^)]+)\)/.exec(String(value || ''));
++  if (legacy) return legacy[1].split(/[\s,/]+/).filter(Boolean).map(Number);
++  const modern = /color\(srgb ([^)]+)\)/.exec(String(value || ''));
++  if (modern) {
++    const parts = modern[1].split(/[\s/]+/).filter(Boolean).map(Number);
++    return [parts[0] * 255, parts[1] * 255, parts[2] * 255, parts[3] ?? 1];
++  }
++  return null;
++}
++
++function relativeLuminance([r, g, b]) {
++  const lin = (channel) => {
++    const unit = channel / 255;
++    return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
++  };
++  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
++}
++
++function contrastRatio(foreground, background) {
++  if (!foreground || !background) return null;
++  const alpha = foreground[3] ?? 1;
++  const composited = alpha >= 1
++    ? foreground.slice(0, 3)
++    : [0, 1, 2].map((index) => foreground[index] * alpha + background[index] * (1 - alpha));
++  const [light, dark] = [relativeLuminance(composited), relativeLuminance(background.slice(0, 3))]
++    .sort((a, b) => b - a);
++  return (light + 0.05) / (dark + 0.05);
++}
++
++// Header glyph controls must stay legible on whatever surface the page paints
++// behind the bar. `--color-text` is the light theme's near-black, so on
++// /updates/ (dark canvas, light mode) and on the legacy /hard-texts/* bar the
++// theme glyph and the hamburger rendered #1a1a1a on #0e1116 (1.1:1) — controls
++// nobody can see. Every visible glyph must keep >=3:1 against its own surface.
++const headerControls = [
++  { id: 'theme', selector: 'header.astro-header #themeToggle', minSize: 44, glyph: 'icon' },
++  { id: 'menu', selector: 'header.astro-header #astroNavToggle', minSize: 44, glyph: 'self' },
++  { id: 'search', selector: 'header.astro-header #hCpBtnNav', minSize: 44, glyph: 'self' },
++];
++
++async function headerControlInkCase(browser, base, route, width, colorScheme) {
++  const context = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, colorScheme });
++  const page = await context.newPage();
++  try {
++    await page.goto(`${base}${route}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
++    await page.evaluate(async () => { if (document.fonts?.ready) await document.fonts.ready; }).catch(() => {});
++    // A real key press puts the document in keyboard-interaction mode, so the
++    // programmatic focus below reaches `:focus-visible` (a bare .focus() in a
++    // script-only session does not always match it).
++    await page.keyboard.press('Tab');
++    const measured = await page.evaluate(async (controls) => {
++      const readControl = (spec) => {
++        const control = document.querySelector(spec.selector);
++        if (!control) return { id: spec.id, missing: true };
++        const box = control.getBoundingClientRect();
++        const visible = box.width > 0 && box.height > 0
++          && getComputedStyle(control).visibility !== 'hidden'
++          && getComputedStyle(control).display !== 'none';
++        if (!visible) return { id: spec.id, hidden: true };
++        let ink = getComputedStyle(control).color;
++        let glyphs = null;
++        if (spec.glyph === 'icon') {
++          const icons = [...control.querySelectorAll('svg')];
++          const shown = icons.filter((icon) => Number(getComputedStyle(icon).opacity) > 0);
++          glyphs = { total: icons.length, visible: shown.length };
++          if (shown.length) ink = getComputedStyle(shown[0]).color;
++        }
++        let node = control;
++        let surface = null;
++        while (node) {
++          const background = getComputedStyle(node).backgroundColor;
++          if (background && background !== 'transparent' && !/rgba\(0, 0, 0, 0\)/.test(background)) { surface = background; break; }
++          node = node.parentElement;
++        }
++        return {
++          id: spec.id,
++          ink,
++          surface: surface || getComputedStyle(document.body).backgroundColor,
++          width: Math.round(box.width),
++          height: Math.round(box.height),
++          glyphs,
++        };
++      };
++      const readFocusRing = async (spec) => {
++        const control = document.querySelector(spec.selector);
++        if (!control) return null;
++        control.focus();
++        // The legacy cluster animates colour and outline over 300ms, so sample
++        // the settled state: a ring read mid-transition would be thinner than
++        // it really is and a glyph would be sampled between its two inks.
++        await new Promise((resolve) => setTimeout(resolve, 400));
++        // Snapshot before blurring: getComputedStyle is live, so reading it
++        // after blur() reports the unfocused `outline: none`.
++        const style = getComputedStyle(control);
++        const icon = spec.glyph === 'icon'
++          ? [...control.querySelectorAll('svg')].find((svg) => Number(getComputedStyle(svg).opacity) > 0)
++          : null;
++        const ring = {
++          id: spec.id,
++          focused: document.activeElement === control,
++          ink: icon ? getComputedStyle(icon).color : style.color,
++          style: style.outlineStyle,
++          width: parseFloat(style.outlineWidth) || 0,
++          color: style.outlineColor,
++        };
++        control.blur();
++        return ring;
++      };
++      // Sequential: focusing all three at once leaves only the last control
++      // focused, so the others would be measured with no ring at all.
++      const resting = controls.map(readControl);
++      const rings = [];
++      for (const spec of controls) rings.push(await readFocusRing(spec));
++      return {
++        dark: document.documentElement.classList.contains('dark'),
++        controls: resting,
++        rings,
++      };
++    }, headerControls);
++
++    const label = `header-ink:${route}:${width}:${colorScheme}`;
++    assert.equal(measured.dark, colorScheme === 'dark', `${label}: html.dark must follow the colour scheme`);
++    let checked = 0;
++    for (const control of measured.controls) {
++      if (control.missing) {
++        assert.equal(control.id, 'menu', `${label}: ${control.id} control is missing at this width`);
++        continue;
++      }
++      if (control.hidden) continue;
++      checked += 1;
++      const spec = headerControls.find((entry) => entry.id === control.id);
++      assert.ok(control.width >= spec.minSize && control.height >= spec.minSize, `${label}: ${control.id} smaller than ${spec.minSize}px (${control.width}x${control.height})`);
++      if (spec.glyph === 'icon') {
++        assert.equal(control.glyphs.visible, 1, `${label}: ${control.id} must show exactly one glyph, got ${control.glyphs.visible}/${control.glyphs.total}`);
++      }
++      const ratio = contrastRatio(parseColor(control.ink), parseColor(control.surface));
++      assert.ok(ratio !== null, `${label}: ${control.id} ink ${control.ink} on ${control.surface} is unreadable as colour`);
++      assert.ok(ratio >= 3, `${label}: ${control.id} glyph ${control.ink} on ${control.surface} is ${ratio.toFixed(2)}:1 (<3:1)`);
++      control.contrast = Number(ratio.toFixed(2));
++    }
++    for (const ring of measured.rings) {
++      if (!ring) continue;
++      const control = measured.controls.find((entry) => entry.id === ring.id);
++      if (!control || control.hidden || control.missing) continue;
++      assert.equal(ring.focused, true, `${label}: ${ring.id} did not take focus`);
++      assert.equal(ring.style, 'solid', `${label}: ${ring.id} focus ring is ${ring.style}`);
++      assert.ok(ring.width >= 2, `${label}: ${ring.id} focus ring is ${ring.width}px (<2px)`);
++      const ratio = contrastRatio(parseColor(ring.color), parseColor(control.surface));
++      assert.ok(ratio !== null, `${label}: ${ring.id} ring ${ring.color} is unreadable as colour`);
++      assert.ok(ratio >= 3, `${label}: ${ring.id} focus ring ${ring.color} on ${control.surface} is ${ratio.toFixed(2)}:1 (<3:1)`);
++      ring.contrast = Number(ratio.toFixed(2));
++      const inkRatio = contrastRatio(parseColor(ring.ink), parseColor(control.surface));
++      assert.ok(inkRatio !== null, `${label}: ${ring.id} focused ink ${ring.ink} is unreadable as colour`);
++      assert.ok(inkRatio >= 3, `${label}: ${ring.id} focused glyph ${ring.ink} on ${control.surface} is ${inkRatio.toFixed(2)}:1 (<3:1)`);
++      ring.inkContrast = Number(inkRatio.toFixed(2));
++    }
++    assert.ok(checked > 0, `${label}: no visible header control measured`);
++    return { route, width, colorScheme, ...measured, checked };
++  } finally {
++    await context.close();
++  }
++}
++
+ async function interactionCase(browser, base, contextSpec) {
+   const context = await browser.newContext({ viewport: { width: 390, height: 900 }, ...contextSpec.extra });
+   const page = await context.newPage();
+@@ -429,6 +644,8 @@ assert.ok(port > 0, 'failed to bind static server');
+ const base = `http://127.0.0.1:${port}`;
+ const browser = await chromium.launch({ headless: true });
+ const geometry = [];
++const desktopHeader = [];
++const headerInk = [];
+ const interactions = [];
+ const fallbackNavigation = [];
+ let alternateChrome = null;
+@@ -439,6 +656,16 @@ try {
+     }
+     interactions.push(await interactionCase(browser, base, contextSpec));
+   }
++  for (const route of ['/izbrannoe/', '/updates/']) {
++    for (const width of [1280, 1440]) desktopHeader.push(await desktopHeaderCase(browser, base, route, width));
++  }
++  for (const route of ['/izbrannoe/', '/updates/', '/hard-texts/genesis-6/']) {
++    for (const width of [390, 1440]) {
++      for (const colorScheme of ['light', 'dark']) {
++        headerInk.push(await headerControlInkCase(browser, base, route, width, colorScheme));
++      }
++    }
++  }
+   for (const mode of ['js-disabled', 'blocked-init']) {
+     for (const route of ['/izbrannoe/', '/updates/']) {
+       for (const width of [320, 390]) {
+@@ -470,11 +697,15 @@ const report = {
+     noJsAndBlockedInitFallbackLinks: true,
+     drawerBackgroundModalityAndTabTrap: true,
+     alternateMobileChromeCoordination: true,
++    headerControlInkLightAndDark: true,
++    headerFocusRingAndInk3to1: true,
+   },
+   geometry,
++  desktopHeader,
++  headerControlInk: headerInk,
+   interactions,
+   fallbackNavigation,
+   alternateChrome,
+ };
+ fs.writeFileSync(path.join(reportDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
+-console.log(`HEADER CLUSTER BROWSER CONTRACT: PASS (${geometry.length} geometry cases, ${interactions.length} interaction contexts, ${fallbackNavigation.length} fallback cases, alternateChrome=true)`);
++console.log(`HEADER CLUSTER BROWSER CONTRACT: PASS (${geometry.length} geometry cases, ${desktopHeader.length} desktop header cases, ${headerInk.length} header ink cases, ${interactions.length} interaction contexts, ${fallbackNavigation.length} fallback cases, alternateChrome=true)`);
+diff --git a/scripts/konfessii-3d-source-repro-contract.cjs b/scripts/konfessii-3d-source-repro-contract.cjs
+index f15f381..d69332d 100644
+--- a/scripts/konfessii-3d-source-repro-contract.cjs
++++ b/scripts/konfessii-3d-source-repro-contract.cjs
+@@ -6,6 +6,7 @@
+ const fs = require('node:fs');
+ const path = require('node:path');
+ const crypto = require('node:crypto');
++const { compareByteParity } = require('./lib/konfessii-byte-parity.cjs');
+ const root = path.resolve(__dirname, '..');
+ const app = path.join(root, '_build-tools', 'konfessii-baptizm', 'reconciled-app');
+ const generated = path.join(app, 'dist', 'index.html');
+@@ -20,37 +21,7 @@ for (const f of [generated, checkedIn, source, styles, template]) {
+ }
+ const generatedBytes = fs.readFileSync(generated);
+ const checkedInBytes = fs.readFileSync(checkedIn);
+-const generatedHash = crypto.createHash('sha256').update(generatedBytes).digest('hex');
+-const checkedInHash = crypto.createHash('sha256').update(checkedInBytes).digest('hex');
+-function lineAt(buffer, offset) {
+-  let line = 1;
+-  for (let i = 0; i < Math.min(offset, buffer.length); i += 1) {
+-    if (buffer[i] === 0x0a) line += 1;
+-  }
+-  return line;
+-}
+-function contextAt(buffer, offset) {
+-  const start = Math.max(0, offset - 96);
+-  const end = Math.min(buffer.length, offset + 160);
+-  return buffer.subarray(start, end).toString('utf8')
+-    .replaceAll(String.fromCharCode(13), '[CR]')
+-    .replaceAll(String.fromCharCode(10), '[LF]');
+-}
+-let firstDifference = null;
+-if (generatedHash !== checkedInHash) {
+-  const limit = Math.min(generatedBytes.length, checkedInBytes.length);
+-  let offset = 0;
+-  while (offset < limit && generatedBytes[offset] === checkedInBytes[offset]) offset += 1;
+-  firstDifference = {
+-    offset,
+-    generatedByte: offset < generatedBytes.length ? generatedBytes[offset] : null,
+-    checkedInByte: offset < checkedInBytes.length ? checkedInBytes[offset] : null,
+-    generatedLine: lineAt(generatedBytes, offset),
+-    checkedInLine: lineAt(checkedInBytes, offset),
+-    generatedContext: contextAt(generatedBytes, offset),
+-    checkedInContext: contextAt(checkedInBytes, offset),
+-  };
+-}
++const { generatedHash, checkedInHash, firstDifference } = compareByteParity(generatedBytes, checkedInBytes);
+ const parityReport = {
+   schemaVersion: 1,
+   status: firstDifference ? 'FAIL' : 'PASS',
+diff --git a/scripts/legacy-reference-inventory-audit.mjs b/scripts/legacy-reference-inventory-audit.mjs
+index 29ce324..fec8d3d 100644
+--- a/scripts/legacy-reference-inventory-audit.mjs
++++ b/scripts/legacy-reference-inventory-audit.mjs
+@@ -1,10 +1,11 @@
+ #!/usr/bin/env node
+ import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
+ import crypto from 'node:crypto';
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { createRequire } from 'node:module';
+-import { fileURLToPath } from 'node:url';
++import { fileURLToPath, pathToFileURL } from 'node:url';
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+ const require = createRequire(import.meta.url);
+@@ -65,6 +66,115 @@ function gitBlobSha1(bytes) {
+   return crypto.createHash('sha1').update(Buffer.concat([header, bytes])).digest('hex');
+ }
+ 
++const historicalBlobCache = new Map();
++const historicalFetchCache = new Map();
++const GIT_MAX_BUFFER = 128 * 1024 * 1024;
++
++function gitDiagnostic(result) {
++  const detail = String(result.stderr || result.error?.message || '')
++    .trim()
++    .split(/\r?\n/)
++    .filter(Boolean)
++    .slice(-2)
++    .join(' ');
++  return detail || `git exited ${result.status}`;
++}
++
++function checkoutIsShallow(root) {
++  const result = spawnSync('git', ['-C', root, 'rev-parse', '--is-shallow-repository'], {
++    encoding: 'utf8',
++    maxBuffer: GIT_MAX_BUFFER,
++  });
++  return result.status === 0 && result.stdout.trim() === 'true';
++}
++
++function historicalSnapshotError(entry, logicalPath, detail, kind, root = ROOT) {
++  const shallow = checkoutIsShallow(root);
++  const checkoutHint = shallow
++    ? ' This checkout is shallow; fetch the exact sourceCommit or deepen/full-fetch the history.'
++    : ' Fetch the exact sourceCommit or use a full-history checkout.';
++  if (kind === 'commit') {
++    return new Error(
++      `Missing historical snapshot evidence for ${logicalPath} at sourceCommit ${entry.sourceCommit}: `
++      + `the exact commit object is unavailable (${detail}).${checkoutHint} `
++      + 'Current mutable bytes are not a substitute for the recorded snapshot.',
++    );
++  }
++  return new Error(
++    `Historical snapshot evidence is invalid for ${logicalPath} at sourceCommit ${entry.sourceCommit}: `
++    + `${detail}.${checkoutHint} Verify that the recorded commit contains the recorded legacyPath; `
++    + 'do not substitute current mutable bytes.',
++  );
++}
++
++function readHistoricalSnapshot(entry, root = ROOT, options = {}) {
++  const logicalPath = normalizeRel(entry.legacyPath);
++  if (!/^[0-9a-f]{40}$/.test(entry.sourceCommit || '')) {
++    throw new Error(`Historical snapshot sourceCommit must be an exact 40-character SHA for ${logicalPath}`);
++  }
++  if (!logicalPath || logicalPath.includes('\0') || logicalPath.includes('\n') || logicalPath.includes('\r')) {
++    throw new Error(`Historical snapshot legacyPath is invalid for ${entry.sourceCommit}`);
++  }
++  const cacheKey = `${path.resolve(root)}\0${entry.sourceCommit}\0${logicalPath}`;
++  if (historicalBlobCache.has(cacheKey)) return historicalBlobCache.get(cacheKey);
++
++  const execute = (args, encoding = 'utf8') => spawnSync('git', ['-C', root, ...args], {
++    encoding,
++    maxBuffer: GIT_MAX_BUFFER,
++  });
++  const fetchHistorical = () => {
++    // Tests can provide an offline fetch implementation. Production retrieval is
++    // limited to the exact validated commit; no current file is ever substituted.
++    if (options.fetchExact) return options.fetchExact(entry.sourceCommit);
++    const fetchKey = `${path.resolve(root)}\0${entry.sourceCommit}`;
++    if (!historicalFetchCache.has(fetchKey)) {
++      const result = execute(['fetch', '--no-tags', 'origin', entry.sourceCommit]);
++      historicalFetchCache.set(fetchKey, { status: result.status, detail: gitDiagnostic(result) });
++    }
++    return historicalFetchCache.get(fetchKey);
++  };
++  const fetchFailure = (check, fetch) => `${gitDiagnostic(check)}; exact-sourceCommit fetch failed: ${fetch.detail || gitDiagnostic(fetch)}`;
++
++  let commitCheck = execute(['cat-file', '-e', `${entry.sourceCommit}^{commit}`]);
++  if (commitCheck.status !== 0) {
++    const fetch = fetchHistorical();
++    if (fetch.status !== 0) {
++      throw historicalSnapshotError(entry, logicalPath, fetchFailure(commitCheck, fetch), 'commit', root);
++    }
++    commitCheck = execute(['cat-file', '-e', `${entry.sourceCommit}^{commit}`]);
++  }
++  if (commitCheck.status !== 0) {
++    throw historicalSnapshotError(entry, logicalPath, gitDiagnostic(commitCheck), 'commit', root);
++  }
++
++  const blobSpec = `${entry.sourceCommit}:${logicalPath}`;
++  let blobCheck = execute(['cat-file', '-e', blobSpec]);
++  if (blobCheck.status !== 0) {
++    const fetch = fetchHistorical();
++    if (fetch.status !== 0) {
++      throw historicalSnapshotError(entry, logicalPath, fetchFailure(blobCheck, fetch), 'blob', root);
++    }
++    blobCheck = execute(['cat-file', '-e', blobSpec]);
++  }
++  if (blobCheck.status !== 0) {
++    throw historicalSnapshotError(entry, logicalPath, gitDiagnostic(blobCheck), 'blob', root);
++  }
++  const result = execute(['show', blobSpec], null);
++  if (result.status !== 0 || !Buffer.isBuffer(result.stdout)) {
++    throw historicalSnapshotError(entry, logicalPath, gitDiagnostic(result), 'blob', root);
++  }
++  historicalBlobCache.set(cacheKey, result.stdout);
++  return result.stdout;
++}
++
++function compareMetrics(entry, actual, label, problem) {
++  for (const [key, value] of Object.entries(actual)) {
++    if (entry[key] !== value) {
++      problem(`${entry.legacyPath}: ${label} ${key} drift (ledger=${entry[key]}, actual=${value})`);
++    }
++  }
++}
++
+ function decodeEntities(value) {
+   const named = new Map([
+     ['amp', '&'], ['lt', '<'], ['gt', '>'], ['quot', '"'], ['apos', "'"], ['nbsp', ' '],
+@@ -155,9 +265,15 @@ function validateNonBlockingDependency(dependency, evidenceToken, expectedAccess
+   if (dependency.evidenceToken !== evidenceToken) problem(`${dependency.path}: reviewed ${label} evidence token drifted`);
+ }
+ 
+-function validateLedger(ledger) {
++function validateLedger(ledger, options = {}) {
+   const problems = [];
+   const problem = (message) => problems.push(message);
++  const readHistorical = options.readHistorical || ((entry) => readHistoricalSnapshot(entry));
++  const readCurrentBytes = options.readCurrentBytes || ((full) => fs.readFileSync(full));
++  const resolveReference = options.resolveReference || ((profile) => (
++    resolveDeclaredLegacyReference(profile.data, { route: profile.route })
++  ));
++  const discover = options.discoverDependencies || discoverDependencies;
+ 
+   if (ledger.schemaVersion !== '1.0.0') problem('schemaVersion must be 1.0.0');
+   if (ledger.issue !== 62) problem('issue authority must remain #62');
+@@ -204,9 +320,20 @@ function validateLedger(ledger) {
+       problem(`${profile.legacyPath}: current route-profile authority is unresolved for an existing ledger reference`);
+     }
+ 
++    // The ledger is a historical snapshot, not a mutable current-app oracle.
++    // Validate its metrics against the exact blob at the recorded sourceCommit.
++    // Missing exact objects are fetched once; retrieval or validation still fails closed.
++    try {
++      const historicalBytes = readHistorical(entry);
++      const historical = htmlMetrics(historicalBytes.toString('utf8'), historicalBytes);
++      compareMetrics(entry, historical, 'historical snapshot', problem);
++    } catch (error) {
++      problem(`${profile.legacyPath}: ${error.message}`);
++    }
++
+     let resolvedReference;
+     try {
+-      resolvedReference = resolveDeclaredLegacyReference(profile.data, { route: profile.route });
++      resolvedReference = resolveReference(profile);
+     } catch (error) {
+       problem(`${profile.legacyPath}: reference storage invalid: ${error.message}`);
+       continue;
+@@ -221,18 +348,22 @@ function validateLedger(ledger) {
+       problem(`${profile.legacyPath}: reference must be a regular non-symlink file`);
+       continue;
+     }
+-    const bytes = fs.readFileSync(full);
++    const bytes = readCurrentBytes(full);
+     const actual = htmlMetrics(bytes.toString('utf8'), bytes);
+-    for (const [key, value] of Object.entries(actual)) {
+-      if (entry[key] !== value) problem(`${profile.legacyPath}: ${key} drift (ledger=${entry[key]}, actual=${value})`);
++    if (profile.currentDisposition.classification === 'migration-reference-only') {
++      // reference-only bytes are retained evidence and must remain immutable.
++      compareMetrics(entry, actual, 'current reference-only', problem);
+     }
++    // production-required/canonical/runtime-required files are current mutable
++    // render sources. Their current integrity belongs to the route's clean-build
++    // and browser contracts, not to the historical ledger hash.
+   }
+ 
+   const dependencies = Array.isArray(ledger.dependencies) ? ledger.dependencies : [];
+   const dependencyPaths = dependencies.map((item) => item.path);
+   if (new Set(dependencyPaths).size !== dependencyPaths.length) problem('duplicate dependency paths');
+   if (JSON.stringify([...dependencyPaths].sort()) !== JSON.stringify(dependencyPaths)) problem('dependencies must be sorted by path');
+-  const discovered = discoverDependencies();
++  const discovered = discover();
+   if (JSON.stringify(discovered.map((item) => item.path)) !== JSON.stringify(dependencyPaths)) {
+     const registered = new Set(dependencyPaths);
+     const current = new Set(discovered.map((item) => item.path));
+@@ -297,69 +428,97 @@ function validateLedger(ledger) {
+   return problems;
+ }
+ 
+-const manifest = readJson(MANIFEST_REL);
+-const ledger = {
+-  ...manifest,
+-  references: manifest.referenceShards.flatMap((relativePath) => readJson(relativePath).entries),
++export function runAudit() {
++  const manifest = readJson(MANIFEST_REL);
++  const ledger = {
++    ...manifest,
++    references: manifest.referenceShards.flatMap((relativePath) => readJson(relativePath).entries),
++  };
++  const problems = validateLedger(ledger);
++  assert.deepEqual(problems, [], `Legacy reference inventory audit failed:\n- ${problems.join('\n- ')}`);
++
++  const mutations = [
++    ['missing reference', (copy) => { copy.references.pop(); copy.summary.references--; }],
++    ['hash drift', (copy) => { copy.references[0].byteSha256 = '0'.repeat(64); }],
++    ['invalid snapshot classification', (copy) => { copy.references[0].classification = 'invalid-snapshot'; }],
++    ['unregistered dependency', (copy) => { copy.dependencies.pop(); copy.summary.dependencies--; }],
++    ['move enabled with blockers', (copy) => { copy.policy.moveAllowedWhenUnknownBlockers = true; }],
++    ['reviewed fixture relaundered as blocker', (copy) => {
++      const target = copy.dependencies.find((item) => item.path === 'scripts/audit-pro-source-corpus-test.js');
++      target.classification = 'unknown-blocker';
++      target.quarantineImpact = 'owner-decision-required';
++      copy.summary.dependencyUnknownBlockers++;
++    }],
++    ['reviewed dist contract relaundered as blocker', (copy) => {
++      const target = copy.dependencies.find((item) => item.path === 'scripts/dist-publication-audit.js');
++      target.classification = 'unknown-blocker';
++      target.quarantineImpact = 'owner-decision-required';
++      copy.summary.dependencyUnknownBlockers++;
++    }],
++    ['release dist reader reclassified as legacy writer', (copy) => {
++      const target = copy.dependencies.find((item) => item.path === 'scripts/release-candidate-lib.mjs');
++      target.access = 'writer';
++    }],
++    ['release fixture classified as quarantine dependency', (copy) => {
++      const target = copy.dependencies.find((item) => item.path === 'scripts/deployment-provenance-contract-test.mjs');
++      target.classification = 'migration-reference-only';
++    }],
++    ['obsolete writer reintroduction', (copy) => {
++      copy.dependencies.push({
++        path: 'scripts/legacy-generators/update-meta-git-history-v2.js',
++        access: 'writer',
++        classification: 'obsolete',
++        quarantineImpact: 'remove-or-repoint-before-move',
++        evidenceToken: 'articles/${slug}/index.html',
++        owner: 'legacy-reference-quarantine',
++      });
++      copy.dependencies.sort((a, b) => a.path.localeCompare(b.path));
++      copy.summary.dependencies++;
++      copy.summary.obsoleteWriters++;
++    }],
++  ];
++  for (const [label, mutate] of mutations) {
++    const copy = structuredClone(ledger);
++    mutate(copy);
++    assert.ok(validateLedger(copy).length > 0, `${label} mutation must fail closed`);
++  }
++
++  const current = collectProfiles().map((profile) => profile.currentDisposition);
++  const currentMigrationOnly = current.filter((item) => item.classification === 'migration-reference-only').length;
++  const currentProductionRequired = current.filter((item) => item.classification === 'production-required').length;
++  const currentUnknown = current.filter((item) => item.classification === 'unknown-blocker').length;
++
++  console.log(
++    `✅ Legacy reference inventory: ${ledger.summary.references} immutable references; `
++    + `current authority=${currentMigrationOnly} migration-only/${currentProductionRequired} production-required/${currentUnknown} unresolved; `
++    + `${ledger.summary.dependencies} dependencies; `
++    + `${ledger.summary.dependencyUnknownBlockers} dependency blockers; `
++    + `${mutations.length} adversarial mutations rejected`,
++  );
++}
++
++export {
++  compareMetrics,
++  collectProfiles,
++  htmlMetrics,
++  readHistoricalSnapshot,
++  validateLedger,
+ };
+-const problems = validateLedger(ledger);
+-assert.deepEqual(problems, [], `Legacy reference inventory audit failed:\n- ${problems.join('\n- ')}`);
+-
+-const mutations = [
+-  ['missing reference', (copy) => { copy.references.pop(); copy.summary.references--; }],
+-  ['hash drift', (copy) => { copy.references[0].byteSha256 = '0'.repeat(64); }],
+-  ['invalid snapshot classification', (copy) => { copy.references[0].classification = 'invalid-snapshot'; }],
+-  ['unregistered dependency', (copy) => { copy.dependencies.pop(); copy.summary.dependencies--; }],
+-  ['move enabled with blockers', (copy) => { copy.policy.moveAllowedWhenUnknownBlockers = true; }],
+-  ['reviewed fixture relaundered as blocker', (copy) => {
+-    const target = copy.dependencies.find((item) => item.path === 'scripts/audit-pro-source-corpus-test.js');
+-    target.classification = 'unknown-blocker';
+-    target.quarantineImpact = 'owner-decision-required';
+-    copy.summary.dependencyUnknownBlockers++;
+-  }],
+-  ['reviewed dist contract relaundered as blocker', (copy) => {
+-    const target = copy.dependencies.find((item) => item.path === 'scripts/dist-publication-audit.js');
+-    target.classification = 'unknown-blocker';
+-    target.quarantineImpact = 'owner-decision-required';
+-    copy.summary.dependencyUnknownBlockers++;
+-  }],
+-  ['release dist reader reclassified as legacy writer', (copy) => {
+-    const target = copy.dependencies.find((item) => item.path === 'scripts/release-candidate-lib.mjs');
+-    target.access = 'writer';
+-  }],
+-  ['release fixture classified as quarantine dependency', (copy) => {
+-    const target = copy.dependencies.find((item) => item.path === 'scripts/deployment-provenance-contract-test.mjs');
+-    target.classification = 'migration-reference-only';
+-  }],
+-  ['obsolete writer reintroduction', (copy) => {
+-    copy.dependencies.push({
+-      path: 'scripts/legacy-generators/update-meta-git-history-v2.js',
+-      access: 'writer',
+-      classification: 'obsolete',
+-      quarantineImpact: 'remove-or-repoint-before-move',
+-      evidenceToken: 'articles/${slug}/index.html',
+-      owner: 'legacy-reference-quarantine',
+-    });
+-    copy.dependencies.sort((a, b) => a.path.localeCompare(b.path));
+-    copy.summary.dependencies++;
+-    copy.summary.obsoleteWriters++;
+-  }],
+-];
+-for (const [label, mutate] of mutations) {
+-  const copy = structuredClone(ledger);
+-  mutate(copy);
+-  assert.ok(validateLedger(copy).length > 0, `${label} mutation must fail closed`);
++
++const invoked = process.argv[1]
++  && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
++function runContractTest() {
++  // Shared Files Guard already invokes this file directly on every pull request.
++  // A child process keeps imports side-effect free and prevents recursive tests.
++  const testPath = path.join(ROOT, 'scripts', 'legacy-reference-inventory-audit-contract-test.mjs');
++  const result = spawnSync(process.execPath, [testPath], { cwd: ROOT, stdio: 'inherit' });
++  if (result.error) throw result.error;
++  if (result.status !== 0) {
++    throw new Error(`Legacy inventory contract test failed (status=${result.status}, signal=${result.signal || 'none'})`);
++  }
+ }
+ 
+-const current = collectProfiles().map((profile) => profile.currentDisposition);
+-const currentMigrationOnly = current.filter((item) => item.classification === 'migration-reference-only').length;
+-const currentProductionRequired = current.filter((item) => item.classification === 'production-required').length;
+-const currentUnknown = current.filter((item) => item.classification === 'unknown-blocker').length;
+-
+-console.log(
+-  `✅ Legacy reference inventory: ${ledger.summary.references} immutable references; `
+-  + `current authority=${currentMigrationOnly} migration-only/${currentProductionRequired} production-required/${currentUnknown} unresolved; `
+-  + `${ledger.summary.dependencies} dependencies; `
+-  + `${ledger.summary.dependencyUnknownBlockers} dependency blockers; `
+-  + `${mutations.length} adversarial mutations rejected`,
+-);
++if (invoked) {
++  runAudit();
++  runContractTest();
++}
+diff --git a/scripts/lib/mixed-script-tokens.js b/scripts/lib/mixed-script-tokens.js
+index 65ba0c8..659e485 100644
+--- a/scripts/lib/mixed-script-tokens.js
++++ b/scripts/lib/mixed-script-tokens.js
+@@ -29,7 +29,9 @@ function mixedScriptHtml(html) {
+     if (PROTECTED.has(node.tagName)) return;
+     if (node.nodeName === '#text') add(node.value, 'text');
+     for (const attr of node.attrs || []) {
+-      if (READABLE_ATTRS.has(attr.name)) add(attr.value, attr.name);
++      const buttonValue = node.tagName === 'input' && attr.name === 'value' && /^(button|submit|reset)$/i.test(node.attrs.find(a => a.name === 'type')?.value || '');
++      const optionLabel = ['option', 'optgroup'].includes(node.tagName) && attr.name === 'label';
++      if (READABLE_ATTRS.has(attr.name) || buttonValue || optionLabel) add(attr.value, attr.name);
+     }
+     if (node.tagName === 'meta') {
+       const key = node.attrs.find(a => a.name === 'name' || a.name === 'property')?.value || '';
+@@ -38,7 +40,7 @@ function mixedScriptHtml(html) {
+     }
+     for (const child of node.childNodes || []) visit(child);
+   }
+-  visit(parse(String(html || '')));
++  visit(parse(String(html || ''), { scriptingEnabled: false }));
+   return [...results.values()];
+ }
+ 
+@@ -62,6 +64,25 @@ function assertMixedScriptContract({ html = false } = {}) {
+     { surface: 'aria-label', token: 'hе' },
+   ]);
+   assert.deepEqual(mixedScriptHtml('<p>Чеку; he; PDF-архив</p><img src="/Чекy.png"><code>Чекy</code>'), []);
++  const mixedEntity = 'h&#1077;';
++  for (const [markup, surface] of [
++    ['<body><noscript>' + mixedEntity + '</noscript>', 'text'],
++    ['<input type=submit value=' + mixedEntity + '>', 'value'],
++    ['<input type=BUTTON value=' + mixedEntity + '>', 'value'],
++    ['<input type=reset value=' + mixedEntity + '>', 'value'],
++    ['<option label=' + mixedEntity + '>OK</option>', 'label'],
++    ['<optgroup label=' + mixedEntity + '></optgroup>', 'label'],
++  ]) {
++    assert.deepEqual(mixedScriptHtml(markup), [{ surface, token: 'h\u0435' }]);
++  }
++  for (const markup of [
++    '<body><noscript><code>' + mixedEntity + '</code></noscript>',
++    '<input type=hidden value=' + mixedEntity + '>',
++    '<input type=text value=' + mixedEntity + '>',
++    '<div label=' + mixedEntity + '></div>',
++  ]) {
++    assert.deepEqual(mixedScriptHtml(markup), []);
++  }
+ }
+ 
+ module.exports = { mixedScriptTokens, mixedScriptHtml, assertMixedScriptContract };
+diff --git a/scripts/reader-projection-browser-contract.mjs b/scripts/reader-projection-browser-contract.mjs
+index f5c68f7..583292b 100644
+--- a/scripts/reader-projection-browser-contract.mjs
++++ b/scripts/reader-projection-browser-contract.mjs
+@@ -444,6 +444,129 @@ async function runPrintPolicyCase(browser, origin, checks) {
+   }
+ }
+ 
++async function runSummaryPublicationCase(browser, origin, checks) {
++  for (const [id, route] of [
++    ['nagornaya', '/nagornaya/chast-1/'],
++    ['herm', '/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/'],
++  ]) {
++    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
++    try {
++      const page = await context.newPage();
++      await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
++      const toggle = page.locator('.summary-card[data-gb-summary-owner="1"] .gb-summary-toggle').first();
++      await toggle.waitFor();
++      await page.waitForFunction(() => window.GBReaderProjection && document.querySelector(
++        '.summary-card[data-reader-summary="include"][data-gb-summary-open="false"] .gb-summary-motion[inert]'));
++      const snapshot = () => page.evaluate(() => {
++        const api = GBReaderProjection;
++        const card = document.querySelector('.summary-card[data-gb-summary-owner="1"]');
++        const list = card.querySelector('.summary-card__body');
++        const panel = list.parentElement;
++        const theses = [...list.querySelectorAll(':scope > li')].map(e => e.textContent.replace(/\s+/g,' ').trim());
++        return { open: card.dataset.gbSummaryOpen, hidden: panel.getAttribute('aria-hidden'), inert: panel.inert,
++          print: api.getPrintNodes().filter(e => list.contains(e)).map(e => e.textContent.replace(/\s+/g,' ').trim()),
++          search: api.getSearchText(), tts: api.getTtsSegments().filter(s => list.contains(s.element)).map(s => s.text),
++          theses, speakable: api.getEffectiveSpeakableSelectors() };
++      });
++      const closed = await snapshot();
++      await toggle.focus(); await page.keyboard.press('Enter');
++      const open = await snapshot();
++      record(checks, 'summary-publication-' + id, 'print-search', 'canonical summary paper/search independent of fold; speech and screen disclosure unchanged',
++        closed.open === 'false' && closed.hidden === 'true' && closed.inert && open.open === 'true' && open.hidden === 'false' && !open.inert &&
++        closed.theses.length === 5 && JSON.stringify(closed.theses) === JSON.stringify(open.theses) &&
++        JSON.stringify(closed.print) === JSON.stringify(open.print) && JSON.stringify(closed.print) === JSON.stringify(closed.theses) &&
++        closed.search === open.search && closed.theses.every(t => closed.search.includes(t)) &&
++        closed.tts.length === 0 && open.tts.length === 5 &&
++        JSON.stringify(closed.speakable) === JSON.stringify(open.speakable), { closed, open });
++      await page.keyboard.press('Space');
++      const reclosed = await snapshot();
++      record(checks, 'summary-publication-reclosed-' + id, 'print-search', 'keyboard reclosure restores all projections',
++        JSON.stringify(reclosed) === JSON.stringify(closed), { route, print: reclosed.print, tts: reclosed.tts });
++      const negative = await page.evaluate(() => {
++        const api = GBReaderProjection;
++        const card = document.querySelector('.summary-card[data-gb-summary-owner="1"]');
++        const list = card.querySelector('.summary-card__body');
++        const panel = list.parentElement;
++        const root = api.getRoot();
++        const button = card.querySelector('.gb-summary-toggle');
++        const attrs = ['hidden', 'data-reader-exclude', 'data-search-policy', 'data-print-policy', 'data-no-speech'];
++        const previous = attrs.map(name => [name, panel.getAttribute(name)]);
++        const screen = () => [card.dataset.gbSummaryOpen, panel.getAttribute('aria-hidden'), panel.inert, button.getAttribute('aria-expanded')];
++        const closedScreen = JSON.stringify(['false', 'true', true, 'false']);
++        const beforeScreen = screen();
++        const fixture = document.createElement('li');
++        fixture.innerHTML = '<p id="summary-projection-positive">SUMMARY_POSITIVE <span hidden>SUMMARY_INLINE_HIDDEN</span><span data-search-policy="exclude">SUMMARY_INLINE_SEARCH</span></p>' +
++          '<p id="summary-projection-hidden" hidden>SUMMARY_HIDDEN</p><p id="summary-projection-aria" aria-hidden="true" data-print-policy="include">SUMMARY_ARIA</p>' +
++          '<p id="summary-projection-reader" data-reader-exclude>SUMMARY_READER</p><p id="summary-projection-search" data-search-policy="exclude">SUMMARY_SEARCH_ONLY_EXCLUDE</p>' +
++          '<p id="summary-projection-print" data-print-policy="exclude">SUMMARY_PRINT_ONLY_EXCLUDE</p><div class="quiz-wrapper"><p id="summary-projection-quiz">SUMMARY_QUIZ</p></div>';
++        const fake = document.createElement('section');
++        fake.innerHTML = '<div class="gb-summary-motion" aria-hidden="true" inert><p id="summary-projection-fake">SUMMARY_FAKE</p></div>';
++        const restore = () => previous.forEach(([name, value]) => value === null ? panel.removeAttribute(name) : panel.setAttribute(name, value));
++        const capture = () => {
++          api.refresh();
++          const print = api.getPrintNodes().filter(e => fixture.contains(e) || fake.contains(e)).map(e => e.id);
++          const search = api.getSearchText();
++          const tts = api.getTtsSegments().some(s => fixture.contains(s.element) || fake.contains(s.element));
++          return { print, searchPositive: search.includes('SUMMARY_POSITIVE'),
++            searchPrintOnly: search.includes('SUMMARY_PRINT_ONLY_EXCLUDE'),
++            searchLeak: /SUMMARY_(?:INLINE_HIDDEN|INLINE_SEARCH|HIDDEN|ARIA|READER|SEARCH_ONLY_EXCLUDE|QUIZ|FAKE)/.test(search),
++            tts, noSpeech: panel.hasAttribute('data-no-speech'), closed: JSON.stringify(screen()) === closedScreen };
++        };
++        const states = {};
++        // Each override is tested on the same closed, genuinely owned panel;
++        // refresh() materializes data-no-speech from data-reader-exclude.
++        // Restore authored AND derived attributes between independent fixtures.
++        try {
++          list.append(fixture); root.append(fake);
++          for (const [name, attr, value] of [
++            ['normal', null, null], ['hidden', 'hidden', ''],
++            ['reader-exclude', 'data-reader-exclude', ''],
++            ['search-exclude', 'data-search-policy', 'exclude'],
++            ['print-exclude', 'data-print-policy', 'exclude'],
++            ['no-speech', 'data-no-speech', ''],
++          ]) {
++            restore();
++            if (attr) panel.setAttribute(attr, value);
++            states[name] = capture();
++          }
++          restore();
++          const target = button.getAttribute('aria-controls');
++          try {
++            button.setAttribute('aria-controls', target + '-unrelated');
++            states.mismatched = capture();
++          } finally {
++            button.setAttribute('aria-controls', target);
++          }
++          states.restored = capture();
++        } finally {
++          restore(); fixture.remove(); fake.remove(); api.refresh();
++        }
++        return { states, unmodified: previous.every(([, value]) => value === null),
++          closedBefore: JSON.stringify(beforeScreen) === closedScreen,
++          closedAfter: JSON.stringify(screen()) === closedScreen,
++          attrsRestored: previous.every(([name, value]) => panel.getAttribute(name) === value),
++          noFixtureLeak: !/SUMMARY_(?:POSITIVE|INLINE_HIDDEN|INLINE_SEARCH|HIDDEN|ARIA|READER|SEARCH_ONLY_EXCLUDE|PRINT_ONLY_EXCLUDE|QUIZ|FAKE)/.test(api.getSearchText()) };
++      });
++      const permittedPrint = ['summary-projection-positive','summary-projection-search'];
++      const statePass = (state, print, search) => state?.closed === true &&
++        JSON.stringify(state.print) === JSON.stringify(print ? permittedPrint : []) &&
++        state.searchPositive === search && state.searchPrintOnly === search && !state.searchLeak && !state.tts;
++      for (const [name, print, search] of [
++        ['normal', true, true], ['hidden', false, false], ['reader-exclude', false, false],
++        ['search-exclude', true, false], ['print-exclude', false, true], ['no-speech', false, false], ['mismatched', false, false],
++      ]) {
++        record(checks, 'summary-publication-' + (name === 'normal' ? 'negative-' : 'precedence-' + name + '-') + id,
++          'print-search', 'owned fold respects nested/fake exclusions and explicit panel policy: ' + name,
++          negative.unmodified && negative.closedBefore && statePass(negative.states[name], print, search) &&
++          negative.states[name].noSpeech === (name === 'reader-exclude' || name === 'no-speech'), negative.states[name]);
++      }
++      record(checks, 'summary-publication-precedence-restored-' + id, 'print-search', 'restore exact panel policy; remove diagnostic fixtures; preserve closed disclosure',
++        negative.attrsRestored && negative.closedAfter && negative.noFixtureLeak && statePass(negative.states.restored, true, true) &&
++        !negative.states.restored.noSpeech, negative);
++    } finally { await context.close(); }
++  }
++}
++
+ async function runSpeakableAuthorityCase(browser, origin, checks) {
+   // 1. No-runtime positive control: /articles/lot-i-sodom/ ships all 4 canonical
+   // selectors and every selector resolves to allowed in-scope nodes even without JS.
+@@ -677,6 +800,7 @@ try {
+   }
+   await runBridgeCase(browser, origin, checks);
+   await runPrintPolicyCase(browser, origin, checks);
++  await runSummaryPublicationCase(browser, origin, checks);
+   await runSpeakableAuthorityCase(browser, origin, checks);
+ } finally {
+   await browser.close();
+diff --git a/scripts/reader-projection-source-contract.mjs b/scripts/reader-projection-source-contract.mjs
+index 53e9233..8f4bfd7 100644
+--- a/scripts/reader-projection-source-contract.mjs
++++ b/scripts/reader-projection-source-contract.mjs
+@@ -104,6 +104,7 @@ check('RP-PRINT-01', 'print-search', 'Print owner remains separate', has(text.pr
+ check('RP-PRINT-02', 'print-search', 'Projection provides print order without geometry', has(text.projection, 'function getPrintNodes') && !has(text.projection, 'getBoundingClientRect'), 'semantic print API');
+ check('RP-PRINT-03', 'print-search', 'Projection search output is normalized', has(text.projection, "normalizeText(blockElements(root, 'search').map((element) => blockText(element, 'search')).join(' '))"), 'search normalization');
+ check('RP-PRINT-04', 'print-search', 'Pagefind ignore remains a policy exclusion', count(text.projection, /\[data-pagefind-ignore\]/g) >= 1, 'Pagefind exclusion');
++check('RP-SUMMARY-01', 'print-search', 'Only owned canonical disclosure fold may be ignored for publication projections', has(text.projection, 'function isFoldOnlyExclusion') && has(text.projection, 'data-gb-summary-owner="1"') && has(text.projection, 'policy !== \'print\' && policy !== \'search\'') && has(text.projection, 'aria-controls') && has(text.projection, 'ancestor.matches(NON_FOLD_EXCLUSIONS)') && has(text.projection, 'button.gb-summary-toggle'), 'typed fold boundary');
+ check('RP-LIFE-01', 'lifecycle', 'Projection initializes at DOMContentLoaded', has(text.projection, 'DOMContentLoaded'), 'DOMContentLoaded');
+ check('RP-LIFE-02', 'lifecycle', 'Projection initializes on Astro navigation', has(text.projection, 'astro:page-load'), 'Astro lifecycle');
+ check('RP-LIFE-03', 'lifecycle', 'Projection initializes on pageshow', has(text.projection, "window.addEventListener('pageshow'"), 'pageshow');
+diff --git a/src/components/home/HomeSections/Updates.astro b/src/components/home/HomeSections/Updates.astro
+index 48a2133..a9d0302 100644
+--- a/src/components/home/HomeSections/Updates.astro
++++ b/src/components/home/HomeSections/Updates.astro
+@@ -29,9 +29,13 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
+       <div class="ed-archive-viewport" data-ed-viewport tabindex="0" role="region"
+         aria-roledescription="карусель" aria-label="Последние изменения исследований">
+         <div class="ed-archive-track">
++          {/* Slides keep the native <article> role: role="group" is not an
++              allowed override for <article> in ARIA in HTML, so the slide
++              semantics ride on aria-roledescription, which the implicit role
++              already supports. */}
+           {recent.map((item) => (
+             <article class="ed-archive-entry" data-ed-entry data-ed-kind={item.kind}
+-              role="group" aria-roledescription="слайд" aria-label={item.headline}>
++              aria-roledescription="слайд" aria-label={item.headline}>
+               <div class="ed-archive-art">
+                 <img src={'/images/editorial/' + item.artwork} width="1100" height="733" alt=""
+                   loading="lazy" decoding="async" />
+@@ -88,9 +92,25 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
+   }
+   body.home-page #obnovleniya-issledovaniy .ed-archive-filters {
+     display:flex; gap:8px; overflow-x:auto; white-space:nowrap;
+-    scrollbar-width:none; margin:16px 0; min-width:0;
++    scrollbar-width:none; margin:8px 0; min-width:0;
++    /* 6px block padding keeps the 3px focus ring inside the scroll box. */
++    padding-block:6px; scroll-padding-inline:10px; overscroll-behavior-x:contain;
+   }
+   body.home-page #obnovleniya-issledovaniy .ed-archive-filters::-webkit-scrollbar { display:none; }
++  body.home-page #obnovleniya-issledovaniy .ed-archive-filters::after {
++    content:''; flex:0 0 8px;
++  }
++  /* Fade only the edge that really hides chips, so a row that fits stays clean.
++     The script writes data-edge-start / data-edge-end on scroll and resize. */
++  body.home-page #obnovleniya-issledovaniy .ed-archive-filters[data-edge-end="1"] {
++    mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 20px),transparent 100%);
++  }
++  body.home-page #obnovleniya-issledovaniy .ed-archive-filters[data-edge-start="1"] {
++    mask-image:linear-gradient(to right,transparent 0,#000 20px);
++  }
++  body.home-page #obnovleniya-issledovaniy .ed-archive-filters[data-edge-start="1"][data-edge-end="1"] {
++    mask-image:linear-gradient(to right,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);
++  }
+   body.home-page #obnovleniya-issledovaniy .ed-archive-filters button {
+     flex:0 0 auto; min-height:44px; display:inline-flex; align-items:center;
+     justify-content:center; padding:9px 13px; border:1px solid var(--ed-line);
+@@ -211,14 +231,6 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
+       font:650 12px/1.3 var(--f-ui,system-ui,sans-serif);
+     }
+   }
+-  @media (max-width:360px) {
+-    body.home-page #obnovleniya-issledovaniy .ed-archive-filters {
+-      mask-image:linear-gradient(to right,#000 0%,#000 calc(100% - 10px),transparent);
+-    }
+-    body.home-page #obnovleniya-issledovaniy .ed-archive-filters.has-scrolled-start {
+-      mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 10px),transparent);
+-    }
+-  }
+   @media (prefers-reduced-motion:reduce) {
+     body.home-page #obnovleniya-issledovaniy .ed-archive-viewport { scroll-behavior:auto!important; }
+   }
+@@ -241,10 +253,32 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
+     const next = root.querySelector('[data-ed-next]');
+     const counter = root.querySelector('[data-ed-counter]');
+     if (!viewport || !cards.length || !prev || !next || !counter) return;
++    // Below ~430px the chip row scrolls sideways. Mark the edges that really
++    // hide content so the fade is neither missing (clipped label) nor a lie
++    // (fade on a row that fits).
+     const filterStrip = filters[0]?.parentElement;
+-    const paintFilterEdge = () => filterStrip?.classList.toggle('has-scrolled-start',filterStrip.scrollLeft > 4);
+-    filterStrip?.addEventListener('scroll',paintFilterEdge,{passive:true});
+-    paintFilterEdge();
++    const paintFilterEdges = () => {
++      if (!filterStrip) return;
++      const hidden = filterStrip.scrollWidth - filterStrip.clientWidth;
++      filterStrip.dataset.edgeStart = filterStrip.scrollLeft > 2 ? '1' : '0';
++      filterStrip.dataset.edgeEnd = hidden > 2 && filterStrip.scrollLeft < hidden - 2 ? '1' : '0';
++    };
++    // A half-visible chip must become fully readable once it is the selected
++    // filter: centre it without moving the page.
++    const revealFilter = (button) => {
++      if (!filterStrip) return;
++      const strip = filterStrip.getBoundingClientRect();
++      const chip = button.getBoundingClientRect();
++      const inset = 10;
++      if (chip.left >= strip.left + inset && chip.right <= strip.right - inset) return;
++      filterStrip.scrollLeft += chip.left - strip.left - (strip.width - chip.width) / 2;
++      paintFilterEdges();
++    };
++    filterStrip?.addEventListener('scroll',paintFilterEdges,{passive:true});
++    paintFilterEdges();
++    if (typeof ResizeObserver === 'function' && filterStrip) {
++      new ResizeObserver(paintFilterEdges).observe(filterStrip);
++    }
+     let visible = cards.slice();
+     let active = 0;
+     const isMobile = () => window.matchMedia('(max-width:760px)').matches;
+@@ -346,6 +380,7 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
+     const selectFilter = (button) => {
+       const filter = button.dataset.edFilter;
+       filters.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
++      revealFilter(button);
+       visible = cards.filter(card => filter === 'all' || card.dataset.edKind === filter);
+       cards.forEach(card => { card.hidden = !visible.includes(card); });
+       viewport.scrollLeft = 0;
+@@ -388,6 +423,7 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
+           repaint();
+         });
+       }
++      paintFilterEdges();
+       repaint();
+     }, { passive:true });
+     repaint();
+diff --git a/src/components/ui/Header.astro b/src/components/ui/Header.astro
+index 3b0331b..5fb7cd0 100644
+--- a/src/components/ui/Header.astro
++++ b/src/components/ui/Header.astro
+@@ -304,13 +304,31 @@ const drawerLinks = [
+       padding: 0;
+       list-style: none;
+     }
++    /* One ink for the whole header cluster. The brand and the section links
++       have always read it; the theme glyph was the only control that did not,
++       so on a page whose canvas is dark while the site stays in light mode
++       (`/updates/` paints `#0e1116` behind this bar) it fell back to the light
++       theme's `--color-text` and rendered `#1a1a1a` on `#0e1116` (1.1:1).
++       Dark mode keeps its gold sun (css/site.css). */
++    .astro-header {
++      --header-ink: var(--astro-color-text, #e8e3d5);
++      --header-focus: var(--color-accent, #8a5a2b);
++    }
++    :global(body.page-izbrannoe) .astro-header {
++      --header-ink: var(--h-ink, #1a1714);
++    }
++    /* The light theme's accent is a dark burgundy: a 2px ring of it on a dark
++       header canvas (#0e1116 behind /updates/ and the legacy /hard-texts/*
++       bar) is 2.03:1, so keyboard focus was effectively invisible there. The
++       ink is legible on the bar by construction (same guarantee as above), so
++       light theme rings follow it; dark theme keeps the gold accent. */
++    html:not(.dark) .astro-header {
++      --header-focus: var(--header-ink);
++    }
+     .astro-header__nav a {
+-      color: var(--astro-color-text, #e8e3d5);
++      color: var(--header-ink);
+       text-decoration: none;
+     }
+-    :global(body.page-izbrannoe) .astro-header__nav a {
+-      color: var(--h-ink, #1a1714);
+-    }
+     .astro-header__nav a:hover,
+     .astro-header__nav a:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
+     .astro-header__brand {
+@@ -318,6 +336,19 @@ const drawerLinks = [
+       overflow: hidden;
+       text-overflow: ellipsis;
+       white-space: nowrap;
++      color: var(--header-ink);
++    }
++    html:not(.dark) .astro-header .theme-toggle svg {
++      color: var(--header-ink);
++    }
++    /* Resting colour stays muted (css/command-palette.css); the highlighted
++       state has to use the header ink, because `--h-ink`'s #1a1714 fallback
++       painted this glyph near-black on the dark /updates/ canvas — the control
++       faded out exactly when focused. */
++    .astro-header__controls .gb-nav-search-icon:hover,
++    .astro-header__controls .gb-nav-search-icon:focus,
++    .astro-header__controls .gb-nav-search-icon:focus-visible {
++      color: var(--header-ink);
+     }
+     .gb-nav-action-icon { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; color: var(--color-text-muted, #6b7280); border:1px solid var(--color-border, rgba(0,0,0,.10)); border-radius:10px; background: var(--color-surface, #fffdf8); text-decoration:none; transition: color .15s, border-color .15s; }
+     .gb-nav-action-icon:hover { color: var(--color-accent, #8a5a2b); border-color: var(--color-accent, #8a5a2b); }
+@@ -336,7 +367,10 @@ const drawerLinks = [
+       border: 0;
+       border-radius: 10px;
+       background: transparent;
+-      color: var(--color-text, var(--h-ink, #e8e3d5));
++      /* Same ink as the brand and nav: on a dark header surface (the /updates/
++         canvas, the legacy bar of /hard-texts/*) --color-text is the light
++         theme's near-black and the hamburger disappeared into the bar. */
++      color: var(--header-ink);
+       cursor: pointer;
+       touch-action: manipulation;
+     }
+@@ -382,7 +416,7 @@ const drawerLinks = [
+     .astro-header__controls.mobile-controls .theme-toggle:focus-visible,
+     .astro-header__controls.mobile-controls .gb-nav-action-icon:focus-visible,
+     .astro-header__controls.mobile-controls .astro-header__menu-btn:focus-visible {
+-      outline: 2px solid var(--color-accent, #8a5a2b) !important;
++      outline: 2px solid var(--header-focus) !important;
+       outline-offset: 2px !important;
+       border-radius: 10px !important;
+     }
+diff --git a/src/lib/asset-version.js b/src/lib/asset-version.js
+index 13a5a85..5970f88 100644
+--- a/src/lib/asset-version.js
++++ b/src/lib/asset-version.js
+@@ -20,7 +20,7 @@ export const ASSET_VERSIONS = {
+   'js/bookmark-engine.js': 'e7d193e0',
+   'js/enhancements.js': '72ed09b1',
+   'js/floating-cluster-controller.js': '738ca853',
+-  'js/glossary.js': '96636792',
++  'js/glossary.js': '44a1e122',
+   'js/highlights.js': 'e4089643',
+   'js/nagornaya-bar-extras.js': '0d09c638',
+   'js/nagornaya-mobile-toc.js': 'c18bb8f0',
+diff --git a/src/pages/izbrannoe/index.astro b/src/pages/izbrannoe/index.astro
+index 20ea6d3..ed311b7 100644
+--- a/src/pages/izbrannoe/index.astro
++++ b/src/pages/izbrannoe/index.astro
+@@ -20,7 +20,6 @@ const jsonLd = {
+   ogType="website"
+   robots="noindex, follow"
+   bodyClass="page-izbrannoe"
+-  legacyStylesheets={["/css/home.css"]}
+   mainClass="izbrannoe-main"
+   jsonLd={jsonLd}
+ >
+@@ -215,16 +214,29 @@ const jsonLd = {
+   </script>
+ 
+   <style is:global>
+-    /* ── /izbrannoe/ premium (uses home.css vars: --h-bg/--h-ink/--h-accent/--h-border/--f-*) ── */
+-    body.page-izbrannoe{background:var(--h-bg,#f8f5f0);color:var(--h-ink,#1a1714)}
++    /* ── /izbrannoe/ premium ────────────────────────────────────────────────
++       This page used to pull the whole legacy css/home.css bundle just for its
++       --h-… and --f-… tokens. That bundle also carries the legacy .h-navbar rules,
++       which matched the shared Astro header and reshaped it: at >=1280px the
++       nav wrapped onto a second row, sat 14px above the brand baseline and
++       painted the bar with the legacy glass background. The tokens below are
++       the same values home.css declared, so the page keeps its palette without
++       loading a stylesheet that forks the site chrome. */
++    body.page-izbrannoe{
++      --h-bg:#f8f5f0;--h-ink:#1a1714;--h-accent:#7c2d2d;--h-accent-dim:#9b3c3c;
++      --h-muted:#6b645e;--h-border:#e4ddd5;--h-surface:#f3ede5;--h-glass:rgba(248,245,240,.72);
++      --f-serif:"Playfair Display",Georgia,serif;--f-body:"Cormorant Garamond",Georgia,serif;
++      --f-ui:"Inter",system-ui,sans-serif;
++      background:var(--h-bg);color:var(--h-ink);
++    }
++    html.dark body.page-izbrannoe{
++      --h-bg:#171411;--h-ink:#f5ede0;--h-accent:#d97a6c;--h-accent-dim:#e08c80;
++      --h-muted:#a8a29e;--h-border:#2e2923;--h-surface:#1e1a16;--h-glass:rgba(23,20,17,.72);
++    }
+     body.page-izbrannoe .astro-shell{min-height:100vh;display:flex;flex-direction:column}
+-    /* Header: home.css даёт .h-navbar (fixed) и .h-nav-links; добираем brand и отступ */
+-    body.page-izbrannoe .h-navbar{position:sticky;top:0;background:var(--h-glass,rgba(248,245,240,.85));backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--h-border);padding:0 clamp(16px,4vw,32px);gap:18px;justify-content:space-between}
+-    body.page-izbrannoe .h-brand{font-family:var(--f-serif,Georgia,serif);font-size:16px;font-weight:700;color:var(--h-ink);text-decoration:none;white-space:nowrap;letter-spacing:.01em}
+-    body.page-izbrannoe .h-brand:hover{color:var(--h-accent)}
+-    body.page-izbrannoe .astro-header__nav{flex:1;display:flex;justify-content:center}
+-    body.page-izbrannoe .mobile-controls{display:inline-flex;align-items:center;gap:8px}
+-    @media (max-width:720px){ body.page-izbrannoe .astro-header__nav{display:none} }
++    /* Header ink for this page is declared once in Header.astro (--header-ink
++       reads --h-ink for body.page-izbrannoe), so brand, nav links and the
++       theme glyph all follow the same token instead of being re-coloured here. */
+ 
+     .izbrannoe-main{max-width:1080px;width:100%;margin:0 auto;padding:clamp(28px,5vw,56px) clamp(16px,4vw,32px) 72px;flex:1}
+     .izbrannoe-head{margin-bottom:30px}
+diff --git a/src/pages/updates/index.astro b/src/pages/updates/index.astro
+index 0c0bbea..5dc8faf 100644
+--- a/src/pages/updates/index.astro
++++ b/src/pages/updates/index.astro
+@@ -21,7 +21,11 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
+       <h1>Обновления исследований</h1>
+       <p>На этой странице собраны только содержательные изменения уже опубликованных работ: новые проверяемые свидетельства, исправления фактических ошибок и пересмотр выводов. Опечатки и технические правки сюда не попадают. Первоначальные адреса статей остаются прежними.</p>
+     </header>
+-    <section aria-label="Опубликованные обновления" data-update-archive>
++    <section aria-labelledby="updates-archive-title" data-update-archive>
++      {/* The archive needs a real heading: without it the card titles (h3) jump
++          from the page h1 and screen-reader users lose the section landmark
++          name. The heading is visually hidden so the design stays intact. */}
++      <h2 class="sr-only" id="updates-archive-title">Опубликованные обновления</h2>
+       {publishedEditorialUpdates.length ? (
+         <>
+           <div class="editorial-updates-page__filters" role="group" aria-label="Типы обновлений">
+@@ -96,6 +100,17 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
+   .editorial-updates-page__filters {
+     display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;
+   }
++  /* Fade only the edge that hides chips; the script writes the data attributes
++     from the real scroll geometry, so a row that fits is never faded. */
++  .editorial-updates-page__filters[data-edge-end="1"] {
++    mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 20px),transparent 100%);
++  }
++  .editorial-updates-page__filters[data-edge-start="1"] {
++    mask-image:linear-gradient(to right,transparent 0,#000 20px);
++  }
++  .editorial-updates-page__filters[data-edge-start="1"][data-edge-end="1"] {
++    mask-image:linear-gradient(to right,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);
++  }
+   .editorial-updates-page__filters button {
+     flex:0 0 auto; min-height:44px; display:inline-flex; align-items:center;
+     justify-content:center; padding:9px 12px; border-radius:999px;
+@@ -126,9 +141,11 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
+     .editorial-updates-page nav { margin-bottom:38px; }
+     .editorial-updates-page__filters {
+       flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
+-      white-space:nowrap; padding:3px 2px 14px;
++      white-space:nowrap; padding:6px 0 8px; scroll-padding-inline:10px;
++      overscroll-behavior-x:contain;
+     }
+     .editorial-updates-page__filters::-webkit-scrollbar { display:none; }
++    .editorial-updates-page__filters::after { content:''; flex:0 0 8px; }
+     .editorial-updates-page__list {
+       scroll-margin-top:108px;
+       display:flex; flex-wrap:nowrap; gap:12px; overflow-x:auto;
+@@ -155,14 +172,6 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
+       font-variant-numeric:tabular-nums;
+     }
+   }
+-  @media (max-width:360px) {
+-    .editorial-updates-page__filters {
+-      mask-image:linear-gradient(to right,#000 0%,#000 calc(100% - 12px),transparent);
+-    }
+-    .editorial-updates-page__filters.has-scrolled-start {
+-      mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent);
+-    }
+-  }
+   @media (prefers-reduced-motion:reduce) {
+     .editorial-updates-page__list { scroll-behavior:auto!important; }
+   }
+@@ -185,10 +194,32 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
+     const next = root.querySelector('[data-update-next]');
+     const counter = root.querySelector('[data-update-counter]');
+     if (!viewport || !slides.length || !prev || !next || !counter) return;
++    // Below 760px the chip row scrolls sideways. Mark the edges that really
++    // hide content so the fade is neither missing (clipped label) nor a lie
++    // (fade on a row that fits).
+     const filterStrip = filters[0]?.parentElement;
+-    const paintFilterEdge = () => filterStrip?.classList.toggle('has-scrolled-start',filterStrip.scrollLeft > 4);
+-    filterStrip?.addEventListener('scroll',paintFilterEdge,{passive:true});
+-    paintFilterEdge();
++    const paintFilterEdges = () => {
++      if (!filterStrip) return;
++      const hidden = filterStrip.scrollWidth - filterStrip.clientWidth;
++      filterStrip.dataset.edgeStart = filterStrip.scrollLeft > 2 ? '1' : '0';
++      filterStrip.dataset.edgeEnd = hidden > 2 && filterStrip.scrollLeft < hidden - 2 ? '1' : '0';
++    };
++    // A half-visible chip must become fully readable once it is the selected
++    // filter: centre it without moving the page.
++    const revealFilter = (button) => {
++      if (!filterStrip) return;
++      const strip = filterStrip.getBoundingClientRect();
++      const chip = button.getBoundingClientRect();
++      const inset = 10;
++      if (chip.left >= strip.left + inset && chip.right <= strip.right - inset) return;
++      filterStrip.scrollLeft += chip.left - strip.left - (strip.width - chip.width) / 2;
++      paintFilterEdges();
++    };
++    filterStrip?.addEventListener('scroll',paintFilterEdges,{passive:true});
++    paintFilterEdges();
++    if (typeof ResizeObserver === 'function' && filterStrip) {
++      new ResizeObserver(paintFilterEdges).observe(filterStrip);
++    }
+ 
+     let shown = slides.slice();
+     let active = 0;
+@@ -302,6 +333,7 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
+       const selected = filter.dataset.updateFilter;
+       filters.forEach((button) =>
+         button.setAttribute('aria-pressed', String(button === filter)));
++      revealFilter(filter);
+       shown = slides.filter((slide) =>
+         selected === 'all' || slide.dataset.updateKind === selected);
+       slides.forEach((slide) => { slide.hidden = !shown.includes(slide); });
+@@ -342,6 +374,7 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
+           paint();
+         });
+       }
++      paintFilterEdges();
+       paint();
+     }, { passive: true });
+     paint();
+diff --git a/src/runtime/reader-projection.js b/src/runtime/reader-projection.js
+index 49f0038..6b94bdf 100644
+--- a/src/runtime/reader-projection.js
++++ b/src/runtime/reader-projection.js
+@@ -15,12 +15,13 @@
+     'article',
+   ].join(',');
+   const BLOCK_SELECTOR = 'h1,h2,h3,h4,p,li,blockquote,figcaption,dt,dd';
+-  const EXCLUDE_SELECTOR = [
+-    'nav', 'aside', 'footer', '[hidden]', '[aria-hidden="true"]',
++  const NON_FOLD_EXCLUSIONS = [
++    'nav', 'aside', 'footer', '[hidden]',
+     '[data-pagefind-ignore]', '[data-reader-exclude]', '[data-no-speech]',
+     '.breadcrumb', '.article-byline', '.footnote', '.footnotes', '.sources-block',
+     '.reading-list-section', '.series-navigation', '.gb-tts-download-notice', '.gb-fc-toast',
+   ].join(',');
++  const EXCLUDE_SELECTOR = NON_FOLD_EXCLUSIONS + ',[aria-hidden="true"]';
+   const INLINE_STRIP_SELECTOR = [
+     'script', 'style', 'noscript', 'button', 'svg', 'audio', 'video',
+     '[lang="en"]', '[lang^="en-"]', '.gtip', '.fn-marker', '.tooltip',
+@@ -75,6 +76,29 @@
+     return root?.closest('[data-reader-root],[data-gill-v16],main') || root;
+   }
+ 
++  // Only the canonical disclosure's own motion panel represents a screen fold,
++  // not a publication exclusion. Never admit nested/other hidden ancestors.
++  function canonicalSummaryToggle(element, panel) {
++    const list = element.closest('.summary-card__body');
++    if (!list?.id || list.parentElement !== panel || !panel?.matches('div.gb-summary-motion')) return null;
++    const card = panel.parentElement;
++    if (!card?.matches('.summary-card[data-gb-summary-owner="1"][data-reader-summary="include"]')) return null;
++    const button = card.querySelector(':scope > .summary-card__head > button.gb-summary-toggle');
++    return button?.getAttribute('aria-controls') === list.id ? button : null;
++  }
++
++  function isFoldOnlyExclusion(ancestor, element, policy) {
++    if (policy !== 'print' && policy !== 'search') return false;
++    if (!ancestor.matches('.gb-summary-motion[aria-hidden="true"][inert]') ||
++        ancestor.matches(NON_FOLD_EXCLUSIONS) || ancestor.parentElement?.dataset.gbSummaryOpen !== 'false') return false;
++    return canonicalSummaryToggle(element, ancestor)?.getAttribute('aria-expanded') === 'false';
++  }
++
++  function inSummary(element) {
++    const panel = element.closest('.summary-card__body')?.parentElement;
++    return Boolean(panel && canonicalSummaryToggle(element, panel));
++  }
++
+   function isExcluded(element, policy = 'reader') {
+     if (!(element instanceof Element)) return true;
+     if (policy === 'print') {
+@@ -83,18 +107,24 @@
+       // An authored nav/footer can be publication content (e.g. a reading
+       // folio). Like other soft exclusions, each such landmark needs its own
+       // explicit paper opt-in; its descendants cannot opt it in for themselves.
+-      if (element.closest('[data-print-policy="exclude"],[hidden],[aria-hidden="true"],aside,.quiz-wrapper')) return true;
++      if (element.closest('[data-print-policy="exclude"],[hidden],aside,.quiz-wrapper')) return true;
+       // Each excluded ancestor needs its own authored paper opt-in. The
+       // generated article-root default cannot re-admit arbitrary descendants.
+       const root = readerRoot(document);
+       for (let excluded = element.closest(EXCLUDE_SELECTOR); excluded;
+         excluded = excluded.parentElement?.closest(EXCLUDE_SELECTOR)) {
+-        if (excluded === root || excluded.getAttribute('data-print-policy') !== 'include') return true;
++        if (isFoldOnlyExclusion(excluded, element, policy)) continue;
++        if (excluded.matches('[aria-hidden="true"]') ||
++            excluded === root || excluded.getAttribute('data-print-policy') !== 'include') return true;
+       }
+       return false;
+     }
+-    if (element.closest(EXCLUDE_SELECTOR)) return true;
+-    if (policy === 'search' && element.closest('[data-search-policy="exclude"]')) return true;
++    for (let excluded = element.closest(EXCLUDE_SELECTOR); excluded;
++      excluded = excluded.parentElement?.closest(EXCLUDE_SELECTOR)) {
++      if (!isFoldOnlyExclusion(excluded, element, policy)) return true;
++    }
++    if (policy === 'search' && (element.closest('[data-search-policy="exclude"]') ||
++        (element.closest('.quiz-wrapper') && inSummary(element)))) return true;
+     if (policy === 'speakable' && element.closest('[data-speakable-policy="exclude"]')) return true;
+     return false;
+   }
+@@ -103,15 +133,23 @@
+   // an opted-out imprint, citation or decorative mark is still read aloud.
+   // A removed node leaves a space behind: removing it outright glues the words
+   // on either side together («2013Евангелие и миссия»).
+-  function stripText(clone, policy) {
+-    clone.querySelectorAll(policy === 'reader'
++  function stripText(clone, policy, source) {
++    let selector = policy === 'reader'
+       ? `${INLINE_STRIP_SELECTOR},${TTS_EXCLUDE_SELECTOR}`
+-      : INLINE_STRIP_SELECTOR).forEach((node) => node.replaceWith(' '));
++      : INLINE_STRIP_SELECTOR;
++    // Keep nested inline publication exclusions inside the editorial list.
++    // Do not change text extraction on unrelated readers or for speech.
++    if ((policy === 'print' || policy === 'search') && inSummary(source)) {
++      selector += ',[hidden],.quiz-wrapper';
++      selector += policy === 'print' ? ',[data-print-policy="exclude"],aside'
++        : ',[data-search-policy="exclude"],[data-pagefind-ignore]';
++    }
++    clone.querySelectorAll(selector).forEach((node) => node.replaceWith(' '));
+     return clone;
+   }
+ 
+   function readableText(element, policy = 'reader') {
+-    return normalizeText(flattenText(stripText(element.cloneNode(true), policy)));
++    return normalizeText(flattenText(stripText(element.cloneNode(true), policy, element)));
+   }
+ 
+   // The text an element contributes on its own: everything it holds except the
+@@ -119,7 +157,7 @@
+   // and a card whose own label sits outside its nested prose keeps that label
+   // exactly once — the nested blocks are separate blocks in their own right.
+   function ownReadableText(element, policy = 'reader') {
+-    const clone = stripText(element.cloneNode(true), policy);
++    const clone = stripText(element.cloneNode(true), policy, element);
+     clone.querySelectorAll(BLOCK_SELECTOR).forEach((node) => node.replaceWith(' '));
+     return normalizeText(flattenText(clone));
+   }

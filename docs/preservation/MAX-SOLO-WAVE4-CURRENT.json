@@ -1,0 +1,249 @@
+{
+  "schema": "max-solo-wave4-current-v1",
+  "status": "DETACHED_READ_ONLY_AUDIT_AND_PRESERVATION_NO_REMOTE_MUTATION",
+  "assigned": {
+    "branch": "arena/df1fa29c-gb-is-my-strength",
+    "head": "01dda685ebaa8abc6a92c77ceb59936e562314d1",
+    "trackedModifications": 19,
+    "preReportUntrackedCount": 44,
+    "finalUntrackedCount": 46
+  },
+  "remoteMain": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+  "ownBranchReadback": {
+    "remoteRefFound": false,
+    "pr2610State": "MERGED",
+    "note": "Arena pr_open metadata requires reconciliation before remote mutation."
+  },
+  "preservation": {
+    "baselineWave3Manifest": {
+      "path": "docs/preservation/MAX-SOLO-WAVE3-CURRENT.json",
+      "sha256": "e7364c45566bb8e42fb0fdcfc893879be62d729b69ebce0cc0293873c148ef68"
+    },
+    "canonicalTrackedPatch": "audit/patches/max-solo-wave2-tracked-2026-12-28.patch",
+    "canonicalTrackedPatchSha256": "5bde418cbda89684854517830a29760f13c9ced7b430dcc98e2522b85739bed9",
+    "currentAbbrev7DiffMatchesPatch": true,
+    "newMarkdown": {
+      "path": "docs/preservation/MAX-SOLO-WAVE4-CURRENT.md",
+      "bytes": 3416,
+      "sha256": "8b4b6bcebbf472ced8824f2c5f0512b1b525dc1f89202f63f81f0d530390e5bd"
+    },
+    "jsonSelfExcluded": true,
+    "note": "Wave3 JSON retains the full original untracked inventory; this addendum records only the new delta and Markdown hash. Final count includes both wave4 files."
+  },
+  "localMainReconciliation": {
+    "trackedMatchesMain": 19,
+    "trackedTotal": 19,
+    "untrackedMatchesMain": 11,
+    "untrackedUniqueVsMain": 31,
+    "trackedContentOrModeDiffVsMain": []
+  },
+  "openPrDelta": {
+    "count": 24,
+    "newPrs": [
+      2623
+    ],
+    "closedPrs": [],
+    "changedHeadsOrBases": [
+      {
+        "pr": 2613,
+        "oldHead": "9bde08c58810e3f711f70a3dd8bf005c2de9880a",
+        "newHead": "f2f3910046f4bd6ffc30c37b530f3b83289f6f00",
+        "oldBase": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+        "newBase": "4c46b1693e19cc81ee27bc84f00524d5fe154745"
+      },
+      {
+        "pr": 2619,
+        "oldHead": "9bdcdc636cde4685f611f6c6bc23f0f2c5bc0ea0",
+        "newHead": "407a0abe6826ddee49799a61118557b1fe4716a2",
+        "oldBase": "475e575d387399f5a846abfe44b98f1610378f2d",
+        "newBase": "4c46b1693e19cc81ee27bc84f00524d5fe154745"
+      }
+    ]
+  },
+  "pr2623": {
+    "number": 2623,
+    "state": "open",
+    "head": "775d5a8620e582a58056238cc5602b55d24660d9",
+    "base": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+    "title": "atlas: reliability package (finite guards, invariants, placement browser CI) + reconcile 10 stale Levant placements",
+    "files": 25,
+    "additions": 1464,
+    "deletions": 60,
+    "assignedPathOverlap": [],
+    "worktree": "/tmp/max-wave4-pr2623",
+    "ciAtInspection": {
+      "sha": "775d5a8620e582a58056238cc5602b55d24660d9",
+      "total": 15,
+      "conclusions": {
+        "skipped": 1,
+        "success": 4,
+        "null": 10
+      },
+      "nonSuccess": [
+        {
+          "name": "exact-pins",
+          "status": "queued",
+          "conclusion": null,
+          "started_at": "2026-12-29T01:47:48Z",
+          "completed_at": null
+        },
+        {
+          "name": "guard",
+          "status": "queued",
+          "conclusion": null,
+          "started_at": "2026-12-29T01:47:48Z",
+          "completed_at": null
+        },
+        {
+          "name": "validate",
+          "status": "queued",
+          "conclusion": null,
+          "started_at": "2026-12-29T01:47:48Z",
+          "completed_at": null
+        },
+        {
+          "name": "Classify candidate applicability",
+          "status": "queued",
+          "conclusion": null,
+          "started_at": "2026-12-29T01:47:48Z",
+          "completed_at": null
+        },
+        {
+          "name": "actionlint offline / linux-x64",
+          "status": "queued",
+          "conclusion": null,
+          "started_at": "2026-12-29T01:47:48Z",
+          "completed_at": null
+        },
+        {
+          "name": "Validate source metadata without building dist",
+          "status": "queued",
+          "conclusion": null,
+          "started_at": "2026-12-29T01:47:48Z",
+          "completed_at": null
+        },
+        {
+          "name": "registry-contract",
+          "status": "queued",
+          "conclusion": null,
+          "started_at": "2026-12-29T01:47:48Z",
+          "completed_at": null
+        },
+        {
+          "name": "production-like-contract",
+          "status": "queued",
+          "conclusion": null,
+          "started_at": "2026-12-29T01:47:48Z",
+          "completed_at": null
+        },
+        {
+          "name": "pixel-diff",
+          "status": "in_progress",
+          "conclusion": null,
+          "started_at": "2026-12-29T01:51:07Z",
+          "completed_at": null
+        },
+        {
+          "name": "Chromium Atlas placement contract",
+          "status": "queued",
+          "conclusion": null,
+          "started_at": "2026-12-29T01:47:48Z",
+          "completed_at": null
+        }
+      ]
+    },
+    "browserContractRun": false,
+    "browserContractReason": "Requires dist and Playwright Chromium; Chromium is unavailable in the current cache.",
+    "finalReadback": {
+      "head": "775d5a8620e582a58056238cc5602b55d24660d9",
+      "base": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+      "state": "open",
+      "mergeableState": "blocked",
+      "checkRuns": 15,
+      "conclusions": {
+        "skipped": 1,
+        "success": 4,
+        "null": 10
+      },
+      "remoteMain": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+      "openPrCount": 24
+    }
+  },
+  "verification": [
+    {
+      "check": "exact-head npm ci",
+      "command": "npm ci --no-audit --no-fund",
+      "rc": 0,
+      "packages": 378,
+      "log": "/tmp/max-wave4-pr2623-ci.log"
+    },
+    {
+      "check": "atlas G2 contract",
+      "command": "node scripts/atlas-gate-g2-contract.mjs",
+      "rc": 0,
+      "result": "positive and negative controls passed",
+      "log": "/tmp/max-wave4-pr2623-gate-g2.log"
+    },
+    {
+      "check": "atlas inventory write guard",
+      "command": "node scripts/atlas-inventory-write-guard-contract.mjs",
+      "rc": 0,
+      "log": "/tmp/max-wave4-pr2623-inventory-guard.log"
+    },
+    {
+      "check": "atlas label audit model",
+      "command": "node scripts/atlas-label-audit-model-contract.mjs",
+      "rc": 0,
+      "log": "/tmp/max-wave4-pr2623-label-model.log"
+    },
+    {
+      "check": "atlas labels freshness contract",
+      "command": "node scripts/atlas-labels-freshness-contract.mjs",
+      "rc": 0,
+      "log": "/tmp/max-wave4-pr2623-labels-freshness-contract.log"
+    },
+    {
+      "check": "atlas marker pile contract",
+      "command": "node scripts/atlas-marker-pile-contract.mjs",
+      "rc": 0,
+      "log": "/tmp/max-wave4-pr2623-marker-pile.log"
+    },
+    {
+      "check": "atlas placement invariant",
+      "command": "node scripts/atlas-placement-invariant-contract.mjs",
+      "rc": 0,
+      "result": "113 single-map + 14 multi-map placements",
+      "log": "/tmp/max-wave4-pr2623-placement-invariant.log"
+    },
+    {
+      "check": "atlas labels freshness",
+      "command": "node scripts/atlas-labels-freshness-check.mjs",
+      "rc": 0,
+      "log": "/tmp/max-wave4-pr2623-labels-freshness.log"
+    },
+    {
+      "check": "atlas placement consistency",
+      "command": "node scripts/atlas-placement-consistency.js --check",
+      "rc": 0,
+      "result": "123 places, 127 placements, 0 hard + 0 soft drift",
+      "log": "/tmp/max-wave4-pr2623-placement-consistency.log"
+    },
+    {
+      "check": "atlas inventory check",
+      "command": "node scripts/atlas-inventory.js --check",
+      "rc": 0,
+      "result": "11/11 maps; read-only; content parity preserved",
+      "log": "/tmp/max-wave4-pr2623-inventory-check.log"
+    }
+  ],
+  "notRun": [
+    "atlas-placement-browser-contract.mjs (dist + Playwright Chromium required)",
+    "full static publication",
+    "production/live/SW verification"
+  ],
+  "nextSafeBlock": [
+    "Refresh #2623 exact-head CI.",
+    "Run atlas placement browser contract when Chromium and an owned verification scope are available.",
+    "Do not edit foreign lanes without explicit handoff; reconcile assigned branch metadata before remote mutation."
+  ]
+}

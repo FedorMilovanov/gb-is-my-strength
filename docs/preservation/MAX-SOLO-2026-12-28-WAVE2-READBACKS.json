@@ -1,0 +1,306 @@
+{
+  "schema": "max-solo-wave2-readbacks-v1",
+  "scope": "isolated local evidence; no PR mutation, merge, deployment, or production recovery",
+  "remote_main": "475e575d387399f5a846abfe44b98f1610378f2d",
+  "open_pr_roster": {
+    "source": "/tmp/max-wave2-open-prs-current.json",
+    "count": 23,
+    "numbers": [
+      2403,
+      2404,
+      2443,
+      2444,
+      2507,
+      2508,
+      2509,
+      2536,
+      2563,
+      2573,
+      2575,
+      2579,
+      2580,
+      2581,
+      2582,
+      2591,
+      2613,
+      2614,
+      2615,
+      2616,
+      2617,
+      2618,
+      2619
+    ]
+  },
+  "pr_2404": {
+    "state": "open",
+    "head": "6183b59f75fec1ffe09c83b53cf09622b403e80a",
+    "base": "18500079d6ff7b0379485121f669efbd39d6fbb3",
+    "base_ref": "main",
+    "mergeable": true,
+    "merge_state": "behind",
+    "files": [
+      {
+        "filename": "package-lock.json",
+        "status": "modified"
+      },
+      {
+        "filename": "package.json",
+        "status": "modified"
+      }
+    ],
+    "check_runs": {
+      "total": 34,
+      "conclusions": {
+        "success": 32,
+        "skipped": 1,
+        "failure": 1
+      },
+      "selected": {
+        "npm-audit": {
+          "id": 141615307438,
+          "head_sha": "6183b59f75fec1ffe09c83b53cf09622b403e80a",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T03:43:51Z",
+          "completed_at": "2026-11-30T03:44:16Z",
+          "details_url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171362/job/141615307438"
+        },
+        "Build and audit production-like candidate": {
+          "id": 141615307061,
+          "head_sha": "6183b59f75fec1ffe09c83b53cf09622b403e80a",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T03:39:09Z",
+          "completed_at": "2026-11-30T04:06:50Z",
+          "details_url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171226/job/141615307061"
+        },
+        "guard": {
+          "id": 141615306620,
+          "head_sha": "6183b59f75fec1ffe09c83b53cf09622b403e80a",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-11-30T03:44:18Z",
+          "completed_at": "2026-11-30T03:44:49Z",
+          "details_url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171227/job/141615306620"
+        }
+      }
+    },
+    "commit_status": {
+      "state": "pending",
+      "total_count": 0
+    }
+  },
+  "pr_2563": {
+    "state": "open",
+    "head": "8945fa43f382bcbefa2a5ff702b204921031f55d",
+    "base": "8d88d38491bf56c19536945b902edeede5272beb",
+    "base_ref": "main",
+    "mergeable": true,
+    "merge_state": "behind",
+    "files": [
+      {
+        "filename": "package-lock.json",
+        "status": "modified"
+      },
+      {
+        "filename": "package.json",
+        "status": "modified"
+      }
+    ]
+  },
+  "pr_2619": {
+    "state": "open",
+    "head": "8de079ea30206e05ae3548d8bb910ff4c8e46cce",
+    "base": "475e575d387399f5a846abfe44b98f1610378f2d",
+    "files": [
+      {
+        "filename": "js/glossary.js",
+        "status": "modified"
+      },
+      {
+        "filename": "scripts/glossary-runtime-browser-test.js",
+        "status": "modified"
+      },
+      {
+        "filename": "src/lib/asset-version.js",
+        "status": "modified"
+      }
+    ]
+  },
+  "exact_head_results": {
+    "2404": {
+      "worktree": "/tmp/max-wave2-pr2404-head",
+      "npm_ci": "pass",
+      "lock_sha256_before": "e17e5de30d0336665936f7dddf335a1498a11e04e3e6ccce8c206f7dc7de1a0b",
+      "lock_sha256_after": "e17e5de30d0336665936f7dddf335a1498a11e04e3e6ccce8c206f7dc7de1a0b",
+      "audit": {
+        "exit": 1,
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 5,
+          "high": 3,
+          "critical": 0,
+          "total": 8
+        },
+        "names": [
+          "@astrojs/mdx",
+          "astro",
+          "css-select",
+          "css-what",
+          "domutils",
+          "parse5",
+          "semver",
+          "svgo"
+        ]
+      },
+      "security_contract": {
+        "exit": 1,
+        "note": "exact head has no current security dispositions file or contract-test file"
+      },
+      "build": {
+        "pages": 113,
+        "copied_files": 1048,
+        "log": "/tmp/max-wave2-pr2404-head-build.log",
+        "exit": 0
+      }
+    },
+    "2563": {
+      "worktree": "/tmp/max-wave2-pr2563-head",
+      "npm_ci": "pass",
+      "lock_sha256_before": "4d7f14f00d681db0f93777d8abce45a327770c0d21df6b78e9311bbbc6030519",
+      "lock_sha256_after": "4d7f14f00d681db0f93777d8abce45a327770c0d21df6b78e9311bbbc6030519",
+      "audit": {
+        "exit": 1,
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 5,
+          "high": 3,
+          "critical": 0,
+          "total": 8
+        },
+        "names": [
+          "@astrojs/mdx",
+          "astro",
+          "css-select",
+          "css-what",
+          "domutils",
+          "parse5",
+          "semver",
+          "svgo"
+        ]
+      },
+      "security_contract": {
+        "exit": 1,
+        "note": "8 undispositioned findings under the exact-head contract"
+      },
+      "build": {
+        "exit": 1,
+        "failure": "ASTRO 7 SATTERI CONTRACT: FAIL — @astrojs/mdx must support native Satteri 0.4.x",
+        "log": "/tmp/max-wave2-pr2563-head-build.log"
+      }
+    }
+  },
+  "current_main_manifest_overlay_results": {
+    "2404": {
+      "worktree": "/tmp/max-wave2-base",
+      "npm_ci": "pass (repeated; lock hash unchanged)",
+      "audit": {
+        "exit": 1,
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 5,
+          "high": 3,
+          "critical": 0,
+          "total": 8
+        },
+        "names": [
+          "@astrojs/mdx",
+          "astro",
+          "css-select",
+          "css-what",
+          "domutils",
+          "parse5",
+          "semver",
+          "svgo"
+        ]
+      },
+      "build": {
+        "pages": 115,
+        "copied_files": 1088,
+        "log": "/tmp/max-wave2-pr2404-build.log",
+        "exit": 0
+      }
+    },
+    "2563": {
+      "worktree": "/tmp/max-wave2-2563",
+      "npm_ci": "pass",
+      "audit": {
+        "exit": 1,
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 5,
+          "high": 3,
+          "critical": 0,
+          "total": 8
+        },
+        "names": [
+          "@astrojs/mdx",
+          "astro",
+          "css-select",
+          "css-what",
+          "domutils",
+          "parse5",
+          "semver",
+          "svgo"
+        ]
+      },
+      "build": {
+        "exit": 1,
+        "failure": "ASTRO 7 SATTERI CONTRACT: FAIL — @astrojs/mdx must support native Satteri 0.4.x",
+        "log": "/tmp/max-wave2-pr2563-build.log"
+      }
+    },
+    "compatible_subset": {
+      "worktree": "/tmp/max-wave2-2563-compatible",
+      "note": "local-only probe; guarded Astro/MDX/Satteri unchanged; not PR #2563 or a security fix",
+      "npm_ci": "pass",
+      "satteri_contract": "pass",
+      "audit": {
+        "exit": 1,
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 5,
+          "high": 3,
+          "critical": 0,
+          "total": 8
+        },
+        "names": [
+          "@astrojs/mdx",
+          "astro",
+          "css-select",
+          "css-what",
+          "domutils",
+          "parse5",
+          "semver",
+          "svgo"
+        ]
+      },
+      "build": {
+        "pages": 115,
+        "copied_files": 1088,
+        "log": "/tmp/max-wave2-2563-compatible-build.log",
+        "exit": 0
+      }
+    }
+  },
+  "limitations": [
+    "PR check runs for #2404 are dated 2026-11-30 and are not current full validation.",
+    "Full static publication and browser/print validation were not passed in this wave.",
+    "Secret-finding classification and live production/SW pointer refresh remain unresolved."
+  ]
+}

@@ -1,0 +1,1354 @@
+{
+  "schema": "max-solo-wave3-current-v1",
+  "status": "DETACHED_VERIFICATION_AND_PRESERVATION_NO_REMOTE_MUTATION",
+  "assigned": {
+    "branch": "arena/df1fa29c-gb-is-my-strength",
+    "head": "01dda685ebaa8abc6a92c77ceb59936e562314d1",
+    "trackedModifications": 19,
+    "preReportUntrackedCount": 42,
+    "finalUntrackedCount": 44
+  },
+  "remoteMain": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+  "ownBranchReadback": {
+    "remoteRefFound": false,
+    "pr2610State": "closed",
+    "pr2610ListState": "MERGED",
+    "note": "Arena branch note says pr_open; reconcile metadata before remote mutation.",
+    "remoteRefFoundFinal": false
+  },
+  "preservation": {
+    "trackedPatch": "audit/patches/max-solo-wave2-tracked-2026-12-28.patch",
+    "trackedPatchBytes": 127065,
+    "trackedPatchSha256": "5bde418cbda89684854517830a29760f13c9ced7b430dcc98e2522b85739bed9",
+    "currentAbbrev7DiffMatchesPatch": true,
+    "preReportInventorySha256": "2e7efaa7ae8b1e9d325330573101a3842afbb661dff558f9db45d348c769f13f",
+    "preReportBytes": 60896747,
+    "inventoryExcludesSelf": true,
+    "note": "The JSON inventory contains the original 42 entries plus this Markdown report; it excludes itself. Final count includes both new report files."
+  },
+  "localVsMain": {
+    "main": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+    "trackedMatchesMain": 19,
+    "trackedTotal": 19,
+    "untrackedMatchesMain": 11,
+    "untrackedUniqueVsMain": 31,
+    "trackedContentOrModeDiffVsMain": [],
+    "rows": [
+      {
+        "class": "tracked",
+        "path": "_build-tools/konfessii-baptizm/reconciled-app/index.html",
+        "local_blob": "73e0e3a8fca47b8178a582ba04f0651b63d283c0",
+        "main_blob": "73e0e3a8fca47b8178a582ba04f0651b63d283c0",
+        "status": "MATCHES_MAIN",
+        "bytes": 1118,
+        "sha256": "fe335bff9838d264d5a8b3ca680b2aab523569bd573b162f3366f3fa768f9edd"
+      },
+      {
+        "class": "tracked",
+        "path": "audit/arena-cohort/2026-12-05/A07-SIFT.md",
+        "local_blob": "23bcdf860af812f1520dd36190db45e9c63e66fe",
+        "main_blob": "23bcdf860af812f1520dd36190db45e9c63e66fe",
+        "status": "MATCHES_MAIN",
+        "bytes": 618605,
+        "sha256": "dae11b71ceab09f9218ef2518e455e0d9761c9130341ac29b64758d82e9a2416"
+      },
+      {
+        "class": "tracked",
+        "path": "docs/REFERENCE_TRANSFER_POLICY.md",
+        "local_blob": "f3fd9f3829c39bad69161315b428c0e9a075ceab",
+        "main_blob": "f3fd9f3829c39bad69161315b428c0e9a075ceab",
+        "status": "MATCHES_MAIN",
+        "bytes": 6982,
+        "sha256": "9ae429197e20fdf9d641b37136f139ade914dd90cc310da97359cd7ed33740ee"
+      },
+      {
+        "class": "tracked",
+        "path": "js/glossary.js",
+        "local_blob": "da4b0365948d563234e37fb643a094911f01d21c",
+        "main_blob": "da4b0365948d563234e37fb643a094911f01d21c",
+        "status": "MATCHES_MAIN",
+        "bytes": 11976,
+        "sha256": "82e2c1bb3fee341eb0b88727eae8d0ff76d49c1d800ace903380e86db70c624e"
+      },
+      {
+        "class": "tracked",
+        "path": "konfessii/russkij-baptizm/_app/index.html",
+        "local_blob": "0b77f873becc74b23280066a01a9f8045399b6b2",
+        "main_blob": "0b77f873becc74b23280066a01a9f8045399b6b2",
+        "status": "MATCHES_MAIN",
+        "bytes": 2242095,
+        "sha256": "906273acee97c360460a0fc1149d3f5331bdf7f42173d940ea014405180149e1"
+      },
+      {
+        "class": "tracked",
+        "path": "scripts/editorial-updates-browser-smoke.mjs",
+        "local_blob": "a36ae5efbe084207e5d5579818b0fc7da8443198",
+        "main_blob": "a36ae5efbe084207e5d5579818b0fc7da8443198",
+        "status": "MATCHES_MAIN",
+        "bytes": 37688,
+        "sha256": "c2f718baf3c5b494a5b9debac1a7d487bcd65d9e1c2eef8f3d0b70c048ed7c7b"
+      },
+      {
+        "class": "tracked",
+        "path": "scripts/glossary-runtime-browser-test.js",
+        "local_blob": "7cc002946c1c00f5a5ff62d7e5300ffa859a3b81",
+        "main_blob": "7cc002946c1c00f5a5ff62d7e5300ffa859a3b81",
+        "status": "MATCHES_MAIN",
+        "bytes": 32763,
+        "sha256": "f4a9e356c9d8e9d49c51a73f829275c1058e6c301ab0b63671b69894d968d171"
+      },
+      {
+        "class": "tracked",
+        "path": "scripts/header-cluster-browser-contract.mjs",
+        "local_blob": "219d4635cf7df7e46ec9cf1f3751bbc80dba4687",
+        "main_blob": "219d4635cf7df7e46ec9cf1f3751bbc80dba4687",
+        "status": "MATCHES_MAIN",
+        "bytes": 36531,
+        "sha256": "e8a1aa39ae852c5d1e1d9c0e2a3a0a0f0ea30b1d532b985b3f7575c0c78dfb03"
+      },
+      {
+        "class": "tracked",
+        "path": "scripts/konfessii-3d-source-repro-contract.cjs",
+        "local_blob": "d69332d84ca7a80c337add9f800e65c94ec47bb3",
+        "main_blob": "d69332d84ca7a80c337add9f800e65c94ec47bb3",
+        "status": "MATCHES_MAIN",
+        "bytes": 4702,
+        "sha256": "71bcf75fe6a796557d86912273cc1c9982c5589428ba5d3248221ea2eb58e466"
+      },
+      {
+        "class": "tracked",
+        "path": "scripts/legacy-reference-inventory-audit.mjs",
+        "local_blob": "fec8d3d0de4006029d2acc994a77578a03b2ae10",
+        "main_blob": "fec8d3d0de4006029d2acc994a77578a03b2ae10",
+        "status": "MATCHES_MAIN",
+        "bytes": 26171,
+        "sha256": "e401f147f75c39f002f1d1fced01921f902426cb40ebe053f73cd80dd9d62e8a"
+      },
+      {
+        "class": "tracked",
+        "path": "scripts/lib/mixed-script-tokens.js",
+        "local_blob": "659e4858ed9fbec67b494d16d45304ba0134432c",
+        "main_blob": "659e4858ed9fbec67b494d16d45304ba0134432c",
+        "status": "MATCHES_MAIN",
+        "bytes": 4549,
+        "sha256": "dd5e15529887d961741867c57ddf2ccde26d39ee40c173431d616d74014deaed"
+      },
+      {
+        "class": "tracked",
+        "path": "scripts/reader-projection-browser-contract.mjs",
+        "local_blob": "583292b20b2e4207a7417313d364cbbd8064685c",
+        "main_blob": "583292b20b2e4207a7417313d364cbbd8064685c",
+        "status": "MATCHES_MAIN",
+        "bytes": 52517,
+        "sha256": "c0580137f448672dc4febad41392186749b27990ab94e43e29611f0f9c0d6bb7"
+      },
+      {
+        "class": "tracked",
+        "path": "scripts/reader-projection-source-contract.mjs",
+        "local_blob": "8f4bfd7080a22520f04529e25c967af7ba8b87cf",
+        "main_blob": "8f4bfd7080a22520f04529e25c967af7ba8b87cf",
+        "status": "MATCHES_MAIN",
+        "bytes": 15699,
+        "sha256": "01d3ffe70483f1e9261c99081c595e4a12990fa2b4a83c935d99cccddd76704e"
+      },
+      {
+        "class": "tracked",
+        "path": "src/components/home/HomeSections/Updates.astro",
+        "local_blob": "a9d0302ae344af9bc661adc09c0c2f86964b99a1",
+        "main_blob": "a9d0302ae344af9bc661adc09c0c2f86964b99a1",
+        "status": "MATCHES_MAIN",
+        "bytes": 20747,
+        "sha256": "423915a446cf0ed53bde53e2a5ccb3b04b9483f915760071ca7c3d606a588163"
+      },
+      {
+        "class": "tracked",
+        "path": "src/components/ui/Header.astro",
+        "local_blob": "5fb7cd0d0f0ebd1582ac6da8434ec64474884809",
+        "main_blob": "5fb7cd0d0f0ebd1582ac6da8434ec64474884809",
+        "status": "MATCHES_MAIN",
+        "bytes": 25609,
+        "sha256": "fd621d73c63882e695e60e7e64443da3d417ba9969ebba66e9e65e7df7f39883"
+      },
+      {
+        "class": "tracked",
+        "path": "src/lib/asset-version.js",
+        "local_blob": "5970f88ed6f863173c04ef9b6accf437096c2e90",
+        "main_blob": "5970f88ed6f863173c04ef9b6accf437096c2e90",
+        "status": "MATCHES_MAIN",
+        "bytes": 2304,
+        "sha256": "0defaa38337f2f5833867bbc5f2111deb22517319fb5c5b73240c166960d7dc4"
+      },
+      {
+        "class": "tracked",
+        "path": "src/pages/izbrannoe/index.astro",
+        "local_blob": "ed311b7bc247c93923b12bf1f6c550276fb82b4a",
+        "main_blob": "ed311b7bc247c93923b12bf1f6c550276fb82b4a",
+        "status": "MATCHES_MAIN",
+        "bytes": 16768,
+        "sha256": "9ebe4bb786518ddf6a9db858cc2ef2acec1d8cd18520166ccb02b323564b7940"
+      },
+      {
+        "class": "tracked",
+        "path": "src/pages/updates/index.astro",
+        "local_blob": "5dc8faf4c76bf23f031aa86c35441826a4805da0",
+        "main_blob": "5dc8faf4c76bf23f031aa86c35441826a4805da0",
+        "status": "MATCHES_MAIN",
+        "bytes": 18056,
+        "sha256": "553575ba26fe540936af831705b630415bce0a1ad33f5937dd76851a7ec306fc"
+      },
+      {
+        "class": "tracked",
+        "path": "src/runtime/reader-projection.js",
+        "local_blob": "6b94bdff8f34b09d9a59f1b5a83ab25ab7b46d20",
+        "main_blob": "6b94bdff8f34b09d9a59f1b5a83ab25ab7b46d20",
+        "status": "MATCHES_MAIN",
+        "bytes": 24979,
+        "sha256": "618f0641ba89521dc4ff7fcec14f585fd2629bfa508ac4ba31072ec908dc094e"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/arena-cohort/2026-12-05/w82/README.md",
+        "local_blob": "a48fb99ea71fe31e17bb9d519e33899c0a814269",
+        "main_blob": "a48fb99ea71fe31e17bb9d519e33899c0a814269",
+        "status": "MATCHES_MAIN",
+        "bytes": 2109,
+        "sha256": "5535cddc4ce12064ccc8d5826e60a576ce3731abb7a02a07bf1caa70b894347d"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/arena-cohort/2026-12-05/w82/axe-sweep.mjs",
+        "local_blob": "e83aa56dd79d61f1de469151e8d7f4b2ce79f89d",
+        "main_blob": "e83aa56dd79d61f1de469151e8d7f4b2ce79f89d",
+        "status": "MATCHES_MAIN",
+        "bytes": 3959,
+        "sha256": "69c761451ecffd7004fafffb8b8efda3aa0c60480767153a7339818d1b459a3c"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/arena-cohort/2026-12-05/w82/deeplink-probe.mjs",
+        "local_blob": "8f313202c40008ed14138560051aea71203700c9",
+        "main_blob": "8f313202c40008ed14138560051aea71203700c9",
+        "status": "MATCHES_MAIN",
+        "bytes": 4720,
+        "sha256": "15b2586507d2c9432c7162fc3d4ea5aaa066d49562052af7212268e3ef309c7d"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/arena-cohort/2026-12-05/w82/headings-probe.mjs",
+        "local_blob": "60c6c0d86f2abf1ee5df4f4d394f7c0ba6eea78b",
+        "main_blob": "60c6c0d86f2abf1ee5df4f4d394f7c0ba6eea78b",
+        "status": "MATCHES_MAIN",
+        "bytes": 2012,
+        "sha256": "20e475436c783494e49384c629e7cf74e161eff92ad1fa9385ffe014429e5964"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/arena-cohort/2026-12-05/w82/integrity-probe.mjs",
+        "local_blob": "ce24f536ee965104c9b308c257b1aea59d09e76b",
+        "main_blob": "ce24f536ee965104c9b308c257b1aea59d09e76b",
+        "status": "MATCHES_MAIN",
+        "bytes": 4515,
+        "sha256": "de918451e3aec90f86954120648ab6b07ee7fc85ad359d7677e13aab6f37b3a8"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/arena-cohort/2026-12-05/w82/touch-probe.mjs",
+        "local_blob": "fd24e554a44ed06aab94861cc7e40a00ca175710",
+        "main_blob": "fd24e554a44ed06aab94861cc7e40a00ca175710",
+        "status": "MATCHES_MAIN",
+        "bytes": 3726,
+        "sha256": "ca6524aeeed10c2f478271641bdf3287bc1d1d1099c025155e2695a673c0a665"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/arena-cohort/2026-12-05/w82/w82-axe-summary.json",
+        "local_blob": "9e64939ab212fc0e5608053d9901bdd03639563b",
+        "main_blob": "9e64939ab212fc0e5608053d9901bdd03639563b",
+        "status": "MATCHES_MAIN",
+        "bytes": 8791,
+        "sha256": "6aebcfa1afa82a065604fb72acc52a588f21ddf16cdf15e66cc06d09381bb581"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/arena-cohort/2026-12-05/w82/w82-probe-results.json",
+        "local_blob": "11b4e3405afbd0580f60cac588309e66feed7a3a",
+        "main_blob": "11b4e3405afbd0580f60cac588309e66feed7a3a",
+        "status": "MATCHES_MAIN",
+        "bytes": 17198,
+        "sha256": "bbd69bd2d4c35e433b5314e53c7af3e4cecd7fd8e7318be28e7038e213563571"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/arena-cohort/2026-12-05/w83/chip-edge-probe.mjs",
+        "local_blob": "094a14b9579e4b5a52485295b087f885dc2a3b2a",
+        "main_blob": "094a14b9579e4b5a52485295b087f885dc2a3b2a",
+        "status": "MATCHES_MAIN",
+        "bytes": 3805,
+        "sha256": "98fe6871ada6062d01e38189e31cd4b566b5b98ba1e2809cabb738e4d90de5ac"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/patches/max-solo-dependency-candidate-2026-12-28.patch",
+        "local_blob": "01d039a3da1695a528ab1a78416f7ec7c724c769",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 57079,
+        "sha256": "9e5330839068332d58ba80740575db0f1da73ac9d60f4c103ee78d8a4034510a"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/patches/max-solo-pr2404-exact-2026-12-28.patch",
+        "local_blob": "78abd659e4c844ac3e0d429b42621d778281d24a",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 6371,
+        "sha256": "6c5a521543e16a3c68f3eed28eabb62e376dbca17eb6fb6bace0399993b08c42"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/patches/max-solo-pr2563-compatible-subset-2026-12-28.patch",
+        "local_blob": "3a96a5107dcd8c52b408a92fbcc32715daa74e13",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 8000,
+        "sha256": "11613a2572a066d3e1a7523b3e878d244ba2a18d962db5e154e03006f29f0b8b"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/patches/max-solo-pr2563-exact-2026-12-28.patch",
+        "local_blob": "952b9208bf1c24a41aa3e7b9d99d0840710188fd",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 98488,
+        "sha256": "5d1938789b0f85fc1c0086d1962664bcbf7cf2717675353a30b7f787f8d65a60"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/patches/max-solo-wave2-tracked-2026-12-28.patch",
+        "local_blob": "34b1bd24f7f1eb76e27357be010a3aad6c79b5df",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 127065,
+        "sha256": "5bde418cbda89684854517830a29760f13c9ced7b430dcc98e2522b85739bed9"
+      },
+      {
+        "class": "untracked",
+        "path": "audit/patches/max-solo-xyflow-candidate-2026-12-28.patch",
+        "local_blob": "37fdf8bb593441e3354cd3833af44f4782fab67c",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 6379,
+        "sha256": "1185d6a1e89b0e147ecef9d7de5abbc19a6dbbc69d2d12d8b6b4e9777eebfc6d"
+      },
+      {
+        "class": "untracked",
+        "path": "docs/preservation/MAX-SOLO-2026-12-28-WAVE2-READBACKS.json",
+        "local_blob": "8fc4660cbd25f4e62380298e5b4563e388236aa2",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 8036,
+        "sha256": "f07bcbcfdfe5d85d46123807ecf9003cf6ca37f0a0d366a28ecc958297062c78"
+      },
+      {
+        "class": "untracked",
+        "path": "docs/preservation/MAX-SOLO-2026-12-28-WAVE2-RESULTS.json",
+        "local_blob": "123a6144a213f353fe901f3e5f2969dfae47de2e",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 1887,
+        "sha256": "861f95e2042bc5bba10e6952f9ad96b49a0f5544d28bdbbb6feaa7f3b85ad721"
+      },
+      {
+        "class": "untracked",
+        "path": "docs/preservation/MAX-SOLO-2026-12-28-WAVE2-RESULTS.md",
+        "local_blob": "dc090b7eb6bb4aad64725d9628a11bb3d83c9a28",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 9234,
+        "sha256": "78e9a8c689d3305ee198f8a76afc0cc38f7ac88dc2ec0aab33f5f130aace256a"
+      },
+      {
+        "class": "untracked",
+        "path": "docs/preservation/MAX-SOLO-2026-12-28-WAVE2.json",
+        "local_blob": "90713b9aa1e6d535c13b6f82b912ff31c2fe7419",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 8976,
+        "sha256": "1950f2cc709008722cb85722c65bc2e5f47a7f97dbc950880aced02c695205c8"
+      },
+      {
+        "class": "untracked",
+        "path": "docs/preservation/MAX-SOLO-2026-12-28.md",
+        "local_blob": "d0569bcdff69a2754320deb7f1e9a2dbe8fad74b",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 11056,
+        "sha256": "51b0591755073e05ea492878d3e39e256027aeb378ba31f637cac83882888757"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-stories/01-living-atlas.png",
+        "local_blob": "897803a5c1040c45e52540be0ae3d4c61d5f130b",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 3314453,
+        "sha256": "1ed4028a295844bd8d6d243e8636e0d2d10faa6be7be36b14fa39fd2358d6f8d"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-stories/02-mobile-story-reader.png",
+        "local_blob": "65500e01a179073d982634c1308fea8a2745d031",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 2164112,
+        "sha256": "ab3eb7ff9f799a72a1b25acadae6278a148699918aeeb765f3cd855fd97dc3b5"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-stories/03-abraham-journey-story.png",
+        "local_blob": "6cf8172aeee96385e5bcc890c1c6c329f67352a7",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 3830980,
+        "sha256": "ea1b41d3a56381149b3eb274ad16beacedff9f4ebfa78f894af5250daea1d514"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-stories/04-david-king-story.png",
+        "local_blob": "26632d9c2d5d23911dedba2ea80582152bb77fe1",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 3620433,
+        "sha256": "7d298fc8c92cb28ae8d405f5c993ec2395d0ed11249ac2e96cc2ef7685bd04a4"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-stories/05-gospel-branches-story.png",
+        "local_blob": "02c4fca3a99832995f4dd33a0e243987f2af686d",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 4008124,
+        "sha256": "8e1aaa5fc9dd6475d282217e1e7271903ecc7da71930b6c03bab2cee853aca92"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-stories/06-dark-story-mode.png",
+        "local_blob": "68c7b8e753c88d4da99f9d9ad4cd61dd5a239b3b",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 2305677,
+        "sha256": "f84352c54a81bd268a2371dbd1b2fe8eab4a7e1d36464bfaccfb1ac7bd89a971"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-stories/07-minimal-story-workspace.png",
+        "local_blob": "b7b68786fa15cb76cd00da6ca6dd0f68bde75977",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 1111755,
+        "sha256": "ce7d141357f4ebec8016dbd7fc66fce241a596d97d7690b5a36cb8a3664211de"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-stories/08-manuscript-story-page.png",
+        "local_blob": "2862e2d42409e2604782005a2adc49bd9a010a79",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 4292054,
+        "sha256": "d6f39ad9cb424d80d7d2887233e08ce2177b8bca73089db1fba39cc02c181993"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-stories/09-map-story-atlas.png",
+        "local_blob": "b983d24222fba3eac712404c1c17a9f295012b45",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 3837528,
+        "sha256": "93feeab9221952f38251f052f3f078cb9e7290a9c295f49203ed5ed48616e8f6"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-stories/10-story-chapter.png",
+        "local_blob": "99a147f24e64817c43211433316f8e51b7c436f2",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 3271237,
+        "sha256": "e406e30e39ed88ea1f87e4a59b7bcea145b6df529a373bca2458a1553bfd0ce0"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-visuals/01-editorial-atlas.png",
+        "local_blob": "902d2703c4f4e18f11b5d4c54182adab58796547",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 1805817,
+        "sha256": "74e7375ca742e2050e6fc8845d4e9b23e2f0ab715f96e514831ed284a9416f4f"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-visuals/02-mobile-atlas.png",
+        "local_blob": "3f8e4f3ffe0020f2537b8a8c4acf2bf9f5b55211",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 1981937,
+        "sha256": "70fe37703c78cd4fad3f9941bc2f4e8781e7a4b1f1634632ee729278e25dfe7f"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-visuals/03-abraham-family.png",
+        "local_blob": "a187420d5890b8ff04a08036b7d549645454f9d3",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 3715495,
+        "sha256": "3e03ffad4c9ef595cef7aab6bcd0a0321c1a8dfc0ac8f0a2189ea0ef347504ff"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-visuals/04-twelve-tribes.png",
+        "local_blob": "0247761e4afd1da0dbee13f3d171673a7b1f73b3",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 3916672,
+        "sha256": "177aefef41d102b66b8e89755dfdbed6e2fceb05d6d5527083ff7de5c4609444"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-visuals/05-chronology.png",
+        "local_blob": "bd8d8bf6f13be9d62705b971805f417158899ab7",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 2563855,
+        "sha256": "c64cea69b2b4740666969de6a7da0b24e4f86efae12c895e0c832dc1b6a05ba9"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-visuals/06-dark-luxury.png",
+        "local_blob": "cb213132fab77733ad56b4a94fd7d9387c70b57b",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 2148868,
+        "sha256": "67c044ddb0fcda76f08b209c498027cf71e74e72f1b4c9758d57a1640f1abbfc"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-visuals/07-minimal-modern.png",
+        "local_blob": "5b6f4fc1a60ae6afc426030eb534035711ff5dbe",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 1338411,
+        "sha256": "70f83524b61121137982496a6881f31ae1d3405b7b24cd2a3bb123bd978b67c6"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-visuals/08-illuminated-manuscript.png",
+        "local_blob": "9c30a0f259653ac0e5163f813b62e71ecd2af07c",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 4177393,
+        "sha256": "0e236c775e94e28700a8297f21895dea269e7c04bcc6b60daeef2f92e5757e07"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-visuals/09-map-atlas.png",
+        "local_blob": "6452f389f3a7f080dae5f7f2df13e2833b22acc0",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 3652235,
+        "sha256": "d21571edeca4cbc0ba9f72b86faba51d4a13b70faeed4e8be57e78b0173610da"
+      },
+      {
+        "class": "untracked",
+        "path": "genealogy-visuals/10-genealogy-poster.png",
+        "local_blob": "34bc0473cc34a8bcf1b62e8b01a707eee283a155",
+        "main_blob": null,
+        "status": "UNIQUE_VS_MAIN",
+        "bytes": 3438956,
+        "sha256": "fb7fdfc9a62cabdd8442028f8fe7164a4688a701f2912e8f6492f28cf9b75baa"
+      },
+      {
+        "class": "untracked",
+        "path": "scripts/legacy-reference-inventory-audit-contract-test.mjs",
+        "local_blob": "c644619e5a6241840d329362bf4e02b920528be9",
+        "main_blob": "c644619e5a6241840d329362bf4e02b920528be9",
+        "status": "MATCHES_MAIN",
+        "bytes": 5785,
+        "sha256": "349e274c6a53482e4424d54634a986949ba8ca000f73957d2b4113027b011438"
+      },
+      {
+        "class": "untracked",
+        "path": "scripts/lib/konfessii-byte-parity.cjs",
+        "local_blob": "ca78cd32ddc61a6035e0a1b97fc5e81bcaff2518",
+        "main_blob": "ca78cd32ddc61a6035e0a1b97fc5e81bcaff2518",
+        "status": "MATCHES_MAIN",
+        "bytes": 1564,
+        "sha256": "c8b12453b032889a18a366d3390315dfbb3569c75b6c7052e6bd4762b50c327a"
+      }
+    ]
+  },
+  "collisionMap": [
+    {
+      "pr": 2575,
+      "head": "f96a12d739579f1c36d26371c89a99d4471bb74b",
+      "title": "fix(reader): restore accessible shared Reader settings touch targets",
+      "paths": [
+        "src/lib/asset-version.js"
+      ]
+    },
+    {
+      "pr": 2580,
+      "head": "b4c552611b76027ae99d7633b22c50b33e9e9dad",
+      "title": "fix(reader): restore Pastor summary disclosure consumers",
+      "paths": [
+        "audit/arena-cohort/2026-12-05/A07-SIFT.md"
+      ]
+    },
+    {
+      "pr": 2615,
+      "head": "0a4b10875c6e8b9d2e7c7373dfcf8131162481e4",
+      "title": "feat(home): compact editorial updates and add direct access to genealogy",
+      "paths": [
+        "scripts/editorial-updates-browser-smoke.mjs",
+        "src/components/home/HomeSections/Updates.astro"
+      ]
+    },
+    {
+      "pr": 2616,
+      "head": "2651b3c7385636b672e02dab4d6bea8b9a1ea7f8",
+      "title": "fix(release): restore service-worker promotion",
+      "paths": [
+        "src/lib/asset-version.js"
+      ]
+    },
+    {
+      "pr": 2619,
+      "head": "9bdcdc636cde4685f611f6c6bc23f0f2c5bc0ea0",
+      "title": "fix(glossary): recover hydration after network failures",
+      "paths": [
+        "js/glossary.js",
+        "scripts/glossary-runtime-browser-test.js",
+        "src/lib/asset-version.js"
+      ]
+    },
+    {
+      "pr": 2621,
+      "head": "545758bd7b5bfa9d4f87faac240188b393773e62",
+      "title": "fix(konfessii): brand button name must include its visible text (WCAG 2.5.3)",
+      "paths": [
+        "konfessii/russkij-baptizm/_app/index.html"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "check": "root npm ci",
+      "command": "npm ci --no-audit --no-fund",
+      "node": "22.23.4",
+      "npm": "10.9.9",
+      "rc": 0,
+      "packages": 378,
+      "log": "/tmp/max-wave3-main-ci.log"
+    },
+    {
+      "check": "glossary trust boundary",
+      "command": "node scripts/glossary-trust-boundary-source-test.js",
+      "rc": 0,
+      "log": "/tmp/max-wave3-glossary-trust.log"
+    },
+    {
+      "check": "glossary contract",
+      "command": "node scripts/glossary-contract-audit.js",
+      "rc": 0,
+      "result": "131 terms, 380 aliases, 907 source files",
+      "log": "/tmp/max-wave3-glossary-contract.log"
+    },
+    {
+      "check": "glossary placement normalizer",
+      "command": "node scripts/glossary-placement-normalizer-test.js",
+      "rc": 0,
+      "log": "/tmp/max-wave3-glossary-normalizer.log"
+    },
+    {
+      "check": "editorial updates contract",
+      "command": "node scripts/editorial-updates-contract.mjs",
+      "rc": 0,
+      "result": "2 published meaningful updates, 2 ledger entries",
+      "log": "/tmp/max-wave3-editorial-contract.log"
+    },
+    {
+      "check": "reader projection source",
+      "command": "node scripts/reader-projection-source-contract.mjs",
+      "rc": 0,
+      "result": "74/74 checks passed",
+      "log": "/tmp/max-wave3-reader-source.log"
+    },
+    {
+      "check": "legacy reference contract",
+      "command": "node scripts/legacy-reference-inventory-audit-contract-test.mjs",
+      "rc": 0,
+      "log": "/tmp/max-wave3-legacy-contract.log"
+    },
+    {
+      "check": "mixed-script HTML",
+      "command": "assertMixedScriptContract({html:true})",
+      "rc": 0,
+      "log": "/tmp/max-wave3-mixed-script.log"
+    },
+    {
+      "check": "Konfessii historical evidence",
+      "command": "node scripts/konfessii-historical-evidence-contract.cjs",
+      "rc": 0,
+      "log": "/tmp/max-wave3-konfessii-historical.log"
+    },
+    {
+      "check": "nested Konfessii npm ci",
+      "command": "npm ci --no-audit --no-fund",
+      "rc": 0,
+      "packages": 209,
+      "log": "/tmp/max-wave3-konfessii-ci.log"
+    },
+    {
+      "check": "nested Konfessii audit",
+      "command": "npm audit --audit-level=moderate",
+      "rc": 0,
+      "vulnerabilities": 0,
+      "log": "/tmp/max-wave3-konfessii-audit.log"
+    },
+    {
+      "check": "nested Konfessii build",
+      "command": "npm run build",
+      "rc": 0,
+      "log": "/tmp/max-wave3-konfessii-build.log"
+    },
+    {
+      "check": "Konfessii byte parity",
+      "command": "node scripts/konfessii-3d-source-repro-contract.cjs",
+      "rc": 0,
+      "sha256": "906273acee97c360460a0fc1149d3f5331bdf7f42173d940ea014405180149e1",
+      "compiledBytes": 2242095,
+      "log": "/tmp/max-wave3-konfessii-parity.log"
+    },
+    {
+      "check": "full current-main production-like build",
+      "command": "npm run strangler:build:production-like",
+      "rc": 0,
+      "pages": 115,
+      "copiedFiles": 1088,
+      "copiedBytesKiB": 77049,
+      "postBuildGuards": "passed",
+      "log": "/tmp/max-wave3-main-production-like.log"
+    }
+  ],
+  "notRun": [
+    "Playwright browser matrix: Chromium is not installed in the available cache.",
+    "Full static publication was not run; the production-like build is not a full-static-publication pass.",
+    "No production/live/SW claim."
+  ],
+  "ci": {
+    "selectedCheckRuns": {
+      "main": {
+        "sha": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+        "total": 100,
+        "conclusions": {
+          "skipped": 84,
+          "success": 15,
+          "cancelled": 1
+        },
+        "non_success": [
+          {
+            "name": "Build and validate immutable release candidate",
+            "status": "completed",
+            "conclusion": "cancelled",
+            "started_at": "2026-12-28T21:03:10Z",
+            "completed_at": "2026-12-28T21:58:26Z"
+          }
+        ]
+      },
+      "pr2616": {
+        "sha": "2651b3c7385636b672e02dab4d6bea8b9a1ea7f8",
+        "total": 62,
+        "conclusions": {
+          "success": 56,
+          "skipped": 4,
+          "failure": 2
+        },
+        "non_success": [
+          {
+            "name": "Chromium + WebKit full-site menu contract",
+            "status": "completed",
+            "conclusion": "failure",
+            "started_at": "2026-12-28T23:59:10Z",
+            "completed_at": "2026-12-29T00:08:37Z"
+          },
+          {
+            "name": "guard",
+            "status": "completed",
+            "conclusion": "failure",
+            "started_at": "2026-12-28T23:39:15Z",
+            "completed_at": "2026-12-28T23:39:42Z"
+          }
+        ]
+      },
+      "pr2617": {
+        "sha": "f03c8ddf25f1b3735f1ade8d37263c15c5ff9677",
+        "total": 9,
+        "conclusions": {
+          "success": 8,
+          "skipped": 1
+        },
+        "non_success": []
+      },
+      "pr2619": {
+        "sha": "9bdcdc636cde4685f611f6c6bc23f0f2c5bc0ea0",
+        "total": 47,
+        "conclusions": {
+          "failure": 5,
+          "success": 40,
+          "skipped": 2
+        },
+        "non_success": [
+          {
+            "name": "Candidate Merge Gate",
+            "status": "completed",
+            "conclusion": "failure",
+            "started_at": "2026-12-28T19:53:23Z",
+            "completed_at": "2026-12-28T19:53:28Z"
+          },
+          {
+            "name": "Build and audit production-like candidate",
+            "status": "completed",
+            "conclusion": "failure",
+            "started_at": "2026-12-28T19:45:14Z",
+            "completed_at": "2026-12-28T19:46:11Z"
+          },
+          {
+            "name": "registry-contracts",
+            "status": "completed",
+            "conclusion": "failure",
+            "started_at": "2026-12-28T19:23:34Z",
+            "completed_at": "2026-12-28T19:24:10Z"
+          },
+          {
+            "name": "production-like-contract",
+            "status": "completed",
+            "conclusion": "failure",
+            "started_at": "2026-12-28T19:08:20Z",
+            "completed_at": "2026-12-28T19:10:39Z"
+          },
+          {
+            "name": "Search combobox, modal and touch contract",
+            "status": "completed",
+            "conclusion": "failure",
+            "started_at": "2026-12-28T19:11:44Z",
+            "completed_at": "2026-12-28T19:12:16Z"
+          }
+        ]
+      },
+      "pr2621": {
+        "sha": "545758bd7b5bfa9d4f87faac240188b393773e62",
+        "total": 18,
+        "conclusions": {
+          "success": 16,
+          "skipped": 2
+        },
+        "non_success": []
+      },
+      "pr2622": {
+        "sha": "f8daa4e08bc3558ec3a19b828666c795e41150b1",
+        "total": 44,
+        "conclusions": {
+          "null": 5,
+          "success": 33,
+          "failure": 3,
+          "skipped": 3
+        },
+        "non_success": [
+          {
+            "name": "interactive-audit",
+            "status": "in_progress",
+            "conclusion": null,
+            "started_at": "2026-12-29T01:31:48Z",
+            "completed_at": null
+          },
+          {
+            "name": "Build and audit production-like candidate",
+            "status": "in_progress",
+            "conclusion": null,
+            "started_at": "2026-12-29T01:29:01Z",
+            "completed_at": null
+          },
+          {
+            "name": "a4-paper",
+            "status": "completed",
+            "conclusion": "failure",
+            "started_at": "2026-12-29T01:24:15Z",
+            "completed_at": "2026-12-29T01:40:25Z"
+          },
+          {
+            "name": "Chromium + WebKit full-site menu contract",
+            "status": "completed",
+            "conclusion": "failure",
+            "started_at": "2026-12-29T01:26:40Z",
+            "completed_at": "2026-12-29T01:34:05Z"
+          },
+          {
+            "name": "Chromium + Firefox + WebKit Reader controls and real-asset contracts",
+            "status": "in_progress",
+            "conclusion": null,
+            "started_at": "2026-12-29T01:21:34Z",
+            "completed_at": null
+          },
+          {
+            "name": "Grok flag-ON and flag-OFF real Product browser contract",
+            "status": "in_progress",
+            "conclusion": null,
+            "started_at": "2026-12-29T01:20:38Z",
+            "completed_at": null
+          },
+          {
+            "name": "Public surfaces — webkit touch/scroll",
+            "status": "in_progress",
+            "conclusion": null,
+            "started_at": "2026-12-29T01:29:47Z",
+            "completed_at": null
+          },
+          {
+            "name": "public-surface-browser-matrix",
+            "status": "completed",
+            "conclusion": "failure",
+            "started_at": "2026-12-29T01:28:05Z",
+            "completed_at": "2026-12-29T01:40:21Z"
+          }
+        ]
+      }
+    },
+    "mainRuns": [
+      {
+        "id": 52427103794,
+        "headSha": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+        "status": "in_progress",
+        "conclusion": null,
+        "event": "workflow_run",
+        "displayTitle": "CI Failure Diagnostics"
+      },
+      {
+        "id": 52427097551,
+        "headSha": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+        "status": "completed",
+        "conclusion": "skipped",
+        "event": "workflow_run",
+        "displayTitle": "CI Failure Diagnostics"
+      },
+      {
+        "id": 52427088660,
+        "headSha": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+        "status": "completed",
+        "conclusion": "skipped",
+        "event": "workflow_run",
+        "displayTitle": "CI Failure Diagnostics"
+      },
+      {
+        "id": 52427065196,
+        "headSha": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+        "status": "completed",
+        "conclusion": "skipped",
+        "event": "workflow_run",
+        "displayTitle": "CI Failure Diagnostics"
+      },
+      {
+        "id": 52427019196,
+        "headSha": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+        "status": "completed",
+        "conclusion": "skipped",
+        "event": "workflow_run",
+        "displayTitle": "CI Failure Diagnostics"
+      },
+      {
+        "id": 52426516413,
+        "headSha": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+        "status": "completed",
+        "conclusion": "skipped",
+        "event": "workflow_run",
+        "displayTitle": "CI Failure Diagnostics"
+      },
+      {
+        "id": 52425688958,
+        "headSha": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+        "status": "completed",
+        "conclusion": "skipped",
+        "event": "workflow_run",
+        "displayTitle": "CI Failure Diagnostics"
+      },
+      {
+        "id": 52424552786,
+        "headSha": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+        "status": "completed",
+        "conclusion": "skipped",
+        "event": "workflow_run",
+        "displayTitle": "CI Failure Diagnostics"
+      }
+    ],
+    "inspectionHeadNote": "Check-run summaries were captured before the final remote refresh; do not transfer them to changed heads.",
+    "finalOpenPrRoster": {
+      "source": "/tmp/max-wave3-open-prs-final.json",
+      "count": 23,
+      "heads": [
+        {
+          "pr": 2403,
+          "head": "831776d200527da977326226baca183e8fa7f80c",
+          "base": "c0200e456a509fc445cf3243c86ef641698e2123"
+        },
+        {
+          "pr": 2404,
+          "head": "6183b59f75fec1ffe09c83b53cf09622b403e80a",
+          "base": "18500079d6ff7b0379485121f669efbd39d6fbb3"
+        },
+        {
+          "pr": 2443,
+          "head": "b0a807d7d526765a0b2645d0c6a066afa60fb746",
+          "base": "01dda685ebaa8abc6a92c77ceb59936e562314d1"
+        },
+        {
+          "pr": 2444,
+          "head": "947031aee95bf3563de9568e58ab5581352a8eaa",
+          "base": "01dda685ebaa8abc6a92c77ceb59936e562314d1"
+        },
+        {
+          "pr": 2507,
+          "head": "dfd8a4c2ce112a67f0817d98b15be0bb969b2611",
+          "base": "e86fac109c7d6888d60c0e4c47925e387daf42ca"
+        },
+        {
+          "pr": 2508,
+          "head": "606f4ad233d79f682c132e8d7d16c1b1e6665456",
+          "base": "e86fac109c7d6888d60c0e4c47925e387daf42ca"
+        },
+        {
+          "pr": 2509,
+          "head": "fa15ae40f1af67651c84b2c85a2ff5cae21482f5",
+          "base": "c0200e456a509fc445cf3243c86ef641698e2123"
+        },
+        {
+          "pr": 2536,
+          "head": "462af36f17395d738391245877bba01a5eea9e38",
+          "base": "8d88d38491bf56c19536945b902edeede5272beb"
+        },
+        {
+          "pr": 2563,
+          "head": "8945fa43f382bcbefa2a5ff702b204921031f55d",
+          "base": "8d88d38491bf56c19536945b902edeede5272beb"
+        },
+        {
+          "pr": 2573,
+          "head": "26f9efccfba23de0539696c36677a6123dcd78ce",
+          "base": "e86fac109c7d6888d60c0e4c47925e387daf42ca"
+        },
+        {
+          "pr": 2575,
+          "head": "f96a12d739579f1c36d26371c89a99d4471bb74b",
+          "base": "67426ef82a6058baed056f3bee00da08af93f7d5"
+        },
+        {
+          "pr": 2579,
+          "head": "255999a0d370ee0e82dc39a08dbcff7cebd76b06",
+          "base": "e86fac109c7d6888d60c0e4c47925e387daf42ca"
+        },
+        {
+          "pr": 2580,
+          "head": "b4c552611b76027ae99d7633b22c50b33e9e9dad",
+          "base": "c0200e456a509fc445cf3243c86ef641698e2123"
+        },
+        {
+          "pr": 2581,
+          "head": "c9b201c621f48b8c102da2180b3061bb6486094b",
+          "base": "c0200e456a509fc445cf3243c86ef641698e2123"
+        },
+        {
+          "pr": 2582,
+          "head": "34c873ebabd6e7a4f4e77c212c8280b85a5a6626",
+          "base": "8d88d38491bf56c19536945b902edeede5272beb"
+        },
+        {
+          "pr": 2613,
+          "head": "9bde08c58810e3f711f70a3dd8bf005c2de9880a",
+          "base": "4c46b1693e19cc81ee27bc84f00524d5fe154745"
+        },
+        {
+          "pr": 2614,
+          "head": "6b80483477586f618bf82205e78b96ae864cf17b",
+          "base": "462af36f17395d738391245877bba01a5eea9e38"
+        },
+        {
+          "pr": 2615,
+          "head": "0a4b10875c6e8b9d2e7c7373dfcf8131162481e4",
+          "base": "475e575d387399f5a846abfe44b98f1610378f2d"
+        },
+        {
+          "pr": 2616,
+          "head": "2651b3c7385636b672e02dab4d6bea8b9a1ea7f8",
+          "base": "4c46b1693e19cc81ee27bc84f00524d5fe154745"
+        },
+        {
+          "pr": 2617,
+          "head": "f03c8ddf25f1b3735f1ade8d37263c15c5ff9677",
+          "base": "4c46b1693e19cc81ee27bc84f00524d5fe154745"
+        },
+        {
+          "pr": 2619,
+          "head": "9bdcdc636cde4685f611f6c6bc23f0f2c5bc0ea0",
+          "base": "475e575d387399f5a846abfe44b98f1610378f2d"
+        },
+        {
+          "pr": 2621,
+          "head": "cfdc30ea7b3ed215f928f94b4bbb24530622ebcf",
+          "base": "4c46b1693e19cc81ee27bc84f00524d5fe154745"
+        },
+        {
+          "pr": 2622,
+          "head": "f8daa4e08bc3558ec3a19b828666c795e41150b1",
+          "base": "4c46b1693e19cc81ee27bc84f00524d5fe154745"
+        }
+      ],
+      "headChanges": [
+        {
+          "pr": 2613,
+          "oldHead": "262ba69370ec1bb799f7f991f819f622ba77f4c9",
+          "newHead": "9bde08c58810e3f711f70a3dd8bf005c2de9880a",
+          "oldBase": "4c46b1693e19cc81ee27bc84f00524d5fe154745",
+          "newBase": "4c46b1693e19cc81ee27bc84f00524d5fe154745"
+        },
+        {
+          "pr": 2621,
+          "oldHead": "545758bd7b5bfa9d4f87faac240188b393773e62",
+          "newHead": "cfdc30ea7b3ed215f928f94b4bbb24530622ebcf",
+          "oldBase": "4b2cef560ea4dda4d94effcd68c17785aa4a2edb",
+          "newBase": "4c46b1693e19cc81ee27bc84f00524d5fe154745"
+        }
+      ],
+      "closedSinceInspection": [],
+      "newSinceInspection": []
+    }
+  },
+  "untrackedFiles": [
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/README.md",
+      "bytes": 2109,
+      "sha256": "5535cddc4ce12064ccc8d5826e60a576ce3731abb7a02a07bf1caa70b894347d"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/axe-sweep.mjs",
+      "bytes": 3959,
+      "sha256": "69c761451ecffd7004fafffb8b8efda3aa0c60480767153a7339818d1b459a3c"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/deeplink-probe.mjs",
+      "bytes": 4720,
+      "sha256": "15b2586507d2c9432c7162fc3d4ea5aaa066d49562052af7212268e3ef309c7d"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/headings-probe.mjs",
+      "bytes": 2012,
+      "sha256": "20e475436c783494e49384c629e7cf74e161eff92ad1fa9385ffe014429e5964"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/integrity-probe.mjs",
+      "bytes": 4515,
+      "sha256": "de918451e3aec90f86954120648ab6b07ee7fc85ad359d7677e13aab6f37b3a8"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/touch-probe.mjs",
+      "bytes": 3726,
+      "sha256": "ca6524aeeed10c2f478271641bdf3287bc1d1d1099c025155e2695a673c0a665"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/w82-axe-summary.json",
+      "bytes": 8791,
+      "sha256": "6aebcfa1afa82a065604fb72acc52a588f21ddf16cdf15e66cc06d09381bb581"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w82/w82-probe-results.json",
+      "bytes": 17198,
+      "sha256": "bbd69bd2d4c35e433b5314e53c7af3e4cecd7fd8e7318be28e7038e213563571"
+    },
+    {
+      "path": "audit/arena-cohort/2026-12-05/w83/chip-edge-probe.mjs",
+      "bytes": 3805,
+      "sha256": "98fe6871ada6062d01e38189e31cd4b566b5b98ba1e2809cabb738e4d90de5ac"
+    },
+    {
+      "path": "audit/patches/max-solo-dependency-candidate-2026-12-28.patch",
+      "bytes": 57079,
+      "sha256": "9e5330839068332d58ba80740575db0f1da73ac9d60f4c103ee78d8a4034510a"
+    },
+    {
+      "path": "audit/patches/max-solo-pr2404-exact-2026-12-28.patch",
+      "bytes": 6371,
+      "sha256": "6c5a521543e16a3c68f3eed28eabb62e376dbca17eb6fb6bace0399993b08c42"
+    },
+    {
+      "path": "audit/patches/max-solo-pr2563-compatible-subset-2026-12-28.patch",
+      "bytes": 8000,
+      "sha256": "11613a2572a066d3e1a7523b3e878d244ba2a18d962db5e154e03006f29f0b8b"
+    },
+    {
+      "path": "audit/patches/max-solo-pr2563-exact-2026-12-28.patch",
+      "bytes": 98488,
+      "sha256": "5d1938789b0f85fc1c0086d1962664bcbf7cf2717675353a30b7f787f8d65a60"
+    },
+    {
+      "path": "audit/patches/max-solo-wave2-tracked-2026-12-28.patch",
+      "bytes": 127065,
+      "sha256": "5bde418cbda89684854517830a29760f13c9ced7b430dcc98e2522b85739bed9"
+    },
+    {
+      "path": "audit/patches/max-solo-xyflow-candidate-2026-12-28.patch",
+      "bytes": 6379,
+      "sha256": "1185d6a1e89b0e147ecef9d7de5abbc19a6dbbc69d2d12d8b6b4e9777eebfc6d"
+    },
+    {
+      "path": "docs/preservation/MAX-SOLO-2026-12-28-WAVE2-READBACKS.json",
+      "bytes": 8036,
+      "sha256": "f07bcbcfdfe5d85d46123807ecf9003cf6ca37f0a0d366a28ecc958297062c78"
+    },
+    {
+      "path": "docs/preservation/MAX-SOLO-2026-12-28-WAVE2-RESULTS.json",
+      "bytes": 1887,
+      "sha256": "861f95e2042bc5bba10e6952f9ad96b49a0f5544d28bdbbb6feaa7f3b85ad721"
+    },
+    {
+      "path": "docs/preservation/MAX-SOLO-2026-12-28-WAVE2-RESULTS.md",
+      "bytes": 9234,
+      "sha256": "78e9a8c689d3305ee198f8a76afc0cc38f7ac88dc2ec0aab33f5f130aace256a"
+    },
+    {
+      "path": "docs/preservation/MAX-SOLO-2026-12-28-WAVE2.json",
+      "bytes": 8976,
+      "sha256": "1950f2cc709008722cb85722c65bc2e5f47a7f97dbc950880aced02c695205c8"
+    },
+    {
+      "path": "docs/preservation/MAX-SOLO-2026-12-28.md",
+      "bytes": 11056,
+      "sha256": "51b0591755073e05ea492878d3e39e256027aeb378ba31f637cac83882888757"
+    },
+    {
+      "path": "genealogy-stories/01-living-atlas.png",
+      "bytes": 3314453,
+      "sha256": "1ed4028a295844bd8d6d243e8636e0d2d10faa6be7be36b14fa39fd2358d6f8d"
+    },
+    {
+      "path": "genealogy-stories/02-mobile-story-reader.png",
+      "bytes": 2164112,
+      "sha256": "ab3eb7ff9f799a72a1b25acadae6278a148699918aeeb765f3cd855fd97dc3b5"
+    },
+    {
+      "path": "genealogy-stories/03-abraham-journey-story.png",
+      "bytes": 3830980,
+      "sha256": "ea1b41d3a56381149b3eb274ad16beacedff9f4ebfa78f894af5250daea1d514"
+    },
+    {
+      "path": "genealogy-stories/04-david-king-story.png",
+      "bytes": 3620433,
+      "sha256": "7d298fc8c92cb28ae8d405f5c993ec2395d0ed11249ac2e96cc2ef7685bd04a4"
+    },
+    {
+      "path": "genealogy-stories/05-gospel-branches-story.png",
+      "bytes": 4008124,
+      "sha256": "8e1aaa5fc9dd6475d282217e1e7271903ecc7da71930b6c03bab2cee853aca92"
+    },
+    {
+      "path": "genealogy-stories/06-dark-story-mode.png",
+      "bytes": 2305677,
+      "sha256": "f84352c54a81bd268a2371dbd1b2fe8eab4a7e1d36464bfaccfb1ac7bd89a971"
+    },
+    {
+      "path": "genealogy-stories/07-minimal-story-workspace.png",
+      "bytes": 1111755,
+      "sha256": "ce7d141357f4ebec8016dbd7fc66fce241a596d97d7690b5a36cb8a3664211de"
+    },
+    {
+      "path": "genealogy-stories/08-manuscript-story-page.png",
+      "bytes": 4292054,
+      "sha256": "d6f39ad9cb424d80d7d2887233e08ce2177b8bca73089db1fba39cc02c181993"
+    },
+    {
+      "path": "genealogy-stories/09-map-story-atlas.png",
+      "bytes": 3837528,
+      "sha256": "93feeab9221952f38251f052f3f078cb9e7290a9c295f49203ed5ed48616e8f6"
+    },
+    {
+      "path": "genealogy-stories/10-story-chapter.png",
+      "bytes": 3271237,
+      "sha256": "e406e30e39ed88ea1f87e4a59b7bcea145b6df529a373bca2458a1553bfd0ce0"
+    },
+    {
+      "path": "genealogy-visuals/01-editorial-atlas.png",
+      "bytes": 1805817,
+      "sha256": "74e7375ca742e2050e6fc8845d4e9b23e2f0ab715f96e514831ed284a9416f4f"
+    },
+    {
+      "path": "genealogy-visuals/02-mobile-atlas.png",
+      "bytes": 1981937,
+      "sha256": "70fe37703c78cd4fad3f9941bc2f4e8781e7a4b1f1634632ee729278e25dfe7f"
+    },
+    {
+      "path": "genealogy-visuals/03-abraham-family.png",
+      "bytes": 3715495,
+      "sha256": "3e03ffad4c9ef595cef7aab6bcd0a0321c1a8dfc0ac8f0a2189ea0ef347504ff"
+    },
+    {
+      "path": "genealogy-visuals/04-twelve-tribes.png",
+      "bytes": 3916672,
+      "sha256": "177aefef41d102b66b8e89755dfdbed6e2fceb05d6d5527083ff7de5c4609444"
+    },
+    {
+      "path": "genealogy-visuals/05-chronology.png",
+      "bytes": 2563855,
+      "sha256": "c64cea69b2b4740666969de6a7da0b24e4f86efae12c895e0c832dc1b6a05ba9"
+    },
+    {
+      "path": "genealogy-visuals/06-dark-luxury.png",
+      "bytes": 2148868,
+      "sha256": "67c044ddb0fcda76f08b209c498027cf71e74e72f1b4c9758d57a1640f1abbfc"
+    },
+    {
+      "path": "genealogy-visuals/07-minimal-modern.png",
+      "bytes": 1338411,
+      "sha256": "70f83524b61121137982496a6881f31ae1d3405b7b24cd2a3bb123bd978b67c6"
+    },
+    {
+      "path": "genealogy-visuals/08-illuminated-manuscript.png",
+      "bytes": 4177393,
+      "sha256": "0e236c775e94e28700a8297f21895dea269e7c04bcc6b60daeef2f92e5757e07"
+    },
+    {
+      "path": "genealogy-visuals/09-map-atlas.png",
+      "bytes": 3652235,
+      "sha256": "d21571edeca4cbc0ba9f72b86faba51d4a13b70faeed4e8be57e78b0173610da"
+    },
+    {
+      "path": "genealogy-visuals/10-genealogy-poster.png",
+      "bytes": 3438956,
+      "sha256": "fb7fdfc9a62cabdd8442028f8fe7164a4688a701f2912e8f6492f28cf9b75baa"
+    },
+    {
+      "path": "scripts/legacy-reference-inventory-audit-contract-test.mjs",
+      "bytes": 5785,
+      "sha256": "349e274c6a53482e4424d54634a986949ba8ca000f73957d2b4113027b011438"
+    },
+    {
+      "path": "scripts/lib/konfessii-byte-parity.cjs",
+      "bytes": 1564,
+      "sha256": "c8b12453b032889a18a366d3390315dfbb3569c75b6c7052e6bd4762b50c327a"
+    },
+    {
+      "path": "docs/preservation/MAX-SOLO-WAVE3-CURRENT.md",
+      "bytes": 5817,
+      "sha256": "babc12ff2b26512b0b46d8ea1c1e4dee9f35ccddfa47d7debaa589159c9db1c0"
+    }
+  ],
+  "nextSafeBlock": [
+    "Preserve the 31 unique local evidence/PNG files.",
+    "Reconcile assigned branch/PR metadata before remote mutation.",
+    "Refresh exact heads and CI before handoff; do not take over foreign lanes without explicit handoff.",
+    "Run browser/full publication checks when owned scope and Chromium are available; obtain separate live evidence for production claims."
+  ]
+}
