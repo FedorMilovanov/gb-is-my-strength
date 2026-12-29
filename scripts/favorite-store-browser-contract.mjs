@@ -204,15 +204,63 @@ async function favoritesPageCase(browser, origin) {
   check('FAV-PAGE-04', 'favorites-page', 'remove delegates to store', await page.locator('.izbrannoe-card').count() === 0, null);
   check('FAV-PAGE-05', 'favorites-page', 'empty state is shown after remove', await page.locator('#izbrannoeEmpty').isVisible(), null);
 
-  await page.evaluate(async () => {
+  // GBS-FAVORITES-FOCUS-SURVIVES-REMOVE / GBS-FAVORITES-STATUS-ANNOUNCEMENT:
+  // удаление строки сносило узел вместе с фокусом (Tab стартовал с начала
+  // страницы), а результат операции нигде не объявлялся (WCAG 4.1.3).
+  const liveRegion = await page.evaluate(() => {
+    const node = document.getElementById('izbrannoeStatus');
+    if (!node) return null;
+    const style = getComputedStyle(node);
+    return {
+      role: node.getAttribute('role'),
+      live: node.getAttribute('aria-live'),
+      atomic: node.getAttribute('aria-atomic'),
+      visuallyHidden: style.position === 'absolute' && Number.parseFloat(style.width) <= 1,
+    };
+  });
+  check('FAV-PAGE-08', 'favorites-page-a11y', 'favorites page exposes a polite, visually hidden status region', Boolean(liveRegion) && liveRegion.role === 'status' && liveRegion.live === 'polite' && liveRegion.atomic === 'true' && liveRegion.visuallyHidden, liveRegion);
+
+  const addTwo = () => page.evaluate(async () => {
     await window.GBFavoriteStore.add({ path: '/articles/one/', routeId: 'one', type: 'article', category: 'Категория', section: 'Категория', title: 'Один', metadataSource: 'test' });
     await window.GBFavoriteStore.add({ path: '/articles/two/', routeId: 'two', type: 'article', category: 'Категория', section: 'Категория', title: 'Два', metadataSource: 'test' });
   });
+
+  await addTwo();
+  await page.waitForFunction(() => document.querySelectorAll('.izbrannoe-card').length === 2);
+  await page.locator('.izbrannoe-card__remove').first().focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('.izbrannoe-card').length === 1);
+  const keyboardRemove = await page.evaluate(() => ({
+    activeClass: String(document.activeElement?.className || ''),
+    insideGrid: Boolean(document.activeElement?.closest('#izbrannoeGrid')),
+    status: document.getElementById('izbrannoeStatus')?.textContent || '',
+  }));
+  check('FAV-PAGE-09', 'favorites-page-a11y', 'keyboard removal keeps focus on a surviving remove control', keyboardRemove.activeClass.includes('izbrannoe-card__remove') && keyboardRemove.insideGrid, keyboardRemove);
+  check('FAV-PAGE-10', 'favorites-page-a11y', 'removal is announced with the removed title', /Убрано из избранного/.test(keyboardRemove.status) && keyboardRemove.status.trim().length > 0, keyboardRemove.status);
+
+  await page.locator('.izbrannoe-card__remove').first().focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('.izbrannoe-card').length === 0 && !window.GBFavoriteStore.list().length);
+  const afterLastRemoval = await page.evaluate(() => ({
+    activeClass: String(document.activeElement?.className || ''),
+    insideEmptyState: Boolean(document.activeElement?.closest('#izbrannoeEmpty')),
+    status: document.getElementById('izbrannoeStatus')?.textContent || '',
+  }));
+  check('FAV-PAGE-11', 'favorites-page-a11y', 'removing the last favorite moves focus into the empty state', afterLastRemoval.activeClass.includes('izbrannoe-cta') && afterLastRemoval.insideEmptyState, afterLastRemoval);
+
+  await addTwo();
   await page.waitForFunction(() => document.querySelectorAll('.izbrannoe-card').length === 2);
   page.once('dialog', (dialog) => dialog.accept());
-  await page.locator('#izbrannoeClear').click();
+  await page.locator('#izbrannoeClear').focus();
+  await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.GBFavoriteStore.list().length === 0 && document.querySelectorAll('.izbrannoe-card').length === 0);
+  const afterClear = await page.evaluate(() => ({
+    activeClass: String(document.activeElement?.className || ''),
+    insideEmptyState: Boolean(document.activeElement?.closest('#izbrannoeEmpty')),
+    status: document.getElementById('izbrannoeStatus')?.textContent || '',
+  }));
   check('FAV-PAGE-06', 'favorites-page', 'clear delegates to store', await page.evaluate(() => window.GBFavoriteStore.list().length === 0), null);
+  check('FAV-PAGE-12', 'favorites-page-a11y', 'clear-all keeps focus in the empty state and announces it', afterClear.activeClass.includes('izbrannoe-cta') && afterClear.insideEmptyState && /очищен/i.test(afterClear.status), afterClear);
   check('FAV-PAGE-07', 'favorites-page', 'page has no direct-render errors', errors.length === 0, errors);
   await page.screenshot({ path: path.join(REPORTS, 'favorite-store-page-empty.png'), fullPage: false });
   await context.close();
