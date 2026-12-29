@@ -216,4 +216,114 @@ if (failed.length) {
   process.exit(1);
 }
 
+// ── 4. The share gate must look past the first button ──────────────────────
+// The defect a review found in the previous version: it measured
+// popup.querySelector('.ss-btn') and then claimed every control complied. Only
+// the SECOND button is broken here, so a first-button-only gate stays green.
+{
+  const tree = copyBuild('share-second');
+  patchFile(tree, path.join('css', 'site.css'), (css) =>
+    `${css}\n@media (pointer:coarse){#selection-share-popup .ss-btn#ss-tg{width:30px;height:30px}}\n`,
+  );
+  expect(
+    'share gate notices when only the second control is undersized',
+    { code: 1, contains: 'ss-tg' },
+    runContract('reader-share-touch-target-contract.mjs', { DIST_DIR: tree, GB_SHARE_BROWSERS: ENGINE }),
+  );
+}
+
+// ── 5. 2.5.8 is a disjunction, and both legs are actually evaluated ────────
+// Triping the node radius makes every node large enough (size leg satisfied) while
+// they overlap (spacing violated). Correct behaviour differs by flag: the WCAG
+// disjunction passes, the repository house rule fails. A gate that only looked at
+// size would return the same verdict twice and prove nothing.
+{
+  const tree = copyBuild('atlas-spacing');
+  patchFile(tree, path.join('js', 'atlas-runtime.js'), (js) =>
+    js.replace('r: (compact ? 6.8 : 7.5)', 'r: (compact ? 26 : 28)'),
+  );
+  expect(
+    'atlas gate passes overlapping-but-large nodes on the WCAG disjunction (size leg)',
+    { code: 0, contains: '2.5.8 met by size' },
+    runContract('atlas-interaction-contract.mjs', { DIST_DIR: tree, GB_ATLAS_BROWSERS: ENGINE }, [
+      '--strict-target-size',
+    ]),
+  );
+  expect(
+    'atlas gate fails the same build under --strict-spacing (spacing leg)',
+    { code: 1, contains: 'house rule: neighbours closer than 24 px' },
+    runContract('atlas-interaction-contract.mjs', { DIST_DIR: tree, GB_ATLAS_BROWSERS: ENGINE }, [
+      '--strict-target-size',
+      '--strict-spacing',
+    ]),
+  );
+}
+
+// ── 6. A focus trap must fail, in both directions ─────────────────────────
+{
+  const tree = copyBuild('atlas-trap');
+  patchFile(tree, path.join('map', 'index.html'), (html) =>
+    html.replace(
+      '</body>',
+      '<script>document.addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();var n=document.querySelector(\'.atlas-node[tabindex="0"]\');if(n)n.focus();}},true);</script></body>',
+    ),
+  );
+  expect(
+    'atlas gate notices a Tab trap (Tab and Shift+Tab both stay inside)',
+    { code: 1, contains: 'Tab leaves the graph' },
+    runContract('atlas-interaction-contract.mjs', { DIST_DIR: tree, GB_ATLAS_BROWSERS: ENGINE }),
+  );
+}
+
+// ── 7. Lost focus is not an escape ────────────────────────────────────────
+// blurring the active element on Tab makes `!activeElement.closest('#atlasNodes')`
+// true while the keyboard user has nothing focused. The gate must call that a
+// failure; the version that only asked "is it outside the graph?" called it a pass.
+{
+  const tree = copyBuild('atlas-focus-loss');
+  patchFile(tree, path.join('map', 'index.html'), (html) =>
+    html.replace(
+      '</body>',
+      '<script>document.addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();document.activeElement&&document.activeElement.blur();}},true);</script></body>',
+    ),
+  );
+  expect(
+    'atlas gate treats lost focus as a failure, not an escape',
+    { code: 1, contains: 'focus never landed outside the graph' },
+    runContract('atlas-interaction-contract.mjs', { DIST_DIR: tree, GB_ATLAS_BROWSERS: ENGINE }),
+  );
+}
+
+// ── 8. Content clipped inside a container no scrollWidth can see ───────────
+// A child of overflow:hidden never grows body.scrollWidth, so the overflow gate is
+// structurally blind to it. The matrix reports it always and fails only when asked.
+{
+  const tree = copyBuild('matrix-nested');
+  patchFile(tree, path.join('karty', 'index.html'), (html) =>
+    html.replace(
+      '</body>',
+      '<div style="overflow:hidden;width:120px"><p style="width:640px">Узкая колонка с текстом, который не помещается и обрезается контейнером</p></div></body>',
+    ),
+  );
+  expect(
+    'matrix reports content clipped inside a container (report, not a gate)',
+    { code: 0, contains: 'clipped content inside containers' },
+    runContract('route-target-size-matrix.mjs', {
+      DIST_DIR: tree,
+      MATRIX_ROUTES: '/karty/',
+      GB_MATRIX_ENGINE: ENGINE,
+    }),
+  );
+  expect(
+    'matrix fails on the same build when MATRIX_GATE_NESTED=1 is requested',
+    { code: 1, contains: 'MATRIX_GATE_NESTED=1' },
+    runContract('route-target-size-matrix.mjs', {
+      DIST_DIR: tree,
+      MATRIX_ROUTES: '/karty/',
+      MATRIX_GATE_NESTED: '1',
+      GB_MATRIX_ENGINE: ENGINE,
+    }),
+  );
+}
+
 console.log('\n[can-fail] every gate failed for its own defect and returned to green afterwards');

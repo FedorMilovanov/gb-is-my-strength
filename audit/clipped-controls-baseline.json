@@ -22,7 +22,7 @@
       "width": 390,
       "selector": ".atlas-node",
       "kind": "aa-size",
-      "reason": "One atlas node measures 23x27 px at the 390 px overview with its nearest neighbour 23 px away, so it fails 2.5.8 on size and on spacing by 1 px. Recorded, not hidden: scripts/atlas-interaction-contract.mjs reports the same geometry as an owner warning (worst reachable 16.8 px at the zoom-out floor), and audit/patches/atlas-min-zoom-594.patch closes it with one number (compact max 850 -> 594), measured at 24.0 px with all 61 nodes still on screen. Owner decision: the zoom range, or the node budget at overview.",
+      "reason": "One atlas node measures 23x27 px at the 390 px overview with its nearest neighbour 23 px away, so it fails 2.5.8 on size and on spacing by 1 px. Recorded, not hidden: scripts/atlas-interaction-contract.mjs reports the same geometry as an owner warning (worst reachable 16.8 px at the zoom-out floor). Candidate fixes: adaptive geometry at coarse pointers (fewer, larger targets — cluster chips), an invisible hit-area expansion to the 24 px floor, or an owner-approved change to the zoom range. Shrinking the whole world was measured (compact max 850 -> 594 gives 24.0 px with all 61 nodes on screen) and is not approved: a green gate is not a reason to make the map smaller. Owner decision.",
       "firstSeen": "2026-12-28",
       "ownerDecision": true
     }

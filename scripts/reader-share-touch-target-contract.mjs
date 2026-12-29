@@ -120,54 +120,88 @@ function check(ok, message) {
   console.log(`  ${ok ? 'OK  ' : 'FAIL'} ${message}`);
 }
 
-// A bounded, escalating attempt to open the popup. A single 900 ms wait used to
-// decide "unreachable"; a slow first paint then read as a contract failure and a
-// genuinely broken popup read as a skip. Three attempts separate the two.
+// Opening the popup the way a reader does: scroll the prose into view, drag
+// across it, and wait for the popup to be both shown and inside the viewport.
+// The previous version built a Range and dispatched a synthetic mouseup without
+// scrolling — the popup then positioned itself against text far below the fold and
+// every control measured as "outside the viewport". That was the fixture's fault,
+// not the product's, and a contract that reports its own fixture as a defect is
+// worse than no contract. Three bounded attempts still separate "slow" from
+// "broken", but each attempt now waits on a DOM fact rather than on a sleep.
+async function waitForPopupInView(page, timeout = 6000) {
+  try {
+    await page.waitForFunction(
+      () => {
+        const popup = document.getElementById('selection-share-popup');
+        if (!popup || popup.querySelectorAll('.ss-btn').length === 0) return false;
+        const rect = popup.getBoundingClientRect();
+        const style = getComputedStyle(popup);
+        const shown = rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+          style.visibility !== 'hidden' && Number(style.opacity) > 0;
+        const inView = rect.top >= 0 && rect.left >= 0 &&
+          rect.bottom <= innerHeight + 1 && rect.right <= innerWidth + 1;
+        return shown && inView;
+      },
+      null,
+      { timeout },
+    );
+    return { shown: true, inView: true };
+  } catch {
+    return page.evaluate(() => {
+      const popup = document.getElementById('selection-share-popup');
+      if (!popup) return { shown: false, inView: false, reason: 'popup not mounted' };
+      const rect = popup.getBoundingClientRect();
+      const shown = rect.width > 0 && rect.height > 0;
+      return {
+        shown,
+        inView: shown && rect.top >= 0 && rect.left >= 0 && rect.bottom <= innerHeight + 1 && rect.right <= innerWidth + 1,
+        reason: shown
+          ? `popup at ${Math.round(rect.top)},${Math.round(rect.left)} is outside the ${innerWidth}x${innerHeight} viewport`
+          : 'popup mounted but has no box',
+      };
+    });
+  }
+}
+
 async function openPopup(page) {
   let diagnosis = null;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
-    const probe = await page.evaluate(() => {
+    // A real pointer drag is not usable here: with isMobile+hasTouch the engine
+    // turns it into a scroll (measured: scrollY jumped 1590 px and the selection
+    // stayed empty), so a drag-based fixture reports its own gesture as a product
+    // defect. The popup is positioned in document coordinates and stays glued to
+    // the text, so the fixture selects a range and then scrolls that range into
+    // view — which is what a reader has already done by the time they select.
+    const selected = await page.evaluate((index) => {
       const paragraphs = [...document.querySelectorAll('article p, main p')].filter(
-        (p) => (p.textContent || '').trim().length > 40 && p.getClientRects().length,
+        (node) => (node.textContent || '').trim().length > 80 && node.getClientRects().length,
       );
-      if (paragraphs.length === 0) return { selected: false, reason: 'no selectable text' };
-      const first = paragraphs[0];
-      const last = paragraphs[Math.min(paragraphs.length - 1, 2)];
+      if (paragraphs.length === 0) return { ok: false, reason: 'no selectable text' };
+      const paragraph = paragraphs[Math.min(index, paragraphs.length - 1)];
       const range = document.createRange();
-      range.setStart(first.firstChild || first, 0);
-      range.setEnd(last.firstChild || last, (last.textContent || '').length);
+      const text = paragraph.firstChild;
+      if (!text || text.nodeType !== 3) return { ok: false, reason: 'paragraph has no text node' };
+      range.setStart(text, 0);
+      range.setEnd(text, Math.min(60, text.length));
       const selection = getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
       document.dispatchEvent(new Event('selectionchange'));
-      document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: 180, clientY: 300 }));
-      window.scrollBy(0, 1);
-      window.scrollBy(0, -1);
-      return { selected: true, reason: null };
-    });
-
-    await page.waitForTimeout(500 + attempt * 500);
-
-    const state = await page.evaluate(() => {
-      const popup = document.getElementById('selection-share-popup');
-      if (!popup) return { mounted: false, visible: false, buttons: 0 };
-      const rect = popup.getBoundingClientRect();
-      const style = getComputedStyle(popup);
-      return {
-        mounted: true,
-        visible: rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden',
-        buttons: popup.querySelectorAll('.ss-btn').length,
-      };
-    });
-
-    if (!probe.selected) {
-      diagnosis = { state: 'unreachable', reason: probe.reason };
-      continue; // no prose here: retrying cannot help, but the loop keeps one exit
-    }
-    if (state.visible && state.buttons > 0) return { opened: true, attempts: attempt, buttons: state.buttons };
-    diagnosis = state.mounted
-      ? { state: 'unreachable', reason: 'popup mounted but not shown' }
-      : { state: 'unreachable', reason: 'popup not mounted' };
+      document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: 120, clientY: 320 }));
+      const rect = range.getBoundingClientRect();
+      scrollBy({ top: rect.top - innerHeight / 2, behavior: 'instant' });
+      return { ok: true, reason: null, at: [Math.round(rect.top), Math.round(rect.left)] };
+    }, attempt - 1);
+    if (!selected.ok) return { opened: false, state: 'unreachable', reason: selected.reason };
+    const result = await waitForPopupInView(page);
+    const buttons = await page.evaluate(
+      () => document.querySelectorAll('#selection-share-popup .ss-btn').length,
+    );
+    if (result.shown && result.inView && buttons > 0) return { opened: true, attempts: attempt, buttons };
+    diagnosis = {
+      state: 'unreachable',
+      reason: result.reason || (buttons === 0 ? 'popup opened without buttons' : 'popup not shown'),
+    };
   }
   return { opened: false, ...diagnosis };
 }
@@ -226,54 +260,91 @@ for (const name of NAMES) {
 
           const measured = await page.evaluate(() => {
             const popup = document.getElementById('selection-share-popup');
-            const button = popup ? popup.querySelector('.ss-btn') : null;
-            if (!button) return null;
-            const rect = button.getBoundingClientRect();
+            if (!popup) return null;
+            const list = [...popup.querySelectorAll('.ss-btn')];
+            if (!list.length) return null;
+            const vw = document.documentElement.clientWidth;
+            const vh = document.documentElement.clientHeight;
+            // Every control, not the first one. The earlier version of this block
+            // read popup.querySelector('.ss-btn') and then reported "every control"
+            // in its message, which hid three of the four buttons on /rodosloviye/.
+            const buttons = list.map((button, index) => {
+              const rect = button.getBoundingClientRect();
+              const style = getComputedStyle(button);
+              const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+              return {
+                name: button.id || button.getAttribute('aria-label') || button.className || `button-${index}`,
+                width: Math.round(rect.width * 10) / 10,
+                height: Math.round(rect.height * 10) / 10,
+                visible: !!button.getClientRects().length && style.visibility !== 'hidden' &&
+                  style.display !== 'none' && Number(style.opacity) > 0,
+                inViewport: rect.left >= -1 && rect.top >= -1 && rect.right <= vw + 1 && rect.bottom <= vh + 1,
+                hit: !!hit && (hit === button || button.contains(hit)),
+                // Naming what covered the control is the difference between a
+                // failure someone can act on and a count they have to reproduce.
+                hitName: hit ? (hit.id || hit.className || hit.tagName.toLowerCase()) : 'none',
+                box: [Math.round(rect.left), Math.round(rect.top), Math.round(rect.right), Math.round(rect.bottom)].join(','),
+              };
+            });
             return {
-              width: Math.round(rect.width * 10) / 10,
-              height: Math.round(rect.height * 10) / 10,
+              buttons,
+              count: buttons.length,
               coarse: matchMedia('(pointer:coarse)').matches,
-              buttons: popup.querySelectorAll('.ss-btn').length,
               actionsWidth: Math.round((popup.querySelector('.ss-actions') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width),
               overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
             };
           });
           if (!measured) {
-            // Opened, then the button vanished: that is a failure, never a skip.
+            // Opened, then the buttons vanished: that is a failure, never a skip.
             scenarios.push({ tag, mandatory, certified: false, reason: 'popup opened without buttons' });
             check(false, `${tag}: popup opened but carried no .ss-btn — mandatory scenario not certified`);
             continue;
           }
+
+          const name = (button) => `${button.name} ${button.width}x${button.height}@${button.box}`;
+          const offenders = (predicate) => measured.buttons.filter(predicate).map(name).join(', ');
+          const all = (predicate) => measured.buttons.every(predicate);
 
           engineCertified += 1;
           scenarios.push({ tag, mandatory, certified: true });
           certified.push({ tag, ...measured });
 
           check(measured.coarse === vp.touch, `${tag}: pointer:coarse matches the touch profile (${measured.coarse})`);
+          check(measured.count >= MIN_BUTTONS, `${tag}: popup exposes ${measured.count} share controls (>= ${MIN_BUTTONS})`);
+          // Visibility, viewport presence and hit-testing are asserted per control:
+          // a 44 px button that is covered or off-screen is not a target.
+          check(all((button) => button.visible), `${tag}: every share control is rendered (${offenders((button) => !button.visible) || 'all'})`);
+          check(all((button) => button.inViewport), `${tag}: every share control is inside the viewport (${offenders((button) => !button.inViewport) || 'all'})`);
+          check(
+            all((button) => button.hit),
+            `${tag}: every share control is hit-testable (${measured.buttons.filter((button) => !button.hit).map((button) => `${button.name} covered by ${button.hitName}`).join('; ') || 'all'})`,
+          );
           if (vp.touch) {
-            const meetsAA = measured.width >= AA_MIN && measured.height >= AA_MIN;
-            const meetsHouse = measured.width >= COARSE_MIN && measured.height >= COARSE_MIN;
+            const meetsAA = (button) => button.width >= AA_MIN && button.height >= AA_MIN;
+            const meetsHouse = (button) => button.width >= COARSE_MIN && button.height >= COARSE_MIN;
             check(
-              meetsAA,
-              `${tag}: touch target ${measured.width}x${measured.height} >= ${AA_MIN}x${AA_MIN} (WCAG 2.2 AA 2.5.8 floor)`,
+              all(meetsAA),
+              `${tag}: every touch target >= ${AA_MIN}x${AA_MIN} (WCAG 2.2 AA 2.5.8 floor) — ${offenders((button) => !meetsAA(button)) || 'all pass'} ` +
+                `(${measured.buttons.map(name).join('; ')})`,
             );
             check(
-              meetsHouse,
-              `${tag}: touch target ${measured.width}x${measured.height} >= ${COARSE_MIN}x${COARSE_MIN} (repository coarse-pointer standard)` +
-                (meetsAA && !meetsHouse ? ' — passes the law, fails the house rule' : ''),
+              all(meetsHouse),
+              `${tag}: every touch target >= ${COARSE_MIN}x${COARSE_MIN} (repository coarse-pointer standard) — ` +
+                `${offenders((button) => !meetsHouse(button)) || 'all pass'}` +
+                (all(meetsAA) && !all(meetsHouse) ? ' — passes the law, fails the house rule' : ''),
             );
-            check(measured.buttons >= MIN_BUTTONS, `${tag}: popup exposes ${measured.buttons} share controls (>= ${MIN_BUTTONS})`);
           } else {
             check(
-              measured.width === FINE_SIZE && measured.height === FINE_SIZE,
-              `${tag}: desktop geometry unchanged at ${measured.width}x${measured.height} (expected ${FINE_SIZE})`,
+              all((button) => button.width === FINE_SIZE && button.height === FINE_SIZE),
+              `${tag}: desktop geometry unchanged for every control at ${FINE_SIZE}x${FINE_SIZE} ` +
+                `(${measured.buttons.map(name).join('; ')})`,
             );
             check(
-              measured.width < COARSE_MIN,
-              `${tag}: desktop geometry stays below the coarse floor (${measured.width} < ${COARSE_MIN})`,
+              all((button) => button.width < COARSE_MIN),
+              `${tag}: desktop geometry stays below the coarse floor (${offenders((button) => button.width >= COARSE_MIN) || 'all below'})`,
             );
           }
-          check(!measured.overflowX, `${tag}: no horizontal overflow with ${measured.buttons} buttons`);
+          check(!measured.overflowX, `${tag}: no horizontal overflow with the popup open`);
           check(errors.length === 0, `${tag}: no page errors${errors.length ? ` (${errors.join(' | ')})` : ''}`);
         } catch (error) {
           scenarios.push({ tag, mandatory, certified: false, reason: 'driver error' });

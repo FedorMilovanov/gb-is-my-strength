@@ -765,3 +765,89 @@ The lane's other unique pieces — `scripts/contract-can-fail.mjs` (seven negati
 controls), `scripts/lib/dist-static-server.mjs` (a contract that serves its own build
 instead of requiring a workflow-level server) and the two workflow steps — remain on
 the branch, unmerged and unargued.
+
+## 9.12 Wave after #2613 closed — the three gate defects, fixed in place
+
+The closure of #2613 does not make a proven defect go away, and three of the defects
+were mine, not the harness's. All three are fixed in the canonical scripts on this
+branch, and each is now proven by a negative control in `scripts/contract-can-fail.mjs`
+(seven controls became fourteen).
+
+### 9.12.1 What was wrong, and what replaced it
+
+| Defect (confirmed by reading the code, not by report) | Fix | Proof |
+|---|---|---|
+| `atlas-interaction-contract.mjs` printed "2.5.8 met" from `minSide >= 24` alone, dropping the spacing half of the criterion | verdict is now the WCAG disjunction `sizeMet \|\| spacingMet`, the message names which leg carried it, and `--strict-spacing` enforces the spacing leg as a repository house rule | same build, two flags: overlapping-but-large nodes `PASS … 2.5.8 met by size`, and `FAIL … house rule: neighbours closer than 24 px` |
+| `reader-share-touch-target-contract.mjs` measured `popup.querySelector('.ss-btn')` and then asserted "every control" | every `.ss-btn` is measured with name, box, visibility, viewport containment and hit-testing; failures name the offender and what covered it | only the second control broken (`#ss-tg` 30 px): `FAIL … ss-tg` |
+| `route-target-size-matrix.mjs` filtered controls by visibility/opacity/`[inert]`/`[aria-hidden]`, giving 25/24/24 against 36/33 in CI | control set is the canonical rendered definition; excluded elements are counted, named, and *asked* whether they can take focus | see 9.12.2 — the difference is exactly the excluded set |
+
+Two more defects surfaced while proving these: a missing engine baseline was a warning
+("we measured and decided nothing"), and the atlas keyboard phase used fixed sleeps and
+accepted `body` as "focus left the graph". The baseline gap is now `INCOMPLETE` (exit 2,
+overridable with `ATLAS_ALLOW_UNMEASURED=1`), and the escape test requires a real
+focused control outside `#atlasMain`, in both directions (`Tab` and `Shift+Tab`), waiting
+on DOM facts instead of sleeping.
+
+### 9.12.2 The control-count difference, reconciled to the element
+
+At 390/768/1024 on `/rodosloviye/` this branch reports 28/27/24 controls and 9 excluded
+elements; 27 + 9 = 36 and 24 + 9 = 33 — the canonical figures. The 9 are `aria-hidden`
+(8) and `inert` (1) members of a closed share dialog, and asking the engine whether they
+can take focus (focus it, check `document.activeElement`) returns false for all of them.
+50 `Tab` presses on `/`, `/map/` and `/rodosloviye/` at 390 and 1024 never land inside an
+`aria-hidden` subtree. So the canonical set counts elements that cannot be operated; the
+difference is a definition, and it is now printed on every row instead of being silent.
+
+### 9.12.3 Geometry: the 390 px atlas can be made compliant without shrinking the map
+
+Measured on the real build (WebKit, 390×844, 61 nodes):
+
+| stage | min side | median side | min centre distance | nodes with a neighbour nearer than 24 px | nodes whose centre is ≥24 px from every other |
+|---|---|---|---|---|---|
+| overview | 23 px | 27.1 px | 19.7 px | 37 | 24 / 61 |
+| one step in | 34.7 px | 37.9 px | 26.5 px | 0 | 61 / 61 |
+| zoom-out floor | 16.8 px | 20.1 px | 14.3 px | 60 | 1 / 61 |
+
+Two consequences.
+
+1. **One zoom step in already satisfies 2.5.8 on both legs** (34.7 ≥ 24 and centres
+   26.5 ≥ 24), so the map has a compliant state that is one gesture away. The defect is
+   the *reachable* floor, not the design.
+2. **A spacing relaxation fits in the same viewport.** Pushing crowded pairs apart with
+   a weak anchor to the original positions (400 iterations, 16 px margin), starting from
+   the measured centres, reaches a 25.6 px minimum with **no crowded node, median
+   displacement 2 px** (p95 8 px, max 10 px) from the overview, and 25.1 px with median
+   displacement 8 px (p95 17, max 19) from the floor. So legal spacing costs a couple of
+   pixels of layout nudge, not 30 % of the world's scale.
+
+`COMPACT_WORLD.max 850 → 594` therefore remains **not approved**: it is one way to make
+the number green by making the artefact smaller, and the measurement above shows the
+geometry does not require it. The recorded baseline entry for the 390 px `23×27` node now
+names the alternative directions (adaptive geometry at coarse pointers, invisible
+hit-area expansion to the 24 px floor, or an owner-approved zoom-range change) instead of
+recommending the reduced world.
+
+### 9.12.4 Width profile, decided by measurement
+
+Document overflow is 0 at 320/360/375/390/412/430 on `/`, `/map/` and `/rodosloviye/`;
+controls extending past the viewport are 2/14/1 at 375, 390, 412 and 430 — the band is
+flat, so one representative suffices. 360 differs only by having fewer cut controls
+(`/rodosloviye/` 0 vs 1), so it hides nothing; 320 differs on `/` (3 vs 2) and is the
+supported floor. Default stays at three viewports; `MATRIX_WIDTH_PROFILE=extended` adds
+the full band for a release sweep, and prints which profile ran.
+
+### 9.12.5 Negative controls (8 new, 14 total)
+
+| Control | Expectation |
+|---|---|
+| only the second share control undersized | exit 1, message names `ss-tg` |
+| overlapping but large atlas nodes, WCAG disjunction | exit 0, `2.5.8 met by size` |
+| same build, `--strict-spacing` | exit 1, `house rule: neighbours closer than 24 px` |
+| injected `Tab` trap | exit 1, `Tab leaves the graph` |
+| injected focus loss (`blur` on `Tab`) | exit 1, `focus never landed outside the graph` |
+| content clipped inside `overflow:hidden` | exit 0, `clipped content inside containers` |
+| same build with `MATRIX_GATE_NESTED=1` | exit 1, `MATRIX_GATE_NESTED=1` |
+| missing engine baseline | exit 2, `INCOMPLETE` (not exercised in the harness: it needs an engine without a recorded baseline) |
+
+Full run: `[can-fail] every gate failed for its own defect and returned to green
+afterwards`, 14/14.

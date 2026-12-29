@@ -72,6 +72,27 @@ const VIEWPORTS = [
   { width: 1024, height: 768 },
 ];
 
+// Width profiles, decided by measurement rather than by adding every phone.
+// With the same build and engine, document overflow is 0 at 320/360/375/390/412/430
+// on /, /map/ and /rodosloviye/, and controls extending past the viewport are
+// 375: 2/14/1, 390: 2/14/1, 412: 2/14/1, 430: 2/14/1 — the interval is flat, so one
+// representative is enough. 360 differs from 390 only by having FEWER cut controls
+// (rodosloviye 0 vs 1), so it hides nothing; 320 differs on / (3 vs 2) and is the
+// supported floor, so it is the one width worth paying for. That is why the default
+// stays at three viewports and the extra band is opt-in:
+//   MATRIX_WIDTH_PROFILE=extended adds 320/360/375/412/430 for a release sweep.
+const VIEWPORT_PROFILE = process.env.MATRIX_WIDTH_PROFILE || 'default';
+const FULL_WIDTHS = [
+  { width: 320, height: 844, touch: true },
+  { width: 360, height: 844, touch: true },
+  { width: 375, height: 844, touch: true },
+  { width: 390, height: 844, touch: true },
+  { width: 412, height: 844, touch: true },
+  { width: 430, height: 844, touch: true },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+];
+
 const BASELINE_PATH = process.env.MATRIX_CLIPPING_BASELINE || 'audit/clipped-controls-baseline.json';
 const CLIP_TOLERANCE = Number(process.env.MATRIX_CLIP_TOLERANCE || 2);
 const CLIP_MIN_FRACTION = Number(process.env.MATRIX_CLIP_MIN_FRACTION || 0.98);
@@ -104,6 +125,10 @@ const baselineKey = (route, width, selector, kind = 'clip') => `${kind}|${route}
 const baselined = new Map(baseline.entries.map((e) => [baselineKey(e.route, e.width, e.selector, e.kind || 'clip'), e]));
 const matchedBaseline = new Set();
 
+if (VIEWPORT_PROFILE === 'extended') {
+  console.log('[route-matrix] width profile: extended (320/360/375/390/412/430/768/1024)');
+}
+
 const engines = { chromium, webkit };
 const engine = engines[ENGINE];
 if (!engine) {
@@ -129,7 +154,7 @@ try {
 const rows = [];
 const newClips = [];
 const newAaFailures = [];
-for (const profile of VIEWPORTS) {
+for (const profile of (VIEWPORT_PROFILE === 'extended' ? FULL_WIDTHS : VIEWPORTS)) {
   const { touch = true, ...viewport } = profile;
   const context = await browser.newContext({
     viewport,
@@ -155,11 +180,24 @@ for (const profile of VIEWPORTS) {
       await page.waitForTimeout(700);
       const metrics = await page.evaluate(({ tolerance, minFraction, panContainers }) => {
         const doc = document.documentElement;
-        const visible = (element) => {
-          if (!element.getClientRects().length) return false;
-          const style = getComputedStyle(element);
-          if (style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
-          return !element.closest('[inert],[hidden],[aria-hidden="true"]');
+        // Control set = rendered interactive elements, which is the definition the
+        // canonical harness uses. An earlier version of this file also dropped
+        // anything under [inert]/[hidden]/[aria-hidden=true] and anything with
+        // visibility:hidden or opacity:0, which is why the same pages reported 25/24/24
+        // controls here and 36/33 in CI — a different denominator silently made the
+        // numbers incomparable. Those elements are now COUNTED AND NAMED separately
+        // instead of disappearing: an aria-hidden button is still a button, and if it
+        // is reachable by keyboard it is a defect the control set must not swallow.
+        const rendered = (element) => !!element.getClientRects().length;
+        // inert is checked first because it is the one attribute here with a spec
+        // guarantee: an inert subtree cannot take focus at all. Reporting
+        // "aria-hidden" for an inert panel would describe the symptom, not the cause.
+        const hiddenReason = (element) => {
+          const node = element.closest('[inert],[hidden],[aria-hidden="true"]');
+          if (!node) return null;
+          if (node.hasAttribute('inert')) return 'inert';
+          if (node.hasAttribute('hidden')) return 'hidden';
+          return 'aria-hidden';
         };
         const reachableHorizontally = (element) => {
           let node = element.parentElement;
@@ -172,7 +210,39 @@ for (const profile of VIEWPORTS) {
           return null;
         };
 
-        const controls = [...document.querySelectorAll('button,[role=button],a[href],input,select')].filter(visible);
+        const interactive = [...document.querySelectorAll('button,[role=button],a[href],input,select')].filter(rendered);
+        const controls = interactive.filter((element) => !hiddenReason(element));
+        const excludedControls = interactive
+          .filter((element) => hiddenReason(element))
+          .map((element) => {
+            const holder = element.closest('[inert],[hidden],[aria-hidden="true"]');
+            return {
+              reason: hiddenReason(element),
+              label: (element.getAttribute('aria-label') || element.textContent || element.tagName).trim().slice(0, 24),
+              // `tabIndex >= 0` is not evidence of reachability (50 Tab presses on
+              // /, /map/ and /rodosloviye/ never landed inside an aria-hidden
+              // subtree). Asking the engine is: focus it and see whether it sticks.
+              // That single fact distinguishes "inert, correctly unreachable" from
+              // "aria-hidden but still focusable", which is a real 4.1.2 defect.
+              focusable: (() => {
+                const previous = document.activeElement;
+                try {
+                  element.focus({ preventScroll: true });
+                  const took = document.activeElement === element;
+                  element.blur?.();
+                  if (previous && previous !== document.body && typeof previous.focus === 'function') {
+                    previous.focus({ preventScroll: true });
+                  }
+                  return took;
+                } catch {
+                  return false;
+                }
+              })(),
+              holder: holder
+                ? `${holder.tagName.toLowerCase()}${holder.id ? `#${holder.id}` : holder.className ? `.${String(holder.className).trim().split(/\s+/)[0]}` : ''}`
+                : null,
+            };
+          });
         const boxes = controls.map((control) => {
           const rect = control.getBoundingClientRect();
           return {
@@ -267,6 +337,41 @@ for (const profile of VIEWPORTS) {
         // synthetic 2000 px block reports doc=0 but body=1232. `clip` does not hide
         // content from scrollWidth, only from the box the parent measures, so
         // reading body as well restores the real number without unclipping anything.
+        // Content cut off inside a clipping container is invisible to both
+        // scrollWidth readings: a child of `overflow:hidden` never grows its
+        // ancestor's scroll box. This scan names that class. It is a report, not a
+        // gate — there is no baseline for it yet, and a report that is honest about
+        // being a report is worth more than a gate invented to make it green.
+        const nestedCut = [];
+        for (const element of document.querySelectorAll('body *')) {
+          const cut = element.scrollWidth - element.clientWidth;
+          if (cut <= 2) continue;
+          const style = getComputedStyle(element);
+          if (style.overflowX !== 'hidden' && style.overflowX !== 'clip') continue;
+          if (element.matches(panContainers)) continue;
+          // Visually-hidden utilities clip on purpose. Counting them buries the two
+          // real containers among a dozen sr-only labels, which is how a report
+          // stops being read.
+          const rect = element.getBoundingClientRect();
+          const srOnly = (rect.width <= 1 && rect.height <= 1) ||
+            /(^|\s)sr-only(\s|$)/.test(String(element.className || '')) ||
+            /inset\(50%\)|rect\(0(px)?,? ?0(px)?,? ?0(px)?,? ?0(px)?\)/.test(style.clipPath + ' ' + style.clip);
+          if (srOnly) continue;
+          const text = (element.textContent || '').trim().length > 20;
+          const control = !!element.querySelector('button,[role=button],a[href],input,select');
+          if (!text && !control) continue;
+          nestedCut.push({
+            selector: element.id
+              ? `#${element.id}`
+              : `${element.tagName.toLowerCase()}${typeof element.className === 'string' && element.className.trim() ? `.${element.className.trim().split(/\s+/)[0]}` : ''}`,
+            cut,
+            text,
+            control,
+            overflowY: style.overflowY,
+          });
+          if (nestedCut.length >= 60) break;
+        }
+
         const overflowByDoc = doc.scrollWidth - doc.clientWidth;
         const overflowByBody = document.body ? document.body.scrollWidth - document.body.clientWidth : 0;
 
@@ -282,6 +387,8 @@ for (const profile of VIEWPORTS) {
           beyondReachable,
           beyondHidden,
           clippedControls,
+          excludedControls,
+          nestedCut,
           h1: (document.querySelector('h1') || {}).textContent?.trim().slice(0, 40) || null,
         };
       }, { tolerance: CLIP_TOLERANCE, minFraction: CLIP_MIN_FRACTION, panContainers: PAN_CONTAINERS });
@@ -336,6 +443,28 @@ for (const profile of VIEWPORTS) {
           `       ${tag} ${clip.selector} ${Math.round(clip.visibleFraction * 100)}% visible (${clip.left}..${clip.right})${clip.baseline ? ` — ${clip.baseline.reason}` : ''}`,
         );
       }
+      // The control set is now the canonical definition; say so when the two
+      // definitions disagree, or the denominator silently changes between runs.
+      if (metrics.excludedControls.length) {
+        const byReason = metrics.excludedControls.reduce((acc, item) => {
+          acc[item.reason] = (acc[item.reason] || 0) + 1;
+          return acc;
+        }, {});
+        const focusable = metrics.excludedControls.filter((item) => item.focusable).length;
+        const example = metrics.excludedControls.find((item) => item.focusable);
+        console.log(
+          `       rendered but outside the control set: ${metrics.excludedControls.length}` +
+            ` (${Object.entries(byReason).map(([reason, count]) => `${reason} ${count}`).join(', ')}; ` +
+            `${focusable ? `${focusable} CAN still take focus — aria-hidden subtree with a focusable control` : 'none of them can take focus'}` +
+            `${example ? `, e.g. "${example.label}" in ${example.holder}` : ''})`,
+        );
+      }
+      if (metrics.nestedCut.length) {
+        console.log(
+          `       clipped content inside containers (report, not a gate): ${metrics.nestedCut.length}` +
+            ` — ${metrics.nestedCut.slice(0, 3).map((item) => `${item.selector} cut ${item.cut}px${item.control ? ' (contains controls)' : ''}`).join('; ')}`,
+        );
+      }
       rows.push({ width: viewport.width, route, status: response?.status(), loadMs, errors: [...errors], ...metrics });
     } catch (error) {
       process.exitCode = 1;
@@ -354,6 +483,20 @@ if (canvasRoutes.length) {
   console.log(
     `\nNote: content wider than the viewport, verified reachable through a scrollable ancestor or pan container (not document overflow): ${detail}.`,
   );
+}
+
+const nestedCutRows = rows.filter((row) => Array.isArray(row.nestedCut) && row.nestedCut.length > 0);
+if (nestedCutRows.length) {
+  const total = nestedCutRows.reduce((sum, row) => sum + row.nestedCut.length, 0);
+  const withControls = nestedCutRows.flatMap((row) => row.nestedCut.filter((item) => item.control)).length;
+  console.log(
+    `\nClipped content that no document-level scrollWidth can see: ${total} container(s) over ${nestedCutRows.length} row(s)` +
+      `${withControls ? `, ${withControls} of them containing interactive controls` : ''}.`,
+  );
+  if (process.env.MATRIX_GATE_NESTED === '1' && total > 0) {
+    console.error('[route-matrix] MATRIX_GATE_NESTED=1 and clipped content exists — failing by request');
+    process.exitCode = 1;
+  }
 }
 
 const staleBaseline = [...matchedBaseline].length
