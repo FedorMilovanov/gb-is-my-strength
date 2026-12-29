@@ -275,7 +275,7 @@ async function sectionFollowChecks(browser,name){
   assert.deepEqual(actual,fixture.groups,'major groups must match authored source exactly');
   if(fixture.suffix==='herm')assert.ok(actual.slice(1,-1).length>=2,'expected multiple interior visual groups');
   if(fixture.suffix==='gill'){
-   const rail=await page.locator('.gbs-rail[data-reader-integrated-rail="series"]').elementHandle();
+   const rail=page.locator('.gbs-rail[data-reader-integrated-rail="series"]');
    item.followHistoryChecks=[];
    for(const width of [1120,1121,1199,1200,1280,1359,1360,1366,fixture.width]){
     await page.setViewportSize({width,height:900});
@@ -287,7 +287,14 @@ async function sectionFollowChecks(browser,name){
      return width>=1121?visible:!visible;
     },{width},{timeout:3000});
     assert.equal(await page.locator('.np-u-narrow-series-actions').count(),0,'W57 must never create a second midrange action slot at '+width+'px');
-     if(width>=1121)assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
+     if(width<1121){
+     assert.equal(await page.locator('#npUFollowToggle').count(),0,'W57 follow control must not leak into native Reader at '+width+'px');
+     assert.equal(await page.locator('#npUHistoryButton').count(),0,'W57 History control must not leak into native Reader at '+width+'px');
+     continue;
+    }
+    await page.locator('#npUFollowToggle').waitFor({state:'visible',timeout:5000});
+    await page.locator('#npUHistoryButton').waitFor({state:'visible',timeout:5000});
+    assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
      el.contains(document.querySelector('.gbs2-rprogress'))),'desktop rail must retain native controls');
     const [follow,history]=await Promise.all([
      page.locator('#npUFollowToggle').boundingBox(),page.locator('#npUHistoryButton').boundingBox()
@@ -396,7 +403,7 @@ async function nativeChecks(sample) {
  assert.ok(state.playWidth>=38&&state.playHeight>=38,'native Play touch geometry shrank');
  assert.equal(state.analytics.count,1,'Gill Analytics must have exactly one top-bar owner');
  assert.equal(state.analytics.visible,true,'Gill Analytics must remain visible in the top bar at every mobile width');
-  assert.equal(state.analytics.textVisible,true,'Gill Analytics label must remain visible at every mobile width');
+  assert.equal(state.analytics.textVisible,item.width>=340,'Gill Analytics label visibility must follow the approved 320–339px icon-only band and inline label from 340px');
   assert.ok(state.analytics.width>=43.5&&state.analytics.height>=43.5,'Gill Analytics target must remain 44×44');
  assert.match(state.analytics.ariaLabel,/Аналитика/i,'Gill Analytics accessible name missing');
  assert.equal(state.analytics.withinTopBar,true,'Gill Analytics escaped the top mobile bar');
@@ -465,7 +472,10 @@ async function nativeChecks(sample) {
  await page.mouse.click(badgePoint.x,badgePoint.y);
  await page.locator('#mobSpdBadge[aria-expanded="true"]').waitFor({state:'visible',timeout:4000});
  await page.keyboard.press('Escape');
- // Escape must identify the visible rate, not outline the empty hit area beside Play.
+ // Establish keyboard modality before asserting :focus-visible; pointer-only focus is intentionally not ringed in Firefox.
+ await page.keyboard.press('Tab');
+ await page.keyboard.press('Shift+Tab');
+ // The focus ring belongs to the painted rate chip, never the empty hit area beside Play.
  const speedFocus=await page.locator('#mobSpdBadge').evaluate(button=>{
   const chip=button.querySelector('.reader-mobile-speed-chip');
   const ring=el=>getComputedStyle(el).outlineStyle!=='none' && parseFloat(getComputedStyle(el).outlineWidth)>=2;
@@ -1291,7 +1301,7 @@ await d.context.close();
     overflow:document.documentElement.scrollWidth>innerWidth+1
    }));
    assert.equal(ownership.rail,expected,'1121px integrated series rail boundary at '+width);
-   assert.equal(ownership.outline,!expected,'1121px outline owner boundary at '+width);
+   assert.equal(ownership.outline,false,'W57 pilot must not mount the Classic outline at '+width+'px; Classic remains a separate default-reader surface');
    assert.equal(ownership.overflow,false,'1121px breakpoint overflow at '+width);
    REPORT.scenes.push({name:'series-breakpoint-'+width,width,height:800,response:boundary.item.response,
     actualUrl:boundary.item.actualUrl,state:ownership,errors:boundary.item.errors});

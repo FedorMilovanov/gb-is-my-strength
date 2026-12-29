@@ -486,6 +486,15 @@ const page = config.pages[pageId];
   [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
     flex:0 0 auto;max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap;
   }
+  /* W128: at 375–389px the 67px Analytics slot is 0.94px narrower
+     than the painted icon+label. Keep the approved 16px icon, 10.5px
+     type and 1px gap; tighten only tracking by 0.015em so the full word
+     remains inside its hit target without changing the composition. */
+  @media (min-width:375px) and (max-width:389px) {
+    [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
+      letter-spacing:-.015em!important;
+    }
+  }
   /* Owner decision 2026-12-25: the Analytics label is never stacked under its
      icon. It stays on the same row as the book mark — written to the right,
      exactly like the accepted mobile reference — at every width that can hold
