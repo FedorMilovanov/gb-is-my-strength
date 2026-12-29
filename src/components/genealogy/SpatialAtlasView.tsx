@@ -68,6 +68,7 @@ import {
   type SpatialStageMode,
 } from './spatialScene';
 import { atlasProjection, readAtlasView } from './atlasProjection';
+import { starPainter } from './atlasLabels';
 import './SpatialAtlasView.css';
 
 interface SpatialAtlasViewProps {
@@ -502,6 +503,9 @@ export function SpatialAtlasView({
   const yawInput = useRef<HTMLInputElement>(null);
   const tiltInput = useRef<HTMLInputElement>(null);
   const sceneGroup = useRef<SVGGElement>(null);
+  const namesLayer = useRef<SVGGElement>(null);
+  const names = useRef<ReturnType<typeof starPainter> | null>(null);
+  const highlighted = useRef<string | undefined>(undefined);
   const showPose = useCallback(() => {
     const { back } = projectionRef.current;
     const group = sceneGroup.current;
@@ -1248,6 +1252,7 @@ export function SpatialAtlasView({
       svg.dataset.g09CameraY = String(Math.round(c.y));
       svg.dataset.g09CameraZoom = c.zoom.toFixed(3);
       svg.dataset.g09Detail = c.zoom < FAR_ZOOM ? 'stars' : 'cards';
+      if (c.zoom < FAR_ZOOM) names.current?.paint(projection, c, highlighted.current);
       if (zoomLabel.current) zoomLabel.current.textContent = Math.round(c.zoom * 100) + '%';
       const box = mapWindow.current;
       if (box) box.setAttribute('points', projection.mapWindow(c, stageSize, minimapTransform));
@@ -1359,6 +1364,7 @@ export function SpatialAtlasView({
       const dx = ev.clientX - dragState.startX;
       const dy = ev.clientY - dragState.startY;
       if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragState.moved = true;
+      if (dragState.moved && cameraRef.current.zoom < FAR_ZOOM) suppressTap.current = true;
       if (orbit) {
         const turn = Math.max(-32, Math.min(32, Math.round(startPose.yaw + dx / 4)));
         const pitch = Math.max(5, Math.min(35, Math.round(startPose.tilt - dy / 4)));
@@ -1456,6 +1462,30 @@ export function SpatialAtlasView({
   const nearest = stops.reduce((best, item, i) => distance(item) < distance(stops[best]) ? i : best, 0);
   const centered = stops.length > 0 && distance(stops[nearest]) < 1 ? nearest : -1;
   const centeredId = stops[centered]?.person.id;
+  useLayoutEffect(() => {
+    const layer = namesLayer.current;
+    if (!layer) return;
+    // The central medallion already carries its own name. Keep the branch
+    // selectors, fan links and medallion clear at every camera angle.
+    const center = tribesScene?.jacobCenter;
+    const reserved = center
+      ? [{ x: center.cx - center.r, y: center.cy - center.r, w: 2 * center.r, h: 2 * center.r }]
+      : sceneLevel === 'l0' ? sceneData.clusters.flatMap(cluster =>
+        stageMode === 'desktop' ? [cluster, ...layoutClusterFanItems(cluster)] : [cluster]) : [];
+    names.current = starPainter(layer, center ? stops.slice(1) : stops, reserved, stageSize);
+    highlighted.current = undefined;
+    return () => { layer.replaceChildren(); names.current = null; };
+  }, [stops, stageSize, sceneData, sceneLevel, stageMode, tribesScene]);
+  useLayoutEffect(() => {
+    if (camera.zoom < FAR_ZOOM) names.current?.paint(view, camera, highlighted.current ?? centeredId);
+  }, [camera, view, centeredId, stops, stageSize]);
+  const highlightName = (target: EventTarget | null) => {
+    if (cameraRef.current.zoom >= FAR_ZOOM) return;
+    const id = target instanceof Element ? target.closest<SVGGElement>('[data-g09-stop]')?.dataset.g09Stop : undefined;
+    if (highlighted.current === id) return;
+    highlighted.current = id;
+    names.current?.paint(projectionRef.current, cameraRef.current, id ?? centeredId);
+  };
   const focusAfterExtent = useRef<string | undefined>(undefined);
   const pendingFlight = useRef<SpatialCamera | null>(null);
   const visitStop = useCallback((index: number) => {
@@ -1816,6 +1846,10 @@ export function SpatialAtlasView({
             data-g09-camera-y={Math.round(camera.y)}
             data-g09-camera-zoom={camera.zoom.toFixed(3)}
             onPointerDown={handlePointerDown}
+            onFocus={e => highlightName(e.target)}
+            onBlur={() => highlightName(null)}
+            onPointerOver={e => { if (e.pointerType === 'mouse') highlightName(e.target); }}
+            onPointerLeave={() => highlightName(null)}
             onPointerMove={e => { if (e.pointerType === 'touch') moveTouch(e); }}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
@@ -1826,7 +1860,15 @@ export function SpatialAtlasView({
                 return;
               }
               if (cameraRef.current.zoom >= FAR_ZOOM || !e.detail) return;
-              const node = (e.target as Element).closest<SVGGElement>('[data-g09-stop]');
+              // Never intercept an evidence path or another interactive
+              // control. A name over empty paper is also a zoom target.
+              const target = e.target as Element;
+              let node = target.closest<SVGGElement>('[data-g09-stop]');
+              if (!node && !target.closest('[data-spatial-hit]')) {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const id = names.current?.pick(e.clientX - rect.left, e.clientY - rect.top);
+                if (id) node = e.currentTarget.querySelector<SVGGElement>(`[data-g09-stop="${CSS.escape(id)}"]`);
+              }
               if (!node || !node.querySelector('.g09-star')) return;
               const index = stops.findIndex(item => item.person.id === node.dataset.g09Stop);
               if (index < 0) return;
@@ -3931,6 +3973,7 @@ export function SpatialAtlasView({
                 </g>
               )}
             </g>
+            <g ref={namesLayer} className="g09-star-names" aria-hidden="true" pointerEvents="none" />
           </svg>
 
           {showEmptyFilterNotice && activeCluster && (

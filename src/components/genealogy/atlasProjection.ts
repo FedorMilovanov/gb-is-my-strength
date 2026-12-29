@@ -35,6 +35,13 @@ export function atlasProjection(yaw: number, tilt: number) {
     const point = unproject(x - cx, y - cy);
     return { x: cx + point.x, y: cy + point.y };
   }
+  // Forward mapping for screen-sized annotations. screenPoint undoes the
+  // projection for input events and has the opposite direction.
+  function worldPoint(x: number, y: number, camera: SpatialCamera, size: Size) {
+    const cx = size.width / 2, cy = size.height / 2;
+    const p = project(camera.x + x * camera.zoom - cx, camera.y + y * camera.zoom - cy);
+    return { x: cx + p.x, y: cy + p.y };
+  }
   function transform(camera: SpatialCamera, size: Size, css = false) {
     const cx = size.width / 2, cy = size.height / 2;
     const point = project(camera.x - cx, camera.y - cy);
@@ -51,5 +58,5 @@ export function atlasProjection(yaw: number, tilt: number) {
   // Express one unit of depth in the drawing plane. The outer camera
   // projects it exactly once regardless of pan, zoom or input device.
   const back = unproject(-u, -v);
-  return { project, unproject, screenPoint, transform, mapWindow, back };
+  return { project, unproject, screenPoint, worldPoint, transform, mapWindow, back };
 }
