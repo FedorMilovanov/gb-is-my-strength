@@ -1,0 +1,35 @@
+{
+  "previous": {
+    "bytes": 12377,
+    "sha256": "sha256:fb20732b52a41d5c8fac1a23b9bd64913ea8ac65e4af4df52f1c9b38ea60dcce"
+  },
+  "candidate": {
+    "bytes": 12413,
+    "sha256": "sha256:529755d68f9c913b11b512ca73cefe15d772886ca2550ee0126b84abbb416892"
+  },
+  "pointer": {
+    "schemaVersion": 3,
+    "repository": "FedorMilovanov/gb-is-my-strength",
+    "releaseSha": "67426ef82a6058baed056f3bee00da08af93f7d5",
+    "controlPlaneSha": "67426ef82a6058baed056f3bee00da08af93f7d5",
+    "immutablePath": "/deployments/67426ef82a6058baed056f3bee00da08af93f7d5/51993192221-1.json",
+    "workflow": {
+      "name": "Deploy to GitHub Pages",
+      "stage": "readiness",
+      "controlPlaneSha": "67426ef82a6058baed056f3bee00da08af93f7d5",
+      "runId": 51993192221,
+      "runAttempt": 1,
+      "eventName": "push"
+    },
+    "artifact": {
+      "candidateId": "67426ef82a6058baed056f3bee00da08af93f7d5:51993192221-1",
+      "digest": "sha256:730c0d0535fef868e9952c489777041570b541ddf561cb745ecc7f6ec9e2e599"
+    }
+  },
+  "manifestServiceWorker": {
+    "path": "/sw.js",
+    "bytes": 12377,
+    "sha256": "sha256:fb20732b52a41d5c8fac1a23b9bd64913ea8ac65e4af4df52f1c9b38ea60dcce"
+  }
+}
+PREFLIGHT_ERROR changed worker reuses live generation

@@ -309,6 +309,21 @@ try {
                 }));
                 assert.deepEqual(escaped, { expanded: 'false', ariaHidden: 'true', focus: 'mobSpdBadge' },
                   'Escape did not close speed chooser and restore trigger focus');
+                if (width === 320 || width === 390) {
+                  await page.locator('#mobSettingsBtn').tap({ timeout: 5000 });
+                  const settings = page.locator('#gillSettingsOverlay.is-open');
+                  for (const [selector, minHeight] of [
+                    ['.font-step--sm', 44], ['.font-step--lg', 44], ['.toc-sheet__handle', 28],
+                  ]) {
+                    const control = settings.locator(selector);
+                    await control.tap({ trial: true, timeout: 5000 });
+                    const box = await control.boundingBox();
+                    assert.ok(box && box.width >= 44 && box.height >= minHeight,
+                      `Settings ${selector} target ${box?.width}×${box?.height} must be at least 44×${minHeight}`);
+                  }
+                  await settings.locator('.toc-sheet__handle').tap({ timeout: 5000 });
+                  await settings.waitFor({ state: 'detached', timeout: 5000 });
+                }
               }
             } else {
               // Check the visual invariant first, before semantic metadata, so

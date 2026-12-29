@@ -218,12 +218,12 @@ const jsonLd = {
       <dl class="astro-article__meta">
         <div>
           <dt>Опубликовано</dt>
-          <dd><time datetime={published.toISOString()}>{published.toLocaleDateString('ru-RU')}</time></dd>
+          <dd><time datetime={published.toISOString()}>{published.toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' })}</time></dd>
         </div>
         {updated && (
           <div>
             <dt>Обновлено</dt>
-            <dd><time datetime={updated.toISOString()}>{updated.toLocaleDateString('ru-RU')}</time></dd>
+            <dd><time datetime={updated.toISOString()}>{updated.toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' })}</time></dd>
           </div>
         )}
         {data.readingTime && (
