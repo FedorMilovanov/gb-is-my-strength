@@ -800,6 +800,7 @@ const MapEngine = (function() {
     // before the label-declutter section below is evaluated, and that early call
     // must not hit the temporal dead zone.
     let labelDeclutterFrame = 0;
+    let legendObserver = null;
     function _on(el, ev, fn, opts) { el.addEventListener(ev, fn, opts); _listeners.push({el, ev, fn, opts}); }
     function _tm(fn, ms) { const t = setTimeout(fn, ms); _timers.push(t); return t; }
     function _ti(fn, ms) { const t = setInterval(fn, ms); _intervals.push(t); return t; }
@@ -823,6 +824,8 @@ const MapEngine = (function() {
       if (tourTimer) clearTimeout(tourTimer);
       scaleResizeObserver?.disconnect();
       scaleResizeObserver = null;
+      legendObserver?.disconnect();
+      legendObserver = null;
       if(baseCssLeaseActive){
         baseCssLeaseActive=false;
         baseCssLeaseCount=Math.max(0,baseCssLeaseCount-1);
@@ -1965,7 +1968,7 @@ const sigLegend=route.signature?`<div class="me-legend__item me-legend__item--si
 legend.innerHTML=`<div class="me-legend__title">Этапы <span class="me-legend__arrow">▾</span></div>${legendItems}${sigLegend}`;
 // Legend arrow rotation on expand
 const legendArrow = legend.querySelector('.me-legend__arrow');
-const legendObserver = new MutationObserver(() => {
+legendObserver = new MutationObserver(() => {
   if (legendArrow) {
     legendArrow.style.transform = legend.classList.contains('me-legend--expanded') ? 'rotate(180deg)' : 'rotate(0deg)';
     legendArrow.style.transition = 'transform .25s ease';
@@ -4055,10 +4058,11 @@ container.appendChild(panel);
       progressBar.querySelector('.me-progress__fill').style.width = loadProgress + '%';
     }, 150);
     // Complete on markers rendered
-    setTimeout(() => {
+    _tm(() => {
       clearInterval(progressInterval);
-      progressBar.querySelector('.me-progress__fill').style.width = '100%';
-      setTimeout(() => { progressBar.style.opacity = '0'; setTimeout(() => progressBar.remove(), 400); }, 300);
+      const fill = progressBar.querySelector('.me-progress__fill');
+      if (fill) fill.style.width = '100%';
+      _tm(() => { progressBar.style.opacity = '0'; _tm(() => progressBar.remove(), 400); }, 300);
     }, 800);
 
     // ── Loading state ──
