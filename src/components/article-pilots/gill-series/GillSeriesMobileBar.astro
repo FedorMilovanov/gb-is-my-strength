@@ -300,9 +300,9 @@ const page = config.pages[pageId];
   @media(hover:hover) and (pointer:fine) {
     [data-gill-v16] .mobile-top-bar .reader-mobile-play:hover {transform:none;}
   }
-  /* A separate 44px speed target precedes Play in DOM and paint order.
-     Its small painted chip reaches the lower-right Play arc, while the
-     true hit-box stays clear of Settings and Play's primary tap target. */
+  /* W110: the separate 44px speed target precedes Play. Keep its painted
+     value INSIDE that target: the old chip overlaid Play, and W109 correctly
+     made it non-interactive, leaving no visible repeat-rate affordance. */
   [data-gill-v16] .mobile-top-bar .reader-mobile-play-group .reader-mobile-speed-badge {
     position:relative;z-index:3;box-sizing:border-box;flex:0 0 44px;
     width:44px;height:44px;min-width:44px;min-height:44px;
@@ -314,15 +314,16 @@ const page = config.pages[pageId];
     content:none;display:none;
   }
   [data-gill-v16] .mobile-top-bar .reader-mobile-speed-chip {
-    box-sizing:border-box;position:absolute;left:auto;right:-40px;bottom:1px;z-index:4;
+    box-sizing:border-box;position:absolute;left:50%;right:auto;top:50%;bottom:auto;
+    transform:translate(-50%,-50%);z-index:4;
     display:grid;place-items:center;width:max-content;
     min-width:24px;max-width:35px;height:15px;padding:0 3px;
     border:1px solid color-mix(in srgb,var(--gill-mobile-bar-paper,#fffaf5) 68%,transparent);
     border-radius:999px;background:#544333;color:#fff9f0;
     font:720 8.5px/1 "Source Sans 3",system-ui,sans-serif;
     white-space:nowrap;box-shadow:0 1px 5px rgba(35,24,17,.13);
-    /* This painted rate echo overlaps the lower arc of Play. Never let
-       it steal Play taps: the separate 44px speed button owns rate changes. */
+    /* Decorative value follows its own 44px speed button, not Play's arc.
+       Parent button receives the whole tap; Play remains independent. */
     pointer-events:none;cursor:default;
   }
   html.dark [data-gill-v16] .mobile-top-bar .reader-mobile-speed-chip {

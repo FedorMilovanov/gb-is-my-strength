@@ -22,6 +22,9 @@ const seriesItems = config.items.filter((it) => it.tier !== 'satellite' && !it.p
 /* Текущая страница может быть спутником — тогда «текущая часть» аккордеона
    это её родитель (раскрыт), а сам спутник подсвечен своей строкой. */
 const currentRaw = config.items.find((item) => item.id === pageId)!;
+// W110: label/frontmatter already has the canonical top Play. Do not render
+// a second Listen in its TOC footer; preserve the accepted two-action layout.
+const isGillFrontmatter = config.seriesId === 'dzhon-gill' && currentRaw.mark.kind === 'label';
 const currentPartId = currentRaw.parent ?? currentRaw.id;
 const current = seriesItems.find((item) => item.id === currentPartId)!;
 /* NBSP между «Часть» и нумералом: при длинном имени серии (Тёмная сторона
@@ -34,7 +37,7 @@ const currentPartLabel = currentRaw.mark.kind === 'arabic'
 /* Время текущей статьи/части — для подписи кнопки «Слушать» (референс владельца
    2026-07-17: play-в-кружке + подпись + время). */
 const listenTime = currentRaw.readingTime;
-// Label/frontmatter routes are full articles; keep the canonical contextual Listen action in their TOC footer too.
+// Full numbered chapters keep the contextual Listen footer action.
 const listenActionLabel = currentRaw.mark.kind === 'label' || current.tier === 'chapter'
   ? 'Слушать статью'
   : 'Слушать часть';
@@ -142,11 +145,13 @@ const currentAnchor = (page.partToc.find((r) => r.current) || page.partToc[0])?.
       })}
     </div>
     <GillMobileMarginalia />
-    <div class="toc-sheet__actions gbat-foot">
-      <button class="gbat-fbtn gbat-fbtn--listen" type="button" data-gbat-listen>
-        <span class="gbat-fbtn-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72L19 12 8 5.14z" /></svg></span>
-        <span class="gbat-fbtn-txt"><b>{listenActionLabel}</b><small>{listenTime}</small></span>
-      </button>
+    <div class:list={['toc-sheet__actions', 'gbat-foot', isGillFrontmatter && 'gbat-foot--frontmatter']}>
+      {!isGillFrontmatter && (
+        <button class="gbat-fbtn gbat-fbtn--listen" type="button" data-gbat-listen>
+          <span class="gbat-fbtn-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72L19 12 8 5.14z" /></svg></span>
+          <span class="gbat-fbtn-txt"><b>{listenActionLabel}</b><small>{listenTime}</small></span>
+        </button>
+      )}
       <button class="gbat-fbtn gbat-fbtn--cont" type="button" data-gbat-continue>
         <span class="gbat-cont-label">Продолжить</span>
       </button>
@@ -255,6 +260,9 @@ const currentAnchor = (page.partToc.find((r) => r.current) || page.partToc[0])?.
     }
   }
   @media (max-width:84.999em) {
+    [data-gill-v16] #partTocOverlay .gbat-foot--frontmatter {
+      grid-template-columns:minmax(0,1fr) 44px;
+    }
     [data-gill-v16] #partTocOverlay .toc-sheet__handle {
       flex:0 0 28px;
       height:28px !important;

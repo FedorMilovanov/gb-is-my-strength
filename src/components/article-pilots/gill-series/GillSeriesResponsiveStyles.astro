@@ -421,6 +421,25 @@
     }
   }
 
+  /* W110: a mobile glossary term is inline text. A fixed blurred
+     ::before on that inline <abbr> produces striped compositing over prose.
+     Put the uniform modal scrim on body instead, below the portaled
+     z-panel tooltip. Do not alter the popup or its dismiss handler. */
+  @media screen and (max-width:768px) {
+    body[data-gbs2-series="dzhon-gill"] .gterm.is-open::before {
+      content:none;
+    }
+    body[data-gbs2-series="dzhon-gill"]:has(.gterm.is-open)::before {
+      content:"";
+      position:fixed;
+      inset:0;
+      z-index:calc(var(--z-panel,19000) - 1);
+      background:rgba(0,0,0,.28);
+      pointer-events:auto;
+      cursor:default;
+    }
+  }
+
   @media print {
     /* Terminal series navigation is reader chrome, not authored paper content.
        Keep the rule in the compiled global SeriesReader stylesheet so it stays

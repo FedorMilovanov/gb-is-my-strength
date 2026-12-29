@@ -176,13 +176,13 @@ async function gillPlayOptics(page) {
         const icon=el('#mobSettingsBtn svg')?.getBoundingClientRect();
         return chip && icon ? icon.x-chip.right : -1;
       })(),
-      chipPointerHitsPlay: (() => {
+      chipPointerHitsRate: (() => {
         const chip=el('.reader-mobile-speed-chip');
-        const play=el('.reader-mobile-play');
-        if (!chip || !play) return false;
+        const badge=el('.reader-mobile-speed-badge');
+        if (!chip || !badge) return false;
         const r=chip.getBoundingClientRect();
-        const hit=document.elementFromPoint(r.left+3,r.top+r.height/2);
-        return hit===play || play.contains(hit);
+        const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        return hit===badge || badge.contains(hit);
       })(),
       playTriangleSafe: (() => {
         const play=el('.reader-mobile-play');
@@ -250,16 +250,15 @@ async function auditSlot(page, routeId, selectors, checks) {
       Math.abs(anchor.y - after.anchors[i].y) < .5);
     record(checks, `${prefix}-25`, 'Play, bookmark, Back, Home and Marginalia do not shift when speeds expand',
       fixed, { before: gillBefore.anchors, after: after?.anchors });
-    record(checks, `${prefix}-33`, 'painted rate echo never steals Play arc taps; separate speed target remains clickable',
+    record(checks, `${prefix}-33`, 'visible rate chip belongs to speed target, never steals Play',
       gillBefore.playTriangleSafe === true && gillBefore.rateCenterClickable === true &&
-      gillBefore.chipPointerHitsPlay === true,
+      gillBefore.chipPointerHitsRate === true,
       { playTriangleSafe: gillBefore.playTriangleSafe,
         rateCenter: gillBefore.rateCenterClickable,
-        paintedChipDelegatesToPlay: gillBefore.chipPointerHitsPlay });
-    // W99: Keep separate physical 44px targets and DOM/tab order
-    // [speed, Play, Settings]. Play must be adjacent to Settings instead
-    // of stranded one full button to the left. The visible speed chip
-    // alone overlaps the lower-right Play arc, never Settings.
+        paintedChipDelegatesToRate: gillBefore.chipPointerHitsRate });
+    // W110: Preserve physical 44px targets and DOM/tab order [rate, Play,
+    // Settings], with the painted rate value INSIDE its own target. No part
+    // of the selected-rate text projects onto Play's circular hitbox.
     record(checks, `${prefix}-31`, 'Gill rate then Play then Settings: distinct 44px controls and decorative rate echo',
       gillBefore.compound?.width >= 87.5 && gillBefore.compound?.width <= 88.5 &&
       gillBefore.rateBadge?.width >= 43.5 && gillBefore.rateBadge?.width <= 44.5 &&
@@ -269,14 +268,15 @@ async function auditSlot(page, routeId, selectors, checks) {
       gillBefore.anchors[3]?.x >= gillBefore.rateBadge?.right - .5 &&
       gillBefore.settingsButton?.x >= gillBefore.anchors[3]?.right - .5 &&
       gillBefore.settingsButton?.x - gillBefore.anchors[3]?.right <= 9 &&
-      gillBefore.rateChip?.x >= gillBefore.anchors[3]?.x - .5 &&
-      gillBefore.rateChip?.right <= gillBefore.settingsButton?.x + .5 &&
+      gillBefore.rateChip?.x >= gillBefore.rateBadge?.x - .5 &&
+      gillBefore.rateChip?.right <= gillBefore.rateBadge?.right + .5 &&
+      gillBefore.rateChip?.right <= gillBefore.anchors[3]?.x + .5 &&
       gillBefore.rateChip?.bottom <= gillBefore.compound.bottom &&
-      gillBefore.chipPointerHitsPlay && gillBefore.playTriangleSafe &&
+      gillBefore.chipPointerHitsRate && gillBefore.playTriangleSafe &&
       gillBefore.rateCenterClickable,
       { compound: gillBefore.compound, play: gillBefore.anchors[3],
         badge: gillBefore.rateBadge, chip: gillBefore.rateChip, settings: gillBefore.settingsButton,
-        chipDelegatesToPlay: gillBefore.chipPointerHitsPlay,
+        chipDelegatesToRate: gillBefore.chipPointerHitsRate,
         playTriangleSafe: gillBefore.playTriangleSafe, rateCenterClickable: gillBefore.rateCenterClickable });
     record(checks, `${prefix}-32`, 'historical W77 fine golden progress ring with smooth transition',
       Number.parseFloat(gillBefore.ringTrackWidth) >= 2.9 && Number.parseFloat(gillBefore.ringTrackWidth) <= 3.1 &&
@@ -290,17 +290,16 @@ async function auditSlot(page, routeId, selectors, checks) {
       gillBefore.speedPseudoPaint?.badgeBorder === '0px' &&
       ['transparent','rgba(0, 0, 0, 0)'].includes(gillBefore.speedPseudoPaint?.badgeBackground),
       gillBefore.speedPseudoPaint);
-    record(checks, `${prefix}-35`, 'rate chip sits on lower-right ring arc, with compact clear Settings spacing',
-      // The 24px badge tucks 4px left to meet the newly smaller 29px ring;
-      // its hitbox remains the separate 44px rate button.
-      gillBefore.rateChip?.x - gillBefore.anchors[3]?.x >= 15 &&
-      gillBefore.rateChip?.x - gillBefore.anchors[3]?.x <= 18 &&
-      gillBefore.rateChip?.bottom - gillBefore.ring?.bottom <= 6 &&
-      gillBefore.speedGapToSettings >= 12 && gillBefore.speedGapToSettings <= 30 &&
-      gillBefore.rateChip?.right <= gillBefore.settingsButton?.x + .5,
-      {chip:gillBefore.rateChip,ring:gillBefore.ring,paintedGap:gillBefore.speedGapToSettings});
-    record(checks, `${prefix}-30`, 'painted 1x chip is visual only; tap on its Play-side arc targets Play',
-      gillBefore?.chipPointerHitsPlay === true,{ chipDelegatesToPlay:gillBefore?.chipPointerHitsPlay });
+    record(checks, `${prefix}-35`, 'rate chip fully inside 44px rate target and clear of Play and Settings',
+      gillBefore.rateChip?.x >= gillBefore.rateBadge?.x &&
+      gillBefore.rateChip?.right <= gillBefore.rateBadge?.right &&
+      gillBefore.rateChip?.y >= gillBefore.rateBadge?.y &&
+      gillBefore.rateChip?.bottom <= gillBefore.rateBadge?.bottom &&
+      gillBefore.rateChip?.right <= gillBefore.anchors[3]?.x + .5 &&
+      gillBefore.speedGapToSettings >= 44,
+      {chip:gillBefore.rateChip,rate:gillBefore.rateBadge,ring:gillBefore.ring,paintedGap:gillBefore.speedGapToSettings});
+    record(checks, `${prefix}-30`, 'painted rate value taps its own visible speed button, never Play',
+      gillBefore?.chipPointerHitsRate === true,{ chipDelegatesToRate:gillBefore?.chipPointerHitsRate });
     record(checks, `${prefix}-26`, 'Play uses exactly one SVG progress ring without duplicate CSS border or shadow',
       gillBefore.playBorder === '0px' && gillBefore.playShadow === 'none' && gillBefore.ringOpacity > .95 &&
         gillBefore.ring?.width === 32 && gillBefore.anchors[3]?.width === 44,
@@ -516,7 +515,8 @@ async function auditMobile(browser, origin, routeInfo) {
           widths: [r.width, p.width, s.width], heights: [r.height, p.height, s.height],
           inline: Math.abs(r.right - p.left) <= .5 && Math.abs(p.right - s.left) <= .5,
           paintGap: s.x + s.width / 2 - (p.x + p.width / 2),
-          chipInBounds: c.right <= s.left + .5 && c.left >= p.left - .5,
+          chipInBounds: c.left >= r.left - .5 && c.right <= r.right + .5 &&
+            c.top >= r.top - .5 && c.bottom <= r.bottom + .5 && c.right <= p.left + .5,
           rateOwner: ownerAt(r.x + r.width / 2, r.y + r.height / 2),
           playOwner: ownerAt(p.x + p.width / 2, p.y + p.height / 2),
           gearOwner: ownerAt(s.x + 2, s.y + s.height / 2),
@@ -532,10 +532,10 @@ async function auditMobile(browser, origin, routeInfo) {
         Boolean(tight && tight.widths.every(v => v >= 44) && tight.heights.every(v => v >= 44) &&
           tight.inline && tight.paintGap <= 44.5 && tight.chipInBounds &&
           tight.rateOwner === 'mobSpdBadge' && tight.playOwner === 'play' &&
-          tight.gearOwner === 'mobSettingsBtn' && tight.chipOwner === 'play' &&
+          tight.gearOwner === 'mobSettingsBtn' && tight.chipOwner === 'mobSpdBadge' &&
           tight.chipPointerEvents === 'none' &&
           tight.ringStroke >= 3.5 && tight.ringStroke <= 3.7), tight);
-      record(checks, 'gill-mobile-15', 'painted 1x echo cannot steal Play taps; speed retains separate 44px hit area',
+      record(checks, 'gill-mobile-15', 'visible rate chip belongs to rate button, not Play; no Play taps intercepted',
         Boolean(tight && tight.playTapGrid.length === 16 &&
           tight.playTapGrid.filter(v => v === 'play').length >= 13 &&
           tight.playTapGrid.every(v => v === 'play' || v === '') &&
@@ -1132,6 +1132,105 @@ async function auditGillStableMobileChrome(browser, origin, width, height, dark 
   }
 }
 
+async function auditGillGlossaryAndRepeatSpeed(browser, origin, width, dark = false) {
+  const caseId = 'gill-w110-glossary-speed-' + width + (dark ? '-dark' : '');
+  const checks = [];
+  const ctx = await browser.newContext({
+    viewport: { width, height: 844 }, isMobile: true, hasTouch: true,
+    serviceWorkers: 'block', reducedMotion: 'reduce'
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  try {
+    await page.goto(origin + '/articles/dzhon-gill-chast-2-uchenyi/', { waitUntil: 'load' });
+    if (dark) await page.evaluate(() => document.documentElement.classList.add('dark'));
+    await page.evaluate(() => document.fonts.ready);
+    const location = await page.evaluate(() => {
+      const rect = (sel) => {
+        const node = document.querySelector(sel);
+        const r = node.getBoundingClientRect();
+        return { x:r.x, y:r.y, left:r.left, right:r.right, top:r.top,
+          bottom:r.bottom, w:r.width, h:r.height };
+      };
+      const badge = rect('#mobSpdBadge');
+      const chip = rect('.reader-mobile-speed-chip');
+      const play = rect('.reader-mobile-play');
+      const analytics = rect('.mobile-top-bar [data-gill-marginalia-open]');
+      const target = document.elementFromPoint(chip.x + chip.w / 2, chip.y + chip.h / 2);
+      return {badge, chip, play, analytics,
+        chipTarget:target?.closest('button')?.id || '',
+        xOverflow:document.documentElement.scrollWidth-innerWidth};
+    });
+    record(checks, caseId+'-distinct-visible-speed-control',
+      'painted rate value lies inside its own 44px speed button, outside Play and Analytics',
+      Boolean(location.badge.w >= 44 && location.badge.h >= 44 &&
+        location.chip.left >= location.badge.left &&
+        location.chip.right <= location.badge.right &&
+        location.chip.right <= location.play.left + .5 &&
+        location.chip.left >= location.analytics.right &&
+        location.chipTarget === 'mobSpdBadge' && location.xOverflow === 0),
+      location);
+    const select = async (rate) => {
+      await page.locator('#mobileSpeedrail [data-speed="' + rate + '"]').tap();
+      await page.waitForTimeout(290);
+      return page.evaluate(() => ({
+        rate: [...document.querySelectorAll('#mobileSpeedrail [data-speed]')]
+          .filter(el => el.getAttribute('aria-checked') === 'true')
+          .map(el => el.dataset.speed),
+        badge: document.querySelector('#mobSpdBadge')?.getAttribute('aria-expanded'),
+        painted: document.querySelector('.reader-mobile-speed-chip')?.textContent?.trim()
+      }));
+    };
+    await page.touchscreen.tap(location.chip.x + location.chip.w / 2,
+      location.chip.y + location.chip.h / 2);
+    const opened = await page.locator('#mobSpdBadge').getAttribute('aria-expanded');
+    const first = await select('1.25');
+    await page.touchscreen.tap(location.chip.x + location.chip.w / 2,
+      location.chip.y + location.chip.h / 2);
+    const reopened = await page.locator('#mobSpdBadge').getAttribute('aria-expanded');
+    const second = await select('1.5');
+    record(checks, caseId+'-speed-repeat',
+      'tap visibly labeled rate button, select 1.25x, reopen and select 1.5x without stuck rail',
+      Boolean(opened === 'true' && reopened === 'true' &&
+        first.rate.join('') === '1.25' && first.badge === 'false' &&
+        second.rate.join('') === '1.5' && second.badge === 'false' &&
+        errors.length === 0),
+      { opened, first, reopened, second, errors });
+    const term = page.locator('abbr.gterm').filter({ hasText:/Солтерс/ }).first();
+    await term.scrollIntoViewIfNeeded();
+    await term.tap();
+    const scrim = await page.evaluate(() => {
+      const term = document.querySelector('abbr.gterm.is-open');
+      const tooltip = document.querySelector('.gtip.gb-floating-tip.is-open');
+      const body = getComputedStyle(document.body, '::before');
+      const inline = term && getComputedStyle(term, '::before');
+      const tip = tooltip && getComputedStyle(tooltip);
+      return { inlineContent:inline?.content, bodyContent:body.content,
+        scrimBg:body.backgroundColor, scrimFilter:body.backdropFilter,
+        scrimPosition:body.position, scrimZ:Number(body.zIndex),
+        tooltipZ:tip ? Number(tip.zIndex) : 0,
+        open:Boolean(tooltip), overflow:document.documentElement.scrollWidth-innerWidth };
+    });
+    await page.touchscreen.tap(width-50, 90);
+    await page.waitForTimeout(110);
+    const closed = await page.locator('.gtip.gb-floating-tip.is-open').count() === 0;
+    record(checks, caseId+'-uniform-dismissable-scrim',
+      'mobile inline glossary uses one flat body scrim, no inline blur bands, outside tap dismisses',
+      Boolean(scrim.open && scrim.inlineContent === 'none' &&
+        scrim.bodyContent !== 'none' && scrim.scrimFilter === 'none' &&
+        scrim.scrimPosition === 'fixed' &&
+        scrim.scrimZ > 0 && scrim.scrimZ < scrim.tooltipZ &&
+        scrim.overflow === 0 && closed && errors.length === 0),
+      {scrim, closed, errors});
+    return { caseId, checks };
+  } catch (error) {
+    record(checks, caseId+'-exception', 'W110 glossary and speed scenarios finish',
+      false, {message:String(error.stack || error).slice(0,1400), errors});
+    return { caseId, checks };
+  } finally { await ctx.close(); }
+}
+
 const { server, origin } = await startServer();
 const browser = await chromium.launch({ headless: true });
 try {
@@ -1146,6 +1245,7 @@ try {
   for (const [kind, resize] of [['toc',false],['toc',true],['settings',true]]) cases.push(await auditGillScrollLockPosition(browser, origin, kind, resize));
   cases.push(await auditGillNestedScrollLock(browser, origin));
   for (const [width,height,dark] of [[320,700,false],[360,780,false],[361,501,false],[390,500,false],[390,844,false],[390,844,true],[440,844,false],[526,844,false],[768,844,false],[844,390,false],[1024,390,false],[1280,800,false]]) cases.push(await auditGillStableMobileChrome(browser, origin, width, height, dark));
+  for (const [width,dark] of [[320,false],[390,false],[390,true],[526,false],[526,true]]) cases.push(await auditGillGlossaryAndRepeatSpeed(browser, origin, width, dark));
   const checks = cases.flatMap((item) => item.checks);
   const failures = checks.filter((item) => !item.pass);
   const summary = {

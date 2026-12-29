@@ -927,7 +927,7 @@ html[data-reader-theme="dark"] #partTocOverlay :is(.gbr-scripture-source,.gbr-ma
  }
 /* W65: keep the canonical Listen/Continue/PDF footer in three columns at
    320px without shrinking its 52px action targets. */
- #partTocOverlay .gbat-foot{
+ #partTocOverlay .gbat-foot:not(.gbat-foot--frontmatter){
    grid-template-columns:minmax(0,1.36fr) minmax(0,1fr) 40px!important;
  }
  #partTocOverlay .gbat-fbtn--listen{
