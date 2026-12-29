@@ -2008,6 +2008,40 @@ async function assertTribeNumbers(page) {
   for (const { id, ratio } of values) assert.ok(ratio >= 4.5, 'Low number contrast for ' + id + ': ' + ratio);
 }
 
+async function assertStarNames(page, id) {
+  const layer = page.locator('.g09-star-names');
+  await layer.locator(`[data-g09-label="${id}"]`).waitFor({ state: 'visible', timeout: 5000 });
+  const labels = await layer.evaluate(group => {
+    const svg = group.ownerSVGElement;
+    const stage = svg.getBoundingClientRect();
+    return [...group.querySelectorAll('[data-g09-label]')].map(g => {
+      const key = g.dataset.g09Label;
+      const box = g.querySelector('rect').getBoundingClientRect();
+      const text = g.querySelector('text');
+      const source = svg.querySelector(`[data-g09-stop="${key}"]`);
+      const dot = source.querySelector('.g09-star').getBoundingClientRect();
+      const matrix = text.getScreenCTM();
+      return { key, name: text.textContent, source: source.getAttribute('aria-label'),
+        dx: Math.abs(box.x + box.width / 2 - dot.x - dot.width / 2),
+        dy: Math.abs(box.y + box.height / 2 - dot.y - dot.height / 2),
+        upright: Math.abs(matrix.b) < .001 && Math.abs(matrix.c) < .001 && Math.abs(matrix.a - 1) < .02,
+        fits: text.getComputedTextLength() + 6 < box.width && box.left >= stage.left && box.top >= stage.top
+          && box.right <= stage.right && box.bottom <= stage.bottom,
+        x: box.x, y: box.y, width: box.width, height: box.height };
+    });
+  });
+  assert.ok(labels.length >= 3 && labels.length <= 20, 'Expected a bounded set of readable names');
+  assert.equal(new Set(labels.map(l => l.key)).size, labels.length);
+  for (const [i, a] of labels.entries()) {
+    const attached = (a.dy < 1 && a.dx <= a.width / 2 + 51) || (a.dx < 1 && Math.abs(a.dy - 25) < 1);
+    assert.ok(a.source.includes(a.name) && a.name && a.upright && a.fits && attached && a.height >= 23, JSON.stringify(a));
+    for (const b of labels.slice(0, i)) {
+      assert.ok(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y,
+        `Name collision: ${a.key} and ${b.key}`);
+    }
+  }
+}
+
 async function assertSceneNavigator(page, baseUrl, label) {
   const mobile = page.viewportSize().width < 520;
   const mode = mobile ? 'portrait' : 'desktop';
@@ -2222,6 +2256,16 @@ async function assertSceneNavigator(page, baseUrl, label) {
   await toAtlas.click();
   await assertBranchRestored();
   assert.equal(await page.evaluate(() => history.length), stackSize, 'Repeated toggles inflated history');
+  const atlasStage = page.locator('.g09-svg');
+  for (let i = 0; i < 10; i++) await atlasStage.press('-');
+  await page.waitForFunction(() => history.state.camera.zoom < .3);
+  await assertStarNames(page, 'benjamin');
+  await page.screenshot({ path: path.join(REPORT_DIR, label + '-branch-names.png'), animations: 'disabled' });
+  const benjamin = atlasStage.locator('[data-g09-family-person="benjamin"]');
+  if (mobile) await benjamin.tap();
+  else await benjamin.click();
+  await center('[data-g09-family-person="benjamin"]');
+  assert.equal(await atlasStage.locator('.g09-star-names').isVisible(), false);
   await viewButton('3d').click();
   await center('[data-g09-family-person="benjamin"]');
   // Family composition and the larger curated branch are different views
@@ -3015,6 +3059,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
         && history.state.camera.zoom < .52);
       const star = jacobNode.locator('.g09-star');
       assert.ok(await star.isVisible(), 'star must remain visible for Jacob');
+      await assertStarNames(page, 'jacob');
       await page.screenshot({ path: path.join(REPORT_DIR, shotPrefix + 'spatial-family-stars.png'), animations: 'disabled' });
       await jacobNode.click();
       await page.waitForFunction(() => document.querySelector('.g09-svg')?.dataset.g09Detail === 'cards'

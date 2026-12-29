@@ -15,6 +15,7 @@ import {
   adaptPublishableRelationEvidence,
 } from '../src/components/genealogy/publishableAdapter.mjs';
 import { atlasProjection, readAtlasView } from '../src/components/genealogy/atlasProjection.ts';
+import { placeStarLabels, MAX_LABELS } from '../src/components/genealogy/atlasLabels.ts';
 import { boxesOverlap } from '../src/components/genealogy/semanticGraph.ts';
 import {
   buildAbrahamFamilyScene,
@@ -252,6 +253,10 @@ for (const yaw of [-32, -15, 0, 15, 32]) for (const pitch of [0, 5, 16, 35]) {
     const p = view.project(x, y);
     const back = view.project(x, y, -9);
     const inverse = view.unproject(p.x, p.y);
+    const camera = { x: 72, y: -51, zoom: 0.31 }, viewport = { width: 321, height: 549 };
+    const label = view.worldPoint(x, y, camera, viewport);
+    const hit = view.screenPoint(label.x, label.y, viewport);
+    assert.ok(Math.hypot((hit.x - camera.x) / camera.zoom - x, (hit.y - camera.y) / camera.zoom - y) < 1e-8);
     assert.ok(Math.hypot(inverse.x - x, inverse.y - y) < 1e-8);
     const floor = view.project(x + 9 * view.back.x, y + 9 * view.back.y);
     assert.ok(Math.hypot(back.x - floor.x, back.y - floor.y) < 1e-8);
@@ -267,6 +272,33 @@ for (const layoutMode of ['desktop', 'compact', 'landscape']) {
   const abraham = buildAbrahamFamilyScene(persons, relations, layoutMode);
   assert.ok(abraham, `Abraham family scene must build (mode=${layoutMode})`);
   assert.equal(abraham.placements.length, 21, `Abraham family must place all 9 core figures + 12 sons (mode=${layoutMode})`);
+  const names = sceneStops(l0, null, abraham, null).map(({ person, cx, cy }) => ({
+    id: person.id, name: person.name.ru, cx, cy, width: 22 + person.name.ru.length * 9,
+  }));
+  const jacob = names.find(n => n.id === 'jacob');
+  for (const [width, height] of [[320, 393], [390, 610], [630, 242], [1058, 910]]) {
+    const size = { width, height };
+    for (const [yaw, tilt] of [[0, 0], [0, 16], [-32, 35], [32, 35]]) {
+      const view = atlasProjection(yaw, tilt);
+      let previous = [];
+      for (const zoom of [0.51, 0.38, 0.28]) {
+        const camera = { x: width / 2 - jacob.cx * zoom, y: height / 2 - jacob.cy * zoom, zoom };
+        const labels = placeStarLabels(names, [], view, camera, size, 'jacob', previous);
+        assert.ok(labels.length && labels.length <= MAX_LABELS);
+        assert.equal(labels[0].id, 'jacob', 'Priority name must survive decluttering');
+        for (const [i, label] of labels.entries()) {
+          assert.ok(label.x >= 5 && label.y >= 5 && label.x + label.width <= width - 5 && label.y + label.height <= height - 5);
+          for (const earlier of labels.slice(0, i)) assert.ok(!boxesOverlap(label, earlier, 3));
+          for (const n of names) {
+            if (n.id === label.id) continue;
+            const star = view.worldPoint(n.cx, n.cy, camera, size);
+            assert.ok(!boxesOverlap(label, { x: star.x - 6, y: star.y - 6, width: 12, height: 12 }));
+          }
+        }
+        previous = labels;
+      }
+    }
+  }
   if (layoutMode === 'desktop') abrahamDesktopCount = abraham.placements.length;
   if (compact) {
     assert.ok(abraham.bounds.maxX - abraham.bounds.minX <= 400, 'Compact Abraham family must fit narrow mobile width');

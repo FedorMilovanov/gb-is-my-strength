@@ -1,12 +1,11 @@
 import type { atlasProjection } from './atlasProjection';
-import type { SpatialCamera } from './spatialScene';
-import type { sceneStops } from './spatialScene';
+import type { sceneStops, SpatialCamera } from './spatialScene';
 
 type Size = { width: number; height: number };
 type Point = { x: number; y: number };
 type Box = Point & Size;
 type Name = { id: string; name: string; cx: number; cy: number; width: number };
-type Side = 0 | -1 | 1;
+type Side = 'center' | 'left' | 'right' | 'above' | 'below' | 'farLeft' | 'farRight';
 export type StarLabel = Name & Box & { side: Side; active: boolean; dot: Point };
 
 export const MAX_LABELS = 20;
@@ -35,7 +34,8 @@ export function placeStarLabels(
   const prior = new Map(previous.map(label => [label.id, label.side]));
   const points = names.map(name => {
     const dot = project(name.cx, name.cy);
-    return { name, dot, star: { x: dot.x - 7, y: dot.y - 7, width: 14, height: 14 },
+    const r = Math.max(6, camera.zoom * 17);
+    return { name, dot, star: { x: dot.x - r, y: dot.y - r, width: 2 * r, height: 2 * r },
       rank: name.id === activeId ? 0 : prior.has(name.id) ? 1 : 2 };
   }).filter(({ dot }) => dot.x >= -8 && dot.y >= -8 && dot.x <= size.width + 8 && dot.y <= size.height + 8);
   const labels: StarLabel[] = [];
@@ -43,13 +43,26 @@ export function placeStarLabels(
     const { dot, name } = point;
     if (dot.x < 7 || dot.y < 7 || dot.x > size.width - 7 || dot.y > size.height - 7) continue;
     const right = dot.x > size.width / 2;
-    const sides = new Set<Side>([prior.get(name.id) ?? 0, 0, right ? 1 : -1, right ? -1 : 1]);
+    const sides = new Set<Side>([prior.get(name.id) ?? 'center', 'center', right ? 'right' : 'left',
+      right ? 'left' : 'right', 'below', 'above']);
+    if (regions.length) {
+      sides.add(right ? 'farRight' : 'farLeft');
+      sides.add(right ? 'farLeft' : 'farRight');
+    }
     for (const side of sides) {
-      const x = dot.x + side * (name.width / 2 + 13) - name.width / 2;
-      const box = { x, y: dot.y - LABEL_HEIGHT / 2, width: name.width, height: LABEL_HEIGHT };
+      const gap = side === 'farLeft' || side === 'farRight' ? 50 : 13;
+      const x = side === 'left' || side === 'farLeft' ? dot.x - gap - name.width
+        : side === 'right' || side === 'farRight' ? dot.x + gap : dot.x - name.width / 2;
+      const y = side === 'above' ? dot.y - gap - LABEL_HEIGHT : side === 'below' ? dot.y + gap : dot.y - LABEL_HEIGHT / 2;
+      const box = { x, y, width: name.width, height: LABEL_HEIGHT };
       if (x < 5 || box.y < 5 || x + box.width > size.width - 5 || box.y + box.height > size.height - 5) continue;
       if (regions.some(r => touches(box, r, 1)) || labels.some(other => touches(box, other, 4)) ||
-          points.some(p => p !== point && touches(box, p.star))) continue;
+          points.some(p => p !== point && touches(box, p.star, 1))) continue;
+      if (gap === 50) {
+        const leader = { x: Math.min(dot.x, x + box.width), y: dot.y - 1, width: gap, height: 2 };
+        if (regions.some(r => touches(leader, r, 0)) || labels.some(l => touches(leader, l)) ||
+            points.some(p => p !== point && touches(leader, p.star))) continue;
+      }
       labels.push({ ...name, ...box, side, dot, active: name.id === activeId });
       break;
     }
@@ -109,7 +122,11 @@ export function starPainter(layer: SVGGElement, stops: ReturnType<typeof sceneSt
         text.setAttribute('x', String(width / 2));
         plate.setAttribute('width', String(width));
       }
-      stem.setAttribute('d', side === 0 ? '' : side > 0 ? 'M-7 12H0' : `M${width} 12h7`);
+      const tail = side === 'farLeft' || side === 'farRight' ? 44 : 7;
+      const path = side === 'center' ? '' : side === 'above' ? `M${width / 2} 24v7`
+        : side === 'below' ? `M${width / 2} 0v-7`
+        : side === 'right' || side === 'farRight' ? `M-${tail} 12H0` : `M${width} 12h${tail}`;
+      stem.setAttribute('d', path);
     });
   }
   return {
