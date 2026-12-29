@@ -22,6 +22,58 @@ const fixture={
  f:[{path:'/articles/kod-da-vinchi/',title:'Код да Винчи — исследование',description:'Избранный материал для чтения',addedAt:1781250000000}]
 };
 const checks=[];
+// localStorage is a projection published before the final IndexedDB authority
+// completion. A mutation is terminal only when the presenter has acknowledged
+// success and the exact affected record and rendered notes agree.
+const storeLength=(page)=>page.evaluate(()=>JSON.parse(localStorage.getItem('gb-reader-notes-v1')||'[]').length);
+function noteTerminal({expected,diagnostic=false}){
+  const notes=JSON.parse(localStorage.getItem('gb-reader-notes-v1')||'[]');
+  const stored=notes.filter(n=>expected.id==null?n.text===expected.text:String(n.id)===expected.id);
+  const items=[...document.querySelectorAll('.gb-hl-item[data-type="note"]')];
+  const cards=items.filter(el=>expected.id==null?el.querySelector('.gb-hl-note')?.textContent===expected.text:el.dataset.id===expected.id);
+  const status=document.querySelector('#gb-hl-status');
+  const snapshot={
+    count:notes.length,renderedCount:items.length,storedCount:stored.length,cardCount:cards.length,
+    id:stored.length===1?String(stored[0].id):null,
+    exactRecord:stored.length===1&&stored[0].text===expected.text,
+    exactCard:cards.length===1&&cards[0].querySelector('.gb-hl-note')?.textContent===expected.text&&cards[0].dataset.id===String(stored[0]?.id),
+    editorClosed:document.querySelector('#gb-hl-editor')?.hidden===true,
+    noteTab:document.querySelector('[data-library-tab="note"]')?.getAttribute('aria-pressed')==='true',
+    status:status?.textContent||'',error:status?.classList.contains('is-error')===true,
+    undo:!!status?.querySelector('[data-library-action="undo"]')
+  };
+  const record=expected.removed?snapshot.storedCount===0&&snapshot.cardCount===0:snapshot.exactRecord&&snapshot.exactCard;
+  const terminal=snapshot.count===expected.count&&snapshot.renderedCount===expected.count&&record&&snapshot.editorClosed&&snapshot.noteTab&&!snapshot.error&&snapshot.undo===!!expected.removed&&snapshot.status.startsWith(expected.status);
+  return diagnostic?{...snapshot,terminal}:terminal;
+}
+async function waitNoteTerminal(page,expected,label){
+  try {
+    await page.waitForFunction(noteTerminal,{expected},{timeout:5000});
+  } catch(error) {
+    const state=await page.evaluate(noteTerminal,{expected,diagnostic:true});
+    throw new Error(label+' did not reach terminal success: '+JSON.stringify(state),{cause:error});
+  }
+  return page.evaluate(noteTerminal,{expected,diagnostic:true});
+}
+// Delay delivery of the final real IDB completion event, not the transaction
+// or a wall-clock timer. This deterministically exposes the early projection.
+async function holdNoteCompletion(page,text){
+  await page.evaluate(text=>{
+    const proto=IDBTransaction.prototype,descriptor=Object.getOwnPropertyDescriptor(proto,'oncomplete');
+    if(!descriptor?.set||!descriptor.configurable)throw new Error('IDB completion hook unavailable');
+    const control={restore(){Object.defineProperty(proto,'oncomplete',descriptor);delete window.__noteCompletion;},release:null};
+    window.__noteCompletion=control;
+    Object.defineProperty(proto,'oncomplete',{...descriptor,set(handler){
+      if(this.db.name==='gb-reader-library-authority-v1'&&this.mode==='readwrite'&&
+        JSON.parse(localStorage.getItem('gb-reader-notes-v1')||'[]').some(n=>n.text===text)){
+        descriptor.set.call(this,function(event){const tx=this;control.release=()=>{control.release=null;handler.call(tx,event);};});
+      }else descriptor.set.call(this,handler);
+    }});
+  },text);
+}
+async function releaseNoteCompletion(page){
+  await page.evaluate(()=>{const control=window.__noteCompletion;if(control){try{control.release?.();}finally{control.restore();}}});
+}
 async function check(engine,driver,width,height,base,advanced){
  const browser=await driver.launch();
  const ctx=await browser.newContext({viewport:{width,height},serviceWorkers:'block',acceptDownloads:true,locale:'ru-RU'});
@@ -70,21 +122,40 @@ async function check(engine,driver,width,height,base,advanced){
   await page.locator('[data-library-tab="favorite"]').click();
   assert.equal(await page.locator('[data-library-action="remove-favorite"]').count(),1,'favorite remove action');
   assert.equal(await page.evaluate(()=>window.GBFavoriteStore.has('/articles/kod-da-vinchi/')),true,'favorite seeded');
+  const originalFavoriteBytes=await page.evaluate(()=>localStorage.getItem('gb-favorites'));
   await page.evaluate(()=>{
     window.__originalFavoriteWrite=Storage.prototype.setItem;
+    window.__favoriteWriteFailures=0;
     Storage.prototype.setItem=function(key,value){
-      if(key==='gb-favorites')throw new DOMException('Storage full','QuotaExceededError');
+      if(key==='gb-favorites'){
+        window.__favoriteWriteFailures++;
+        throw new DOMException('Storage full','QuotaExceededError');
+      }
       return window.__originalFavoriteWrite.call(this,key,value);
     };
   });
+  try {
+    await page.locator('[data-library-action="remove-favorite"]').click();
+    // The shared storage lock is asynchronous. Observe both an actual failed
+    // write and the resulting error UI before removing the injected failure.
+    await page.waitForFunction(()=>window.__favoriteWriteFailures>0 &&
+      document.getElementById('gb-hl-status')?.classList.contains('is-error'),null,{timeout:5000});
+    assert.equal(await page.evaluate(()=>window.GBFavoriteStore.has('/articles/kod-da-vinchi/')),true,'failed write preserves favorite');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('gb-favorites')),originalFavoriteBytes,'failed write preserves exact storage bytes');
+    assert.equal(await page.locator('.gb-hl-item').count(),1,'failed write preserves rendered favorite');
+    assert.equal(await page.locator('#gb-hl-status').evaluate(el=>el.classList.contains('is-error')),true,'failed write shows error');
+  } finally {
+    await page.evaluate(()=>{Storage.prototype.setItem=window.__originalFavoriteWrite;delete window.__originalFavoriteWrite;delete window.__favoriteWriteFailures});
+  }
   await page.locator('[data-library-action="remove-favorite"]').click();
-  assert.equal(await page.evaluate(()=>window.GBFavoriteStore.has('/articles/kod-da-vinchi/')),true,'failed write preserves favorite');
-  assert.equal(await page.locator('#gb-hl-status').evaluate(el=>el.classList.contains('is-error')),true,'failed write shows error');
-  await page.evaluate(()=>{Storage.prototype.setItem=window.__originalFavoriteWrite;delete window.__originalFavoriteWrite});
-  await page.locator('[data-library-action="remove-favorite"]').click();
+  await page.waitForFunction(()=>!window.GBFavoriteStore.has('/articles/kod-da-vinchi/') &&
+    document.querySelectorAll('.gb-hl-item').length===0 &&
+    !!document.querySelector('#gb-hl-status [data-library-action="undo-favorite"]'),null,{timeout:5000});
   assert.equal(await page.evaluate(()=>window.GBFavoriteStore.has('/articles/kod-da-vinchi/')),false,'favorite removed from canonical store');
   assert.equal(await page.locator('.gb-hl-item').count(),0,'favorite removed from list');
   await page.locator('#gb-hl-status [data-library-action="undo-favorite"]').click();
+  await page.waitForFunction(()=>window.GBFavoriteStore.has('/articles/kod-da-vinchi/') &&
+    document.querySelectorAll('.gb-hl-item').length===1,null,{timeout:5000});
   assert.equal(await page.evaluate(()=>window.GBFavoriteStore.has('/articles/kod-da-vinchi/')),true,'favorite undo restored');
   assert.equal(await page.locator('.gb-hl-item').count(),1,'favorite restored in list');
   await page.locator('[data-library-tab="quote"]').click();
@@ -125,26 +196,72 @@ async function check(engine,driver,width,height,base,advanced){
   assert.equal(await page.locator('#gb-hl-editor').isVisible(),true);
   assert.equal(await page.locator('#gb-hl-foot').isVisible(),false,'new-note action must not duplicate editor controls');
   if(engine==='chromium')await page.screenshot({path:path.join(out,engine+'-'+width+'-editor.png'),animations:'disabled'});
-  await page.locator('#gb-hl-note-text').fill('Новая локальная заметка для регрессионного теста');
-  await page.locator('#gb-hl-editor button[type=submit]').click();
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('gb-reader-notes-v1')).length),2,'new note storage');
+  const createdText='Новая локальная заметка для регрессионного теста';
+  const editedText='Отредактированная локальная заметка';
+  await page.locator('#gb-hl-note-text').fill(createdText);
+  const created={text:createdText,count:2,status:'Заметка сохранена.'};
+  if(advanced){
+    // A real failed projection must preserve the draft and must not satisfy
+    // the same terminal oracle used by the positive path.
+    const originalNotes=await page.evaluate(()=>localStorage.getItem('gb-reader-notes-v1'));
+    await page.evaluate(()=>{
+      window.__noteWriteFailures=0;window.__originalNoteWrite=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(key,value){
+        if(key==='gb-reader-notes-v1'){window.__noteWriteFailures++;throw new DOMException('Storage full','QuotaExceededError');}
+        return window.__originalNoteWrite.call(this,key,value);
+      };
+    });
+    try {
+      await page.locator('#gb-hl-editor button[type=submit]').click();
+      await page.waitForFunction(()=>window.__noteWriteFailures>0&&document.querySelector('#gb-hl-status')?.classList.contains('is-error')&&!document.querySelector('#gb-hl-note-text')?.readOnly,null,{timeout:5000});
+      assert.equal(await page.evaluate(()=>localStorage.getItem('gb-reader-notes-v1')),originalNotes,'failed note write preserves exact projection');
+      assert.equal(await page.locator('#gb-hl-editor').isVisible(),true,'failed note write preserves editor');
+      assert.equal(await page.locator('#gb-hl-note-text').inputValue(),createdText,'failed note write preserves draft');
+      assert.equal(await page.evaluate(noteTerminal,{expected:created}),false,'failed note write is not terminal success');
+    } finally {
+      await page.evaluate(()=>{Storage.prototype.setItem=window.__originalNoteWrite;delete window.__originalNoteWrite;delete window.__noteWriteFailures;});
+    }
+    await holdNoteCompletion(page,createdText);
+    try {
+      await page.locator('#gb-hl-editor button[type=submit]').click();
+      await page.waitForFunction(()=>typeof window.__noteCompletion?.release==='function',null,{timeout:5000});
+      const early=await page.evaluate(noteTerminal,{expected:created,diagnostic:true});
+      assert.equal(early.count,2,'early projection already written');
+      assert.equal(early.editorClosed,false,'early projection does not close editor');
+      assert.equal(early.noteTab,false,'early projection does not select notes');
+      assert.equal(early.terminal,false,'early projection is not terminal success');
+    } finally {await releaseNoteCompletion(page);}
+  } else {
+    await page.locator('#gb-hl-editor button[type=submit]').click();
+  }
+  const saved=await waitNoteTerminal(page,created,'save note');
+  assert.equal(await storeLength(page),2,'new note storage');
   assert.equal(await page.locator('[data-library-tab="note"]').getAttribute('aria-pressed'),'true','save opens notes tab');
   const first=page.locator('.gb-hl-item').first();
+  assert.equal(await first.getAttribute('data-id'),saved.id,'new note is first rendered record');
   await first.locator('[data-library-action="edit-note"]').click();
-  await page.locator('#gb-hl-note-text').fill('Отредактированная локальная заметка');
+  await page.locator('#gb-hl-note-text').fill(editedText);
   await page.locator('#gb-hl-editor button[type=submit]').click();
-  assert((await page.locator('#gb-hl-list').innerText()).includes('Отредактированная локальная заметка'),'edited note visible');
+  await waitNoteTerminal(page,{id:saved.id,text:editedText,count:2,status:'Заметка обновлена.'},'edit note');
+  assert((await page.locator('#gb-hl-list').innerText()).includes(editedText),'edited note visible');
+  assert.equal(await page.locator('.gb-hl-item').first().getAttribute('data-id'),saved.id,'delete targets edited record');
   await page.locator('.gb-hl-item').first().locator('[data-library-action="delete"]').click();
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('gb-reader-notes-v1')).length),1,'delete note');
+  await waitNoteTerminal(page,{id:saved.id,text:editedText,count:1,removed:true,status:'Запись удалена'},'delete note');
+  assert.equal(await storeLength(page),1,'delete note');
   await page.locator('#gb-hl-status [data-library-action="undo"]').click();
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('gb-reader-notes-v1')).length),2,'undo restores note');
+  await waitNoteTerminal(page,{id:saved.id,text:editedText,count:2,status:'Запись восстановлена.'},'undo note');
+  assert.equal(await storeLength(page),2,'undo restores note');
   const download=page.waitForEvent('download');
   await page.locator('#gb-hl-export').click();
   const file=await download;
   assert(file.suggestedFilename().endsWith('.md'),'Markdown export file extension');
   await page.evaluate(()=>document.documentElement.classList.add('dark'));
   const darkBg=await page.locator('#gb-hl-panel').evaluate(el=>getComputedStyle(el).backgroundColor);
-  assert.equal(darkBg,'rgb(33, 27, 27)','dark library paper');
+  // W59 Classic mobile deliberately uses cooler graphite #17191D,
+  // while the desktop Product Library retains historical #211B1B.
+  // Assert the proper design contract at each viewport; do not roll back CSS.
+  assert.equal(darkBg,width<768?'rgb(23, 25, 29)':'rgb(33, 27, 27)',
+    width<768?'dark mobile Classic library paper':'dark desktop library paper');
   if(engine==='chromium'&&advanced)await page.screenshot({path:path.join(out,engine+'-'+width+'-night.png'),animations:'disabled'});
   await page.evaluate(()=>{document.documentElement.classList.remove('dark');document.documentElement.setAttribute('data-reader-theme','sepia')});
   const sepiaBg=await page.locator('#gb-hl-panel').evaluate(el=>getComputedStyle(el).backgroundColor);

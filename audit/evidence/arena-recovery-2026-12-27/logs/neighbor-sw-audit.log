@@ -1,0 +1,62 @@
+
+> gb-is-my-strength@1.6.3 sw:dist:audit:deploy-switch
+> node scripts/sw-dist-readiness-audit.js --require-pagefind --require-cache-bump
+
+SW DIST READINESS AUDIT (pagefind required, cache bump required)
+  PASS precache identity mutation contract: 11/11
+✅ dist/sw.js exists
+✅ dist/js/sw-register.js exists
+✅ dist/sw.js is copied byte-for-byte from root sw.js
+✅ sw.js CACHE_VERSION parsed: gb-v265-production-recovery-20261227
+✅ CACHE_VERSION uses the governed release format
+✅ CACHE_VERSION differs from historical pre-switch version gb-v171-r62-maps-archaeology-20260612
+✅ CACHE_VERSION is generation-isolated from last reviewed active version gb-v198-root-generation-authority-20260907
+✅ CACHE_VERSION matches baseline currentExpectedCacheVersion gb-v265-production-recovery-20261227
+✅ offline matrix cacheVersion matches sw.js
+✅ PRECACHE_ASSETS parsed (40)
+✅ PRECACHE_ASSETS has no duplicates
+✅ PRECACHE_ASSETS entries resolve in dist (pagefind required)
+✅ only /404.html is precached; content routes remain visit-driven
+✅ Karty shared map-engine.js is excluded from PRECACHE_ASSETS
+✅ Pagefind bootstrap is precached
+✅ PRECACHE_ASSETS excludes TTS/audio/model payloads
+✅ ASSET_VERSIONS parsed (46)
+✅ required precache inventory and published bytes preserve exact ASSET_VERSIONS identity (36)
+✅ sw.js install: atomic cache.addAll(PRECACHE_ASSETS)
+✅ sw.js install: no fail-open partial precache
+✅ sw.js install: failed staging-generation cache cleanup before rethrow
+✅ sw.js install: skipWaiting only after successful precache
+✅ sw.js activate: deletes only governed gb-* caches
+✅ sw.js activate: clients.claim()
+✅ sw.js activate: activation message
+✅ sw.js HTML strategy: network-first navigation owner
+✅ sw.js HTML strategy: no stale-while-revalidate navigation
+✅ sw.js revisioned static fallback: exact requested-revision cache lookup
+✅ sw.js revisioned static fallback: no canonical/search-insensitive downgrade
+✅ sw.js Teen image selector: exact Teen series mutable-image selector
+✅ sw.js Teen image strategy: Teen series images refresh online before generic image cache-first
+✅ sw.js Karty engine selector: exact shared map-engine network-first selector
+✅ sw.js Karty engine strategy: unversioned Karty engine uses network-first with static-cache offline fallback before generic cache-first
+✅ sw.js mutable data strategy: mutable /data/*.json network-first cache
+✅ sw.js Pagefind data strategy: Pagefind data network-first cache
+✅ sw.js Pagefind static strategy: Pagefind static cache-first
+✅ sw.js persistent eviction: persistent cache metadata
+✅ sw.js persistent eviction: no in-memory-only LRU metadata
+✅ sw.js streaming boundary: Range request bypass
+✅ sw.js TTS boundary: audio bypass
+✅ sw.js dead manual API: no orphan CACHE_ARTICLE/background-sync API
+✅ sw-register.js authority: one bare /sw.js worker identity
+✅ sw-register.js authority: no route-local worker script identity
+✅ sw-register.js: registers root /sw.js with root scope
+✅ sw-register.js: checks current route cache state
+✅ sw-register.js: honest cached-page offline message
+✅ sw-register.js: honest uncached-page offline message
+✅ sw-register.js: no blanket cached-articles claim
+✅ root SW registration has exactly one source owner: js/sw-register.js
+✅ no source producer depends on removed CACHE_ARTICLE/background-sync API
+✅ offline matrix declares 12 generation-aware browser scenarios
+✅ offline representative route exists: /
+✅ offline representative route exists: /articles/chto-bibliya-nazyvaet-serdcem/
+✅ offline representative route exists: /baptisty-rossii/
+
+✅ SW dist readiness audit passed

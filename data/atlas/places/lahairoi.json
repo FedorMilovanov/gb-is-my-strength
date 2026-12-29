@@ -7,8 +7,8 @@
   "type": "spring",
   "placements": {
     "levant": {
-      "x": 534,
-      "y": 931
+      "x": 524,
+      "y": 924
     }
   },
   "maps": [
@@ -19,7 +19,8 @@
   ],
   "needsReview": false,
   "sameAs": {
-    "openbible": "beer-lahai-roi"
+    "openbible": "beer-lahai-roi",
+    "wikidata": "Q12404354"
   },
   "identifications": [
     {

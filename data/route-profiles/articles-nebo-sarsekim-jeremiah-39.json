@@ -1,0 +1,28 @@
+{
+  "route": "/articles/nebo-sarsekim-jeremiah-39/",
+  "profiledAt": "2026-12-11",
+  "migrationLane": "content",
+  "routeType": "article",
+  "surfaceContractVersion": 1,
+  "surface": "article",
+  "section": "articles",
+  "slug": "nebo-sarsekim-jeremiah-39",
+  "currentStatus": "production-dist",
+  "source": "src/pages/articles/nebo-sarsekim-jeremiah-39/index.astro",
+  "risk": 2,
+  "sourceContractVersion": 1,
+  "contentSourceMode": "mdx-native",
+  "renderSource": "src/pages/articles/nebo-sarsekim-jeremiah-39/index.astro",
+  "metadataSourceMode": "content-frontmatter",
+  "hasMDX": true,
+  "mdxStatus": "canonical",
+  "mdxPath": "src/content/articles/nebo-sarsekim-jeremiah-39.mdx",
+  "legacyStatus": "absent",
+  "legacyPath": null,
+  "visualParity": {
+    "desktop": 0,
+    "mobile": 0
+  },
+  "cssPilot": null,
+  "migrationMode": "strict-native"
+}

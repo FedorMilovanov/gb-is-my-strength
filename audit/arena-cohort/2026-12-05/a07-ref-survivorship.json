@@ -1,0 +1,701 @@
+{
+ "generatedAt": "2026-12-23T15:16:33.456Z",
+ "main": "5427d47bc",
+ "heads": 96,
+ "openPrs": 20,
+ "byStatus": {
+  "diverged": 79,
+  "ahead": 16,
+  "identical": 1
+ },
+ "rule": "at-risk = branch tip is neither main nor the head of an open PR; content may still be present in another branch and is checked separately where relevant",
+ "atRisk": [
+  {
+   "branch": "arena/54b0aa0c-gb-is-my-strength",
+   "sha": "a127f248a",
+   "status": "ahead",
+   "ahead": 55,
+   "behind": 0,
+   "lastCommitDate": "2026-12-23",
+   "lastSubject": "docs(lane): record candidate checks"
+  },
+  {
+   "branch": "arena/b7e9221c-gb-is-my-strength",
+   "sha": "b6eccba8b",
+   "status": "diverged",
+   "ahead": 114,
+   "behind": 285,
+   "lastCommitDate": "2026-12-22",
+   "lastSubject": "F112: auditor audit of checkpoint 5695c98b on #2583"
+  },
+  {
+   "branch": "checkpoint/max-gb-reader-2525-2583-20261222",
+   "sha": "5695c98b5",
+   "status": "ahead",
+   "ahead": 45,
+   "behind": 0,
+   "lastCommitDate": "2026-12-22",
+   "lastSubject": "Keep quiz below the scrollport, centre Analytics and use lining figures for playback rates"
+  },
+  {
+   "branch": "arena/9f03e404-gb-is-my-strength",
+   "sha": "26bea1e92",
+   "status": "diverged",
+   "ahead": 75,
+   "behind": 46,
+   "lastCommitDate": "2026-12-17",
+   "lastSubject": "docs(a03): fifteenth-pass witness on eceb7e309 — L0 framing/overlap claims confirmed; 1024"
+  },
+  {
+   "branch": "arena/d381e0c7-gb-is-my-strength",
+   "sha": "4ea42b6c3",
+   "status": "diverged",
+   "ahead": 60,
+   "behind": 58,
+   "lastCommitDate": "2026-12-17",
+   "lastSubject": "audit(package): add round-77 evidence addendum patch; document the three-patch apply order"
+  },
+  {
+   "branch": "lane/music-cantus-visual-2026-12-15",
+   "sha": "a295edb4e",
+   "status": "diverged",
+   "ahead": 98,
+   "behind": 5,
+   "lastCommitDate": "2026-12-17",
+   "lastSubject": "test(music): preserve W26 selective integration production proof"
+  },
+  {
+   "branch": "lane/music-native-w13-integration",
+   "sha": "26d6c002e",
+   "status": "diverged",
+   "ahead": 52,
+   "behind": 12,
+   "lastCommitDate": "2026-12-16",
+   "lastSubject": "docs(music): preserve independent W13 witness without competing integration"
+  },
+  {
+   "branch": "lane/music-native-w10-chrome",
+   "sha": "3aa736d26",
+   "status": "diverged",
+   "ahead": 31,
+   "behind": 12,
+   "lastCommitDate": "2026-12-15",
+   "lastSubject": "test(music): certify native chrome and flat paper regression"
+  },
+  {
+   "branch": "arena/a380967a-gb-is-my-strength",
+   "sha": "3e72111cc",
+   "status": "diverged",
+   "ahead": 68,
+   "behind": 33,
+   "lastCommitDate": "2026-12-12",
+   "lastSubject": "docs: record A03 exact-head triage erratum"
+  },
+  {
+   "branch": "astro/avraam-w13-release",
+   "sha": "488b13aea",
+   "status": "diverged",
+   "ahead": 3,
+   "behind": 21,
+   "lastCommitDate": "2026-12-12",
+   "lastSubject": "Atlas W15: improve touch targets and label hierarchy, ship hashed MapEngine and exercise W"
+  },
+  {
+   "branch": "lane/maps-avraam-chronology-20261205",
+   "sha": "e107b649b",
+   "status": "diverged",
+   "ahead": 9,
+   "behind": 23,
+   "lastCommitDate": "2026-12-12",
+   "lastSubject": "fix(scripture): regenerate occurrence index"
+  },
+  {
+   "branch": "lane/system-atlas-coordinate-authority-20261205",
+   "sha": "a1acff221",
+   "status": "diverged",
+   "ahead": 11,
+   "behind": 23,
+   "lastCommitDate": "2026-12-12",
+   "lastSubject": "Merge current main into Atlas geometry lane"
+  },
+  {
+   "branch": "lane/system-atlas-nonpoint-runtime-20261205",
+   "sha": "088942f26",
+   "status": "diverged",
+   "ahead": 17,
+   "behind": 48,
+   "lastCommitDate": "2026-12-12",
+   "lastSubject": "fix(maps): preserve story tab focus and keyboard ownership"
+  },
+  {
+   "branch": "arena/cc70cc23-gb-is-my-strength",
+   "sha": "a4f4e54b1",
+   "status": "diverged",
+   "ahead": 33,
+   "behind": 28,
+   "lastCommitDate": "2026-12-11",
+   "lastSubject": "Merge remote-tracking branch 'origin/main' into arena/cc70cc23-gb-is-my-strength"
+  },
+  {
+   "branch": "ci-perf/astro-check-dedup-w05",
+   "sha": "898d210c6",
+   "status": "diverged",
+   "ahead": 1,
+   "behind": 25,
+   "lastCommitDate": "2026-12-11",
+   "lastSubject": "perf(ci): deduplicate embedded Astro checks"
+  },
+  {
+   "branch": "system/bible-history-archaeology-first-release-20261211",
+   "sha": "417f7cc95",
+   "status": "diverged",
+   "ahead": 42,
+   "behind": 25,
+   "lastCommitDate": "2026-12-11",
+   "lastSubject": "content: reconcile Mitchell 1991 source numbering and citation"
+  },
+  {
+   "branch": "arena/92044a4b-gb-is-my-strength",
+   "sha": "1d0f7098f",
+   "status": "diverged",
+   "ahead": 11,
+   "behind": 285,
+   "lastCommitDate": "2026-12-10",
+   "lastSubject": "docs(review): preserve A06 export evidence and agent checkpoint"
+  },
+  {
+   "branch": "arena/cd6eba69-gb-is-my-strength",
+   "sha": "19c048375",
+   "status": "diverged",
+   "ahead": 5,
+   "behind": 48,
+   "lastCommitDate": "2026-12-09",
+   "lastSubject": "Merge current main into MERIDIAN evidence lane without changing the report"
+  },
+  {
+   "branch": "arena/dea84470-gb-is-my-strength",
+   "sha": "50ca750eb",
+   "status": "diverged",
+   "ahead": 6,
+   "behind": 50,
+   "lastCommitDate": "2026-12-09",
+   "lastSubject": "Merge remote-tracking branch 'origin/main' into arena/dea84470-gb-is-my-strength"
+  },
+  {
+   "branch": "lane/genealogy-etymology-dedup-20261205",
+   "sha": "ac8f16d80",
+   "status": "diverged",
+   "ahead": 9,
+   "behind": 50,
+   "lastCommitDate": "2026-12-09",
+   "lastSubject": "fix(genealogy): preserve multi-subject etymologies as lexical records"
+  },
+  {
+   "branch": "arena/3149e1ed-gb-is-my-strength",
+   "sha": "919de71b4",
+   "status": "diverged",
+   "ahead": 26,
+   "behind": 268,
+   "lastCommitDate": "2026-12-06",
+   "lastSubject": "docs(maps): lane handoff record with final head, checks and the one blocker"
+  },
+  {
+   "branch": "arena/9959183f-gb-is-my-strength",
+   "sha": "608611221",
+   "status": "diverged",
+   "ahead": 8,
+   "behind": 287,
+   "lastCommitDate": "2026-12-05",
+   "lastSubject": "docs(audit): record #2349 successor-main source readback"
+  },
+  {
+   "branch": "arena/9dd33049-gb-is-my-strength",
+   "sha": "e9fbca4c2",
+   "status": "diverged",
+   "ahead": 1,
+   "behind": 285,
+   "lastCommitDate": "2026-12-05",
+   "lastSubject": "docs(review): preserve Pereval qualification findings and evidence"
+  },
+  {
+   "branch": "arena/b466e95c-gb-is-my-strength",
+   "sha": "a27f92db4",
+   "status": "diverged",
+   "ahead": 3,
+   "behind": 287,
+   "lastCommitDate": "2026-12-05",
+   "lastSubject": "audit: update A10 exact-head status snapshot"
+  },
+  {
+   "branch": "arena/e2e30cda-gb-is-my-strength",
+   "sha": "a2fdc9f6b",
+   "status": "diverged",
+   "ahead": 2,
+   "behind": 287,
+   "lastCommitDate": "2026-12-05",
+   "lastSubject": "docs(audit): link A01 report to delivery PR"
+  },
+  {
+   "branch": "fix/reader-webkit-storage-event-order-20261205",
+   "sha": "be95178fe",
+   "status": "diverged",
+   "ahead": 3,
+   "behind": 285,
+   "lastCommitDate": "2026-12-05",
+   "lastSubject": "fix(reader): propagate highlights cache revision to publication carriers"
+  },
+  {
+   "branch": "lane/system-atlas-development-20261205",
+   "sha": "15694da67",
+   "status": "diverged",
+   "ahead": 2,
+   "behind": 291,
+   "lastCommitDate": "2026-12-05",
+   "lastSubject": "docs(atlas): define unified effective data and capability architecture"
+  },
+  {
+   "branch": "agent/max-pdf-g3-history-density-w08",
+   "sha": "8246dabda",
+   "status": "diverged",
+   "ahead": 1,
+   "behind": 341,
+   "lastCommitDate": "2026-12-02",
+   "lastSubject": "fix(journal): compact G3 history bibliography for print"
+  },
+  {
+   "branch": "arena/6ffac328-gb-is-my-strength",
+   "sha": "2959b6ce5",
+   "status": "diverged",
+   "ahead": 2,
+   "behind": 344,
+   "lastCommitDate": "2026-11-30",
+   "lastSubject": "revert: remove misplaced SUPER MAX report"
+  },
+  {
+   "branch": "arena/12c7e475-gb-is-my-strength",
+   "sha": "4fa5399ec",
+   "status": "diverged",
+   "ahead": 9,
+   "behind": 413,
+   "lastCommitDate": "2026-11-29",
+   "lastSubject": "fix(maps): make MapEngine chrome theme-safe in the light theme"
+  },
+  {
+   "branch": "arena/910f602d-gb-is-my-strength",
+   "sha": "2644ff4b6",
+   "status": "diverged",
+   "ahead": 13,
+   "behind": 415,
+   "lastCommitDate": "2026-11-28",
+   "lastSubject": "docs: hand off NEWS and Reader audit evidence"
+  },
+  {
+   "branch": "fix/reader-library-no-count-dot-20261119",
+   "sha": "46eaf4238",
+   "status": "diverged",
+   "ahead": 5,
+   "behind": 583,
+   "lastCommitDate": "2026-11-28",
+   "lastSubject": "Merge main into fix/reader-library-no-count-dot-20261119"
+  },
+  {
+   "branch": "lane/g3-graphics-max-prototypes-20261124",
+   "sha": "88c2d97b9",
+   "status": "diverged",
+   "ahead": 35,
+   "behind": 1178,
+   "lastCommitDate": "2026-11-26",
+   "lastSubject": "fix(g3): reject authored userinfo in AV evidence links"
+  },
+  {
+   "branch": "lane/gb-biografii-archive-20261124",
+   "sha": "538a9fa13",
+   "status": "diverged",
+   "ahead": 4,
+   "behind": 1179,
+   "lastCommitDate": "2026-11-25",
+   "lastSubject": "fix(biografii): make library cover caption readable"
+  },
+  {
+   "branch": "lane/reader-max-team-prompts",
+   "sha": "23699c87a",
+   "status": "diverged",
+   "ahead": 5,
+   "behind": 1180,
+   "lastCommitDate": "2026-11-25",
+   "lastSubject": "docs(reader): owner-directed MAX0 solo execution and successor continuity"
+  },
+  {
+   "branch": "lane/system-local-execution-resources-2026-11-24",
+   "sha": "ea0a03848",
+   "status": "diverged",
+   "ahead": 4,
+   "behind": 1179,
+   "lastCommitDate": "2026-11-25",
+   "lastSubject": "docs: keep ordinary agent work autonomous; MAX is scoped and opt-in"
+  },
+  {
+   "branch": "editorial/teen-personal-letter-20261123",
+   "sha": "401b864a9",
+   "status": "diverged",
+   "ahead": 76,
+   "behind": 1184,
+   "lastCommitDate": "2026-11-24",
+   "lastSubject": "feat(teen): import approved personal letter cover and switch metadata (W55)"
+  },
+  {
+   "branch": "lane/gb-heart-book-directory-20261125",
+   "sha": "83f90d909",
+   "status": "diverged",
+   "ahead": 1,
+   "behind": 1178,
+   "lastCommitDate": "2026-11-24",
+   "lastSubject": "refactor(hard-texts): expose canonical book directory and reading entry"
+  },
+  {
+   "branch": "policy/local-execution-resources-20261124",
+   "sha": "26defb943",
+   "status": "diverged",
+   "ahead": 1,
+   "behind": 1180,
+   "lastCommitDate": "2026-11-24",
+   "lastSubject": "docs(agents): enforce local resource admission and economical remote transport"
+  },
+  {
+   "branch": "arena/0a32ec47-gb-is-my-strength",
+   "sha": "aba5a93f1",
+   "status": "diverged",
+   "ahead": 50,
+   "behind": 1192,
+   "lastCommitDate": "2026-11-23",
+   "lastSubject": "audit(pr-2352): round 25 audit on 64ea5d5f (Analytics Study + Pagefind handoff + duplicate"
+  },
+  {
+   "branch": "arena/49cd0103-gb-is-my-strength",
+   "sha": "e60e1f077",
+   "status": "diverged",
+   "ahead": 21,
+   "behind": 1188,
+   "lastCommitDate": "2026-11-23",
+   "lastSubject": "Probe W57 TOC listen breakpoint owner selection"
+  },
+  {
+   "branch": "arena/624664e3-gb-is-my-strength",
+   "sha": "40b768337",
+   "status": "diverged",
+   "ahead": 24,
+   "behind": 1191,
+   "lastCommitDate": "2026-11-23",
+   "lastSubject": "research(reader): map panel ownership and canonical-state integration boundary"
+  },
+  {
+   "branch": "lane/diotrophes-faithful-reader-20261123",
+   "sha": "15ed26e4c",
+   "status": "diverged",
+   "ahead": 60,
+   "behind": 1184,
+   "lastCommitDate": "2026-11-23",
+   "lastSubject": "sync(diotrophes): retain canonical 33-record 32-active guard with SYS"
+  },
+  {
+   "branch": "lane/pastor-series-part2-evidence-bridge-20261123",
+   "sha": "0280715e4",
+   "status": "diverged",
+   "ahead": 7,
+   "behind": 1184,
+   "lastCommitDate": "2026-11-23",
+   "lastSubject": "metadata(pastor-series): project approved Part II November revision date consistently"
+  },
+  {
+   "branch": "lane/teen-adult-a-editorial-20261122",
+   "sha": "c04c571db",
+   "status": "diverged",
+   "ahead": 8,
+   "behind": 1184,
+   "lastCommitDate": "2026-11-23",
+   "lastSubject": "fix(scripture): regenerate occurrence index"
+  },
+  {
+   "branch": "lane/teen-adult-b-editorial-20261122",
+   "sha": "d329832f5",
+   "status": "diverged",
+   "ahead": 10,
+   "behind": 1184,
+   "lastCommitDate": "2026-11-23",
+   "lastSubject": "fix(scripture): regenerate occurrence index"
+  },
+  {
+   "branch": "lane/teen-adulthood-foundation-editorial-20261123",
+   "sha": "924c93360",
+   "status": "diverged",
+   "ahead": 16,
+   "behind": 1184,
+   "lastCommitDate": "2026-11-23",
+   "lastSubject": "fix(scripture): regenerate occurrence index"
+  },
+  {
+   "branch": "lane/teen-p1-precision-polish-20261122",
+   "sha": "17036ef45",
+   "status": "diverged",
+   "ahead": 19,
+   "behind": 1184,
+   "lastCommitDate": "2026-11-23",
+   "lastSubject": "merge(teen I): reconcile current main and regenerate canonical Scripture index"
+  },
+  {
+   "branch": "lane/teen-part3-editorial-20261122",
+   "sha": "2896b93a7",
+   "status": "diverged",
+   "ahead": 11,
+   "behind": 1184,
+   "lastCommitDate": "2026-11-23",
+   "lastSubject": "fix(scripture): regenerate occurrence index"
+  },
+  {
+   "branch": "lane/teen-part7-exegesis-editorial-20261123",
+   "sha": "a80ca7300",
+   "status": "diverged",
+   "ahead": 14,
+   "behind": 1184,
+   "lastCommitDate": "2026-11-23",
+   "lastSubject": "fix(scripture): regenerate occurrence index"
+  },
+  {
+   "branch": "lane/teen-series-sequence-i-vii-20261123",
+   "sha": "6a52784da",
+   "status": "diverged",
+   "ahead": 43,
+   "behind": 1180,
+   "lastCommitDate": "2026-11-23",
+   "lastSubject": "fix(family): prevent cold-load skip-link overflow and verify keyboard access"
+  },
+  {
+   "branch": "export/teen-series-mdx-03-07-20261122",
+   "sha": "95edadea6",
+   "status": "diverged",
+   "ahead": 2,
+   "behind": 1185,
+   "lastCommitDate": "2026-11-22",
+   "lastSubject": "chore(export): provide complete article-writing standards in TXT"
+  },
+  {
+   "branch": "arena/7f634191-gb-is-my-strength",
+   "sha": "e22cb661a",
+   "status": "diverged",
+   "ahead": 62,
+   "behind": 1189,
+   "lastCommitDate": "2026-11-21",
+   "lastSubject": "fix(journal): disclose the withdrawn inference in the correction journal"
+  },
+  {
+   "branch": "arena/9d0ae1ff-gb-is-my-strength",
+   "sha": "60931924c",
+   "status": "diverged",
+   "ahead": 23,
+   "behind": 1189,
+   "lastCommitDate": "2026-11-21",
+   "lastSubject": "docs(audit): record current Gill mobile browser evidence"
+  },
+  {
+   "branch": "arena/a9995426-gb-is-my-strength",
+   "sha": "c42ef7081",
+   "status": "diverged",
+   "ahead": 49,
+   "behind": 1192,
+   "lastCommitDate": "2026-11-21",
+   "lastSubject": "test(articles): capture native departure with controlled timing trace"
+  },
+  {
+   "branch": "arena/ebe5522a-gb-is-my-strength",
+   "sha": "b824a06cd",
+   "status": "diverged",
+   "ahead": 31,
+   "behind": 1189,
+   "lastCommitDate": "2026-11-21",
+   "lastSubject": "audit: verify Reader W64 quote-to-marker regression and retests"
+  },
+  {
+   "branch": "fix/max-summary-heading-legibility-20261121",
+   "sha": "069fdfdfb",
+   "status": "diverged",
+   "ahead": 4,
+   "behind": 1188,
+   "lastCommitDate": "2026-11-21",
+   "lastSubject": "fix(cache): refresh mutable 404 page CSS asset revision"
+  },
+  {
+   "branch": "arena/06dc1485-gb-is-my-strength",
+   "sha": "81e08d3e0",
+   "status": "diverged",
+   "ahead": 23,
+   "behind": 1189,
+   "lastCommitDate": "2026-11-19",
+   "lastSubject": "fix(journal): enforce mutually exclusive display for masthead theme icons and isolate butt"
+  },
+  {
+   "branch": "arena/29aa651f-gb-is-my-strength",
+   "sha": "9e8ad9587",
+   "status": "diverged",
+   "ahead": 4,
+   "behind": 1189,
+   "lastCommitDate": "2026-11-19",
+   "lastSubject": "docs(reviews): Agent 11 corrigendum 2 — narrow smooth trigger to toy, flag option-A residu"
+  },
+  {
+   "branch": "arena/86b34c57-gb-is-my-strength",
+   "sha": "42d827bf6",
+   "status": "diverged",
+   "ahead": 43,
+   "behind": 1189,
+   "lastCommitDate": "2026-11-19",
+   "lastSubject": "docs(journal): corrigendum - annotate nav review as SEMANTICS/KEYBOARD_SCOPE_ONLY and with"
+  },
+  {
+   "branch": "arena/2e603352-gb-is-my-strength",
+   "sha": "eb8ffc5a4",
+   "status": "diverged",
+   "ahead": 4,
+   "behind": 1189,
+   "lastCommitDate": "2026-11-18",
+   "lastSubject": "fix(journal): keep social card metadata route-owned"
+  },
+  {
+   "branch": "arena/3cb3d68e-gb-is-my-strength",
+   "sha": "259074909",
+   "status": "diverged",
+   "ahead": 17,
+   "behind": 1189,
+   "lastCommitDate": "2026-11-18",
+   "lastSubject": "test(journal): isolate editorial contract from global validation"
+  },
+  {
+   "branch": "arena/558cea0f-gb-is-my-strength",
+   "sha": "86f59f527",
+   "status": "diverged",
+   "ahead": 18,
+   "behind": 1189,
+   "lastCommitDate": "2026-11-18",
+   "lastSubject": "fix(journal): Agent 9 keep printed source ordinals inside page clip"
+  },
+  {
+   "branch": "arena/653ec58b-gb-is-my-strength",
+   "sha": "d7646aa0c",
+   "status": "diverged",
+   "ahead": 19,
+   "behind": 1189,
+   "lastCommitDate": "2026-11-18",
+   "lastSubject": "fix(journal): high-contrast current section, story tag frame, print pagination (Agent 4, W"
+  },
+  {
+   "branch": "docs/arena-browser-sandbox-20261115",
+   "sha": "151df8340",
+   "status": "diverged",
+   "ahead": 1,
+   "behind": 1233,
+   "lastCommitDate": "2026-11-15",
+   "lastSubject": "docs(agents): add verified Arena browser fallback"
+  },
+  {
+   "branch": "arena/1d569906-gb-is-my-strength",
+   "sha": "27c9d1e8f",
+   "status": "diverged",
+   "ahead": 39,
+   "behind": 1305,
+   "lastCommitDate": "2026-11-14",
+   "lastSubject": "fix(seo): mirror visible FAQ answers in structured data and gate the parity"
+  },
+  {
+   "branch": "arena/4786e4e2-gb-is-my-strength",
+   "sha": "865480e7d",
+   "status": "diverged",
+   "ahead": 97,
+   "behind": 1306,
+   "lastCommitDate": "2026-11-14",
+   "lastSubject": "reading-time: measure MDX-less routes from the built page, not from imports"
+  },
+  {
+   "branch": "arena/7b785a3b-gb-is-my-strength",
+   "sha": "ef4be7623",
+   "status": "diverged",
+   "ahead": 27,
+   "behind": 1306,
+   "lastCommitDate": "2026-11-14",
+   "lastSubject": "docs(editorial): волна 28 — убрать самооссылочные хеши из отчёта"
+  },
+  {
+   "branch": "arena/8c44f067-gb-is-my-strength",
+   "sha": "74be38390",
+   "status": "diverged",
+   "ahead": 29,
+   "behind": 1303,
+   "lastCommitDate": "2026-11-14",
+   "lastSubject": "docs: update parallel editorial control findings"
+  },
+  {
+   "branch": "arena/a5fb5b75-gb-is-my-strength",
+   "sha": "57d158d52",
+   "status": "diverged",
+   "ahead": 29,
+   "behind": 1306,
+   "lastCommitDate": "2026-11-14",
+   "lastSubject": "docs(teen-series): §14 — 7b785a3b's permanent checker exits 1 here; 24 findings are his pa"
+  },
+  {
+   "branch": "arena/bf6e18c1-gb-is-my-strength",
+   "sha": "4ff1954e1",
+   "status": "diverged",
+   "ahead": 22,
+   "behind": 1306,
+   "lastCommitDate": "2026-11-14",
+   "lastSubject": "fix(lawson): align LAW-29 source boundary with the w17 Bachmann-appeal narrative (MDX was "
+  },
+  {
+   "branch": "lane/rabstvo-svobody-illustrated-draft-20261111",
+   "sha": "2f1e95e5d",
+   "status": "diverged",
+   "ahead": 4,
+   "behind": 1239,
+   "lastCommitDate": "2026-11-14",
+   "lastSubject": "chore(draft): reconcile archive dependency at cb9e6ee90"
+  },
+  {
+   "branch": "arena/5ccbaa3b-gb-is-my-strength",
+   "sha": "22cbe148d",
+   "status": "diverged",
+   "ahead": 19,
+   "behind": 1303,
+   "lastCommitDate": "2026-11-13",
+   "lastSubject": "edit(teen-series/B): verify Gill's graded authority and pastoral source locators"
+  },
+  {
+   "branch": "fix/baptisty-1971-document-source-status-20261111",
+   "sha": "9807263fa",
+   "status": "diverged",
+   "ahead": 1,
+   "behind": 1304,
+   "lastCommitDate": "2026-11-11",
+   "lastSubject": "docs(baptisty): source 1971 Khristianin letters from contemporary reprint"
+  },
+  {
+   "branch": "fix/home-featured-light-theme-20261110",
+   "sha": "bb1c4aa6f",
+   "status": "diverged",
+   "ahead": 6,
+   "behind": 1304,
+   "lastCommitDate": "2026-11-10",
+   "lastSubject": "chore(cache): synchronize governed home CSS revisions across existing source owners"
+  }
+ ],
+ "coveredElsewhere": [
+  {
+   "branch": "checkpoint/max-gb-reader-2525-2583-20261222",
+   "sha": "5695c98b5",
+   "note": "ancestor of open PR #2583 head 8c68656e4"
+  },
+  {
+   "branch": "arena/d381e0c7-gb-is-my-strength",
+   "sha": "4ea42b6c3",
+   "note": "round-77 lane; documents and checkers carried into #2585 by copy, not ancestry"
+  }
+ ]
+}

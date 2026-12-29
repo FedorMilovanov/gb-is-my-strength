@@ -119,7 +119,7 @@ data/atlas/
 | G8 | a11y | keyboard-обход, roles/names, reduced-motion, no-JS список этапов/мест |
 | G9 | owner review | «да» владельца по скринам (в AuditRepo `verification/atlas/<slug>/`) |
 
-Базовая линия G6 — `data/atlas-inventory-baseline.json` (скрипт `scripts/atlas-inventory.js`, волна KA-0; человекочитаемый отчёт — локально в `reports/atlas-inventory.md`). Любая миграция данных обязана не уменьшать счётчики без явного объяснения в PR.
+Базовая линия G6 — `data/atlas-inventory-baseline.json` (скрипт `scripts/atlas-inventory.js`, волна KA-0; человекочитаемый отчёт — локально в `reports/atlas-inventory.md`). Любая миграция данных обязана не уменьшать счётчики без явного объяснения в PR. Запись эталона — только через `node scripts/atlas-inventory.js --write`; запуск без флагов и `--check` — read-only (контракт записи G6, согласование #7481139716).
 
 ## 9. Полный каталог карт (после gap-анализа 2026-07-10)
 
@@ -186,10 +186,11 @@ KA-9  Карты пробелов (Давид, Иаков-Иосиф, Ирод, 
 
 ```json
 "atlas:inventory": "node scripts/atlas-inventory.js",
-"atlas:inventory:check": "node scripts/atlas-inventory.js --check"
+"atlas:inventory:check": "node scripts/atlas-inventory.js --check",
+"atlas:inventory:write": "node scripts/atlas-inventory.js --write"
 ```
 
-(до мержа системного лейна скрипт запускается напрямую: `node scripts/atlas-inventory.js`)
+(до мержа системного лейна скрипт запускается напрямую: сверка — `node scripts/atlas-inventory.js`, запись эталона — `node scripts/atlas-inventory.js --write`)
 
 ### §11-патч P-7 (2026-07-11, марафон): газеттир /karty/mesta/ — ownership-манифест
 

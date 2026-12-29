@@ -35,6 +35,7 @@ function run(summary, baseline, extra = []) {
 }
 
 const nativeSummary = {
+  requestedRoutes: ['/native/'],
   routes: [{ route: '/native/', viewports: { desktop: { diffPct: 37.5 }, mobile: { diffPct: 52.25 } } }],
 };
 const nativeBaseline = {
@@ -68,6 +69,7 @@ assert.strictEqual(missingGuard.status, 1, 'native-contract with a fake guard pa
 assert.match(`${missingGuard.stdout}\n${missingGuard.stderr}`, /guard file does not exist/);
 
 const legacySummary = {
+  requestedRoutes: ['/legacy/'],
   routes: [{ route: '/legacy/', viewports: { desktop: { diffPct: 2 }, mobile: { diffPct: 0 } } }],
 };
 const legacyBaseline = { tolerancePct: 0.5, routes: { '/legacy/': { desktop: 0, mobile: 0 } } };
@@ -84,7 +86,7 @@ assert.strictEqual(unknown.status, 1, 'unknown comparison mode must fail');
 assert.match(`${unknown.stdout}\n${unknown.stderr}`, /unknown visual comparison mode/);
 
 const newRoute = run(
-  { routes: [{ route: '/new/', viewports: { desktop: { diffPct: 0 }, mobile: { diffPct: 0 } } }] },
+  { requestedRoutes: ['/new/'], routes: [{ route: '/new/', viewports: { desktop: { diffPct: 0 }, mobile: { diffPct: 0 } } }] },
   { tolerancePct: 0.5, routes: {} },
   ['--strict-new-routes'],
 );
@@ -95,10 +97,57 @@ const updateWithoutApproval = run(nativeSummary, nativeBaseline, ['--update']);
 assert.strictEqual(updateWithoutApproval.status, 2, 'baseline update must require explicit owner acknowledgement');
 assert.match(`${updateWithoutApproval.stdout}\n${updateWithoutApproval.stderr}`, /OWNER_APPROVED=true/);
 
+// Incomplete/invalid evidence must be rejected before native delegation or owner update.
+const validPair = nativeSummary.routes[0];
+const malformedEvidence = [
+  ['empty results', { ...nativeSummary, routes: [] }],
+  ['absent results', { requestedRoutes: ['/native/'] }],
+  ['missing requested route', { ...nativeSummary, requestedRoutes: ['/native/', '/missing/'] }],
+  ['duplicate actual route', { ...nativeSummary, routes: [validPair, validPair] }],
+  ['duplicate expected route', { ...nativeSummary, requestedRoutes: ['/native/', '/native/'] }],
+  ['unexpected actual route', { ...nativeSummary, requestedRoutes: ['/other/'] }],
+  ['missing mobile', { ...nativeSummary, routes: [{ ...validPair, viewports: { desktop: { diffPct: 0 } } }] }],
+  ['empty measurements', { ...nativeSummary, routes: [{ ...validPair, viewports: {} }] }],
+  ['extra viewport', { ...nativeSummary, routes: [{ ...validPair, viewports: { ...validPair.viewports, tablet: { diffPct: 0 } } }] }],
+  ...[undefined, null, '0', -1, 101, NaN, Infinity].map(diffPct => [
+    'invalid numeric value ' + String(diffPct),
+    { ...nativeSummary, routes: [{ ...validPair, viewports: { ...validPair.viewports, mobile: { diffPct } } }] },
+  ]),
+  ['pair error with number', { ...nativeSummary, routes: [{ ...validPair, viewports: { ...validPair.viewports, mobile: { diffPct: 0, error: 'failed' } } }] }],
+  ['capture failure', { ...nativeSummary, captureFailed: 1 }],
+  ['launch failure', { ...nativeSummary, failed: -1 }],
+  ['fatal error', { ...nativeSummary, error: 'browser failed' }],
+  ['missing inventory', { routes: nativeSummary.routes }],
+  ['live Home only', { ...nativeSummary, liveHomeOnly: true }],
+];
+for (const [label, invalid] of malformedEvidence) {
+  const result = run(invalid, nativeBaseline);
+  assert.strictEqual(result.status, 2, label + ': invalid evidence must fail before policy delegation');
+  assert.match(result.stderr, /invalid visual evidence/);
+}
+const historical = run({ routes: nativeSummary.routes }, nativeBaseline, ['--routes', '/native/']);
+assert.strictEqual(historical.status, 0, 'historical summary can be checked with explicit requested inventory');
+const wrongRequested = run(nativeSummary, nativeBaseline, ['--routes', '/native/,/other/']);
+assert.strictEqual(wrongRequested.status, 2, 'independent requested inventory must agree with summary');
+const diagnosticDifference = run({ ...nativeSummary, failed: 2, captureFailed: 0 }, nativeBaseline);
+assert.strictEqual(diagnosticDifference.status, 0, 'valid native diagnostic differences remain advisory');
+const badUpdateSummary = write('invalid-update-summary.json', { ...nativeSummary, routes: [] });
+const badUpdateBaseline = write('invalid-update-baseline.json', nativeBaseline);
+const originalBaseline = fs.readFileSync(badUpdateBaseline, 'utf8');
+const badUpdate = spawnSync(process.execPath, [SCRIPT, '--summary', badUpdateSummary, '--baseline', badUpdateBaseline, '--update'], {
+  cwd: ROOT, encoding: 'utf8', env: { ...process.env, OWNER_APPROVED: 'true' },
+});
+assert.strictEqual(badUpdate.status, 2, 'even owner-approved update must reject incomplete evidence');
+assert.strictEqual(fs.readFileSync(badUpdateBaseline, 'utf8'), originalBaseline, 'invalid evidence must not overwrite baseline');
+console.log('Visual evidence inventory contract: PASS (' + malformedEvidence.length + ' invalid reports, explicit historical inventory, diagnostic difference, independent inventory, invalid update).');
+
 const workflow = fs.readFileSync(WORKFLOW, 'utf8');
 assert.match(workflow, /pull_request:[\s\S]*?visual-parity-screenshots\.js[\s\S]*?--warn-only[\s\S]*?visual-parity-baseline\.js/,
   'PR workflow must capture screenshots diagnostically before the policy verdict');
 assert(!/threshold[^\n]*2(?:\.0)?/.test(workflow), 'workflow must not hide failures by globally raising the raw threshold');
+assert.match(workflow, /visual-parity-baseline\.js --routes "\$ROUTES"/, 'workflow supplies its requested route inventory independently');
+assert.match(workflow, /elif \[ "\$code" -ne 0 \]; then[\s\S]*?exit "\$code"/, 'invalid evidence exits remain blocking');
+assert(!/diffPct\s*\?\?\s*0/.test(workflow), 'missing measurements must never be shown as zero difference');
 
 const policy = JSON.parse(fs.readFileSync(POLICY_FILE, 'utf8'));
 const articles = JSON.parse(fs.readFileSync(ARTICLES_PROFILE, 'utf8'));

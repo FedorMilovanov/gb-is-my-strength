@@ -36,6 +36,7 @@ const chrome = read('src/components/articles/ArticlesPageChrome.astro');
 const main = read('src/components/articles/ArticlesMain.astro');
 const footer = read('src/components/articles/ArticlesPageFooter.astro');
 const library = read('src/components/articles/ArticlesLibrarySection.astro');
+const publicationAdmission = read('src/lib/editorial-update-admission.mjs');
 const refutations = read('src/components/articles/ArticlesRefutationsSection.astro');
 const hero = read('src/components/articles/ArticlesHeroSection.astro');
 const endBlock = read('src/components/articles/ArticlesArticleEndBlock.astro');
@@ -91,7 +92,7 @@ mustNot(main, '../../../data/series.json', 'second catalog projection through se
 must(footer, 'gb-accuracy-block', 'ArticlesPageFooter preserves feedback block');
 must(footer, 'href="#main-content"', 'ArticlesPageFooter preserves a no-JS native return to top');
 mustNot(footer, 'js/site.js', 'retired legacy catalog interaction owner');
-must(footer, 'js/sw-register.js?v=', 'ArticlesPageFooter preserves versioned SW registration');
+must(footer, "src={assetUrl('js/sw-register.js')} defer is:inline", 'ArticlesPageFooter preserves registry-owned deferred SW registration');
 
 for (const [content, marker, label] of [
   [hero, 'h-hero-title', 'ArticlesHeroSection marker: h-hero-title'],
@@ -99,7 +100,7 @@ for (const [content, marker, label] of [
   [library, "../../../migration/page-ownership.json", 'ArticlesLibrarySection uses route publication authority'],
   [library, "item.type === 'article'", 'ArticlesLibrarySection derives article membership'],
   [library, "item.type === 'series'", 'ArticlesLibrarySection derives series membership'],
-  [library, "status === 'production-dist'", 'ArticlesLibrarySection filters current production routes'],
+  [library, "isPublishedRoute(item, owner)", 'ArticlesLibrarySection delegates current-production and HOLD admission'],
   [library, 'data-catalog-source="search-manifest+page-ownership"', 'ArticlesLibrarySection records projection authority'],
   [library, 'id="publikacii"', 'ArticlesLibrarySection preserves publications anchor'],
   [library, 'data-catalog-route={item.url}', 'ArticlesLibrarySection renders canonical article routes'],
@@ -124,7 +125,9 @@ for (const [content, marker, label] of [
 // Owner7009140446: the exhaustive index is text-first, not90 OG downloads.
 // The semantic SSR contract below additionally locates every image in its owner.
 for (const tag of ['<img', '<picture', '<source']) mustNot(library, tag, 'OG media in exhaustive index: ' + tag);
-must(library, "includes('PUBLICATION_HOLD')", 'Explicit HOLD veto in catalog projection');
+must(library, "import { hasExplicitUpdateDate, isPublishedRoute } from '../../lib/editorial-update-admission.mjs';", 'ArticlesLibrarySection imports the shared admission authority');
+must(publicationAdmission, "owner?.status === 'production-dist' && !held(owner) && !held(item)", 'Shared admission filters current production routes and vetoes HOLD');
+must(publicationAdmission, "'PUBLICATION_HOLD'", 'Shared admission explicitly rejects publication HOLD');
 must(refutations, '!held(entry)', 'Curated repeat preserves explicit HOLD veto');
 mustNot(library, "item.editor ? `Редактор: ${item.editor}` : 'Господь Бог — Сила Моя'", 'retired editor-only attribution fallback');
 mustNot(library, 'editor = author', 'catalog must never synthesize editor from author');

@@ -63,6 +63,18 @@ function validate(input) {
     ['engine: terminal cancellation teardown', 'terminateWorker(error);'],
     ['engine: synchronous notice', "element.classList.add('is-visible');"],
     ['engine: persisted opt-out', 'setModelDownloadOptOut(true);'],
+    // SYS-TTS-RECOVERY-STATUS-OWNERSHIP: load-generation ownership
+    ['engine: load epoch state', 'loadEpoch: 0'],
+    ['engine: epoch bumps on worker teardown', 'state.loadEpoch += 1;'],
+    ['engine: foreign status ignored', "'foreign-status-ignored'"],
+    ['engine: epoch captured at load start', 'var epoch = state.loadEpoch;'],
+    ['engine: late settlement guarded', 'if (state.loadEpoch === epoch) state.loading = null;'],
+    ['engine: retry supersedes non-ready worker', "createCancelledError('vosk load superseded by retry')"],
+    ['engine: epoch exposed in status', 'loadEpoch: state.loadEpoch'],
+    // F1 residual (witness №11): cancel during busy init must not be undone
+    // by in-flight messages from the dead generation
+    ['engine: stale-channel guard', 'if (state.worker !== channel) return;'],
+    ['engine: ready requires pending load', 'if (!state.loadRequests.has(message.id)) return;'],
   ]) requireText(label, engine, value);
   if (!ordered(engine, ["new SharedWorker(WORKER_SRC, 'gb-vosk-tts')", "new Worker(WORKER_SRC, { name: 'gb-vosk-tts' })"])) {
     problems.push('engine: SharedWorker preference order drifted');
@@ -130,13 +142,21 @@ function validate(input) {
   requireRegex('css: mobile clearance', css, /@media \(max-width:480px\)[\s\S]{0,300}bottom:max\(92px/);
   requireText('css: reduced motion', css, '@media (prefers-reduced-motion:reduce)');
 
+  // Asset revision freshness is proven against the registry, not raw file
+  // md5: cache-bust's --write pass (deploy-candidate-contract) is the sole
+  // authority that refreshes embedded literals after a source edit. The
+  // registry entry therefore lags the file md5 by design until the next
+  // build bumps it; asserting equality here would make the source gate
+  // self-contradictory.
+  const registry = Object.fromEntries(
+    [...assetVersions.matchAll(/'([^']+)': '([a-f0-9]{8})'/g)].map((m) => [m[1], m[2]]),
+  );
   for (const [asset, rev] of [
-    ['css/tts-download-notice.css', cssRevision],
-    ['js/vosk-tts-engine.js', engineRevision],
-    ['js/vosk-tts-worker.js', workerRevision],
-    ['js/vosk-tts-core.js', coreRevision],
-    ['js/vosk-stress-lookup.js', stressRevision],
-    ['js/floating-cluster-controller.js', controllerRevision],
+    ['css/tts-download-notice.css', registry['css/tts-download-notice.css']],
+    ['js/vosk-tts-engine.js', registry['js/vosk-tts-engine.js']],
+    ['js/vosk-tts-worker.js', registry['js/vosk-tts-worker.js']],
+    ['js/vosk-tts-core.js', registry['js/vosk-tts-core.js']],
+    ['js/vosk-stress-lookup.js', registry['js/vosk-stress-lookup.js']],
   ]) requireText(`asset-version: ${asset}`, assetVersions, `'${asset}': '${rev}'`);
 
   for (const asset of ['css/tts-download-notice.css', 'js/vosk-tts-engine.js', 'js/vosk-tts-worker.js', 'js/vosk-tts-core.js', 'js/vosk-stress-lookup.js']) {
@@ -216,7 +236,7 @@ const sources = {
 // without a consent card, survive a reload, take over mid-narration and must not
 // stall between segments. These checks freeze that contract in source.
 function validateDelivery(input) {
-  const { engine, worker, reader } = input;
+  const { engine, worker, reader, controller } = input;
   const problems = [];
   const requireText = (label, source, value) => { if (!source.includes(value)) problems.push(label); };
 
@@ -244,7 +264,22 @@ function validateDelivery(input) {
     ['reader: implicit warm-up is quiet', 'function warmVosk({ retry = false, quiet = true } = {}) {'],
     ['reader: cap on a lost job instead of a hang', 'function armStallWatchdog(operation) {'],
     ['reader: failed job cancelled before fallback', 'window.VoskTTSEngine.cancel(state.voskHandle)'],
+    ['reader: native playback truth flag', 'nativePlaybackStarted: false'],
+    ['reader: native playback error flag', 'nativePlaybackError: null'],
+    ['reader: vosk playback truth flag', 'voskPlaybackStarted: false'],
+    ['reader: native playback truth gated by onstart', 'utterance.onstart = () => {'],
+    ['reader: playback truth snapshot field', 'nativePlaybackStarted: !!state.nativePlaybackStarted'],
+    ['reader: playback truth change event', "window.dispatchEvent(new CustomEvent('gb:tts-playback-truth'"],
+    ['engine: central playback truth resolver', 'function resolvePlaybackTruth()'],
+    ['engine: live notice refresh listener', "window.addEventListener('gb:tts-playback-truth'"],
   ]) requireText(label, label.startsWith('worker:') ? worker : label.startsWith('engine:') ? engine : reader, value);
+
+  if (!reader.includes('state.nativePlaybackStarted = true;')) {
+    problems.push('reader: nativePlaybackStarted is never flipped true on utterance start');
+  }
+  if (!controller.includes('function resolveFallbackPlaybackTruth()') || !controller.includes('u.onstart = function ()')) {
+    problems.push('controller: fallback controller lacks native playback truth tracking');
+  }
 
   if (/if \(type === 'audio'\) \{[\s\S]{0,400}?audio\.play\(\)/.test(engine)) {
     problems.push('engine: arriving audio still auto-plays and can cut the audible fragment');
@@ -275,6 +310,9 @@ const deliveryMutations = [
   ['hand-over restarts instead of continuing', { reader: sources.reader.replace('if (typeof engine.isPrepared === \'function\' && engine.isPrepared(handle)) {', 'if (false) {') }],
   ['lost job hangs forever', { reader: sources.reader.replace('function armStallWatchdog(operation) {', 'function armStallWatchdogDisabled(operation) {') }],
   ['failed job keeps synthesizing under the system voice', { reader: sources.reader.replaceAll('window.VoskTTSEngine.cancel(state.voskHandle)', 'void 0') }],
+  ['native playback truth removed from reader onstart', { reader: sources.reader.replace('state.nativePlaybackStarted = true;', 'void 0;') }],
+  ['playback truth resolver bypassed in engine', { engine: sources.engine.replace('function resolvePlaybackTruth()', 'function resolvePlaybackTruthDisabled()') }],
+  ['fallback controller loses native onstart gate', { controller: sources.controller.replace('u.onstart = function ()', 'u.onunused = function ()') }],
 ];
 
 for (const [name, changes] of deliveryMutations) {

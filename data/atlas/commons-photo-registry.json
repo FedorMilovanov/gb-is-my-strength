@@ -1,0 +1,477 @@
+{
+  "$comment": "A08 KANON Phase 6 (KANON-SYS-14): verified via Wikimedia Commons API (action=query&prop=imageinfo&iiprop=extmetadata, 2026-12-06). Keys are canonical post-redirect Commons filenames used via Special:FilePath/<File>?width=…; pageid > 0 proves live existence; artist/license are verbatim Commons attributions.",
+  "version": 1,
+  "verifiedOn": "2026-12-06",
+  "files": {
+    "20191028 120303 Tel Megiddo Israel anagoria.JPG": {
+      "pageid": 86229680,
+      "artist": "Anagoria",
+      "license": "CC BY 3.0"
+    },
+    "AFR V1 D515 Entrance of the Wady-Tumilat, Tel-el-Kebir.jpg": {
+      "pageid": 73415964,
+      "artist": "Unknown artist (book illustration)",
+      "license": "Public domain"
+    },
+    "Abendmahlssahl Cenacle (Jerusalem) (08).jpg": {
+      "pageid": 106354403,
+      "artist": "Chris06",
+      "license": "CC BY-SA 4.0"
+    },
+    "Akhisar ruins Tempemezari 2.jpg": {
+      "pageid": 23897802,
+      "artist": "Quintucket",
+      "license": "CC BY-SA 4.0"
+    },
+    "Akka (Acre, Accho). Acre. Crusader sea wall. 1920 to 1933. matpc.15397.jpg": {
+      "pageid": 39703808,
+      "artist": "American Colony (Jerusalem), Photo Dept. / Library of Congress",
+      "license": "Public domain"
+    },
+    "Alasehir St Jean Church.jpg": {
+      "pageid": 23898032,
+      "artist": "Quintucket",
+      "license": "CC BY-SA 4.0"
+    },
+    "Alâeddin Mosque, Konya 02.jpg": {
+      "pageid": 39746109,
+      "artist": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0"
+    },
+    "Ancient Roman Theatre in Beit She'an-4.jpg": {
+      "pageid": 144775260,
+      "artist": "Yair-haklai",
+      "license": "CC BY-SA 4.0"
+    },
+    "Antakya Archaeological Museum Four seasons mosaic All or large view in 2008 03.jpg": {
+      "pageid": 77770278,
+      "artist": "Dosseman",
+      "license": "CC BY-SA 4.0"
+    },
+    "Antioch Saint Pierre Church Front.JPG": {
+      "pageid": 711700,
+      "artist": "Volkan Hatem",
+      "license": "CC BY 2.5"
+    },
+    "Banias-2-288.jpg": {
+      "pageid": 15948666,
+      "artist": "Bukvoed",
+      "license": "CC BY 3.0"
+    },
+    "Basilica B fragment - Philippi.jpg": {
+      "pageid": 25473684,
+      "artist": "MrPanyGoff",
+      "license": "CC BY-SA 3.0"
+    },
+    "Basilica of the Annunciation, Nazareth, Israel 16.jpg": {
+      "pageid": 58508717,
+      "artist": "Hoshvilim",
+      "license": "CC BY-SA 4.0"
+    },
+    "Beit Horon.jpg": {
+      "pageid": 8235085,
+      "artist": "Michali (Hebrew Wikipedia)",
+      "license": "CC BY-SA 2.5"
+    },
+    "Bema, Corinth, Kori513.jpg": {
+      "pageid": 105334814,
+      "artist": "Zde",
+      "license": "CC BY-SA 4.0"
+    },
+    "Bitin150.jpg": {
+      "pageid": 15970516,
+      "artist": "Yaakov",
+      "license": "CC BY-SA 3.0"
+    },
+    "Caesarea Maritima aqueduct.jpg": {
+      "pageid": 3020387,
+      "artist": "Mark87",
+      "license": "Public domain"
+    },
+    "Church of beatitudes israel.jpg": {
+      "pageid": 1579448,
+      "artist": "Bantosh",
+      "license": "Public domain"
+    },
+    "Church of the Holy Sepulchre.jpg": {
+      "pageid": 1830462,
+      "artist": "Lior Golgher",
+      "license": "CC BY-SA 2.5"
+    },
+    "Church of the Nativity (Bethlehem, 2008).jpg": {
+      "pageid": 5580784,
+      "artist": "Berthold Werner",
+      "license": "Public domain"
+    },
+    "Colosseum Rome.jpg": {
+      "pageid": 1848197,
+      "artist": "Senior Airman Alex Wieman (USAF)",
+      "license": "Public domain"
+    },
+    "Columns at Al Mina site, Tyre, Lebanon.jpg": {
+      "pageid": 92844567,
+      "artist": "Vyacheslav Argenberg",
+      "license": "CC BY 4.0"
+    },
+    "Columns in Paphos Archaeological Park 2016 Nov 02 (0309).jpg": {
+      "pageid": 99684725,
+      "artist": "Alexey V. Kurochkin",
+      "license": "CC BY-SA 4.0"
+    },
+    "Detail - Ishtar Gate - Pergamonmuseum - Berlin - Germany 2017.jpg": {
+      "pageid": 62819890,
+      "artist": "José Luiz",
+      "license": "CC BY-SA 4.0"
+    },
+    "Drone Aerial View of the Acropolis and Palace Site of King Omri in Samaria Sebastia.jpg": {
+      "pageid": 195694744,
+      "artist": "Prof. Yong Woo Park",
+      "license": "CC BY 4.0"
+    },
+    "Ebal IMG 2155.JPG": {
+      "pageid": 25803204,
+      "artist": "Deror avi",
+      "license": "CC BY-SA 3.0"
+    },
+    "Emmaus Nicopolis basilica.JPG": {
+      "pageid": 4199878,
+      "artist": "Emmaus",
+      "license": "CC BY-SA 3.0"
+    },
+    "Entrance to Wâdy Gharandel (NYPL b10607452-80729).jpg": {
+      "pageid": 49993354,
+      "artist": "Col. Wilson (Picturesque Palestine, 1881) / NYPL scan",
+      "license": "Public domain"
+    },
+    "Ephesus Celsus Library Façade.jpg": {
+      "pageid": 15578063,
+      "artist": "Benh Lieu Song",
+      "license": "CC BY-SA 3.0"
+    },
+    "Et-Tell (Ai) ruins.jpg": {
+      "pageid": 74326037,
+      "artist": "Alex Ostrovsky",
+      "license": "CC BY-SA 4.0"
+    },
+    "Gethsemane Garden (Mount of Olives).jpg": {
+      "pageid": 7930210,
+      "artist": "Svetlana Makarova",
+      "license": "CC BY-SA 2.0"
+    },
+    "Gideon's Fountain, Near Jezreel.jpg": {
+      "pageid": 20162502,
+      "artist": "Keystone View Co. / OSU Special Collections",
+      "license": "Public domain (no known restrictions)"
+    },
+    "Gulf of Suez and Gulf of Aqaba (MODIS 2018-10-17).jpg": {
+      "pageid": 145434247,
+      "artist": "MODIS Land Rapid Response Team, NASA GSFC",
+      "license": "Public domain"
+    },
+    "Hebron Cave of the Patriarchs.jpg": {
+      "pageid": 7964820,
+      "artist": "Djampa",
+      "license": "CC BY-SA 4.0"
+    },
+    "Israel-2013-Aerial 21-Masada.jpg": {
+      "pageid": 25671212,
+      "artist": "Godot13",
+      "license": "CC BY-SA 4.0"
+    },
+    "Izmir agora substructure 6257.jpg": {
+      "pageid": 94799141,
+      "artist": "Dosseman",
+      "license": "CC BY-SA 4.0"
+    },
+    "Jaffa to Jerusalem. Valley of Ajalon LOC matpc.00843.jpg": {
+      "pageid": 66463634,
+      "artist": "G. Eric & Edith Matson / Library of Congress",
+      "license": "Public domain"
+    },
+    "Jaffa-old-city-mosque-Al-Bahr-Mosque.jpg": {
+      "pageid": 36342938,
+      "artist": "Rakoon",
+      "license": "CC0 1.0"
+    },
+    "Jerash - Oval Forum 02.jpg": {
+      "pageid": 12631465,
+      "artist": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0"
+    },
+    "Jericho BW 1.jpg": {
+      "pageid": 11798119,
+      "artist": "Berthold Werner",
+      "license": "Public domain"
+    },
+    "Jerusalem-2013-Aerial-Temple Mount 03.jpg": {
+      "pageid": 28811171,
+      "artist": "Godot13",
+      "license": "CC BY-SA 4.0"
+    },
+    "Jerusalem-Garden-Tomb-KTM-1271.jpg": {
+      "pageid": 83176619,
+      "artist": "Bukvoed",
+      "license": "CC BY 4.0"
+    },
+    "Jezreel Valley.jpg": {
+      "pageid": 954336,
+      "artist": "Darko Tepert Donatus",
+      "license": "CC BY-SA 2.5"
+    },
+    "Judaean Mountains (997008136926205171).jpg": {
+      "pageid": 113692523,
+      "artist": "Benno Rothenberg (Meitar Collection, NLI)",
+      "license": "CC BY 4.0"
+    },
+    "Judaean desert banner.jpg": {
+      "pageid": 26778966,
+      "artist": "matanya / Tamuz",
+      "license": "CC BY 2.5"
+    },
+    "Kafarnaum BW 20.jpg": {
+      "pageid": 11775755,
+      "artist": "Berthold Werner",
+      "license": "Public domain"
+    },
+    "Kerak BW 1.JPG": {
+      "pageid": 8536075,
+      "artist": "Berthold Werner",
+      "license": "CC BY 3.0"
+    },
+    "Khirbet Seilun 18.JPG": {
+      "pageid": 31551397,
+      "artist": "Abraham Sobkowski OFM",
+      "license": "CC BY-SA 3.0"
+    },
+    "Kishon.jpg": {
+      "pageid": 1999076,
+      "artist": "Seidalex",
+      "license": "Public domain"
+    },
+    "Kolossalstatue Qantir.JPG": {
+      "pageid": 9819049,
+      "artist": "Iri-en-achti",
+      "license": "Public domain"
+    },
+    "Laodicea on the Lycus, 2021.jpg": {
+      "pageid": 112063617,
+      "artist": "Basak",
+      "license": "CC0 1.0"
+    },
+    "Lazarus Tomb Bethany 2006 SLee.jpeg": {
+      "pageid": 57676835,
+      "artist": "Abraham",
+      "license": "CC BY 4.0"
+    },
+    "Machaerus, Jordan (34843284322).jpg": {
+      "pageid": 75050746,
+      "artist": "Carole Raddato",
+      "license": "CC BY-SA 2.0"
+    },
+    "Modiin-Umm-al-Umdan-336.jpg": {
+      "pageid": 26473961,
+      "artist": "Bukvoed",
+      "license": "CC BY 3.0"
+    },
+    "Mosque of Al-Khadr, Lod.jpg": {
+      "pageid": 136619347,
+      "artist": "Dan Palraz",
+      "license": "CC BY-SA 4.0"
+    },
+    "Mount Nebo View.jpg": {
+      "pageid": 31670517,
+      "artist": "Freedom's Falcon",
+      "license": "CC BY-SA 3.0"
+    },
+    "Mount Sinai morning 04.jpg": {
+      "pageid": 84984737,
+      "artist": "Abraham",
+      "license": "CC BY-SA 4.0"
+    },
+    "Mount of transfiguration is.JPG": {
+      "pageid": 1579486,
+      "artist": "Bantosh",
+      "license": "Public domain"
+    },
+    "Mount-Arbel-189.jpg": {
+      "pageid": 14741372,
+      "artist": "Bukvoed",
+      "license": "CC BY 3.0"
+    },
+    "Mt Harun from Taybe.JPG": {
+      "pageid": 513621,
+      "artist": "Uri",
+      "license": "CC BY-SA 3.0"
+    },
+    "Negev Large Makhtesh Crater, Negev Desert (469168726).jpg": {
+      "pageid": 35078874,
+      "artist": "brewbooks",
+      "license": "CC BY-SA 2.0"
+    },
+    "Nineveh Adad gate exterior entrance far2.JPG": {
+      "pageid": 4305934,
+      "artist": "Fredarch",
+      "license": "CC BY-SA 3.0"
+    },
+    "North Over Nain to Mount Tabor, From Little Hermon. (4879083215).jpg": {
+      "pageid": 28068277,
+      "artist": "Keystone View Co. / OSU Special Collections",
+      "license": "Public domain (no known restrictions)"
+    },
+    "Omari Mosque in Gaza City.jpg": {
+      "pageid": 42788694,
+      "artist": "Ramez Habboub",
+      "license": "CC BY-SA 4.0"
+    },
+    "Panorama of Western Galilee from atop Mount Carmel (20830397795).jpg": {
+      "pageid": 47646509,
+      "artist": "Ian Scott",
+      "license": "CC BY-SA 2.0"
+    },
+    "Pergamon Altar.jpg": {
+      "pageid": 4253629,
+      "artist": "Gryffindor",
+      "license": "CC BY-SA 3.0"
+    },
+    "PikiWiki Israel 71364 el jib givon.jpg": {
+      "pageid": 95574129,
+      "artist": "Roni Königsberg / PikiWiki Israel",
+      "license": "CC BY 2.5"
+    },
+    "PikiWiki Israel 75836 the oasis of kadesh barnea.jpg": {
+      "pageid": 100106089,
+      "artist": "Roni Königsberg / PikiWiki Israel",
+      "license": "CC BY 2.5"
+    },
+    "Qaitbay 0005.JPG": {
+      "pageid": 2067012,
+      "artist": "Delengar",
+      "license": "CC BY-SA 3.0"
+    },
+    "Qasr Al-Yehud Baptism Site - Israel-Jordan border.jpg": {
+      "pageid": 176567267,
+      "artist": "Daniel Rosehill",
+      "license": "CC BY 4.0"
+    },
+    "Remains of the foundations of the Etemnanki Zigurat.jpg": {
+      "pageid": 103156793,
+      "artist": "Marjon Verburg (Livius.org)",
+      "license": "CC0 1.0"
+    },
+    "Saint Paul's Church, Tarsus 01.jpg": {
+      "pageid": 81851073,
+      "artist": "Jordi Gili",
+      "license": "CC BY-SA 4.0"
+    },
+    "Sea of Galilee Tiberias Ginosar 200704.JPG": {
+      "pageid": 3981342,
+      "artist": "gugganij",
+      "license": "CC BY-SA 3.0"
+    },
+    "Sinai Desert, Egypt, Lunar landscape of Sinai desert.jpg": {
+      "pageid": 94264316,
+      "artist": "Vyacheslav Argenberg",
+      "license": "CC BY 4.0"
+    },
+    "Six-chambered gate of Lachish (19654966132).jpg": {
+      "pageid": 47646470,
+      "artist": "Ian Scott",
+      "license": "CC BY-SA 2.0"
+    },
+    "Tel a-Nasba.jpg": {
+      "pageid": 80485906,
+      "artist": "Daniel Zvi",
+      "license": "CC BY-SA 4.0"
+    },
+    "Tel-Batash-654.jpg": {
+      "pageid": 83843165,
+      "artist": "Bukvoed",
+      "license": "CC BY 4.0"
+    },
+    "Tel-Gezer-V2-2647.jpg": {
+      "pageid": 152023875,
+      "artist": "Bukvoed",
+      "license": "CC BY 4.0"
+    },
+    "Tel-Hazor-1997.jpg": {
+      "pageid": 123126621,
+      "artist": "Bukvoed",
+      "license": "CC BY 4.0"
+    },
+    "Tel-dan-kanaanite-gate-a.JPG": {
+      "pageid": 37867234,
+      "artist": "Mboesch",
+      "license": "CC BY-SA 4.0"
+    },
+    "Tell Balata.jpg": {
+      "pageid": 48030017,
+      "artist": "TrickyH",
+      "license": "CC BY-SA 4.0"
+    },
+    "Tell el-Ful battlefield etc. Tell el-Ful LOC matpc.05995.jpg": {
+      "pageid": 66454408,
+      "artist": "G. Eric & Edith Matson / Library of Congress",
+      "license": "Public domain"
+    },
+    "Temple of Artemis Sardis Turkey.jpg": {
+      "pageid": 31629575,
+      "artist": "simonjenkins",
+      "license": "CC BY-SA 2.0"
+    },
+    "TempleStepsMay2009.JPG": {
+      "pageid": 6899573,
+      "artist": "Wilson44691",
+      "license": "Public domain"
+    },
+    "The Holy Land. The Site of the Ancient City of Samaria (NBY 444286).jpg": {
+      "pageid": 67038540,
+      "artist": "Unknown / Library of Congress",
+      "license": "Public domain"
+    },
+    "To Sinai via the desert. Scene at the Springs of Moses; (Marah?). LOC matpc.01944.jpg": {
+      "pageid": 66649253,
+      "artist": "G. Eric & Edith Matson / Library of Congress",
+      "license": "Public domain"
+    },
+    "Umayyad Mosque, Damascus.jpg": {
+      "pageid": 12267678,
+      "artist": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0"
+    },
+    "Uruk Archaeological site at Warka, Iraq MOD 45156521.jpg": {
+      "pageid": 31540661,
+      "artist": "Photo: SAC Andy Holmes (RAF)/MOD",
+      "license": "OGL v1.0"
+    },
+    "ValleyOfSorek.jpg": {
+      "pageid": 2975178,
+      "artist": "Hadass",
+      "license": "CC BY-SA 3.0"
+    },
+    "View of the Areopagus from the Acropolis in Athens, 20240531 1329 9684.jpg": {
+      "pageid": 151236749,
+      "artist": "Jakub Hałun",
+      "license": "CC BY 4.0"
+    },
+    "Wadi Feiran 997009324723105171.jpg": {
+      "pageid": 113825064,
+      "artist": "Boris Carmi (Meitar Collection, NLI)",
+      "license": "CC BY 4.0"
+    },
+    "Western wall and its square, jerusalem.jpg": {
+      "pageid": 16593361,
+      "artist": "Someone35",
+      "license": "CC BY-SA 3.0"
+    },
+    "White Tower in Thessaloniki.jpg": {
+      "pageid": 42253805,
+      "artist": "Hermann Hammer",
+      "license": "CC BY-SA 4.0"
+    },
+    "גבעת ארנון.jpg": {
+      "pageid": 75331252,
+      "artist": "Yair Db",
+      "license": "CC BY-SA 4.0"
+    }
+  }
+}

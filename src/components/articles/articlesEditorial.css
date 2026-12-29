@@ -1,5 +1,5 @@
 /* Independent catalog presentation, sharing only static editorial tokens.
-   No Journal shell/navigation or additional interaction/state owner. */
+   No Journal shell/navigation or additional shared interaction/state owner. */
 @import '../../styles/editorial-edition.css';
 body.articles-index-page { margin: 0; }
 .articles-index-page #main-content { width: 100%; max-width: none; margin: 0; padding: 0; }
@@ -21,6 +21,12 @@ body.articles-index-page { margin: 0; }
 .articles-edition .articles-count { flex: none; text-align: right; }
 .articles-edition .articles-count strong { color: var(--je-ink); font-weight: 600; }
 .articles-edition .articles-count > span { display: block; }
+.articles-edition [data-catalog-source] :is([data-catalog-article], [data-catalog-topic], [data-catalog-topic-nav], [data-catalog-filters], [data-catalog-filter-empty])[hidden] { display: none; }
+.articles-edition .articles-catalog-filters:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-bottom: 14px; font: calc(.875rem * var(--gb-reader-font-scale, 1))/1.5 var(--je-ui); }
+.articles-edition .articles-catalog-filters button { min-height: 44px; padding: 8px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--je-muted); font: inherit; cursor: pointer; }
+.articles-edition .articles-catalog-filters button[aria-pressed="true"] { border-bottom-color: var(--je-gold); color: var(--je-ink); }
+.articles-edition .articles-catalog-filters button:focus-visible { outline: 2px solid var(--je-gold); outline-offset: 3px; }
+.articles-edition .articles-catalog-filter-status { flex: 1 1 100%; color: var(--je-muted); font-size: .85em; }
 .articles-edition .articles-topics { margin: 0 0 34px; padding: 17px 0; border-block: 1px solid var(--je-rule); font: calc(.875rem * var(--gb-reader-font-scale, 1))/1.5 var(--je-ui); }
 .articles-edition .articles-topics ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 30px; list-style: none; margin: 0; padding: 0; }
 .articles-edition .articles-topics li { min-width: 0; }
@@ -118,6 +124,7 @@ body.articles-index-page { margin: 0; }
   .articles-edition .h-hero-title { margin: 6pt 0 12pt; font-size: 32pt; }
   .articles-edition .h-hero-desc { font-size: 10pt; line-height: 1.6; }
   .articles-edition :is(.articles-hero-links, .articles-topics, .h-article-thumb, .gb-accuracy-block, .h-footer) { display: none; }
+  .articles-edition .articles-catalog-filters:not([hidden]) { display: none; }
   .articles-edition .h-section { padding-block: 12pt; }
   .articles-edition .eyebrow { break-after: avoid; }
   /* A flex opening may orphan its title before the first atomic entry. */

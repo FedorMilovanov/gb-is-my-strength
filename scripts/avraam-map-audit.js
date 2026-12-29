@@ -288,6 +288,7 @@ assert('ABRAHAM research doc has no stale proposal noise', !/(research-only|0 ph
 // while all runtime failures render one shared accessible recovery card.
 runMapInitSourceContractRegression();
 assert('native Avraam imports shared runtime fallback', astro.includes("import MapRuntimeFallback from '@/components/karty/_shared/MapRuntimeFallback.astro'"));
+assert('native Avraam declares its spatial identity separately from optional archaeology', astro.includes('mapId="avraam"') && /mapId:\s*string/.test(fallback) && /data-map-id=\{mapId\}/.test(fallback) && /archaeologyMapId && <MapArchaeologyProjectionBootstrap/.test(fallback));
 assert('native Avraam preserves complete text fallback marker', /class="sr-only map-text-fallback"/.test(astro));
 assert('native Avraam stage owns loading/busy state', astro.includes('data-map-state="loading"') && astro.includes('aria-busy="true"'));
 const avraamMapInit = inspectSharedMapInitSource(astro);
@@ -306,7 +307,7 @@ assert('shared recovery controls are at least 44px', /min-height:\s*44px/.test(f
 
 // ── MapEngine lifecycle checks ──
 const engineSrc = fs.readFileSync(enginePath, 'utf8');
-assert('MapEngine shared-bootstrap release preserves canonical version contract', MapEngine.version === '0.60.0', MapEngine.version);
+assert('MapEngine shared-bootstrap release preserves canonical version contract', MapEngine.version === '0.61.0', MapEngine.version);
 assert(
   'MapEngine Hebrew tokens use a Hebrew-capable isolated RTL font stack',
   engineSrc.includes('.me-content .hw{color:#e8c879;font-size:20px;font-family:"Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif;direction:rtl;unicode-bidi:isolate}')

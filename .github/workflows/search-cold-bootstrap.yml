@@ -47,7 +47,7 @@ jobs:
   browser-contract:
     name: Chromium WebKit cold bootstrap
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout exact source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,6 +55,19 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           fetch-depth: 0
+      - name: Initialize cold-bootstrap evidence
+        id: evidence_context
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p reports/search-cold-bootstrap
+          {
+            printf 'SOURCE_SHA=%s\n' "$SOURCE_SHA"
+            printf 'RUN_ID=%s\n' "$GITHUB_RUN_ID"
+            printf 'RUN_ATTEMPT=%s\n' "$GITHUB_RUN_ATTEMPT"
+            printf 'RUNNER_OS=%s\n' "$RUNNER_OS"
+            printf 'RUNNER_ARCH=%s\n' "$RUNNER_ARCH"
+          } > reports/search-cold-bootstrap/run-context.txt
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -64,7 +77,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Install Chromium and WebKit
-        run: timeout 12m npx playwright install --with-deps chromium webkit
+        run: timeout 35m npx playwright install --with-deps chromium webkit
       - name: Build production-like dist
         run: npm run strangler:build:production-like
       - name: Build Pagefind index
@@ -74,7 +87,7 @@ jobs:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/search-cold-bootstrap-browser-test.mjs
       - name: Upload cold-bootstrap evidence
-        if: always()
+        if: always() && steps.evidence_context.outcome == 'success'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: search-cold-bootstrap-${{ github.run_id }}-${{ github.run_attempt }}

@@ -21,6 +21,31 @@ if (rows.length !== 7 || rows.some((r,i) => r.fy !== 2019+i ||
     Math.max(r.revenue,r.expenses) > 2200000 || Math.abs(r.result)>800000 || r.netAssets>1400000)) {
   throw new Error('G3 finance data outside validated scale or inconsistent');
 }
+const screenReaderLabelStyle = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;';
+const period = `${rows[0].fy}–${rows[rows.length - 1].fy}`;
+const yearPhrase = (years: number[]) => years.length === 0 ? 'ни в одном году'
+  : years.length === 1 ? `в ${years[0]} году` : `в ${years.join(', ')} годах`;
+const incomeSurplusYears = rows.filter((row) => row.revenue > row.expenses).map((row) => row.fy);
+const expenseSurplusYears = rows.filter((row) => row.expenses > row.revenue).map((row) => row.fy);
+const equalYears = rows.filter((row) => row.result === 0).map((row) => row.fy);
+const revenueExpenseAlt = `Столбчатая диаграмма доходов и расходов G3 за ${period} годы: доходы превышали расходы ${yearPhrase(incomeSurplusYears)}; расходы превышали доходы ${yearPhrase(expenseSurplusYears)}${equalYears.length ? `; показатели совпали ${yearPhrase(equalYears)}` : ''}. Точные значения приведены в таблице ниже.`;
+const positiveResultYears = rows.filter((row) => row.result > 0).map((row) => row.fy);
+const negativeResultYears = rows.filter((row) => row.result < 0).map((row) => row.fy);
+const zeroResultYears = rows.filter((row) => row.result === 0).map((row) => row.fy);
+const resultSummary = [
+  positiveResultYears.length ? `положительный результат был ${yearPhrase(positiveResultYears)}` : 'положительного результата не было',
+  negativeResultYears.length ? `отрицательный результат был ${yearPhrase(negativeResultYears)}` : 'отрицательного результата не было',
+  zeroResultYears.length ? `нулевой результат был ${yearPhrase(zeroResultYears)}` : '',
+].filter(Boolean).join('; ');
+const annualResultAlt = `Диаграмма годового результата G3 за ${period} годы: ${resultSummary}. Точные значения приведены в таблице ниже.`;
+const peakNetAssets = rows.reduce((best, row) => row.netAssets > best.netAssets ? row : best, rows[0]);
+const finalNetAssets = rows[rows.length - 1];
+const netAssetsTrend = finalNetAssets.netAssets < peakNetAssets.netAssets
+  ? `максимум был в ${peakNetAssets.fy} году, затем показатель снизился к ${finalNetAssets.fy} году`
+  : finalNetAssets.netAssets === peakNetAssets.netAssets && finalNetAssets.fy !== peakNetAssets.fy
+    ? `максимум был в ${peakNetAssets.fy} году и сохранялся до ${finalNetAssets.fy} года`
+    : `максимум был в ${peakNetAssets.fy} году`;
+const netAssetsAlt = `Линейная диаграмма чистых активов G3 на конец финансового года за ${period} годы: ${netAssetsTrend}. Точные значения приведены в таблице ниже.`;
 const fmt = (n: number) => new Intl.NumberFormat('ru-RU').format(n).replace('-', '−');
 const labels = ['Год','Доходы','Расходы','Результат','Чистые активы'];
 const grid = 'M0 0H700 M0 40H700 M0 80H700 M0 120H700 M0 160H700';
@@ -30,7 +55,8 @@ const points = rows.map((r,i) => [i*100+50,160-r.netAssets/1400000*160].join(','
   {review && <p class="gaf-hold">Внутренняя приёмка · публикация не разрешена</p>}
   <h2>Доходы, расходы и активы</h2>
   <p class="gaf-meta">Финансовые годы, заканчивающиеся в декабре · USD</p>
-  <figure class="gaf-primary">
+  <figure class="gaf-primary" aria-labelledby="gaf-primary-chart-alt">
+    <span id="gaf-primary-chart-alt" style={screenReaderLabelStyle}>{revenueExpenseAlt}</span>
     <h3>Доходы и расходы</h3>
     <div class="gaf-legend"><span class="gaf-key gaf-revenue">Доходы</span><span class="gaf-key gaf-expense">Расходы</span><span>млн $</span></div>
     <div class="gaf-plot" aria-hidden="true">
@@ -44,7 +70,8 @@ const points = rows.map((r,i) => [i*100+50,160-r.netAssets/1400000*160].join(','
     <figcaption>Общая нулевая шкала. Доходы 2019 года — 100 долларов.</figcaption>
   </figure>
   <div class="gaf-pair">
-    <figure>
+    <figure aria-labelledby="gaf-result-chart-alt">
+      <span id="gaf-result-chart-alt" style={screenReaderLabelStyle}>{annualResultAlt}</span>
       <h3>Годовой результат · млн $</h3>
       <div class="gaf-plot" aria-hidden="true">
         <div class="gaf-ticks">{['+0,8','+0,4','0','−0,4','−0,8'].map((l,i) => <span style={`top:${i*25}%`}>{l}</span>)}</div>
@@ -56,7 +83,8 @@ const points = rows.map((r,i) => [i*100+50,160-r.netAssets/1400000*160].join(','
       </div>
       <figcaption>Доходы минус расходы; не изменение чистых активов.</figcaption>
     </figure>
-    <figure>
+    <figure aria-labelledby="gaf-net-assets-chart-alt">
+      <span id="gaf-net-assets-chart-alt" style={screenReaderLabelStyle}>{netAssetsAlt}</span>
       <h3>Чистые активы · млн $</h3>
       <div class="gaf-plot" aria-hidden="true">
         <div class="gaf-ticks">{['1,4','1,05','0,7','0,35','0'].map((l,i) => <span style={`top:${i*25}%`}>{l}</span>)}</div>

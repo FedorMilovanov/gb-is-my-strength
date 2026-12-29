@@ -15,12 +15,13 @@
     'article',
   ].join(',');
   const BLOCK_SELECTOR = 'h1,h2,h3,h4,p,li,blockquote,figcaption,dt,dd';
-  const EXCLUDE_SELECTOR = [
-    'nav', 'aside', 'footer', '[hidden]', '[aria-hidden="true"]',
+  const NON_FOLD_EXCLUSIONS = [
+    'nav', 'aside', 'footer', '[hidden]',
     '[data-pagefind-ignore]', '[data-reader-exclude]', '[data-no-speech]',
     '.breadcrumb', '.article-byline', '.footnote', '.footnotes', '.sources-block',
     '.reading-list-section', '.series-navigation', '.gb-tts-download-notice', '.gb-fc-toast',
   ].join(',');
+  const EXCLUDE_SELECTOR = NON_FOLD_EXCLUSIONS + ',[aria-hidden="true"]';
   const INLINE_STRIP_SELECTOR = [
     'script', 'style', 'noscript', 'button', 'svg', 'audio', 'video',
     '[lang="en"]', '[lang^="en-"]', '.gtip', '.fn-marker', '.tooltip',
@@ -75,19 +76,117 @@
     return root?.closest('[data-reader-root],[data-gill-v16],main') || root;
   }
 
+  // Only the canonical disclosure's own motion panel represents a screen fold,
+  // not a publication exclusion. Never admit nested/other hidden ancestors.
+  function canonicalSummaryToggle(element, panel) {
+    const list = element.closest('.summary-card__body');
+    if (!list?.id || list.parentElement !== panel || !panel?.matches('div.gb-summary-motion')) return null;
+    const card = panel.parentElement;
+    if (!card?.matches('.summary-card[data-gb-summary-owner="1"][data-reader-summary="include"]')) return null;
+    const button = card.querySelector(':scope > .summary-card__head > button.gb-summary-toggle');
+    return button?.getAttribute('aria-controls') === list.id ? button : null;
+  }
+
+  function isFoldOnlyExclusion(ancestor, element, policy) {
+    if (policy !== 'print' && policy !== 'search') return false;
+    if (!ancestor.matches('.gb-summary-motion[aria-hidden="true"][inert]') ||
+        ancestor.matches(NON_FOLD_EXCLUSIONS) || ancestor.parentElement?.dataset.gbSummaryOpen !== 'false') return false;
+    return canonicalSummaryToggle(element, ancestor)?.getAttribute('aria-expanded') === 'false';
+  }
+
+  function inSummary(element) {
+    const panel = element.closest('.summary-card__body')?.parentElement;
+    return Boolean(panel && canonicalSummaryToggle(element, panel));
+  }
+
   function isExcluded(element, policy = 'reader') {
     if (!(element instanceof Element)) return true;
-    if (element.closest(EXCLUDE_SELECTOR)) return true;
-    if (policy === 'search' && element.closest('[data-search-policy="exclude"]')) return true;
+    if (policy === 'print') {
+      // site.css already removes the interactive quiz wrapper from paper.
+      // Hard paper exclusions and hidden/UI ancestors are never overridden.
+      // An authored nav/footer can be publication content (e.g. a reading
+      // folio). Like other soft exclusions, each such landmark needs its own
+      // explicit paper opt-in; its descendants cannot opt it in for themselves.
+      if (element.closest('[data-print-policy="exclude"],[hidden],aside,.quiz-wrapper')) return true;
+      // Each excluded ancestor needs its own authored paper opt-in. The
+      // generated article-root default cannot re-admit arbitrary descendants.
+      const root = readerRoot(document);
+      for (let excluded = element.closest(EXCLUDE_SELECTOR); excluded;
+        excluded = excluded.parentElement?.closest(EXCLUDE_SELECTOR)) {
+        if (isFoldOnlyExclusion(excluded, element, policy)) continue;
+        if (excluded.matches('[aria-hidden="true"]') ||
+            excluded === root || excluded.getAttribute('data-print-policy') !== 'include') return true;
+      }
+      return false;
+    }
+    for (let excluded = element.closest(EXCLUDE_SELECTOR); excluded;
+      excluded = excluded.parentElement?.closest(EXCLUDE_SELECTOR)) {
+      if (!isFoldOnlyExclusion(excluded, element, policy)) return true;
+    }
+    if (policy === 'search' && (element.closest('[data-search-policy="exclude"]') ||
+        (element.closest('.quiz-wrapper') && inSummary(element)))) return true;
     if (policy === 'speakable' && element.closest('[data-speakable-policy="exclude"]')) return true;
-    if (policy === 'print' && element.closest('[data-print-policy="exclude"]')) return true;
     return false;
   }
 
-  function readableText(element) {
-    const clone = element.cloneNode(true);
-    clone.querySelectorAll(INLINE_STRIP_SELECTOR).forEach((node) => node.remove());
-    return normalizeText(clone.textContent);
+  // Speech-only exclusions must drop their text, not only their own node, or
+  // an opted-out imprint, citation or decorative mark is still read aloud.
+  // A removed node leaves a space behind: removing it outright glues the words
+  // on either side together («2013Евангелие и миссия»).
+  function stripText(clone, policy, source) {
+    let selector = policy === 'reader'
+      ? `${INLINE_STRIP_SELECTOR},${TTS_EXCLUDE_SELECTOR}`
+      : INLINE_STRIP_SELECTOR;
+    // Keep nested inline publication exclusions inside the editorial list.
+    // Do not change text extraction on unrelated readers or for speech.
+    if ((policy === 'print' || policy === 'search') && inSummary(source)) {
+      selector += ',[hidden],.quiz-wrapper';
+      selector += policy === 'print' ? ',[data-print-policy="exclude"],aside'
+        : ',[data-search-policy="exclude"],[data-pagefind-ignore]';
+    }
+    clone.querySelectorAll(selector).forEach((node) => node.replaceWith(' '));
+    return clone;
+  }
+
+  function readableText(element, policy = 'reader') {
+    return normalizeText(flattenText(stripText(element.cloneNode(true), policy, element)));
+  }
+
+  // The text an element contributes on its own: everything it holds except the
+  // text of the blocks nested inside it. A whole card read this way is empty,
+  // and a card whose own label sits outside its nested prose keeps that label
+  // exactly once — the nested blocks are separate blocks in their own right.
+  function ownReadableText(element, policy = 'reader') {
+    const clone = stripText(element.cloneNode(true), policy, element);
+    clone.querySelectorAll(BLOCK_SELECTOR).forEach((node) => node.replaceWith(' '));
+    return normalizeText(flattenText(clone));
+  }
+
+  // Adjacent elements carry no whitespace of their own: <time>2013</time><span>
+  // reads as «2013Евангелие». Join text nodes with a separator; normalizeText
+  // then collapses it and drops it before punctuation.
+  function flattenText(root) {
+    const parts = [];
+    const walk = (node) => {
+      Array.from(node.childNodes).forEach((child) => {
+        if (child.nodeType === 3) parts.push(child.data);
+        else if (child.nodeType === 1) walk(child);
+      });
+    };
+    walk(root);
+    return parts.join(' ');
+  }
+
+  function containsBlocks(element) {
+    return Boolean(element.querySelector(BLOCK_SELECTOR));
+  }
+
+  // The spoken or projected text of one block. A list item that wraps its own
+  // cards is a container: it contributes only the text that is not already
+  // covered by the blocks nested in it.
+  function blockText(element, policy = 'reader') {
+    if (element.matches('li') && containsBlocks(element)) return ownReadableText(element, policy);
+    return readableText(element, policy);
   }
 
   function sectionFor(element, root) {
@@ -135,9 +234,12 @@
     if (!root) return [];
     return Array.from(root.querySelectorAll(BLOCK_SELECTOR)).filter((element) => {
       if (isExcluded(element, policy)) return false;
-      if (element.matches('li') && element.querySelector(':scope > p, :scope > ul, :scope > ol')) return false;
+      // A list item that only wraps nested blocks contributes no text of its
+      // own; keeping it spoke every G3 card twice. Direct-child inspection
+      // missed cards whose prose sits one wrapper deep (<li><div><p>).
+      if (element.matches('li') && containsBlocks(element) && !ownReadableText(element, policy)) return false;
       if (element.matches('blockquote') && element.querySelector(':scope > p')) return false;
-      return Boolean(readableText(element));
+      return Boolean(ownReadableText(element, policy) || blockText(element, policy));
     });
   }
 
@@ -150,7 +252,7 @@
         const section = sectionFor(element, root);
         return {
           index,
-          text: readableText(element),
+          text: blockText(element, 'reader'),
           element,
           kind: blockKind(element),
           sectionId: section.id,
@@ -161,7 +263,7 @@
 
   function getSearchText(scope = document) {
     const root = readerRoot(scope);
-    return root ? normalizeText(blockElements(root, 'search').map(readableText).join(' ')) : '';
+    return root ? normalizeText(blockElements(root, 'search').map((element) => blockText(element, 'search')).join(' ')) : '';
   }
 
   function getPrintNodes(scope = document) {
@@ -171,8 +273,13 @@
 
   function speakableNodeAllowed(node, root) {
     if (!(node instanceof Element) || !root) return false;
+    const owner = projectionOwner(root);
     const isPageLead = node.matches('h1,.article-lead');
-    if (!root.contains(node) && !isPageLead) return false;
+    // NoteRegistry projects canonical publication endnotes immediately after
+    // </article> inside the projection owner as the explicit speakable/TTS
+    // endnote surface while inline markers inside the article stay excluded.
+    const isNoteEndnotes = node.matches('[data-note-registry-endnotes]');
+    if (!root.contains(node) && !isPageLead && !(isNoteEndnotes && owner && owner.contains(node))) return false;
     return !isExcluded(node, 'speakable');
   }
 
@@ -181,10 +288,10 @@
   // schema owner's intent: the runtime must never blanket-replace it with
   // the global default list. A route delegates to the defaults by authoring
   // the canonical list verbatim; any other authored list is preserved, and
-  // only selectors that resolve to zero canonical in-scope nodes (stale
-  // classes, selectors whose every match is outside the reader root or
-  // policy-excluded) are pruned, so the emitted selectors always target
-  // exactly the nodes getSpeakableNodes() returns. The pre-sync authored
+  // every candidate selector (including the generic defaults) is pruned unless
+  // it matches at least one node in the document and every global match is
+  // inside the projection owner and allowed by speakable policy, guaranteeing
+  // bidirectional equality with getSpeakableNodes(). The pre-sync authored
   // list is stamped on the script element, so later refreshes keep
   // validating the original intent instead of their own output.
   function authoredSpeakableSelectors() {
@@ -221,15 +328,17 @@
   function effectiveSpeakableSelectors(scope = document) {
     const root = readerRoot(scope);
     const authored = authoredSpeakableSelectors();
-    if (!authored) return [...SPEAKABLE_SELECTORS];
-    if (JSON.stringify(authored) === JSON.stringify(SPEAKABLE_SELECTORS)) return [...SPEAKABLE_SELECTORS];
-    if (!root) return [...authored];
-    const kept = authored.filter((selector) => {
+    const candidates = authored ? [...authored] : [...SPEAKABLE_SELECTORS];
+    if (!root) return candidates;
+    const owner = projectionOwner(root);
+    const queryDoc = scope instanceof Element
+      ? (scope.ownerDocument || document)
+      : (scope && typeof scope.querySelectorAll === 'function' ? scope : document);
+    return candidates.filter((selector) => {
       let matches;
-      try { matches = document.querySelectorAll(selector); } catch { return false; }
-      return Array.from(matches).some((node) => speakableNodeAllowed(node, root));
+      try { matches = queryDoc.querySelectorAll(selector); } catch { return false; }
+      return matches.length > 0 && Array.from(matches).every((node) => owner.contains(node) && speakableNodeAllowed(node, root));
     });
-    return kept.length ? kept : [...authored];
   }
 
   function getSpeakableNodes(scope = document) {
@@ -306,7 +415,6 @@
     const root = readerRoot(document);
     if (!root) return 0;
     const effective = effectiveSpeakableSelectors(document);
-    if (!effective.length) return 0;
     let updated = 0;
     document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {
       let payload;
@@ -315,6 +423,11 @@
       const visit = (value) => {
         if (!value || typeof value !== 'object') return;
         if (value.speakable && typeof value.speakable === 'object') {
+          if (!effective.length) {
+            delete value.speakable;
+            changed = true;
+            return;
+          }
           const current = value.speakable.cssSelector;
           const normalized = (Array.isArray(current) ? current : [current])
             .filter((item) => typeof item === 'string' && item.trim());

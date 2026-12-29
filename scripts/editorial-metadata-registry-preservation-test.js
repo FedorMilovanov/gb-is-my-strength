@@ -5,10 +5,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { mergeObservedRecord, observeRoute } = require('./lib/editorial-metadata');
+const { mergeObservedRecord, observeRoute, readRegistry } = require('./lib/editorial-metadata');
 const {
   validateRegistryV3,
   projectHtml,
+  projectVisibleDateline,
+  findImplicitDatelineSlots,
   projectRegistryToDist,
 } = require('./lib/editorial-metadata-v3');
 
@@ -132,6 +134,72 @@ function fixtureRegistry(record = fixtureRecord()) {
   };
 }
 
+// Explicit editorial meaning must win over the old presentational CSS class.
+const slotRecord = fixtureRecord();
+const publishedContainer = '<p class="article-updated" data-editorial-slot="published">Опубликовано: <time datetime="2026-05-01">1 мая 2026</time></p>';
+const modifiedContainer = '<p class="article-updated" data-editorial-slot="modified">Обновлено: <time datetime="2026-05-01">1 мая 2026</time></p>';
+const publishedOutput = publishedContainer.replace('datetime="2026-05-01"', 'datetime="' + slotRecord.editorialPublishedAt + '"');
+const modifiedOutput = modifiedContainer.replace('datetime="2026-05-01"', 'datetime="' + slotRecord.editorialModifiedAt + '"');
+assert.equal(projectVisibleDateline(publishedContainer, slotRecord), publishedOutput);
+assert.equal(projectVisibleDateline(modifiedContainer, slotRecord), modifiedOutput);
+assert.equal(projectVisibleDateline(publishedContainer + modifiedContainer, slotRecord), publishedOutput + modifiedOutput);
+assert.equal(projectVisibleDateline(modifiedContainer + publishedContainer, slotRecord), modifiedOutput + publishedOutput);
+assert.equal(projectVisibleDateline(publishedContainer, fixtureRecord({ editorialPublishedAt: null })), publishedContainer);
+const explicitByline = modifiedContainer.replace('class="article-updated"', 'class="article-byline"');
+assert.equal(projectVisibleDateline(explicitByline, slotRecord), modifiedOutput.replace('class="article-updated"', 'class="article-byline"'));
+assert.deepEqual(findImplicitDatelineSlots(explicitByline), []);
+assert.deepEqual(findImplicitDatelineSlots(publishedContainer), []);
+assert.ok(findImplicitDatelineSlots(publishedContainer.replace(' data-editorial-slot="published"', '')).length);
+for (let chapter = 1; chapter <= 5; chapter++) {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src/components/nagornaya/chast-' + chapter, 'NagornayaChast' + chapter + 'MainShell.astro'), 'utf8');
+  assert.match(source, /<p\b[^>]*data-editorial-slot="published"[^>]*>Опубликовано:\s*<time\b/, 'Nagornaya chapter ' + chapter + ' must declare the publication slot');
+}
+
+// Baptisty native body publication slots must agree with approved editorialPublishedAt
+// (both datetime and visible Russian label), while preserving Peterburg's separate
+// modified slot and Kod's approved label/instant separation.
+const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+function moscowCalendarLabel(iso) {
+  const d = new Date(Date.parse(iso) + 180 * 60 * 1000);
+  return {
+    ymd: d.toISOString().slice(0, 10),
+    ru: d.getUTCDate() + ' ' + MONTHS_RU[d.getUTCMonth()] + ' ' + d.getUTCFullYear(),
+  };
+}
+function assertVisiblePublishedSlotMatches(html, expectedIso, label) {
+  const match = String(html).match(/<time\b([^>]*\bdata-editorial-slot=["']published["'][^>]*)>([^<]*)<\/time>/i);
+  assert.ok(match, label + ': missing published slot time element');
+  const expected = moscowCalendarLabel(expectedIso);
+  const datetime = match[1].match(/\bdatetime=["']([^"']*)["']/i)?.[1]?.trim() || null;
+  const visible = match[2].replace(/\s+/g, ' ').trim();
+  assert.equal(datetime && datetime.slice(0, 10), expected.ymd, label + ': published datetime calendar date mismatch');
+  assert.equal(visible, expected.ru, label + ': published visible label mismatch');
+}
+const effectiveRegistry = readRegistry();
+for (const [route, file] of [
+  ['/baptisty-rossii/noch-na-kure/', 'BaptistyRossiiNochNaKureBody.astro'],
+  ['/baptisty-rossii/yuzhnaya-shtunda/', 'BaptistyRossiiYuzhnayaShtundaBody.astro'],
+  ['/baptisty-rossii/dva-sezda-1884/', 'BaptistyRossiiDvaSezda1884Body.astro'],
+  ['/baptisty-rossii/peterburgskaya-liniya/', 'BaptistyRossiiPeterburgskayaLiniyaBody.astro'],
+  ['/baptisty-rossii/goneniya-i-sovest/', 'BaptistyRossiiGoneniyaISovestBody.astro'],
+  ['/baptisty-rossii/sovetskaya-noch/', 'BaptistyRossiiSovetskayaNochBody.astro'],
+  ['/baptisty-rossii/vsehib-1944/', 'BaptistyRossiiVsehib1944Body.astro'],
+  ['/baptisty-rossii/iniciativnaya-gruppa/', 'BaptistyRossiiIniciativnayaGruppaBody.astro'],
+  ['/baptisty-rossii/podpolnaya-pechat/', 'BaptistyRossiiPodpolnayaPechatBody.astro'],
+  ['/baptisty-rossii/spravochnik/', 'BaptistyRossiiSpravochnikBody.astro'],
+]) {
+  const body = fs.readFileSync(path.join(__dirname, '..', 'src/components/baptisty-rossii', file), 'utf8');
+  assertVisiblePublishedSlotMatches(body, effectiveRegistry.records[route].editorialPublishedAt, route);
+}
+assert.throws(
+  () => assertVisiblePublishedSlotMatches(
+    '<time datetime="2026-06-13" data-editorial-slot="published">13 июня 2026</time>',
+    '2026-06-06T00:00:00+03:00',
+    'baptisty-negative-fixture'
+  ),
+  /published datetime calendar date mismatch|published visible label mismatch/
+);
+
 const now = Date.parse('2026-08-01T00:00:00.000Z');
 assert.deepEqual(validateRegistryV3(fixtureRegistry(), { now }), []);
 assert.deepEqual(
@@ -179,8 +247,8 @@ try {
 <meta property="article:modified_time" content="2025-01-02T00:00:00.000Z">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","url":"https://gospod-bog.ru/articles/example/","datePublished":"2025-01-01T00:00:00.000Z","dateModified":"2025-01-02T00:00:00.000Z"}</script>
 </head><body>
-<p class="article-byline">Опубликовано <time datetime="2025-01-01T00:00:00.000Z">1 января</time></p>
-<p class="article-updated">Обновлено <time datetime="2025-01-02T00:00:00.000Z">2 января</time></p>
+<p class="article-byline">Опубликовано <time datetime="2025-01-01T00:00:00.000Z" data-editorial-slot="published">1 января</time></p>
+<p class="article-updated" data-editorial-slot="modified">Обновлено <time datetime="2025-01-02T00:00:00.000Z">2 января</time></p>
 <main data-pagefind-body><h1>Example</h1></main>
 </body></html>`, 'utf8');
 

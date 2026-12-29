@@ -17,15 +17,54 @@ console.log(`[map-publication-status] mode: ${DIST_MODE ? "dist" : "root"}, root
 
 const fs = require('fs');
 const path = require('path');
-const ROOT = path.resolve(__dirname, '..');
+const SOURCE_ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(SOURCE_ROOT, CHECK_ROOT);
 const SITE = 'https://gospod-bog.ru';
 const issues = [];
+let routeCount = 0;
+let checkedCount = 0;
+const withheld = [];
 function read(rel) { return fs.readFileSync(path.join(ROOT, rel), 'utf8'); }
 function exists(rel) { return fs.existsSync(path.join(ROOT, rel)); }
 function fail(kind, detail) { issues.push({ kind, detail }); }
 function routeUrl(slug) { return `/karty/${slug}/`; }
 function absUrl(slug) { return `${SITE}${routeUrl(slug)}`; }
 function metaRobots(html) { return html.match(/<meta\b[^>]*name=["']robots["'][^>]*content=["']([^"']+)["']/i)?.[1] || ''; }
+
+// A successful dist audit must observe the actual projection files, not
+// silently replace missing output with empty collections.
+if (DIST_MODE) {
+  for (const rel of ['sitemap.xml', 'llms.txt', 'data/search-manifest.json', 'data/public-content-baseline.json']) {
+    if (!exists(rel)) fail('map-projection-missing', rel);
+  }
+  // Source route data is the publication inventory. Compare membership/status,
+  // but inspect HTML and discovery projections only in the selected tree.
+  for (const entry of fs.readdirSync(path.join(SOURCE_ROOT, 'karty'), { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith('_')) continue;
+    const rel = `karty/${entry.name}/route.json`;
+    const htmlRel = `karty/${entry.name}/index.html`;
+    const sourceFile = path.join(SOURCE_ROOT, rel);
+    if (!fs.existsSync(sourceFile)) continue;
+    const status = JSON.parse(fs.readFileSync(sourceFile, 'utf8')).publication?.status;
+    if (!exists(rel)) {
+      if (status !== 'draft') fail('map-route-data-missing', rel);
+      else if (exists(htmlRel)) fail('draft-map-html-leaked', `${htmlRel}: draft HTML is present without its route metadata`);
+      continue;
+    }
+    const builtStatus = JSON.parse(read(rel)).publication?.status;
+    if (builtStatus !== status) fail('map-status-projection-drift', `${rel}: source=${status} dist=${builtStatus}`);
+  }
+  // Reject dist-only route metadata or HTML that has no source inventory owner.
+  for (const entry of fs.readdirSync(path.join(ROOT, 'karty'), { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith('_')) continue;
+    const routeRel = `karty/${entry.name}/route.json`;
+    const htmlRel = `karty/${entry.name}/index.html`;
+    if (!fs.existsSync(path.join(SOURCE_ROOT, routeRel))) {
+      if (exists(routeRel)) fail('map-route-without-source', `${routeRel}: dist route metadata has no source inventory entry`);
+      else if (exists(htmlRel)) fail('map-html-without-source-route', `${htmlRel}: built HTML has no source route metadata`);
+    }
+  }
+}
 
 const sitemap = exists('sitemap.xml') ? read('sitemap.xml') : '';
 const llms = exists('llms.txt') ? read('llms.txt') : '';
@@ -38,9 +77,20 @@ for (const routeFile of fs.readdirSync(path.join(ROOT, 'karty'), { withFileTypes
   const slug = routeFile.name;
   const routeRel = `karty/${slug}/route.json`;
   const htmlRel = `karty/${slug}/index.html`;
-  if (!exists(routeRel) || !exists(htmlRel)) continue;
+  if (!exists(routeRel)) continue;
+  routeCount += 1;
   const route = JSON.parse(read(routeRel));
   const publication = route.publication || {};
+  if (publication.status === 'draft') {
+    if (exists(htmlRel)) fail('draft-map-html-published', `${htmlRel}: draft route must not have a built HTML page`);
+    else withheld.push(slug);
+    continue;
+  }
+  if (!exists(htmlRel)) {
+    fail('map-html-missing', `${htmlRel}: route data exists but its HTML is missing`);
+    continue;
+  }
+  checkedCount += 1;
   const html = read(htmlRel);
   const isHoldingCopy = /Эта карта временно снята с публичного просмотра|временно снята с публикации|визуальн(?:ом|ый) аудит/i.test(html);
   const status = publication.status || (isHoldingCopy ? 'temporary-placeholder' : 'ready');
@@ -66,7 +116,9 @@ for (const routeFile of fs.readdirSync(path.join(ROOT, 'karty'), { withFileTypes
   }
 }
 
+if (checkedCount === 0) fail('empty-map-coverage', 'No map HTML inspected in selected tree');
 console.log('\nGB MAP PUBLICATION STATUS AUDIT');
+console.log(`routes=${routeCount} checked=${checkedCount} withheld=${withheld.length}${withheld.length ? ' (' + withheld.join(', ') + ')' : ''}`);
 if (issues.length) {
   const by = issues.reduce((a, i) => (a[i.kind] = (a[i.kind] || 0) + 1, a), {});
   console.log(`❌ ${issues.length} issue(s)`, by);

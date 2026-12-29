@@ -686,6 +686,18 @@
       "source": "src/pages/journal/dossiers/g3/history/index.astro",
       "risk": 3,
       "status": "production-dist"
+    },
+    "/articles/nebo-sarsekim-jeremiah-39/": {
+      "owner": "astro",
+      "source": "src/pages/articles/nebo-sarsekim-jeremiah-39/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
+    "/bible-history-archaeology/": {
+      "owner": "astro",
+      "source": "src/pages/bible-history-archaeology/index.astro",
+      "risk": 2,
+      "status": "production-dist"
     }
   }
 }

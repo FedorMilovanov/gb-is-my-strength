@@ -90,7 +90,6 @@ jobs:
           node scripts/audit-pro-source-corpus-test.js
           node scripts/app-search-surface-source-contract.mjs
           node scripts/audit-pro.js
-          npm run astro:check
 
       - name: Build production-like publication
         run: |

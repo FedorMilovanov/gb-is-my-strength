@@ -189,6 +189,18 @@ function projectTeenSourcesBoundary(html, article, descendants, operations) {
     if (!hasAttr(boundary.startRaw, 'data-reader-exclude') || !hasAttr(boundary.startRaw, 'data-pagefind-ignore')) {
       throw new Error('teen-series sources-block is missing reader/Pagefind exclusion attributes');
     }
+    // Bibliography is publication content on paper, not TTS/Pagefind prose.
+    const paperPolicy = attrValue(boundary.startRaw, 'data-print-policy');
+    if (paperPolicy !== null && paperPolicy !== 'include') {
+      throw new Error('teen-series sources-block must remain printable');
+    }
+    if (paperPolicy === null) {
+      operations.push({
+        start: boundary.start,
+        end: boundary.startTagEnd,
+        text: addAttributes(boundary.startRaw, { 'data-print-policy': 'include' }),
+      });
+    }
     return 1;
   }
 
@@ -204,7 +216,7 @@ function projectTeenSourcesBoundary(html, article, descendants, operations) {
   operations.push({
     start: sourceHeading.start,
     end: sourceHeading.start,
-    text: '<section class="sources-block" data-reader-exclude data-pagefind-ignore>',
+    text: '<section class="sources-block" data-reader-exclude data-pagefind-ignore data-print-policy="include">',
   });
   operations.push({ start: boundaryEnd, end: boundaryEnd, text: '</section>' });
   return 1;

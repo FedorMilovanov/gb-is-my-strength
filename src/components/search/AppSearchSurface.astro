@@ -171,6 +171,13 @@ const { mode, showApp = mode === 'map-engine' || mode === 'baptizm' } = Astro.pr
       min-width: 104px;
       max-width: 190px;
     }
+
+    body.has-app-search-map:has(.me-panel--open) .gb-app-search--map-engine,
+    body.has-app-search-map:has(.me-panel--open) .gb-app-shortcut--map-engine {
+      z-index: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

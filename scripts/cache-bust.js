@@ -30,6 +30,7 @@ const { loadRouteRecords } = require('./lib/route-source-contract');
 const {
   collectProductSourceSurfaces,
   auditGovernedResourceVersions,
+  synchronizeGovernedResourceVersions,
   assertSourceSurfaceMutationContract,
 } = require('./lib/product-source-surfaces');
 
@@ -38,10 +39,14 @@ const WRITE = process.argv.includes('--write');
 const CHECK = !WRITE;
 const { ASSETS } = require('./cache-bust-assets');
 
-function md5short(relPath) {
+function md5short(relPath, inMemoryText = null) {
   const abs = path.join(ROOT, relPath);
-  if (!fs.existsSync(abs)) return null;
-  const bytes = fs.readFileSync(abs);
+  let bytes;
+  if (typeof inMemoryText === 'string') bytes = Buffer.from(inMemoryText, 'utf8');
+  else {
+    if (!fs.existsSync(abs)) return null;
+    bytes = fs.readFileSync(abs);
+  }
   // Version URLs must fingerprint the same bytes on Windows and Linux. Git
   // enforces LF for text assets through .gitattributes, but an editor can
   // reintroduce CRLF into a Windows working tree before the next commit.
@@ -455,35 +460,91 @@ function inspectFile(file, transform, hashes, changes) {
   if (WRITE) fs.writeFileSync(file, expected, 'utf8');
 }
 
-function assertCodeOwnedResourceRevisionCorpus(hashes) {
+function describeCorpusFailure(result) {
+  if (result.unclassified.length) {
+    return result.unclassified
+      .map((item) => `${item.relative} (${item.extension || 'no extension'})`)
+      .join('\n  - ');
+  }
+  return result.stale
+    .map((item) => `${item.relative}: ${item.asset}?v=${item.actual} (expected ${item.expected})`)
+    .join('\n  - ');
+}
+
+function assertCodeOwnedResourceRevisionCorpus(hashes, changes = []) {
   assertSourceSurfaceMutationContract();
   const surfaces = collectProductSourceSurfaces(ROOT);
-  const result = auditGovernedResourceVersions(
-    ROOT,
-    ASSETS,
-    hashes,
-    surfaces,
-    { skipExtensions: ['.html', '.astro'] },
+
+  // Read-only mode remains strictly fail-closed: it reports drift and exits
+  // non-zero without mutating runtime code.
+  if (CHECK) {
+    const result = auditGovernedResourceVersions(
+      ROOT,
+      ASSETS,
+      hashes,
+      surfaces,
+      { skipExtensions: ['.html', '.astro'] },
+    );
+
+    if (result.unclassified.length) {
+      throw new Error(
+        'cache-bust source corpus omitted resource-producing source classes:\n  - '
+        + result.unclassified
+          .map((item) => `${item.relative} (${item.extension || 'no extension'})`)
+          .join('\n  - ')
+      );
+    }
+    if (result.stale.length) {
+      throw new Error(
+        'stale code-owned governed asset revision literal(s):\n  - '
+        + result.stale
+          .map((item) => `${item.relative}: ${item.asset}?v=${item.actual} (expected ${item.expected})`)
+          .join('\n  - ')
+      );
+    }
+
+    console.log(`  ✔ code-owned revision literals: ${result.checkedVersionedLiterals}`);
+    return result;
+  }
+
+  // Explicit write mode must be able to complete the canonical regeneration:
+  // rewrite code/data revision literals to a fixed point in memory (governed
+  // assets embed each other's revisions), then expose the converged files and
+  // final hashes for the normal write pass below. Non-convergence fails closed
+  // with zero writes.
+  const result = synchronizeGovernedResourceVersions(ROOT, ASSETS, hashes, surfaces, {
+    skipExtensions: ['.html', '.astro'],
+    rehash: (pending) => {
+      const next = {};
+      for (const asset of ASSETS) {
+        const abs = path.join(ROOT, asset);
+        next[asset] = md5short(asset, pending.has(abs) ? pending.get(abs) : null);
+      }
+      return next;
+    },
+  });
+
+  if (!result.converged || result.unclassified.length) {
+    const detail = describeCorpusFailure(result);
+    throw new Error(
+      `cache-bust code-owned revision synchronization did not converge (phase=${result.phase}):`
+      + (detail ? `\n  - ${detail}` : '')
+    );
+  }
+
+  for (const asset of ASSETS) {
+    if (result.hashes[asset]) hashes[asset] = result.hashes[asset];
+  }
+  for (const item of result.files) {
+    if (!fs.existsSync(item.file)) {
+      throw new Error(`cache-bust code-owned write target missing: ${item.relative}`);
+    }
+    fs.writeFileSync(item.file, item.text, 'utf8');
+    changes.push(item.relative);
+  }
+  console.log(
+    `  ✔ code-owned revision literals synchronized: ${result.rewrittenLiterals} literal(s) in ${result.files.length} file(s), ${result.passes} pass(es)`
   );
-
-  if (result.unclassified.length) {
-    throw new Error(
-      'cache-bust source corpus omitted resource-producing source classes:\n  - '
-      + result.unclassified
-        .map((item) => `${item.relative} (${item.extension || 'no extension'})`)
-        .join('\n  - ')
-    );
-  }
-  if (result.stale.length) {
-    throw new Error(
-      'stale code-owned governed asset revision literal(s):\n  - '
-      + result.stale
-        .map((item) => `${item.relative}: ${item.asset}?v=${item.actual} (expected ${item.expected})`)
-        .join('\n  - ')
-    );
-  }
-
-  console.log(`  ✔ code-owned revision literals: ${result.checkedVersionedLiterals}`);
   return result;
 }
 
@@ -508,12 +569,15 @@ function main() {
     }
   }
 
+  const changes = [];
+
   // Existing HTML/Astro ownership remains with rewriteHTML/rewriteAstro below.
   // This additive census covers the code/data source classes that the old
-  // checker never inspected and fails closed rather than mutating runtime code.
-  assertCodeOwnedResourceRevisionCorpus(hashes);
+  // checker never inspected and fails closed rather than mutating runtime code
+  // in read-only mode. Explicit --write converges those literals through the
+  // same governed registry before the HTML/Astro pass.
+  assertCodeOwnedResourceRevisionCorpus(hashes, changes);
 
-  const changes = [];
   const helper = path.join(ROOT, 'src/lib/asset-version.js');
   if (fs.existsSync(helper)) inspectFile(helper, expectedAssetVersionHelper, hashes, changes);
 

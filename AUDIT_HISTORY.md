@@ -1016,7 +1016,7 @@ JS baseline и итог совпадают — это была проверка 
 
 ### Plan & journal
 
-Полный план и журнал партий: [`audit/PLAN-06-DONE.md`](audit/PLAN-06-DONE.md)
+Полный план и журнал партий: [PLAN-06-DONE.md — историческая версия в Git](https://github.com/FedorMilovanov/gb-is-my-strength/blob/468a3f862de2ee91b74dd71f9a1a8f6ff6e3c739/audit/PLAN-06-DONE.md)
 
 ### Note для будущих агентов
 
@@ -1138,7 +1138,7 @@ JS baseline и итог совпадают — это была проверка 
 
 ### Plan & per-batch journal:
 
-Полный план и журнал партий: [`audit/AUDIT_CLEANUP_PLAN_2026-06-04.md`](audit/AUDIT_CLEANUP_PLAN_2026-06-04.md)
+Полный план и журнал партий: [PLAN-04-DONE.md — переименованная историческая версия в Git](https://github.com/FedorMilovanov/gb-is-my-strength/blob/468a3f862de2ee91b74dd71f9a1a8f6ff6e3c739/audit/PLAN-04-DONE.md)
 
 ### Что НЕ менялось (контракт):
 

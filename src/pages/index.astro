@@ -57,6 +57,17 @@ import HomeArticleEndBlock from '@/components/home/HomeArticleEndBlock.astro';
         transform: translateY(-50%);
       }
 
+      /* Keep the active accent bar clear of the numeric labels. */
+      body.home-page .h-mobile-nav__primary a {
+        padding-left: 8px;
+      }
+
+      /* Keep the outside-click layer interactive without painting a dark
+         rectangle over the lower viewport of the Home mobile menu. */
+      body.home-page .h-mobile-backdrop {
+        background: transparent;
+      }
+
       body.home-page .h-mobile-nav__primary a[href="/app/"] {
         border-color: color-mix(in srgb, var(--h-accent) 26%, var(--h-border));
         background:

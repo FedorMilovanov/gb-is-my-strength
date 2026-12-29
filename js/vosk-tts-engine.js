@@ -1,7 +1,7 @@
 (function () {
 'use strict';
 var VERSION = 2;
-var WORKER_SRC = '/js/vosk-tts-worker.js?v=d5850c06';
+var WORKER_SRC = '/js/vosk-tts-worker.js?v=4acb3d42';
 // A shared worker cannot answer a new client while it is inside one inference.
 // Documents therefore read the worker's "sessions parsed and live" flag from
 // IndexedDB instead of waiting for the worker's event loop.
@@ -37,8 +37,10 @@ objectUrl: null,
 notice: null,
 noticeTimer: 0,
 noticeRemovalTimer: 0,
+lastNoticeRequest: null,
 status: { phase: 'idle', ready: false, loading: false, optedOut: false, workerMode: null },
-readySource: null
+readySource: null,
+loadEpoch: 0
 };
 function modelDownloadOptedOut() {
 try { return localStorage.getItem(MODEL_DOWNLOAD_OPTOUT_KEY) === 'off'; }
@@ -100,6 +102,7 @@ loading: !!state.loading,
 optedOut: modelDownloadOptedOut(),
 workerMode: state.workerMode,
 readySource: state.readySource || null,
+loadEpoch: state.loadEpoch,
 workerClients: typeof state.workerClients === 'number' ? state.workerClients : null,
 workerEpoch: typeof state.workerEpoch === 'number' ? state.workerEpoch : null,
 workerTimeline: state.workerTimeline.slice(-30),
@@ -194,6 +197,7 @@ if (!state.notice) return;
     return;
   }
   state.notice.classList.remove('is-visible');
+  state.lastNoticeRequest = null;
 var doomed = state.notice;
 clearTimeout(state.noticeRemovalTimer);
 state.noticeRemovalTimer = setTimeout(function () {
@@ -202,12 +206,54 @@ if (state.notice === doomed) state.notice = null;
 }, 360);
 }, Math.max(0, Number(delay) || 0));
 }
-function showStatus(name, options) {
-options = options || {};
-ensureNoticeStyles();
-clearTimeout(state.noticeTimer);
-clearTimeout(state.noticeRemovalTimer);
-var element = getNotice();
+function resolvePlaybackTruth() {
+var readerState = null;
+try {
+if (window.GBReaderTTS && typeof window.GBReaderTTS.getState === 'function') {
+readerState = window.GBReaderTTS.getState();
+}
+} catch (_) {}
+var fallbackTruth = !readerState && window.__gbFallbackTtsTruth ? window.__gbFallbackTtsTruth : null;
+var activeReader = readerState || fallbackTruth;
+var voskStarted = Boolean(
+(activeReader && activeReader.voskPlaybackStarted === true && activeReader.engine === 'vosk' &&
+(activeReader.phase === 'playing' || activeReader.phase === 'paused')) ||
+(state.audio && !state.audio.paused && state.audio.currentTime > 0)
+);
+var nativeStarted = Boolean(
+activeReader && activeReader.nativePlaybackStarted === true && activeReader.engine === 'webspeech' &&
+(activeReader.phase === 'playing' || activeReader.phase === 'starting' || activeReader.phase === 'paused')
+);
+var nativeError = activeReader && activeReader.nativePlaybackError ? String(activeReader.nativePlaybackError) : null;
+var availability = activeReader && activeReader.speechAvailability ? activeReader.speechAvailability : '';
+if (!availability) {
+if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+availability = 'unavailable';
+} else {
+try {
+var voices = window.speechSynthesis.getVoices() || [];
+if (voices.length > 0 && !voices.some(function (v) {
+return /^ru(?:[-_]|$)/i.test(v.lang || '') || /рус|russian/i.test((v.name || '') + ' ' + (v.lang || ''));
+})) {
+availability = 'no-voice';
+} else {
+availability = 'available';
+}
+} catch (_) {
+availability = 'available';
+}
+}
+}
+return {
+nativeStarted: nativeStarted,
+nativeError: nativeError,
+voskStarted: voskStarted,
+speechAvailability: availability,
+nativeState: nativeStarted ? 'active' : nativeError ? 'error' : availability !== 'available' ? availability : 'unstarted'
+};
+}
+function applyNoticeContent(element, name, options) {
+var truth = resolvePlaybackTruth();
 var title = '';
 var meta = '';
 var action = null;
@@ -215,15 +261,39 @@ var actionLabel = '';
 var actionAria = '';
 var stateName = name;
 if (name === 'browser') {
+if (truth.nativeStarted) {
 title = 'Сейчас системный голос';
 meta = 'Улучшенный голос проверяется в фоне';
+} else if (truth.nativeError) {
+stateName = 'error';
+title = 'Системный голос не запустился';
+meta = 'Пробуем подготовить улучшенный голос';
+} else if (truth.speechAvailability !== 'available') {
+title = 'Системный голос недоступен';
+meta = 'Пробуем подготовить улучшенный голос';
+} else {
+title = 'Запускаем системный голос';
+meta = 'Улучшенный голос проверяется в фоне';
+}
 } else if (name === 'preparing' || name === 'dependencies-ready' || name === 'connected') {
 stateName = 'preparing';
 title = 'Проверяем улучшенный голос';
-meta = 'Системный голос уже работает';
+meta = truth.nativeStarted
+? 'Системный голос уже работает'
+: truth.nativeError
+? 'Системный голос не запустился'
+: truth.speechAvailability !== 'available'
+? 'В браузере нет доступного русского голоса'
+: 'Подготовка локального голоса';
 } else if (name === 'loading') {
 title = 'Улучшенный голос загружается';
-meta = 'Системный голос уже работает · около 280 МБ';
+meta = truth.nativeStarted
+? 'Системный голос уже работает · около 280 МБ'
+: truth.nativeError
+? 'Системный голос не запустился · около 280 МБ'
+: truth.speechAvailability !== 'available'
+? 'Системный голос недоступен · около 280 МБ'
+: 'Локальная модель · около 280 МБ';
 action = 'cancel';
 actionLabel = 'Не загружать';
 actionAria = 'Остановить загрузку улучшенного голоса';
@@ -252,31 +322,61 @@ action = 'switch';
 actionLabel = 'Включить сейчас';
 actionAria = 'Перейти на улучшенный голос с текущего места';
 } else if (name === 'selected') {
+if (truth.voskStarted) {
 title = 'Работает улучшенный голос';
 meta = 'Локальная модель · текст никуда не отправляется';
+} else {
+stateName = 'ready';
+title = 'Улучшенный голос выбран';
+meta = 'Начнёт говорить с текущего фрагмента';
+}
 } else if (name === 'disabled') {
 title = 'Улучшенный голос отключён';
-meta = 'Сейчас используется системный голос';
+meta = truth.nativeStarted
+? 'Сейчас используется системный голос'
+: truth.nativeError
+? 'Системный голос не запустился'
+: truth.speechAvailability !== 'available'
+? 'Загрузка отключена · системный голос недоступен'
+: 'Автозагрузка локальной модели отключена';
 action = 'enable';
 actionLabel = 'Включить';
 actionAria = 'Снова разрешить загрузку улучшенного голоса';
 } else if (name === 'save-data') {
 title = 'Включена экономия трафика';
-meta = 'Системный голос работает · модель около 280 МБ';
+meta = truth.nativeStarted
+? 'Системный голос работает · модель около 280 МБ'
+: truth.nativeError
+? 'Системный голос не запустился · модель около 280 МБ'
+: truth.speechAvailability !== 'available'
+? 'Системный голос недоступен · модель около 280 МБ'
+: 'Автозагрузка отложена · модель около 280 МБ';
 action = 'manual';
 actionLabel = 'Загрузить';
 actionAria = 'Загрузить улучшенный голос несмотря на экономию трафика';
 } else if (name === 'cancelled') {
 title = 'Загрузка остановлена';
-meta = 'Системный голос продолжает работать';
+meta = truth.nativeStarted
+? 'Системный голос продолжает работать'
+: truth.nativeError
+? 'Системный голос не запустился'
+: truth.speechAvailability !== 'available'
+? 'Загрузка отменена · системный голос недоступен'
+: 'Загрузка локальной модели отменена';
 } else if (name === 'cache-unavailable') {
 stateName = 'initializing';
 title = 'Хранилище браузера недоступно';
-meta = 'Голос работает в текущей вкладке без постоянного кэша';
+meta = 'Подготовка без постоянного кэша в этой вкладке';
 } else {
 stateName = 'error';
 title = 'Улучшенный голос не запустился';
-meta = 'Системный голос продолжает работать';
+meta = truth.nativeStarted
+? 'Системный голос продолжает работать'
+: truth.nativeError
+? 'Системный голос также завершился ошибкой'
+: truth.speechAvailability !== 'available'
+? 'В этом браузере нет доступного запасного голоса'
+: 'Локальный голос не удалось запустить';
 action = 'retry';
 actionLabel = 'Повторить';
 actionAria = 'Повторить запуск улучшенного голоса';
@@ -287,6 +387,7 @@ if (options.actionMode !== undefined) action = options.actionMode;
 if (options.actionLabel !== undefined) actionLabel = options.actionLabel;
 if (options.actionAria !== undefined) actionAria = options.actionAria;
 element.dataset.state = stateName;
+element.dataset.nativeState = truth.nativeState;
 var titleNode = element.querySelector('.gb-tts-download-notice__title');
 var metaNode = element.querySelector('.gb-tts-download-notice__meta');
 if (titleNode) titleNode.textContent = title;
@@ -297,8 +398,20 @@ dispatchStatus(stateName, {
 title: title,
 message: meta,
 action: action,
-reason: options.reason || null
+reason: options.reason || null,
+nativeState: truth.nativeState,
+playbackActive: truth.nativeStarted || truth.voskStarted
 });
+return stateName;
+}
+function showStatus(name, options) {
+options = options || {};
+ensureNoticeStyles();
+clearTimeout(state.noticeTimer);
+clearTimeout(state.noticeRemovalTimer);
+var element = getNotice();
+state.lastNoticeRequest = { name: name, options: options };
+var stateName = applyNoticeContent(element, name, options);
   if (options.autoHide) hideNotice(options.autoHide);
   else if (stateName === 'ready') hideNotice(8500);
   else if (stateName === 'error' || stateName === 'disabled' || stateName === 'save-data') hideNotice(9000);
@@ -365,6 +478,7 @@ state.worker = null;
 state.workerMode = null;
 state.ready = false;
 state.loading = null;
+state.loadEpoch += 1;
 if (error) {
 settleAllLoads(error);
 failAllSpeaks(error);
@@ -458,6 +572,25 @@ if (disconnect) disconnect();
 return;
 }
 if (type === 'status') {
+// Recovery/status ownership (SYS-TTS-RECOVERY-STATUS-OWNERSHIP): a status
+// broadcast without a load owned by THIS client is a foreign lifecycle event
+// (shared-worker broadcast for another tab, or a stale in-flight message from
+// a pre-cancel generation). It is recorded for diagnostics but must never
+// move state or the notice. The one exception is an adoptable ready: the
+// shared worker already holds the model and this client may adopt it.
+var hasActiveLoad = state.loadRequests.size > 0;
+var adoptableReady = message.phase === 'ready' && (message.ready === true || state.ready);
+if (!hasActiveLoad && !adoptableReady && message.phase !== 'connected') {
+markTimeline(state.workerTimeline, {
+at: Math.round(performance.now()),
+phase: message.phase || null,
+ready: state.ready === true,
+clients: typeof message.clients === 'number' ? message.clients : null,
+reason: 'foreign-status-ignored',
+epoch: state.loadEpoch
+});
+return;
+}
 if (message.phase === 'ready') state.ready = true;
 if (typeof message.clients === 'number') state.workerClients = message.clients;
 if (typeof message.epoch === 'number') state.workerEpoch = message.epoch;
@@ -466,7 +599,8 @@ at: Math.round(performance.now()),
 phase: message.phase || null,
 ready: message.ready === true,
 clients: typeof message.clients === 'number' ? message.clients : null,
-reason: message.reason || null
+reason: message.reason || null,
+epoch: state.loadEpoch
 });
 if (!anyQuietLoad()) {
 showStatus(message.phase || 'preparing', {
@@ -477,6 +611,10 @@ meta: message.message || undefined
 return;
 }
 if (type === 'ready') {
+// Late/foreign ready: a ready that no pending load waits for must not flip
+// state (e.g. delivered in-flight after a persisted cancel). Legitimate
+// cross-tab adoption flows through the status broadcast path instead.
+if (!state.loadRequests.has(message.id)) return;
 var quietReady = anyQuietLoad();
 state.ready = true;
 settleLoad(message.id);
@@ -545,7 +683,13 @@ try { raw.terminate(); } catch (_) {}
 }
 }
 };
-port.onmessage = function (event) { handleWorkerMessage(event.data || {}); };
+port.onmessage = function (event) {
+// Stale-channel guard (SYS-TTS-RECOVERY-STATUS-OWNERSHIP): after cancel/retry
+// teardown a SharedWorker port can still deliver in-flight messages from the
+// old generation; only the CURRENT channel may move engine state.
+if (state.worker !== channel) return;
+handleWorkerMessage(event.data || {});
+};
 port.onmessageerror = function () {
 var error = new Error('Persistent Vosk worker returned an unreadable message');
 showStatus('error', { reason: error.message });
@@ -643,6 +787,7 @@ return Promise.reject(createCancelledError('enhanced voice download disabled by 
 }
 if (state.loading) return state.loading;
 var id = ++state.loadSequence;
+var epoch = state.loadEpoch;
 if (!quiet) showStatus('preparing');
 state.loading = new Promise(function (resolve, reject) {
 state.loadRequests.set(id, { resolve: resolve, reject: reject, quiet: quiet });
@@ -652,7 +797,10 @@ state.loadRequests.delete(id);
 reject(error);
 }
 }).finally(function () {
-state.loading = null;
+// Ownership: a generation that was superseded (worker terminated for
+// cancel/retry, loadEpoch bumped) must not clear the NEW generation's
+// loading slot when its late rejection settles.
+if (state.loadEpoch === epoch) state.loading = null;
 });
 if (state.workerMode === 'shared') adoptReadyMarker(id, quiet);
 return state.loading;
@@ -664,7 +812,15 @@ dispatchStatus('enabled');
 function retryLoading(options) {
 options = options || {};
 if (options.clearOptOut !== false) clearModelDownloadOptOut();
-if (!state.worker && state.loading) state.loading = null;
+// Kill the old worker whenever it is in ANY non-ready phase: cancel/retry
+// ownership must move to the new generation, and an idle-but-non-ready
+// shared worker (e.g. after a failed or aborted load) would otherwise
+// silently absorb the retry. A ready worker is reusable as-is.
+if (state.worker && !state.ready) {
+terminateWorker(createCancelledError('vosk load superseded by retry'));
+} else if (!state.worker && state.loading) {
+state.loading = null;
+}
 return ensureLoaded({ quiet: options.quiet === true });
 }
 function cancelLoading(options) {
@@ -762,6 +918,10 @@ setTimeout(function () { finish(false); }, 5000);
 }).finally(function () { state.cacheProbe = null; });
 return state.cacheProbe;
 }
+window.addEventListener('gb:tts-playback-truth', function () {
+if (!state.notice || !state.notice.classList.contains('is-visible') || !state.lastNoticeRequest) return;
+applyNoticeContent(state.notice, state.lastNoticeRequest.name, state.lastNoticeRequest.options || {});
+});
 window.addEventListener('pagehide', retireDocumentClient);
 window.VoskTTSEngine = Object.freeze({
 version: VERSION,

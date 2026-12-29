@@ -40,8 +40,12 @@ const profile    = read('data/route-profiles/hard-texts.json');
 const heartConfig = read('src/components/article-pilots/_shared/series/hardTextsSeriesConfig.ts');
 const heartData   = read('src/components/article-pilots/_shared/heartSeriesData.ts');
 const tmaBody     = read('src/components/article-pilots/tma-na-serdce/TmaNaSerdceBody.astro');
+const tmaMdx      = read('src/content/articles/tma-na-serdce.mdx');
 const tmaHead     = read('src/components/article-pilots/tma-na-serdce/TmaNaSerdcePageHead.astro');
 const tmaRoute    = read('src/pages/articles/tma-na-serdce/index.astro');
+const tmaRouteProfile = JSON.parse(read('data/route-profiles/articles-tma-na-serdce.json'));
+const tmaSearchManifest = JSON.parse(read('data/search-manifest.json'));
+
 
 // ── Page composition contract ────────────────────────────────────────────────
 must(page, 'HardTextsPageChrome', 'Astro /hard-texts/ imports HardTextsPageChrome');
@@ -155,10 +159,23 @@ if (JSON.stringify(bodyH2) === JSON.stringify(expectedTmaToc)) ok('tma body H2 a
 else bad(`tma body/shared TOC mismatch: ${JSON.stringify(bodyH2)}`);
 
 must(heartConfig, "{ id: 'tma', slug: 'tma-na-serdce', minutes: 34,", 'tma canonical series time is 34 minutes');
+must(tmaMdx, 'readingTime: 34', 'reference-only Tma MDX mirrors the canonical 34-minute duration');
+mustNot(tmaMdx, 'readingTime: 26', 'retired Tma MDX duration');
 must(tmaBody, '<span data-pagefind-meta="readTime" hidden>34</span>', 'tma Pagefind time is 34 minutes');
 must(tmaBody, '<span>⏱ 34 мин</span>', 'tma visible article time is 34 minutes');
 must(tmaHead, 'readingTime: 34', 'tma SITE_CONFIG time is 34 minutes');
 must(tmaRoute, "HARD_TEXTS_SERIES.pages['tma']", 'tma route reads progress from canonical series page data');
+if (
+  tmaRouteProfile.contentSourceMode === 'astro-native-entry' &&
+  tmaRouteProfile.metadataSourceMode === 'astro-head-import' &&
+  tmaRouteProfile.hasMDX === false &&
+  tmaRouteProfile.mdxStatus === 'reference-only'
+) ok('tma native Astro route remains the sole publication owner; reference MDX is non-publishing');
+else bad('tma route profile no longer proves native Astro publication ownership');
+const tmaSearchItem = tmaSearchManifest.items.find((item) => item.id === 'tma-na-serdce');
+if (tmaSearchItem?.readTime === 34) ok('tma published search manifest uses the native 34-minute owner');
+else bad('tma search manifest must use the native 34-minute owner');
+
 mustNot(heartConfig, 'heartProgress(ch.lead)', 'no chapter-lead progress reused for extra articles');
 mustNot(heartConfig, 'readingProgressTotalMin: HEART_TOTAL_MIN', 'no core-only total for extra articles');
 must(heartConfig, 'heartBookProgress(sat.id)', 'extra articles use their own cumulative progress');
@@ -202,6 +219,60 @@ else bad(`heart-book total drift: ${doneMin} minutes (expected 727)`);
 const lastPage = bookSequence.at(-1);
 if (lastPage?.id === 'spravochnik' && doneMin - lastPage.minutes === 704 && doneMin === 727) ok('last page completes progress exactly at 727 minutes');
 else bad(`last-page progress contract failed: ${JSON.stringify(lastPage)} / ${doneMin}`);
+
+// Route wrappers must use the same book owner, not the old six-page
+// denominator. Derive slugs from the same two sources as the sequence.
+const routeById = new Map([
+  ...heartData.matchAll(/\{\s+id: '([^']+)',\s+slug: '([^']+)',/g),
+  ...heartConfig.matchAll(/\{ id: '([^']+)', slug: '([^']+)', minutes: \d+,/g),
+].map(match => [match[1], match[2]]));
+let expectedDone = 0, sourceMatches = 0, distMatches = 0;
+const hasDist = process.argv.includes('--require-dist');
+if (hasDist && !exists('dist')) bad('dist required for built book progress parity');
+for (const pageDef of bookSequence) {
+  const slug = routeById.get(pageDef.id);
+  if (!slug) { bad('missing book route slug: ' + pageDef.id); continue; }
+  const routeFile = 'src/pages/articles/' + slug + '/index.astro';
+  if (!exists(routeFile)) { bad('missing book wrapper: ' + routeFile); continue; }
+  const wrapper = read(routeFile);
+  const body = wrapper.match(/<body\b[^>]*>/)?.[0] || '';
+  const required = [
+    'data-gbs2-series="hard-texts"',
+    'data-gbs2-done-min={p.readingProgressDoneMin}',
+    'data-gbs2-part-min={p.readingProgressPartMin}',
+    'data-gbs2-total-min={p.readingProgressTotalMin}',
+  ];
+  if (wrapper.includes("import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';")
+      && wrapper.includes("const p = HARD_TEXTS_SERIES.pages['" + pageDef.id + "'];")
+      && !wrapper.includes('heartProgress(') && required.every(attr => body.includes(attr))) sourceMatches++;
+  else bad('book wrapper progress authority drift: ' + routeFile);
+
+  // The dist publication gate explicitly requests the built carriers. The source
+  // audit remains useful without dist, but never reports a rendered pass.
+  if (hasDist) {
+    const distFile = 'dist/articles/' + slug + '/index.html';
+    if (!exists(distFile)) bad('missing built book route: ' + distFile);
+    else {
+      const body = read(distFile).match(/<body\b[^>]*>/)?.[0] || '';
+      const expected = {
+        'data-gbs2-series': 'hard-texts',
+        'data-gbs2-done-min': String(expectedDone),
+        'data-gbs2-part-min': String(pageDef.minutes),
+        'data-gbs2-total-min': String(doneMin),
+      };
+      const matches = Object.entries(expected).every(([name, value]) => {
+        const found = [...body.matchAll(new RegExp('\\s' + name + '="([^"]*)"', 'g'))];
+        return found.length === 1 && found[0][1] === value;
+      });
+      if (matches) distMatches++;
+      else bad('built book progress drift: ' + slug + ' expected ' + JSON.stringify(expected));
+    }
+  }
+  expectedDone += pageDef.minutes;
+}
+if (sourceMatches === bookSequence.length) ok('all 24 book wrappers use the canonical progress owner');
+if (hasDist && distMatches === bookSequence.length) ok('all 24 built book progress carriers match the cumulative sequence');
+if (!hasDist) console.log('NOT RUN: built book progress parity (use --require-dist after build)');
 
 // ── tma editorial dateline parity contract ──────────────────────────────────
 must(tmaBody, '<span>Обн. 30 июля 2026</span>', 'tma visible modified date is 30 July 2026');

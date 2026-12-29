@@ -145,18 +145,55 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Astro type and template check
-        shell: bash
-        run: |
-          set -o pipefail
-          npm run astro:check 2>&1 | tee reports/native-source-contract-astro.log
-
       - name: Build production-like dist
+        id: native_build
         shell: bash
         run: |
           set -o pipefail
           npm run strangler:build:production-like 2>&1 \
             | tee reports/native-source-contract-build.log
+
+      - name: Preserve embedded Astro typecheck diagnostics
+        if: always()
+        env:
+          BUILD_OUTCOME: ${{ steps.native_build.outcome }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { stripVTControlCharacters } from 'node:util';
+          const inputPath = 'reports/native-source-contract-build.log';
+          const outputPath = 'reports/native-source-contract-astro.log';
+          fs.mkdirSync('reports', { recursive: true });
+          const lines = fs.existsSync(inputPath)
+            ? fs.readFileSync(inputPath, 'utf8').replace(/\r\n/g, '\n').split('\n')
+            : [];
+          const clean = lines.map(stripVTControlCharacters);
+          const starts = clean.flatMap((line, index) => /^> \S+ astro:check$/.test(line) ? [index] : []);
+          const start = starts[0] ?? -1;
+          const summaries = clean.flatMap((line, index) => {
+            if (index <= start || !/^Result \(\d+ files?\):\s*$/.test(line)) return [];
+            const errors = (clean[index + 1] || '').match(/^- (\d+) errors?$/);
+            const warnings = (clean[index + 2] || '').match(/^- (\d+) warnings?$/);
+            const hints = (clean[index + 3] || '').match(/^- (\d+) hints?$/);
+            return errors && warnings && hints
+              ? [{ index, errors: Number(errors[1]) }]
+              : [];
+          });
+          const summary = summaries[0];
+          const captured = start < 0
+            ? ['Astro typecheck was not reached (build outcome: ' + (process.env.BUILD_OUTCOME || 'unknown') + ').']
+            : lines.slice(start, summary ? summary.index + 4 : lines.length);
+          fs.writeFileSync(outputPath, captured.join('\n').replace(/\n+$/, '') + '\n');
+          const invalid = starts.length > 1 || summaries.length > 1;
+          const missingOnSuccess = process.env.BUILD_OUTCOME === 'success'
+            && (start < 0 || !summary || summary.errors !== 0);
+          if (invalid || missingOnSuccess) {
+            console.error('Production-like build has missing, duplicated or invalid embedded Astro typecheck evidence.');
+            process.exitCode = 1;
+          } else {
+            console.log('Preserved ' + captured.length + ' lines of embedded Astro diagnostics.');
+          }
+          NODE
 
       - name: Validate native article and series output
         shell: bash

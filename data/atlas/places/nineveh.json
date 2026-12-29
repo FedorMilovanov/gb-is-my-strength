@@ -18,5 +18,37 @@
       "localId": "nineveh"
     }
   ],
-  "needsReview": true
+  "needsReview": false,
+  "sameAs": {
+    "wikidata": "Q5680",
+    "pleiades": "https://pleiades.stoa.org/places/874621"
+  },
+  "identifications": [
+    {
+      "status": "consensus",
+      "label": "Kuyunjik / Nebi Yunus (Mosul)",
+      "lat": 36.359444,
+      "lng": 43.152778,
+      "score": 1000,
+      "sources": [
+        {
+          "ref": "Wikidata Q5680; Pleiades 874621 (UNESCO Tentative List, 2000)",
+          "level": "B"
+        }
+      ]
+    }
+  ],
+  "geo": {
+    "lat": 36.359444,
+    "lng": 43.152778
+  },
+  "bibleRefs": [
+    "Gen 10:11",
+    "Gen 10:12",
+    "2 Kgs 19:36",
+    "Jonah 1:2",
+    "Nah 1:1",
+    "Matt 12:41"
+  ],
+  "notes": "Столица Новоассирийской империи на восточном берегу Тигра (совр. Мосул, холмы Куюнджик и Неби-Юнус); разрушена в 612 до н.э."
 }

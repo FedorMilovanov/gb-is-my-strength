@@ -39,11 +39,15 @@ for (const [engine,launcher] of [['chromium',chromium],['firefox',firefox],['web
   for (const [label,path] of routes) {
     const scenarios=engine==='chromium'?values:[['0.8',0.75],['1.1',1],['2',2]];
     for (const [raw,expected] of scenarios) {
-      const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
-      await ctx.addInitScript(({value})=>{
-        localStorage.setItem('gb:audio:rate',value);
-        localStorage.setItem('gbx-tts-rate',value);
-      },{value:raw});
+      // Seed once, before navigation. addInitScript also runs in child frames
+      // and can overwrite the normalized rate after the Reader has mounted.
+      const ctx=await browser.newContext({
+        viewport:{width:390,height:844},reducedMotion:'reduce',
+        storageState:{cookies:[],origins:[{
+          origin:new URL(base).origin,
+          localStorage:['gb:audio:rate','gbx-tts-rate'].map(name=>({name,value:raw})),
+        }]},
+      });
       const page=await ctx.newPage();
       try {
         const resp=await page.goto(base+path,{waitUntil:'domcontentloaded',timeout:30000});

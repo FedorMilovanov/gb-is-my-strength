@@ -86,7 +86,9 @@
 .heading-anchor[data-gb-heading-anchor-owner="native-v1"] {
   display: inline-grid;
   place-items: center;
-  margin-inline-start: .4rem;
+  min-width: 28px;
+  min-height: 28px;
+  margin-inline-start: .2rem;
   color: inherit;
   opacity: .42;
   text-decoration: none;
@@ -97,6 +99,12 @@
 .heading-anchor[data-gb-heading-anchor-owner="native-v1"]:focus-visible,
 .heading-anchor[data-gb-heading-anchor-owner="native-v1"].copied {
   opacity: 1;
+}
+
+[data-gb-scroll-region="1"]:focus-visible {
+  outline: 2px solid var(--color-accent-strong, var(--color-accent, #7a2e2e));
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 
 @media (max-width: 768px) {
@@ -111,10 +119,49 @@
   }
 }
 
+html[data-reader-theme="sepia"] .related-articles__tag {
+  color: #6d3624;
+  opacity: 1;
+}
+
+html[data-reader-theme="sepia"] .manuscript-quote--bilingual .mq-translation-reference {
+  opacity: 1;
+  color: var(--color-text-muted, #6b583f);
+}
+
+html[data-reader-theme="sepia"] .article-body table.compare-table thead th,
+html[data-reader-theme="sepia"] .article-body table thead th {
+  color: #6d3624;
+  opacity: 1;
+}
+
 @media print {
   .gb-strategic-map-popover,
   .gb-anchor-copy-toast,
   .heading-anchor[data-gb-heading-anchor-owner="native-v1"] {
     display: none !important;
   }
+}
+
+
+/* Readable server-rendered FAQ, including native-entry delivery failure. */
+.faq-accordion .faq-accordion__item > .faq-accordion__q[data-gb-faq-static]:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.faq-accordion .faq-accordion__q[data-gb-faq-static]:disabled .faq-accordion__icon {
+  visibility: hidden;
+}
+.faq-accordion .faq-accordion__item > .faq-accordion__q[data-gb-faq-static]:disabled + .faq-accordion__body {
+  max-height: none;
+  grid-template-rows: 1fr;
+  overflow: visible;
+  pointer-events: auto;
+  transition: none;
+}
+.faq-accordion .faq-accordion__item > .faq-accordion__q[data-gb-faq-static]:disabled + .faq-accordion__body .faq-accordion__body-inner {
+  overflow: visible;
+  padding-bottom: 16px;
+  pointer-events: auto;
+  transition: none;
 }

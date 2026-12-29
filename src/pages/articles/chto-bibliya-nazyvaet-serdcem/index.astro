@@ -2,8 +2,8 @@
 import ChtoBibliyaPageHead from '@/components/article-pilots/chto-bibliya-nazyvaet-serdcem/ChtoBibliyaPageHead.astro';
 import ChtoBibliyaBody from '@/components/article-pilots/chto-bibliya-nazyvaet-serdcem/ChtoBibliyaBody.astro';
 import HeartSeriesSocialMeta from '@/components/article-pilots/_shared/heart/HeartSeriesSocialMeta.astro';
-import { heartProgress } from '@/components/article-pilots/_shared/heartSeriesData';
-const hp = heartProgress('prolog');
+import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
+const p = HARD_TEXTS_SERIES.pages['prolog'];
 ---
 <!DOCTYPE html>
 <html lang="ru">
@@ -11,7 +11,7 @@ const hp = heartProgress('prolog');
     <ChtoBibliyaPageHead />
     <HeartSeriesSocialMeta />
   </head>
-  <body class="gbs-world" data-gbs2-series="hard-texts" data-gbs2-done-min={hp.doneMin} data-gbs2-part-min={hp.partMin} data-gbs2-total-min={hp.totalMin}>
+  <body class="gbs-world" data-gbs2-series="hard-texts" data-gbs2-done-min={p.readingProgressDoneMin} data-gbs2-part-min={p.readingProgressPartMin} data-gbs2-total-min={p.readingProgressTotalMin}>
     <ChtoBibliyaBody />
   </body>
 </html>

@@ -14,6 +14,7 @@
   ],
   "assessment": "evil",
   "relations": {
-    "dynasty": "davidic"
+    "dynasty": "davidic",
+    "successor": "athaliah"
   }
 }

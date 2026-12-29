@@ -20,7 +20,6 @@ const jsonLd = {
   ogType="website"
   robots="noindex, follow"
   bodyClass="page-izbrannoe"
-  legacyStylesheets={["/css/home.css"]}
   mainClass="izbrannoe-main"
   jsonLd={jsonLd}
 >
@@ -29,6 +28,12 @@ const jsonLd = {
       <p class="izbrannoe-kicker">Личное</p>
       <h1>Избранное</h1>
       <p class="izbrannoe-sub" id="izbrannoeCount"></p>
+      <!-- GBS-FAVORITES-STATUS-ANNOUNCEMENT: удаление карточки и очистка списка
+           были молчаливыми для скринридера (WCAG 4.1.3): видимый счётчик
+           #izbrannoeCount не объявляется, а удалённый узел исчезает вместе с
+           фокусом. Отдельный live-регион сообщает результат операции, не
+           меняя вёрстку. -->
+      <p class="sr-only" id="izbrannoeStatus" role="status" aria-live="polite" aria-atomic="true"></p>
     </header>
 
     <div class="izbrannoe-empty" id="izbrannoeEmpty" hidden>
@@ -61,8 +66,8 @@ const jsonLd = {
       schemaVersion: number;
       list(): FavoriteRecord[];
       normalizePath(value: unknown): string | null;
-      remove(path: string, options?: { source?: string }): unknown;
-      clear(options?: { source?: string }): unknown;
+      remove(path: string, options?: { source?: string }): Promise<{error?: string|null}>;
+      clear(options?: { source?: string }): Promise<{error?: string|null}>;
       subscribe(listener: () => void): unknown;
     };
 
@@ -72,6 +77,27 @@ const jsonLd = {
     const count = document.getElementById('izbrannoeCount');
     const actions = document.getElementById('izbrannoeActions');
     const clearBtn = document.getElementById('izbrannoeClear');
+    const status = document.getElementById('izbrannoeStatus');
+
+    // Focus and announcements survive the re-render that removes the row the
+    // user was standing on: the live region carries the outcome, the moves
+    // below keep the keyboard caret inside the list.
+    function announce(message: string) {
+      if (!status) return;
+      status.textContent = '';
+      status.textContent = message;
+    }
+
+    function focusAfterRemoval(index: number) {
+      if (!grid) return;
+      const remaining = Array.from(grid.querySelectorAll<HTMLButtonElement>('.izbrannoe-card__remove'));
+      if (remaining.length) {
+        remaining[Math.min(Math.max(index, 0), remaining.length - 1)].focus();
+        return;
+      }
+      const cta = document.querySelector<HTMLAnchorElement>('#izbrannoeEmpty .izbrannoe-cta');
+      if (cta) cta.focus();
+    }
 
     function ruPlural(value: number, one: string, few: string, many: string): string {
       const modulo = Math.abs(value) % 100;
@@ -178,7 +204,12 @@ const jsonLd = {
         removeButton.type = 'button';
         removeButton.className = 'izbrannoe-card__remove';
         removeButton.dataset.path = normalized;
-        removeButton.setAttribute('aria-label', 'Убрать из избранного');
+        // GBS-FAVORITES-REMOVE-NAME: у каждой карточки одна и та же подпись
+        // «Убрать из избранного» — в списке ссылок и в rotor'е кнопок
+        // скринридер читал N одинаковых имён без названия материала. Видимый
+        // текст «Убрать» остаётся в начале имени, поэтому 2.5.3 выполняется.
+        const removeTitle = String(favorite.title || '').trim();
+        removeButton.setAttribute('aria-label', removeTitle ? `Убрать из избранного: ${removeTitle}` : 'Убрать из избранного');
         removeButton.textContent = 'Убрать';
         footer.append(openLink, removeButton);
         body.appendChild(footer);
@@ -191,15 +222,60 @@ const jsonLd = {
       const store = favoriteWindow.GBFavoriteStore;
       if (!store || !grid || !clearBtn) return;
       store.subscribe(render);
-      grid.addEventListener('click', (event) => {
+      let mutating = false;
+      grid.addEventListener('click', async (event) => {
         const target = event.target;
         const removeButton = target instanceof Element ? target.closest('.izbrannoe-card__remove') : null;
-        if (!removeButton) return;
-        store.remove(removeButton.getAttribute('data-path') || '', { source: 'favorites-page' });
+        if (!(removeButton instanceof HTMLButtonElement) || removeButton.disabled) return;
+        if (mutating) return;
+        // GBS-FAVORITES-FOCUS-SURVIVES-REMOVE: `disabled = true` on the button
+        // that currently owns focus blurred it to <body> before the row was even
+        // gone, and the re-render then removed the node for good — after one
+        // «Убрать» the next Tab restarted from the top of the page. A re-entrancy
+        // flag blocks double submits without ever touching focus.
+        mutating = true;
+        removeButton.setAttribute('aria-busy', 'true');
+        const card = removeButton.closest('.izbrannoe-card');
+        const rows = Array.from(grid.querySelectorAll('.izbrannoe-card'));
+        const index = rows.indexOf(card as Element);
+        const title = card?.querySelector('.izbrannoe-card__title')?.textContent?.trim() || 'материал';
+        try {
+          const result = await store.remove(removeButton.getAttribute('data-path') || '', { source: 'favorites-page' });
+          // Release the guard as soon as the store settles: the focus move below
+          // waits for a paint and must never swallow the next intentional click.
+          mutating = false;
+          if (result?.error) {
+            announce('Не удалось убрать статью из избранного.');
+            alert('Не удалось убрать статью. Данные изменились или хранилище недоступно.');
+            removeButton.focus();
+            return;
+          }
+          announce(`Убрано из избранного: ${title}.`);
+          // render() runs synchronously inside store.remove(), so the surviving
+          // row already exists at this point and focus can move in the same task.
+          focusAfterRemoval(index);
+        } finally {
+          mutating = false;
+          removeButton.removeAttribute('aria-busy');
+        }
       });
-      clearBtn.addEventListener('click', () => {
+      clearBtn.addEventListener('click', async () => {
         if (!confirm('Удалить все статьи из избранного?')) return;
-        store.clear({ source: 'favorites-page' });
+        if (mutating) return;
+        mutating = true;
+        try {
+          const result = await store.clear({ source: 'favorites-page' });
+          mutating = false;
+          if (result?.error) {
+            announce('Не удалось очистить избранное.');
+            alert('Не удалось очистить избранное. Данные изменились или хранилище недоступно.');
+            return;
+          }
+          announce('Избранное очищено.');
+          focusAfterRemoval(0);
+        } finally {
+          mutating = false;
+        }
       });
       render();
     }
@@ -209,16 +285,29 @@ const jsonLd = {
   </script>
 
   <style is:global>
-    /* ── /izbrannoe/ premium (uses home.css vars: --h-bg/--h-ink/--h-accent/--h-border/--f-*) ── */
-    body.page-izbrannoe{background:var(--h-bg,#f8f5f0);color:var(--h-ink,#1a1714)}
+    /* ── /izbrannoe/ premium ────────────────────────────────────────────────
+       This page used to pull the whole legacy css/home.css bundle just for its
+       --h-… and --f-… tokens. That bundle also carries the legacy .h-navbar rules,
+       which matched the shared Astro header and reshaped it: at >=1280px the
+       nav wrapped onto a second row, sat 14px above the brand baseline and
+       painted the bar with the legacy glass background. The tokens below are
+       the same values home.css declared, so the page keeps its palette without
+       loading a stylesheet that forks the site chrome. */
+    body.page-izbrannoe{
+      --h-bg:#f8f5f0;--h-ink:#1a1714;--h-accent:#7c2d2d;--h-accent-dim:#9b3c3c;
+      --h-muted:#6b645e;--h-border:#e4ddd5;--h-surface:#f3ede5;--h-glass:rgba(248,245,240,.72);
+      --f-serif:"Playfair Display",Georgia,serif;--f-body:"Cormorant Garamond",Georgia,serif;
+      --f-ui:"Inter",system-ui,sans-serif;
+      background:var(--h-bg);color:var(--h-ink);
+    }
+    html.dark body.page-izbrannoe{
+      --h-bg:#171411;--h-ink:#f5ede0;--h-accent:#d97a6c;--h-accent-dim:#e08c80;
+      --h-muted:#a8a29e;--h-border:#2e2923;--h-surface:#1e1a16;--h-glass:rgba(23,20,17,.72);
+    }
     body.page-izbrannoe .astro-shell{min-height:100vh;display:flex;flex-direction:column}
-    /* Header: home.css даёт .h-navbar (fixed) и .h-nav-links; добираем brand и отступ */
-    body.page-izbrannoe .h-navbar{position:sticky;top:0;background:var(--h-glass,rgba(248,245,240,.85));backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--h-border);padding:0 clamp(16px,4vw,32px);gap:18px;justify-content:space-between}
-    body.page-izbrannoe .h-brand{font-family:var(--f-serif,Georgia,serif);font-size:16px;font-weight:700;color:var(--h-ink);text-decoration:none;white-space:nowrap;letter-spacing:.01em}
-    body.page-izbrannoe .h-brand:hover{color:var(--h-accent)}
-    body.page-izbrannoe .astro-header__nav{flex:1;display:flex;justify-content:center}
-    body.page-izbrannoe .mobile-controls{display:inline-flex;align-items:center;gap:8px}
-    @media (max-width:720px){ body.page-izbrannoe .astro-header__nav{display:none} }
+    /* Header ink for this page is declared once in Header.astro (--header-ink
+       reads --h-ink for body.page-izbrannoe), so brand, nav links and the
+       theme glyph all follow the same token instead of being re-coloured here. */
 
     .izbrannoe-main{max-width:1080px;width:100%;margin:0 auto;padding:clamp(28px,5vw,56px) clamp(16px,4vw,32px) 72px;flex:1}
     .izbrannoe-head{margin-bottom:30px}

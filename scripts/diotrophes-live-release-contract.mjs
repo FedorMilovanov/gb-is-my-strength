@@ -11,14 +11,13 @@ const EXPECTED_SHARED_READER_LINKS = [
   'https://www.childabuseroyalcommission.gov.au/case-studies/case-study-18-australian-christian-churches',
   'https://www.childabuseroyalcommission.gov.au/media-releases/findings-released-australian-christian-churches-and-affiliated-pentecostal-churches',
   'https://www.churchofengland.org/media/press-releases/concerns-substantiated-mike-pilavachi-investigation',
-  'https://www.thejourney.org/about/our-story-new',
 ].sort();
+const HISTORICAL_JOURNEY_URL = 'https://www.thejourney.org/about/our-story-new';
 const STALE_READER_LINKS = [
   'https://www.thejourney.org/our-story',
   'https://www.iicsa.org.uk/reports-recommendations/publications/investigation/child-protection-religious-organisations-and-settings.html',
 ];
 const CANONICAL_BASE_READER_LINKS = [
-  'https://www.thejourney.org/about/our-story-new',
   'https://www.gov.uk/government/publications/independent-inquiry-into-child-sexual-abuse-child-protection-in-religious-organisations-and-settings',
 ];
 const FULL_SHA_RE = /^[a-f0-9]{40}$/;
@@ -187,6 +186,7 @@ function expectedFromGeneric(generic) {
     controlPlaneSha: normalize(generic.controlPlaneSha).toLowerCase(),
     runId: Number(generic.workflowRunId),
     runAttempt: Number(generic.workflowRunAttempt),
+    producerAttempt: Object.hasOwn(generic, 'producer') ? generic.producer?.runAttempt : Number(generic.workflowRunAttempt),
     candidateId: normalize(generic.candidate?.id),
     candidateDigest: normalize(generic.candidate?.digest),
     immutablePath: normalize(generic.candidate?.immutablePath),
@@ -196,6 +196,14 @@ function expectedFromGeneric(generic) {
   assert.match(expected.controlPlaneSha, FULL_SHA_RE, 'generic control-plane SHA is invalid');
   assert.ok(Number.isSafeInteger(expected.runId) && expected.runId > 0, 'generic run ID is invalid');
   assert.ok(Number.isSafeInteger(expected.runAttempt) && expected.runAttempt > 0, 'generic run attempt is invalid');
+  assert.ok(Number.isSafeInteger(expected.producerAttempt) && expected.producerAttempt > 0 && expected.producerAttempt <= expected.runAttempt, 'generic producer attempt is invalid');
+  if (Object.hasOwn(generic, 'producer')) {
+    assert.equal(generic.producer?.runId, expected.runId, 'generic producer run mismatch');
+    assert.ok(Number.isSafeInteger(generic.transportArtifact?.id) && generic.transportArtifact.id > 0, 'generic producer artifact ID is invalid');
+    assert.match(generic.transportArtifact?.digest || '', DIGEST_RE, 'generic producer transport digest is invalid');
+  }
+  assert.equal(expected.candidateId, `${expected.releaseSha}:${expected.runId}-${expected.producerAttempt}`, 'generic producer candidate ID mismatch');
+  assert.equal(expected.immutablePath, `/deployments/${expected.releaseSha}/${expected.runId}-${expected.producerAttempt}.json`, 'generic producer immutable path mismatch');
   assert.match(expected.candidateDigest, DIGEST_RE, 'generic candidate digest is invalid');
   assert.equal(evidence.releaseSha, expected.releaseSha, 'generic evidence release SHA mismatch');
   assert.equal(evidence.controlPlaneSha, expected.controlPlaneSha, 'generic evidence control-plane SHA mismatch');
@@ -213,7 +221,7 @@ function assertPointer(pointer, expected, label) {
   assert.equal(pointer.immutablePath, expected.immutablePath, `${label}: immutable path mismatch`);
   assert.equal(pointer.workflow?.name, 'Deploy to GitHub Pages', `${label}: workflow mismatch`);
   assert.equal(pointer.workflow?.runId, expected.runId, `${label}: run ID mismatch`);
-  assert.equal(pointer.workflow?.runAttempt, expected.runAttempt, `${label}: run attempt mismatch`);
+  assert.equal(pointer.workflow?.runAttempt, expected.producerAttempt, `${label}: producer attempt mismatch`);
   assert.equal(pointer.artifact?.candidateId, expected.candidateId, `${label}: candidate ID mismatch`);
   assert.equal(pointer.artifact?.digest, expected.candidateDigest, `${label}: candidate digest mismatch`);
 }
@@ -249,8 +257,14 @@ function inspectHtml(html, route) {
   assert.match(html, /\bid=(?:"|')faithful-witness-under-pressure(?:"|')/i, 'faithful witness section is missing');
   assert.match(html, /\bid=(?:"|')twenty-faithful-responses(?:"|')/i, 'twenty responses section is missing');
 
-  const baseLinks = externalLinks(extractElementById(html, 'sources'));
-  const supplementLinks = externalLinks(extractElementById(html, 'faithful-witness-sources'));
+  const baseSection = extractElementById(html, 'sources');
+  const supplementSection = extractElementById(html, 'faithful-witness-sources');
+  const baseLinks = externalLinks(baseSection);
+  const supplementLinks = externalLinks(supplementSection);
+  const historicLocatorMarker = 'data-locator-status="unavailable-404-2026-11-23"';
+  const historicalHrefMarker = `data-historical-href="${HISTORICAL_JOURNEY_URL}"`;
+  const baseJourneyDisabled = baseSection.includes(historicLocatorMarker) && baseSection.includes(historicalHrefMarker);
+  const supplementJourneyDisabled = supplementSection.includes(historicLocatorMarker) && supplementSection.includes(historicalHrefMarker);
   const allLinks = [...baseLinks, ...supplementLinks];
   const linkCounts = new Map();
   for (const href of allLinks) linkCounts.set(href, (linkCounts.get(href) || 0) + 1);
@@ -277,10 +291,17 @@ function inspectHtml(html, route) {
     supplement: 1,
     total: 2,
   }));
-  assert.equal(baseLinks.length, 40, `base source occurrence count mismatch: ${baseLinks.length}`);
-  assert.equal(supplementLinks.length, 33, `supplement source occurrence count mismatch: ${supplementLinks.length}`);
-  assert.equal(allLinks.length, 73, `source occurrence total mismatch: ${allLinks.length}`);
-  assert.equal(new Set(allLinks).size, 69, `unique source count mismatch: ${new Set(allLinks).size}`);
+  assert.ok(baseJourneyDisabled, 'historical Journey 404 marker missing from base bibliography');
+  assert.ok(!baseLinks.includes(HISTORICAL_JOURNEY_URL), 'confirmed Journey 404 advertised as a working base link');
+  if (supplementJourneyDisabled) assert.ok(!supplementLinks.includes(HISTORICAL_JOURNEY_URL), 'confirmed Journey 404 advertised as a working supplement link');
+  // Source arrays remain 40+33 entries. Rendered clickable links exclude the
+  // explicit 404 locator in the base, and also in the supplement after #2371.
+  const expectedSupplementLinks = supplementJourneyDisabled ? 32 : 33;
+  const expectedUniqueLinks = supplementJourneyDisabled ? 68 : 69;
+  assert.equal(baseLinks.length, 39, `base source occurrence count mismatch: ${baseLinks.length}`);
+  assert.equal(supplementLinks.length, expectedSupplementLinks, `supplement source occurrence count mismatch: ${supplementLinks.length}`);
+  assert.equal(allLinks.length, 39 + expectedSupplementLinks, `source occurrence total mismatch: ${allLinks.length}`);
+  assert.equal(new Set(allLinks).size, expectedUniqueLinks, `unique source count mismatch: ${new Set(allLinks).size}`);
   assert.deepEqual(duplicateReaderLinks, EXPECTED_SHARED_READER_LINKS, 'shared source overlap mismatch');
   assert.deepEqual(sharedLinks, expectedSharedLinks, 'shared source placement mismatch');
   assert.deepEqual(staleLinks, [], 'stale reader source URL is present');
@@ -305,6 +326,7 @@ function inspectHtml(html, route) {
       shared: sharedLinks,
       stale: staleLinks,
       canonicalBase: canonicalBaseLinks,
+      historicJourney: { baseDisabled: baseJourneyDisabled, supplementDisabled: supplementJourneyDisabled },
     },
     faithfulSections: true,
     draftLeak: false,
@@ -324,6 +346,8 @@ export async function verifyDiotrophesLiveRelease(options = {}) {
   const generic = readGenericReport(witnessDirectory);
   const expected = expectedFromGeneric(generic);
   if (process.env.EXPECTED_DEPLOY_RUN_ID) assert.equal(expected.runId, Number(process.env.EXPECTED_DEPLOY_RUN_ID), 'deploy run ID differs from workflow target');
+  if (process.env.EXPECTED_DEPLOY_RUN_ATTEMPT) assert.equal(expected.runAttempt, Number(process.env.EXPECTED_DEPLOY_RUN_ATTEMPT), 'deploy attempt differs from workflow target');
+  if (process.env.EXPECTED_GENERIC_EVIDENCE_FORMAT) assert.equal(Object.hasOwn(generic, 'producer') ? 'modern' : 'legacy', process.env.EXPECTED_GENERIC_EVIDENCE_FORMAT, 'generic evidence format differs from resolved artifact');
   if (process.env.EXPECTED_CONTROL_PLANE_SHA) assert.equal(expected.controlPlaneSha, normalize(process.env.EXPECTED_CONTROL_PLANE_SHA).toLowerCase(), 'control-plane SHA differs from workflow target');
 
   const report = {
@@ -335,6 +359,12 @@ export async function verifyDiotrophesLiveRelease(options = {}) {
     controlPlaneSha: expected.controlPlaneSha,
     workflowRunId: expected.runId,
     workflowRunAttempt: expected.runAttempt,
+    producer: { runId: expected.runId, runAttempt: expected.producerAttempt },
+    transportArtifact: generic.transportArtifact || null,
+    genericEvidenceArtifact: process.env.GENERIC_EVIDENCE_ARTIFACT_ID ? {
+      id: Number(process.env.GENERIC_EVIDENCE_ARTIFACT_ID),
+      digest: normalizeArtifactDigest(process.env.GENERIC_EVIDENCE_ARTIFACT_DIGEST),
+    } : null,
     candidateId: expected.candidateId,
     candidateDigest: expected.candidateDigest,
     route,

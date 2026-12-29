@@ -24,11 +24,27 @@
 
 const assert = require('node:assert/strict');
 
+function isTelemetryUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    if (!['http:', 'https:', 'wss:'].includes(url.protocol) || url.username || url.password || url.port) return false;
+    return /^(?:[a-z0-9-]+\.)*mc\.yandex\.(?:com|ru)$/i.test(url.hostname)
+      || url.hostname === 'hdrc.yandex.net' || url.hostname === 'mdd.yandex.net';
+  } catch {
+    return false;
+  }
+}
+
+// Compatibility for the structured REQUEST/HTTP strings used by catalog tests.
+// The first URL is the request URL, never a later URL inside its query or path.
 function isExternalTelemetryNetworkNoise(text) {
-  const value = String(text || '');
-  const yandexTelemetryHost = /(?:https?|wss):\/\/(?:(?:[^/\s'"]+\.)?mc\.yandex\.(?:com|ru)|(?:hdrc|mdd)\.yandex\.net)(?:[/:]|$)/i.test(value);
-  const networkFailure = /(?:WebSocket connection|Failed to load resource|net::ERR_|handshake|response code:\s*[45]\d\d|status(?: code)?[=:]?\s*[45]\d\d|HTTP\s+[45]\d\d|REQUEST\s)/i.test(value);
-  return yandexTelemetryHost && networkFailure;
+  const value = String(text || '').trim();
+  const index = value.search(/(?:https?|wss):\/\//i);
+  if (index < 0) return false;
+  const prefix = value.slice(0, index);
+  const url = value.slice(index);
+  return /^(?:REQUEST(?: [^\r\n]+)?|HTTP [45]\d\d [a-z]+) $/i.test(prefix)
+    && /^\S+$/.test(url) && isTelemetryUrl(url);
 }
 
 function isGenericResourceConsoleError(text) {
@@ -54,28 +70,56 @@ function createSuccessfulHeadRegistry() {
 function monitorRuntime(page, bucket, options = {}) {
   const isIgnoredConsole = typeof options.isIgnoredConsole === 'function' ? options.isIgnoredConsole : () => false;
   const headRegistry = createSuccessfulHeadRegistry();
+  const allowedResourceFailures = new Set();
+  const pendingResourceMessages = [];
+  function noteAllowedFailure(url, detail) {
+    allowedResourceFailures.add(url);
+    if (Array.isArray(options.networkDiagnostics)) options.networkDiagnostics.push({ url, detail });
+    for (let i = pendingResourceMessages.length - 1; i >= 0; i--) {
+      const entry = pendingResourceMessages[i];
+      if (entry.url !== url) continue;
+      const at = bucket.indexOf(entry.detail);
+      if (at >= 0) bucket.splice(at, 1);
+      pendingResourceMessages.splice(i, 1);
+    }
+  }
   page.on('pageerror', (error) => bucket.push(`pageerror: ${error.message}`));
   page.on('response', (response) => {
     headRegistry.noteResponse(response);
     if (response.status() < 400) return;
-    const detail = `HTTP ${response.status()} ${response.request().resourceType()} ${response.url()}`;
-    if (!isExternalTelemetryNetworkNoise(detail)) bucket.push(`response: ${detail}`);
+    const url = response.url();
+    const detail = `HTTP ${response.status()} ${response.request().resourceType()} ${url}`;
+    if (isTelemetryUrl(url)) noteAllowedFailure(url, detail);
+    else bucket.push(`response: ${detail}`);
   });
   page.on('requestfailed', (request) => {
     const failure = request.failure();
-    const detail = `REQUEST ${(failure && failure.errorText) || 'failed'} ${request.resourceType()} ${request.url()}`;
-    if (isExternalTelemetryNetworkNoise(detail)) return;
+    const url = request.url();
+    const detail = `REQUEST ${(failure && failure.errorText) || 'failed'} ${request.resourceType()} ${url}`;
+    if (isTelemetryUrl(url)) {
+      noteAllowedFailure(url, detail);
+      return;
+    }
     if (headRegistry.isKnownSuccessfulHeadAbort(request)) {
       if (Array.isArray(options.clientAborts)) options.clientAborts.push(detail);
+      noteAllowedFailure(url, detail);
       return;
     }
     bucket.push(`requestfailed: ${detail}`);
   });
   page.on('console', (message) => {
     const text = message.text();
-    if (isGenericResourceConsoleError(text)) return;
-    if (isExternalTelemetryNetworkNoise(text)) return;
     if (isIgnoredConsole(text, message)) return;
+    const locationUrl = (message.location?.() || {}).url || '';
+    // A console resource error is removable only when its exact resource URL
+    // has an allowed structured failure. No count/text-only anonymous waiver.
+    if (isGenericResourceConsoleError(text)) {
+      const detail = `console: ${text}${locationUrl ? ' [' + locationUrl + ']' : ''}`;
+      if (locationUrl && allowedResourceFailures.has(locationUrl)) return;
+      bucket.push(detail);
+      if (locationUrl) pendingResourceMessages.push({ url: locationUrl, detail });
+      return;
+    }
     bucket.push(`console: ${text}`);
   });
 }
@@ -126,7 +170,43 @@ assert.equal(isGenericResourceConsoleError('Uncaught TypeError: Failed to load r
     'a HEAD abort after an error status must remain fatal');
 }
 
+
+assert.equal(isExternalTelemetryNetworkNoise('REQUEST image https://mc.yandex.ru/watch/123'), true);
+for (const url of [
+  'http://127.0.0.1:4321/redirect?url=https://mdd.yandex.net/',
+  'https://unrelated.example/path/https://mc.yandex.ru/',
+  'https://mdd.yandex.net@unrelated.example/',
+  'https://mc.yandex.ru.evil.example/',
+  'https://mdd.yandex.net:444/',
+  'https://api.yandex.net/',
+]) {
+  assert.equal(isTelemetryUrl(url), false, url);
+  assert.equal(isExternalTelemetryNetworkNoise('REQUEST net::ERR_FAILED xhr ' + url), false, url);
+}
+{
+  const { EventEmitter } = require('node:events');
+  const page = new EventEmitter(), bucket = [], diagnostics = [];
+  monitorRuntime(page, bucket, { networkDiagnostics: diagnostics });
+  const provider = 'https://mdd.yandex.net/';
+  const local = 'http://127.0.0.1:4321/fail?url=' + provider;
+  const request = url => ({ url: () => url, method: () => 'GET', resourceType: () => 'fetch', failure: () => ({ errorText: 'net::ERR_FAILED' }) });
+  const consoleError = url => ({ text: () => 'Failed to load resource: net::ERR_FAILED', location: () => ({ url }) });
+  page.emit('console', consoleError(provider));
+  page.emit('requestfailed', request(provider));
+  assert.deepEqual(bucket, [], 'correlate console-before-network by exact URL');
+  page.emit('console', consoleError(provider));
+  assert.deepEqual(bucket, [], 'correlate network-before-console by exact URL');
+  page.emit('requestfailed', request(local));
+  page.emit('console', consoleError(local));
+  page.emit('console', consoleError(''));
+  page.emit('pageerror', new Error('application crashed at ' + provider));
+  page.emit('response', { request: () => request(local), url: () => local, status: () => 404 });
+  assert.equal(bucket.length, 5, 'local network, local console, anonymous console, pageerror and HTTP 404 remain fatal');
+  assert.equal(diagnostics.length, 1, 'allowed structured failures remain recorded');
+}
+
 module.exports = {
+  isTelemetryUrl,
   isExternalTelemetryNetworkNoise,
   isGenericResourceConsoleError,
   createSuccessfulHeadRegistry,

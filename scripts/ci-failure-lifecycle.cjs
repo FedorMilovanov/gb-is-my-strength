@@ -28,10 +28,16 @@ function formatBytes(value) {
 
 async function paginate(github, method, parameters) {
   if (typeof github.paginate === 'function') {
-    return github.paginate(method, parameters);
+    const rows = await github.paginate(method, parameters);
+    if (!Array.isArray(rows)) throw new Error('Unrecognized paginated response');
+    return rows;
   }
   const response = await method(parameters);
-  return Array.isArray(response && response.data) ? response.data : [];
+  const data = response && response.data;
+  const rows = Array.isArray(data) ? data : data?.jobs ?? data?.artifacts;
+  if (!Array.isArray(rows)) throw new Error('Unrecognized API response');
+  if (data?.total_count > rows.length) throw new Error('Incomplete unpaginated evidence');
+  return rows;
 }
 
 function repositoryName(context) {
@@ -46,11 +52,11 @@ async function collectEvidence({ github, context, workflowRun }) {
   let artifacts = [];
 
   try {
-    jobs = await paginate(github, github.rest.actions.listJobsForWorkflowRun, {
+    jobs = await paginate(github, github.rest.actions.listJobsForWorkflowRunAttempt, {
       owner,
       repo,
       run_id: workflowRun.id,
-      filter: 'latest',
+      attempt_number: workflowRun.run_attempt,
       per_page: 100,
     });
   } catch (error) {
@@ -69,6 +75,16 @@ async function collectEvidence({ github, context, workflowRun }) {
   }
 
   const failedJobs = jobs
+    .filter((job) => {
+      if (!job || !Number.isSafeInteger(job.id) || job.id <= 0 ||
+          (job.run_id != null && job.run_id !== workflowRun.id) ||
+          (job.run_attempt != null && job.run_attempt !== workflowRun.run_attempt) ||
+          (job.head_sha != null && job.head_sha !== workflowRun.head_sha)) {
+        errors.push('Jobs API: conflicting or invalid job identity');
+        return false;
+      }
+      return true;
+    })
     .filter((job) => {
       if (FAILED_STEP_CONCLUSIONS.has(job && job.conclusion)) return true;
       return Array.isArray(job && job.steps)
@@ -89,12 +105,22 @@ async function collectEvidence({ github, context, workflowRun }) {
     }));
 
   const visibleArtifacts = artifacts
-    .filter((artifact) => artifact && !artifact.expired)
+    .filter((artifact) => {
+      if (!artifact || artifact.expired) return false;
+      if (!Number.isSafeInteger(artifact.id) || artifact.id <= 0 ||
+          (artifact.workflow_run?.id != null && artifact.workflow_run.id !== workflowRun.id) ||
+          (artifact.workflow_run?.head_sha != null && artifact.workflow_run.head_sha !== workflowRun.head_sha)) {
+        errors.push('Artifacts API: conflicting or invalid artifact identity');
+        return false;
+      }
+      return true;
+    })
     .map((artifact) => ({
       id: asPositiveInteger(artifact.id),
       name: safeText(artifact.name, 'unnamed artifact'),
       sizeInBytes: asPositiveInteger(artifact.size_in_bytes),
       createdAt: artifact.created_at || null,
+      attemptProvenance: 'unverified',
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -103,7 +129,7 @@ async function collectEvidence({ github, context, workflowRun }) {
 
 function emitEvidence({ core, workflowRun, evidence }) {
   const runId = asPositiveInteger(workflowRun && workflowRun.id);
-  const attempt = asPositiveInteger(workflowRun && workflowRun.run_attempt, 1);
+  const attempt = workflowRun.run_attempt;
   const heading = [
     `CI diagnostic: ${safeText(workflowRun && workflowRun.name)}`,
     `conclusion=${safeText(workflowRun && workflowRun.conclusion)}`,
@@ -114,7 +140,9 @@ function emitEvidence({ core, workflowRun, evidence }) {
   ].join(' | ');
   core.warning(heading);
 
-  if (!evidence.failedJobs.length) {
+  if (!evidence.failedJobs.length && evidence.errors.length) {
+    core.warning('Failure evidence incomplete; root cause remains unknown.');
+  } else if (!evidence.failedJobs.length) {
     core.warning('Workflow failed, but the Jobs API returned no failed job/step; inspect the exact run before assigning root cause.');
   } else {
     for (const job of evidence.failedJobs) {
@@ -127,7 +155,7 @@ function emitEvidence({ core, workflowRun, evidence }) {
 
   if (evidence.artifacts.length) {
     for (const artifact of evidence.artifacts) {
-      core.info(`Diagnostic artifact: ${artifact.name} — ID ${artifact.id}, ${formatBytes(artifact.sizeInBytes)}, created ${safeText(artifact.createdAt)}`);
+      core.info(`Run-level artifact (attempt unverified): ${artifact.name} — ID ${artifact.id}, ${formatBytes(artifact.sizeInBytes)}, created ${safeText(artifact.createdAt)}`);
     }
   } else {
     core.info('No unexpired diagnostic artifacts were returned for this run.');
@@ -156,6 +184,14 @@ async function runDiagnostics({ github, context, core, workflowRun }) {
     return { action: 'ignored-non-failure' };
   }
 
+  if (!Number.isSafeInteger(workflowRun.id) || workflowRun.id <= 0 ||
+      !Number.isSafeInteger(workflowRun.run_attempt) || workflowRun.run_attempt <= 0 ||
+      !/^[a-f0-9]{40}$/.test(workflowRun.head_sha || '') ||
+      !workflowRun.head_repository?.full_name) {
+    core.warning('Missing or invalid workflow identity; no evidence collected.');
+    return { action: 'invalid-run-identity' };
+  }
+
   const evidence = await collectEvidence({ github, context, workflowRun });
   emitEvidence({ core, workflowRun, evidence });
 
@@ -163,7 +199,7 @@ async function runDiagnostics({ github, context, core, workflowRun }) {
     action: 'recorded-read-only',
     run: {
       id: asPositiveInteger(workflowRun && workflowRun.id),
-      attempt: asPositiveInteger(workflowRun && workflowRun.run_attempt, 1),
+      attempt: workflowRun.run_attempt,
       workflow: safeText(workflowRun && workflowRun.name),
       conclusion: safeText(workflowRun && workflowRun.conclusion),
       branch: safeText(workflowRun && workflowRun.head_branch),

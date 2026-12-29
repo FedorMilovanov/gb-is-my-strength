@@ -69,6 +69,16 @@ function runGit(args) {
   }).trim();
 }
 
+function diffPaths(args) {
+  // Preserve actual path names, old and new rename paths, and type changes.
+  const output = execFileSync('git', ['diff', '--no-renames', '--name-only', '-z', ...args], {
+    cwd: ROOT,
+    timeout: 30_000,
+  });
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+    .decode(output).split('\0').filter(Boolean);
+}
+
 function matchesPattern(file, pattern) {
   if (pattern.endsWith('/')) {
     return file === pattern.slice(0, -1) || file.startsWith(pattern);
@@ -103,25 +113,16 @@ function verifyCommit(ref, label) {
 function getRangeFiles(base, head) {
   verifyCommit(base, 'Base');
   verifyCommit(head, 'Head');
-  const output = runGit([
-    'diff',
-    '--name-only',
-    '--diff-filter=ACMRD',
-    base,
-    head,
-    '--',
-  ]);
-  return output ? output.split('\n').filter(Boolean) : [];
+  return diffPaths([base, head, '--']);
 }
 
 function getWorkingTreeFiles() {
   const files = new Set();
   for (const args of [
-    ['diff', '--name-only', '--cached', '--'],
-    ['diff', '--name-only', '--'],
+    ['--cached', '--'],
+    ['--'],
   ]) {
-    const output = runGit(args);
-    if (output) output.split('\n').filter(Boolean).forEach((file) => files.add(file));
+    diffPaths(args).forEach(file => files.add(file));
   }
   return [...files];
 }

@@ -21,7 +21,11 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       <h1>Обновления исследований</h1>
       <p>На этой странице собраны только содержательные изменения уже опубликованных работ: новые проверяемые свидетельства, исправления фактических ошибок и пересмотр выводов. Опечатки и технические правки сюда не попадают. Первоначальные адреса статей остаются прежними.</p>
     </header>
-    <section aria-label="Опубликованные обновления" data-update-archive>
+    <section aria-labelledby="updates-archive-title" data-update-archive>
+      {/* The archive needs a real heading: without it the card titles (h3) jump
+          from the page h1 and screen-reader users lose the section landmark
+          name. The heading is visually hidden so the design stays intact. */}
+      <h2 class="sr-only" id="updates-archive-title">Опубликованные обновления</h2>
       {publishedEditorialUpdates.length ? (
         <>
           <div class="editorial-updates-page__filters" role="group" aria-label="Типы обновлений">
@@ -85,7 +89,7 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
     text-align: left;
   }
   .editorial-updates-page nav { font: 600 13px/1.5 var(--f-ui,system-ui,sans-serif); margin: 0 0 clamp(44px, 5vw, 72px); color:var(--ed-muted); }
-  .editorial-updates-page nav a { color:var(--ed-accent); }
+  .editorial-updates-page nav a { display:inline-flex; align-items:center; min-height:32px; padding:4px 2px; margin:-4px -2px; color:var(--ed-accent); }
   .editorial-updates-page__eyebrow { margin:0; font: 700 12px/1.5 var(--f-ui,system-ui,sans-serif); text-transform:uppercase; letter-spacing:.16em; color:var(--ed-accent); }
   .editorial-updates-page h1 { margin:15px 0 20px; font-size:clamp(34px,5vw,60px); line-height:1.1; color:var(--ed-ink); text-wrap:balance; }
   .editorial-updates-page header>p:last-child {
@@ -95,6 +99,17 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
   }
   .editorial-updates-page__filters {
     display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;
+  }
+  /* Fade only the edge that hides chips; the script writes the data attributes
+     from the real scroll geometry, so a row that fits is never faded. */
+  .editorial-updates-page__filters[data-edge-end="1"] {
+    mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 20px),transparent 100%);
+  }
+  .editorial-updates-page__filters[data-edge-start="1"] {
+    mask-image:linear-gradient(to right,transparent 0,#000 20px);
+  }
+  .editorial-updates-page__filters[data-edge-start="1"][data-edge-end="1"] {
+    mask-image:linear-gradient(to right,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);
   }
   .editorial-updates-page__filters button {
     flex:0 0 auto; min-height:44px; display:inline-flex; align-items:center;
@@ -126,9 +141,11 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
     .editorial-updates-page nav { margin-bottom:38px; }
     .editorial-updates-page__filters {
       flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
-      white-space:nowrap; padding:3px 2px 14px;
+      white-space:nowrap; padding:6px 0 8px; scroll-padding-inline:10px;
+      overscroll-behavior-x:contain;
     }
     .editorial-updates-page__filters::-webkit-scrollbar { display:none; }
+    .editorial-updates-page__filters::after { content:''; flex:0 0 8px; }
     .editorial-updates-page__list {
       scroll-margin-top:108px;
       display:flex; flex-wrap:nowrap; gap:12px; overflow-x:auto;
@@ -155,14 +172,6 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       font-variant-numeric:tabular-nums;
     }
   }
-  @media (max-width:360px) {
-    .editorial-updates-page__filters {
-      mask-image:linear-gradient(to right,#000 0%,#000 calc(100% - 12px),transparent);
-    }
-    .editorial-updates-page__filters.has-scrolled-start {
-      mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent);
-    }
-  }
   @media (prefers-reduced-motion:reduce) {
     .editorial-updates-page__list { scroll-behavior:auto!important; }
   }
@@ -185,20 +194,59 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
     const next = root.querySelector('[data-update-next]');
     const counter = root.querySelector('[data-update-counter]');
     if (!viewport || !slides.length || !prev || !next || !counter) return;
+    // Below 760px the chip row scrolls sideways. Mark the edges that really
+    // hide content so the fade is neither missing (clipped label) nor a lie
+    // (fade on a row that fits).
     const filterStrip = filters[0]?.parentElement;
-    const paintFilterEdge = () => filterStrip?.classList.toggle('has-scrolled-start',filterStrip.scrollLeft > 4);
-    filterStrip?.addEventListener('scroll',paintFilterEdge,{passive:true});
-    paintFilterEdge();
+    const paintFilterEdges = () => {
+      if (!filterStrip) return;
+      const hidden = filterStrip.scrollWidth - filterStrip.clientWidth;
+      filterStrip.dataset.edgeStart = filterStrip.scrollLeft > 2 ? '1' : '0';
+      filterStrip.dataset.edgeEnd = hidden > 2 && filterStrip.scrollLeft < hidden - 2 ? '1' : '0';
+    };
+    // A half-visible chip must become fully readable once it is the selected
+    // filter: centre it without moving the page.
+    const revealFilter = (button) => {
+      if (!filterStrip) return;
+      const strip = filterStrip.getBoundingClientRect();
+      const chip = button.getBoundingClientRect();
+      const inset = 10;
+      if (chip.left >= strip.left + inset && chip.right <= strip.right - inset) return;
+      filterStrip.scrollLeft += chip.left - strip.left - (strip.width - chip.width) / 2;
+      paintFilterEdges();
+    };
+    filterStrip?.addEventListener('scroll',paintFilterEdges,{passive:true});
+    paintFilterEdges();
+    if (typeof ResizeObserver === 'function' && filterStrip) {
+      new ResizeObserver(paintFilterEdges).observe(filterStrip);
+    }
 
     let shown = slides.slice();
     let active = 0;
     const mobile = () => window.matchMedia('(max-width:760px)').matches;
     const reducedMotion = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+    // GBS-UPDATES-PAGER-FOCUS: на первой и последней записи нажатая кнопка
+    // становится disabled, а Chrome снимает с неё фокус в <body> — клавиатурный
+    // читатель терял место в архиве и следующий Tab начинал со шапки. Пока в
+    // паре есть рабочая стрелка, фокус переезжает на неё; если обе выключены
+    // (одна запись), он остаётся на самом региона-карусели.
+    function keepPagerFocus(target) {
+      if (!mobile() || !target || !target.disabled) return;
+      const other = target === prev ? next : prev;
+      if (other && !other.disabled) other.focus();
+      else viewport.focus();
+    }
+
     function paint() {
-      counter.textContent = (shown.length ? active + 1 : 0) + ' / ' + shown.length;
+      const label = (shown.length ? active + 1 : 0) + ' / ' + shown.length;
+      // Одинаковый текст не переписываем: лишняя мутация внутри aria-live
+      // региона — это лишняя работа для скринридера на каждом кадре.
+      if (counter.textContent !== label) counter.textContent = label;
+      const pressed = document.activeElement === prev ? prev : document.activeElement === next ? next : null;
       prev.disabled = !mobile() || active <= 0;
       next.disabled = !mobile() || active >= shown.length - 1;
+      if (pressed) keepPagerFocus(pressed);
       if (mobile()) viewport.setAttribute('aria-roledescription', 'карусель');
       else viewport.removeAttribute('aria-roledescription');
     }
@@ -221,9 +269,15 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       if (!shown.length) return;
       active = Math.max(0, Math.min(shown.length - 1, index));
       if (mobile()) {
+        const smooth = animate && !reducedMotion();
+        if (smooth) {
+          animating = true;
+          window.clearTimeout(animTimer);
+          animTimer = window.setTimeout(() => { animating = false; settle(); }, 700);
+        }
         viewport.scrollTo({
           left: shown[active].offsetLeft - shown[0].offsetLeft,
-          behavior: animate && !reducedMotion() ? 'smooth' : 'auto',
+          behavior: smooth ? 'smooth' : 'auto',
         });
       }
       paint();
@@ -241,6 +295,13 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
     let touching = false;
     let settled = 0;
     let settleTimer = 0;
+    // GBS-UPDATES-SCROLL-DRIFT: пока идёт собственный smooth-скролл к соседней
+    // записи, промежуточные кадры давали «полупуть» — nearestSlide() успевал
+    // объявить соседнюю запись, live-счётчик мигал 2 / 2 → 1 / 2 → 2 / 2, а
+    // пара кнопок по очереди становилась disabled. Пока анимация наша, кадры
+    // игнорируются, и состояние публикуется один раз — в конце.
+    let animating = false;
+    let animTimer = 0;
     const nearestSlide = () => {
       const left = viewport.getBoundingClientRect().left;
       let winner = 0, distance = Infinity;
@@ -281,9 +342,18 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       touching = false;
       scheduleSettle();
     }, { passive: true });
-    viewport.addEventListener('scrollend', settle);
+    viewport.addEventListener('scrollend', () => {
+      if (animating) {
+        animating = false;
+        window.clearTimeout(animTimer);
+        settle();
+        return;
+      }
+      settle();
+    });
     viewport.addEventListener('scroll', () => {
       if (!mobile()) return;
+      if (animating) return;
       scheduleSettle();
       if (scheduled) return;
       scheduled = true;
@@ -302,6 +372,7 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       const selected = filter.dataset.updateFilter;
       filters.forEach((button) =>
         button.setAttribute('aria-pressed', String(button === filter)));
+      revealFilter(filter);
       shown = slides.filter((slide) =>
         selected === 'all' || slide.dataset.updateKind === selected);
       slides.forEach((slide) => { slide.hidden = !shown.includes(slide); });
@@ -342,6 +413,7 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
           paint();
         });
       }
+      paintFilterEdges();
       paint();
     }, { passive: true });
     paint();

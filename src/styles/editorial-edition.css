@@ -28,6 +28,9 @@ html.dark :is(.journal-edition, .articles-edition) {
   --je-rule: #354554;
   --je-muted: #bcb8af;
 }
+html[data-reader-theme="sepia"] :is(.journal-edition, .articles-edition) {
+  --je-gold: #755017;
+}
 :is(.journal-edition, .articles-edition) *, :is(.journal-edition, .articles-edition) *::before, :is(.journal-edition, .articles-edition) *::after { box-sizing: border-box; }
 :is(.journal-edition, .articles-edition) :is(h1, h2, h3, h4) { color: var(--je-ink); font-family: var(--je-serif); font-weight: 600; letter-spacing: -.025em; overflow-wrap: break-word; hyphens: auto; }
 :is(.journal-edition, .articles-edition) a { color: var(--je-ink); text-underline-offset: .2em; text-decoration-thickness: 1px; }

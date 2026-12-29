@@ -13,7 +13,7 @@ function pushUnique(list, value) {
 export const PUBLISHABLE_RUNTIME_POLICY = Object.freeze({
   personIdAuthority: 'curated-v1-id',
   materializedParentAuthorities: Object.freeze(['curated-v1-explicit-field']),
-  ignoredParentAuthorities: Object.freeze(['curated-v1-children-index']),
+  reviewGatedParentAuthorities: Object.freeze(['curated-v1-children-index']),
   materializedSpouseAuthorities: Object.freeze(['curated-v1-reciprocal-spouse']),
   nonTopologicalKinds: Object.freeze(['legal-parent']),
 });
@@ -24,9 +24,9 @@ export const PUBLISHABLE_RUNTIME_POLICY = Object.freeze({
  *
  * The current ReactFlow runtime is still person-centric (father/mother fields),
  * so only parent relations that came from explicit curated v1 father/mother
- * fields are materialized into topology. children-index relations remain
- * evidence-only until the relation-aware Atlas runtime lands. Legal parentage
- * likewise remains non-topological and must never become father.
+ * fields are materialized by default. A children-index mother relation may
+ * enter topology only with explicit reviewed direct-text evidence. Other
+ * children-index relations remain evidence-only; legal parentage never becomes father.
  */
 function publishableRelationKey(relation) {
   return `${relation.kind}:${relation.from}->${relation.to}:${relation.role ?? ''}`;
@@ -161,8 +161,19 @@ export function adaptPublishableGenealogy({ persons, relations }) {
         setParent(to.runtime, relation.role, from.runtime.id, relation);
         continue;
       }
-      invariant(PUBLISHABLE_RUNTIME_POLICY.ignoredParentAuthorities.includes(relation.authority),
+      invariant(PUBLISHABLE_RUNTIME_POLICY.reviewGatedParentAuthorities.includes(relation.authority),
         `Unclassified publishable parent authority: ${relation.authority}`);
+      const evidence = relation.evidence;
+      if (relation.role === 'mother' &&
+          evidence?.refsStatus === 'editorially-reviewed' &&
+          evidence.provenanceClass === 'direct-scripture-qualified' &&
+          evidence.assertion === 'explicit-qualified-textual' &&
+          evidence.confidence === 'certain' &&
+          evidence.directScripture === true && evidence.editorialPosition === 'text' &&
+          Array.isArray(evidence.refs) && evidence.refs.length > 0 &&
+          evidence.refs.every(ref => typeof ref === 'string' && ref.trim().length > 0)) {
+        setParent(to.runtime, relation.role, from.runtime.id, relation);
+      }
       continue;
     }
 

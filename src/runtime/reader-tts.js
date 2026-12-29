@@ -33,12 +33,15 @@
   // silent and the Vosk-vs-WebSpeech split went blind again — the exact
   // outage-invisibility the legacy comments warn about. Same counter,
   // same goal names, fire-and-forget.
-  const TTS_YM_ID = 108353327;
+  const TTS_YM_ID = 108779157;
   function reportTtsOutcome(engine) {
     try { window.ym && window.ym(TTS_YM_ID, 'reachGoal', 'tts_engine_selected', { engine }); } catch {}
   }
   function reportTtsIssue(reason) {
-    try { window.ym && window.ym(TTS_YM_ID, 'reachGoal', 'vosk_tts_failed', { reason }); } catch {}
+    // Only a coarse operational category is reported; never send engine error
+    // text, URLs, provider messages, or any text derived from the reader.
+    const category = /warmup/i.test(String(reason)) ? 'warmup' : /chunk_playback/i.test(String(reason)) ? 'playback' : /synth_stall/i.test(String(reason)) ? 'stall' : 'other';
+    try { window.ym && window.ym(TTS_YM_ID, 'reachGoal', 'vosk_tts_failed', { category }); } catch {}
   }
 
   const state = {
@@ -71,6 +74,9 @@
     voskChunks: 0,
     lastError: null,
     outcomeReported: false,
+    nativePlaybackStarted: false,
+    nativePlaybackError: null,
+    voskPlaybackStarted: false,
   };
 
   function clamp(value, min, max) {
@@ -122,6 +128,14 @@
     return 'Озвучить статью';
   }
 
+  function speechAvailability() {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return 'unavailable';
+    let voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch { return 'available'; }
+    if (Array.isArray(voices) && voices.length > 0 && !pickRussianVoice()) return 'no-voice';
+    return 'available';
+  }
+
   function snapshot() {
     return {
       version: VERSION,
@@ -134,7 +148,15 @@
       progress: progressFor(),
       synthesisProgress: state.voskSynthesisProgress,
       error: state.lastError,
+      nativePlaybackStarted: !!state.nativePlaybackStarted,
+      nativePlaybackError: state.nativePlaybackError,
+      voskPlaybackStarted: !!state.voskPlaybackStarted,
+      speechAvailability: speechAvailability(),
     };
+  }
+
+  function dispatchPlaybackTruth() {
+    try { window.dispatchEvent(new CustomEvent('gb:tts-playback-truth', { detail: snapshot() })); } catch {}
   }
 
   function updateMediaSession(phase) {
@@ -426,6 +448,8 @@
     state.token += 1;
     try { window.speechSynthesis?.cancel(); } catch {}
     state.utterance = null;
+    state.nativePlaybackStarted = false;
+    state.voskPlaybackStarted = false;
     state.engine = 'vosk';
     state.pausedDuringStart = wasPaused;
     if (wasPaused) {
@@ -482,6 +506,10 @@
         if (!state.outcomeReported) {
           state.outcomeReported = true;
           reportTtsOutcome('vosk');
+        }
+        if (!state.voskPlaybackStarted && (!audio.paused || audio.currentTime > 0)) {
+          state.voskPlaybackStarted = true;
+          dispatchPlaybackTruth();
         }
         if (state.pausedDuringStart || state.phase === 'paused') {
           try { audio.pause(); } catch {}
@@ -580,9 +608,14 @@
     utterance.pitch = 1;
     if (state.voice) utterance.voice = state.voice;
     utterance.onstart = () => {
-      if (operation !== state.token || state.outcomeReported) return;
-      state.outcomeReported = true;
-      reportTtsOutcome('webspeech');
+      if (operation !== state.token) return;
+      state.nativePlaybackStarted = true;
+      state.nativePlaybackError = null;
+      if (!state.outcomeReported) {
+        state.outcomeReported = true;
+        reportTtsOutcome('webspeech');
+      }
+      dispatchPlaybackTruth();
     };
     utterance.onboundary = (event) => {
       if (operation !== state.token) return;
@@ -596,13 +629,23 @@
     utterance.onend = () => advance(operation);
     utterance.onerror = (event) => {
       if (event?.error === 'canceled' || event?.error === 'interrupted') return;
+      state.nativePlaybackStarted = false;
+      state.nativePlaybackError = String(event?.error || event || 'speech-error');
+      dispatchPlaybackTruth();
       fail(operation, event?.error || event);
     };
     state.utterance = utterance;
     state.engine = 'webspeech';
     setPhase('playing');
     followCurrentElement();
-    window.speechSynthesis.speak(utterance);
+    try {
+      window.speechSynthesis.speak(utterance);
+    } catch (error) {
+      state.nativePlaybackStarted = false;
+      state.nativePlaybackError = error instanceof Error ? error.message : String(error || 'speech-error');
+      dispatchPlaybackTruth();
+      fail(operation, error);
+    }
   }
 
   function speakVosk(operation, text) {
@@ -779,6 +822,9 @@
     state.totalChars = 0;
     state.lastError = null;
     state.outcomeReported = false;
+    state.nativePlaybackStarted = false;
+    state.nativePlaybackError = null;
+    state.voskPlaybackStarted = false;
     state.pausedDuringStart = false;
     state.voskSynthesisProgress = 0;
     setProgress(0);
@@ -815,6 +861,8 @@
     state.voskHandle = null;
     state.voskAudio = null;
     state.voskSynthesisProgress = 0;
+    state.nativePlaybackStarted = false;
+    state.voskPlaybackStarted = false;
   }
 
   function pause() {
@@ -873,10 +921,12 @@
     state.completedChars = 0;
     state.totalChars = 0;
     state.engine = null;
+    state.nativePlaybackError = null;
     state.pausedDuringStart = false;
     state.followElement = null;
     setProgress(0);
     setPhase('idle');
+    dispatchPlaybackTruth();
     if (!silent) {
       try { window.dispatchEvent(new CustomEvent('gb:reader-tts-stopped')); } catch {}
     }
@@ -927,6 +977,8 @@
       state.token += 1;
       try { window.speechSynthesis.cancel(); } catch {}
       state.utterance = null;
+      state.nativePlaybackStarted = false;
+      state.voskPlaybackStarted = false;
       state.engine = 'vosk';
       if (wasPaused) setPhase('paused');
       else {

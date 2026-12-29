@@ -5,6 +5,8 @@
  */
 import ledger from '../../data/editorial-updates.json';
 import searchManifest from '../../data/search-manifest.json';
+import pageOwnership from '../../migration/page-ownership.json';
+import { assertPublishedEditorialUpdate, hasExplicitUpdateDate } from './editorial-update-admission.mjs';
 
 export type EditorialUpdateKind = 'new-evidence' | 'correction' | 'expanded' | 'revised-conclusion';
 
@@ -40,12 +42,14 @@ const articleIndex = new Map(
     .map((item) => [item.url, item]),
 );
 const ids = new Set<string>();
+const productionRoutes = pageOwnership.routes as Record<string, { status?: string; publicationStatus?: string; publicationGate?: string }>;
 
 export const publishedEditorialUpdates: EditorialUpdate[] = (ledger.entries as RawEditorialUpdate[])
   .map((entry) => {
+    if (!['draft', 'published'].includes(entry.status)) throw new Error(`Unknown editorial update status: ${entry.id}`);
     if (ids.has(entry.id)) throw new Error(`Повтор editorial update id: ${entry.id}`);
     ids.add(entry.id);
-    if (!/^\d{4}-\d{2}-\d{2}T/.test(entry.date) || !Number.isFinite(Date.parse(entry.date))) {
+    if (!hasExplicitUpdateDate(entry.date)) {
       throw new Error(`Неверная дата редакционного обновления: ${entry.id}`);
     }
     if (!/^[a-z0-9-]+$/.test(entry.anchor) || !entry.articleUrl.startsWith('/') || !entry.articleUrl.endsWith('/')) {
@@ -58,11 +62,11 @@ export const publishedEditorialUpdates: EditorialUpdate[] = (ledger.entries as R
       throw new Error(`Незаполнено редакционное обновление: ${entry.id}`);
     }
     const article = articleIndex.get(entry.articleUrl);
-    if (!article) throw new Error(`Нет опубликованной статьи для редакционного обновления: ${entry.articleUrl}`);
+    if (entry.status === 'published') assertPublishedEditorialUpdate(entry, article, productionRoutes[entry.articleUrl]);
     return {
       ...entry,
-      articleTitle: article.title || entry.articleUrl,
-      articleSection: article.section || 'Статья',
+      articleTitle: article?.title || entry.articleUrl,
+      articleSection: article?.section || 'Статья',
       href: `${entry.articleUrl}#${entry.anchor}`,
     };
   })

@@ -13,6 +13,7 @@
     {"path":"README.md","type":"navigation","status":"current","authority":"informational","role":"repository-entrypoint","required":true},
     {"path":"docs/DOCUMENT_AUTHORITY.md","type":"authority-index","status":"current","authority":"normative","role":"document-authority-index","required":true},
     {"path":"AGENTS-REFERENCE.md","type":"surface-authority-router","status":"current","authority":"supporting","role":"delegated-surface-contract","required":true},
+    {"path":"docs/MAX-GB-MISSION.md","type":"project-role-contract","status":"current","authority":"supporting","role":"delegated-max-gb-mission","required":true},
     {"path":"docs/WORK_MODES.md","type":"workflow-policy","status":"current","authority":"normative","required":true},
     {"path":"docs/LANE_LOCK_POLICY.md","type":"workflow-policy","status":"current","authority":"normative","required":true},
     {"path":"docs/AGENT_PUSH_MODEL.md","type":"workflow-policy","status":"current","authority":"normative","required":true},

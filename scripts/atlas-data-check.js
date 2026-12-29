@@ -28,7 +28,9 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const PLACES_DIR = path.join(ROOT, 'data', 'atlas', 'places');
 const SCHEMA = path.join(ROOT, 'data', 'atlas', 'schemas', 'place.schema.json');
-const SPACES = path.join(ROOT, 'data', 'atlas', 'coordinate-spaces.json');
+const { coordinateSpaces } = require('./lib/atlas-coordinate-spaces');
+const { loadSheetInputs } = require('./lib/atlas-sheet-inputs');
+const { assertEffectiveRoute } = require('./lib/atlas-effective-route');
 const KARTY = path.join(ROOT, 'karty');
 
 const errors = [];
@@ -46,18 +48,31 @@ function main() {
   const scoreSchema = schema.properties.identifications.items.properties.score;
   const SCORE_MIN = scoreSchema.minimum, SCORE_MAX = scoreSchema.maximum;
   const LEVELS = new Set(['A', 'B', 'C', 'HOLD']);
-  const spacesObj = JSON.parse(fs.readFileSync(SPACES, 'utf8')).spaces;
-  const spaces = new Set(Object.keys(spacesObj));
-  // карта → её координатное семейство (для сверки полноты placements)
-  const mapFamily = {};
-  for (const [fam, sp] of Object.entries(spacesObj)) for (const slug of sp.maps || []) mapFamily[slug] = fam;
+  const spaces = new Set(coordinateSpaces.families);
+  // All consumers resolve coordinate families from the same validated registry.
+  const mapFamily = Object.fromEntries(coordinateSpaces.maps.map(slug =>
+    [slug, coordinateSpaces.forMap(slug).family]));
+  for (const family of coordinateSpaces.families) {
+    const { baseGeo } = coordinateSpaces.forFamily(family);
+    if (!fs.existsSync(path.join(ROOT, baseGeo))) fail(`coordinate family "${family}": base geography missing: ${baseGeo}`);
+  }
 
   // Вхождения из route.json — эталон покрытия.
   const routeOcc = new Set();
   const mapSlugs = fs.readdirSync(KARTY).filter((d) => !d.startsWith('_') && fs.existsSync(path.join(KARTY, d, 'route.json')));
+  for (const slug of coordinateSpaces.maps) if (!mapSlugs.includes(slug)) fail(`coordinate registry contains missing map: ${slug}`);
   for (const slug of mapSlugs) {
+    if (!Object.hasOwn(mapFamily, slug)) fail(`map missing coordinate family: ${slug}`);
     const route = JSON.parse(fs.readFileSync(path.join(KARTY, slug, 'route.json'), 'utf8'));
     for (const p of route.places || []) routeOcc.add(`${slug}:${p.id}`);
+    // Registry coverage uses raw place identities; geometry uses the same
+    // governed input as the sheet renderer (including no-point authority).
+    try {
+      const effective = loadSheetInputs(slug, ROOT);
+      assertEffectiveRoute(slug, effective.route, effective.uncertainty);
+    } catch (error) {
+      fail(`sheet geometry ${slug}: ${error.message}`);
+    }
   }
 
   const files = fs.readdirSync(PLACES_DIR).filter((f) => f.endsWith('.json') && f !== '_index.json');

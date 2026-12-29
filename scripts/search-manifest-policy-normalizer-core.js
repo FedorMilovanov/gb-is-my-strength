@@ -264,7 +264,7 @@ function seriesPolicySeeds(seriesData) {
     };
 
     if (declaration.landingRoute) {
-      addSeed(declaration.landingRoute, {
+      const landingPolicy = {
         indexPolicy: 'index',
         pagefindPolicy: 'include',
         searchManifestPolicy: 'exclude',
@@ -273,7 +273,14 @@ function seriesPolicySeeds(seriesData) {
         contentKind: 'landing',
         librarySection: declaration.librarySection,
         topicCategory: declaration.topicCategory,
-      });
+      };
+      // Opted-in manifest landings receive their timestamp from the manifest.
+      // Other sitemap-only landings need an explicit policy-owned lastmod.
+      const sitemapLastmod = declaration.includeLandingInManifest
+        ? null
+        : (declaration.landingModifiedTime || declaration.landingPublishedTime);
+      if (sitemapLastmod) landingPolicy.sitemapLastmod = sitemapLastmod;
+      addSeed(declaration.landingRoute, landingPolicy);
     }
 
     if (!series?.baseUrl || !Array.isArray(series.parts)) {

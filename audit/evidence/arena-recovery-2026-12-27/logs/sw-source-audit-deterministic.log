@@ -1,0 +1,17 @@
+SW source audit deterministic reproducibility stage
+Parent: 2651b3c7385636b672e02dab4d6bea8b9a1ea7f8
+Session date: 2026-12-27 UTC
+Command: node scripts/release-pipeline-contract-test.mjs
+Scope: injected reader/root only; no live network or deployment claim
+
+SW source audit: PASS (unchanged/forward, 4 rejected source states, injected transport failure).
+SW release generation: PASS (33 transition fixtures, HTTP controls and missing identity control).
+Public hidden entries: [ '.nojekyll' ]
+SW preflight certified tree binding: 5/5 PASS (fixture provenance, producer, digest and tampering).
+TTS route report gate: positive + 15 negative controls PASS
+TTS dist inventory: independent read, complete report, coordinated loss and missing required route PASS
+Pre-publication authority: PASS (12 exact shell controls)
+Transport + pre-publication authority: PASS (25 controls, publisher sentinel only)
+Genealogy release scope: PASS (56 native Git controls)
+Candidate Merge Gate: PASS (24 native Git scope cases; 100 verdict combinations, 2 accepted)
+Release pipeline contract v3: PASS (128 adversarial build-once/two-SHA/recovery/direct-Pages mutations rejected).

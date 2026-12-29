@@ -1,7 +1,9 @@
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 
 // This is a source-kind contract, not a route allowlist. Product code is
 // discovered from the repository tree; only root tooling/evidence/build outputs
@@ -271,6 +273,146 @@ function scanGovernedVersionLiterals(source, assets, expectedHashes) {
   return findings;
 }
 
+function rewriteGovernedVersionLiterals(source, assets, expectedHashes) {
+  let text = String(source || '');
+  let rewritten = 0;
+  for (const asset of assets) {
+    const expected = expectedHashes[asset];
+    if (!expected) continue;
+    const pattern = versionLiteralPattern(asset, true);
+    text = text.replace(pattern, (match, actual) => {
+      if (String(actual).toLowerCase() === String(expected).toLowerCase()) return match;
+      rewritten += 1;
+      return `${match.slice(0, match.length - (String(actual).length + 3))}?v=${expected}`;
+    });
+  }
+  return { text, rewritten };
+}
+
+function defaultAssetHashBytes(bytes) {
+  return crypto.createHash('md5').update(bytes).digest('hex').slice(0, 8);
+}
+
+// Synchronize governed `?v=` literals in code/data sources to a fixed point
+// without touching the working tree. A governed asset that embeds another
+// asset's revision changes its own digest when rewritten, so the caller's hash
+// authority must be recomputed after every in-memory pass. Non-convergent
+// graphs (cycles or oscillation) fail closed with zero writes.
+function synchronizeGovernedResourceVersions(
+  root,
+  assets,
+  initialHashes,
+  surfaces = collectProductSourceSurfaces(root),
+  options = {},
+) {
+  const skipExtensions = new Set(options.skipExtensions || []);
+  const maxPasses = Math.max(1, Number(options.maxPasses) || 64);
+  const rehash = typeof options.rehash === 'function'
+    ? options.rehash
+    : (pending) => {
+        const next = {};
+        for (const asset of assets) {
+          const abs = path.resolve(root, asset);
+          if (pending.has(abs)) {
+            next[asset] = defaultAssetHashBytes(Buffer.from(pending.get(abs), 'utf8'));
+            continue;
+          }
+          try {
+            next[asset] = defaultAssetHashBytes(fs.readFileSync(abs));
+          } catch {
+            next[asset] = null;
+          }
+        }
+        return next;
+      };
+  const pending = new Map();
+  let hashes = { ...initialHashes };
+  const seenStates = new Set();
+  let rewrittenLiterals = 0;
+  let checkedVersionedLiterals = 0;
+  let lastResult = { stale: [], unclassified: [], checkedVersionedLiterals: 0 };
+  let passes = 0;
+
+  for (let pass = 1; pass <= maxPasses; pass += 1) {
+    passes = pass;
+    const result = auditGovernedResourceVersions(
+      root,
+      assets,
+      hashes,
+      surfaces,
+      {
+        skipExtensions: [...skipExtensions],
+        readSource: (file, relative) => (pending.has(file)
+          ? pending.get(file)
+          : readDeclaredTextSource(file, relative)),
+      },
+    );
+    lastResult = result;
+    checkedVersionedLiterals = result.checkedVersionedLiterals;
+    if (result.unclassified.length) {
+      return {
+        converged: false, phase: 'unclassified', passes,
+        stale: result.stale, unclassified: result.unclassified,
+        checkedVersionedLiterals, rewrittenLiterals, hashes, files: [],
+      };
+    }
+    if (!result.stale.length) {
+      return {
+        converged: true, phase: 'converged', passes,
+        stale: [], unclassified: [],
+        checkedVersionedLiterals, rewrittenLiterals, hashes,
+        files: [...pending.entries()].map(([file, text]) => ({
+          file, relative: repoRel(root, file), text,
+        })),
+      };
+    }
+    const state = JSON.stringify(assets.map((asset) => [asset, hashes[asset] || null]));
+    if (seenStates.has(state)) {
+      return {
+        converged: false, phase: 'cycle', passes,
+        stale: result.stale, unclassified: [],
+        checkedVersionedLiterals, rewrittenLiterals, hashes, files: [],
+      };
+    }
+    seenStates.add(state);
+
+    const staleFiles = new Map();
+    for (const finding of result.stale) staleFiles.set(finding.file, finding);
+    let passRewrites = 0;
+    for (const file of staleFiles.keys()) {
+      const relative = repoRel(root, file);
+      const source = pending.has(file) ? pending.get(file) : readDeclaredTextSource(file, relative);
+      const { text, rewritten } = rewriteGovernedVersionLiterals(source, assets, hashes);
+      if (!rewritten || text === source) continue;
+      pending.set(file, text);
+      rewrittenLiterals += rewritten;
+      passRewrites += rewritten;
+    }
+    if (!passRewrites) {
+      return {
+        converged: false, phase: 'stalled', passes,
+        stale: result.stale, unclassified: [],
+        checkedVersionedLiterals, rewrittenLiterals, hashes, files: [],
+      };
+    }
+    const nextHashes = rehash(pending);
+    if (!nextHashes || assets.some((asset) => !/^[a-f0-9]{8}$/.test(String(nextHashes[asset] || '')))) {
+      return {
+        converged: false, phase: 'unrehashable', passes,
+        stale: result.stale, unclassified: [],
+        checkedVersionedLiterals, rewrittenLiterals, hashes, files: [],
+      };
+    }
+    hashes = nextHashes;
+  }
+
+  return {
+    converged: false, phase: 'unstable', passes,
+    stale: lastResult.stale, unclassified: [],
+    checkedVersionedLiterals, rewrittenLiterals, hashes, files: [],
+  };
+}
+
 function countGovernedVersionLiterals(source, assets) {
   const text = String(source || '');
   let count = 0;
@@ -287,6 +429,9 @@ function auditGovernedResourceVersions(
 ) {
   const included = new Set(surfaces.resourceFiles.map((file) => path.resolve(file)));
   const skipExtensions = new Set(options.skipExtensions || []);
+  const readSource = typeof options.readSource === 'function'
+    ? options.readSource
+    : readDeclaredTextSource;
   const stale = [];
   const unclassified = [];
   let checkedVersionedLiterals = 0;
@@ -308,7 +453,7 @@ function auditGovernedResourceVersions(
       continue;
     }
 
-    const source = readDeclaredTextSource(file, relative);
+    const source = readSource(file, relative);
     const literalCount = countGovernedVersionLiterals(source, assets);
     if (!literalCount) continue;
     checkedVersionedLiterals += literalCount;
@@ -438,6 +583,102 @@ function assertSourceSurfaceMutationContract() {
     fs.readFileSync = originalRead;
     fs.statSync = originalStat;
   }
+
+  // Canonical writer contract: code-owned governed revisions must be
+  // synchronizable to a fixed point without touching the working tree, and a
+  // non-convergent graph must fail closed with zero writes.
+  const rewriteStale = rewriteGovernedVersionLiterals(
+    "script.src='/js/search.js?v=deadbeef' + '/js/search.js?v=1234abcd'",
+    assets,
+    hashes,
+  );
+  if (rewriteStale.rewritten !== 1
+      || rewriteStale.text !== "script.src='/js/search.js?v=1234abcd' + '/js/search.js?v=1234abcd'") {
+    throw new Error(`source-surface revision rewrite mutation survived: ${rewriteStale.text}`);
+  }
+  const rewriteMalformed = rewriteGovernedVersionLiterals("script.src='/js/search.js?v=oops'", assets, hashes);
+  if (rewriteMalformed.rewritten !== 1 || rewriteMalformed.text !== "script.src='/js/search.js?v=1234abcd'") {
+    throw new Error(`source-surface malformed revision rewrite mutation survived: ${rewriteMalformed.text}`);
+  }
+  const rewriteExact = rewriteGovernedVersionLiterals("script.src='/js/search.js?v=1234abcd'", assets, hashes);
+  if (rewriteExact.rewritten !== 0 || rewriteExact.text !== "script.src='/js/search.js?v=1234abcd'") {
+    throw new Error('source-surface exact revision was rewritten');
+  }
+
+  const syncRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'source-surface-sync-'));
+  try {
+    const syncAssets = ['js/a.js', 'js/b.js'];
+    const writeFixture = (rel, text) => {
+      const file = path.join(syncRoot, rel);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, text, 'utf8');
+      return file;
+    };
+    const hashFile = (rel) => defaultAssetHashBytes(fs.readFileSync(path.join(syncRoot, rel)));
+
+    // A governed asset embeds the revision of another governed asset: one
+    // in-memory pass breaks the literal, the rehash pass publishes A's new
+    // digest so the registry and every literal agree.
+    const aText = "import('/js/b.js?v=deadbeef');\n";
+    const bText = "export const b = 1;\n";
+    writeFixture('js/a.js', aText);
+    writeFixture('js/b.js', bText);
+    const surfaces = collectProductSourceSurfaces(syncRoot);
+    const initial = { 'js/a.js': hashFile('js/a.js'), 'js/b.js': hashFile('js/b.js') };
+    const synced = synchronizeGovernedResourceVersions(syncRoot, syncAssets, initial, surfaces, { skipExtensions: [] });
+    if (!synced.converged || synced.phase !== 'converged') {
+      throw new Error(`source-surface synchronization did not converge: ${synced.phase}`);
+    }
+    if (synced.hashes['js/b.js'] !== initial['js/b.js']) {
+      throw new Error('source-surface synchronization mutated an unchanged governed asset hash');
+    }
+    if (synced.hashes['js/a.js'] === initial['js/a.js']) {
+      throw new Error('source-surface synchronization did not recompute the rewritten asset hash');
+    }
+    if (synced.files.length !== 1 || synced.files[0].relative !== 'js/a.js'
+        || synced.files[0].text !== `import('/js/b.js?v=${initial['js/b.js']}');\n`) {
+      throw new Error(`source-surface synchronization produced wrong output: ${JSON.stringify(synced.files)}`);
+    }
+    if (fs.readFileSync(path.join(syncRoot, 'js/a.js'), 'utf8') !== aText) {
+      throw new Error('source-surface synchronization mutated the working tree before commit');
+    }
+    const syncedText = new Map(synced.files.map((item) => [path.resolve(item.file), item.text]));
+    const afterSync = auditGovernedResourceVersions(syncRoot, syncAssets, synced.hashes, surfaces, {
+      skipExtensions: [],
+      readSource: (file, relative) => (syncedText.has(path.resolve(file))
+        ? syncedText.get(path.resolve(file))
+        : readDeclaredTextSource(file, relative)),
+    });
+    if (afterSync.stale.length) {
+      throw new Error(`source-surface synchronized bytes still report stale literals: ${JSON.stringify(afterSync.stale)}`);
+    }
+
+    // Mutual embedded revisions cannot settle; the writer must reject the
+    // cycle with zero proposed writes rather than oscillating forever.
+    writeFixture('js/x.js', "import('/js/y.js?v=deadbeef');\n");
+    writeFixture('js/y.js', "import('/js/x.js?v=deadbeef');\n");
+    const cycleAssets = ['js/x.js', 'js/y.js'];
+    const cycleSurfaces = collectProductSourceSurfaces(syncRoot);
+    const cycleInitial = { 'js/x.js': hashFile('js/x.js'), 'js/y.js': hashFile('js/y.js') };
+    const cycle = synchronizeGovernedResourceVersions(syncRoot, cycleAssets, cycleInitial, cycleSurfaces, { skipExtensions: [] });
+    if (cycle.converged || cycle.files.length) {
+      throw new Error(`source-surface non-convergent graph was accepted: ${JSON.stringify(cycle)}`);
+    }
+    if (!['cycle', 'unstable', 'stalled'].includes(cycle.phase)) {
+      throw new Error(`source-surface non-convergent graph ended in unexpected phase: ${cycle.phase}`);
+    }
+
+    // An omitted producer class must fail closed before any rewrite is offered.
+    writeFixture('js/widget.svelte', '<script>const s = "/js/a.js?v=deadbeef";</script>\n');
+    const unclassifiedSync = synchronizeGovernedResourceVersions(
+      syncRoot, syncAssets, synced.hashes, collectProductSourceSurfaces(syncRoot), { skipExtensions: [] },
+    );
+    if (unclassifiedSync.converged || unclassifiedSync.phase !== 'unclassified' || unclassifiedSync.files.length) {
+      throw new Error('source-surface unclassified producer was silently synchronized');
+    }
+  } finally {
+    fs.rmSync(syncRoot, { recursive: true, force: true });
+  }
 }
 
 module.exports = {
@@ -458,6 +699,8 @@ module.exports = {
   countControlSignals,
   auditControlSurfaceCorpus,
   scanGovernedVersionLiterals,
+  rewriteGovernedVersionLiterals,
+  synchronizeGovernedResourceVersions,
   countGovernedVersionLiterals,
   auditGovernedResourceVersions,
   assertSourceSurfaceMutationContract,

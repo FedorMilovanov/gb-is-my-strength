@@ -2,7 +2,7 @@
   "id": "mount-beatitudes",
   "names": {
     "ru": "Гора Блаженств",
-    "he": "הַר הַאֹשֶׁר"
+    "he": "הַר הָאֹשֶׁר"
   },
   "type": "mountain",
   "placements": {
@@ -18,6 +18,9 @@
     }
   ],
   "needsReview": false,
+  "sameAs": {
+    "wikidata": "Q543683"
+  },
   "notes": "no-match: традиционная идентификация без библейского топонима; статус traditional | review: досье — GEO-DOSSIER-mount-beatitudes.md — точка остаётся на традиционном хребте над Табхой, статус candidate/traditional; Евангелия гору не называют (Мф 5:1 / Лк 6:17 — терраса на склоне) | geo: Гора Блаженств (традиционная, над Табхой) (manualGeo, уровень B)",
   "geo": {
     "lat": 32.882,

@@ -1,0 +1,66 @@
+{
+  "source": "W57 preserved reading geometry and unified Analytics migration — 2026-11-23",
+  "files": [
+    {
+      "name": "reader_universal_preview.css",
+      "sha256": "2ad26d4a715a5093b014febd33afc510ed048c3888ac35b1276f0624770b384b",
+      "bytes": 35758
+    },
+    {
+      "name": "reader_argon_first.css",
+      "sha256": "df763beb233af0cc32862393ed3098050eb13bafae63d563e4ad9c7b5fd24816",
+      "bytes": 155948
+    },
+    {
+      "name": "reader_editorial_refinement.css",
+      "sha256": "675ef84a510ab3c2f415bb0e1a4089de7e250d913c9855acac2c5a83901fb163",
+      "bytes": 10567
+    },
+    {
+      "name": "reader_editorial_consolidation.css",
+      "sha256": "82111b9760f91c676a7cd5c30f568db3c515cb288ad528e0e7927993827f9129",
+      "bytes": 5617
+    },
+    {
+      "name": "reader_editorial_w51.css",
+      "sha256": "7aea5858665ba9bf15e8ce04cb9a00a306d3b149f0f60f528c6989e4b0b07424",
+      "bytes": 21438
+    },
+    {
+      "name": "reader_w57.css",
+      "sha256": "a0b5cf204542b9a2c87a6770aff373f24c68ca8413276c3f6ab025673e4ceb54",
+      "bytes": 43732
+    },
+    {
+      "name": "reader_universal_contract.js",
+      "sha256": "3c378ae7eccd0c90b3288d5b1acf021b608f39dbf36bf6af60aefe068cda22e0",
+      "bytes": 9790
+    },
+    {
+      "name": "reader_universal_preview.js",
+      "sha256": "705e20dbc535ea43f6b87d1e8e11a8e5184315a121a1ced60ced53c9ba7eb5df",
+      "bytes": 156584
+    },
+    {
+      "name": "reader_editorial_refinement.js",
+      "sha256": "86b39353bda06734907214fae6bb5a09265409999ac50cd8cb6f7616ba5d72ed",
+      "bytes": 8115
+    },
+    {
+      "name": "reader_editorial_consolidation.js",
+      "sha256": "dfaaebb73eca2c32aff09f3bf5b4e8a497e3f491fd209ae2ca3ccf9d707b68ec",
+      "bytes": 2317
+    },
+    {
+      "name": "reader_w57.js",
+      "sha256": "2adbaf3ae9abb1ef55c35634ce417fab9f6bff06550afa156cf4d76fc17ef7bb",
+      "bytes": 4836
+    },
+    {
+      "name": "reader_w57_annotations.js",
+      "sha256": "f0bf95df7feb0f10c117a0bacb8d5deea3acbda2d411ffd874c9cc547c405fe5",
+      "bytes": 33662
+    }
+  ],
+  "normalization": "SHA-256 and UTF-8 byte counts from exact pilot sources; W94a W57 note editor concurrency guard and checksum reconciled. Screenshot/browser QA and canonical Product port still release HOLD. W121 removes old Learning UI declarations; no authored content, approved geometry or notes storage changed. W268 reconciles the cumulative candidate preview and lazy annotation owner hashes; not visual acceptance or production approval."
+}

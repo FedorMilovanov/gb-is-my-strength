@@ -10,7 +10,6 @@
   var emergencyTimer = null;
   var restoring = false;
   var highlightObserver = null;
-  var HIGHLIGHTS_KEY = 'gb-highlights-v1';
   // The native print flow temporarily suspends, never destroys, known
   // OverlayRuntime-owned body locks. Native afterprint restores only owners
   // that are still open, preserving user focus and the screen-side overlay.
@@ -217,6 +216,14 @@
   }
 
   function forceUnlock() {
+    // Print preparation also runs on unlocked pages. A previous lock's
+    // savedScrollY is not a reason to reset an unrelated reading position.
+    if (!effectiveLocked() && !savedLockStyles &&
+        document.documentElement.getAttribute('data-scroll-locked') !== '1' &&
+        document.body.style.position !== 'fixed' &&
+        !document.body.classList.contains('no-scroll') &&
+        !document.body.classList.contains('ng-toc-lock') &&
+        !document.documentElement.classList.contains('cp-scroll-lock')) return;
     globalSources.clear();
     legacyLockActive = false;
     syncPublicState();
@@ -373,6 +380,8 @@
         onRequestClose: null,
         closeOnEscape: true,
         trapFocus: true,
+        tabExitToParent: false,
+        explicitTabCycle: false,
         restoreFocus: true,
         lockScroll: true,
         open: false,
@@ -388,6 +397,8 @@
     ['closeOnEscape', 'trapFocus', 'restoreFocus', 'lockScroll'].forEach(function (key) {
       if (Object.prototype.hasOwnProperty.call(options, key)) record[key] = options[key] !== false;
     });
+    if (Object.prototype.hasOwnProperty.call(options, 'tabExitToParent')) record.tabExitToParent = options.tabExitToParent === true;
+    if (Object.prototype.hasOwnProperty.call(options, 'explicitTabCycle')) record.explicitTabCycle = options.explicitTabCycle === true;
     record.element = overlayElement(record.element);
     record.opener = overlayElement(record.opener);
     return record;
@@ -554,6 +565,9 @@
     overlayRestoreGeneration += 1;
     record.open = true;
     record.sequence = ++overlaySequence;
+    var sequence = record.sequence;
+    var generation = overlayRestoreGeneration;
+    var initialFocus = document.activeElement;
     if (record.element) {
       record.element.setAttribute('aria-hidden', 'false');
       record.element.removeAttribute('inert');
@@ -568,7 +582,16 @@
     }
     syncOverlayDiagnostics();
     var target = firstOverlayFocus(record);
-    if (target) setTimeout(function () { if (record.open) overlayFocus(target); }, 0);
+    if (target) setTimeout(function () {
+      // A closed/reopened owner, a newer layer or a deliberate focus change
+      // supersedes the initial focus request, even before its first timer.
+      if (!record.open || record.sequence !== sequence ||
+          generation !== overlayRestoreGeneration || topOverlayRecord() !== record) return;
+      var active = document.activeElement;
+      if (active && active !== initialFocus && active !== document.body &&
+          active !== document.documentElement) return;
+      overlayFocus(target);
+    }, 0);
     return { ownerId: record.ownerId, element: record.element, sequence: record.sequence };
   }
 
@@ -653,9 +676,44 @@
     });
   }
 
-  function trapTopOverlayFocus(event, record) {
+  function explicitOverlayTabCycle(event, record) {
+    var focusable = Array.prototype.slice.call(record.element.querySelectorAll(overlayFocusableSelector + ',details > summary:first-of-type')).filter(function (element) {
+      if (!canOverlayFocus(element) || element.tabIndex < 0 || element.matches(':disabled,input[type="hidden"]') || element.closest('[inert],[hidden],[aria-hidden="true"]')) return false;
+      if (!element.getClientRects().length || getComputedStyle(element).visibility !== 'visible') return false;
+      for (var ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+        if (ancestor.matches('details:not([open])')) {
+          var summary = Array.prototype.find.call(ancestor.children, function (child) { return child.localName === 'summary'; });
+          if (!summary || !summary.contains(element)) return false;
+        }
+        if (ancestor === record.element) break;
+      }
+      return true;
+    });
+    focusable.sort(function (a,b) {
+      var rankA = a.tabIndex > 0 ? a.tabIndex : Infinity;
+      var rankB = b.tabIndex > 0 ? b.tabIndex : Infinity;
+      return rankA === rankB ? 0 : rankA < rankB ? -1 : 1;
+    });
+    var length = focusable.length;
+    if (!length) return false;
+    var index = focusable.indexOf(document.activeElement);
+    var step = event.shiftKey ? -1 : 1;
+    var next = index < 0 ? (event.shiftKey ? length - 1 : 0) : (index + step + length) % length;
+    for (var attempts = 0; attempts < length; attempts += 1) {
+      var target = focusable[next];
+      if (overlayFocus(target) && document.activeElement === target) {
+        event.preventDefault();
+        return true;
+      }
+      next = (next + step + length) % length;
+    }
+    return false;
+  }
+
+  function trapTopOverlayFocus(event, record, explicitCycle) {
     if (!record || !record.trapFocus || !record.element || !record.element.querySelectorAll) return false;
     var focusable = Array.prototype.slice.call(record.element.querySelectorAll(overlayFocusableSelector)).filter(canOverlayFocus);
+    if (explicitCycle || record.explicitTabCycle) return explicitOverlayTabCycle(event, record);
     if (!focusable.length) return false;
     var first = focusable[0];
     var last = focusable[focusable.length - 1];
@@ -679,7 +737,23 @@
       }
       return;
     }
-    if (event.key === 'Tab') trapTopOverlayFocus(event, top);
+    if (event.key === 'Tab') {
+      if (top.tabExitToParent) {
+        var parent = overlayStack.slice(0, -1).reverse().map(function (id) {
+          return overlayRecords.get(id);
+        }).find(function (record) {
+          return record && record.open && record.trapFocus && record.element && record.element.contains(top.element);
+        });
+        if (parent && requestOverlayClose(top.ownerId, 'tab')) {
+          event.preventDefault();
+          if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+          if (topOverlayRecord() === parent) trapTopOverlayFocus(event, parent, true);
+          return;
+        }
+      }
+      // Home can wrap focus first. Do not advance it twice on the same Tab.
+      if (!event.defaultPrevented) trapTopOverlayFocus(event, top);
+    }
   }, true);
 
   window.addEventListener('pagehide', function () { recoverOverlayOwners('pagehide'); });
@@ -774,7 +848,21 @@
       if (!item || typeof item !== 'object') continue;
       var text = normalizeQuoteText(item.text);
       if (!text) continue;
-      var key = canonicalPage(item.url) + '\n' + text;
+      // Library identity includes the exact source range when present.
+      // Text-only dedupe may destroy legitimate identical excerpts elsewhere.
+      var a = item.annotation && item.annotation.version === 1 && item.annotation.anchor;
+      var range = a && Number.isInteger(a.start) && Number.isInteger(a.end) &&
+        typeof a.exact === 'string';
+      // Цветные пометы различаются ещё и местом в тексте: без этого вторая
+      // помета той же фразы в другом абзаце молча терялась при записи.
+      var positional = (!range && (item.kind === 'marker' || item.color))
+        ? (normalizeQuoteText(item.before) + '\u0001' + normalizeQuoteText(item.after)).toLowerCase()
+        : '';
+      var key = canonicalPage(item.url) + '\n' + (range
+        ? 'range-v1:' + JSON.stringify([
+            a.blockId || '', a.blockIndex == null ? -1 : a.blockIndex,
+            a.start, a.end, a.exact
+          ]) : text + (positional ? '\nctx:' + positional : ''));
       if (seen.has(key)) continue;
       seen.add(key);
       result.push(item);
@@ -782,30 +870,7 @@
     return result;
   }
 
-  function installHighlightStorageGuard() {
-    if (!window.Storage || !Storage.prototype || Storage.prototype.__gbHighlightDedupe) return;
-    var originalSetItem = Storage.prototype.setItem;
-    Object.defineProperty(Storage.prototype, '__gbHighlightDedupe', { value: true });
-    Storage.prototype.setItem = function (key, value) {
-      if (key === HIGHLIGHTS_KEY) {
-        try {
-          var parsed = JSON.parse(String(value));
-          value = JSON.stringify(dedupeHighlights(parsed));
-        } catch (_) {}
-      }
-      return originalSetItem.call(this, key, value);
-    };
-
-    try {
-      var current = localStorage.getItem(HIGHLIGHTS_KEY);
-      if (current) {
-        var parsed = JSON.parse(current);
-        var clean = dedupeHighlights(parsed);
-        if (clean.length !== parsed.length) originalSetItem.call(localStorage, HIGHLIGHTS_KEY, JSON.stringify(clean));
-      }
-    } catch (_) {}
-  }
-
+  // Legacy projections are read-only. The Library owns all writes.
   function syncHighlightDialog(dialog) {
     if (!dialog || dialog.id !== 'gb-hl-backdrop') return;
     var open = dialog.classList.contains('is-open');
@@ -830,7 +895,6 @@
     highlightObserver.observe(document.documentElement, { childList: true, subtree: true });
   }
 
-  installHighlightStorageGuard();
   installHighlightAriaGuard();
 
   // A private site.js unlock can remove body styles while a global overlay is

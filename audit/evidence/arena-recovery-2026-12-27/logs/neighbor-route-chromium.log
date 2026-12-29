@@ -1,0 +1,16 @@
+OK   768px / | 200 2496ms | overflow 0 | controls 76 | small 8 (AA fail 0) | errors 0
+OK   768px /articles/dzhon-gill-chast-2-uchenyi/ | 200 748ms | overflow 0 | controls 87 | small 14 (AA fail 0) | errors 0
+OK   768px /rodosloviye/ | 200 297ms | overflow 0 | controls 36 | small 3 (AA fail 0) | errors 0
+OK   768px /map/ | 200 173ms | overflow 0 | controls 85 | small 4 (AA fail 0) | errors 0
+OK   768px /karty/ | 200 101ms | overflow 0 | controls 7 | small 0 (AA fail 0) | errors 0
+OK   768px /izbrannoe/ | 200 187ms | overflow -15 | controls 17 | small 0 (AA fail 0) | errors 0
+OK   1024px / | 200 607ms | overflow 0 | controls 76 | small 8 (AA fail 0) | errors 0
+OK   1024px /articles/dzhon-gill-chast-2-uchenyi/ | 200 738ms | overflow 0 | controls 87 | small 15 (AA fail 0) | errors 0
+OK   1024px /rodosloviye/ | 200 377ms | overflow 0 | controls 33 | small 3 (AA fail 0) | errors 0
+OK   1024px /map/ | 200 137ms | overflow 0 | controls 85 | small 4 (AA fail 0) | errors 0
+OK   1024px /karty/ | 200 95ms | overflow 0 | controls 4 | small 0 (AA fail 0) | errors 0
+OK   1024px /izbrannoe/ | 200 256ms | overflow -15 | controls 22 | small 6 (AA fail 0) | errors 0
+
+Note: /rodosloviye/ reports many elements wider than the viewport; those are the transformed React Flow nodes inside a pannable canvas, not document overflow (document scrollWidth equals clientWidth).
+
+[route-matrix] PASS
