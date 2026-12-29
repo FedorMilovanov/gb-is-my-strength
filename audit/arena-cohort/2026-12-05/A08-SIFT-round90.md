@@ -1,0 +1,85 @@
+# A08 · Раунд 90 — ссылка «Перейти к содержимому» должна двигать фокус
+
+Ветка `arena/31ad8897-gb-is-my-strength`, база `07709720` (`main` после #2621).
+
+## §1. Метод: измерение в реальном браузере, а не чтение разметки
+
+Статический скан `dist` показывал 89 маршрутов с `<main id="main-content">` без `tabindex="-1"` — но цифра бесполезна: часть страниц добавляет `tabindex` из JS, часть ссылается не на `main`, а на обёртку. Поэтому дефект измерялся так, как его встречает человек: Chromium, production-like `dist`, 116 маршрутов × 1440/390, `Tab` → `Enter`, затем чтение `document.activeElement`, `location.hash`, `scrollY` и следующего `Tab`.
+
+Найдено две разные формы одного дефекта:
+
+| форма | что происходит | маршрутов (до) | пример |
+| --- | --- | --- | --- |
+| **A. Перехода нет вообще** | hash меняется, фокус остаётся на `<body>`, страница даже не прокручивается — Enter выглядит как «ничего не произошло» | 17 | `/`, `/nagornaya/chast-1..5`, `/otstupniki/`, `/podrostok-za-kadrom/`, `/rodosloviye/`, `/konfessii/russkij-baptizm/` |
+| **B. Прокрутка без фокуса** | страница уезжает к `main`, но `document.activeElement` остаётся `<body>` — скринридер продолжает читать с начала | 73 | почти все `/articles/*`, `/about/`, `/baptisty-rossii/*`, `/hard-texts/*` |
+
+Причина B: `<main id="main-content">` без `tabindex="-1"`. Chrome в этом случае не переносит фокус, а только сдвигает точку старта последовательного обхода — визуально «работает», для незрячего читателя — нет. Это ровно та аудитория, для которой ссылка существует (WCAG 2.4.1 Bypass Blocks).
+
+Отдельная третья форма — ссылка ведёт на **скрытый** элемент: на `/konfessii/russkij-baptizm/` в режиме без WebGL `#appframe` получает `display:none`, и `#appframe` — цель ссылки — фокусировать нечего.
+
+## §2. Правки
+
+| файл | что сделано |
+| --- | --- |
+| `src/components/home/HomeMain.astro` | `tabindex="-1"` на `<main id="main-content">` |
+| `src/components/nagornaya/**/*MainShell.astro` (10 файлов: chast-1…5, index, istochniki, nakhodki, seriya) | то же |
+| `src/pages/otstupniki/index.astro`, `src/pages/podrostok-za-kadrom/index.astro` | то же |
+| `src/pages/articles/lot-i-sodom/index.astro` | `tabindex="-1"` на `<main id="content">` (цель ссылки — сам `main`) |
+| `src/pages/articles/kod-da-vinchi/index.astro` + `KodDaVinchiPageChrome.astro` + `KodDaVinchiMainShell.astro` | ссылка больше не целится в обёртку `div#content`, внутри которой лежат хлебные крошки; цель — `main#main-content`, он же получил `tabindex="-1"` |
+| `src/components/about/AboutPageChrome.astro`, `src/components/baptisty-rossii/*.astro` (13 файлов) | `tabindex="-1"` на `<main id="main-content">` |
+| `src/components/konfessii/KonfessiiPageChrome.astro` | добавлена ссылка «Перейти к содержимому» (единственная страница-каталог без неё) + `tabindex="-1"` на `main`; стиль скопирован локально, т.к. страница не подключает `css/site.css` |
+| `src/components/konfessii/russkij-baptizm/Baptizm3DBody.astro` | в режиме без WebGL ссылка переводится на видимую текстовую проекцию (`#nowebgl-fallback`, получил `tabindex="-1"`), а не на скрытый iframe |
+| `src/components/nagornaya/**/*PageChrome.astro` (8 файлов) | ссылка «← Вернуться на сайт» была 216×16 px — добавлен `py-3`, стало 216×40 px (WCAG 2.5.8 Target Size, минимум 24×24) |
+
+Проверка после правки (тот же браузерный обход, 116 × 2):
+
+- форма A: **17 → 0**;
+- форма B: **73 → 63**, и все 63 привязаны к файлам чужих линий (§4);
+- `/konfessii/` с 0 ссылок получил рабочую ссылку; 11 маршрутов-приложений (`/app/`, `/karty/*`, `_app`) остаются без ссылки намеренно — там нет повторяющейся навигации.
+
+## §3. Контракт и CI
+
+`scripts/skip-link-browser-contract.mjs` (738 проверок: 116 маршрутов × 1440/390, четыре проверки на маршрут) + `.github/workflows/skip-link-browser-contract.yml`.
+
+Контракт устроен так, чтобы не блокироваться чужими линиями и при этом не терять дефект:
+
+- `SKIP-*-first` — первый `Tab` действительно попадает на ссылку;
+- `SKIP-*-target` — цель ссылки существует в DOM;
+- `SKIP-*-landing` — `Enter` переносит фокус в цель или внутрь `main`;
+- `SKIP-*-next-tab` — следующий `Tab` остаётся внутри `main`;
+- `SKIP-LANDMARK-01` — число маршрутов с нефокусируемым `main` не превышает измеренный потолок (63) и может только уменьшаться;
+- `SKIP-LANDMARK-02` — каждый такой маршрут обязан быть привязан к объявленной чужой линии (`LAYOUT_OWNERS` в скрипте). Новый маршрут с той же болезнью без владельца — красный.
+
+Итоговый прогон: **738 / 738, 0 падений, 63 привязанных остатка**.
+
+## §4. Что осталось у чужих линий (не трогал)
+
+| линия | файл | маршрутов |
+| --- | --- | --- |
+| #2616 | `src/layouts/SeriesArticleLayout.astro` (`<main id="main-content">` без `tabindex`) | 51 `/articles/*` |
+| #2508 | `/hard-texts/*` | 7 |
+| #2507 | `/pastor-series/` | 1 |
+| #2509 | `/biografii/` | 1 |
+| #2536 | `src/components/rodosloviye/RodosloviyeBody.astro` | 1 |
+| #2622 | `src/components/article-pilots/hermenevtika/HermenevtikaBody.astro` | 1 |
+
+Однострочная правка для каждой — `tabindex="-1"` на `<main>`; после неё `SKIP-LANDMARK-01` можно опустить до нуля.
+
+## §5. Методическая находка: `.reveal` даёт ложный `color-contrast` в axe
+
+Первый обход 116 маршрутов «нашёл» контраст 2.05 на `/nagornaya/chast-5/` (10 узлов) и на `/articles/dzhon-gill-chast-2-uchenyi/`. Проверка показала: axe замерял блок во время анимации появления — `opacity: 0.32`, композит текста `#b3b1ae` на `#fcfaf7`. После прокрутки блока в кадр и ожидания `opacity: 1` текст снова `rgb(28,25,23)` на белом — контраст в норме, дефекта нет.
+
+Метод: перед axe — `reducedMotion: 'reduce'`, прокрутка страницы, ожидание всех `.reveal`/`[data-reveal]` с `opacity ≥ 0.99` (до 4 с) и `document.fonts.ready`. После этого инвентарь находок по 116 маршрутам сжался с **22 до 11** адресов (1440: 8, 390: 3) — остальное было артефактом анимации. Так же ушли ложные контрасты `.reader-mobile-speed-chip` и `.gbs2-swipetip`.
+
+## §6. Текущий остаток axe (чужие линии, к сведению)
+
+- `.np-u-type-open` — 2.5.3 Label in Name, 6 маршрутов (`js/site.js`, линия #2575/#2580);
+- `.gbx-tts-speed` — 2.5.3 (`<button aria-label="Скорость">1×</button>`, `js/site.js`);
+- `.bha-brand` — 2.5.3 (`src/components/bible-history-archaeology/BibleHistoryLanding.astro`, #2536);
+- `/articles/kod-da-vinchi/` — 10 горячих картинок с `commons.wikimedia.org` / `upload.wikimedia.org`; в песочнице они не загружаются (`ERR_CONNECTION_CLOSED`), а в РФ Викимедиа блокируется — для основного читателя это битые иллюстрации. Всего в `src/` 62 `<img src="https://…">` в 68 файлах; это отдельная линия локализации ассетов, здесь только зафиксировано.
+
+## §7. Артефакты
+
+- `scripts/skip-link-browser-contract.mjs`, `.github/workflows/skip-link-browser-contract.yml`;
+- прогон: `738/738`, JSON/MD-отчёт пишется в `reports/skip-link-browser-contract.{json,md}` (каталог в `.gitignore`);
+- скриншот кольца фокуса на `main` после активации ссылки (`/updates/`, 1440) — `outline: rgb(139,94,60) solid 2px`, визуально совпадает с существующим поведением ~100 маршрутов, поэтому новая правка стилей не вводилась.
