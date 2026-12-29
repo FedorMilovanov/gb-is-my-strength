@@ -3738,15 +3738,20 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       });
       assert.equal(corridor.inSvg && !corridor.blocked, true,
         `Expected visible empty SVG pan corridor in landscape stage: ${JSON.stringify(corridor)}`);
-      const transformBefore = await page.locator('[data-g09-stage] .g09-svg > g').getAttribute('transform');
+      const cameraLayer = svgLocator.locator(':scope > .g09-scene-camera');
+      const transformBefore = await cameraLayer.getAttribute('transform');
+      assert.ok(transformBefore, 'Missing world transform before pan');
       await page.mouse.move(corridor.x, corridor.y);
       await page.mouse.down();
       await page.mouse.move(corridor.x - 160, corridor.y, { steps: 6 });
       await page.mouse.up();
-      await page.waitForTimeout(40);
+      await page.waitForFunction(before => {
+        const svg = document.querySelector('[data-g09-stage] .g09-svg');
+        return svg && Number(svg.dataset.g09CameraX) <= before - 100;
+      }, camBeforeHitDrag, { timeout: 5000 });
       const camAfterPan = Number(await svgLocator.getAttribute('data-g09-camera-x'));
-      const transformAfter = await page.locator('[data-g09-stage] .g09-svg > g').getAttribute('transform');
-      assert.ok(camAfterPan <= camBeforeHitDrag - 100 && transformBefore !== transformAfter,
+      const transformAfter = await cameraLayer.getAttribute('transform');
+      assert.ok(camAfterPan <= camBeforeHitDrag - 100 && transformAfter && transformBefore !== transformAfter,
         `Empty-corridor pointer pan did not shift camera: before=${camBeforeHitDrag} after=${camAfterPan} corridor=${JSON.stringify(corridor)}`);
 
       // Jump to final legal anchor -> verify Jesus + legal spine in viewport & activate it
