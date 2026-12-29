@@ -42,6 +42,23 @@ assert.match(css, /#gb-hl-fab:is\(:hover,:active,:focus-visible\)/,
   'no moving or painted library hover');
 assert.match(css, /#npUEdgeToggle:is\(:hover,:focus-visible,:active\)/,
   'no giant circular hover on panel fold control');
+const notes = readFileSync(join(root, 'assets', 'reader_w57_annotations.js'), 'utf8');
+assert.match(js, /npW58FontFamily/, 'font family belongs to native LEFT settings');
+assert.doesNotMatch(js, /reading\.id='npW57ReadingDetails'/,
+  'no duplicate right-side reading settings accordion');
+assert.match(js, /canon\.set\(\{fontFamily\}/,
+  'canonical preferences must own font family');
+assert.match(notes, /rightScroll\.insertBefore\(section,rightScroll\.firstElementChild\)/,
+  'notes remain on the right');
+assert.match(notes, /enforceOneCard/,
+  'right research card expansion must be exclusive');
+assert.match(css, /W58 native settings modal: suspend the Library FAB/,
+  'Library must not intercept native mobile settings');
+assert.match(css, /W58 lift the ORIGINAL Gill settings overlay stacking context/,
+  'modal must be above ARGON mobile bar');
+assert.match(css, /W58 dark typography cards/,
+  'font cards must respect dark theme');
+
 assert.match(shell, /reader-pilot/, 'preview must be explicit opt-in');
 assert.match(shell, /127\.0\.0\.1/, 'preview must bind to localhost');
 assert.match(shell, /No production mutation/, 'draft-only safety banner required');

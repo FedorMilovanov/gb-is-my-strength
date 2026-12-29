@@ -399,3 +399,107 @@ body.np-u-preview #gb-hl-fab #gb-hl-fab-count{display:none}
    left:4px!important;
  }
 }
+
+/* W58: one typography owner in LEFT native settings. No duplicate right editor. */
+body.np-u-preview.np-w57-ready .np-w58-family-group{box-sizing:border-box;padding:13px 15px 16px;margin:0;border-top:1px solid rgba(111,90,67,.16);color:var(--np-u-ink,#352c27)}
+body.np-u-preview.np-w57-ready .np-w58-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:5px 10px;flex-wrap:wrap;margin:0 0 11px}
+body.np-u-preview.np-w57-ready .np-w58-group-head>span{font:700 11px/1.4 'Source Sans 3',system-ui,sans-serif;letter-spacing:.055em;text-transform:uppercase}
+body.np-u-preview.np-w57-ready .np-w58-group-head>small{font:400 11px/1.4 'Source Sans 3',system-ui,sans-serif;color:var(--np-u-muted,#83766a)}
+body.np-u-preview.np-w57-ready .np-w58-family-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+body.np-u-preview.np-w57-ready .np-w58-family-options>button{appearance:none;display:flex;align-items:center;gap:9px;text-align:left;width:100%;min-width:0;min-height:65px;padding:9px 10px;border:1px solid rgba(117,96,74,.25);border-radius:9px;color:inherit;background:rgba(255,255,255,.4);box-shadow:none;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+body.np-u-preview.np-w57-ready .np-w58-family-options>button[aria-pressed="true"]{background:rgba(190,142,70,.11);border-color:#b78445;box-shadow:inset 0 0 0 1px rgba(180,128,64,.25)}
+body.np-u-preview.np-w57-ready .np-w58-family-options>button:hover{border-color:#a87b51;background:rgba(190,142,70,.06)}
+body.np-u-preview.np-w57-ready .np-w58-family-options>button:focus-visible{outline:2px solid #a57842;outline-offset:2px}
+body.np-u-preview.np-w57-ready .np-w58-family-sample{flex:0 0 29px;text-align:center;color:#94633d;font-size:25px;line-height:1}
+body.np-u-preview.np-w57-ready [data-np-w58-family="lora"] .np-w58-family-sample{font-family:'Lora',Georgia,serif}
+body.np-u-preview.np-w57-ready [data-np-w58-family="cormorant"] .np-w58-family-sample{font-family:'Cormorant Garamond',Georgia,serif;font-size:29px}
+body.np-u-preview.np-w57-ready .np-w58-family-name{display:block;min-width:0;font:650 12px/1.4 'Source Sans 3',system-ui,sans-serif}
+body.np-u-preview.np-w57-ready .np-w58-family-name>small{display:block;font:400 10px/1.35 'Source Sans 3',system-ui,sans-serif;color:var(--np-u-muted,#797169);margin-top:2px}
+body.np-u-preview.np-w57-ready .np-w58-reading-preview{margin:10px 0 0;padding:10px 12px;border:1px solid rgba(110,90,69,.12);background:rgba(163,124,75,.07);border-radius:8px;min-width:0}
+body.np-u-preview.np-w57-ready .np-w58-reading-preview>span{display:block;font:650 9px/1.3 'Source Sans 3',system-ui,sans-serif;letter-spacing:.12em;color:var(--np-u-muted,#81786e)}
+body.np-u-preview.np-w57-ready .np-w58-reading-preview>p{font-size:15px!important;line-height:1.55!important;margin:4px 0 0!important;color:var(--np-u-ink,#3c3129);overflow-wrap:anywhere}
+body.np-u-preview.np-w57-ready #hmSettings .np-w58-family-group{padding:14px 0 17px}
+body.np-u-preview.np-w57-ready #gillSettingsOverlay .toc-sheet__head{min-height:62px;border-bottom:1px solid rgba(115,93,73,.15)}
+body.np-u-preview.np-w57-ready #gillSettingsOverlay .toc-sheet__body{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+body.np-u-preview.np-w57-ready #gillSettingsOverlay .gill-settings-footer{position:sticky;bottom:0;z-index:2;background:var(--np-u-paper,#fffdfa);border-top:1px solid rgba(115,93,73,.16)}
+body.np-u-preview.np-w57-ready .np-w58-left-settings-open{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;width:100%;min-height:42px;padding:8px 12px;border:0;border-radius:7px;background:none;color:inherit;font:600 12px/1.3 'Source Sans 3',system-ui,sans-serif;cursor:pointer}
+body.np-u-preview.np-w57-ready .np-w58-left-settings-open>svg{width:19px;height:19px;flex:none}
+body.np-u-preview.np-w57-ready .np-w58-left-settings-open:hover{background:rgba(156,120,80,.10)}
+body.np-u-preview.np-w57-ready .np-w58-left-settings-open:focus-visible{outline:2px solid #a57842;outline-offset:-2px}
+@media(min-width:600px){
+body.np-u-preview.np-w57-ready #gillSettingsOverlay.is-open .gill-settings-sheet{width:min(358px,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:calc(100dvh - 28px);border-radius:16px;border:1px solid rgba(117,95,70,.17);box-shadow:0 20px 64px rgba(20,16,13,.21)}
+}
+@media(min-width:1121px){
+body.np-u-preview.np-w57-ready.np-u-native-series-rail #npUniversalDemo .np-w58-left-settings-open{display:none!important}
+body.np-u-preview.np-w57-ready:not(.np-u-native-series-rail) #npUniversalDemo .np-u-left-foot>span{display:none}
+body.np-u-preview.np-w57-ready:not(.np-u-native-series-rail) #npUniversalDemo .np-u-left-foot{padding:4px 9px;display:flex;align-items:center;justify-content:center;min-height:52px}
+}
+@media(max-width:1120px){
+body.np-u-preview.np-w57-ready #npUniversalDemo .np-u-left-foot>span{display:none}
+body.np-u-preview.np-w57-ready #npUniversalDemo .np-w58-left-settings-open{min-height:44px}
+body.np-u-preview.np-w57-ready #gillSettingsOverlay.is-open .gill-settings-sheet{width:min(365px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:15px}
+}
+body.np-u-preview.np-w57-ready #npUniversalDemo #npW57NotesDetails .np-w57-detail-body{padding:10px 13px 17px}
+body.np-u-preview.np-w57-ready #npUniversalDemo #npW57NotesDetails[open]>summary{color:var(--np-u-red,#8b5946)}
+@media(prefers-reduced-motion:reduce){body.np-u-preview.np-w57-ready .np-w58-family-options>button{transition:none}}
+
+
+/* W58 modal and intermediate-width access closure 2026-11-20 */
+/* Canonical settings overlays must layer ABOVE fixed Library and left TOC. */
+body.np-u-preview.np-w57-ready #gillSettingsOverlay.is-open,
+body.np-u-preview.np-w57-ready #hmSettings.is-open{
+ z-index:26000!important;
+}
+/* At 1121–1359px Gill's native left rail is replaced by the compact pilot
+   TOC, so expose its own reading-settings entry instead of hiding both. */
+@media(min-width:1121px) and (max-width:1359px){
+ body.np-u-preview.np-w57-ready.np-u-native-series-rail
+  #npUniversalDemo .np-w58-left-settings-open{display:flex!important;}
+ body.np-u-preview.np-w57-ready.np-u-native-series-rail
+  #npUniversalDemo .np-u-left-foot > span{display:none!important;}
+}
+
+/* W58 native settings modal: suspend the Library FAB above it. */
+/* The site-level Library button has a higher parent stacking context than
+   Gill's native modal. It must never intercept Reset / Done while settings
+   are open. Restore automatically after closing the original native sheet. */
+body.np-w57-ready:has(#gillSettingsOverlay.is-open) #gb-hl-fab,
+body.np-w57-ready:has(#hmSettings.is-open) #gb-hl-fab{
+  visibility:hidden!important;pointer-events:none!important;
+}
+
+/* W58 modal pointer isolation: underlying ARGON rail is inert during settings. */
+/* Gill's settings overlay lives in .gbs2-world, but ARGON's fixed mobile
+   rail occupies a separate, higher stacking context. Suspend pointer events
+   on that BACKGROUND tree until the native modal closes. */
+body.np-w57-ready:has(#gillSettingsOverlay.is-open) #npUniversalDemo,
+body.np-w57-ready:has(#gillSettingsOverlay.is-open) #npUniversalDemo *,
+body.np-w57-ready:has(#hmSettings.is-open) #npUniversalDemo,
+body.np-w57-ready:has(#hmSettings.is-open) #npUniversalDemo *{
+ pointer-events:none!important;
+}
+
+/* W58 lift the ORIGINAL Gill settings overlay stacking context. */
+/* .gbs2-world encloses the native Gill settings and previously trapped it
+   behind ARGON's floating mobile bars. Lift the ancestor ONLY while open. */
+body.np-w57-ready:has(#gillSettingsOverlay.is-open) .gbs2-world{
+ position:relative!important;z-index:35000!important;
+}
+
+/* W58 dark typography cards: no bright grey plates on ink paper. */
+html[data-reader-theme="dark"] body.np-u-preview.np-w57-ready .np-w58-family-options > button,
+html.dark body.np-u-preview.np-w57-ready .np-w58-family-options > button{
+ background:rgba(238,216,184,.045)!important;
+ border-color:rgba(235,213,185,.19)!important;
+ color:var(--np-u-ink,#e7dfd1)!important;
+}
+html[data-reader-theme="dark"] body.np-u-preview.np-w57-ready .np-w58-family-options > button[aria-pressed="true"],
+html.dark body.np-u-preview.np-w57-ready .np-w58-family-options > button[aria-pressed="true"]{
+ background:rgba(182,134,72,.18)!important;
+ border-color:rgba(213,175,119,.73)!important;
+ box-shadow:inset 0 0 0 1px rgba(213,175,119,.16)!important;
+}
+html[data-reader-theme="dark"] body.np-u-preview.np-w57-ready .np-w58-family-options .np-w58-family-sample,
+html.dark body.np-u-preview.np-w57-ready .np-w58-family-options .np-w58-family-sample{
+ color:#d6b58b!important;
+}

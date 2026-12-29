@@ -18,14 +18,72 @@
     const fontControls=fontPanel?.querySelector('.np-u-type-options');
     if(!rightScroll||!fontPanel||!fontControls||!window.GBReaderPreferences)return false;
     const canon=window.GBReaderPreferences;
-    const reading=document.createElement('details');
-    reading.id='npW57ReadingDetails';reading.className='np-w57-accordion';
-    reading.innerHTML='<summary><span class="np-w57-summary-label">Аа&nbsp; Чтение и оформление</span></summary>'+
-      '<div class="np-w57-detail-body" id="npW57ReadingBody"></div>';
-    rightScroll.insertBefore(reading,rightScroll.firstElementChild);
-    reading.querySelector('#npW57ReadingBody').append(fontPanel);
-    fontPanel.hidden=false;
-    fontPanel.setAttribute('aria-label','Настройки чтения');
+    // One owner of reading preferences: existing LEFT native Gill/Hermenevtika
+    // settings dialogs. Do not create the former duplicate right accordion.
+    // The old ARGON font panel remains hidden as a legacy compatibility node.
+    fontPanel.hidden=true;
+    const leftSettings=document.querySelector('#gillSettingsOverlay .toc-sheet__body')||
+      document.querySelector('#hmSettings .hmset-scroll');
+    const gillFontAnchor=document.querySelector('#gillFontDots')?.closest('.setting-group');
+    const articleFontAnchor=document.querySelector('#hmFontLabel')?.closest('.hmset-group');
+    const familyHost=leftSettings&&document.createElement('section');
+    if(familyHost){
+      familyHost.id='npW58FontFamily';
+      familyHost.className='np-w58-family-group';
+      familyHost.setAttribute('role','group');
+      familyHost.setAttribute('aria-labelledby','npW58FontFamilyTitle');
+      familyHost.innerHTML=
+        '<div class="np-w58-group-head"><span id="npW58FontFamilyTitle">Гарнитура текста</span>'+
+        '<small>Характер книжного шрифта</small></div>'+
+        '<div class="np-w58-family-options">'+
+        '<button type="button" data-np-w58-family="lora" aria-pressed="false">'+
+        '<span class="np-w58-family-sample" aria-hidden="true">Аа</span>'+
+        '<span class="np-w58-family-name">Lora<small>Спокойная и чёткая</small></span></button>'+
+        '<button type="button" data-np-w58-family="cormorant" aria-pressed="false">'+
+        '<span class="np-w58-family-sample" aria-hidden="true">Аа</span>'+
+        '<span class="np-w58-family-name">Cormorant<small>Классическая книжная</small></span></button>'+
+        '</div><div class="np-w58-reading-preview" aria-label="Предпросмотр гарнитуры">'+
+        '<span>ПРЕДПРОСМОТР</span><p>Слово истины открывается внимательному читателю.</p></div>';
+      if(gillFontAnchor)gillFontAnchor.before(familyHost);
+      else if(articleFontAnchor)articleFontAnchor.before(familyHost);
+      else leftSettings.prepend(familyHost);
+      familyHost.addEventListener('click',event=>{
+        const button=event.target.closest('[data-np-w58-family]');
+        if(!button)return;
+        const fontFamily=button.dataset.npW58Family;
+        if(fontFamily==='lora'||fontFamily==='cormorant')
+          canon.set({fontFamily},{source:'w58-left-settings'});
+      });
+    }
+    // Desktop Gill already has the settings button in the native left rail.
+    // Other article layouts (and mobile left TOC) get an explicit left entry.
+    const leftFooter=document.querySelector('#npUOutline .np-u-left-foot');
+    if(leftFooter&&!document.getElementById('npW58LeftSettings')){
+      const leftOpen=document.createElement('button');
+      leftOpen.id='npW58LeftSettings';leftOpen.type='button';
+      leftOpen.className='np-w58-left-settings-open';
+      leftOpen.setAttribute('aria-label','Настройки чтения');
+      leftOpen.title='Настройки чтения';
+      leftOpen.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+
+        '<path d="M4 7h16M4 12h16M4 17h16"/>'+
+        '<circle cx="9" cy="7" r="2" fill="var(--np-u-paper,#fff)"/>'+
+        '<circle cx="16" cy="12" r="2" fill="var(--np-u-paper,#fff)"/>'+
+        '<circle cx="11" cy="17" r="2" fill="var(--np-u-paper,#fff)"/></svg>'+
+        '<span>Настройки чтения</span>';
+      leftFooter.prepend(leftOpen);
+      leftOpen.addEventListener('click',()=>{
+        const original=document.getElementById('railSettingsBtn')||
+          document.getElementById('mobSettingsBtn')||
+          document.getElementById('hrailSettingsBtn')||
+          document.getElementById('hmSettingsBtn');
+        // Mobile native settings must sit ABOVE the left TOC, not behind it.
+        // Close the existing left drawer through its own backdrop event owner
+        // before opening the canonical native sheet, never clone a settings UI.
+        if(document.querySelector('#npUniversalDemo.np-u-show-left'))
+          document.getElementById('npUBackdrop')?.click();
+        requestAnimationFrame(()=>original?.click());
+      });
+    }
     // If user selected a non-default ARGON font in the old pilot, migrate once,
     // but never erase an explicit canonical choice.
     const migrationKey='np-w57-prefs-migrated-v1';
@@ -65,7 +123,14 @@
           el.setAttribute('aria-pressed',String(el.getAttribute('data-np-u-type-'+type)===value));
         }
       }
-      reading.dataset.fontFamily=v.fontFamily||'lora';
+      if(familyHost){
+        familyHost.dataset.fontFamily=v.fontFamily||'lora';
+        for(const b of familyHost.querySelectorAll('[data-np-w58-family]'))
+          b.setAttribute('aria-pressed',String(b.dataset.npW58Family===v.fontFamily));
+        familyHost.querySelector('.np-w58-reading-preview')?.style.setProperty(
+          'font-family',v.fontFamily==='cormorant'
+            ? "'Cormorant Garamond',Georgia,serif" : "'Lora',Georgia,serif");
+      }
     }
     fontPanel.addEventListener('click',e=>{
       const b=e.target.closest('[data-np-u-type-font],[data-np-u-type-size],'+

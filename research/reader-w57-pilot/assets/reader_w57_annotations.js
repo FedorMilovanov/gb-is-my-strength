@@ -128,8 +128,7 @@
     if(window.__NP_W57_ANNOTATIONS__)return true;
     const article=$('main.np-u-reader-main article.article-body')||$('article.article-body');
     const rightScroll=$('#npUResearch .np-u-right-scroll');
-    const reading=$('#npW57ReadingDetails');
-    if(!article||!rightScroll||!reading)return false;
+    if(!article||!rightScroll)return false;
     let currentColor='amber',lastSelection=null,lastUndo=null;
     const section=document.createElement('details');
     section.id='npW57NotesDetails';section.className='np-w57-accordion';
@@ -142,7 +141,45 @@
        '<textarea id="npW57NoteText" maxlength="12000" placeholder="Ваша мысль, вопрос или наблюдение"></textarea>'+
        '<button type="button" id="npW57SaveNote">Сохранить заметку</button></div>'+
        '<ol id="npW57NotesList" class="np-w57-annotation-list"></ol></div>';
-    reading.after(section);
+    rightScroll.insertBefore(section,rightScroll.firstElementChild);
+    // Keep the research palette as independent cards, but never expand them
+    // all at once. Only primary top-level windows are exclusive; nested
+    // lexical definitions retain their own independent disclosure state.
+    const cardHost=$('#npUSectionHost');
+    const primaryCards=()=>[section,...rightScroll.querySelectorAll(
+      '.np-u-research-module > details.np-u-window')];
+    let preferredCard=null;
+    let exclusiveSyncing=false;
+    const enforceOneCard=(origin=null)=>{
+      if(exclusiveSyncing)return;
+      exclusiveSyncing=true;
+      try{
+        const all=primaryCards();
+        const visibleOpen=all.filter(el=>el.open);
+        const keep=(origin?.open&&all.includes(origin)?origin:null)||
+          all.find(el=>el.dataset.npW58Active==='1')||
+          (preferredCard&&all.find(el=>el.closest('[data-np-u-module]')?.dataset.npUModule===preferredCard))||
+          visibleOpen[0]||null;
+        if(keep){
+          for(const card of all){
+            if(card!==keep&&card.open)card.open=false;
+            if(card!==keep)delete card.dataset.npW58Active;
+          }
+          keep.dataset.npW58Active='1';
+          preferredCard=keep.closest('[data-np-u-module]')?.dataset.npUModule||
+            (keep===section?'my-notes':null);
+        }
+      }finally{exclusiveSyncing=false;}
+    };
+    rightScroll.addEventListener('toggle',event=>{
+      const target=event.target;
+      if(!target?.matches?.('.np-u-research-module > details.np-u-window, #npW57NotesDetails'))return;
+      if(target.open)enforceOneCard(target);
+      else if(target.dataset.npW58Active==='1')delete target.dataset.npW58Active;
+    },true);
+    if(cardHost)new MutationObserver(()=>enforceOneCard()).observe(cardHost,{childList:true});
+    // Delay first pass until existing research modules have finished rendering.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>enforceOneCard()));
     const palette=section.querySelector('#npW57Palette');
     const list=section.querySelector('#npW57NotesList');
     const count=section.querySelector('#npW57NotesCount');

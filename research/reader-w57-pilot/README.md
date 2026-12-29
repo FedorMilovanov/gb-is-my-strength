@@ -44,6 +44,30 @@ even in Windows browsers with a classic 16–17px scrollbar.
 Never reintroduce mixed `left:calc(95vw ...)` or JS-measured X coordinates.
 The desktop research panel starts **closed** on first load.
 
+## W58 left settings and research-card polish (20 November 2026)
+
+- Removed the duplicate right-side reading settings accordion. The right
+  research panel keeps its original individual text-research cards and
+  the separate Notes/Highlights (Пометы) card.
+- Reuse the existing canonical left settings overlay for Gill
+  (gillSettingsOverlay), and for ordinary articles (hmSettings).
+  They are two page layouts, NOT duplicate settings on one page.
+- Add Lora/Cormorant family cards with live preview, backed by the existing
+  GBReaderPreferences.fontFamily. Theme, scale, line spacing, page width,
+  rich/plain text and motion continue to use the native settings controls.
+- On wide Gill, the existing left-rail settings icon remains the opener.
+  Compact desktop and mobile left TOC expose an opener to the SAME native
+  sheet; mobile closes its left drawer before opening the settings modal.
+- The native Gill settings ancestor is elevated above the mobile toolbar
+  only while open; floating Reader actions cannot intercept Reset/Done.
+  Selected and inactive font cards respect both day and dark themes.
+- Right research sections remain individual cards, without two new groups.
+  Only one top-level card is open at once, including the separate Pomety card.
+  Nested lexical definitions retain their own disclosure behavior.
+- Draft-only pilot source and checksums live in this directory. Do NOT merge
+  or deploy the injected pilot as canonical Astro production code until
+  the actual right-panel integration passes full visual and interaction QA.
+
 ## Baseline and visual contract
 
 - On desktop with research panel **folded**, the original panel toggle and

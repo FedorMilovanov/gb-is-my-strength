@@ -28,8 +28,8 @@
     },
     {
       "name": "reader_w57.css",
-      "sha256": "2d8c6306fa1f30e32426689dcd91bc8e692421bd510f28885929ef33f32ff01a",
-      "bytes": 22604
+      "sha256": "f2e6d4daab7a1a45be96d22cfb48424c13833c72391b66eb52569086a70586cf",
+      "bytes": 31282
     },
     {
       "name": "reader_universal_contract.js",
@@ -53,13 +53,13 @@
     },
     {
       "name": "reader_w57.js",
-      "sha256": "3c3037801c0ba07c26f8ac4c73a27844fdea04e4b53b98169d12b7880c02aa22",
-      "bytes": 4886
+      "sha256": "e02f03973d7f90ebd1ca4e4e7ea27fc62ec9fa299300ad036123e2c4f89a2aff",
+      "bytes": 9070
     },
     {
       "name": "reader_w57_annotations.js",
-      "sha256": "803dbde00eff4c9968a558818b3a72bc64b21d4f6b895c7f49cd3a0311df9670",
-      "bytes": 23154
+      "sha256": "b20a18fbb87a3700417393c8a9ee1dd42c9da9b6e665c404e0fa25ac4fd3ff4b",
+      "bytes": 25039
     }
   ],
   "normalization": "Functionally identical W57 source; only CRLF and trailing blank lines normalized to LF for reproducible Git SHA-256."
