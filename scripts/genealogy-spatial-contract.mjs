@@ -14,6 +14,7 @@ import {
   adaptPublishableGenealogy,
   adaptPublishableRelationEvidence,
 } from '../src/components/genealogy/publishableAdapter.mjs';
+import { atlasProjection } from '../src/components/genealogy/atlasProjection.ts';
 import { boxesOverlap } from '../src/components/genealogy/semanticGraph.ts';
 import {
   buildAbrahamFamilyScene,
@@ -231,6 +232,21 @@ for (const layoutMode of ['desktop', 'portrait', 'landscape']) {
     } else {
       assert.ok(son.motherRelation, `${son.id} should retain its reviewed motherRelation for ${son.scriptureMother}`);
     }
+  }
+}
+
+// A single matrix must drive painting, inverse pointer coordinates and depth.
+for (const yaw of [-32, -15, 0, 15, 32]) for (const pitch of [0, 5, 16, 35]) {
+  const view = atlasProjection(yaw, pitch);
+  for (const [x, y] of [[0, 0], [-505, 392], [1127, -801]]) {
+    const p = view.project(x, y);
+    const back = view.project(x, y, -9);
+    const inverse = view.unproject(p.x, p.y);
+    assert.ok(Math.hypot(inverse.x - x, inverse.y - y) < 1e-8);
+    const floor = view.project(x + 9 * view.back.x, y + 9 * view.back.y);
+    assert.ok(Math.hypot(back.x - floor.x, back.y - floor.y) < 1e-8);
+    if (pitch) assert.ok(back.y > p.y, 'depth must be projected behind the label');
+    if (!pitch && !yaw) assert.deepEqual(p, { x, y });
   }
 }
 

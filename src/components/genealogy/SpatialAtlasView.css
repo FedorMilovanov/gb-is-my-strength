@@ -487,13 +487,82 @@ html.dark .genealogy-app[data-genealogy-atlas-mode="spatial"] {
   color: var(--genealogy-text);
 }
 
-.g09-stage > .g09-stepper {
+.g09-view {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  align-items: center;
+  background: var(--genealogy-bg);
+  border-radius: 12px;
+  border: 1px solid var(--genealogy-border);
+}
+.genealogy-app .g09-view button {
+  flex: 1;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--genealogy-text);
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 9px;
+  font: 600 13px/1 system-ui,sans-serif;
+  cursor: pointer;
+}
+.genealogy-app .g09-view button[aria-pressed="true"] {
+  background: var(--genealogy-active-bg);
+  border-color: var(--genealogy-gold);
+  color: var(--genealogy-active-text);
+}
+.g09-angles {
+  display: grid;
+  padding: 0 7px 7px;
+  border: 1px solid var(--genealogy-border);
+  border-radius: 12px;
+  min-width: 0;
+  margin: 0;
+  color: var(--genealogy-text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.g09-angles label {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: auto minmax(0,1fr) 30px;
+  align-items: center;
+}
+.g09-angles output { text-align: right; }
+.g09-angles input {
+  cursor: ew-resize;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  height: 44px;
+  accent-color: var(--genealogy-gold);
+}
+.g09-angles :focus-visible, .g09-view button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.g09-svg[data-g09-detail="stars"] .g09-relief { display: none; }
+.g09-svg[data-g09-detail="cards"] .g09-relief ~ rect:first-of-type {
+  filter: drop-shadow(0 3px 4px rgba(27,18,8,.16));
+}
+.g09-portrait-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
   border-top: 1px solid var(--genealogy-border);
   padding: 5px max(8px, calc((100% - 440px) / 2));
   background: var(--genealogy-panel);
   touch-action: pan-y;
 }
 
+.g09-portrait-nav .g09-stepper { flex: 1; min-width: 0; }
+.g09-portrait-nav .g09-stepper label { min-width: 0; }
+@media (max-width: 374px) {
+  .g09-portrait-nav .g09-stepper label { flex-direction: column; font-size: 12px; gap: 1px; }
+  .g09-portrait-nav .g09-stepper span { max-width: 100%; }
+}
 .genealogy-app .g09-stepper button {
   padding: 0;
   font-size: 24px;
@@ -973,6 +1042,9 @@ html.dark .genealogy-app[data-genealogy-atlas-mode="spatial"] {
 }
 
 @media print {
+  .g09-portrait-nav,
+  .g09-view,
+  .g09-relief,
   .g09-stepper,
   .genealogy-tour--spatial,
   .g09-topbar__breadcrumbs,

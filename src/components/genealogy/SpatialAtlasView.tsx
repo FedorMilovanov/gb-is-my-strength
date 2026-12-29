@@ -66,6 +66,7 @@ import {
   type SpatialNavState,
   type SpatialStageMode,
 } from './spatialScene';
+import { atlasProjection } from './atlasProjection';
 import './SpatialAtlasView.css';
 
 interface SpatialAtlasViewProps {
@@ -92,8 +93,30 @@ interface SpatialAtlasViewProps {
 const MIN_CAMERA_ZOOM = 0.28;
 const MAX_CAMERA_ZOOM = 3.6;
 const FAR_ZOOM = 0.52;
-const cameraTransform = (camera: SpatialCamera) =>
-  `translate(${camera.x.toFixed(2)}, ${camera.y.toFixed(2)}) scale(${camera.zoom.toFixed(4)})`;
+type Plate = { x: number; y: number; w: number; h: number };
+
+// Sweep the rounded profile along the projected depth vector. The straight
+// walls and circular corner bands meet at their exact tangents. Keep these
+// surfaces out of the hit tree, and leave the authored front face intact.
+function PlateSides({ box, radius, depth, back }: {
+  box: Plate; radius: number; depth: number; back: { x: number; y: number };
+}) {
+  const { x, y, w, h } = box;
+  const dx = back.x * depth, dy = back.y * depth;
+  const r = Math.min(radius, w / 2, h / 2);
+  const profile = `M${x + r} ${y}h${w - 2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2*r}` +
+    `a${r} ${r} 0 0 1 ${-r} ${r}h${2*r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2*r - h}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
+  const xx = dx < 0 ? x : x + w;
+  return (
+    <g className="g09-relief" aria-hidden="true" pointerEvents="none">
+      <path d={profile} transform={`translate(${dx} ${dy})`} fill="url(#g09-bronze)" stroke="var(--genealogy-gold)" />
+      <path d={`M${x + r} ${y + h}h${w - 2*r}l${dx} ${dy}h${2*r - w}Z`} fill="url(#g09-bronze)" />
+      <path d={`M${xx} ${y + r}v${h - 2*r}l${dx} ${dy}v${2*r - h}Z`} fill="var(--genealogy-gold)" />
+      <path d={profile} transform={`translate(${dx * .54} ${dy * .54})`}
+        fill="url(#g09-bronze)" stroke="url(#g09-gold-grad)" strokeWidth=".85" />
+    </g>
+  );
+}
 
 function StarPoint({ x, y, w, h, ink }: { x: number; y: number; w: number; h: number; ink: string }) {
   // Retain the entire original clickable rectangle and all edge endpoints.
@@ -454,11 +477,19 @@ export function SpatialAtlasView({
     const saved = typeof window !== 'undefined' && window.history.state?.g09Spatial === true ? window.history.state.camera : null;
     return saved && Number.isFinite(saved.zoom) ? saved as SpatialCamera : { x: 460, y: 60, zoom: 0.64 };
   });
+  const [relief, setRelief] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    return !connection?.saveData && !window.matchMedia('(forced-colors: active)').matches;
+  });
+  const [yaw, setYaw] = useState(0);
+  const [tilt, setTilt] = useState(16);
+  const view = useMemo(() => atlasProjection(relief ? yaw : 0, relief ? tilt : 0), [relief, yaw, tilt]);
   const cameraRef = useRef(camera);
   const gestureFrame = useRef(0);
   const settleTimer = useRef(0);
   const zoomLabel = useRef<HTMLSpanElement>(null);
-  const mapWindow = useRef<SVGRectElement>(null);
+  const mapWindow = useRef<SVGPolygonElement>(null);
   const sceneGroup = useRef<SVGGElement>(null);
   const cancelGesture = useCallback(() => {
     cancelAnimationFrame(gestureFrame.current);
@@ -1149,22 +1180,8 @@ export function SpatialAtlasView({
     const ox = (mw - bw * s) / 2 - sceneBounds.minX * s;
     const oy = (mh - bh * s) / 2 - sceneBounds.minY * s;
 
-    const worldLeft = (0 - camera.x) / camera.zoom;
-    const worldTop = (0 - camera.y) / camera.zoom;
-    const worldW = stageSize.width / camera.zoom;
-    const worldH = stageSize.height / camera.zoom;
-    return {
-      mw,
-      mh,
-      s,
-      ox,
-      oy,
-      vx: worldLeft * s + ox,
-      vy: worldTop * s + oy,
-      vw: worldW * s,
-      vh: worldH * s,
-    };
-  }, [sceneBounds, camera, stageSize.width, stageSize.height]);
+    return { mw, mh, s, ox, oy };
+  }, [sceneBounds]);
 
   // Paint only the world matrix, overview rectangle and scale between
   // events. Commit React, location and history once the gesture settles.
@@ -1194,22 +1211,16 @@ export function SpatialAtlasView({
       if (!svg || !group) return;
       const c = cameraRef.current;
       group.getAnimations?.().forEach(animation => animation.cancel());
-      group.setAttribute('transform', cameraTransform(c));
+      group.setAttribute('transform', view.transform(c, stageSize));
       svg.dataset.g09CameraX = String(Math.round(c.x));
       svg.dataset.g09CameraY = String(Math.round(c.y));
       svg.dataset.g09CameraZoom = c.zoom.toFixed(3);
       svg.dataset.g09Detail = c.zoom < FAR_ZOOM ? 'stars' : 'cards';
       if (zoomLabel.current) zoomLabel.current.textContent = Math.round(c.zoom * 100) + '%';
       const box = mapWindow.current;
-      if (box) {
-        const { ox, oy, s } = minimapTransform;
-        box.setAttribute('x', String(ox - c.x * s / c.zoom));
-        box.setAttribute('y', String(oy - c.y * s / c.zoom));
-        box.setAttribute('width', String(width * s / c.zoom));
-        box.setAttribute('height', String(height * s / c.zoom));
-      }
+      if (box) box.setAttribute('points', view.mapWindow(c, stageSize, minimapTransform));
     });
-  }, [commitGesture, minimapTransform, sceneBounds, stageSize]);
+  }, [commitGesture, minimapTransform, sceneBounds, stageSize, view]);
 
   // Touch coordinates stay in CSS pixels. Implicit capture keeps simple taps on
   // the original person. Only a drag or pinch suppresses the follow-up click.
@@ -1225,26 +1236,28 @@ export function SpatialAtlasView({
     if (!suppressTap.current && Math.hypot(dx, dy) < 6) return;
     suppressTap.current = true;
     points.set(e.pointerId, next);
+    const delta = view.unproject(dx, dy);
     const other = [...points.values()].find(point => point !== next);
     if (!other) {
-      moveCamera(curr => ({ ...curr, x: curr.x + dx, y: curr.y + dy }));
+      moveCamera(curr => ({ ...curr, x: curr.x + delta.x, y: curr.y + delta.y }));
       return;
     }
 
     const rect = e.currentTarget.getBoundingClientRect();
-    const cx = (prev.x + other.x) / 2 - rect.left;
-    const cy = (prev.y + other.y) / 2 - rect.top;
+    const { x: cx, y: cy } = view.screenPoint(
+      (prev.x + other.x) / 2 - rect.left, (prev.y + other.y) / 2 - rect.top, stageSize,
+    );
     const distance = (p: typeof next) => Math.max(12, Math.hypot(p.x - other.x, p.y - other.y));
     const ratio = distance(next) / distance(prev);
     moveCamera(curr => {
       const zoom = Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, curr.zoom * ratio));
       return {
         zoom,
-        x: cx + dx / 2 - (cx - curr.x) * zoom / curr.zoom,
-        y: cy + dy / 2 - (cy - curr.y) * zoom / curr.zoom,
+        x: cx + delta.x / 2 - (cx - curr.x) * zoom / curr.zoom,
+        y: cy + delta.y / 2 - (cy - curr.y) * zoom / curr.zoom,
       };
     });
-  }, [moveCamera]);
+  }, [moveCamera, view, stageSize]);
 
   // Mouse and pen keep the existing empty-background drag behavior.
   const dragRef = useRef<{
@@ -1291,7 +1304,8 @@ export function SpatialAtlasView({
       const dx = ev.clientX - dragState.startX;
       const dy = ev.clientY - dragState.startY;
       if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragState.moved = true;
-      moveCamera(curr => ({ ...curr, x: dragState.camX + dx, y: dragState.camY + dy }));
+      const delta = view.unproject(dx, dy);
+      moveCamera(curr => ({ ...curr, x: dragState.camX + delta.x, y: dragState.camY + delta.y }));
     };
     const endDrag = (ev: PointerEvent) => {
       if (ev.pointerId !== dragState.pointerId) return;
@@ -1315,7 +1329,7 @@ export function SpatialAtlasView({
       window.removeEventListener('pointercancel', endDrag);
     };
     dragRef.current = dragState;
-  }, [moveCamera, commitGesture]);
+  }, [moveCamera, commitGesture, view]);
 
   // Mouse/pen already listen on window (including capture loss). Listening
   // to the same movement on the SVG as well doubled work on every drag.
@@ -1341,8 +1355,10 @@ export function SpatialAtlasView({
 
   const zoomAtPoint = useCallback((factor: number, clientX?: number, clientY?: number) => {
     const rect = stageRef.current?.getBoundingClientRect();
-    const px = clientX !== undefined && rect ? clientX - rect.left : stageSize.width / 2;
-    const py = clientY !== undefined && rect ? clientY - rect.top : stageSize.height / 2;
+    const { x: px, y: py } = view.screenPoint(
+      clientX !== undefined && rect ? clientX - rect.left : stageSize.width / 2,
+      clientY !== undefined && rect ? clientY - rect.top : stageSize.height / 2, stageSize,
+    );
     moveCamera(curr => {
       const nextZoom = Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, curr.zoom * factor));
       const scale = nextZoom / curr.zoom;
@@ -1352,7 +1368,7 @@ export function SpatialAtlasView({
         y: py - (py - curr.y) * scale,
       };
     });
-  }, [stageSize.width, stageSize.height, moveCamera]);
+  }, [stageSize, moveCamera, view]);
 
   useEffect(() => {
     const svg = stageRef.current?.querySelector('svg.g09-svg');
@@ -1421,10 +1437,10 @@ export function SpatialAtlasView({
     pendingFlight.current = null;
     const group = stageRef.current?.querySelector<SVGGElement>('.g09-scene-camera');
     if (!previous || !group?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const frame = (c: SpatialCamera) => ({ transform: `translate(${c.x}px, ${c.y}px) scale(${c.zoom})` });
+    const frame = (c: SpatialCamera) => ({ transform: view.transform(c, stageSize, true) });
     const anim = group.animate([frame(previous), frame(camera)], { duration: 280, easing: 'ease-out' });
     return () => anim.cancel();
-  }, [camera, sceneLevel, stageSize, hasActiveDrawer]);
+  }, [camera, sceneLevel, stageSize, hasActiveDrawer, view]);
 
   const stepper = stops.length > 1 && !tourActive && (
     <div className="g09-stepper" data-g09-stepper role="group" aria-label="Переход по карточкам схемы">
@@ -1475,7 +1491,8 @@ export function SpatialAtlasView({
     event.currentTarget.setPointerCapture(event.pointerId);
     const dx = (cx - camera.x) / camera.zoom - point.x;
     const dy = (cy - camera.y) / camera.zoom - point.y;
-    const inside = Math.abs(dx * camera.zoom) <= cx && Math.abs(dy * camera.zoom) <= cy;
+    const projected = view.project(dx * camera.zoom, dy * camera.zoom);
+    const inside = Math.abs(projected.x) <= cx && Math.abs(projected.y) <= cy;
     miniDrag.current = { id: event.pointerId, x: event.clientX, y: event.clientY,
       dx: inside ? dx : 0, dy: inside ? dy : 0, moved: false };
   };
@@ -1558,6 +1575,32 @@ export function SpatialAtlasView({
       (activeCluster.admittedCount === 0 || (branchScene && branchScene.cards.length === 0)),
   );
 
+  const switchProjection = (next: boolean) => {
+    commitGesture();
+    setRelief(next);
+  };
+  const projectionControls = (
+    <div role="group" aria-label="Вид древа" className="g09-view">
+      <button type="button" aria-pressed={!relief} data-g09-plane="2d" onClick={() => switchProjection(false)}>2D</button>
+      <button type="button" aria-pressed={relief} data-g09-plane="3d" onClick={() => switchProjection(true)}>3D</button>
+    </div>
+  );
+  const angles = relief && (
+    <fieldset className="g09-angles">
+      <legend>Ракурс</legend>
+      <label>Поворот
+        <input type="range" min="-32" max="32" value={yaw} aria-valuetext={`${yaw}°`}
+          onChange={event => { commitGesture(); setYaw(event.currentTarget.valueAsNumber); }} />
+        <output>{yaw}°</output>
+      </label>
+      <label>Наклон
+        <input type="range" min="5" max="35" value={tilt} aria-valuetext={`${tilt}°`}
+          onChange={event => { commitGesture(); setTilt(event.currentTarget.valueAsNumber); }} />
+        <output>{tilt}°</output>
+      </label>
+      <button type="button" className="g09-btn" onClick={() => { setYaw(0); setTilt(16); }}>Исходный ракурс</button>
+    </fieldset>
+  );
   const zoomPercent = Math.round(camera.zoom * 100);
   const currentTitle =
     sceneLevel === 'l0'
@@ -1576,6 +1619,7 @@ export function SpatialAtlasView({
     <div
       className="g09-spatial"
       data-g09-spatial
+      data-g09-projection={relief ? '3d' : '2d'}
       data-g09-level={nav.level}
       data-g09-scene-level={sceneLevel}
       data-g09-stage-mode={stageMode}
@@ -1740,6 +1784,13 @@ export function SpatialAtlasView({
                 <stop offset="50%" stopColor={palette.gold} />
                 <stop offset="100%" stopColor={palette.goldLo} />
               </linearGradient>
+              <linearGradient id="g09-bronze" x1="0" x2="1" y1="0" y2="0">
+                <stop stopColor={palette.goldLo} />
+                <stop offset=".18" stopColor={dark ? '#463c26' : '#896b3b'} />
+                <stop offset=".54" stopColor={dark ? '#967842' : '#cda976'} />
+                <stop offset=".84" stopColor={dark ? '#504932' : '#88633d'} />
+                <stop offset="1" stopColor={palette.goldLo} />
+              </linearGradient>
               <radialGradient id="g09-halo">
                 <stop offset="0" stopColor={palette.goldHi} />
                 <stop offset="1" stopColor={palette.gold} stopOpacity="0" />
@@ -1781,7 +1832,7 @@ export function SpatialAtlasView({
               ref={sceneGroup}
               className="g09-scene-camera"
               style={{ '--g09-print-camera': `translate(${printX}px, ${printY}px) scale(${printScale})` } as CSSProperties}
-              transform={cameraTransform(camera)}
+              transform={view.transform(camera, stageSize)}
             >
               {/* ── LEVEL 0: REF04 PANORAMIC ATLAS (kept mounted on L0 -> L2 person inspection) ── */}
               {sceneLevel === 'l0' && (
@@ -2295,6 +2346,8 @@ export function SpatialAtlasView({
                             }
                           }}
                         >
+                          {relief && <PlateSides box={anchor} radius={isCompactStage ? 12 : anchor.h / 2} back={view.back}
+                            depth={centeredId === anchor.id ? 15 : 9} />}
                           <StarPoint x={anchor.x} y={anchor.y} w={anchor.w} h={anchor.h} ink={palette.ink} />
                           <rect
                             x={anchor.x}
@@ -3068,6 +3121,8 @@ export function SpatialAtlasView({
                           }
                         }}
                       >
+                        {relief && <PlateSides box={son} radius={16} back={view.back}
+                          depth={centeredId === son.id ? 15 : 9} />}
                         <StarPoint x={son.x} y={son.y} w={son.w} h={son.h} ink={palette.ink} />
                         <rect
                           x={son.x}
@@ -3466,6 +3521,8 @@ export function SpatialAtlasView({
                             }
                           }}
                         >
+                          {relief && <PlateSides box={item} radius={item.compactChip ? 10 : 13} back={view.back}
+                            depth={centeredId === item.person.id ? 15 : 9} />}
                           <StarPoint x={item.x} y={item.y} w={item.w} h={item.h} ink={palette.ink} />
                           <rect
                             x={item.x}
@@ -3525,6 +3582,8 @@ export function SpatialAtlasView({
                           }
                         }}
                       >
+                        {relief && <PlateSides box={item} radius={item.compactChip ? 10 : 13} back={view.back}
+                          depth={centeredId === item.person.id ? 15 : 9} />}
                         <StarPoint x={item.x} y={item.y} w={item.w} h={item.h} ink={palette.ink} />
                         <rect
                           x={item.x}
@@ -3759,6 +3818,8 @@ export function SpatialAtlasView({
                           }
                         }}
                       >
+                        {relief && <PlateSides box={card} radius={12} back={view.back}
+                          depth={centeredId === card.person.id ? 15 : 9} />}
                         <StarPoint x={card.x} y={card.y} w={card.w} h={card.h} ink={palette.ink} />
                         <rect
                           x={card.x}
@@ -3859,12 +3920,13 @@ export function SpatialAtlasView({
               >
                 <FitViewIcon />
               </button>
+              {projectionControls}
             </div>
           )}
           {tourBanner}
           </div>
 
-          {isCompactStage && stepper}
+          {isCompactStage && <div className="g09-portrait-nav">{stepper}{projectionControls}</div>}
           {/* Dedicated Non-Overlapping Stage Footer: Legend + Honest Scope Footnote (REF04) */}
           <div className="g09-stage-footer">
             <div className="g09-legend" aria-label="Легенда линий">
@@ -3898,6 +3960,8 @@ export function SpatialAtlasView({
               </button>
               <span>Навигатор</span>
             </div>
+
+            {stageMode === 'desktop' && projectionControls}
 
             {/* Live Minimap (faithful geometry for both L0 & L1 scenes) */}
             <div className="g09-minimap-box">
@@ -4075,14 +4139,10 @@ export function SpatialAtlasView({
                     ))}
                   </>
                 ) : null}
-                <rect
-                  x={minimapTransform.vx}
-                  y={minimapTransform.vy}
+                <polygon
                   ref={mapWindow}
+                  points={view.mapWindow(camera, stageSize, minimapTransform)}
                   data-g09-map-window=""
-                  width={minimapTransform.vw}
-                  height={minimapTransform.vh}
-                  rx="2"
                   fill={palette.gold}
                   fillOpacity="0.1"
                   stroke={palette.goldLo}
@@ -4100,6 +4160,7 @@ export function SpatialAtlasView({
             </div>
 
             {!isCompactStage && stepper}
+            {angles}
 
             {/* Search */}
             <div className="g09-nav-block">
