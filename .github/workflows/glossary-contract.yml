@@ -12,6 +12,7 @@ on:
       - "scripts/cache-bust.js"
       - "scripts/cache-bust-assets.js"
       - "scripts/glossary-*.js"
+      - "scripts/build-glossary-runtime.mjs"
       - "scripts/reference-system-inventory.js"
       - "scripts/search-scope-semantics-normalizer.mjs"
       - "scripts/tooltip-*.js"
@@ -35,6 +36,7 @@ on:
       - "scripts/cache-bust.js"
       - "scripts/cache-bust-assets.js"
       - "scripts/glossary-*.js"
+      - "scripts/build-glossary-runtime.mjs"
       - "scripts/reference-system-inventory.js"
       - "scripts/search-scope-semantics-normalizer.mjs"
       - "scripts/tooltip-*.js"
@@ -165,6 +167,12 @@ jobs:
           node --check scripts/glossary-trust-boundary-source-test.js
           node --check scripts/reference-system-inventory.js
           node --check scripts/tooltip-icon-audit.js
+
+      - name: Verify reproducible glossary runtime bundle
+        run: |
+          node --check src/runtime/glossary/runtime.js
+          node --check scripts/build-glossary-runtime.mjs
+          npm run glossary:bundle:check
 
       - name: Check normalizer syntax
         run: |

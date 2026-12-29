@@ -11,6 +11,8 @@
     "update-meta": "node scripts/update-meta.js",
     "cache-bust": "node scripts/cache-bust.js",
     "validate": "node scripts/validate.js",
+    "glossary:bundle": "node scripts/build-glossary-runtime.mjs --write",
+    "glossary:bundle:check": "node scripts/build-glossary-runtime.mjs --check",
     "validate:strict": "node scripts/validate.js --strict",
     "seo-audit": "node scripts/seo-audit.js",
     "validate:seo": "npm run seo-audit && npm run validate",
@@ -184,6 +186,7 @@
     "pngjs": "^7.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "terser": "5.51.4",
     "typescript": "^6.0.3"
   }
 }

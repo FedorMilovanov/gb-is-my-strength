@@ -5,12 +5,16 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - "js/glossary.js"
+      - "src/runtime/glossary/runtime.js"
+      - "scripts/build-glossary-runtime.mjs"
       - "scripts/glossary-recovery-browser-test.js"
       - ".github/workflows/glossary-recovery-browser-contract.yml"
   push:
     branches: [main]
     paths:
       - "js/glossary.js"
+      - "src/runtime/glossary/runtime.js"
+      - "scripts/build-glossary-runtime.mjs"
       - "scripts/glossary-recovery-browser-test.js"
       - ".github/workflows/glossary-recovery-browser-contract.yml"
 
@@ -41,8 +45,12 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium webkit
 
-      - name: Check recovery fixture
-        run: node --check scripts/glossary-recovery-browser-test.js
+      - name: Check canonical source bundle and browser fixture
+        run: |
+          node --check src/runtime/glossary/runtime.js
+          node --check scripts/build-glossary-runtime.mjs
+          npm run glossary:bundle:check
+          node --check scripts/glossary-recovery-browser-test.js
 
       - name: Run Chromium recovery contract
         run: node scripts/glossary-recovery-browser-test.js
