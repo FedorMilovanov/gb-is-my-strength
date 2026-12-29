@@ -113,6 +113,28 @@ function expect(label, expectation, run) {
   );
 }
 
+// ── 2b. The matrix must fail on an unbaselined 2.5.8 failure ────────────────
+// The atlas overview at 390 px has a node under 24 px. With its recorded
+// 'aa-size' entry removed from a copy of the baseline, that must fail and name it.
+{
+  const baselineSource = path.join(ROOT, 'audit', 'clipped-controls-baseline.json');
+  const baseline = JSON.parse(fs.readFileSync(baselineSource, 'utf8'));
+  const withoutAa = { ...baseline, entries: baseline.entries.filter((entry) => entry.kind !== 'aa-size') };
+  const stripped = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'can-fail-baseline-')), 'baseline.json');
+  fs.writeFileSync(stripped, JSON.stringify(withoutAa, null, 2));
+  temporary.push(path.dirname(stripped));
+  expect(
+    'matrix fails on the atlas node once its aa-size entry is removed',
+    { code: 1, contains: 'unbaselined 2.5.8' },
+    runContract('route-target-size-matrix.mjs', {
+      DIST_DIR: DIST,
+      MATRIX_ROUTES: '/map/',
+      MATRIX_CLIPPING_BASELINE: stripped,
+      GB_MATRIX_ENGINE: ENGINE,
+    }),
+  );
+}
+
 // ── 3. The atlas gate must fail when the geometry regresses, in strict mode ──
 // Doubling the compact world width halves the rendered node size, which is the
 // defect class the contract was written for.

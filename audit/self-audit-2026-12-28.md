@@ -535,6 +535,7 @@ control that never returns to green proves nothing about the positive case.
 ```
 OK  share gate notices a 30 px coarse target (AA ok, house rule broken) — exit 1
 OK  matrix notices a 2000 px block (body scrollWidth, not the blind root) — exit 1
+OK  matrix fails on the atlas node once its aa-size entry is removed — exit 1
 OK  atlas gate fails strict mode when every node halves — exit 1
 OK  share gate still passes on the untouched build — exit 0
 ```
