@@ -94,7 +94,6 @@
 .studyPrimary,
 .transforms,
 .geneTabs,
-.direction,
 .studyHead,
 .asideTitle,
 .studyHead button,
@@ -551,7 +550,6 @@
   outline: none;
 }
 .studyHead button,
-.direction,
 .transforms button,
 .geneTabs button,
 .sourceStudy button,
@@ -561,22 +559,6 @@
 }
 .studyHead > button {
   justify-self: start;
-}
-.direction {
-  justify-self: end;
-  padding: 4px;
-  gap: 3px;
-  background: var(--shade);
-  border: 1px solid var(--rule);
-  border-radius: 7px;
-}
-.direction button {
-  padding: 0 12px;
-  border-radius: 4px;
-}
-.direction button[aria-pressed='true'] {
-  background: var(--green);
-  color: var(--header);
 }
 .studyPair {
   display: grid;
@@ -1130,18 +1112,8 @@
     width: 40px;
     justify-content: center;
   }
-  .studyHead > button span,
-  .direction button svg {
+  .studyHead > button span {
     display: none;
-  }
-  .direction {
-    gap: 0;
-    padding: 2px;
-  }
-  .direction button {
-    padding: 0 10px;
-    justify-content: center;
-    min-height: 36px;
   }
   .studyHead h1 {
     font-size: clamp(23px, 6.6vw, 34px);
@@ -1261,9 +1233,6 @@
     gap: 4px;
     padding: 8px 2%;
   }
-  .direction button {
-    padding: 0 8px;
-  }
   .studyHead h1 {
     font-size: 22px;
   }
@@ -1314,7 +1283,7 @@
 .studyArt .medal {
   bottom: calc(3% + 46px);
 }
-.callouts {
+.orbitLeaders {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1326,12 +1295,12 @@
   stroke: var(--line);
   stroke-width: 1.1;
 }
-.callouts circle:last-child {
+.orbitLeaders circle:last-child {
   stroke: var(--gold);
   opacity: 0.6;
   stroke-width: 0.7;
 }
-.callouts path {
+.orbitLeaders path {
   opacity: 0.82;
 }
 .tips {
@@ -1378,7 +1347,7 @@
     font-size: 12px;
   }
 }
-.orbit.lateral :is(.tips, .orbitNode, .callouts:not(.readingRay)),
+.orbit.lateral :is(.tips, .orbitNode, .orbitLeaders:not(.readingRay)),
 .orbit:not(.lateral) .readingRay {
   display: none;
 }
@@ -1549,49 +1518,65 @@
 #bookGuide[data-chapter='gap'] .diptych {
   gap: clamp(11px, 3.8vh, 38px);
 }
-.missingKings .regal {
-  background: transparent;
-}
+
 .missingKings {
-  border-bottom: 0;
-}
-.missingKings .regal + .regal:before {
-  content: '';
-  position: absolute;
-  left: -18%;
-  top: 51%;
-  width: 18%;
-  border-top: 1px solid var(--line);
+  width: 73.92%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 0;
+  align-items: center;
+  gap: 0;
+  padding-top: 20px;
 }
 .missingKings:before {
-  border-bottom: 1px solid var(--line);
-  height: 12px;
-  top: auto;
-  bottom: 0;
-}
-.missingKings[data-state='closed']:before,
-.diptych[data-open='true'] .missingKings:before {
-  display: none;
-}
-.diptych[data-open='true'] .missingKings {
-  border-radius: 0;
-}
-.diptych[data-open='true'] .missingKings:after {
-  inset: -22px -1px 100%;
-}
-.diptych[data-open='true'] .missingKings .regal:first-child:after,
-.diptych[data-open='true'] .missingKings .regal:last-child:after {
   content: '';
   position: absolute;
-  top: 51%;
+  inset: auto 0 calc(50% - 10px);
+  height: 0;
   border-top: 1px solid var(--line);
-  width: 15%;
+  z-index: -1;
 }
-.diptych[data-open='true'] .missingKings .regal:first-child:after {
-  left: 0;
+.missingKings:after {
+  inset: calc(-1 * clamp(11px, 3.8vh, 38px) + 4px) 0 calc(50% - 10px);
 }
-.diptych[data-open='true'] .missingKings .regal:last-child:after {
-  right: 0;
+.missingKings .regal,
+.missingKings span {
+  width: auto;
+  min-width: 0;
+  transform: none;
+  padding: 6px clamp(4px, 1vw, 12px);
+  justify-self: center;
+  background: var(--sky);
+}
+.missingKings span {
+  width: 53px;
+  padding: 4px;
+}
+.missingKings + .smallCaps {
+  margin-top: 0;
+}
+@media (max-width: 780px) {
+  .missingKings:after {
+    top: -13px;
+  }
+  .missingKings span {
+    width: 33px;
+    line-height: 24px;
+    font-size: 16px;
+  }
+  .missingKings {
+    padding-top: 10px;
+  }
+  .missingKings:after {
+    bottom: calc(50% - 5px);
+  }
+  .missingKings:before {
+    bottom: calc(50% - 5px);
+  }
+  .missingKings .regal strong {
+    font-size: clamp(16px, 5vw, 25px);
+  }
 }
 .throne {
   width: min(90%, 820px);
@@ -1819,8 +1804,18 @@
   .guidePrint .regalWire button {
     display: none;
   }
+  .guidePrint .missingKings:after {
+    top: -2px;
+    bottom: calc(50% - 4px);
+  }
+  .guidePrint .missingKings:before {
+    bottom: calc(50% - 4px);
+  }
+  .guidePrint .missingKings {
+    padding-top: 8px;
+  }
   .guidePrint .missingKings + .smallCaps {
-    margin-top: 22px;
+    margin-top: 0;
   }
   .guidePrint .diptych .studyNote {
     display: none;

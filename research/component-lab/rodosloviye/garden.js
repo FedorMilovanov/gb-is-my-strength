@@ -153,7 +153,7 @@ function orbitMount(node, kind, position) {
   const tipList = document.createElement('div'),
     buds = mesh.model.points;
   if (!intro) {
-    focusLine.setAttribute('class', 'callouts');
+    focusLine.setAttribute('class', 'orbitLeaders');
     focusLine.setAttribute('aria-hidden', 'true');
     tipList.className = 'tips';
     tipList.setAttribute('role', 'group');
@@ -209,7 +209,7 @@ function orbitMount(node, kind, position) {
     scaleBox.innerHTML = sons
       .map((id, i) => `<button data-birth="${i}" aria-label="${i + 1} · ${short(id)}">${i + 1}</button>`)
       .join('');
-    pointer.setAttribute('class', 'callouts readingRay');
+    pointer.setAttribute('class', 'orbitLeaders readingRay');
     pointer.setAttribute('aria-hidden', 'true');
     pointer.innerHTML = '<path/><circle r="12"/><circle r="15"/>';
     node.append(scaleBox, pointer);
@@ -246,7 +246,7 @@ function orbitMount(node, kind, position) {
     tilt = position.tilt,
     yaw = position.yaw;
   const dark = document.documentElement.dataset.theme === 'dark';
-  function paint() {
+  function paint(labelsOnly = false) {
     const ca = Math.cos(yaw),
       sa = Math.sin(yaw),
       ct = Math.cos(tilt),
@@ -265,7 +265,7 @@ function orbitMount(node, kind, position) {
         k = scale / (1 - zz / 23);
       return { x: ox + (x * ca - z * sa) * k, y: oy - (y * ct - depth * st) * k, z: zz };
     }
-    gl.draw({ ca, sa, ct, st, scale, ox, oy, project });
+    if (!labelsOnly) gl.draw({ ca, sa, ct, st, scale, ox, oy, project });
     if (!intro) {
       node.classList.toggle('lateral', lateral);
       scaleBox.hidden = !lateral;
@@ -333,7 +333,7 @@ function orbitMount(node, kind, position) {
   observe.observe(node);
   size();
   document.fonts.ready.then(() => {
-    if (!stopped && gl) paint();
+    if (!stopped && gl) paint(true);
   });
   node.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button') || e.button !== 0) return;

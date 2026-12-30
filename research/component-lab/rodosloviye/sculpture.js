@@ -398,8 +398,12 @@ function tessellate(model, bare = false) {
   const blossoms = bare ? [] : (model.blossoms || []);
   const points = model.points;
 
-  const M_SEGS = 48;
-  const M_RINGS = 7;
+  // Profile of the turned plinth: radius, height relative to the roots, outward normal.
+  const profile = [[.85,-.055,0],[1.87,-.065,.03],[2.25,-.078,.06],[2.33,-.085,.14],
+    [2.38,-.115,.76],[2.38,-.14,.99],[2.34,-.16,.52],[2.34,-.239,.998],
+    [2.39,-.25,.36],[2.41,-.27,.85],[2.41,-.295,.99],[2.35,-.32,.56]];
+  const M_SEGS = 192;
+  const M_RINGS = profile.length;
   let totalVerts = 0,
     totalTris = 0;
   for (let li = 0; li < limbs.length; li++) {
@@ -525,24 +529,13 @@ function tessellate(model, bare = false) {
   // Sculpted Jerusalem-limestone terrace mound under roots ("Root of Jesse")
   for (let mi = 0; mi < mounds.length; mi++) {
     const [mx, my, mz] = mounds[mi];
-    const centerIdx = pushVert(mx, my + 0.04, mz, 0, 1, 0, 7);
+    const centerIdx = pushVert(mx,my-.05,mz,0,1,0,7);
     const ringBase = [];
-    for (let ri = 0; ri < M_RINGS; ri++) {
-      const t = (ri + 1) / M_RINGS; // 1/7 .. 1
-      const baseR = 0.25 + t * 2.22;
-      const baseY = my + 0.04 - Math.pow(t, 1.45) * 0.34;
-      const startV = vCount;
-      ringBase.push(startV);
-      for (let si = 0; si < M_SEGS; si++) {
-        const a = (tau * si) / M_SEGS;
-        const facet = 1 + 0.065 * Math.cos(a * 5 + ri * 1.1) + 0.035 * Math.sin(a * 11 - ri);
-        const rr = baseR * facet;
-        const stepY = baseY + 0.025 * Math.sin(a * 7 + ri * 1.7) * (1 - t * 0.4);
-        const nx = Math.cos(a) * (0.28 + 0.45 * t);
-        const nz = Math.sin(a) * (0.28 + 0.45 * t);
-        const ny = 0.92 - 0.52 * t;
-        const nm = Math.hypot(nx, ny, nz) || 1;
-        pushVert(mx + rr * Math.cos(a), stepY, mz + rr * Math.sin(a), nx / nm, ny / nm, nz / nm, 7);
+    for(const [radius,level,nr] of profile){
+      ringBase.push(vCount);
+      for(let si=0;si<M_SEGS;si++){
+        const a=tau*si/M_SEGS,c=Math.cos(a),q=Math.sin(a);
+        pushVert(mx+radius*c,my+level,mz+radius*q,nr*c,Math.sqrt(1-nr*nr),nr*q,7);
       }
     }
     for (let si = 0; si < M_SEGS; si++) {
@@ -780,30 +773,29 @@ function getUnitLeaf() {
 }
 function getUnitCrown() {
   if (_unitCrown) return _unitCrown;
-  // 8-petal open golden Jesse-tree blossom / royal diadem around sphere center
-  const petals = 8;
-  const tau = Math.PI * 2;
-  const verts = [];
-  const tris = [];
-  for (let i = 0; i < petals; i++) {
-    const a = (i * tau) / petals;
-    const da = tau / (petals * 2.4);
-    const ca = Math.cos(a), sa = Math.sin(a);
-    const cl = Math.cos(a - da), sl = Math.sin(a - da);
-    const cr = Math.cos(a + da), sr = Math.sin(a + da);
-    const base = verts.length / 6;
-    // Inner base, left wing, outer flared tip, right wing
-    const pts = [
-      [ca * 0.45, -0.10, sa * 0.45, ca * 0.3, 0.9, sa * 0.3],
-      [cl * 0.88,  0.22, sl * 0.88, cl * 0.6, 0.7, sl * 0.6],
-      [ca * 1.18,  0.54, sa * 1.18, ca * 0.8, 0.5, sa * 0.8],
-      [cr * 0.88,  0.22, sr * 0.88, cr * 0.6, 0.7, sr * 0.6],
-    ];
-    for (const pt of pts) {
-      const nm = Math.hypot(pt[3], pt[4], pt[5]) || 1;
-      verts.push(pt[0], pt[1], pt[2], pt[3] / nm, pt[4] / nm, pt[5] / nm);
+  // Two offset whorls. Curled petals catch light on the rim and shade the central bead.
+  const verts=[],tris=[];
+  for(let layer=0;layer<2;layer++){
+    const count=layer?6:9;
+    for(let i=0;i<count;i++){
+      const angle=Math.PI*2*(i+.33*layer)/count;
+      const base=verts.length/6;
+      for(let step=0;step<=5;step++){
+        const t=step/5;
+        for(let l=-1;l<=1;l++){
+          const a=angle+l*(.05+.95*Math.pow(Math.sin(Math.PI*t),.69))*Math.PI/count;
+          const radius=.27+t*(layer?.55:.82),height=-.13+(layer?.75:.38)*t*t+.14*Math.sin(Math.PI*t)+.06*l*l;
+          const u=Math.cos(a),v=Math.sin(a),slope=.26+t*(layer?1:.5);
+          const x=-u*slope+l*v*.36,z=-v*slope-l*u*.36;
+          const n=Math.hypot(x,1,z);
+          verts.push(radius*u,height,radius*v,x/n,1/n,z/n);
+          if(step && l>-1){
+            const q=base+step*3+l+1;
+            tris.push(q-4,q-3,q,q-4,q,q-1);
+          }
+        }
+      }
     }
-    tris.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
   _unitCrown = { verts: new Float32Array(verts), tris: new Uint16Array(tris) };
   return _unitCrown;
@@ -855,12 +847,14 @@ vec3 camera(vec3 p){
 }
 void main(){
  float a=instMeta.x, sc=instMeta.z;
- vec3 ax=vec3(-sin(a),0.,cos(a));
+ // The wing axis is perpendicular to the actual growth direction, including polar arrangements.
+ vec3 ax=normalize(vec3(-instDelta.z,0.,instDelta.x)+vec3(1e-6));
  vec3 d=vec3(instDelta.x, instDelta.y*yScale, instDelta.z);
  vec3 n0=normalize(cross(ax, d)+vec3(1e-5));
  vec3 p0=vec3(instPos.x, instPos.y*yScale, instPos.z);
  vec3 wp=p0 + d*localSpec.x + ax*(localSpec.w*sc*localSpec.y) + n0*(sc*localSpec.z);
- vec3 wn=normalize(n0 + ax*localSpec.w*.55);
+ float flutter=.20*sin(a*7.+localSpec.x*2.7);
+ vec3 wn=normalize(n0+ax*(localSpec.w*(.14+localSpec.y*2.1)+flutter)+normalize(d)*(localSpec.x-.36)*.76);
  vec3 q=camera(wp);
  depth=q.z;
  float persp=1.-q.z/23.;
@@ -981,9 +975,14 @@ in vec3 worldPos;
 in float depth;
 in vec2 leafCoord;
 uniform float night;
+uniform float yScale;
+uniform highp sampler3D canopy;
 out vec4 outColor;
 void main(){
  vec3 n=normalize(N);
+ vec3 local=vec3(worldPos.x,worldPos.y/yScale,worldPos.z);
+ vec3 uvw=.5+local/12.;
+ float shade=texture(canopy,uvw+vec3(-.004,.012,0.)).r;
  if(n.z<0.)n=-n;
  vec3 L=normalize(vec3(-.42,.78,.49));
  vec3 Q=normalize(vec3(.86,.24,-.32));
@@ -1003,22 +1002,26 @@ void main(){
  // Procedural anisotropic bark furrows on wood/bronze limbs vs botanical midrib venation on leaves vs moss on stone
  float surf=1.0;
  if(metal>6.5 && metal<7.5){
-  float strata=sin(worldPos.y*28. + sin(worldPos.x*5. + worldPos.z*5.)*1.2)*.5+.5;
-  float moss=smoothstep(.45, .82, n.y) * smoothstep(-.2, .6, sin(worldPos.x*4.3 + worldPos.z*3.9));
-  vec3 stoneDay=mix(vec3(.66,.60,.48), vec3(.78,.72,.60), strata);
-  vec3 stoneNight=mix(vec3(.14,.19,.23), vec3(.23,.29,.32), strata);
-  paint=mix(stoneDay, stoneNight, night);
-  paint=mix(paint, mix(vec3(.28,.49,.33), vec3(.14,.33,.28), night), moss*.55);
-  surf=.86 + .16*strata;
+  float angle=atan(local.z,local.x);
+  float flute=pow(.5+.5*cos(angle*96.),3.);
+  float grain=sin(dot(local,vec3(44.,37.,-31.))+.4*sin(23.*local.z));
+  float r=length(local.xz);
+  float rimBand=smoothstep(2.346,2.38,r);
+  float inset=1.-smoothstep(.006,.017,abs(r-2.24));
+  paint=mix(vec3(.33,.22,.115),vec3(.07,.16,.17),night);
+  paint=mix(paint,vec3(.88,.64,.31),max(inset,rimBand*.92));
+  surf=.84+.06*grain+.5*flute*(1.-n.y*n.y);
  } else if(metal>7.5){
-  float centerGlow=smoothstep(.24,.02,length(worldPos.xz-vec2(0.)));
+  float centerGlow=1.-smoothstep(.02,.24,length(worldPos.xz));
   paint=mix(vec3(.98,.91,.85), vec3(1.,.82,.38), .14);
   surf=1.02 + .06*centerGlow;
  } else if(leafCoord.x>=0.){
   // Botanical leaf: luminous central vein + fine oblique lateral veins + translucent sun-kissed tip
-  float midrib=smoothstep(.16,.02,leafCoord.y);
+  float midrib=1.-smoothstep(.02,.16,leafCoord.y);
   float latVein=sin((leafCoord.x*18.-leafCoord.y*7.)*3.14159)*.5+.5;
-  surf=.88 + .14*midrib + .05*latVein;
+  float patina=sin(9.*local.x+local.z*5.+sin(local.y*11.))*.5+.5;
+  surf=.80 + .16*midrib + .07*latVein+.12*patina;
+  paint=mix(paint,vec3(.83,.89,.53),.08*patina);
   paint=mix(paint, vec3(1.,.89,.54), midrib*.26 + leafCoord.x*.10);
  } else if(metal<.5 || (metal>3.5 && metal<5.5)){
   // Olive/cedar bark: longitudinal anisotropic grain + recessed dark fissures + warm ridge patina
@@ -1037,8 +1040,13 @@ void main(){
  float bounce=pow(max(0.,dot(n,normalize(vec3(0.,0.,1.)+Q))),16.);
  float sss=pow(max(0.,dot(-n,L)),1.5)*(leafCoord.x>=0. ? .34 : metal>7.5 ? .42 : .20);
  vec3 color=paint*surf*(.30+.78*max(0.,d)+.20*max(0.,dot(n,Q))+sss)+vec3(1.,.91,.7)*(spec*(metal>6.5&&metal<7.5?.22:.68)+bounce*.34)+rim*paint*(metal>5.5&&metal<6.5?.60:.44);
- if(metal>5.5 && metal<6.5)color+=vec3(.36,.26,.05)*mix(.35,1.,night);
- color*=mix(.86,1.,night);
+ if(metal>5.5 && metal<6.5)color+=vec3(.28,.18,.06)*mix(.35,.83,night);
+ // Soft occlusion under the canopy, warm indirect bounce and a highlight shoulder.
+ float cavity=shade*(metal>5.5 && metal<6.5?.24:.56);
+ color=color*(1.-cavity)+paint*vec3(.16,.105,.065)*cavity;
+ color*=mix(.98,1.09,night);
+ vec3 excess=max(color-.76,vec3(0.));
+ color=min(color,vec3(.76))+.24*(1.-exp(-4.15*excess));
  float fog=smoothstep(.45,5.4,-depth);
  vec3 fogTone=mix(vec3(.96,.92,.82),vec3(.07,.19,.25),night);
  color=mix(color,fogTone,fog*.46);
@@ -1081,6 +1089,32 @@ function getTessellatedCached(id, c) {
     };
   }
   return entry[slot];
+}
+
+// Object-space light occlusion. Rasterise nearby twigs and foliage once per mesh.
+// One 48³ single-channel texture, reused on orbit and reconstructed on context restore.
+function canopyDensity(mesh) {
+  if(mesh.density)return mesh.density;
+  const size=48, data=new Uint8Array(size**3);
+  function put([x,y,z],amount){
+    x=Math.floor(x*4+24);y=Math.floor(y*4+24);z=Math.floor(z*4+24);
+    if(Math.min(x,y,z)<1||Math.max(x,y,z)>46)return;
+    const k=x+size*(y+size*z);
+    data[k]=Math.min(255,data[k]+amount);
+    for(const step of [1,-1,48,-48,2304,-2304]){
+      data[k+step]=Math.min(255,data[k+step]+amount*.25);
+    }
+  }
+  for(const branch of mesh.model.limbs){
+    for(let j=0;j<branch.arr.length;j+=2)put(branch.arr[j],Math.min(55,6+branch.width*270));
+  }
+  if(mesh.leafCount)for(const leaf of mesh.model.leaves)put(leaf.p,24);
+  const density=new Uint8Array(data.length);
+  for(let i=0;i<data.length;i++){
+    density[i]=Math.round(data[i]*.42+(data[i+48]||0)*.36+(data[i+95]||0)*.22);
+  }
+  mesh.density=density;
+  return density;
 }
 
 function renderer(el, mesh, w, h, dark, yScale) {
@@ -1188,6 +1222,16 @@ function renderer(el, mesh, w, h, dark, yScale) {
       gl.bufferData(target, data, gl.STATIC_DRAW);
       return b;
     };
+
+    const shadeVolume=gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_3D,shadeVolume);
+    for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R]){
+      gl.texParameteri(gl.TEXTURE_3D,axis,gl.CLAMP_TO_EDGE);
+    }
+    gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,48,48,48,0,gl.RED,gl.UNSIGNED_BYTE,canopyDensity(mesh));
 
     // 1. Tubes VAO
     const tubeProg = buildProgram(forestVert, forestFrag);
@@ -1304,6 +1348,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
     });
 
     gpu = {
+      shadeVolume,
       progs: [tubeProg, leafProg, sphProg, blProg, mProg],
       vaos: [tubeVao, leafVao, sphVao, crVao, blVao, mVao],
       bufs: [
@@ -1335,6 +1380,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
 
   function releaseGPU() {
     if (!gpu) return;
+    gl.deleteTexture(gpu.shadeVolume);
     gpu.bufs.forEach((b) => gl.deleteBuffer(b));
     gpu.vaos.forEach((v) => gl.deleteVertexArray(v));
     gpu.progs.forEach((p) => gl.deleteProgram(p));
@@ -1344,14 +1390,15 @@ function renderer(el, mesh, w, h, dark, yScale) {
   initGPU();
 
   let moteRaf = 0;
-  let lastMoteDraw = 0;
+  let lastMoteDraw = 0, ambientUntil = 0;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tickMotes = (now) => {
     moteRaf = 0;
     if (contextLost || !gpu || !lastDrawArgs || document.hidden || reducedMotion) return;
-    if (now - lastMoteDraw >= 44) {
+    if (now > ambientUntil) return;
+    if (now - lastMoteDraw >= 82) {
       lastMoteDraw = now;
-      drawImpl(lastDrawArgs, now * 0.001);
+      drawImpl(lastDrawArgs, now * 0.001, true);
     }
     moteRaf = requestAnimationFrame(tickMotes);
   };
@@ -1371,7 +1418,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
 
-  function drawImpl(args, tSec = performance.now() * 0.001) {
+  function drawImpl(args, tSec = performance.now() * 0.001, ambient = false) {
     lastDrawArgs = args;
     if (contextLost || !gpu) return;
     const { ca, sa, ct, st, scale, ox, oy } = args;
@@ -1419,7 +1466,12 @@ function renderer(el, mesh, w, h, dark, yScale) {
       gl.depthMask(true);
     }
     gl.bindVertexArray(null);
-    if (!reducedMotion && !moteRaf && !document.hidden) {
+    // One animation chain. A static reading surface stops consuming frames after the introduction.
+    if (!ambient && !reducedMotion) {
+      lastMoteDraw = performance.now();
+      ambientUntil = lastMoteDraw + 4200;
+    }
+    if (!ambient && !reducedMotion && !moteRaf && !document.hidden) {
       moteRaf = requestAnimationFrame(tickMotes);
     }
   }
@@ -1595,7 +1647,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
               '</button>',
           )
           .join('') +
-        '<p>Поверните древо, наведите на любой узел или скройте листву.</p><button class="branches" data-space="1"><small>От Давида ко Христу</small><span class="copper">Матфей</span><span class="turquoise">Лука</span></button></div>',
+        '<button data-guide="sons"><span>IV</span>Четыре матери</button><p>Поверните древо, наведите на имя или скройте листву.</p><button class="branches" data-space="1"><small>От Давида ко Христу</small><span class="copper">Матфей</span><span class="turquoise">Лука</span></button></div>',
     );
   }
   if (!id && pathIds?.length >= 2) {
@@ -2021,7 +2073,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       compassEl.setAttribute('aria-label', deg + '° · Сбросить вид 3D');
     }
     countBadge.textContent =
-      model.points.length > count && !tiny ? 'Видно ' + count + ' из ' + model.points.length : '';
+      model.points.length > count && !tiny ? 'Подписано ' + count + ' из ' + model.points.length : '';
+    countBadge.title='Число подписей и узлов в текущем виде. В книге всего имён — '+people.length;
     guides.innerHTML =
       '<defs><radialGradient id="halo"><stop stop-color="#fff5a8" stop-opacity=".85"/><stop offset="1" stop-color="#ffab31" stop-opacity="0"/></radialGradient></defs>' +
       marks;

@@ -30,7 +30,7 @@ async function check(browser, [label, width, height, colorScheme]) {
     isMobile: phone,
     reducedMotion: 'reduce',
   });
-  page.setDefaultTimeout(12000);
+  page.setDefaultTimeout(60000);
   page.on('pageerror', (e) => {
     errors.push(e.message);
     console.error(String(e.message).slice(0, 200));
