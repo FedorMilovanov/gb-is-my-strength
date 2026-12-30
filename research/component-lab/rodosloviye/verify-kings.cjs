@@ -151,7 +151,7 @@ async function examine(browser, width, height, colorScheme) {
   await page.locator('#searchComboInput').fill('Авдий');
   assert.ok(await page.locator('#results .entry').count());
   await page.keyboard.press('Escape');
-  await load('');
+  await load('mode=2d');
   const pages = () => page.evaluate(() => {
     window.dispatchEvent(new Event('beforeprint'));
     const count = document.querySelectorAll('#paper .spreadPage').length;

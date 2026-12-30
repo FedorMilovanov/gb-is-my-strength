@@ -54,14 +54,19 @@ for (const { id, start, end, label } of entries) {
   assert(start <= end && start >= timeline.range.start && end <= timeline.range.end);
 }
 for (const { id, year } of timeline.events)
-  assert(/^[a-z0-9-]+$/.test(id) && Number.isInteger(year) && year >= timeline.range.start && year <= timeline.range.end);
+  assert(
+    /^[a-z0-9-]+$/.test(id) &&
+      Number.isInteger(year) &&
+      year >= timeline.range.start &&
+      year <= timeline.range.end,
+  );
 // A separate reference index. Never import unreviewed edges or join people by display name.
 const published = new Map(people.map((p) => [book[p.id].uid, p.id]));
 const register = repositoryJSON('genealogy/v2/persons.json').map(({ id, ru, firstRef }) => {
   assert(ru.name && firstRef.ru);
   return [ru.name, firstRef.ru, Boolean(ru.review), published.get(id) || null];
 });
-const source = { book, edges, sequences, timeline, register };
+
 const fonts = [];
 for (const [family, file, weights] of [
   ['Inter', 'inter', [400, 600]],
@@ -93,11 +98,88 @@ for (const [family, file, weights] of [
     }
 }
 const file = (name) => readFileSync(join(dir, name), 'utf8');
-const css = file('folio.css').replace(
+const bible = repositoryJSON('bible/public-domain-russyn.json');
+assert.equal(bible._meta.publicationState, 'PUBLICATION_APPROVED');
+assert.equal(bible._meta.rightsState, 'PUBLICATION_ELIGIBLE');
+
+const greek = JSON.parse(file('greek.json'));
+const passages = {};
+const anchors = {};
+const names = {
+  GEN: 'Быт',
+  MAT: 'Мф',
+  LUK: 'Лк',
+  EXO: 'Исх',
+  '2KI': '4 Цар',
+  RUT: 'Руфь',
+  '1KI': '3 Цар',
+  '2SA': '2 Цар',
+  '1CH': '1 Пар',
+  ISA: 'Ис',
+  JOS: 'Нав',
+  '2CH': '2 Пар',
+};
+function add(osis) {
+  const [raw, c, v] = osis.split('.');
+  const code = raw.toUpperCase();
+  const txt = bible.books[code]?.[c + ':' + v];
+  assert(txt && names[code], 'Missing reading ' + osis);
+  const key = code + '.' + c + '.' + v;
+  passages[key] = [names[code] + ' ' + c + ':' + v, txt];
+  return key;
+}
+for (const row of input.persons) anchors[row.v1Id] = add(row.firstRef.osis);
+for (const [prefix, list] of Object.entries({
+  'GEN.35': [18, 23, 24, 25, 26],
+  'GEN.29': [32, 33, 34, 35],
+  'GEN.30': [6, 8, 11, 13, 18, 20, 24],
+  'RUT.1': [16, 22],
+  'RUT.2': [2, 3, 12],
+  'RUT.4': [13, 17, 21, 22],
+  'MAT.1': [5, 6, 8, 16],
+  '1CH.3': [11, 12],
+  '2KI.11': [1, 2, 3, 21],
+  '2KI.14': [21],
+  '2CH.26': [1],
+  'LUK.3': [23, 31, 36],
+}))
+  for (const v of list) add(prefix + '.' + v);
+const rawPeople = repositoryJSON('genealogy/v2/persons.json');
+for (const uid of ['bilhah--gen-29-29', 'zilpah--gen-29-24']) {
+  assert(rawPeople.some((r) => r.id === uid));
+  assert(!input.persons.some((r) => r.id === uid), 'A text-only mother was admitted. Reconcile the chapter.');
+}
+const sources = { passages, anchors, supplement: [], translation: bible._meta.translation };
+for (const [k, [uid, term]] of Object.entries(greek)) {
+  const p = book[k];
+  assert(p && p.uid === uid && /[\u0370-\u03ff\u1f00-\u1fff]/u.test(term));
+  if (!p.name.he && !p.name.greek) {
+    p.name.greek = term;
+    sources.supplement.push(k);
+  }
+}
+for (const p of Object.values(book)) assert(p.name.he || p.name.greek);
+assert.equal(sources.supplement.length, 47);
+const source = { book, edges, sequences, timeline, register, sources };
+const css = (file('folio.css') + '\n' + file('guide.css')).replace(
   /url\((\w+\.webp)\)/g,
   (_, name) => 'url(data:image/webp;base64,' + readFileSync(join(dir, name)).toString('base64') + ')',
 );
-const js = ['model', 'plates', 'atlas', 'kings', 'chapters', 'sculpture', 'app'].map((k) => file(k + '.js')).join('\n');
+const js = [
+  'model',
+  'plates',
+  'atlas',
+  'kings',
+  'chapters',
+  'sculpture',
+  'readings',
+  'garden',
+  'guide',
+  'app',
+]
+  .map((k) => file(k + '.js'))
+  .join('\n');
+assert(!/<\/script/i.test(js));
 const html = template
   .replace('/*STYLE*/', () => fonts.join('\n') + css)
   .replace('/*BOOK*/', () => JSON.stringify(source).replaceAll('<', '\\u003c'))

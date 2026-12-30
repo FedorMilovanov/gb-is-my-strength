@@ -168,6 +168,7 @@ function kingEssay(id) {
     '</button></div><h2 tabindex="-1">' + escapeHTML(r.label) + '</h2>' +
     '<p class="royalDates">' + spanBC(r) + ' до Р. Х.</p>' +
     (reading ? '<p class="refs">' + escapeHTML(reading) + '</p>' : '') +
+    sourceStudy('king:'+id)+
     (r.tree ? '<button class="action" data-person="' + r.tree + '">В родословии · ' +
       escapeHTML(book[r.tree].name.ru) + icon('branch', 18) + '</button>' : '') +
     (gospel ? '<p>У Матфея — «' + escapeHTML(gospel.sourceForm) + '» (' + escapeHTML(gospel.ref) + ').</p>' : '') +

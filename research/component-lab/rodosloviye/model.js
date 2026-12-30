@@ -1,4 +1,4 @@
-const { book, edges, sequences, timeline, register } = JSON.parse(document.getElementById('book').textContent);
+const { book, edges, sequences, timeline, register, sources } = JSON.parse(document.getElementById('book').textContent);
 const people = Object.values(book);
 const anchors = ['adam', 'noah', 'abram', 'jacob', 'david', 'jesus'];
 const sons = [

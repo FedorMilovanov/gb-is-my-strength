@@ -76,7 +76,7 @@ async function check(browser, mobile, colorScheme) {
     await stamp(page);
   };
   const close = () => press('dialog[open] [data-act=close]');
-  await page.goto(url);
+  await page.goto(url+'?mode=2d');
   await stamp(page);
   assert.equal(await el('html').getAttribute('data-theme'), colorScheme);
   const coverage = await page.evaluate(() => {
@@ -300,7 +300,7 @@ async function check(browser, mobile, colorScheme) {
     await snap('interpretation');
   }
   if (mobile && colorScheme === 'light') {
-    await page.goto(url);
+    await page.goto(url+'?mode=2d');
     for (const [width, height] of [
       [320, 568],
       [667, 375],
@@ -352,7 +352,7 @@ async function appendix(browser) {
       reducedMotion: 'reduce',
     });
     page.on('pageerror', (err) => errors.push(String(err)));
-    await page.goto(url + (entry ? '?' + entry : ''));
+    await page.goto(url + (entry ? '?' + entry : '?mode=2d'));
     await stamp(page);
     if (name === 'focus') {
       for (let j = 0; j < 3; j++) await page.keyboard.press('Tab');

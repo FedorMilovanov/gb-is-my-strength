@@ -56,10 +56,12 @@ function readState() {
   return { id: person, mode, ring, atlas, kings, selectedKing, kingsFilter, cam, atlasPath, depth: 0 };
 }
 function writeState(push = false) {
+  if(page)return writePlace(push);
   const url = new URL(location.href);
   const set = (k, v) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
+  for(const k of ['guide','birth','mother','plane','order','reveal','reigns'])set(k,null);
   set('person', view.id);
-  set('mode', view.mode === '3d' ? '3d' : view.kings ? 'kings' : '');
+  set('mode', view.mode === '3d' ? '3d' : view.kings ? 'kings' : !view.id && !view.ring && !view.atlas ? '2d' : '');
   set('cluster', view.ring ? 'tribes-12' : view.atlas ? 'atlas' : view.kings ? 'kings' : null);
   set('king', view.kings ? view.selectedKing : null);
   set('kfilter', view.kings && view.kingsFilter && view.kingsFilter !== 'all' ? view.kingsFilter : null);
@@ -76,6 +78,7 @@ function writeState(push = false) {
   }
 }
 function move(data, push = true) {
+  if(page){savePlace();resetGuide();push=true}
   if (view.kings && push) {
     view.royalTop = stage.querySelector('.chronicleList')?.scrollTop || 0;
     writeState();
@@ -129,6 +132,8 @@ function back() {
   else move({ id: null, ring: false, atlas: false, kings: false, selectedKing: null }, false);
 }
 addEventListener('popstate', () => {
+  if(page)resetGuide();
+  if(allowed.includes(history.state?.study?.name))page=history.state.study;
   if (dialog.open) dialog.close();
   const previous = view.selectedKing;
   view = history.state?.folio || readState();
@@ -159,6 +164,10 @@ function tint() {
   b.setAttribute('aria-label', b.title);
 }
 function draw(changed = false) {
+  if(page){
+    if(dispose){stopInertia();dispose();dispose=scene=null}
+    displayGuide(changed);return;
+  }
   const { id, mode, ring, atlas, kings, selectedKing } = view;
   const has = id ? index.get(id) : [];
   const keys =
@@ -603,7 +612,7 @@ function essay(id) {
     (hint ? '<div class="homonymBadge">' + escapeHTML(hint) + '</div>' : '') +
     (he
       ? '<div class="original">' +
-        (p.name.he ? '<span lang="he" dir="rtl">' + escapeHTML(p.name.he) + '</span>' : '<span lang="grc">' + escapeHTML(p.name.greek) + '</span>') +
+        (p.name.he ? '<span lang="he" dir="rtl">' + escapeHTML(p.name.he) + '</span>' : '<span lang="grc">' + escapeHTML(p.name.greek) + '</span>'+ (sources.supplement.includes(id)?'<small>Греческая форма · ожидает сверки</small>':'')) +
         '</div>'
       : '') +
     '<div class="kinStats"><span>Связей: <b>' +
@@ -615,6 +624,7 @@ function essay(id) {
     '</b></span>' +
     (sequence.length ? '<span>Евангелия: <b>' + sequence.length + '</b></span>' : '') +
     '</div>' +
+    sourceStudy(id)+
     '<p class="story">' +
     escapeHTML(body) +
     '</p><p class="refs">' +
@@ -1036,6 +1046,11 @@ function printSheet(one = false) {
   window.print();
 }
 addEventListener('beforeprint', () => {
+  if(page&&page.name!=='book'&&!dialog.open){
+    $('#paper').className='guidePrint '+page.name;
+    $('#paper').innerHTML=handout();
+    return;
+  }
   if (view.kings && !allPrint && singlePrintSheet < 0 && !(dialog.open && modal === 'spread')) {
     $('#paper').innerHTML = royalPrint();
     return;
@@ -1243,6 +1258,7 @@ function action(a) {
     case 'info':
       return explain();
     case 'theme':
+      if(page)savePlace();
       theme = theme === 'dark' ? 'light' : 'dark';
       try {
         localStorage.setItem('gb-folio-theme', theme);
@@ -1285,6 +1301,16 @@ document.addEventListener('click', (ev) => {
   }
   if (!el || (clickOff && stage.contains(el))) return;
   const d = el.dataset;
+  if (d.guide||el===brand){
+    if(d.guide||page?.name!=='book')begin(d.guide||'book',true,d.from);
+    else guide.scrollTop=0;
+    return;
+  }
+  if(page?.name==='sons'&&['2d','3d'].includes(d.mode)){
+    if(page.flat!==(d.mode==='2d'))switchPlane(d.mode,el);
+    return;
+  }
+  if(page && d.mode) return enter(null,d.mode==='kings'?'2d':d.mode,{kings:d.mode==='kings',kingsFilter:'all'});
   if (d.story) return storybook(d.story);
   if (d.branch) {
     move({ cam: { ...originalCam(), layer: view.cam.layer === d.branch ? '' : d.branch } }, false);
@@ -1403,6 +1429,7 @@ document.addEventListener('keydown', (e) => {
     search();
     return;
   }
+  if(e.key==='Escape'&&page&&!dialog.open){e.preventDefault();return returnFromChapter()}
   if (e.key === 'Escape' && !dialog.open && (view.id || view.ring || view.atlas || view.kings)) {
     e.preventDefault();
     back();
@@ -1595,16 +1622,15 @@ const initialStory = new URL(location.href).searchParams.get('story');
 const initialCluster = new URL(location.href).searchParams.get('cluster');
 view = history.state?.folio || readState();
 tint();
-writeState();
-draw();
+startBook();
 if (initialStory) storybook(initialStory);
 else if (['matthew-1', 'luke-3'].includes(initialCluster) && !view.id) gospel(true);
 addEventListener('resize', () => {
   cancelAnimationFrame(raf);
-  raf = requestAnimationFrame(() => draw());
+  raf = requestAnimationFrame(() => {if(page)savePlace();draw()});
 });
 document.fonts.ready.then(() => {
-  if (!scene) paint();
+  if (!scene&&!page) paint();
 });
 function openSpread(n = 0) {
   n = clamp(n, 0, sheets.length - 1);
