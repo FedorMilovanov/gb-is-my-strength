@@ -1,0 +1,195 @@
+const icons={
+ branch:'M12 3v6M4 16v-4h16v4M12 12v4M9 3h6v5H9zM2 16h4v4H2zM10 16h4v4h-4zM18 16h4v4h-4z',
+ cube:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
+ search:'M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0M16 16l5 5',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+ moon:'M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z',
+ close:'M6 6l12 12M6 18L18 6',back:'M20 12H4m7-7-7 7 7 7', right:'m9 6 6 6-6 6',
+ print:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1',
+ info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M11 11h1v5m-1 0h2m-1-9v.4',
+ book:'M2 5Q7 3 12 6Q17 3 22 5v14q-5-2-10 1-5-3-10-1zM12 6v14m3-10 4-1M5 9l4 1',
+ ring:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 3v6m0 6v6M3 12h6m6 0h6M6 6l4 4m4 4 4 4M6 18l4-4m4-4 4-4M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ path:'M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M9 6h9a3 3 0 1 1 0 6H6a3 3 0 1 0 0 6h9',
+ list:'M8 5h13M3 5h.3M8 12h13M3 12h.3M8 19h13M3 19h.3',plus:'M5 12h14M12 5v14',minus:'M5 12h14',
+ reset:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ turn:'M4 12C-1 6 18 4 21 10s-11 9-16 5m5-2-5 2 3 4',prev:'M19 12H5m6-6-6 6 6 6',next:'M5 12h14m-6-6 6 6-6 6',
+ crown:'M4 16 2 6l6 5 4-8 4 8 6-5-2 10H4zm1 3h14', tent:'M3 19 12 4l9 15H3Zm9-15v15m-4 0 4-7 4 7M2 16l3 3m17-3-3 3',
+};
+function icon(k,size=19){
+ return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>';
+}
+function treeSeal(){
+ let s='<svg viewBox="-25 -26 50 52" width="42" height="46" aria-hidden="true" fill="currentColor"><circle cy="-3" r="20.5" stroke="currentColor" fill="none" stroke-width=".7"/>';
+ const sprout=(x,y,a,l,n)=>{
+ let u=x+Math.sin(a)*l,v=y-Math.cos(a)*l;
+ s+='<path d="M'+x+' '+y+' Q'+(x+Math.sin(a*.85)*l*.65)+' '+(y-Math.cos(a)*l*.64)+' '+u+' '+v+'" stroke="currentColor" fill="none" stroke-width="'+(.45+n*.43)+'"/>';
+ if(n)for(let k of [-1,1])sprout(u,v,a+k*(.46+n*.055),l*.71,n-1);
+ else s+='<ellipse cx="'+u+'" cy="'+v+'" rx="1.2" ry="2.55" transform="rotate('+(a*57)+' '+u+' '+v+')"/>';
+ };
+ for(let i of [-1,0,1])sprout(0,8,i*.82,10.5,3);
+ return s+'<path d="M-1.5 3Q0 17-11 19Q-2 17 0 15Q3 18 11 19Q0 16 1.5 3Z"/></svg>';
+}
+function portrait(id,d){
+ let i=anchors.indexOf(id);
+ return '<span aria-hidden="true" class="portrait '+(i<0?'monogram':'')+'" style="--diameter:'+d+'px;--slot:'+i%3*50+'% '+(i>=3?100:0)+'%">'+(i<0?short(id).slice(0,1):'')+'</span>';
+}
+function seat(id,x,y,d,size,caption=true){
+ const p=book[id];
+ return '<button class="seat" data-person="'+id+'" aria-label="'+title(id)+', '+escapeHTML(p.first)+'" style="left:'+x+'px;top:'+y+'px;--size:'+size+'px">'+portrait(id,d)+(caption?'<span class="caption"><strong>'+title(id)+'</strong><b lang="he" dir="rtl">'+escapeHTML(p.name.he)+'</b><small>'+escapeHTML(p.first)+'</small></span>':'')+'</button>';
+}
+const svgOpen=(w,h)=>'<svg class="chart" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">';
+const line=(d,c='var(--line)',cl='')=>'<path class="wire '+cl+'" style="color:'+c+'" d="'+d+'"/>';
+const dot=(x,y,c,r=3.1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="dot" style="color:'+c+'"/>';
+const textAt=(x,y,t,cls='',size)=>'<text class="'+cls+'" x="'+x+'" y="'+y+'" '+(size?'style="font-size:'+size+'px"':'')+'>'+t+'</text>';
+const hit=(attrs,x,y,w,h,body,aria)=>'<g role="button" tabindex="0" '+attrs+' aria-label="'+escapeHTML(aria)+'"><rect class="hit" rx="6" x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'"/>'+body+'</g>';
+const kid=(id,x,y,w=100,fs=15,sub='',color='var(--ink)',height=34)=>hit('data-person="'+id+'"',x,y,w,height,'<g style="color:'+color+'">'+textAt(x,y-(sub?9:0),short(id),'',fs)+(sub?textAt(x,y+13,escapeHTML(sub),'note',11):'')+'</g>',book[id].name.ru+' · '+book[id].first);
+const green='var(--green)',wine='var(--wine)',gold='var(--line)',purple='var(--purple)',blue='var(--blue)';
+function connection(a,b){
+ const e=index.get(a).find(s=>s.id===b)?.e;
+ return !e?'':e.kind==='spouse'?'spouse':!verified(e)||interpretation(e)?'waiting':'';
+}
+function overview(w,h){
+ const phone=w<750||h>w*.99;
+ const pos=[.082,.241,.395,.557,.72,.911];
+ const dy=phone?h/6:0;
+ const r=Math.min(phone?Math.min(w*.085,dy*.292):w*.037,h*.091,61);
+ const d=r*2,cy=h*.465;
+ let s=svgOpen(w,h),faces='';
+ const loc=i=>phone?[w*.412,dy*(i+.5)]:[pos[i]*w,cy];
+ const small=w<1080||h<445;
+ for(let i=0;i<6;i++){
+  const id=anchors[i],[x,y]=loc(i),[u,v]=loc(i+1);
+  const c=[wine,blue,green,green,purple,gold][i];
+  const fs=phone?Math.min(16,w*.038):Math.min(18,w*.0135);
+  if(i<4){
+   const mx=(x+u)/2,my=(y+v)/2;
+   s+=line('M'+x+' '+y+' L'+u+' '+v,gold);
+   const length=downward(id,anchors[i+1]).length-1;
+   let badge=phone?8:Math.min(16,w*.012);
+   s+=hit('data-run="'+i+'"',mx,my,phone?35:50,phone?Math.max(26,dy-2*r-5):42,
+    dot(mx,my,gold,badge)+textAt(mx,my+.6,phone?'⋯':'+'+length,'count',phone?11:Math.min(13,w*.01)),
+    'Раскрыть пропущенные имена, '+length);
+  }
+  faces+=seat(id,x,y,d,Math.min(w*.024,h*.071,37)*(id==='jesus'?.83:1),!phone);
+  if(phone){
+   let tx=(x-r-9)*.5;
+   let name=id==='jesus'?'Иисус Христос':short(id);
+   s+=hit('data-person="'+id+'"',tx,y,tx*1.94,dy*.83,
+    textAt(tx,y-6,name,'',Math.min(w*(i===5?.033:.043),18))+textAt(tx,y+14,escapeHTML(book[id].first),'note',Math.min(12,w*.03)),book[id].name.ru);
+   const branches=[['cain','abel','seth'],['shem','ham','japheth'],['sarah','isaac'],['judah','levi'],['solomon','nathan_prince'],['mary','joseph_nt']][i];
+   if(i===4){
+     for (const [sign,tone] of [[-1,purple],[1,blue]])s+=line('M'+x+' '+y+' Q'+(x+sign*dy*.52)+' '+(y+dy*.5)+' '+x+' '+v,tone);
+     s+=hit('data-act="gospel"',x,y+dy/2,36,25,dot(x,y+dy/2,gold,9)+textAt(x,y+dy/2,'⋯','count',11),'Сопоставить Евангелия');
+   }
+   const tx2=w*.789;
+   branches.forEach((b,j)=>{
+    let yy=y+(j-(branches.length-1)/2)*Math.min(dy*.29,34)-(i===3?dy*.125:0);
+    s+=line('M'+x+' '+y+'C'+(x+r+16)+' '+y+' '+(tx2-w*.18-10)+' '+yy+' '+(tx2-w*.145)+' '+yy,c,connection(id,b)+' twig')+dot(tx2-w*.145,yy,c,2.4);
+    s+=kid(b,tx2,yy,w*.26,fs,'',c,Math.min(33,dy*.29));
+   });
+   if(i===3)s+=hit('data-act="ring"',tx2,y+dy*.29,w*.34,dy*.31,textAt(tx2,y+dy*.29,'Все 12 сыновей ›','note',Math.min(13,w*.032)),'Все 12 сыновей');
+   continue;
+  }
+  if(i<4){
+   const sets=[['cain','abel','seth'],['shem','ham','japheth'],['sarah','isaac'],['judah','levi','joseph']];
+   const names=sets[i],top=h*.113,step=Math.min(39,h*.065),a=x-w*.047;
+   const stem='M'+x+' '+(cy-r)+' C'+x+' '+(cy-r-48)+' '+a+' '+(cy-r-28)+' '+a+' '+(top+step*(names.length-.5));
+   s+=line(stem,c,'twig');
+   // A small engraved olive sprig distinguishes a side branch from the central line.
+   const ax=a+(x-a)*.32,ay=(cy-r+top+step*(names.length-.5))*.5;
+   if(h>430){
+    s+='<g transform="translate('+ax+' '+ay+') scale('+Math.min(1.05,w/1280)+')" style="color:'+c+';opacity:.78">'+line('M10 1 Q-18 -9 -30 -40',c,'twig');
+    for(let k=0;k<4;k++){
+     const px=-6-k*6,py=-6-k*8;
+     s+='<path transform="translate('+px+' '+py+') rotate('+(k%2?7:-62)+')" fill="currentColor" d="M0 0Q-16 0 -21 -7Q-8 -9 0 0 M-1 -1L-18 -6Q-8 -4 -1 -1" fill-rule="evenodd"/>';
+    }
+    s+='</g>';
+   }
+   s+=line('M'+a+' '+(top+step*(names.length-.5))+'V'+(top+12),c,'twig');
+   names.forEach((b,j)=>{
+    let yy=top+j*step,end=x-.017*w;
+    s+=line('M'+a+' '+(yy+12)+' q0 -12 12 -12 H'+end,c,connection(id,b)+' twig')+dot(end,yy,c);
+    s+=kid(b,x+w*.023,yy,w*.077,fs,'',c,step);
+   });
+   if(i===3)s+=hit('data-act="ring"',x+.043*w,top+3*step,w*.103,step,textAt(x+.043*w,top+3*step,'Все 12 сыновей ›','note',Math.min(w*.011,14)),'Все сыновья Иакова');
+  }
+  if(i===4){
+   for(const [sign,name,tone,k] of [[-1,'solomon',purple,'Матфей'],[1,'nathan_prince',blue,'Лука']]){
+    const center=(x+u)/2,ty=y+sign*Math.min(h*.252,w*.109);
+    const start=x+r*.75,end=u-r*.75;
+    s+=line('M'+x+' '+y+' C'+(x+w*.069)+' '+y+' '+(x+w*.037)+' '+ty+' '+center+' '+ty+' S'+(u-w*.078)+' '+y+' '+u+' '+y,tone);
+    s+=dot(center,ty,tone,4);
+    s+=hit('data-act="gospel"',center,ty-28,w*.127,40,textAt(center,ty-24,k+' · '+(sign===1?'3':'1'),'',fs+1),'Сравнение родословий');
+    s+=kid(name,center,ty+22,w*.095,fs-1,'',tone);
+   }
+  }
+ }
+ return s+'</svg>'+faces;
+}
+function family(w,h,id){
+ const p=book[id],mobile=w<670,mid=w/2,y=h*.435;
+ let s=svgOpen(w,h),faces='';
+ const d=Math.min(w*.21,h*.205,130);
+ const related=index.get(id).filter(step=>!conflict(step.e));
+ const parents=related.filter(t=>t.e.to===id&&t.e.kind!=='spouse');
+ const mates=related.filter(t=>t.e.kind==='spouse');
+ let children=related.filter(t=>t.e.from===id&&t.e.kind!=='spouse');
+ if(id==='jacob')children.sort((a,b)=>sons.indexOf(a.id)-sons.indexOf(b.id));
+ const fs=mobile?Math.min(15,w*.04):Math.min(18,w*.026);
+ function twig(t,xx,yy,ex,ey,c,width,from,sub){
+  let cl=connection(id,t.id),py=(y+ey)/2;
+  const join=from==='mate'?'M'+mid+' '+y+' H'+ex:'M'+mid+' '+y+' C'+mid+' '+py+' '+ex+' '+py+' '+ex+' '+ey;
+  s+=line(join,c,cl)+dot(ex,ey,c);
+  let caption=interpretation(t.e)?'Толкование':label(t.e,t.id);
+  s+=kid(t.id,xx,yy,width,fs,sub?caption:'',c,sub?47:32);
+ }
+ parents.forEach((t,i)=>{
+  let xx=mid+(i-(parents.length-1)/2)*Math.min(w*.46,260),yy=Math.max(32,h*.112);
+  twig(t,xx,yy,xx,yy+28,green,Math.min(w*.45,204),'up',true);
+ });
+ mates.forEach((t,i)=>{
+  let sign=mates.length===1?1:i?1:-1,xx=mid+sign*Math.min(w*.34,283);
+  twig(t,xx,y,xx-sign*Math.min(w*.122,86),y,blue,Math.min(w*.24,166),'mate',!mobile||h>420);
+ });
+ const columns=Math.min(mobile?(w<370?3:4):Math.min(6,Math.floor(w/116)),children.length);
+ const rows=Math.ceil(children.length/columns)||1;
+ const slot=Math.min((w-12)/columns,196),gap=Math.min(48,(h*.325)/rows);
+ if(rows>1){
+  const bus=y+d*.5+(h*.67-y-d*.5)*.49;
+  s+=line('M'+mid+' '+y+'V'+bus,gold);
+  for(let col=0;col<columns;col++){
+   let x=mid+(col-(columns-1)/2)*slot;
+   const ax=x-slot*.423;
+   s+=line('M'+mid+' '+bus+' H'+ax+' V'+(h*.69+gap*(rows-1)),gold,'twig');
+   for(let row=0;row<rows;row++){
+    const t=children[col*rows+row];
+    if(!t)continue;
+    let yy=h*.69+gap*row;
+    s+=line('M'+ax+' '+yy+'h'+Math.max(7,slot*.102),gold,connection(id,t.id))+dot(ax,yy,gold,2.4);
+    s+=kid(t.id,x+5,yy,slot*.92,Math.min(fs,slot*.132),'',t.id==='judah'?wine:green,gap);
+   }
+  }
+ }else children.forEach((t,i)=>{
+   let xx=mid+(i-(columns-1)/2)*slot;
+   twig(t,xx,h*.803,xx,h*.803-(mobile?19:29),wine,slot,'down',!mobile||columns<3);
+ });
+ if(!parents.length&&h>380)s+=textAt(mid,h*.14,'РОДИТЕЛИ В СРЕЗЕ НЕ УКАЗАНЫ','rubric',10);
+ if(!children.length&&h>330)s+=textAt(mid,h*.78,'ДЕТИ В СРЕЗЕ НЕ УКАЗАНЫ','rubric',10);
+ faces+=seat(id,mid,y,d,30,false);
+ return s+'</svg>'+faces;
+}
+function fan(w,h){
+ const small=w<640;
+ const cx=w/2,cy=h/2,ry=h*.408,rx=Math.min(w*(small?.347:.37),ry*1.62);
+ let s=svgOpen(w,h);
+ const d=Math.min(h*.27,w*.218);
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/6,dx=Math.sin(a),dy=-Math.cos(a);
+  const x=cx+rx*dx,y=cy+ry*dy;
+  const c=sons[i]==='judah'?wine:sons[i]==='levi'?purple:green;
+  const tx=x-dx*(small?Math.min(w*.124,54):69),ty=y-dy*(small?30:47);
+  s+=line('M'+cx+' '+cy+' Q'+(cx+(tx-cx)*.64-dy*12)+' '+(cy+(ty-cy)*.64+dx*12)+' '+tx+' '+ty,c,connection('jacob',sons[i]))+dot(tx,ty,c);
+  s+=kid(sons[i],x,y,Math.min(w*.24,135),small?Math.min(15,w*.035):18,small?'':book[sons[i]].first,c,small?34:49);
+ }
+ return s+'</svg>'+seat('jacob',cx,cy,d,26,false);
+}
