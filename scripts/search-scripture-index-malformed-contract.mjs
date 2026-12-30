@@ -64,7 +64,15 @@ for (const invalidIndex of [
   { schemaVersion: 1, references: [{ id: 'bytie:1', label: 'Бытие 1' }] },
   { schemaVersion: 1, references: [{ id: 'bytie:1', label: null, occurrences: [] }] },
   { schemaVersion: 1, references: [{ id: 'bytie:1', label: 'Бытие 1', occurrences: [null] }] },
-  { schemaVersion: 1, references: [{ id: 'bytie:1', label: 'Бытие 1', occurrences: [{ url: 42 }] }] }
+  { schemaVersion: 1, references: [{ id: 'bytie:1', label: 'Бытие 1', occurrences: [{ url: 42 }] }] },
+  { schemaVersion: 1, references: [{ id: 'bytie:1', label: 'Бытие 1', occurrences: [{ url: '/articles/example/', topics: {} }] }] },
+  { schemaVersion: 1, references: [{ id: 'bytie:1', label: 'Бытие 1', occurrences: [{ url: '/articles/example/', topics: ['Тема', null] }] }] },
+  { schemaVersion: 1, references: [{ id: 'bytie:1', label: 'Бытие 1', occurrences: [{ url: '/articles/example/', context: {} }] }] },
+  { schemaVersion: 1, references: [{ id: 'bytie:1', label: 'Бытие 1', occurrences: [{ url: '/articles/example/', title: [] }] }] },
+  { schemaVersion: 1, references: [{ id: 'bytie:1', label: 'Бытие 1', occurrences: [{ url: '/articles/example/', anchor: {} }] }] },
+  { schemaVersion: 1, references: [{ id: 'bytie:1', label: 'Бытие 1', occurrences: [{ url: 'https://example.org/unsafe/' }] }] },
+  { schemaVersion: 1, references: [{ id: 'bytie:1', label: 'Бытие 1', occurrences: [{ url: '//example.org/unsafe/' }] }] },
+  { schemaVersion: 1, references: [{ id: 'bytie:1', label: 'Бытие 1', occurrences: [{ url: '/\\example.org/unsafe/' }] }] }
 ]) {
   const { runtime, received } = await requestIndex(invalidIndex);
   let legacyFallbackCalls = 0;
