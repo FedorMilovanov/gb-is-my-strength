@@ -447,7 +447,8 @@ function family(w, h, id) {
   const parents = related.filter((t) => t.e.to === id && t.e.kind !== 'spouse');
   const mates = related.filter((t) => t.e.kind === 'spouse');
   let children = related.filter((t) => t.e.from === id && t.e.kind !== 'spouse');
-  if (id === 'jacob') children.sort((a, b) => sons.indexOf(a.id) - sons.indexOf(b.id));
+  if (children.length > 1 && children.every((t) => sons.includes(t.id)))
+    children.sort((a, b) => sons.indexOf(a.id) - sons.indexOf(b.id));
   const fs = mobile ? Math.min(15, w * 0.04) : Math.min(18, w * 0.026);
   function twig(t, xx, yy, ex, ey, c, width, from, sub) {
     let cl = connection(id, t.id),
@@ -486,21 +487,23 @@ function family(w, h, id) {
     }
     twig(t, xx, y, xx - sign * Math.min(w * 0.122, 86), y, blue, Math.min(w * 0.24, 166), 'mate', sub);
   });
-  const columns = Math.min(mobile ? (w < 350 ? 3 : 4) : Math.min(6, Math.floor(w / 116)), children.length);
-  const rows = Math.ceil(children.length / columns) || 1;
+  const capacity = mobile ? (w < 350 ? 3 : 4) : clamp(Math.floor(w / 116), 1, 6);
+  const rows = Math.max(1, Math.ceil(children.length / capacity));
+  const columns = Math.max(1, Math.ceil(children.length / rows));
   const slot = Math.min((w - 12) / columns, 196),
-    gap = Math.min(48, (h * 0.325) / rows);
+    first = h * (rows > 3 ? 0.65 : 0.69),
+    gap = Math.min(48, rows > 3 ? (h * 0.95 - first) / (rows - 1) : (h * 0.325) / rows);
   if (rows > 1) {
-    const bus = y + d * 0.5 + (h * 0.67 - y - d * 0.5) * 0.49;
+    const bus = y + d * 0.5 + (first - h * 0.02 - y - d * 0.5) * 0.49;
     s += line('M' + mid + ' ' + y + 'V' + bus, gold);
     for (let col = 0; col < columns; col++) {
-      let x = mid + (col - (columns - 1) / 2) * slot;
+      const x = mid + (col - (columns - 1) / 2) * slot;
       const ax = x - slot * 0.44;
-      s += line('M' + mid + ' ' + bus + ' H' + ax + ' V' + (h * 0.69 + gap * (rows - 1)), gold, 'twig');
-      for (let row = 0; row < rows; row++) {
-        const t = children[col * rows + row];
-        if (!t) continue;
-        let yy = h * 0.69 + gap * row;
+      // End each stem at the last recorded child, including a partial final column.
+      const group = children.slice(col * rows, (col + 1) * rows);
+      s += line('M' + mid + ' ' + bus + ' H' + ax + ' V' + (first + gap * (group.length - 1)), gold, 'twig');
+      for (const [row, t] of group.entries()) {
+        const yy = first + gap * row;
         s +=
           line('M' + ax + ' ' + yy + 'h' + Math.max(7, slot * 0.102), gold, connection(id, t.id)) +
           dot(ax, yy, gold, 2.4);
@@ -519,7 +522,8 @@ function family(w, h, id) {
   } else
     children.forEach((t, i) => {
       let xx = mid + (i - (columns - 1) / 2) * slot;
-      twig(t, xx, h * 0.803, xx, h * 0.803 - (mobile ? 19 : 29), wine, slot, 'down', !mobile || columns < 3);
+      const showRole = !mobile || columns < 3;
+      twig(t, xx, h * 0.803, xx, h * 0.803 - (showRole ? 29 : 19), wine, slot, 'down', showRole);
     });
   if (!parents.length && h > 350) s += textAt(mid, h * 0.14, 'РОДИТЕЛИ В СРЕЗЕ НЕ УКАЗАНЫ', 'rubric', 10);
   if (!children.length && h > 205) {

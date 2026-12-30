@@ -95,6 +95,24 @@ async function check(browser, mobile, colorScheme) {
         ),
       )
       .map((p) => p.id);
+    // Test the generated paths themselves. A partial column must not suggest extra children.
+    const looseEnds = [];
+    for (const [width, height] of [
+      [320, 198],
+      [390, 320],
+      [990, 610],
+    ]) {
+      for (const p of people) {
+        const plate = document.createElement('div');
+        plate.innerHTML = family(width, height, p.id);
+        const dots = [...plate.querySelectorAll('circle.dot')];
+        for (const stem of plate.querySelectorAll('path.twig')) {
+          const end = stem.getPointAtLength(stem.getTotalLength());
+          if (!dots.some((d) => Math.hypot(end.x - d.cx.baseVal.value, end.y - d.cy.baseVal.value) < 0.1))
+            looseEnds.push([p.id, width]);
+        }
+      }
+    }
     const modelErrors = people
       .filter((p) => {
         const cloud = grove(p.id, 0);
@@ -106,6 +124,7 @@ async function check(browser, mobile, colorScheme) {
       missing,
       uncovered,
       bad,
+      looseEnds,
       modelErrors,
       people: people.length,
       relations: edges.length,
@@ -116,7 +135,8 @@ async function check(browser, mobile, colorScheme) {
     };
   });
   console.log(label, JSON.stringify(coverage));
-  for (const k of ['missing', 'uncovered', 'bad', 'modelErrors']) assert.deepEqual(coverage[k], [], k);
+  for (const k of ['missing', 'uncovered', 'bad', 'looseEnds', 'modelErrors'])
+    assert.deepEqual(coverage[k], [], k);
   assert.deepEqual(coverage.groupSizes, [2, 4, 6]);
   assert.equal(coverage.panels, 13);
   assert.deepEqual(
@@ -316,6 +336,11 @@ async function appendix(browser) {
     ['search', 390, 844, true],
     ['path', 390, 844, false],
     ['ruth', 1440, 950, true, 'story=ruth'],
+    ['shem-2d', 390, 844, false, 'person=shem'],
+    ['leah-2d', 390, 844, false, 'person=leah'],
+    ['japheth-2d', 390, 844, false, 'person=japheth'],
+    ['mary-2d', 390, 844, false, 'person=mary'],
+    ['jacob-2d-320', 320, 568, false, 'person=jacob'],
   ]) {
     const viewport = { width, height },
       colorScheme = dark ? 'dark' : 'light';
