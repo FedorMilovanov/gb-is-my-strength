@@ -233,6 +233,18 @@ async function check(browser, mobile, colorScheme) {
   await press('#stage .joint[data-person=jacob]');
   assert.equal(await el('#reader h2').textContent(), 'Иаков');
   await snap('3d-person');
+  await press('#mast [data-branch=unknown]');
+  assert.equal(await page.evaluate(() => view.cam.layer), 'unknown');
+  assert.equal(await el('.joint[data-person=judah]').count(), 0);
+  assert.equal(await el('.joint[data-person=dan]').count(), 1);
+  if (colorScheme === 'light') await snap('3d-unknown');
+  await press('#mast [data-branch=unknown]');
+  assert.equal(await page.evaluate(() => view.cam.layer), '');
+  if (!mobile && colorScheme === 'dark') {
+    await press('#legend [data-act=above]');
+    await snap('3d-above');
+    await press('#legend [data-act=above]');
+  }
   await press('#legend [data-act=layers]');
   await press('dialog [data-layer=leah]');
   assert.equal(await el('.joint[data-person=dan]').count(), 0);
@@ -284,12 +296,81 @@ async function check(browser, mobile, colorScheme) {
   await page.close();
   assert.deepEqual(errors, []);
 }
+/** Companion frames for height-constrained layouts, matched historical views and input states. */
+async function appendix(browser) {
+  const dir = join(output, 'matches');
+  mkdirSync(dir, { recursive: true });
+  const extra = [];
+  for (const [name, width, height, dark, entry = ''] of [
+    ['opening', 1440, 1000, false],
+    ['jacob-2d', 1440, 1000, false, 'person=jacob'],
+    ['jacob-3d', 1440, 1000, false, 'person=jacob&mode=3d'],
+    ['tree', 1440, 1000, false, 'mode=3d'],
+    ['jacob-3d-320', 320, 568, false, 'mode=3d&person=jacob'],
+    ['tree-320', 320, 568, true, 'mode=3d'],
+    ['tree-667', 667, 375, false, 'mode=3d'],
+    ['family-844', 844, 390, true, 'person=jacob&mode=3d'],
+    ['tree-768', 768, 1024, true, 'mode=3d'],
+    ['mt-667', 667, 375, true, 'compare=gospels&mode=3d'],
+    ['focus', 1366, 768, true],
+    ['search', 390, 844, true],
+    ['path', 390, 844, false],
+    ['ruth', 1440, 950, true, 'story=ruth'],
+  ]) {
+    const viewport = { width, height },
+      colorScheme = dark ? 'dark' : 'light';
+    const page = await browser.newPage({
+      viewport,
+      colorScheme,
+      hasTouch: width <= 844,
+      isMobile: width <= 844,
+      reducedMotion: 'reduce',
+    });
+    page.on('pageerror', (err) => errors.push(String(err)));
+    await page.goto(url + (entry ? '?' + entry : ''));
+    await stamp(page);
+    if (name === 'focus') {
+      for (let j = 0; j < 3; j++) await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.dataset.mode), '2d');
+    }
+    if (name === 'search') {
+      await page.keyboard.press('/');
+      await page.locator('dialog input').fill('Нахор');
+      assert.equal(await page.locator('dialog [data-person^=nahor_]').count(), 2);
+    }
+    if (name === 'path') {
+      await page.locator('#chapters [data-act=path]').tap();
+      await page.locator('dialog input').fill('Давид');
+      await page.locator('dialog [data-to=david]').tap();
+      assert.ok((await page.locator('dialog .step').count()) > 1);
+    }
+    if (name === 'tree-667' || name === 'tree-320') {
+      const names = await page
+        .locator('#stage .joint:visible')
+        .evaluateAll((nodes) => nodes.map((el) => el.dataset.person));
+      assert.deepEqual(names.sort(), ['abram', 'adam', 'david', 'jacob', 'jesus', 'noah']);
+    }
+    if (name === 'jacob-3d-320' || name === 'family-844') {
+      const above = await page.locator('#legend .viewAbove').boundingBox();
+      const lens = await page.locator('#lens').boundingBox();
+      assert.ok(above.x + above.width <= lens.x);
+    }
+    await stamp(page);
+    const filename = name + '.png';
+    await page.screenshot({ path: join(dir, filename) });
+    extra.push({ filename, viewport, colorScheme, entry, state: name });
+    await page.close();
+  }
+  writeFileSync(join(dir, 'extra.json'), JSON.stringify(extra, null, 2));
+  console.log('Matched and supplemental frames', extra.length);
+}
 async function run() {
   const browser = await chromium.launch(launch);
   try {
     for (const mobile of smoke ? [false] : [false, true])
       for (const color of smoke ? ['light'] : ['light', 'dark']) await check(browser, mobile, color);
     if (!smoke) {
+      await appendix(browser);
       const page = await browser.newPage({
         viewport: { width: 360, height: 640 },
         hasTouch: true,

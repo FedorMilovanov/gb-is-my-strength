@@ -817,7 +817,7 @@ dialog .route-start button {
     padding-inline: 2px;
   }
   .land {
-    background-size: auto 155px;
+    background-size: max(100%, 465px) auto;
   }
   main {
     flex-direction: column;
@@ -1010,7 +1010,7 @@ dialog .route-start button {
 }
 @media (max-width: 780px) {
   .land {
-    background-size: auto 155px;
+    background-size: max(100%, 465px) auto;
     opacity: 0.5;
   }
   #legend button[data-act='info'] {
@@ -2074,5 +2074,83 @@ dialog.spread {
     padding: 10px 4px 4px;
     border-top: 1px solid var(--rule);
     border-bottom: 0;
+  }
+}
+.branchKey {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+  margin: 5px auto 0;
+}
+.branchKey button {
+  --swatch: #388a70;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 4px 2px;
+  min-height: 32px;
+  border-bottom: 2px solid transparent;
+  font: 600 14px var(--serif);
+  color: var(--ink);
+}
+.branchKey button[data-branch='leah'] {
+  --swatch: #389ab3;
+}
+.branchKey button[data-branch='unknown'] {
+  --swatch: #bf8b42;
+}
+.branchKey button::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 7px;
+  background: var(--swatch);
+  border-radius: 0 100% 0 100%;
+}
+.branchKey button b {
+  font: 600 12px var(--ui);
+  color: var(--muted);
+}
+.branchKey button:hover,
+.branchKey button[aria-pressed='true'] {
+  border-bottom-color: var(--swatch);
+}
+@media (max-width: 780px) {
+  .branchKey {
+    gap: 15px;
+    margin-top: 1px;
+  }
+  .branchKey button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .branchKey button b {
+    font-size: 11px;
+  }
+  .branchKey button::before {
+    width: 9px;
+    height: 6px;
+  }
+}
+@media (max-height: 700px) {
+  .branchKey {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .space.detail #lens {
+    right: 6px;
+  }
+  .space.detail .lensbar button {
+    width: 30px;
+    min-width: 30px;
+  }
+  .space.detail #legend {
+    padding-left: 6px;
+    gap: 5px;
+  }
+  .space.detail .layerNote {
+    max-width: 90px;
   }
 }

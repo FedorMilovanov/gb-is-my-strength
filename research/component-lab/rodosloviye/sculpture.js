@@ -3,6 +3,7 @@
  * Coordinates are editorial, not absolute dates. Decorative foliage never
  * creates people. Only the indexed joints are interactive.
  */
+const layerRank = (name) => (name === 'leah' ? 0 : name === 'unknown' ? 1 : 2);
 function grove(id, chapter, layer) {
   let seed = 7621;
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -87,7 +88,7 @@ function grove(id, chapter, layer) {
         27,
       ),
       bulk,
-      0.018,
+      fol ? 0.018 : bulk * 0.64,
       mat,
     );
     if (fol) foliage(to, mat === 0 ? 2 : mat, fol);
@@ -295,27 +296,29 @@ function grove(id, chapter, layer) {
       if (!groups.has(other)) groups.set(other, []);
       groups.get(other).push(t);
     }
-    const clusters = [...groups].sort(([a], [b]) =>
-      a === 'unknown' ? -1 : b === 'unknown' ? 1 : a.localeCompare(b),
-    );
+    const clusters = [...groups].sort(([a], [b]) => layerRank(a) - layerRank(b));
+    // In a frontal view, put children over the named parent. Keep the
+    // unassigned group on its own axis in the back, above the others.
     clusters.forEach(([other, children], g) => {
       const mat = other === 'unknown' ? 0 : other === 'leah' ? 3 : 2;
       const t = clusters.length === 1 ? 0 : g / (clusters.length - 1) - 0.5;
-      const base = [t * (other === 'unknown' ? 6.84 : 6.05), 0.77, t * 5.5];
+      const centered = clusters.length === 3 && other === 'unknown';
+      const depth = centered ? -2.54 : clusters.length === 3 ? 0.94 : t * 5.5;
+      const base = [t * 5.46, centered ? 1.58 : 0.77, depth];
       arch(P, base, mat, 0.114, 0);
       children.forEach(({ id: v, e }, j) => {
         const dx = children.length === 1 ? 0 : j / (children.length - 1) - 0.5;
         const q = [
           base[0] +
             dx *
-              (clusters.length > 1
-                ? Math.min(other === 'unknown' ? 2.22 : 3.0, 1.58 + children.length * 0.27)
-                : 5.72),
-          1.79 + Math.cos(dx * 3) * 0.57 + t * 0.93 + (children.length > 3 ? (j % 2) * 0.48 - 0.19 : 0),
+              (clusters.length > 1 ? Math.min(centered ? 2.5 : 2.99, 1.66 + children.length * 0.25) : 5.72),
+          (centered ? 2.62 : 1.5) +
+            Math.cos(dx * 3) * 0.46 +
+            (children.length > 3 ? (j % 2) * 0.55 - 0.17 : 0),
           base[2] + Math.sin(dx * 3) * 0.62,
         ];
-        const path = arch(base, q, mat, 0.065, children.length < 5 ? 0.61 : 0.45);
-        foliage(path[13], mat, 0.4, 5);
+        const path = arch(base, q, mat, 0.065, children.length < 5 ? 0.56 : 0.39);
+        if (clusters.length < 3 || j % 3 === 1) foliage(path[13], mat, 0.31, 4);
         bud(
           v,
           q,
@@ -569,6 +572,35 @@ function renderer(el, model, w, h, dark) {
     },
   };
 }
+function familyKey(id, c) {
+  const groups = layersFor(id);
+  if (groups.size <= 1) return;
+  const strip = [...groups]
+    .sort(([a], [b]) => layerRank(a) - layerRank(b))
+    .map(
+      ([k, ids]) =>
+        '<button aria-pressed="' +
+        (k === c.layer) +
+        '" data-branch="' +
+        k +
+        '" title="' +
+        (c.layer === k
+          ? 'Вернуть все ветви'
+          : k === 'unknown'
+            ? 'Второй родитель не указан в данных'
+            : layerName(k)) +
+        '">' +
+        layerName(k) +
+        '<b>' +
+        ids.length +
+        '</b></button>',
+    )
+    .join('');
+  $('#mast').insertAdjacentHTML(
+    'beforeend',
+    '<div class="branchKey" role="group" aria-label="Дети по второму родителю">' + strip + '</div>',
+  );
+}
 function sculpture(stage, w, h, id, c, theme) {
   const dark = theme === 'dark',
     model = grove(id, c.chapter, c.layer),
@@ -638,15 +670,20 @@ function sculpture(stage, w, h, id, c, theme) {
     ' <span>Вид сверху</span></button>';
   if (id) {
     const groups = layersFor(id);
-    if (groups.size > 1)
+    if (groups.size > 1) {
       $('#legend').insertAdjacentHTML(
         'afterbegin',
         '<button data-act="layers" class="layerNote">' +
-          (c.layer ? layerName(c.layer) + ' · ' + groups.get(c.layer).length : 'По второму родителю') +
+          (c.layer
+            ? layerName(c.layer) + ' · ' + groups.get(c.layer).length
+            : h < 290
+              ? 'Ветви семьи'
+              : 'По второму родителю') +
           ' ' +
           icon('info', 15) +
           '</button>',
       );
+    }
   }
   if (!id && !c.chapter) {
     $('#legend').insertAdjacentHTML(
@@ -744,6 +781,20 @@ function sculpture(stage, w, h, id, c, theme) {
   }
   const stageWidth = w - reserved;
   const oX = reserved + stageWidth / 2;
+  function throughLabel({ x, y, bw, bh }, from, to) {
+    const radiusX = bw * 0.44,
+      radiusY = bh * 0.38;
+    if (
+      Math.max(from.x, to.x) < x - radiusX ||
+      Math.min(from.x, to.x) > x + radiusX ||
+      Math.max(from.y, to.y) < y - radiusY ||
+      Math.min(from.y, to.y) > y + radiusY
+    )
+      return false;
+    const dx = to.x - from.x,
+      dy = to.y - from.y;
+    return Math.abs(dx * (from.y - y) - dy * (from.x - x)) <= Math.abs(dx) * radiusY + Math.abs(dy) * radiusX;
+  }
   function paintNow() {
     const ca = Math.cos(c.yaw),
       sa = Math.sin(c.yaw),
@@ -751,7 +802,7 @@ function sculpture(stage, w, h, id, c, theme) {
       st = Math.sin(c.tilt);
 
     const usableH = compactCompare ? h - 102 : h;
-    const scale =
+    let scale =
       Math.min(
         stageWidth / (id ? 10.95 : c.chapter ? 7.55 : 11.15),
         usableH / (tiny && counter ? 11.2 : 8.31),
@@ -763,6 +814,20 @@ function sculpture(stage, w, h, id, c, theme) {
         qz = depth * ct + y * st;
       const k = scale / (1 - qz / 23);
       return { x: ox + (x * ca - z * sa) * k, y: oy - (y * ct - depth * st) * k, z: qz };
+    }
+    // At steep inclinations, a rear branch can rise past the top of
+    // the viewport. Fit with the very same perspective used by the shader.
+    if (id) {
+      let fit = 1;
+      for (const { p } of model.points) {
+        const { x, y } = project(p);
+        fit = Math.max(
+          fit,
+          Math.abs(y - oy) / (usableH * 0.408 * c.z),
+          Math.abs(x - ox) / (stageWidth * 0.446 * c.z),
+        );
+      }
+      scale /= fit;
     }
     gl.draw({ ca, sa, ct, st, scale, ox, oy, project });
     let marks = '',
@@ -793,12 +858,12 @@ function sculpture(stage, w, h, id, c, theme) {
         continue;
       }
       if (m.rank > 0) {
-        const glow = m.name === 'jesus' && !id ? 33 : big ? 20 : 8;
+        const glow = (m.name === 'jesus' && !id ? 33 : big ? 20 : 8) * Math.min(1, usableH / 340);
         marks += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + glow + '" fill="url(#halo)"/>';
         if (m.name === 'jesus' && !id) {
           for (let j = 0; j < 24; j++) {
             const a = (j * Math.PI) / 12,
-              l = j % 6 === 0 ? 36 : j % 2 ? 14 : 22,
+              l = (j % 6 === 0 ? 36 : j % 2 ? 14 : 22) * Math.min(1, usableH / 380),
               dx = Math.sin(a),
               dy = Math.cos(a);
             marks += line(
@@ -813,7 +878,8 @@ function sculpture(stage, w, h, id, c, theme) {
         !highlights.includes(m.name) &&
         ((!m.rank && c.z < 1.38) ||
           count >= (tiny ? (id ? 15 : 12) : 19) ||
-          (!id && !c.bare && !c.chapter && m.rank < (tiny ? 8 : 6) && c.z < 1.2))
+          (tiny && id && !c.layer && c.z < 1.16 && model.points.length > 13 && m.rank < 9.5) ||
+          (!id && !c.chapter && c.z < 1.2 && (usableH < 300 ? !big : !c.bare && m.rank < (tiny ? 8 : 6))))
       ) {
         el.hidden = true;
         continue;
@@ -826,7 +892,8 @@ function sculpture(stage, w, h, id, c, theme) {
       const bh = m.sub ? 42 : tiny ? 29 : 34;
       const dir = p.x > ox ? 1 : -1;
       let rect;
-      const gap = (big ? (tiny ? 16 : 31) : tiny ? 9 : 17) + scale * m.size;
+      const alongMargin = !id && !c.chapter && w >= 560 && usableH < 300 && c.z < 1.2;
+      const gap = alongMargin ? 4.65 * scale : (big ? (tiny ? 16 : 31) : tiny ? 9 : 17) + scale * m.size;
       const left = reserved ? reserved - 12 : 0;
       const side = Math.abs(p.x - ox) < scale * 0.5 ? (i % 2 ? 1 : -1) : dir;
       const center = id === m.name && model.points.length > 4;
@@ -855,7 +922,7 @@ function sculpture(stage, w, h, id, c, theme) {
           : []),
       ]) {
         const x = p.x + (bw * 0.5 + gap) * d;
-        const y = p.y + dy * (bh * 0.91);
+        const y = (alongMargin ? clamp(p.y, bh / 2 + 2, usableH - bh / 2 - 2) : p.y) + dy * (bh * 0.91);
         if (x - bw / 2 < left || x + bw / 2 > w - 2 || y - bh / 2 < 1 || y + bh / 2 > usableH - 1) continue;
         if (
           blocked.some(
@@ -873,21 +940,24 @@ function sculpture(stage, w, h, id, c, theme) {
           )
         )
           continue;
-        rect = { x, y, bw, bh, d };
+        const end = { x: x - d * (bw * 0.48 - 3), y: d ? y : y - Math.sign(y - p.y) * bh * 0.49 };
+        const candidate = { x, y, bw, bh, from: p, end };
+        if (blocked.some((r) => throughLabel(r, p, end) || throughLabel(candidate, r.from, r.end))) continue;
+        rect = candidate;
         break;
       }
       if (!rect) {
         el.hidden = true;
         continue;
       }
-      const { x, y, d } = rect;
+      const { x, y, end } = rect;
       blocked.push(rect);
       count++;
       el.hidden = false;
       el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%)';
-      const ex = x - d * (bw * 0.48 - 3);
+
       marks += line(
-        'M' + p.x + ' ' + p.y + 'L' + ex + ' ' + (d ? y : y - Math.sign(y - p.y) * bh * 0.49),
+        'M' + p.x + ' ' + p.y + 'L' + end.x + ' ' + end.y,
         big ? 'var(--gold)' : 'var(--muted)',
         'twig',
       );
