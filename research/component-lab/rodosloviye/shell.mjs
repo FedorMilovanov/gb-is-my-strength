@@ -17,6 +17,7 @@ export const template = `<!doctype html>
 <button data-mode="3d"><i data-icon="cube"></i><span>Древо</span> 3D</button>
 </nav>
 <div class="tools">
+<button data-act="stories" aria-label="Истории в лицах" title="Истории в лицах"><i data-icon="book"></i><span>Истории</span></button>
 <button data-act="search" aria-label="Поиск по именам"><i data-icon="search"></i><span>Найти имя</span><kbd>/</kbd></button>
 <button data-act="print" aria-label="Печать схемы" title="Печать схемы"><i data-icon="print"></i></button>
 <button data-act="theme" aria-label="Сменить тему"></button>

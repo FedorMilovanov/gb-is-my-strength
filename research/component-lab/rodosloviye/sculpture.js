@@ -173,17 +173,24 @@ function grove(id, chapter, layer) {
       if (i === 4) return;
       const q = stem[i + 1],
         dx = i % 2 ? 0.28 : -0.24;
-      const path = run(
-        p,
-        [p[0] - dx, p[1] + 0.36, p[2] + 0.08],
-        [q[0] + dx, q[1] - 0.32, q[2] - 0.15],
-        q,
-        32,
-      );
+      let path = run(p, [p[0] - dx, p[1] + 0.36, p[2] + 0.08], [q[0] + dx, q[1] - 0.32, q[2] - 0.15], q, 32);
+      // A real fork on the trunk keeps Shem on the route to Abraham.
+      if (i === 1) {
+        const shem = [-0.74, -1.05, 0.33];
+        path = [
+          ...run(N, [-0.29, -1.32, 0.1], [-0.65, -1.27, 0.28], shem, 8).slice(0, -1),
+          ...run(shem, [-0.64, -0.75, 0.48], [0.05, -0.97, 0.2], B, 24),
+        ];
+      }
       trunk(path, 0.183 - i * 0.03);
       const lineage = downward(anchors[i], anchors[i + 1]).map((t) => t.id);
       lineage.forEach((v, j) => {
-        fork[v] = path[Math.round(((j + 1) * 32) / lineage.length)];
+        fork[v] =
+          path[
+            i === 1
+              ? 8 + Math.round((j * 24) / (lineage.length - 1))
+              : Math.round(((j + 1) * 32) / lineage.length)
+          ];
         if (j !== lineage.length - 1 && v !== 'shem') bud(v, fork[v], 1, 0.049);
       });
     });
@@ -192,7 +199,7 @@ function grove(id, chapter, layer) {
     function spray(key, start, tip, mat, width, span, children, rank) {
       const path = arch(start, tip, mat, width, 0.7);
       foliage(path[15], mat, 0.67, 5);
-      bud(key, tip, mat, 0.102, rank);
+      bud(key, key === 'shem' ? start : path[23], mat, 0.102, rank);
       children.forEach((v, j) => {
         let a = (j / Math.max(1, children.length - 1) - 0.5) * span + Math.sign(tip[0]) * 0.63;
         let dist = 0.82 + 0.48 * rand();
@@ -217,7 +224,7 @@ function grove(id, chapter, layer) {
     spray('ham', N, [3.55, -0.56, -1.7], 5, 0.11, 2.8, book.ham.children, 8);
     spray(
       'shem',
-      N,
+      fork.shem,
       [-1.88, -0.25, 1.87],
       2,
       0.104,
@@ -274,8 +281,9 @@ function grove(id, chapter, layer) {
     });
     wives.forEach(({ id: v, e }, i) => {
       const q = [(i ? 1 : -1) * 3.25, 0.04, 1.8];
-      arch(P, q, 4, 0.063, 0.52);
-      bud(v, q, 4, 0.122, 10, label(e, v));
+      const tint = v === 'leah' ? 3 : v === 'rachel' ? 2 : 4;
+      arch(P, q, tint, 0.063, 0.52);
+      bud(v, q, tint, 0.122, 10, label(e, v));
     });
     // In the family view the second parent determines a shared plane.
     // Missing testimony stays in its own group and is never attributed.
@@ -292,18 +300,29 @@ function grove(id, chapter, layer) {
     clusters.forEach(([other, children], g) => {
       const mat = other === 'unknown' ? 0 : other === 'leah' ? 3 : 2;
       const t = clusters.length === 1 ? 0 : g / (clusters.length - 1) - 0.5;
-      const base = [t * 4, 0.72, t * 5.5];
+      const base = [t * (other === 'unknown' ? 6.84 : 6.05), 0.77, t * 5.5];
       arch(P, base, mat, 0.114, 0);
       children.forEach(({ id: v, e }, j) => {
         const dx = children.length === 1 ? 0 : j / (children.length - 1) - 0.5;
         const q = [
-          base[0] + dx * (clusters.length > 1 ? 3.47 : 5.72),
-          1.85 + Math.cos(dx * 3) * 0.5 + t * 1.07,
+          base[0] +
+            dx *
+              (clusters.length > 1
+                ? Math.min(other === 'unknown' ? 2.22 : 3.0, 1.58 + children.length * 0.27)
+                : 5.72),
+          1.79 + Math.cos(dx * 3) * 0.57 + t * 0.93 + (children.length > 3 ? (j % 2) * 0.48 - 0.19 : 0),
           base[2] + Math.sin(dx * 3) * 0.62,
         ];
         const path = arch(base, q, mat, 0.065, children.length < 5 ? 0.61 : 0.45);
         foliage(path[13], mat, 0.4, 5);
-        bud(v, q, mat, 0.107, 9, upper.length > 5 ? '' : interpretation(e) ? 'Толкование' : label(e, v));
+        bud(
+          v,
+          q,
+          mat,
+          0.107,
+          v === 'joseph' || v === 'judah' || v === 'levi' || v === 'dan' ? 9.5 : 9,
+          upper.length > 5 ? '' : interpretation(e) ? 'Толкование' : label(e, v),
+        );
       });
     });
     if (!upper.length) {
@@ -781,7 +800,7 @@ function sculpture(stage, w, h, id, c, theme) {
       if (
         !highlights.includes(m.name) &&
         ((!m.rank && c.z < 1.38) ||
-          count >= (tiny ? 12 : 19) ||
+          count >= (tiny ? (id ? 15 : 12) : 19) ||
           (!id && !c.chapter && m.rank < (tiny ? 8 : 6) && c.z < 1.2))
       ) {
         el.hidden = true;
@@ -811,6 +830,17 @@ function sculpture(stage, w, h, id, c, theme) {
         [side, 2],
         [0, -1],
         [0, 1],
+        ...(id
+          ? [
+              [0, -2],
+              [-side, -2],
+              [0, 2],
+              [side, -3],
+              [0, -3],
+              [0, 3],
+              [-side, 2],
+            ]
+          : []),
       ]) {
         const x = p.x + (bw * 0.5 + gap) * d;
         const y = p.y + dy * (bh * 0.91);

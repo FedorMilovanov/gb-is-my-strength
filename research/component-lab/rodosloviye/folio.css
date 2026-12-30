@@ -1531,3 +1531,465 @@ dialog.spread {
     min-height: 40px;
   }
 }
+.readerPan {
+  display: none;
+}
+@media (max-width: 850px) {
+  .readerPan {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font: 12px var(--ui);
+  }
+  .readerPan span {
+    white-space: nowrap;
+  }
+  .readerPan input {
+    margin: 0;
+    padding: 0;
+    accent-color: var(--green);
+    height: 32px;
+  }
+  .sheetScroll {
+    overscroll-behavior-x: contain;
+  }
+}
+.tools [data-act='stories'] {
+  gap: 7px;
+  padding: 0 10px;
+  color: var(--green);
+  font: 600 14px var(--serif);
+}
+@media (max-width: 1220px) {
+  .tools [data-act='stories'] span {
+    display: none;
+  }
+  .tools [data-act='stories'] {
+    padding: 0;
+  }
+}
+.storyLink,
+.familyLink {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 15px;
+  border-radius: 6px;
+  color: var(--header);
+  background: var(--green);
+  font-weight: 600;
+}
+.storyLink svg:last-child,
+.familyLink svg:last-child {
+  margin-left: auto;
+}
+.storyLink:hover,
+.familyLink:hover {
+  color: var(--header);
+  background: var(--gold);
+}
+.storybook,
+.thread {
+  width: min(95vw, 1040px);
+  max-width: 95vw;
+  max-height: 93dvh;
+  padding: 0;
+}
+.storybook {
+  border: none;
+  background: var(--header);
+}
+.storybook > .capline {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  right: 13px;
+  background: none;
+  color: white;
+  padding: 0 0 0 26px;
+  pointer-events: none;
+}
+.storybook > .capline h2 {
+  font: 600 13px var(--ui);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: 0 1px 5px #000;
+}
+.storybook > .capline button {
+  pointer-events: auto;
+  color: var(--ink);
+  background: var(--header);
+}
+.storybook .scroll {
+  display: grid;
+  grid-template-columns: 37% 1fr;
+  position: relative;
+  min-height: min(752px, 88dvh);
+}
+.folioArt {
+  background: url(stories.webp) var(--column) 33% / 300% auto no-repeat;
+  inset: 0 auto 0 0;
+  position: sticky;
+  align-self: start;
+  aspect-ratio: 1/1.97;
+  width: 100%;
+  max-height: 93dvh;
+}
+.storybook .scroll:before {
+  content: '';
+  position: absolute;
+  inset: 0 63% 0 0;
+  background: #201f1d;
+}
+.folioArt:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#071a278c, transparent 19%, transparent 62%, #211f1e4a 88%, #201f1d);
+}
+.prose {
+  padding: 32px clamp(24px, 4vw, 70px) 25px;
+  align-self: center;
+  z-index: 1;
+}
+.booknav,
+.proseKin,
+.threadEnds {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+.booknav {
+  justify-content: start;
+  padding-right: 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.booknav button {
+  font: 600 14px var(--serif);
+  color: var(--muted);
+  padding-bottom: 10px;
+}
+.booknav b {
+  font: 600 16px var(--display);
+  color: var(--gold);
+  margin-right: 4px;
+}
+.booknav [aria-pressed='true'] {
+  color: var(--green);
+  box-shadow: 0 2px var(--green);
+}
+.chapterTitle {
+  margin: 28px 0 18px;
+}
+.chapterTitle h3 {
+  margin: 7px 0 9px;
+  font: 600 clamp(56px, 6.6vw, 82px) / 0.93 var(--display);
+  letter-spacing: -0.03em;
+}
+.chapterTitle span[lang='he'] {
+  color: var(--gold);
+  font:
+    20px NotoSerifHebrew,
+    serif;
+}
+.prose .lead,
+.thread aside p {
+  font: 16px/1.67 var(--serif);
+  text-wrap: pretty;
+}
+.prose .lead:first-letter {
+  float: left;
+  font: 600 58px/0.8 var(--display);
+  color: var(--gold);
+  padding: 4px 7px 0 0;
+}
+.storybook p.where,
+.thread aside p.where {
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 13px var(--ui);
+  margin: 14px 0 24px;
+}
+.episodes {
+  border-top: 1px solid var(--rule);
+}
+.episodes summary {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font: 600 15px var(--serif);
+}
+.episodes summary:before {
+  content: '+';
+  color: var(--gold);
+  width: 15px;
+}
+.episodes details[open] summary:before {
+  content: '−';
+}
+.episodes details {
+  border-bottom: 1px solid var(--rule);
+}
+.episodes details p {
+  font: 14px/1.65 var(--serif);
+  margin: 0;
+  padding: 0 2px 14px 21px;
+}
+.episodes small {
+  margin-left: auto;
+  color: var(--muted);
+  font: 12px var(--ui);
+}
+.proseKin {
+  gap: 9px;
+  margin: 17px 0;
+  font: 600 15px var(--serif);
+}
+.proseEdge,
+.threadEnds i {
+  flex: 1;
+  border-top: 1px solid var(--line);
+  position: relative;
+}
+.proseEdge:after {
+  content: '';
+  border: 1px solid var(--line);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--header);
+  position: absolute;
+  top: -3.5px;
+  left: calc(50% - 3px);
+}
+.proseEdge.unread {
+  border-top-style: dashed;
+}
+.proseKin .here {
+  color: var(--green);
+}
+.thread {
+  width: min(95vw, 950px);
+  padding: 0 35px 20px;
+}
+.thread .scroll {
+  display: grid;
+  grid-template-columns: 38% auto;
+  gap: 55px;
+  position: relative;
+}
+.thread .capline {
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 20px;
+}
+.thread aside {
+  position: sticky;
+  top: 92px;
+  align-self: start;
+}
+.threadEnds {
+  gap: 10px;
+  margin: 20px 10px 38px;
+}
+.thread aside h3 {
+  font-size: 38px;
+}
+.thread ol {
+  list-style: none;
+  padding-left: 13px;
+  margin: 4px 0;
+}
+.thread li {
+  padding-left: 22px;
+  position: relative;
+  border-left: 1.6px solid var(--line);
+}
+.thread li.unread {
+  border-left-style: dashed;
+}
+.thread li:before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 17px;
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--line);
+  background: var(--header);
+}
+.thread li:last-child {
+  border-color: transparent;
+}
+.thread li .entry {
+  color: var(--green);
+  gap: 10px;
+  justify-content: start;
+  width: auto;
+}
+.thread li .entry svg {
+  display: none;
+}
+.thread .generation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.thread summary {
+  padding: 1px 0 8px;
+  font-size: 12px;
+}
+.thread li details {
+  border-bottom: 1px solid var(--rule);
+}
+.sideKin {
+  color: var(--blue);
+  font: 13px var(--serif);
+  margin-left: auto;
+}
+.sideKin:before {
+  content: '—';
+  margin-right: 8px;
+  color: var(--gold);
+}
+@media (max-width: 830px) {
+  .thread .scroll {
+    display: block;
+  }
+  .thread aside {
+    position: static;
+  }
+  .threadEnds {
+    display: none;
+  }
+  .thread {
+    padding: 0 16px 14px;
+  }
+  .thread aside h3 {
+    font-size: 29px;
+  }
+  .thread aside p {
+    font-size: 14px;
+  }
+  .thread .generation {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .thread .entry {
+    font-size: 15px;
+  }
+  .thread li {
+    padding-left: 12px;
+  }
+  .sideKin {
+    font: 11px var(--ui);
+  }
+  .thread li .entry small {
+    font-size: 11px;
+  }
+  .storybook {
+    max-width: 100vw;
+    width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .storybook .scroll {
+    display: block;
+  }
+  .storybook .scroll:before {
+    display: none;
+  }
+  .storybook > .capline {
+    position: fixed;
+    top: 10px;
+    left: 16px;
+    right: 10px;
+    padding: 0;
+    justify-content: end;
+  }
+  .storybook > .capline h2 {
+    position: absolute;
+    left: -200vw;
+  }
+  .storybook > .capline .iconbtn {
+    background: color-mix(in srgb, var(--header) 90%, transparent);
+    border: 1px solid var(--rule);
+  }
+  .folioArt {
+    position: absolute;
+    left: auto;
+    top: 0;
+    right: 0;
+    width: 67vw;
+    height: min(99vw, 455px);
+    max-height: none;
+    aspect-ratio: auto;
+  }
+  .folioArt:after {
+    background:
+      linear-gradient(to right, var(--header), transparent 54%),
+      linear-gradient(to top, var(--header), transparent 50%);
+  }
+  .prose {
+    position: relative;
+    padding: 16px 22px 24px;
+  }
+  .booknav {
+    gap: 14px;
+    border: 0;
+    width: fit-content;
+    background: color-mix(in srgb, var(--header) 90%, transparent);
+    border-radius: 4px;
+    padding: 0 10px;
+  }
+  .booknav button {
+    font-size: 13px;
+    min-height: 32px;
+    padding: 0;
+  }
+  .booknav b {
+    display: none;
+  }
+  .chapterTitle {
+    height: min(75vw, 354px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: start;
+    margin: 5px 0 0;
+    color: var(--ink);
+    text-shadow:
+      0 0 8px var(--header),
+      0 0 22px var(--header);
+  }
+  .chapterTitle h3 {
+    font-size: clamp(46px, 13vw, 78px);
+  }
+  .chapterTitle .caps {
+    font-size: 9px;
+    letter-spacing: 1.3px;
+  }
+  .prose .lead {
+    font-size: 15px;
+    line-height: 1.62;
+    margin-top: 0;
+  }
+  .proseKin {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .episodes summary {
+    font-size: 14px;
+  }
+  .episodes small {
+    font-size: 11px;
+  }
+}

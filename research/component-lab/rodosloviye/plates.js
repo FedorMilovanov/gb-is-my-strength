@@ -392,7 +392,7 @@ function overview(w, h) {
       ]) {
         const center = (x + u) / 2,
           ty = y + sign * Math.min(h * 0.252, w * 0.109);
-        const shift = h < 310 ? 17 : 24;
+        const shift = h < 310 ? 20 : 29;
         s += line(
           'M' +
             x +
@@ -559,8 +559,8 @@ function fan(w, h) {
     const x = cx + rx * dx,
       y = cy + ry * dy;
     const c = sons[i] === 'judah' ? wine : sons[i] === 'levi' ? purple : green;
-    const tx = x - dx * (small ? Math.min(w * 0.124, 54) : 69),
-      ty = y - dy * (small ? 30 : 47);
+    const tx = x - dx * (small ? Math.min(w * 0.125, 56) : 72),
+      ty = y - dy * (small ? 34 : 50);
     s +=
       line(
         'M' +
@@ -671,7 +671,7 @@ function makeSheets() {
     ]),
     spread(
       'Царская ветвь',
-      'От Соломона до Иехонии · Направление строки меняется на повороте',
+      'Мф 1:8 · Между Иорамом и Озией пропущено несколько поколений. Ср. 1 Пар 3:11–12',
       chain('solomon', 'jeconiah'),
     ),
     spread(

@@ -74,7 +74,7 @@ const css = file('folio.css').replace(
   /url\((\w+\.webp)\)/g,
   (_, name) => 'url(data:image/webp;base64,' + readFileSync(join(dir, name)).toString('base64') + ')',
 );
-const js = ['model', 'plates', 'sculpture', 'app'].map((k) => file(k + '.js')).join('\n');
+const js = ['model', 'plates', 'chapters', 'sculpture', 'app'].map((k) => file(k + '.js')).join('\n');
 const html = template
   .replace('/*STYLE*/', () => fonts.join('\n') + css)
   .replace('/*BOOK*/', () => JSON.stringify(source).replaceAll('<', '\\u003c'))

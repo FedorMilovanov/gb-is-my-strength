@@ -53,6 +53,7 @@ function writeState(push = false) {
   set('mode', view.mode === '3d' ? '3d' : '');
   set('cluster', view.ring ? 'tribes-12' : null);
   set('layer', view.cam.layer);
+  set('story', null);
   set('compare', view.cam.chapter ? 'gospels' : null);
   set('step', view.cam.chapter ? String(view.cam.position ?? 1) : null);
   if (url.searchParams.has('focus')) set('focus', view.id ? book[view.id].uid : null);
@@ -63,6 +64,23 @@ function writeState(push = false) {
   }
 }
 function move(data, push = true) {
+  if (dialog.open && modal === 'storybook') {
+    history.replaceState(
+      {
+        folio: view,
+        story: dialog.dataset.story,
+        scroll: dialog.scrollTop,
+        episode: [...dialog.querySelectorAll('details')].findIndex((x) => x.open),
+      },
+      '',
+    );
+  }
+  if (dialog.open && modal === 'thread') {
+    history.replaceState(
+      { folio: view, thread: Number(dialog.dataset.thread), scroll: dialog.scrollTop },
+      '',
+    );
+  }
   if (dialog.open && modal === 'spread') {
     history.replaceState(
       {
@@ -87,6 +105,14 @@ addEventListener('popstate', () => {
   if (dialog.open) dialog.close();
   view = history.state?.folio || readState();
   draw(true);
+  if (history.state?.story) {
+    storybook(history.state.story, history.state.episode);
+    dialog.scrollTop = history.state.scroll;
+  }
+  if (Number.isInteger(history.state?.thread)) {
+    openThread(history.state.thread);
+    dialog.scrollTop = history.state.scroll;
+  }
   if (Number.isInteger(history.state?.sheet)) {
     openSpread(history.state.sheet);
     dialog.querySelector('.sheetScroll').scrollLeft = history.state.scroll || 0;
@@ -293,6 +319,15 @@ function essay(id) {
     '</p><p class="refs">' +
     escapeHTML(p.ref) +
     '</p>' +
+    (episodes[id]
+      ? '<button class="storyLink" data-story="' +
+        id +
+        '">' +
+        icon('book', 18) +
+        ' Читать историю ' +
+        icon('right', 16) +
+        '</button>'
+      : '') +
     (mt?.lifespan ? '<p class="chrono">Лет жизни по масоретскому тексту · ' + mt.lifespan + '</p>' : '') +
     (id === 'jacob'
       ? '<button class="action" data-act="ring">Круг двенадцати сыновей ' + icon('ring') + '</button>'
@@ -590,6 +625,8 @@ addEventListener('afterprint', () => {
 function action(a) {
   const c = view.cam;
   switch (a) {
+    case 'stories':
+      return storybook(episodes[view.id] ? view.id : 'abram');
     case 'search':
       return search();
     case 'index':
@@ -653,6 +690,7 @@ document.addEventListener('click', (ev) => {
   }
   if (!el || (clickOff && stage.contains(el))) return;
   const d = el.dataset;
+  if (d.story) return storybook(d.story);
   if (d.layer !== undefined) return move({ cam: { ...originalCam(), layer: d.layer } }, false);
   if (d.sheet !== undefined) return openSpread(+d.sheet);
   if (d.act) return action(d.act);
@@ -684,32 +722,7 @@ document.addEventListener('click', (ev) => {
     });
     return;
   }
-  if (d.run !== undefined) {
-    const n = +d.run,
-      a = anchors[n],
-      b = anchors[n + 1];
-    const steps = downward(a, b);
-    modalOpen(
-      title(a) + ' — ' + title(b),
-      '<p>Промежуточных имён в выбранной линии · ' +
-        (steps.length - 1) +
-        '</p>' +
-        personButton(a) +
-        steps
-          .map(
-            ({ e, id }) =>
-              '<div class="step ' +
-              (!verified(e) ? 'dashed' : '') +
-              '">' +
-              evidence(e) +
-              proof(e) +
-              '</div>' +
-              personButton(id),
-          )
-          .join(''),
-      'journey',
-    );
-  }
+  if (d.run !== undefined) return openThread(+d.run);
 });
 dialog.addEventListener('click', (e) => {
   if (e.target === dialog) {
@@ -821,12 +834,14 @@ stage.addEventListener(
 );
 for (const i of document.querySelectorAll('i[data-icon]')) i.innerHTML = icon(i.dataset.icon);
 $('#seal').innerHTML = treeSeal();
+const initialStory = new URL(location.href).searchParams.get('story');
 const initialCluster = new URL(location.href).searchParams.get('cluster');
 view = history.state?.folio || readState();
 tint();
 writeState();
 draw();
-if (['matthew-1', 'luke-3'].includes(initialCluster) && !view.id) gospel(true);
+if (initialStory) storybook(initialStory);
+else if (['matthew-1', 'luke-3'].includes(initialCluster) && !view.id) gospel(true);
 addEventListener('resize', () => {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => draw());
@@ -875,7 +890,7 @@ function openSpread(n = 0) {
       '</button></div>' +
       '<p>' +
       item.caption +
-      '</p><div class="sheetScroll">' +
+      '</p><div class="readerPan"><span>Весь лист</span><input type="range" min="0" max="100" step="1" value="0" aria-label="Горизонтальная прокрутка листа"></div><div class="sheetScroll">' +
       sheetGraphic(item) +
       '</div><p class="footnote">Лист ' +
       (n + 1) +
@@ -889,6 +904,18 @@ function openSpread(n = 0) {
   dialog.querySelector('select').focus(focusOptions);
   dialog.scrollTop = 0;
   const scroller = dialog.querySelector('.sheetScroll');
+  const slider = dialog.querySelector('.readerPan input');
+  const range = () => scroller.scrollWidth - scroller.clientWidth;
+  slider.addEventListener('input', () => {
+    scroller.scrollLeft = (range() * slider.valueAsNumber) / 100;
+  });
+  scroller.addEventListener(
+    'scroll',
+    () => {
+      slider.value = String(Math.round((100 * scroller.scrollLeft) / Math.max(1, range())));
+    },
+    { passive: true },
+  );
   const here = item.cells.get(view.id);
   if (here) scroller.scrollLeft = (here.x / 1060) * scroller.scrollWidth - scroller.clientWidth / 2;
 }
