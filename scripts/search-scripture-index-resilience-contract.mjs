@@ -79,7 +79,7 @@ function createHarness(responder) {
     'setTimeout',
     'clearTimeout',
     'AbortController',
-    `var ${stateLiteral[0]}; ${extractFunction(source, '__gbFlushScriptureIndex')} ${extractFunction(source, '__gbLoadScriptureIndex')}`
+    `var ${stateLiteral[0]}; ${extractFunction(source, '__gbFlushScriptureIndex')} ${extractFunction(source, '__gbIsScriptureIndex')} ${extractFunction(source, '__gbLoadScriptureIndex')}`
     + ' return { state: __gbScriptureIndexState, load: __gbLoadScriptureIndex };',
   );
   const runtime = factory(fakeFetch, fakeSetTimeout, fakeClearTimeout, FakeAbortController);
