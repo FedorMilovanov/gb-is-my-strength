@@ -1,0 +1,48 @@
+{
+  "schema": "atlas-w13-provenance/1",
+  "date": "2026-12-30",
+  "base": "1577c857191cb254b047fe73ee4089c4ae2a157d",
+  "repo": "FedorMilovanov/gb-is-my-strength",
+  "inputs": {
+    "engine_blob_sha1": "328ff380d622e9617250365fa817911069a5b6cc",
+    "engine_pin_source": "ASTRO baseline.json (AuditRepo @ astro/gb-atlas-avraam-w04), PR #2454 / blob origin",
+    "route_blob_sha1": "5f1abddb90f5781188eb0bfd6d30ac260f50fc23",
+    "route_pin_source": "ASTRO baseline.json, PR #2445 / blob origin"
+  },
+  "pilot_sha256": "8b32d97f0cc346eb307ec9ef7633df216c15fd9cdf3b70f56e16421a3582e566",
+  "frozen_bundle": {
+    "path": "public/karty/avraam/atlas-w13/66c6ad36a9d15d33-map-engine.js",
+    "sha256": "66c6ad36a9d15d338217880b73a085e981f66bc50d88b9984a6b795b90eb7024",
+    "engine_region_bytes": [
+      0,
+      257703
+    ],
+    "standalone_app_begins_at": 257704
+  },
+  "frozen_route": {
+    "path": "public/karty/avraam/atlas-w13/route-1d0708dfd4909c48.json",
+    "sha256": "1d0708dfd4909c484d614896eaa6af0e335319ebafcc3edf3362190b6903c18e"
+  },
+  "photo_index_transform": {
+    "script": "scripts/export-avraam-w13-photo-index.mjs",
+    "input_sha256": "223ffd39d077438a02d7d6b711ecd49d7edbbf10ed706a256ba628b8fd24049f",
+    "output_sha256": "66c6ad36a9d15d338217880b73a085e981f66bc50d88b9984a6b795b90eb7024"
+  },
+  "main_engine": {
+    "path": "karty/_engine/map-engine.js",
+    "git_blob_sha1": "84ac02fa26adb0e5f693bb96cefdac2dfbd54aed",
+    "sha256": "d8d9e09a8ea9a5e52e6889446efd22470b3e01bafaab599d6f0a1f1d759bc365",
+    "bytes": 255774
+  },
+  "rebased_patch": {
+    "path": "audit/arena-atlas-2026-12-30/w13-handoff/02-engine-study-rebased.patch",
+    "sha256": "4680fa573f1f4319b1ad022fb9416c8e4c110356230f5ad8674887bf44fb988b",
+    "applies_fuzz0": true
+  },
+  "contract": {
+    "script": "scripts/map-engine-correctness-browser-test.mjs",
+    "checks_green_on_main": 82,
+    "checks_red_against_pre_2627_engine": 10,
+    "access_note": "red run performed by swapping git blob 328ff380… bytes into dist/karty/_engine/map-engine.js"
+  }
+}
