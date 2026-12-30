@@ -98,11 +98,9 @@ function seat(id, x, y, d, size, caption = true) {
   return (
     '<button class="seat" data-person="' +
     id +
-    '" aria-label="' +
-    title(id) +
-    ', ' +
-    reference(id) +
-    '" style="left:' +
+    '"' +
+    (caption ? '' : ' aria-label="' + title(id) + ', ' + reference(id) + '"') +
+    ' style="left:' +
     x +
     'px;top:' +
     y +
@@ -113,9 +111,9 @@ function seat(id, x, y, d, size, caption = true) {
     (caption
       ? '<span class="caption"><strong>' +
         title(id) +
-        '</strong><b lang="he" dir="rtl">' +
+        '</strong> <b lang="he" dir="rtl" aria-hidden="true">' +
         escapeHTML(p.name.he) +
-        '</b><small>' +
+        '</b> <small>' +
         reference(id) +
         '</small></span>'
       : '') +
@@ -141,7 +139,9 @@ const textAt = (x, y, t, cls = '', size) =>
   t +
   '</text>';
 const hit = (attrs, x, y, w, h, body, aria) =>
-  '<g role="button" tabindex="0" ' +
+  '<g aria-hidden="true">' +
+  body +
+  '</g><g role="button" tabindex="0" ' +
   attrs +
   ' aria-label="' +
   escapeHTML(aria) +
@@ -153,9 +153,7 @@ const hit = (attrs, x, y, w, h, body, aria) =>
   w +
   '" height="' +
   h +
-  '"/>' +
-  body +
-  '</g>';
+  '"/></g>';
 const kid = (id, x, y, w = 100, fs = 15, sub = '', color = 'var(--ink)', height = 34) =>
   hit(
     'data-person="' + id + '"',
@@ -211,18 +209,29 @@ function overview(w, h) {
       s += line('M' + x + ' ' + y + ' L' + u + ' ' + v, gold);
       const length = downward(id, anchors[i + 1]).length - 1;
       let badge = phone ? 8 : Math.min(16, w * 0.012);
+      const badgeLabel = phone ? '⋯' : i === 2 ? 'Исаак' : '+' + length;
       s += hit(
         'data-run="' + i + '"',
         mx,
         my,
-        phone ? 35 : 50,
-        phone ? Math.max(26, dy - 2 * r - 5) : 42,
-        dot(mx, my, gold, badge) +
-          textAt(mx, my + 0.6, phone ? '⋯' : '+' + length, 'count', phone ? 11 : Math.min(13, w * 0.01)),
+        phone ? 35 : i === 2 ? 62 : 50,
+        phone ? Math.max(24, dy - 2 * r - 6) : 42,
+        (i === 2 && !phone
+          ? '<rect x="' +
+            (mx - 27) +
+            '" y="' +
+            (my - 13) +
+            '" width="54" height="26" rx="13" fill="var(--surface)" stroke="var(--line)" stroke-width="1.35"/>'
+          : dot(mx, my, gold, badge)) +
+          textAt(mx, my + 0.6, badgeLabel, 'count', phone ? 11 : Math.min(12.5, w * 0.0095)),
         'Раскрыть пропущенные имена, ' + length,
       );
     }
     faces += seat(id, x, y, d, Math.min(w * 0.024, h * 0.071, 37) * (id === 'jesus' ? 0.83 : 1), !phone);
+    if (!phone && h >= 420) {
+      const eraTags = ['I · Творение', 'II · Потоп', 'III · Завет', 'IV · 12 колен', 'V · Царство', 'VI · Воплощение'];
+      s += textAt(x, y + r + (h >= 560 ? 114 : 94), eraTags[i], 'note', Math.min(12, w * 0.0095));
+    }
     if (phone) {
       let tx = (x - r - 9) * 0.5;
       let name = id === 'jesus' ? 'Иисус Христос' : short(id);
@@ -264,8 +273,11 @@ function overview(w, h) {
         );
       }
       const tx2 = w * 0.789;
+      const vStep = Math.min(dy * 0.275, 31);
+      const hitH = Math.max(16, vStep - 3);
+      const totalSlots = i === 3 ? 3 : branches.length;
       branches.forEach((b, j) => {
-        let yy = y + (j - (branches.length - 1) / 2) * Math.min(dy * 0.29, 34) - (i === 3 ? dy * 0.125 : 0);
+        let yy = y + (j - (totalSlots - 1) / 2) * vStep;
         s +=
           line(
             'M' +
@@ -287,30 +299,33 @@ function overview(w, h) {
             c,
             connection(id, b) + ' twig',
           ) + dot(tx2 - w * 0.145, yy, c, 2.4);
-        s += kid(b, tx2, yy, w * 0.26, fs, '', c, Math.min(33, dy * 0.29));
+        s += kid(b, tx2, yy, w * 0.26, Math.min(fs, vStep * 0.62), '', c, hitH);
       });
-      if (i === 3)
+      if (i === 3) {
+        const ringY = y + (2 - (totalSlots - 1) / 2) * vStep;
         s += hit(
           'data-act="ring"',
           tx2,
-          y + dy * 0.29,
+          ringY,
           w * 0.34,
-          dy * 0.31,
-          textAt(tx2, y + dy * 0.29, 'Все 12 сыновей ›', 'note', Math.min(13, w * 0.032)),
+          hitH,
+          textAt(tx2, ringY, 'Все 12 сыновей ›', 'note', Math.min(13, w * 0.032, vStep * 0.55)),
           'Все 12 сыновей',
         );
+      }
       continue;
     }
     if (i < 4) {
       const sets = [
         ['cain', 'abel', 'seth'],
         ['shem', 'ham', 'japheth'],
-        ['sarah', 'isaac'],
+        ['sarah'],
         ['judah', 'levi', 'joseph'],
       ];
       const names = sets[i],
         top = h * 0.113,
         step = Math.min(39, h * 0.073),
+        hitH = Math.max(14, step - 2.5),
         a = x - w * 0.047;
       const stem =
         'M' +
@@ -329,7 +344,7 @@ function overview(w, h) {
         a +
         ' ' +
         (top + step * (names.length - 0.5));
-      s += line(stem, c, 'twig');
+      s += line(stem, i === 2 ? blue : c, (i === 2 ? 'spouse ' : '') + 'twig');
       // A small engraved olive sprig distinguishes a side branch from the central line.
       const ax = a + (x - a) * 0.32,
         ay = (cy - r + top + step * (names.length - 0.5)) * 0.5;
@@ -359,14 +374,15 @@ function overview(w, h) {
         }
         s += '</g>';
       }
-      s += line('M' + a + ' ' + (top + step * (names.length - 0.5)) + 'V' + (top + 12), c, 'twig');
+      if (names.length > 1) s += line('M' + a + ' ' + (top + step * (names.length - 0.5)) + 'V' + (top + 12), c, 'twig');
       names.forEach((b, j) => {
         let yy = top + j * step,
           end = x - 0.017 * w;
+        const bc = b === 'sarah' ? blue : c;
         s +=
-          line('M' + a + ' ' + (yy + 12) + ' q0 -12 12 -12 H' + end, c, connection(id, b) + ' twig') +
-          dot(end, yy, c);
-        s += kid(b, x + w * 0.023, yy, w * 0.077, fs, '', c, step);
+          line('M' + a + ' ' + (yy + 12) + ' q0 -12 12 -12 H' + end, bc, connection(id, b) + ' twig') +
+          dot(end, yy, bc);
+        s += kid(b, x + w * 0.023, yy, w * 0.077, Math.min(fs, hitH * 0.78), '', bc, hitH);
       });
       if (i === 3)
         s += hit(
@@ -374,13 +390,13 @@ function overview(w, h) {
           x + 0.05 * w,
           top + 3 * step,
           w * 0.103,
-          step,
+          hitH,
           textAt(
             x + 0.05 * w,
             top + 3 * step,
             w < 720 ? '12 сыновей ›' : 'Все 12 сыновей ›',
             'note',
-            Math.min(Math.max(10, w * 0.011), 14),
+            Math.min(Math.max(10, w * 0.011), 14, hitH * 0.72),
           ),
           'Все сыновья Иакова',
         );
@@ -425,12 +441,20 @@ function overview(w, h) {
           'data-act="gospel"',
           center,
           ty - shift,
-          w * 0.127,
-          shift * 1.6,
+          w * 0.115,
+          shift * 1.45,
           textAt(center, ty - shift, k + ' · ' + (sign === 1 ? '3' : '1'), '', fs + 1),
           'Сравнение родословий',
         );
-        s += kid(name, center, ty + shift, w * 0.095, fs - 1, '', tone);
+        s += kid(name, center, ty + shift, w * 0.09, fs - 1, '', tone);
+        const endKid = sign === -1 ? 'joseph_nt' : 'mary';
+        if (w >= 1320 && h >= 580 && book[endKid]) {
+          const ex = u + w * 0.008;
+          const ey = sign === -1 ? Math.max(38, cy - r - 102) : Math.min(h - 32, cy + r + 144);
+          s += line('M' + (u - r * 0.35) + ' ' + (cy + sign * r) + 'Q' + ex + ' ' + (cy + sign * (r + 42)) + ' ' + ex + ' ' + (ey - sign * 14), tone, 'twig');
+          s += dot(ex, ey - sign * 14, tone, 2.8);
+          s += kid(endKid, ex, ey, w * 0.088, fs - 2, '', tone, 26);
+        }
       }
     }
   }
@@ -447,8 +471,16 @@ function family(w, h, id) {
   const parents = related.filter((t) => t.e.to === id && t.e.kind !== 'spouse');
   const mates = related.filter((t) => t.e.kind === 'spouse');
   let children = related.filter((t) => t.e.from === id && t.e.kind !== 'spouse');
-  if (children.length > 1 && children.every((t) => sons.includes(t.id)))
+  const multiMother = children.length > 1 && layersFor(id).size > 1;
+  if (multiMother) {
+    const rankOrder = (t) => {
+      const op = otherParent(id, t);
+      return (op === 'leah' ? 0 : op === 'unknown' ? 1 : 2) * 100 + (sons.includes(t.id) ? sons.indexOf(t.id) : 50);
+    };
+    children.sort((a, b) => rankOrder(a) - rankOrder(b));
+  } else if (children.length > 1 && children.every((t) => sons.includes(t.id))) {
     children.sort((a, b) => sons.indexOf(a.id) - sons.indexOf(b.id));
+  }
   const fs = mobile ? Math.min(15, w * 0.04) : Math.min(18, w * 0.026);
   function twig(t, xx, yy, ex, ey, c, width, from, sub) {
     let cl = connection(id, t.id),
@@ -458,6 +490,15 @@ function family(w, h, id) {
         ? 'M' + mid + ' ' + y + ' H' + ex
         : 'M' + mid + ' ' + y + ' C' + mid + ' ' + py + ' ' + ex + ' ' + py + ' ' + ex + ' ' + ey;
     s += line(join, c, cl) + dot(ex, ey, c);
+    if (t.e.kind === 'legal-parent') {
+      const mx = (mid + ex) / 2;
+      s += '<rect x="' + (mx - 4) + '" y="' + (py - 4) + '" width="8" height="8" fill="var(--paper)" stroke="' + c + '" stroke-width="1.5"/>';
+    } else if (interpretation(t.e)) {
+      const mx = (mid + ex) / 2;
+      s += '<circle cx="' + mx + '" cy="' + py + '" r="6" fill="var(--paper)" stroke="' + c + '" stroke-width="1.2"/>' + textAt(mx, py + 0.5, '†', 'note', 10);
+    } else if (t.e.role === 'mother' && from !== 'mate') {
+      s += '<polygon points="' + ex + ',' + (ey - 4) + ' ' + (ex + 4) + ',' + ey + ' ' + ex + ',' + (ey + 4) + ' ' + (ex - 4) + ',' + ey + '" fill="' + c + '"/>';
+    }
     let caption = interpretation(t.e) ? 'Толкование' : label(t.e, t.id);
     if (mobile && width < 170) caption = caption.replace(' в перечне', '');
     s += kid(t.id, xx, yy, width, fs, sub ? caption : '', c, sub ? 47 : 32);
@@ -496,6 +537,7 @@ function family(w, h, id) {
   if (rows > 1) {
     const bus = y + d * 0.5 + (first - h * 0.02 - y - d * 0.5) * 0.49;
     s += line('M' + mid + ' ' + y + 'V' + bus, gold);
+    let lastShownMother = null;
     for (let col = 0; col < columns; col++) {
       const x = mid + (col - (columns - 1) / 2) * slot;
       const ax = x - slot * 0.44;
@@ -504,9 +546,16 @@ function family(w, h, id) {
       s += line('M' + mid + ' ' + bus + ' H' + ax + ' V' + (first + gap * (group.length - 1)), gold, 'twig');
       for (const [row, t] of group.entries()) {
         const yy = first + gap * row;
+        const motherKey = multiMother ? otherParent(id, t) : null;
+        const wireTone = motherKey === 'leah' ? blue : motherKey === 'rachel' ? green : gold;
+        if (multiMother && row === 0 && motherKey !== lastShownMother && h > 290) {
+          lastShownMother = motherKey;
+          const mLabel = motherKey === 'unknown' ? 'мать не указ.' : short(motherKey);
+          s += textAt(x + 4, first - 22, mLabel, 'rubric', mobile ? 8.5 : 9.5);
+        }
         s +=
-          line('M' + ax + ' ' + yy + 'h' + Math.max(7, slot * 0.102), gold, connection(id, t.id)) +
-          dot(ax, yy, gold, 2.4);
+          line('M' + ax + ' ' + yy + 'h' + Math.max(7, slot * 0.102), wireTone, connection(id, t.id)) +
+          dot(ax, yy, wireTone, 2.4);
         s += kid(
           t.id,
           x + 5,
@@ -514,7 +563,7 @@ function family(w, h, id) {
           slot * 0.92,
           Math.min(fs, slot * 0.13),
           '',
-          t.id === 'judah' ? wine : green,
+          t.id === 'judah' ? wine : motherKey === 'leah' ? blue : green,
           gap,
         );
       }
@@ -549,13 +598,14 @@ function family(w, h, id) {
   return s + '</svg>' + faces;
 }
 function fan(w, h) {
-  const small = w < 640;
+  const small = w < 640 || h < 340;
+  const flat = h < 320;
   const cx = w / 2,
     cy = h / 2,
-    ry = h * 0.408,
-    rx = Math.min(w * (small ? 0.347 : 0.37), ry * 1.62);
+    ry = h * (flat ? 0.37 : 0.408),
+    rx = Math.min(w * (flat ? 0.39 : small ? 0.365 : 0.37), ry * (flat ? 2.55 : 1.62));
   let s = svgOpen(w, h);
-  const d = Math.min(h * 0.27, w * 0.218);
+  const d = Math.min(h * (flat ? 0.22 : 0.27), w * 0.2);
   for (let i = 0; i < 12; i++) {
     const a = (i * Math.PI) / 6,
       dx = Math.sin(a),
@@ -563,8 +613,8 @@ function fan(w, h) {
     const x = cx + rx * dx,
       y = cy + ry * dy;
     const c = sons[i] === 'judah' ? wine : sons[i] === 'levi' ? purple : green;
-    const tx = x - dx * (small ? Math.min(w * 0.125, 56) : 72),
-      ty = y - dy * (small ? 34 : 50);
+    const tx = x - dx * (small ? Math.min(w * 0.115, flat ? 42 : 50) : 72),
+      ty = y - dy * (flat ? 18 : small ? 30 : 50);
     s +=
       line(
         'M' +
@@ -582,15 +632,25 @@ function fan(w, h) {
         c,
         connection('jacob', sons[i]),
       ) + dot(tx, ty, c);
+    const ultraNarrow = w < 370;
+    const hitW = flat
+      ? Math.min(w * 0.145, 92)
+      : ultraNarrow
+        ? Math.min(w * 0.172, 56)
+        : small
+          ? Math.min(w * 0.215, 114)
+          : Math.min(w * 0.24, 135);
+    const hitH = flat ? 22 : ultraNarrow ? Math.min(22, Math.floor(ry * 0.13)) : small ? 28 : 49;
+    const fontSz = flat ? 12 : ultraNarrow ? Math.min(11.5, w * 0.035) : small ? Math.min(13.5, w * 0.036) : 18;
     s += kid(
       sons[i],
       x,
       y,
-      Math.min(w * 0.24, 135),
-      small ? Math.min(15, w * 0.035) : 18,
+      hitW,
+      fontSz,
       small ? '' : book[sons[i]].first,
       c,
-      small ? 34 : 49,
+      hitH,
     );
   }
   return s + '</svg>' + seat('jacob', cx, cy, d, 26, false);
@@ -643,10 +703,10 @@ function makeSheets() {
     ]),
     spread('Две ветви семьи Фарры', 'Бытие 11, 22, 24–25 · Ревекка из дома Нахора', [
       { 3: 'terah' },
-      { 0.6: 'sarah', 2.4: 'abram', 5: 'nahor_haran' },
-      { 1.5: 'isaac', 5: 'bethuel' },
-      { 3.2: 'rebekah', 5.3: 'laban' },
-      { 0.65: 'esau', 2.35: 'jacob', 4.6: 'leah', 6: 'rachel' },
+      { 0.45: 'sarah', 2.15: 'abram', 5: 'nahor_haran' },
+      { 5: 'bethuel' },
+      { 1.3: 'isaac', 3.1: 'rebekah', 5.3: 'laban' },
+      { 0.9: 'esau', 2.7: 'jacob', 4.4: 'leah', 6: 'rachel' },
     ]),
     spread('Семья Иакова', 'Бытие 35 · У четырёх сыновей в срезе нет связи с матерью', [
       { 1: 'leah', 3: 'jacob', 5: 'rachel' },
@@ -656,8 +716,8 @@ function makeSheets() {
     ]),
     spread('От Левия до Финееса', 'Исход 6 · Священническая ветвь', [
       { 3: 'levi' },
-      { 1: 'kohath', 4: 'jochebed' },
-      { 1: 'amram' },
+      { 1.5: 'kohath' },
+      { 1.5: 'amram', 4.5: 'jochebed' },
       { 1: 'miriam', 3: 'aaron', 5: 'moses' },
       { 3: 'eleazar', 5: 'phinehas' },
     ]),
@@ -705,12 +765,56 @@ function sheetGraphic(sheet) {
   const width = 1060,
     height = 540;
   const { cells } = sheet;
+  // Shared planar collector helpers for couple-to-children & Jacob's 12 sons
+  const coupleCollector = new Set();
+  const couplePairs = [
+    [sheets[0], 'adam', 'eve', ['cain', 'abel', 'seth']],
+    [sheets[3], 'abram', 'sarah', ['isaac']],
+    [sheets[3], 'isaac', 'rebekah', ['esau', 'jacob']],
+    [sheets[5], 'amram', 'jochebed', ['miriam', 'aaron', 'moses']],
+    [sheets[7], 'david', 'bathsheba', ['solomon', 'nathan_prince']],
+  ];
+  for (const [targetSheet, fId, mId, kids] of couplePairs) {
+    if (sheet !== targetSheet) continue;
+    const f = cells.get(fId),
+      m = cells.get(mId);
+    if (!f || !m) continue;
+    const mx = (f.x + m.x) / 2,
+      my = f.y;
+    const validKids = kids.map((k) => cells.get(k)).filter(Boolean);
+    if (validKids.length) {
+      const busY = my + 56;
+      if (validKids.length === 1) {
+        const k = validKids[0];
+        wires += line('M' + mx + ' ' + my + 'C' + mx + ' ' + (my + (k.y - my) * 0.5) + ' ' + k.x + ' ' + (my + (k.y - my) * 0.5) + ' ' + k.x + ' ' + k.y, gold);
+      } else {
+        const minX = Math.min(...validKids.map((k) => k.x));
+        const maxX = Math.max(...validKids.map((k) => k.x));
+        wires += line('M' + mx + ' ' + my + 'V' + busY, gold);
+        wires += line('M' + minX + ' ' + busY + 'H' + maxX, gold);
+        for (const k of validKids) {
+          const e = edges.find((ed) => ed.from === fId && ed.to === kids[validKids.indexOf(k)] && !conflict(ed));
+          const shape = e ? connection(fId, e.to) : '';
+          wires += line('M' + k.x + ' ' + busY + 'V' + k.y, gold, shape);
+        }
+      }
+      wires += dot(mx, my, blue, 3.2);
+      for (const k of kids) {
+        coupleCollector.add(fId + '>' + k);
+        coupleCollector.add(mId + '>' + k);
+      }
+    }
+  }
+  let jacobBusDrawn = false;
+  let leahBusDrawn = false;
+  let rachelBusDrawn = false;
   for (const { from, to, kind, evidence, ...other } of edges) {
     const a = cells.get(from),
       b = cells.get(to);
     if (!a || !b) continue;
     const e = { from, to, kind, evidence, ...other };
     if (conflict(e)) continue;
+    if (coupleCollector.has(from + '>' + to)) continue;
     const tone =
       kind === 'spouse'
         ? blue
@@ -725,16 +829,61 @@ function sheetGraphic(sheet) {
     const dx = b.x - a.x,
       dy = b.y - a.y;
     let d = 'M' + a.x + ' ' + a.y;
-    if (
-      (sheet === sheets[0] && ['adam', 'eve'].includes(from) && kind === 'parent') ||
-      (sheet === sheets[7] && ['david', 'bathsheba'].includes(from) && kind === 'parent')
-    ) {
-      const mother = other.role === 'mother';
-      const shift = mother ? 17 : -17;
-      const bus = a.y + (mother ? 63 : 41);
-      d += 'V' + bus + 'H' + (b.x + shift) + 'V' + b.y;
-    } else if (from === 'jacob' && to === 'rachel' && sheet === sheets[3]) {
-      d += 'v38H' + b.x + 'v-38';
+    if (from === 'jacob' && to === 'rachel' && sheet === sheets[3]) {
+      d += 'v34H' + b.x + 'v-34';
+    } else if (sheet === sheets[4] && kind === 'parent') {
+      const gutter = other.role === 'mother' ? 74 : -74;
+      const lane = b.x + gutter;
+      if (from === 'jacob') {
+        if (!jacobBusDrawn) {
+          jacobBusDrawn = true;
+          // Middle columns (unknown mother in slice): dan/gad (470), naphtali/asher (665)
+          const midLanes = [470 - 74, 665 - 74];
+          wires += line('M' + a.x + ' ' + a.y + 'V84', gold);
+          wires += line('M' + midLanes[0] + ' 84H' + midLanes[1], gold);
+          for (const lx of midLanes) wires += line('M' + lx + ' 84V345', gold);
+          // Leah+Jacob shared branch from marital midpoint x=380 with typographic hop arc over x=230
+          const leahMid = (230 + 530) / 2;
+          const leahLanes = [80 - 74, 268 - 74];
+          wires += dot(leahMid, 46, blue, 3.2);
+          wires += line('M' + leahMid + ' 46V84', gold);
+          wires += line('M' + leahLanes[0] + ' 84H223', gold);
+          wires += '<path class="wire hopMask" d="M223 84A7 7 0 0 1 237 84" stroke="var(--paper)" stroke-width="5.5" fill="none"/>';
+          wires += line('M223 84A7 7 0 0 1 237 84', gold);
+          wires += line('M237 84H' + leahMid, gold);
+          wires += line('M' + leahLanes[0] + ' 84V494', gold);
+          // Second column drop with hop arc at y=104 over Leah green bus
+          wires += line('M' + leahLanes[1] + ' 84V97', gold);
+          wires += '<path class="wire hopMask" d="M' + leahLanes[1] + ' 97A7 7 0 0 1 ' + leahLanes[1] + ' 111" stroke="var(--paper)" stroke-width="5.5" fill="none"/>';
+          wires += line('M' + leahLanes[1] + ' 97A7 7 0 0 1 ' + leahLanes[1] + ' 111', gold);
+          wires += line('M' + leahLanes[1] + ' 111V494', gold);
+          // Rachel+Jacob shared branch from marital midpoint x=680
+          const rachelMid = (530 + 830) / 2;
+          const rachelLane = 890 - 74;
+          wires += dot(rachelMid, 46, blue, 3.2);
+          wires += line('M' + rachelMid + ' 46V84', gold);
+          wires += line('M' + rachelMid + ' 84H' + rachelLane + 'V345', gold);
+        }
+        d = 'M' + lane + ' ' + b.y + 'H' + b.x;
+      } else if (from === 'leah') {
+        if (!leahBusDrawn) {
+          leahBusDrawn = true;
+          const leahLanes = [80 + 74, 268 + 74];
+          // Leah drops from her own card x=230 to y=104 (strictly between leahLanes 154 and 342 — zero crossings!)
+          wires += line('M' + a.x + ' ' + a.y + 'V104', green);
+          wires += line('M' + leahLanes[0] + ' 104H' + leahLanes[1], green);
+          for (const lx of leahLanes) wires += line('M' + lx + ' 104V494', green);
+        }
+        d = 'M' + lane + ' ' + b.y + 'H' + b.x;
+      } else if (from === 'rachel') {
+        if (!rachelBusDrawn) {
+          rachelBusDrawn = true;
+          const rachelLane = 890 + 74;
+          // Rachel drops from x=830 to y=104 and goes right to 964 — never touches gold lane 816!
+          wires += line('M' + a.x + ' ' + a.y + 'V104H' + rachelLane + 'V345', green);
+        }
+        d = 'M' + lane + ' ' + b.y + 'H' + b.x;
+      }
     } else if (!dy) {
       d += 'H' + b.x;
       if (kind === 'parent') {
@@ -752,30 +901,42 @@ function sheetGraphic(sheet) {
           tone,
         );
       }
-    } else if (
-      (sheet === sheets[1] && ['ham', 'shem', 'japheth'].includes(from)) ||
-      (sheet === sheets[4] && kind === 'parent')
-    ) {
-      // A narrow trunk alongside each sibling column keeps long branches
-      // away from labels. Parent switches have their own vertical lane.
-      const gutter = other.role === 'mother' ? 78 : -78;
+    } else if (sheet === sheets[1] && ['ham', 'shem', 'japheth'].includes(from)) {
+      const gutter = -78;
       const lane = b.x + gutter,
-        mid = a.y + (b.y > a.y ? 1 : -1) * (other.role === 'mother' ? 57 : 40);
+        mid = a.y + (b.y > a.y ? 1 : -1) * 40;
       d += 'V' + mid + 'H' + lane + 'V' + b.y + 'H' + b.x;
-      if (verified(e) && from === 'jacob') d = 'M' + lane + ' ' + b.y + 'H' + b.x;
     } else {
       const middle = a.y + dy * 0.5;
       d += 'C' + a.x + ' ' + middle + ' ' + b.x + ' ' + middle + ' ' + b.x + ' ' + b.y;
     }
     wires += line(d, tone, shape);
-    if (kind === 'legal-parent' || interpretation(e))
-      labels += textAt(
-        (a.x + b.x) / 2 + 90,
-        (a.y + b.y) / 2 - 24,
-        kind === 'legal-parent' ? 'законное отцовство' : 'толкование',
-        'note',
-        13,
-      );
+    // Monochrome-safe Bertin glyphs on non-standard genealogical edges
+    if (kind === 'legal-parent') {
+      const gx = (a.x + b.x) / 2, gy = (a.y + b.y) / 2;
+      wires += '<rect x="' + (gx - 4.5) + '" y="' + (gy - 4.5) + '" width="9" height="9" fill="var(--header)" stroke="var(--purple)" stroke-width="1.6"/>';
+      labels += textAt(gx + 92, gy - 20, 'законное отцовство', 'note', 13);
+    } else if (interpretation(e)) {
+      const gx = (a.x + b.x) / 2, gy = (a.y + b.y) / 2;
+      wires += '<circle cx="' + gx + '" cy="' + gy + '" r="6.5" fill="var(--header)" stroke="var(--wine)" stroke-width="1.4"/>';
+      wires += textAt(gx, gy + 0.5, '†', 'note', 11);
+      labels += textAt(gx + 76, gy - 20, 'толкование', 'note', 13);
+    } else if (kind === 'spouse') {
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      if (Math.abs(dx) > 90 && Math.abs(dy) < 5) {
+        wires += '<circle cx="' + (mx - 3) + '" cy="' + my + '" r="3.5" fill="var(--header)" stroke="var(--blue)" stroke-width="1.2"/>';
+        wires += '<circle cx="' + (mx + 3) + '" cy="' + my + '" r="3.5" fill="var(--header)" stroke="var(--blue)" stroke-width="1.2"/>';
+      }
+    } else if (other.role === 'mother' && sheet !== sheets[4]) {
+      const gx = b.x, gy = b.y - 31;
+      wires += '<polygon points="' + gx + ',' + (gy - 4) + ' ' + (gx + 4) + ',' + gy + ' ' + gx + ',' + (gy + 4) + ' ' + (gx - 4) + ',' + gy + '" fill="var(--green)"/>';
+    }
+    // Genealogical telescoping break marker (Matt 1:8 skips 3 kings after Joram)
+    if (from === 'joram' && sheet === sheets[8]) {
+      const gx = (a.x + b.x) / 2, gy = (a.y + b.y) / 2;
+      wires += '<rect x="' + (gx - 28) + '" y="' + (gy - 10) + '" width="56" height="20" rx="4" fill="var(--header)" stroke="var(--wine)" stroke-dasharray="2 2"/>';
+      labels += textAt(gx, gy + 0.5, '// −3 царя', 'rubric', 10);
+    }
   }
   if (sheet === sheets[7]) {
     const x = width / 2;
@@ -818,5 +979,30 @@ function sheetGraphic(sheet) {
         p.name.ru + ' · ' + p.first,
       );
   }
-  return '<svg class="sheet chart" viewBox="0 0 ' + width + ' ' + height + '">' + wires + labels + '</svg>';
+  const sIdx = sheets.indexOf(sheet);
+  if (sIdx > 0) {
+    const prevName = '‹ Лист ' + sIdx + ': ' + sheets[sIdx - 1].name;
+    labels += hit(
+      'data-sheet="' + (sIdx - 1) + '"',
+      175,
+      542,
+      320,
+      26,
+      textAt(175, 542, prevName, 'note', 12),
+      prevName,
+    );
+  }
+  if (sIdx >= 0 && sIdx < sheets.length - 1) {
+    const nextName = 'Лист ' + (sIdx + 2) + ': ' + sheets[sIdx + 1].name + ' ›';
+    labels += hit(
+      'data-sheet="' + (sIdx + 1) + '"',
+      885,
+      542,
+      320,
+      26,
+      textAt(885, 542, nextName, 'note', 12),
+      nextName,
+    );
+  }
+  return '<svg class="sheet chart" viewBox="0 0 ' + width + ' ' + (height + 24) + '">' + wires + labels + '</svg>';
 }

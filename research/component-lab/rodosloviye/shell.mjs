@@ -15,10 +15,11 @@ export const template = `<!doctype html>
 <nav id="modes" aria-label="Представление">
 <button data-mode="2d"><i data-icon="branch"></i><span>Схема</span> 2D</button>
 <button data-mode="3d"><i data-icon="cube"></i><span>Древо</span> 3D</button>
+<button data-mode="kings"><i data-icon="crown"></i><span>Цари</span></button>
 </nav>
 <div class="tools">
 <button data-act="stories" aria-label="Истории в лицах" title="Истории в лицах"><i data-icon="book"></i><span>Истории</span></button>
-<button data-act="search" aria-label="Поиск по именам"><i data-icon="search"></i><span>Найти имя</span><kbd>/</kbd></button>
+<button data-act="search" aria-label="Найти имя (клавиша /)"><i data-icon="search"></i><span>Найти имя</span><kbd aria-hidden="true">/</kbd></button>
 <button data-act="print" aria-label="Печать схемы" title="Печать схемы"><i data-icon="print"></i></button>
 <button data-act="theme" aria-label="Сменить тему"></button>
 <button data-act="info" aria-label="Как читать родословие"><i data-icon="info"></i></button>

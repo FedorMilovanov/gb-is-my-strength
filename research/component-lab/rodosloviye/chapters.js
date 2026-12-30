@@ -157,6 +157,7 @@ function storybook(id, openPage = -1) {
       '<div class="proseKin" aria-label="Избранная линия">' +
       chain +
       '</div>' +
+      '<div class="storyActions">' +
       '<button class="familyLink" data-person="' +
       id +
       '">' +
@@ -164,6 +165,13 @@ function storybook(id, openPage = -1) {
       part.family +
       icon('right', 16) +
       '</button>' +
+      '<button class="familyLink secondary" data-person3d="' +
+      id +
+      '">' +
+      icon('tree', 18) +
+      'На 3D-древе' +
+      icon('right', 16) +
+      '</button></div>' +
       '</div>',
     'storybook',
   );

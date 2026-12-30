@@ -21,6 +21,8 @@ let allPrint = false,
   view,
   modal,
   raf,
+  lastAtlasOut = null,
+  pointerClicking = false,
   clickOff = false;
 
 const originalCam = () => ({ z: 1, x: 0, y: 0, yaw: 0, tilt: 0.1, chapter: 0 });
@@ -37,22 +39,32 @@ function readState() {
   ]);
   const person = id || familyHints.get(cluster) || null;
   const ring = !person && ['tribes-12', 'twelve-tribes', 'tribes'].includes(cluster);
-  const mode = !ring && q.get('mode') === '3d' ? '3d' : '2d';
+  const atlas = !person && !ring && ['atlas', 'atlas-155'].includes(cluster);
+  const kings = !person && !ring && !atlas && (cluster === 'kings' || q.get('mode') === 'kings' || kingById.has(q.get('king')));
+  const selectedKing = kings && kingById.has(q.get('king')) ? q.get('king') : null;
+  const requested = royalFilter(q.get('kfilter'));
+  const kingsFilter = !selectedKing || royalSelection(requested, '').some((r) => r.id === selectedKing) ? requested : 'all';
+  const mode = !ring && !atlas && !kings && q.get('mode') === '3d' ? '3d' : '2d';
   const cam = originalCam();
   if (mode === '3d' && !person && q.get('compare') === 'gospels') {
     cam.chapter = 1;
     cam.position = clamp(parseInt(q.get('step') || '1', 10) || 0, 0, 42);
   }
   if (person && mode === '3d' && layersFor(person).has(q.get('layer'))) cam.layer = q.get('layer');
-  return { id: person, mode, ring, cam, depth: 0 };
+  const rawPath = (q.get('atlasPath') || '').split(',').map((s) => known(s.trim())).filter(Boolean);
+  const atlasPath = (atlas || mode === '3d') && rawPath.length === 2 && rawPath[0] !== rawPath[1] ? rawPath : null;
+  return { id: person, mode, ring, atlas, kings, selectedKing, kingsFilter, cam, atlasPath, depth: 0 };
 }
 function writeState(push = false) {
   const url = new URL(location.href);
   const set = (k, v) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
   set('person', view.id);
-  set('mode', view.mode === '3d' ? '3d' : '');
-  set('cluster', view.ring ? 'tribes-12' : null);
+  set('mode', view.mode === '3d' ? '3d' : view.kings ? 'kings' : '');
+  set('cluster', view.ring ? 'tribes-12' : view.atlas ? 'atlas' : view.kings ? 'kings' : null);
+  set('king', view.kings ? view.selectedKing : null);
+  set('kfilter', view.kings && view.kingsFilter && view.kingsFilter !== 'all' ? view.kingsFilter : null);
   set('layer', view.cam.layer);
+  set('atlasPath', (view.atlas || view.mode === '3d') && view.atlasPath?.length === 2 ? view.atlasPath.join(',') : null);
   set('story', null);
   set('compare', view.cam.chapter ? 'gospels' : null);
   set('step', view.cam.chapter ? String(view.cam.position ?? 1) : null);
@@ -64,6 +76,10 @@ function writeState(push = false) {
   }
 }
 function move(data, push = true) {
+  if (view.kings && push) {
+    view.royalTop = stage.querySelector('.chronicleList')?.scrollTop || 0;
+    writeState();
+  }
   if (dialog.open && modal === 'storybook') {
     history.replaceState(
       {
@@ -93,18 +109,33 @@ function move(data, push = true) {
   }
   if (dialog.open) dialog.close();
   view = { ...view, ...data, cam: data.cam || originalCam(), depth: view.depth + Number(push) };
+  if (view.id || view.ring || view.mode === '3d') view.kings = view.atlas = false;
+  if (view.atlas) view.kings = false;
+  if (!view.kings) {
+    view.selectedKing = null;
+    view.kingsFilter = 'all';
+    view.royalQuery = '';
+    view.royalTop = 0;
+  }
+  if (!view.atlas && view.mode !== '3d') view.atlasPath = null;
+  if (!view.atlas) view.atlasThread = false;
   writeState(push);
   draw(true);
 }
 function back() {
   if (dialog.open) return dialog.close();
+  if (!view.depth && view.kings && view.selectedKing) return move({ selectedKing: null }, false);
   if (view.depth) history.back();
-  else move({ id: null, ring: false }, false);
+  else move({ id: null, ring: false, atlas: false, kings: false, selectedKing: null }, false);
 }
 addEventListener('popstate', () => {
   if (dialog.open) dialog.close();
+  const previous = view.selectedKing;
   view = history.state?.folio || readState();
   draw(true);
+  if (previous && view.kings && !view.selectedKing) {
+    stage.querySelector('[data-king="' + previous + '"]')?.focus();
+  }
   if (history.state?.story) {
     storybook(history.state.story, history.state.episode);
     dialog.scrollTop = history.state.scroll;
@@ -128,7 +159,7 @@ function tint() {
   b.setAttribute('aria-label', b.title);
 }
 function draw(changed = false) {
-  const { id, mode, ring } = view;
+  const { id, mode, ring, atlas, kings, selectedKing } = view;
   const has = id ? index.get(id) : [];
   const keys =
     (has.some((t) => !verified(t.e)) ? '<span class="key pending">Ожидает сверки</span>' : '') +
@@ -143,40 +174,60 @@ function draw(changed = false) {
     dispose = scene = null;
   }
   const space = mode === '3d';
+  const showKings = !space && !id && !ring && !!kings;
+  const showKingReader = showKings && !!selectedKing;
   document.body.classList.toggle('space', space);
-  document.body.classList.toggle('detail', !!id);
+  document.body.classList.toggle('detail', !!id || showKingReader);
+  document.body.classList.toggle('kingsMode', showKings);
+  document.body.classList.toggle('atlasMode', !space && !id && !ring && !!atlas);
+  stage.setAttribute('aria-label', showKings ? 'Цари и пророки' : 'Родословное древо');
+  if (!id) $('main')?.classList.remove('readerExpanded');
   document
     .querySelectorAll('#modes button')
-    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-  reader.hidden = !id;
-  if (!id) reader.replaceChildren();
-  if (id && reader.dataset.name !== id) {
-    reader.innerHTML = essay(id);
+    .forEach((b) =>
+      b.setAttribute(
+        'aria-pressed',
+        String(showKings ? b.dataset.mode === 'kings' : b.dataset.mode === mode),
+      ),
+    );
+  const readerKey = id || (showKingReader ? 'king:' + selectedKing : '');
+  reader.hidden = !readerKey;
+  if (!readerKey) reader.replaceChildren();
+  if (readerKey && reader.dataset.name !== readerKey) {
+    reader.innerHTML = id ? essay(id) : kingEssay(selectedKing);
     reader.scrollTop = 0;
   }
-  reader.dataset.name = id || '';
+  reader.dataset.name = readerKey;
   const head = id
     ? title(id)
-    : ring
-      ? 'Двенадцать сыновей'
-      : space
-        ? view.cam.chapter
-          ? 'Матфей и Лука'
-          : 'Древо поколений'
-        : 'От Адама до Христа';
+    : showKings
+      ? 'Цари и пророки'
+      : ring
+        ? 'Двенадцать сыновей'
+        : !space && atlas
+          ? 'Единый атлас · ' + people.length + ' имён'
+          : space
+            ? view.cam.chapter
+              ? 'Матфей и Лука'
+              : 'Древо поколений'
+            : 'От Адама до Христа';
   const tag = id
     ? space
       ? 'Семья в пространстве'
       : 'Ближайшее родство'
-    : ring
-      ? 'Иаков · Бытие 35'
-      : space
-        ? view.cam.chapter
-          ? 'От Давида до Христа'
-          : 'От Адама до Христа'
-        : 'Библейская родословная';
+    : showKings
+      ? 'Израиль и Иудея · Летопись'
+      : ring
+        ? 'Иаков · Бытие 35'
+        : !space && atlas
+          ? 'Все ветви родословия'
+          : space
+            ? view.cam.chapter
+              ? 'От Давида до Христа'
+              : 'От Адама до Христа'
+            : 'Библейская родословная';
   $('#mast').innerHTML =
-    (id || ring
+    (id || ring || (!space && atlas) || showKings
       ? '<button class="back" data-act="back" aria-label="Назад">' +
         icon('back') +
         '<span>Назад</span></button>'
@@ -187,19 +238,64 @@ function draw(changed = false) {
     head +
     '</h1>';
   document.title = head + ' · Родословие';
-  $('#legend').innerHTML = space
+  let atlasOut = null;
+  let activePathIds = null;
+  if (view.atlasPath?.length === 2) {
+    const r = route(view.atlasPath[0], view.atlasPath[1]);
+    if (r) activePathIds = [view.atlasPath[0], ...r.map((x) => x.id)];
+  }
+  const w = stage.clientWidth,
+    h = stage.clientHeight;
+  if (!space && !id && !ring && atlas && typeof renderFullAtlas === 'function') {
+    atlasOut = renderFullAtlas(w || 1200, h || 700, id, view.atlasScroll ? 'scroll' : 'vertical', {
+      thread: Boolean(view.atlasThread),
+      pathIds: activePathIds,
+    });
+  }
+  lastAtlasOut = atlasOut;
+  $('#legend').innerHTML = space || showKings
     ? ''
     : ring
       ? '<span>Иаков и его сыновья · Быт 35:22–26</span>'
-      : id
-        ? keys
-        : '<span class="key">Избранная линия</span><button data-act="sheets">' +
+      : atlasOut
+        ? '<span class="atlasStats">Имен · ' + atlasOut.stats.nodes + '</span>' +
+          '<button data-act="atlas-fit" class="atlasBtn">Вся схема</button>' +
+          '<button data-act="atlas-orient" class="atlasBtn" title="Переключить вертикальный свиток и горизонтальную ленту">' +
+          (view.atlasScroll ? 'Свиток ↕' : 'Лента ↔') +
+          '</button>' +
+          '<button data-act="atlas-thread" class="atlasBtn" aria-pressed="' +
+          Boolean(view.atlasThread) +
+          '" title="Подсветить линию обетования ко Христу и открыть путеводитель">' +
+          'Нить ко Христу' +
+          '</button>' +
+          (atlasOut.eraTargets || [])
+            .map(
+              (t) =>
+                '<button class="eraJump" data-jump-x="' +
+                Math.round(t.x) +
+                '" data-jump-y="' +
+                Math.round(t.y) +
+                '" title="' +
+                t.name +
+                '">' +
+                escapeHTML(t.label) +
+                '</button>',
+            )
+            .join('') +
+          '<button data-act="sheets">' +
           icon('book', 16) +
-          ' Все ' +
-          people.length +
-          ' имён на схеме</button><button data-act="info">Условные знаки ' +
-          icon('info', 15) +
-          '</button>';
+          ' 13 листов</button><button data-act="export-svg">SVG</button>'
+        : id
+          ? keys
+          : '<span class="key">Избранная линия</span><button data-act="sheets">' +
+            icon('book', 16) +
+            ' Все ' +
+            people.length +
+            ' имён на схеме</button><button data-act="atlas" class="atlasBtn">Атлас ' +
+            people.length +
+            '</button><button data-act="info">Условные знаки ' +
+            icon('info', 15) +
+            '</button>';
   $('#lens').innerHTML =
     '<div class="lensbar">' +
     (space ? button('left', 'prev', 'Повернуть влево') + button('right', 'next', 'Повернуть вправо') : '') +
@@ -210,6 +306,7 @@ function draw(changed = false) {
   const nav = [
     ['home', 'branch', 'Обзор'],
     ['ring', 'ring', 'Сыновья Иакова'],
+    ['kings', 'crown', 'Цари'],
     ['gospel', 'book', 'Матфей и Лука'],
     ['path', 'path', 'Найти родство'],
     ['index', 'list', 'Все имена'],
@@ -220,7 +317,7 @@ function draw(changed = false) {
         '<button data-act="' +
         a +
         '" aria-current="' +
-        Boolean(!id && ((!ring && !k) || (ring && k === 1))) +
+        Boolean(!id && !atlas && ((!ring && !showKings && !k) || (ring && k === 1) || (showKings && k === 2))) +
         '">' +
         icon(i, 20) +
         '<span>' +
@@ -229,33 +326,192 @@ function draw(changed = false) {
     )
     .join('');
   if (id && space) familyKey(id, view.cam);
-  const w = stage.clientWidth,
-    h = stage.clientHeight;
-  if (!w || !h) return;
-  if (space) {
-    scene = sculpture(stage, w, h, id, view.cam, theme);
+  if ((!w || !h) && !showKings) return;
+  if (showKings) {
+    world = null;
+    showChronicle(changed);
+  } else if (space) {
+    scene = sculpture(stage, w, h, id, view.cam, theme, !id ? activePathIds : null);
     dispose = scene.dispose;
     world = null;
   } else {
+    let extras = '';
+    if (atlasOut) {
+      const aw = atlasOut.stats.width,
+        ah = atlasOut.stats.height;
+      const mw = view.atlasScroll ? 176 : Math.max(54, 168 * aw / ah);
+      const mh = Math.max(40, Math.min(168, Math.round((mw * ah) / Math.max(1, aw))));
+      const dots = (atlasOut.minimapNodes || [])
+        .map(
+          (n) =>
+            '<circle cx="' +
+            n.x.toFixed(0) +
+            '" cy="' +
+            n.y.toFixed(0) +
+            '" r="' +
+            (n.anchor ? 52 : 24) +
+            '" fill="' +
+            (n.anchor || (view.atlasThread && n.inThread) ? 'var(--gold)' : 'var(--muted)') +
+            '" opacity="' +
+            (view.atlasThread && !n.inThread ? '0.22' : '0.85') +
+            '"/>',
+        )
+        .join('');
+      extras +=
+        '<div id="atlasMinimap" role="region" aria-label="Миникарта Атласа" data-aw="' +
+        aw +
+        '" data-ah="' +
+        ah +
+        '" style="width:' +
+        mw +
+        'px;height:' +
+        mh +
+        'px"><svg viewBox="0 0 ' +
+        aw +
+        ' ' +
+        ah +
+        '" preserveAspectRatio="none" aria-hidden="true">' +
+        dots +
+        '</svg><div class="mmViewport"></div></div>';
+      if (activePathIds?.length >= 2) {
+        const [pa, pb] = view.atlasPath;
+        const rp = route(pa, pb);
+        extras +=
+          '<aside id="atlasTour" aria-label="Путь родства в Атласе">' +
+          '<div class="tourTop"><b>' +
+          escapeHTML(short(pa) + ' → ' + short(pb)) +
+          '</b><span>' +
+          (rp ? rp.length + ' пер.' : '') +
+          '</span><button class="iconbtn" data-act="clear-atlas-path" aria-label="Снять подсветку пути">✕</button></div>' +
+          '<small>' +
+          escapeHTML(rp ? describeKinship(pa, pb, rp) : '') +
+          '</small>' +
+          '<div class="tourNav">' +
+          '<button data-person="' +
+          pa +
+          '">' +
+          escapeHTML(short(pa)) +
+          '</button>' +
+          '<button data-person="' +
+          pb +
+          '">' +
+          escapeHTML(short(pb)) +
+          '</button>' +
+          '</div></aside>';
+      } else if (view.atlasThread && atlasOut.tour?.length) {
+        const ti = clamp(view.atlasTourIdx || 0, 0, atlasOut.tour.length - 1);
+        const step = atlasOut.tour[ti];
+        extras +=
+          '<aside id="atlasTour" aria-label="Вехи Завета">' +
+          '<div class="tourTop"><b>' +
+          step.title +
+          '</b><span>' +
+          (ti + 1) +
+          ' / ' +
+          atlasOut.tour.length +
+          '</span><button class="iconbtn" data-act="atlas-thread" aria-label="Закрыть гид">✕</button></div>' +
+          '<small>' +
+          step.ref +
+          '</small><p>' +
+          step.text +
+          '</p>' +
+          '<div class="tourNav">' +
+          '<button data-act="tour-prev"' +
+          (ti === 0 ? ' disabled' : '') +
+          '>‹ Назад</button>' +
+          '<button data-person="' +
+          step.id +
+          '">Карточка</button>' +
+          '<button data-act="tour-next"' +
+          (ti === atlasOut.tour.length - 1 ? ' disabled' : '') +
+          '>Далее ›</button>' +
+          '</div></aside>';
+      }
+    }
     stage.innerHTML =
-      '<div class="world">' + (id ? family(w, h, id) : ring ? fan(w, h) : overview(w, h)) + '</div>';
+      '<div class="world">' +
+      (id ? family(w, h, id) : ring ? fan(w, h) : atlasOut ? atlasOut.svg : overview(w, h)) +
+      '</div>' +
+      extras;
     world = stage.firstElementChild;
-    paint();
+    if (atlasOut && !view.cam.atlasCenter) {
+      const first = activePathIds?.[0] || atlasOut.tour[view.atlasTourIdx || 0]?.id;
+      const target = view.atlasThread || activePathIds ? first : 'abram';
+      const center = atlasOut.minimapNodes.find((n) => n.id === target);
+      jumpToAtlasPoint(center.x, center.y, 1.07);
+    } else {
+      paint();
+    }
   }
   if (changed) {
     $('#status').textContent = head;
-    if (id) reader.querySelector('h2').focus(focusOptions);
+    if (id || showKingReader) reader.querySelector('h2').focus(focusOptions);
     else stage.focus(focusOptions);
   }
+  if (window.scrollX) window.scrollTo(0, window.scrollY);
+}
+// Keep the full atlas in SVG coordinates. Scaling a single bitmap of the fitted
+// tree makes the text illegible and changes the selected branch on rotation.
+function atlasMetrics() {
+  const { width, height } = lastAtlasOut.stats;
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  const fit = Math.min(sw / width, sh / height);
+  return { width, height, sw, sh, fit };
+}
+function jumpToAtlasPoint(ax, ay, minScale = 1) {
+  if (!lastAtlasOut || !world) return;
+  const { width, height, fit, sw, sh } = atlasMetrics();
+  if (!fit) return;
+  const c = view.cam;
+  const scale = clamp(Math.max(c.z * fit, minScale), fit, 2.8);
+  c.z = scale / fit;
+  c.x = (width / 2 - ax) * scale;
+  c.y = (height / 2 - ay) * scale;
+  const tour = $('#atlasTour');
+  if (tour && sw < 900) c.y -= Math.min(sh / 3, (tour.clientHeight + 20) / 2);
+  paint();
+  writeState();
 }
 function paint() {
   const c = view.cam;
-  if (world) world.style.transform = 'translate(' + c.x + 'px,' + c.y + 'px) scale(' + c.z + ')';
   if (scene) scene.paint();
+  if (!world) return;
+  if (!lastAtlasOut) {
+    world.style.transform = 'translate(' + c.x + 'px,' + c.y + 'px) scale(' + c.z + ')';
+    return;
+  }
+  const { width, height, sw, sh, fit } = atlasMetrics();
+  if (!fit) return;
+  // Preserve the point under the centre of the viewport when the stage resizes.
+  if (c.atlasCenter && c.atlasCenter.fit !== fit) {
+    const { x, y, scale } = c.atlasCenter;
+    c.z = scale / fit;
+    c.x = (width / 2 - x) * scale;
+    c.y = (height / 2 - y) * scale;
+  }
+  const scale = fit * c.z;
+  c.x = clamp(c.x, -width * scale / 2, width * scale / 2);
+  c.y = clamp(c.y, -height * scale / 2, height * scale / 2);
+  const x = width / 2 - c.x / scale, y = height / 2 - c.y / scale;
+  c.atlasCenter = { x, y, scale, fit };
+  const w = sw / scale, h = sh / scale;
+  const left = x - w / 2, top = y - h / 2;
+  world.querySelector('svg.atlas').setAttribute('viewBox', [left, top, w, h].join(' '));
+  const vp = $('#atlasMinimap .mmViewport');
+  if (vp) {
+    const l = Math.max(0, left), t = Math.max(0, top);
+    vp.style.left = (100 * l / width) + '%';
+    vp.style.top = (100 * t / height) + '%';
+    vp.style.width = 100 * (Math.min(width, left + w) - l) / width + '%';
+    vp.style.height = 100 * (Math.min(height, top + h) - t) / height + '%';
+  }
 }
 function zoom(f, px = 0, py = 0) {
   const c = view.cam;
-  const z = clamp(c.z * f, 0.63, 4);
+  const atlas2d = Boolean(lastAtlasOut);
+  const minZ = atlas2d ? 1 : 0.63;
+  const maxZ = atlas2d ? 2.8 / atlasMetrics().fit : 4;
+  const z = clamp(c.z * f, minZ, maxZ);
   if (!scene) {
     c.x = px + ((c.x - px) * z) / c.z;
     c.y = py + ((c.y - py) * z) / c.z;
@@ -265,6 +521,7 @@ function zoom(f, px = 0, py = 0) {
   writeState();
 }
 function personButton(id, prefix = '') {
+  const hint = homonymHint(id);
   return (
     '<button class="entry" data-person="' +
     id +
@@ -272,7 +529,7 @@ function personButton(id, prefix = '') {
     prefix +
     title(id) +
     '</span><small>' +
-    escapeHTML(book[id].first) +
+    escapeHTML(hint || book[id].first) +
     '</small>' +
     icon('right', 16) +
     '</button>'
@@ -281,6 +538,14 @@ function personButton(id, prefix = '') {
 function evidence(e) {
   const statusClass = conflict(e) || !verified(e) ? 'wait' : interpretation(e) ? 'interpret' : 'checked';
   return '<span class="' + statusClass + '">' + status(e) + '</span>';
+}
+function relationNature(e) {
+  if (e.kind === 'legal-parent') return 'Законное отцовство (не биологическое)';
+  if (e.kind === 'spouse') return 'Супружеский союз';
+  if (interpretation(e)) return 'Редакционное согласование перечней';
+  if (e.evidence.assertion === 'explicit-qualified-textual') return 'Ступень родословного списка (может включать пропуски поколений)';
+  if (e.evidence.assertion === 'explicit-genealogical-text') return 'Порядок имён в родословии. Возможны пропуски поколений.';
+  return verified(e) ? 'Семейная связь по тексту Писания' : 'Основание связи ожидает сверки';
 }
 function proof(e) {
   const witnesses = [...new Set(e.textualAssertions.flatMap((t) => [t.fromRef, t.toRef]))];
@@ -292,6 +557,9 @@ function proof(e) {
     : e.note || (!verified(e) ? 'Редакторы ещё не сверили основание этой связи.' : '');
   return (
     '<div class="proof">' +
+    '<div class="relBasis">' +
+    relationNature(e) +
+    '</div>' +
     (refs ? '<b>' + refs + '</b>' : '') +
     (detail ? '<p>' + escapeHTML(detail) + '</p>' : '') +
     '</div>'
@@ -306,20 +574,64 @@ function essay(id) {
     .sort((a, b) => Number(a.e.from === id) - Number(b.e.from === id));
   const body = reading(id);
   const sequence = sequences.map((line) => occurrence(line, id)).filter(Boolean);
+  const gospelEntries = sequences
+    .map((line, i) => {
+      const occ = occurrence(line, id);
+      if (!occ) return '';
+      return (
+        '<div class="witnessRow"><b>' +
+        (i ? 'Лк 3' : 'Мф 1') +
+        '</b><span>' +
+        escapeHTML(occ.ref) +
+        ' · «' +
+        escapeHTML(occ.sourceForm) +
+        '»</span></div>'
+      );
+    })
+    .filter(Boolean)
+    .join('');
   const mt = p.chronology?.mt;
+  const revLinks = links.filter(({ e }) => verified(e)).length;
+  const hint = homonymHint(id);
   return (
-    '<div class="capline"><span class="caps">О человеке</span><button class="iconbtn" data-act="back" aria-label="Вернуться">' +
+    '<div class="capline"><span class="caps">О человеке</span><button class="expandBtn" data-act="reader-expand" aria-label="Развернуть панель">Развернуть ↕</button><button class="iconbtn" data-act="back" aria-label="Вернуться">' +
     icon('close') +
     '</button></div>' +
     '<h2 tabindex="-1">' +
     title(id) +
     '</h2>' +
-    (he ? '<div class="original" dir="auto">' + escapeHTML(he) + '</div>' : '') +
+    (hint ? '<div class="homonymBadge">' + escapeHTML(hint) + '</div>' : '') +
+    (he
+      ? '<div class="original">' +
+        (p.name.he ? '<span lang="he" dir="rtl">' + escapeHTML(p.name.he) + '</span>' : '<span lang="grc">' + escapeHTML(p.name.greek) + '</span>') +
+        '</div>'
+      : '') +
+    '<div class="kinStats"><span>Связей: <b>' +
+    links.length +
+    '</b></span><span>Сверено: <b>' +
+    revLinks +
+    '/' +
+    links.length +
+    '</b></span>' +
+    (sequence.length ? '<span>Евангелия: <b>' + sequence.length + '</b></span>' : '') +
+    '</div>' +
     '<p class="story">' +
     escapeHTML(body) +
     '</p><p class="refs">' +
     escapeHTML(p.ref) +
     '</p>' +
+    (gospelEntries
+      ? '<div class="witnessBox"><div class="caps">Упоминание в Евангелиях</div>' +
+        gospelEntries +
+        (sequence.length === 2 ? '<small>Встречается в обоих перечнях</small>' : '') +
+        '</div>'
+      : '') +
+    royalWitness(id) +
+    (id === 'cainan_2'
+      ? '<p class="witnessBox">В Лк 3:36 Каинан назван между Салой и Арфаксадом. Ср. Быт 11:12.</p>'
+      : id === 'jeconiah' || id === 'jehoiakim'
+        ? '<p class="witnessBox">В Синодальном переводе Мф 1:11 Иоаким стоит между Иосией и Иехонией. Ср. 1 Пар 3:15–16.</p>'
+        : '') +
     (episodes[id]
       ? '<button class="storyLink" data-story="' +
         id +
@@ -333,6 +645,13 @@ function essay(id) {
     (id === 'jacob'
       ? '<button class="action" data-act="ring">Круг двенадцати сыновей ' + icon('ring') + '</button>'
       : '') +
+    '<button class="action" data-mode="' +
+    (view.mode === '3d' ? '2d' : '3d') +
+    '">' +
+    (view.mode === '3d' ? 'Схема семьи (2D)' : 'Семья на 3D-древе') +
+    ' ' +
+    icon(view.mode === '3d' ? 'branch' : 'cube') +
+    '</button>' +
     '<button class="action" data-sheet="' +
     sheets.findIndex((s) => s.cells.has(id)) +
     '">Открыть на полном листе ' +
@@ -341,6 +660,9 @@ function essay(id) {
     '<button class="action" data-act="path">Проследить родство ' +
     icon('path') +
     '</button>' +
+    (view.mode === '2d'
+      ? '<button class="action" data-act="export-svg">Экспорт схемы в SVG ' + icon('print') + '</button>'
+      : '') +
     '<h3>Семейные связи</h3>' +
     links
       .map(
@@ -385,6 +707,13 @@ function modalOpen(label, html, type) {
 }
 function search(path = false, all = false, from = view.id || 'abram') {
   const placeholder = path ? 'К кому провести путь?' : 'Имя или место Писания';
+  let activeFilter = 'all';
+  let showAll = all;
+  let activeIdx = -1;
+  const gospelSet = new Set(sequences.flatMap((s) => sequenceIds(s)));
+  const pendingSet = new Set(
+    people.filter((p) => index.get(p.id).some((t) => !verified(t.e))).map((p) => p.id),
+  );
   modalOpen(
     path ? 'Проследить родство' : all ? 'Указатель имён' : 'Поиск по родословию',
     (path
@@ -393,32 +722,87 @@ function search(path = false, all = false, from = view.id || 'abram') {
         '">' +
         title(from) +
         ' ↕</button></div>'
-      : '') +
-      '<input type="search" aria-label="' +
+      : '<div class="filterPills" role="group" aria-label="Фильтр имён">' +
+        '<button data-filter="all" aria-pressed="' + (activeFilter === 'all') + '">Фолиант (' +
+        people.length +
+        ')</button>' +
+        '<button data-filter="royal" aria-pressed="false">Цари и пророки</button>' +
+        '<button data-filter="register" aria-pressed="false">Справочник (' + register.length + ')</button>' +
+        '<button data-filter="story" aria-pressed="false">Истории (' +
+        Object.keys(episodes).length +
+        ')</button>' +
+        '<button data-filter="gospel" aria-pressed="false">Евангелия (' +
+        gospelSet.size +
+        ')</button>' +
+        '<button data-filter="pending" aria-pressed="false">Без сверки (' +
+        pendingSet.size +
+        ')</button>' +
+        '</div>') +
+      '<input id="searchComboInput" type="search" role="combobox" aria-expanded="true" aria-controls="results" aria-label="' +
       placeholder +
       '" placeholder="' +
       placeholder +
       '"><div id="results"></div>',
     path ? 'journey' : 'search',
   );
-  const input = dialog.querySelector('input');
+  const input = dialog.querySelector('#searchComboInput');
+  const matchFilter = (id) =>
+    activeFilter === 'all' ||
+    (activeFilter === 'story' && Boolean(episodes[id])) ||
+    (activeFilter === 'gospel' && gospelSet.has(id)) ||
+    (activeFilter === 'pending' && pendingSet.has(id));
   const render = () => {
-    const results = findPeople(input.value).filter((p) => !path || p.id !== from);
+    activeIdx = -1;
+    input.removeAttribute('aria-activedescendant');
+    const list = $('#results');
+    list.setAttribute('role', 'listbox');
+    const qVal = input.value.trim();
+    if (!path && ['royal', 'register'].includes(activeFilter)) {
+      const royal = activeFilter === 'royal';
+      const q = normalize(qVal);
+      const hits = royal ? royalSelection('all', q).map((r) => [r.label, r.realm + ' · ' + spanBC(r), false, r.id])
+        : register.filter(([name, ref]) => normalize(name + ' ' + ref).includes(q));
+      const heading = document.createElement('p');
+      heading.className = 'registerHint';
+      heading.setAttribute('role', 'presentation');
+      heading.textContent = (royal ? 'Хронология атласа · ' :
+        'Исследовательский справочник. Указано первое упоминание. Родственные связи доступны только для имён из книги. Найдено · ') +
+        hits.length + (hits.length > 100 ? ' · Уточните запрос, показаны первые 100' : '');
+      list.replaceChildren(heading);
+      hits.slice(0, 100).forEach(([name, ref, review, key], idx) => {
+        const b = document.createElement('button');
+        b.className = 'entry';
+        b.id = 'sr-opt-' + idx;
+        b.setAttribute('role', 'option');
+        b.setAttribute('aria-selected', 'false');
+        if (key) b.dataset[royal ? 'king' : 'person'] = key;
+        else b.dataset.reference = String(register.indexOf(hits[idx]));
+        b.innerHTML = '<span>' + escapeHTML(name) + '</span><small>' + escapeHTML(ref) +
+          (review ? ' · Имя на сверке' : '') + '</small>' + icon('right', 16);
+        list.append(b);
+      });
+      return;
+    }
+    const results = findPeople(qVal).filter((p) => (!path || p.id !== from) && matchFilter(p.id));
     const items =
-      !all && !input.value
+      !all && !qVal && activeFilter === 'all' && !showAll
         ? [
             ...new Set([...anchors, 'ruth', 'moses', 'mary', 'joseph_nt', 'aaron', 'judah', 'solomon']),
           ].filter((x) => !path || x !== from)
         : results.map((p) => p.id);
     const heading = document.createElement('p');
     heading.className = 'caps';
-    heading.textContent = input.value || all ? 'Имен · ' + results.length : 'Быстрый переход';
-    const list = $('#results');
+    heading.setAttribute('role', 'presentation');
+    heading.textContent =
+      qVal || all || showAll || activeFilter !== 'all' ? 'Имен в фолианте · ' + results.length : 'Быстрый переход';
     list.replaceChildren(heading);
     const fragment = document.createDocumentFragment();
-    for (const id of items) {
+    items.forEach((id, idx) => {
       const b = document.createElement('button');
       b.className = 'entry';
+      b.id = 'sr-opt-' + idx;
+      b.setAttribute('role', 'option');
+      b.setAttribute('aria-selected', 'false');
       if (path) {
         b.dataset.from = from;
         b.dataset.to = id;
@@ -426,14 +810,39 @@ function search(path = false, all = false, from = view.id || 'abram') {
       const name = document.createElement('span'),
         ref = document.createElement('small');
       name.textContent = book[id].name.ru;
-      ref.textContent = book[id].first;
+      ref.textContent = homonymHint(id) || book[id].first;
       b.append(name, ref);
       b.insertAdjacentHTML('beforeend', icon('right', 16));
       fragment.append(b);
-    }
-    if (!items.length) fragment.append('Совпадений нет. Попробуйте часть имени.');
+    });
+    if (!items.length && !fragment.querySelector('.entry')) fragment.append('Совпадений нет. Попробуйте часть имени.');
     list.append(fragment);
   };
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const opts = [...dialog.querySelectorAll('#results .entry')];
+    if (!opts.length) return;
+    e.preventDefault();
+    activeIdx = e.key === 'ArrowDown' ? (activeIdx + 1) % opts.length : (activeIdx <= 0 ? opts.length - 1 : activeIdx - 1);
+    opts.forEach((o, k) => {
+      const on = k === activeIdx;
+      o.classList.toggle('isKeyboardActive', on);
+      o.setAttribute('aria-selected', String(on));
+    });
+    const cur = opts[activeIdx];
+    if (cur) {
+      input.setAttribute('aria-activedescendant', cur.id);
+      cur.scrollIntoView({ block: 'nearest' });
+    }
+  });
+  dialog.querySelectorAll('.filterPills button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.filter;
+      if (activeFilter === 'all') showAll = true;
+      dialog.querySelectorAll('.filterPills button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      render();
+    });
+  });
   input.addEventListener('input', render);
   render();
   input.focus();
@@ -464,15 +873,55 @@ function chooseLayer() {
     'info',
   );
 }
+function describeKinship(a, b, path) {
+  let down = 0,
+    up = 0,
+    spouses = 0,
+    legal = 0,
+    interp = 0,
+    prev = a;
+  for (const step of path) {
+    const e = step.e;
+    if (e.kind === 'spouse') spouses++;
+    else if (e.from === prev) down++;
+    else up++;
+    if (e.kind === 'legal-parent') legal++;
+    if (interpretation(e)) interp++;
+    prev = step.id;
+  }
+  const notes = [];
+  if (legal) notes.push('законное отцовство');
+  if (interp) notes.push('толкование');
+  if (spouses) notes.push('супружество');
+  if (path.some(({e}) => !verified(e))) notes.push('есть связи на сверке');
+  const summary = down && up ? 'Через разные ветви' : down ? 'Вниз по перечню' : up ? 'Вверх по перечню' : 'Семейная связь';
+  return [summary, ...notes].join(' · ');
+}
 function pathway(a, b) {
   const path = route(a, b);
   if (!path) {
     modalOpen('Разрыв в данных', '<p>Подтверждённый переход между семьями отсутствует.</p>', 'journey');
     return;
   }
+  const verifiedSteps = path.filter(({ e }) => verified(e)).length;
+  const summary = describeKinship(a, b, path);
   modalOpen(
     'Путь между именами',
-    '<p>Один из кратчайших путей в семейном графе. Пунктиром отмечены несверенные связи. Супружество и законное отцовство показаны отдельно. Порядок в перечне может пропускать поколения.</p>' +
+    '<div class="kinshipSummary">' +
+      escapeHTML(summary) +
+      '</div>' +
+      '<div class="kinStats"><span>Переходов: <b>' +
+      path.length +
+      '</b></span><span>Сверено: <b>' +
+      verifiedSteps +
+      '/' +
+      path.length +
+      '</b></span><button class="reverseBtn" data-from="' +
+      b +
+      '" data-to="' +
+      a +
+      '">Поменять направление ⇄</button></div>' +
+      '<p>Один из кратчайших путей в семейном графе. Пунктиром отмечены несверенные связи. Супружество и законное отцовство показаны отдельно. Порядок в перечне может пропускать поколения.</p>' +
       personButton(a) +
       path
         .map(
@@ -488,14 +937,30 @@ function pathway(a, b) {
             personButton(id),
         )
         .join('') +
-      '<button class="action" data-act="path">Другой путь</button>',
+      '<div class="tourActions"><button class="action" data-atlas-path="' +
+      a +
+      ',' +
+      b +
+      '">Показать в атласе</button><button class="action" data-tree-path="' +
+      a +
+      ',' +
+      b +
+      '">Показать в 3D-древе</button><button class="action" data-act="path">Другой путь</button></div>',
     'journey',
   );
 }
 function gospel(source = false) {
+  const matIds = new Set(sequenceIds(sequences[0]));
+  const lukeIds = new Set(sequenceIds(sequences[1]));
+  const shared = new Set([...matIds].filter((id) => lukeIds.has(id)));
+  const sharedBar = ['david', 'shealtiel', 'zerubbabel', 'joseph_nt', 'jesus']
+    .filter((id) => shared.has(id) && book[id])
+    .map((id) => '<button data-person="' + id + '">' + short(id) + '</button>')
+    .join('');
   modalOpen(
     'Матфей и Лука',
     '<p>После Давида Матфей называет Соломона, а Лука — Нафана. В Лк 3:23 стоят имена Иосифа и Илия. Связь через Марию относится к толкованию.</p>' +
+      (sharedBar ? '<div class="sharedStrip"><span>Общие звенья:</span>' + sharedBar + '</div>' : '') +
       '<button class="action" data-act="' +
       (source ? 'parallel' : 'source') +
       '">' +
@@ -524,11 +989,14 @@ function gospel(source = false) {
             items
               .map(
                 (x) =>
-                  '<button class="occur" data-person="' +
+                  '<button class="occur' +
+                  (shared.has(x.sourcePersonId) ? ' shared' : '') +
+                  '" data-person="' +
                   x.sourcePersonId +
                   '"><span>' +
                   escapeHTML(source ? x.sourceForm : x.name) +
                   '</span><small>' +
+                  (shared.has(x.sourcePersonId) ? 'в обоих · ' : '') +
                   escapeHTML(x.ref) +
                   '</small></button>',
               )
@@ -546,29 +1014,39 @@ function gospel(source = false) {
 function explain() {
   modalOpen(
     'Как читать древо',
-    '<p>В этом срезе ' +
+    '<p>В этой книге показано <b>' +
       people.length +
-      ' имён и ' +
+      '</b> ключевых имён и <b>' +
       edges.length +
-      ' семейных связей. Из них ' +
+      '</b> семейных связей (из них ' +
       edges.filter(verified).length +
-      ' прошли редакционную сверку, включая отдельно обозначенное толкование. Остальные ожидают сверки.</p><h3>Схема</h3><p>Золотая линия соединяет избранные имена через поколения. Нажмите на число или многоточие, чтобы раскрыть промежуточный ряд. У Давида линия делится на два евангельских перечня. Порядок имён сам по себе не доказывает прямое отцовство.</p><p>В семье сплошная линия означает сверенную связь. Пунктир требует сверки или оговорки. Штрих с точкой обозначает брак. Точные основания раскрываются в разделе «Семейные связи».</p><h3>Древо</h3><p>Поверните древо, чтобы разделить ветви, которые перекрываются спереди. Высота передаёт порядок ветвления. Даты на древе не показаны. Выберите имя для разбора семьи. В верхней части медная ветвь ведёт по Матфею, бирюзовая — по Луке. У сыновей Иакова синим показана ветвь Лии, зелёным — Рахили. Охра отмечает группу без указания матери в этом срезе. Повторное нажатие на название группы возвращает все ветви. Эти цвета различают ветви внутри конкретной семьи. Статус сверки указан в основаниях связей. Полный состав доступен через указатель.</p><h3>Управление</h3><p>Колесо или два пальца меняют масштаб. Стрелки перемещают сцену. Клавиша / открывает поиск, Esc возвращает назад. Печать даёт плоскую схему текущей семьи.</p><p>Гравюры и иллюстрации — художественные образы. Текст в «Историях» — авторский пересказ по указанным местам Писания. Сведения о людях и основания связей приведены по данным проекта. Ветви показывают только семьи, представленные в срезе.</p><button class="action" data-act="print">Печатать схему ' +
+      ' прошли редакционную сверку). В разделе «Цари и пророки» можно сопоставить годы правления и служения. Даты взяты из атласа проекта. Реестр имён доступен отдельно в справочнике. Его записи не образуют новых родственных связей.</p><h3>Схема</h3><p>Золотая линия соединяет избранные имена через поколения. Нажмите на число или многоточие, чтобы раскрыть промежуточный ряд. У Давида линия делится на два евангельских перечня. Порядок имён сам по себе не доказывает прямое отцовство.</p><p>В семье сплошная линия означает сверенную связь. Пунктир требует сверки или оговорки. Штрих с точкой обозначает брак. Точные основания раскрываются в разделе «Семейные связи».</p><h3>Древо</h3><p>Поверните древо, чтобы разделить ветви, которые перекрываются спереди. Высота передаёт порядок ветвления. Даты на древе не показаны. Выберите имя для разбора семьи. В верхней части медная ветвь ведёт по Матфею, бирюзовая — по Луке. У сыновей Иакова синим показана ветвь Лии, зелёным — Рахили. Охра отмечает группу без указания матери в этом срезе. Повторное нажатие на название группы возвращает все ветви. Эти цвета различают ветви внутри конкретной семьи. Статус сверки указан в основаниях связей. Полный состав доступен через указатель.</p><h3>Управление</h3><p>Колесо или два пальца меняют масштаб. Стрелки перемещают сцену. Клавиша / открывает поиск, Esc возвращает назад. Печать даёт плоскую схему текущей семьи.</p><p>Гравюры и иллюстрации — художественные образы. Текст в «Историях» — авторский пересказ по указанным местам Писания. Сведения о людях и основания связей приведены по данным проекта. Ветви показывают только семьи, представленные в срезе.</p><button class="action" data-act="kings">Открыть Палату царей (43 царя) ' +
+      icon('crown') +
+      '</button><button class="action" data-act="print">Печатать схему ' +
       icon('print') +
       '</button>',
     'info',
   );
 }
-function printSheet() {
-  allPrint = dialog.open && modal === 'spread';
+let singlePrintSheet = -1;
+function printSheet(one = false) {
+  allPrint = !one && dialog.open && modal === 'spread';
+  singlePrintSheet = one && dialog.open && modal === 'spread' ? Number(dialog.dataset.sheet || 0) : -1;
   if (dialog.open) dialog.close();
   window.print();
 }
 addEventListener('beforeprint', () => {
-  if (allPrint || (dialog.open && modal === 'spread')) {
+  if (view.kings && !allPrint && singlePrintSheet < 0 && !(dialog.open && modal === 'spread')) {
+    $('#paper').innerHTML = royalPrint();
+    return;
+  }
+  if (allPrint || singlePrintSheet >= 0 || (dialog.open && modal === 'spread')) {
+    const list =
+      singlePrintSheet >= 0 ? [[sheets[singlePrintSheet], singlePrintSheet]] : sheets.map((s, i) => [s, i]);
     $('#paper').className = 'fullPrint';
-    $('#paper').innerHTML = sheets
+    $('#paper').innerHTML = list
       .map(
-        (s, i) =>
+        ([s, i]) =>
           '<section class="spreadPage"><div class="pageHead"><span>Книга родов</span><span>Библейское родословие</span><span>Лист ' +
           (i + 1) +
           ' из ' +
@@ -626,9 +1104,68 @@ addEventListener('beforeprint', () => {
 });
 addEventListener('afterprint', () => {
   allPrint = false;
+  singlePrintSheet = -1;
   $('#paper').className = '';
   $('#paper').replaceChildren();
 });
+let camAnim = 0;
+function easeCam(target) {
+  cancelAnimationFrame(camAnim);
+  const c = view.cam;
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || !scene) {
+    Object.assign(c, target);
+    paint();
+    writeState();
+    return;
+  }
+  const start = { yaw: c.yaw, tilt: c.tilt, z: c.z, x: c.x, y: c.y };
+  const t0 = performance.now();
+  const dur = 320;
+  function step(now) {
+    const t = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - t, 3);
+    for (const k of Object.keys(target)) {
+      c[k] = start[k] + (target[k] - start[k]) * e;
+    }
+    paint();
+    if (t < 1) {
+      camAnim = requestAnimationFrame(step);
+    } else {
+      camAnim = 0;
+      writeState();
+    }
+  }
+  camAnim = requestAnimationFrame(step);
+}
+function exportCurrentSVG() {
+  const svg =
+    (dialog.open && modal === 'spread' ? dialog.querySelector('svg.sheet') : null) ||
+    stage.querySelector('svg.chart, svg.atlas');
+  if (!svg) return;
+  const clone = svg.cloneNode(true);
+  if (lastAtlasOut && clone.classList.contains('atlas')) {
+    const { width, height } = lastAtlasOut.stats;
+    clone.setAttribute('viewBox', [0, 0, width, height].join(' '));
+  }
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  style.textContent =
+    ':root{--ink:#2c271e;--muted:#715f4b;--paper:#f8f2e5;--header:#fcf9f1;--gold:#976121;--rule:#b597634e;--line:#b28038;--shade:#4327000a;--green:#245e55;--wine:#913d37;--blue:#205971;--purple:#734577;--surface:#fffaf0;--serif:Georgia,serif;--ui:sans-serif}' +
+    'svg{background:var(--paper);font-family:var(--ui)}' +
+    '.wire{stroke:currentColor;fill:none;stroke-width:1.45}.twig{stroke-width:1.1;opacity:.75}.waiting{stroke-dasharray:3 4}.spouse{stroke-dasharray:8 3 2 3}.legal{stroke-dasharray:13 3;stroke-width:2}' +
+    '.dot{fill:var(--surface);stroke:currentColor;stroke-width:1.25}text{fill:currentColor;text-anchor:middle;dominant-baseline:middle;font:600 15px var(--serif)}' +
+    '.note{fill:var(--muted);font:400 12px var(--ui)}.rubric{fill:var(--gold);font:600 10px var(--ui);letter-spacing:1.5px}.hit{fill:transparent}' +
+    'svg.atlas .wire{vector-effect:none}svg.atlas .dim{opacity:.24}svg.atlas .messianic{stroke-width:3.4;opacity:1}.legal{stroke-dasharray:8 3}.unconfirmed{opacity:.68}';
+  clone.prepend(style);
+  const data = '<?xml version="1.0" encoding="utf-8"?>\n' + clone.outerHTML;
+  const blob = new Blob([data], { type: 'image/svg+xml;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (view.id || (view.atlas ? 'atlas' : 'rodosloviye')) + '.svg';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 function action(a) {
   const c = view.cam;
   switch (a) {
@@ -640,14 +1177,60 @@ function action(a) {
       return search(false, true);
     case 'sheets':
       return openSpread();
+    case 'atlas':
+      return move({ mode: '2d', id: null, ring: false, atlas: true, kings: false, selectedKing: null });
+    case 'kings':
+      return view.kings && !view.selectedKing && view.kingsFilter === 'all' && !view.royalQuery ? undefined : filterChronicle('all');
+    case 'atlas-fit':
+      if (lastAtlasOut) {
+        view.cam = originalCam();
+        paint();
+        writeState();
+      }
+      return;
+    case 'atlas-orient':
+      return move({ mode: '2d', id: null, ring: false, atlas: true, atlasScroll: !view.atlasScroll, cam: originalCam() }, false);
+    case 'clear-atlas-path':
+      return move({ id: null, ring: false, atlas: view.mode !== '3d', atlasPath: null }, false);
+    case 'atlas-thread': {
+      const on = !view.atlasThread;
+      move({ mode: '2d', id: null, ring: false, atlas: true, atlasPath: null, atlasThread: on, atlasTourIdx: 0 }, false);
+      if (on && lastAtlasOut?.tour?.[0]) {
+        const pt = lastAtlasOut.minimapNodes?.find((n) => n.id === lastAtlasOut.tour[0].id);
+        if (pt) jumpToAtlasPoint(pt.x, pt.y, 1.07);
+      }
+      return;
+    }
+    case 'tour-prev':
+    case 'tour-next': {
+      if (!lastAtlasOut?.tour?.length) return;
+      const idx = clamp((view.atlasTourIdx || 0) + (a === 'tour-next' ? 1 : -1), 0, lastAtlasOut.tour.length - 1);
+      view.atlasTourIdx = idx;
+      draw();
+      const targetId = lastAtlasOut.tour[idx].id;
+      const pt = lastAtlasOut.minimapNodes?.find((n) => n.id === targetId);
+      if (pt) jumpToAtlasPoint(pt.x, pt.y, 1.07);
+      return;
+    }
+    case 'export-svg':
+      return exportCurrentSVG();
+    case 'reader-expand': {
+      const m = $('main');
+      const exp = m.classList.toggle('readerExpanded');
+      const btn = $('[data-act=reader-expand]');
+      if (btn) btn.textContent = exp ? 'Свернуть ↕' : 'Развернуть ↕';
+      return;
+    }
     case 'print':
-      return printSheet();
+      return printSheet(false);
+    case 'print-one':
+      return printSheet(true);
     case 'back':
       return back();
     case 'home':
-      return move({ id: null, ring: false });
+      return move({ id: null, ring: false, atlas: false, kings: false, selectedKing: null });
     case 'ring':
-      return move({ mode: '2d', id: null, ring: true });
+      return move({ mode: '2d', id: null, ring: true, atlas: false, kings: false, selectedKing: null });
     case 'close':
       return dialog.close();
     case 'gospel':
@@ -674,22 +1257,21 @@ function action(a) {
       $('.leaves').focus(focusOptions);
       return;
     case 'above':
-      c.tilt = c.tilt > 0.75 ? 0.1 : 1.27;
-      break;
+      return easeCam({ tilt: c.tilt > 0.75 ? 0.1 : 1.27 });
     case 'layers':
       return chooseLayer();
     case 'reset':
+      if (scene) return easeCam({ ...originalCam(), chapter: c.chapter });
+      if (view.atlas && !view.id && view.mode === '2d') return move({ cam: originalCam() }, false);
       return move({ cam: { ...originalCam(), chapter: c.chapter } }, false);
     case 'plus':
       return zoom(1.24);
     case 'minus':
       return zoom(1 / 1.24);
     case 'left':
-      c.yaw -= Math.PI / 6;
-      break;
+      return easeCam({ yaw: c.yaw - Math.PI / 6 });
     case 'right':
-      c.yaw += Math.PI / 6;
-      break;
+      return easeCam({ yaw: c.yaw + Math.PI / 6 });
   }
   paint();
   writeState();
@@ -712,14 +1294,44 @@ document.addEventListener('click', (ev) => {
     return;
   }
   if (d.layer !== undefined) return move({ cam: { ...originalCam(), layer: d.layer } }, false);
+  if (d.jumpX !== undefined && d.jumpY !== undefined) {
+    jumpToAtlasPoint(+d.jumpX, +d.jumpY, 1.07);
+    return;
+  }
   if (d.sheet !== undefined) return openSpread(+d.sheet);
   if (d.act) return action(d.act);
+  if (d.kfilter) return filterChronicle(d.kfilter);
+  if (d.king) return openKing(d.king);
+  if (d.reference !== undefined) {
+    const [name, ref, review] = register[Number(d.reference)];
+    const msg = review ? 'Русская форма имени требует сверки.' : '';
+    const info = dialog.querySelector('.registerHint');
+    info.textContent = [name, 'Первое упоминание · ' + ref, msg, 'Связи в этой книге пока не показаны.'].filter(Boolean).join(' ');
+    info.setAttribute('role', 'status');
+    info.scrollIntoView({block: 'nearest'});
+    return;
+  }
   if (d.space !== undefined) {
     move({ cam: { ...originalCam(), chapter: Number(d.space) } }, false);
     return;
   }
-  if (d.mode && d.mode !== view.mode)
-    return move({ mode: d.mode, ring: false, id: view.ring ? 'jacob' : view.id }, false);
+  if (d.mode) {
+    if (d.mode === 'kings') {
+      return view.kings && !view.selectedKing && view.kingsFilter === 'all' && !view.royalQuery ? undefined : filterChronicle('all');
+    }
+    if (d.mode !== view.mode || view.kings || view.atlas)
+      return move({
+        mode: d.mode,
+        ring: false,
+        atlas: false,
+        kings: false,
+        selectedKing: null,
+        id: view.ring ? 'jacob' : view.id,
+      }, false);
+  }
+  if (d.person3d && known(d.person3d)) {
+    return move({ mode: '3d', id: d.person3d, ring: false, atlas: false, kings: false, selectedKing: null });
+  }
   if (d.person && known(d.person)) {
     if (view.id === d.person && dialog.open) return dialog.close();
     if (view.id === d.person && !dialog.open) {
@@ -727,7 +1339,25 @@ document.addEventListener('click', (ev) => {
       reader.scrollTop = 0;
       return;
     }
-    return move({ id: d.person, ring: false });
+    return move({ id: d.person, ring: false, atlas: false, kings: false, selectedKing: null });
+  }
+  if (d.atlasPath) {
+    const [pa, pb] = d.atlasPath.split(',');
+    if (known(pa) && known(pb)) {
+      dialog.close();
+      move({ mode: '2d', id: null, ring: false, atlas: true, atlasThread: false, atlasPath: [pa, pb] });
+      const pt = lastAtlasOut?.minimapNodes?.find((n) => n.id === pa);
+      if (pt) jumpToAtlasPoint(pt.x, pt.y, 1.07);
+    }
+    return;
+  }
+  if (d.treePath) {
+    const [pa, pb] = d.treePath.split(',');
+    if (known(pa) && known(pb)) {
+      dialog.close();
+      move({ mode: '3d', id: null, ring: false, atlas: false, atlasPath: [pa, pb] });
+    }
+    return;
   }
   if (d.to) return pathway(d.from, d.to);
   if (d.change) {
@@ -765,7 +1395,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (e.target.matches('input,textarea,select')) {
-    if (e.key === 'Enter') $('#results button')?.click();
+    if (!e.isComposing && e.key === 'Enter' && e.target.id === 'searchComboInput') ($('#results .isKeyboardActive') || $('#results button'))?.click();
     return;
   }
   if (e.key === '/' && !dialog.open) {
@@ -773,19 +1403,48 @@ document.addEventListener('keydown', (e) => {
     search();
     return;
   }
-  if (e.key === 'Escape' && !dialog.open && (view.id || view.ring)) {
+  if (e.key === 'Escape' && !dialog.open && (view.id || view.ring || view.atlas || view.kings)) {
     e.preventDefault();
     back();
     return;
   }
-  if (!stage.contains(e.target) || e.target.closest('.stepper')) return;
+  if (view.kings || !stage.contains(e.target) || e.target.closest('.stepper,#atlasTour')) return;
   if (e.key === '+' || e.key === '=') return zoom(1.2);
   if (e.key === '-') return zoom(1 / 1.2);
   if (e.key.startsWith('Arrow')) {
     e.preventDefault();
-    const c = view.cam,
-      dx = (e.key === 'ArrowRight') - (e.key === 'ArrowLeft'),
+    const dx = (e.key === 'ArrowRight') - (e.key === 'ArrowLeft'),
       dy = (e.key === 'ArrowDown') - (e.key === 'ArrowUp');
+    const focusedNode = lastAtlasOut && e.target.closest('g[data-person]');
+    if (focusedNode) {
+      const curId = focusedNode.dataset.person;
+      const nodes = lastAtlasOut.minimapNodes || [];
+      const cur = nodes.find((n) => n.id === curId);
+      if (cur) {
+        let best = null,
+          bestScore = Infinity;
+        for (const n of nodes) {
+          if (n.id === curId) continue;
+          const vx = n.x - cur.x,
+            vy = n.y - cur.y;
+          const proj = vx * dx + vy * dy;
+          if (proj <= 10) continue;
+          const ortho = Math.abs(vx * dy - vy * dx);
+          const score = proj + ortho * 2.2;
+          if (score < bestScore) {
+            bestScore = score;
+            best = n;
+          }
+        }
+        if (best) {
+          const el = stage.querySelector('g[data-person="' + best.id + '"]');
+          el?.focus(focusOptions);
+          jumpToAtlasPoint(best.x, best.y, 0.85);
+          return;
+        }
+      }
+    }
+    const c = view.cam;
     if (scene) {
       c.yaw += dx * 0.25;
       c.tilt = clamp(c.tilt + dy * 0.1, -0.5, 1.22);
@@ -799,6 +1458,34 @@ document.addEventListener('keydown', (e) => {
 });
 const fingers = new Map();
 let gesture;
+let velYaw = 0,
+  velTilt = 0,
+  inertiaRaf = 0;
+function stopInertia() {
+  cancelAnimationFrame(inertiaRaf);
+  inertiaRaf = 0;
+  velYaw = 0;
+  velTilt = 0;
+}
+function runInertia() {
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || !scene || (Math.abs(velYaw) < 0.001 && Math.abs(velTilt) < 0.0008)) return;
+  const c = view.cam;
+  const step = () => {
+    if (!scene || fingers.size || (Math.abs(velYaw) < 0.0007 && Math.abs(velTilt) < 0.0005)) {
+      inertiaRaf = 0;
+      writeState();
+      return;
+    }
+    c.yaw += velYaw;
+    c.tilt = clamp(c.tilt + velTilt, -0.55, 1.3);
+    velYaw *= 0.9;
+    velTilt *= 0.88;
+    paint();
+    inertiaRaf = requestAnimationFrame(step);
+  };
+  inertiaRaf = requestAnimationFrame(step);
+}
 const point = () => {
   const [a, b] = fingers.values(),
     r = stage.getBoundingClientRect();
@@ -809,13 +1496,32 @@ const point = () => {
   };
 };
 stage.addEventListener('pointerdown', (e) => {
-  if (e.button || e.target.closest('.stepper,.exhibit')) return;
+  if (view.kings) return;
+  const mm = e.target.closest('#atlasMinimap');
+  if (mm) {
+    const r = mm.getBoundingClientRect();
+    const ax = clamp((e.clientX - r.left) / r.width, 0, 1) * (+mm.dataset.aw || 1);
+    const ay = clamp((e.clientY - r.top) / r.height, 0, 1) * (+mm.dataset.ah || 1);
+    jumpToAtlasPoint(ax, ay, 0.85);
+    return;
+  }
+  if (e.button || e.target.closest('.stepper,.exhibit,#atlasTour')) return;
+  pointerClicking = true;
+  stopInertia();
   fingers.set(e.pointerId, e);
   gesture = point();
   clickOff = fingers.size > 1;
 });
 stage.addEventListener('pointermove', (e) => {
-  if (!fingers.has(e.pointerId)) return;
+  if (!fingers.has(e.pointerId)) {
+    if (scene && !fingers.size && e.pointerType !== 'touch') {
+      const rect = stage.getBoundingClientRect();
+      const hit = scene.pick(e.clientX - rect.left, e.clientY - rect.top);
+      stage.style.cursor = hit ? 'pointer' : '';
+      scene.setHover?.(hit);
+    }
+    return;
+  }
   fingers.set(e.pointerId, e);
   const p = point(),
     dx = p.x - gesture.x,
@@ -826,8 +1532,10 @@ stage.addEventListener('pointermove', (e) => {
   const c = view.cam;
   if (p.span && gesture.span) zoom(p.span / gesture.span, gesture.x, gesture.y);
   if (scene && !p.span) {
-    c.yaw += dx * 0.009;
-    c.tilt = clamp(c.tilt + dy * 0.006, -0.55, 1.3);
+    velYaw = dx * 0.009;
+    velTilt = dy * 0.006;
+    c.yaw += velYaw;
+    c.tilt = clamp(c.tilt + velTilt, -0.55, 1.3);
   } else {
     c.x += dx;
     c.y += dy;
@@ -841,14 +1549,21 @@ for (const event of ['pointerup', 'pointercancel'])
     if (fingers.size) gesture = point();
     else {
       writeState();
+      if (scene) runInertia();
       setTimeout(() => {
         clickOff = false;
+        pointerClicking = false;
       }, 0);
     }
   });
+stage.addEventListener('pointerleave', () => {
+  stage.style.cursor = '';
+  scene?.setHover?.(null);
+});
 stage.addEventListener(
   'wheel',
   (e) => {
+    if (view.kings) return;
     e.preventDefault();
     const r = stage.getBoundingClientRect();
     zoom(
@@ -859,6 +1574,21 @@ stage.addEventListener(
   },
   { passive: false },
 );
+stage.addEventListener('scroll', () => {
+  if (stage.scrollLeft || stage.scrollTop) {
+    stage.scrollLeft = 0;
+    stage.scrollTop = 0;
+  }
+});
+stage.addEventListener('focusin', (e) => {
+  if (pointerClicking) return;
+  const g = lastAtlasOut && e.target.closest('g[data-person]');
+  if (g) {
+    const key = g.dataset.person;
+    const pt = lastAtlasOut.minimapNodes?.find((n) => n.id === key);
+    if (pt) jumpToAtlasPoint(pt.x, pt.y, 1.07);
+  }
+});
 for (const i of document.querySelectorAll('i[data-icon]')) i.innerHTML = icon(i.dataset.icon);
 $('#seal').innerHTML = treeSeal();
 const initialStory = new URL(location.href).searchParams.get('story');
@@ -912,14 +1642,19 @@ function openSpread(n = 0) {
       ' aria-label="Следующий лист">' +
       icon('next') +
       '</button>' +
-      '<button class="iconbtn" data-act="print" aria-label="Печать всех листов">' +
+      '<button class="iconbtn" data-act="print-one" title="Печать этого листа" aria-label="Печать этого листа">' +
       icon('print') +
-      '</button></div>' +
+      '</button>' +
+      '<button class="iconbtn" data-act="print" title="Печать всех 13 листов" aria-label="Печать всех листов">' +
+      icon('book') +
+      '</button><button class="iconbtn svgBtn" data-act="export-svg" title="Скачать векторный SVG" aria-label="Скачать SVG">SVG</button></div>' +
       '<p>' +
       item.caption +
       '</p><div class="readerPan"><span>Весь лист</span><input type="range" min="0" max="100" step="1" value="0" aria-label="Горизонтальная прокрутка листа"></div><div class="sheetScroll">' +
       sheetGraphic(item) +
-      '</div><p class="footnote">Лист ' +
+      '</div><div class="sheetModeRow"><button class="sheetListToggle" type="button" aria-pressed="false">Список имён (' +
+      item.cells.size +
+      ')</button></div><div class="sheetMobileList" hidden></div><p class="footnote">Лист ' +
       (n + 1) +
       ' из ' +
       sheets.length +
@@ -931,6 +1666,17 @@ function openSpread(n = 0) {
   dialog.querySelector('select').focus(focusOptions);
   dialog.scrollTop = 0;
   const scroller = dialog.querySelector('.sheetScroll');
+  const mobileList = dialog.querySelector('.sheetMobileList');
+  const toggleBtn = dialog.querySelector('.sheetListToggle');
+  toggleBtn?.addEventListener('click', () => {
+    const listMode = toggleBtn.getAttribute('aria-pressed') !== 'true';
+    toggleBtn.setAttribute('aria-pressed', String(listMode));
+    toggleBtn.textContent = listMode ? 'Показать схему' : 'Список имён (' + item.cells.size + ')';
+    scroller.hidden = listMode;
+    dialog.querySelector('.readerPan').hidden = listMode;
+    mobileList.innerHTML = listMode ? [...item.cells.keys()].map((id) => personButton(id)).join('') : '';
+    mobileList.hidden = !listMode;
+  });
   const slider = dialog.querySelector('.readerPan input');
   const range = () => scroller.scrollWidth - scroller.clientWidth;
   slider.addEventListener('input', () => {

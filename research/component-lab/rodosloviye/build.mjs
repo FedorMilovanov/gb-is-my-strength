@@ -38,7 +38,30 @@ assert.deepEqual(
 for (const line of sequences)
   for (const entry of line.occurrences) assert.equal(book[entry.sourcePersonId]?.uid, entry.personId);
 assert(!sequences[1].occurrences.some((e) => e.sourcePersonId === 'mary'));
-const source = { book, edges, sequences };
+const repositoryJSON = (path) => JSON.parse(readFileSync(join(root, 'data', path), 'utf8'));
+const timeline = repositoryJSON('atlas/generated/timeline-kings-prophets.json');
+const { united, israel, judah, empires, ...prophets } = timeline.lanes;
+const entries = Object.values(timeline.lanes).flat();
+const ids = new Set(entries.map((r) => r.id));
+assert.equal(ids.size, entries.length);
+assert.equal(united.length + israel.length + judah.length, timeline.stats.kings);
+assert.equal(Object.values(prophets).flat().length, timeline.stats.prophets);
+assert.equal(empires.length, timeline.stats.emperors);
+assert.equal(timeline.events.length, timeline.stats.events);
+assert.equal(new Set(timeline.events.map((e) => e.id)).size, timeline.events.length);
+for (const { id, start, end, label } of entries) {
+  assert(/^[a-z0-9-]+$/.test(id) && label && Number.isInteger(start) && Number.isInteger(end));
+  assert(start <= end && start >= timeline.range.start && end <= timeline.range.end);
+}
+for (const { id, year } of timeline.events)
+  assert(/^[a-z0-9-]+$/.test(id) && Number.isInteger(year) && year >= timeline.range.start && year <= timeline.range.end);
+// A separate reference index. Never import unreviewed edges or join people by display name.
+const published = new Map(people.map((p) => [book[p.id].uid, p.id]));
+const register = repositoryJSON('genealogy/v2/persons.json').map(({ id, ru, firstRef }) => {
+  assert(ru.name && firstRef.ru);
+  return [ru.name, firstRef.ru, Boolean(ru.review), published.get(id) || null];
+});
+const source = { book, edges, sequences, timeline, register };
 const fonts = [];
 for (const [family, file, weights] of [
   ['Inter', 'inter', [400, 600]],
@@ -74,7 +97,7 @@ const css = file('folio.css').replace(
   /url\((\w+\.webp)\)/g,
   (_, name) => 'url(data:image/webp;base64,' + readFileSync(join(dir, name)).toString('base64') + ')',
 );
-const js = ['model', 'plates', 'chapters', 'sculpture', 'app'].map((k) => file(k + '.js')).join('\n');
+const js = ['model', 'plates', 'atlas', 'kings', 'chapters', 'sculpture', 'app'].map((k) => file(k + '.js')).join('\n');
 const html = template
   .replace('/*STYLE*/', () => fonts.join('\n') + css)
   .replace('/*BOOK*/', () => JSON.stringify(source).replaceAll('<', '\\u003c'))
