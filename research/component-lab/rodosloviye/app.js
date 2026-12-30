@@ -194,7 +194,9 @@ function action(a){
   case 'path':return search(true);
   case 'info':return explain();
   case 'theme':theme=theme==='dark'?'light':'dark';try{localStorage.setItem('gb-folio-theme',theme)}catch{}tint();draw();return;
-  case 'reset':Object.assign(c,originalCam());break;
+  case 'above':c.tilt=c.tilt>.75?.1:1.27;break;
+  case 'layers':return modalOpen('Ветви семьи','<p>В каждой плоскости объединены дети, у которых в этом срезе указан один и тот же второй родитель. Если данных нет, ветвь оставлена отдельно.</p>'+book[view.id].children.map(k=>personButton(k,'<em>'+titleOrUnknown(k)+'</em>')).join(''),'info');
+  case 'reset':Object.assign(c,{...originalCam(),chapter:c.chapter});break;
   case 'plus':return zoom(1.24);
   case 'minus':return zoom(1/1.24);
   case 'left':c.yaw-=Math.PI/6;break;
@@ -207,6 +209,7 @@ document.addEventListener('click',ev=>{
  if(!el||clickOff&&stage.contains(el))return;
  const d=el.dataset;
  if(d.act)return action(d.act);
+ if(d.space!==undefined){move({cam:{...originalCam(),chapter:Number(d.space)}},false);return}
  if(d.mode&&d.mode!==view.mode)return move({mode:d.mode,ring:false,id:view.ring?'jacob':view.id},false);
  if(d.person&&known(d.person)){
   if(view.id===d.person&&!dialog.open){reader.focus();reader.scrollTop=0;return}
@@ -232,7 +235,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.matches('input,textarea,select')){if(e.key==='Enter')$('#results button')?.click();return}
  if(e.key==='/'&&!dialog.open){e.preventDefault();search();return}
  if(e.key==='Escape'&&!dialog.open&&(view.id||view.ring)){e.preventDefault();back();return}
- if(!stage.contains(e.target))return;
+ if(!stage.contains(e.target)||e.target.closest('.stepper'))return;
  if(e.target.matches('[role=button]')&&[' ','Enter'].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
  if(e.key==='+'||e.key==='=')return zoom(1.2);
  if(e.key==='-')return zoom(1/1.2);
@@ -250,7 +253,7 @@ const point=()=>{
  span:b?Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)):0};
 };
 stage.addEventListener('pointerdown',e=>{
- if(e.button)return;
+ if(e.button||e.target.closest('.stepper,.exhibit'))return;
  fingers.set(e.pointerId,e);gesture=point();clickOff=fingers.size>1;
 });
 stage.addEventListener('pointermove',e=>{
@@ -280,3 +283,4 @@ tint();writeState();draw();
 if(['matthew-1','luke-3'].includes(new URL(location.href).searchParams.get('cluster'))&&!view.id)gospel(true);
 addEventListener('resize',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>draw())});
 document.fonts.ready.then(()=>draw());
+function titleOrUnknown(k){const p=book[k],v=[p.mother,p.father].find(z=>z&&z!==view.id);return v?title(v):'Нет сведений о втором родителе'}
