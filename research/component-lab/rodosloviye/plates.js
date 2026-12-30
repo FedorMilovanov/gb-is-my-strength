@@ -668,6 +668,8 @@ function makeSheets() {
       { 2: 'david', 4: 'bathsheba' },
       { 1: 'solomon', 5: 'nathan_prince' },
       { 1: 'rehoboam', 5: 'mattatha' },
+      { 1: 'abijah', 5: 'menna' },
+      { 1: 'asa', 5: 'melea' },
     ]),
     spread(
       'Царская ветвь',
@@ -719,7 +721,15 @@ function sheetGraphic(sheet) {
     const dx = b.x - a.x,
       dy = b.y - a.y;
     let d = 'M' + a.x + ' ' + a.y;
-    if (from === 'jacob' && to === 'rachel' && sheet === sheets[3]) {
+    if (
+      (sheet === sheets[0] && ['adam', 'eve'].includes(from) && kind === 'parent') ||
+      (sheet === sheets[7] && ['david', 'bathsheba'].includes(from) && kind === 'parent')
+    ) {
+      const mother = other.role === 'mother';
+      const shift = mother ? 17 : -17;
+      const bus = a.y + (mother ? 63 : 41);
+      d += 'V' + bus + 'H' + (b.x + shift) + 'V' + b.y;
+    } else if (from === 'jacob' && to === 'rachel' && sheet === sheets[3]) {
       d += 'v38H' + b.x + 'v-38';
     } else if (!dy) {
       d += 'H' + b.x;
@@ -762,6 +772,15 @@ function sheetGraphic(sheet) {
         'note',
         13,
       );
+  }
+  if (sheet === sheets[7]) {
+    const x = width / 2;
+    labels += textAt(x, 175, 'ДВА ПЕРЕЧНЯ', 'rubric', 13);
+    labels += textAt(x, 225, 'Матфей', '', 23) + textAt(x, 254, 'Мф 1:6–7 · через Соломона', 'note', 15);
+    labels += line('M407 236H305', purple) + dot(305, 236, purple);
+    labels += textAt(x, 310, 'Лука', '', 23) + textAt(x, 339, 'Лк 3:31 · через Нафана', 'note', 15);
+    labels += line('M653 321H755', blue) + dot(755, 321, blue);
+    labels += textAt(x, 411, 'Продолжение на листах 9 и 11', 'note', 14);
   }
   for (const [id, { x, y }] of cells) {
     const p = book[id],

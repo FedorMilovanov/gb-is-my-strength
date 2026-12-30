@@ -64,6 +64,9 @@ async function check(browser, mobile, colorScheme) {
         position: view.cam.position,
         layer: view.cam.layer,
         ring: view.ring,
+        bare: !!view.cam.bare,
+        dialog: dialog.open ? modal : null,
+        story: dialog.open && modal === 'storybook' ? dialog.dataset.story : null,
       })),
     });
   };
@@ -121,6 +124,18 @@ async function check(browser, mobile, colorScheme) {
     coverage.people === 155 ? [155, 182, 81, 0] : [154, 181, 75, 1],
   );
   await snap('2d-overview');
+  await press('header [data-act=stories]');
+  await snap('story-abram');
+  await press('dialog [data-story=ruth]');
+  if (mobile && colorScheme === 'dark') await snap('story-ruth');
+  await press('dialog [data-story=jacob]');
+  if (!mobile && colorScheme === 'light') await snap('story-jacob');
+  await press('dialog details summary');
+  await press('dialog .familyLink');
+  assert.equal(await page.evaluate(() => view.id), 'jacob');
+  await back(null);
+  assert.equal(await el('dialog[open] details[open]').count(), 1);
+  await close();
   await press('#stage .seat[data-person=jacob]');
   assert.equal(await el('#reader h2').textContent(), 'Иаков');
   assert.equal(await el('#reader .kin').count(), 16);
@@ -128,6 +143,7 @@ async function check(browser, mobile, colorScheme) {
   await press('#reader .kin summary');
   assert.ok(await el('#reader .kin details[open] .proof').isVisible());
   await back(null);
+  assert.equal(await el('dialog[open]').count(), 0);
   await press('#chapters [data-act=ring]');
   assert.equal(await el('#stage g[data-person]').count(), 12);
   if (colorScheme === 'light') await snap('2d-ring');
@@ -137,6 +153,11 @@ async function check(browser, mobile, colorScheme) {
   await press('#chapters [data-act=home]');
   await press('#stage [data-run="3"]');
   assert.equal(await el('dialog .entry').count(), 12);
+  if (colorScheme === 'dark') await snap('2d-lineage');
+  await press('dialog .sideKin[data-person=ruth]');
+  assert.equal(await page.evaluate(() => view.id), 'ruth');
+  await back(null);
+  assert.equal(await el('dialog[open] .entry').count(), 12);
   await close();
   await press('#legend [data-act=sheets]');
   if (!mobile && colorScheme === 'light')
@@ -188,6 +209,10 @@ async function check(browser, mobile, colorScheme) {
   );
   assert.match(renderer, /WebGL 2/);
   await snap('3d-overview');
+  await press('#legend [data-act=leaves]');
+  assert.ok(await page.evaluate(() => view.cam.bare));
+  if (colorScheme === 'dark') await snap('3d-lines');
+  await press('#legend [data-act=leaves]');
   if (!mobile) {
     await page.mouse.move(640, 610);
     await page.mouse.down();
@@ -216,7 +241,7 @@ async function check(browser, mobile, colorScheme) {
   await press('#legend [data-act=above]');
   assert.ok(await page.evaluate(() => view.cam.tilt > 1));
   await back(null);
-  await press('[data-space="1"]');
+  await press('#legend [data-space="1"]');
   await snap('3d-comparison');
   const range = el('.stepper input');
   await range.focus();

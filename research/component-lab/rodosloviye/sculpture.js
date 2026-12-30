@@ -124,7 +124,7 @@ function grove(id, chapter, layer) {
         Array.from({ length: 181 }, (_, j) => {
           const t = j / 180;
           const a = solo ? t * 5.45 - 0.67 : t * 2.85 - 1.42;
-          const r = (solo ? 2.45 : 1.75) * Math.pow(Math.sin(pi * t), 0.56) * dir;
+          const r = (solo ? 2.45 : 2.04) * Math.pow(Math.sin(pi * t), 0.56) * dir;
           return [
             r * Math.cos(a) + joint[0] * t,
             start[1] + (joint[1] - start[1]) * t,
@@ -139,7 +139,7 @@ function grove(id, chapter, layer) {
       for (let k = 1; k < list.length - 2; k++) {
         const t = k / (list.length - 2),
           at = path[Math.round(t * 180)];
-        const featured = solo && (k === 1 || k % 8 === 0);
+        const featured = solo ? k === 1 || k % 8 === 0 : k === 1;
         const v = list[k];
         bud(v, at, mat, solo ? 0.078 : 0.05, featured ? 5 : 0, l.sourceRef.split(':')[0]);
         if (k % 3 === 1) {
@@ -163,7 +163,7 @@ function grove(id, chapter, layer) {
       N = [-0.19, -1.47, 0],
       B = [0.16, -0.55, 0.13],
       J = [-0.06, 0.24, 0.1],
-      D = [0, 1.08, -0.12],
+      D = [0, 1.36, -0.12],
       H = [0, 3.45, 0];
     const stem = [A, N, B, J, D];
     rootSystem(A);
@@ -246,14 +246,15 @@ function grove(id, chapter, layer) {
     lines.forEach((v, k) => {
       const a = (k / lines.length) * 2 * pi - 0.38;
       const to = [Math.cos(a) * 3.42, 0.84 + Math.cos(a * 2) * 0.38 + rand() * 0.42, Math.sin(a) * 3.23];
-      const mat = v === 'levi' ? 4 : k % 3 ? 2 : 3;
-      const branchPath = arch(J, to, mat, 0.052, 0.75);
-      for (let j = 0; j < 3; j++) {
+      const partner = book[v].mother;
+      const mat = partner === 'leah' ? 3 : partner === 'rachel' ? 2 : 5;
+      const branchPath = arch(J, to, mat, 0.052, Math.abs(to[0]) < 1.6 ? 0.46 : 0.73);
+      for (let j = 0; j < 2; j++) {
         const alt = branchPath[14 + 4 * j],
           r = 3.12 + rand() * 0.95,
-          b = a + (j - 1) * 0.34;
+          b = a + (j - 0.5) * 0.5;
         const tip = [r * Math.cos(b), to[1] + 0.03 + rand() * 0.68, r * Math.sin(b)];
-        arch(alt, tip, mat, 0.021, 0.69, 0.27);
+        if (Math.abs(tip[0]) > 1.45) arch(alt, tip, mat, 0.021, 0.64, 0.27);
       }
       bud(v, to, mat, 0.09, v === 'levi' || v === 'joseph' ? 7 : 2);
       if (v === 'levi') {
@@ -262,7 +263,7 @@ function grove(id, chapter, layer) {
         beads(['levi', ...downward('levi', 'moses').map((s) => s.id)], walk, 4, 2);
         bud('moses', end, 4, 0.086, 6);
       }
-      foliage(branchPath[16], mat, 0.38, 4);
+      if (Math.abs(to[0]) > 1.5) foliage(branchPath[16], mat, 0.35, 4);
     });
     gospels(D, H, false);
   } else {
@@ -572,6 +573,11 @@ function sculpture(stage, w, h, id, c, theme) {
   const dark = theme === 'dark',
     model = grove(id, c.chapter, c.layer),
     tiny = w < 620;
+  if (c.bare) {
+    model.leaves.length = 0;
+    // Remove only fine shoots. Genealogy routes, gospel strands and joints are invariant.
+    model.limbs = model.limbs.filter((l) => l.width > 0.026 || l.detail === 6);
+  }
   stage.replaceChildren();
   // Make the actual object taller in portrait, before meshing or projection.
   if (tiny) {
@@ -643,6 +649,12 @@ function sculpture(stage, w, h, id, c, theme) {
       );
   }
   if (!id && !c.chapter) {
+    $('#legend').insertAdjacentHTML(
+      'beforeend',
+      '<button class="leaves" aria-pressed="' +
+        !c.bare +
+        '" data-act="leaves" aria-label="Листва"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 18C1 6 13 7 20 3c1 10-2 19-15 15ZM3 22 15 10"/></svg><span>Листва</span></button>',
+    );
     const ids = ['noah', 'jacob', 'david'];
     const names = ['Народы от Ноя', 'Двенадцать сыновей', 'Дом Давида'];
     stage.insertAdjacentHTML(
@@ -660,7 +672,7 @@ function sculpture(stage, w, h, id, c, theme) {
               '</button>',
           )
           .join('') +
-        '<p>Поверните древо, чтобы увидеть ветви за стволом. Выберите имя для разбора семьи.</p></div>',
+        '<p>Поверните древо или скройте листву. Золотые узлы открывают семьи.</p><button class="branches" data-space="1"><small>От Давида ко Христу</small><span class="copper">Матфей</span><span class="turquoise">Лука</span></button></div>',
     );
   }
   const panel = stage.querySelector('.exhibit');
@@ -801,7 +813,7 @@ function sculpture(stage, w, h, id, c, theme) {
         !highlights.includes(m.name) &&
         ((!m.rank && c.z < 1.38) ||
           count >= (tiny ? (id ? 15 : 12) : 19) ||
-          (!id && !c.chapter && m.rank < (tiny ? 8 : 6) && c.z < 1.2))
+          (!id && !c.bare && !c.chapter && m.rank < (tiny ? 8 : 6) && c.z < 1.2))
       ) {
         el.hidden = true;
         continue;

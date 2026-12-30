@@ -1993,3 +1993,86 @@ dialog.spread {
     font-size: 11px;
   }
 }
+.space #legend > .leaves {
+  font: 600 12px var(--ui);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 0 12px;
+  background: var(--header);
+}
+.space #legend > .leaves[aria-pressed='true'] {
+  color: var(--green);
+}
+.space #legend > .leaves[aria-pressed='false'] {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.exhibit .branches small {
+  display: block;
+  color: var(--muted);
+  font: 12px var(--ui);
+  margin-bottom: 12px;
+}
+.exhibit .branches span {
+  width: auto;
+  margin-right: 14px;
+  color: var(--ink);
+  font: 600 13px var(--serif);
+}
+.branches span:before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  border-top: 3px solid #ca795b;
+  margin: 0 6px 3px 0;
+}
+.branches .turquoise:before {
+  border-color: #34929f;
+}
+@media (max-width: 980px) {
+  .space #legend > .leaves span {
+    display: none;
+  }
+  .space #legend > .leaves {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 365px) {
+  .space .viewAbove span {
+    display: none;
+  }
+  .space #legend .sectionToggle button {
+    padding-inline: 6px;
+  }
+}
+@media print {
+  #paper .spreadPage h2 {
+    margin-top: 11px;
+    font-size: 33px;
+  }
+  #paper .spreadPage .sheet {
+    height: 516px;
+  }
+  .pageHead,
+  .pageFoot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font: 600 12px var(--ui);
+    color: var(--gold);
+    border-bottom: 1px solid var(--rule);
+    padding: 6px 4px 10px;
+  }
+  .pageHead {
+    text-transform: uppercase;
+    letter-spacing: 1.75px;
+  }
+  .pageFoot {
+    padding: 10px 4px 4px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 0;
+  }
+}
