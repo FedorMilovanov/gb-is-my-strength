@@ -1,4 +1,5 @@
-<!doctype html>
+// Build-only document template. No standalone public page is emitted in the checkout.
+export const template = `<!doctype html>
 <html lang="ru" data-theme="light">
 <head>
 <meta charset="utf-8">
@@ -43,4 +44,4 @@
 'use strict';
 /*APP*/
 </script>
-</body></html>
+</body></html>`;

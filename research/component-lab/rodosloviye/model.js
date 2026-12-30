@@ -1,58 +1,245 @@
-const {book,edges,sequences}=JSON.parse(document.getElementById('book').textContent);
-const people=Object.values(book);
-const anchors=['adam','noah','abram','jacob','david','jesus'];
-const sons=['reuben','simeon','levi','judah','dan','naphtali','gad','asher','issachar','zebulun','joseph','benjamin'];
-const pictures=['Адам и Ева','После потопа','Семья Авраама','Сыновья Иакова','Дом Давида','Рождение Христа'];
-const readings={
- adam:'Бытие ведёт рассказ о семье Адама и Евы от Каина и Авеля к рождению Сифа. С имени Сифа начинается ряд поколений, который в пятой главе приводит к Ною.',
- noah:'После потопа повествование расходится по трём ветвям. За перечнем потомков Сима, Хама и Иафета следует отдельный ряд имён от Сима до Фарры, отца Аврама.',
- abram:'Бог обещал Аврааму потомство, когда у него ещё не было сына от Сарры. Матфей открывает родословие Христа именами Давида и Авраама, а затем начинает перечень с рождения Исаака.',
- isaac:'У Исаака и Ревекки родились близнецы Исав и Иаков. Продолжение обетования Аврааму связано с младшим из братьев, Иаковом (Быт 25:21–26, 28:1–4).',
- jacob:'Иаков получил имя Израиль после ночной борьбы у потока Иавок (Быт 32:22–30). В Быт 35:22–26 его двенадцать сыновей перечислены по матерям. Ветвь Иуды ведёт к Давиду, а в семье Левия мы встречаем Моисея и Аарона.',
- judah:'В благословении сыновей Иаков говорит Иуде о скипетре (Быт 49:8–12). Матфей называет Фамарь, мать Фареса и Зары, а дальше ведёт родословие через Фареса.',
- david:'Книга Руфи заканчивается рождением Овида и родословием до Давида. В Евангелиях именно у Давида два перечня расходятся. Матфей продолжает рассказ через Соломона, Лука восходит к Давиду через Нафана.',
- ruth:'Руфь пришла из Моава в Вифлеем вместе с Ноеминью. Её сын Овид стал отцом Иессея и дедом Давида. Матфей сохраняет имя Руфи в родословии Христа (Мф 1:5).',
- jesus:'В конце перечня Матфей меняет формулировку. Иосиф назван мужем Марии, от которой родился Иисус (Мф 1:16). Лука начинает с Иисуса и оговаривает, что Его считали сыном Иосифа (Лк 3:23).',
- joseph_nt:'Матфей ведёт родословие через Иакова к Иосифу, мужу Марии. В начале перечня Луки рядом с именем Иосифа стоит имя Илия. Оба текста нужно читать с учётом свидетельства о рождении Иисуса от Девы.',
- reu:'В родословии Сима Рагав назван между Фалеком и Серугом. В этом же порядке эти имена читаются, если проследить перечень Луки от предков ко Христу (Лк 3:35).',
- serug:'Серуг назван между Рагавом и Нахором. Этот Нахор был отцом Фарры, дедом Авраама и его брата Нахора (Быт 11:20–26).',
+const { book, edges, sequences } = JSON.parse(document.getElementById('book').textContent);
+const people = Object.values(book);
+const anchors = ['adam', 'noah', 'abram', 'jacob', 'david', 'jesus'];
+const sons = [
+  'reuben',
+  'simeon',
+  'levi',
+  'judah',
+  'dan',
+  'naphtali',
+  'gad',
+  'asher',
+  'issachar',
+  'zebulun',
+  'joseph',
+  'benjamin',
+];
+// Reading notes for the prototype. They never enter the publishable data.
+const readings = {
+  eve: 'Адам дал жене имя Ева, назвав её матерью всех живущих (Быт 3:20). В рассказе о рождении Сифа Ева вспоминает Авеля. С этой новой ветви начинается родословие пятой главы Бытия.',
+  cain: 'Каин, первый сын Адама и Евы, возделывал землю. Бытие рассказывает о его приношении, убийстве брата Авеля и уходе от лица Господа (Быт 4:1–16). Дальнейшая семья Каина в этот срез не включена.',
+  abel: 'Авель пас овец. Рассказ о его жертве и смерти от руки брата Каина предшествует рождению Сифа. Ева вновь называет имя Авеля, когда объясняет имя Сифа (Быт 4:2–10, 25).',
+  seth: 'Ева назвала сына Сифом, вспоминая убитого Авеля. Составитель Бытия возвращается к рождению Сифа, когда начинает отсчитывать поколения от Адама к Ною (Быт 4:25–5:6).',
+  methuselah:
+    'В пятой главе Бытия Мафусал стоит между Енохом и Ламехом, отцом Ноя. Указанная в тексте продолжительность его жизни — 969 лет (Быт 5:21–27).',
+  eber: 'Ветвь Евера продолжается через Фалека. В Быт 10:25 рядом с Фалеком назван и его брат Иоктан, чья семья в этом срезе не развёрнута.',
+  peleg:
+    'Рассказ о Фалеке связан с разделением земли (Быт 10:25). В родословии одиннадцатой главы он назван между Евером и Рагавом (Быт 11:16–20).',
+  shem: 'После общего перечня сыновей Ноя книга Бытия снова начинает родословие с Сима (Быт 11:10). Из пяти названных сыновей Сима в этой части повествования прослеживается семья Арфаксада.',
+  japheth:
+    'Перечень народов в Быт 10 открывают семь сыновей Иафета. В самом тексте рассказ продолжается потомками Гомера и Иавана. Здесь показано первое поколение (Быт 10:2–5).',
+  ham: 'Быт 10:6 называет четырёх сыновей Хама. В рассказе после потопа слова Ноя о проклятии обращены к Ханаану (Быт 9:25).',
+  canaan:
+    'Ханаан — один из четырёх сыновей Хама. В Быт 9:25 к нему обращены слова Ноя. О его потомках и границах их земли сказано в Быт 10:15–19.',
+  nimrod:
+    'Рассказ о Нимроде прерывает череду имён в перечне потомков Хама. Он назван сыном Хуса и описан как сильный охотник. Среди первых городов его царства упомянут Вавилон (Быт 10:8–10).',
+  cainan_2:
+    'В Лк 3:36 Каинан назван между Салой и Арфаксадом. В соответствующей строке масоретского текста Быт 11:12 этого имени нет. Оба чтения можно увидеть, открыв перечень Луки и третий лист схемы. Другой Каинан, сын Еноса, упомянут в Лк 3:37.',
+  sarah:
+    'Сарра родила Исаака в старости. В её словах о рождении сына возвращается образ смеха, прозвучавший ещё при обещании его рождения (Быт 18:9–15, 21:1–7).',
+  rebekah:
+    'Дочь Вафуила и сестра Лавана, Ревекка пришла в семью Исаака из дома родных Авраама. Через неё две ветви семьи Фарры вновь соединяются в рассказе о близнецах Исаве и Иакове (Быт 24, 25:19–26).',
+  leah: 'Лия, дочь Лавана и сестра Рахили, была женой Иакова. Среди её сыновей Быт 35:23 называет Левия и Иуду. От одного в этой схеме можно пройти к Моисею, от другого — к Давиду.',
+  rachel:
+    'Рахиль была младшей дочерью Лавана и женой Иакова. В рассказе о рождении Иосифа она просит ещё одного сына. Второй, Вениамин, родился на пути к Ефрафе (Быт 30:22–24, 35:16–20).',
+  levi: 'Левий — сын Иакова и Лии. Родословие в Исх 6:16–25 ведёт читателя через Каафа и Амрама к Аарону и Моисею, а затем продолжает священническую ветвь через Елеазара к Финеесу.',
+  joseph:
+    'Иосиф, сын Иакова и Рахили, был продан братьями и оказался в Египте. Когда голод привёл братьев к нему, Иосиф объяснил им смысл пережитого как Божье попечение об их семье (Быт 37, 45:4–11).',
+  moses:
+    'Исход прерывает рассказ о призвании Моисея и Аарона родословием их дома (Исх 6:14–27). Оба принадлежат к семье Амрама и Иохаведы из колена Левия. Их сестра Мариам названа рядом с ними в Чис 26:59.',
+  boaz: 'Вооз взял Руфь в жёны после того, как у городских ворот был решён вопрос о выкупе наследства. В конце книги Руфи его имя входит в родословие Давида (Руфь 4:1–22).',
+  amminadab:
+    'В конце книги Руфи Аминадав стоит между Арамом и Наассоном (Руфь 4:19–20). В Исх 6:23 его дочь Елисавета названа женой Аарона и сестрой Наассона.',
+  solomon:
+    'Соломон, сын Давида и Вирсавии, унаследовал престол и построил храм в Иерусалиме. Его имя открывает царскую ветвь после Давида у Матфея (Мф 1:6–7).',
+  nathan_prince:
+    'Нафан и Соломон названы среди сыновей Давида, родившихся в Иерусалиме (1 Пар 3:5). От Маттафы Лука поднимается через Нафана к Давиду (Лк 3:31). Матфей продолжает родословие через Соломона.',
+  joram:
+    'В Мф 1:8 за Иорамом сразу назван Озия. При сравнении с 1 Пар 3:11–12 видно, что в этом месте Матфей опускает три царских имени. Линия отмечает порядок в перечне.',
+  jeconiah:
+    'Матфей связывает имя Иехонии с переселением в Вавилон. В следующей строке от Иехонии начинается ряд имён после переселения (Мф 1:11–12).',
+  zerubbabel:
+    'Матфей называет Зоровавеля между Салафиилем и Авиудом (Мф 1:12–13). Имя Зоровавеля встречается и у Луки, но рядом с ним там стоит имя Рисы. В срезе эти упоминания хранятся раздельно.',
+  zerubbabel_lk:
+    'В Лк 3:27 за именем Рисы идут имена Зоровавеля и Салафииля. Сходная пара есть и у Матфея. Проект сохраняет две записи, чтобы можно было сверить контекст каждой.',
+  shealtiel:
+    'У Матфея после переселения в Вавилон Иехония назван перед Салафиилем. Следующим в этом перечне стоит Зоровавель (Мф 1:12). У Луки рядом с Салафиилем встречается другое имя, Нирий.',
+  shealtiel_lk:
+    'Лука поднимается от Зоровавеля через Салафииля к Нирию (Лк 3:27). В перечне Матфея перед Салафиилем назван Иехония. Две записи разделены, вопрос об их тождестве оставлен открытым.',
+  adam: 'Бытие ведёт рассказ о семье Адама и Евы от Каина и Авеля к рождению Сифа. С имени Сифа начинается ряд поколений, который в пятой главе приводит к Ною.',
+  noah: 'После потопа повествование расходится по трём ветвям. За перечнем потомков Сима, Хама и Иафета следует отдельный ряд имён от Сима до Фарры, отца Аврама.',
+  abram:
+    'Бог обещал Аврааму потомство, когда у него ещё не было сына от Сарры. Матфей открывает родословие Христа именами Давида и Авраама, а затем начинает перечень с рождения Исаака.',
+  isaac:
+    'У Исаака и Ревекки родились близнецы Исав и Иаков. Продолжение обетования Аврааму связано с младшим из братьев, Иаковом (Быт 25:21–26, 28:1–4).',
+  jacob:
+    'Иаков получил имя Израиль после ночной борьбы у потока Иавок (Быт 32:22–30). В Быт 35:22–26 его двенадцать сыновей перечислены по матерям. Ветвь Иуды ведёт к Давиду, а в семье Левия мы встречаем Моисея и Аарона.',
+  judah:
+    'В благословении сыновей Иаков говорит Иуде о скипетре (Быт 49:8–12). Матфей называет Фамарь, мать Фареса и Зары, а дальше ведёт родословие через Фареса.',
+  david:
+    'Книга Руфи заканчивается рождением Овида и родословием до Давида. В Евангелиях именно у Давида два перечня расходятся. Матфей продолжает рассказ через Соломона, Лука восходит к Давиду через Нафана.',
+  ruth: 'Руфь пришла из Моава в Вифлеем вместе с Ноеминью. Её сын Овид стал отцом Иессея и дедом Давида. Матфей сохраняет имя Руфи в родословии Христа (Мф 1:5).',
+  jesus:
+    'В конце перечня Матфей меняет формулировку. Иосиф назван мужем Марии, от которой родился Иисус (Мф 1:16). Лука начинает с Иисуса и оговаривает, что Его считали сыном Иосифа (Лк 3:23).',
+  joseph_nt:
+    'Матфей ведёт родословие через Иакова к Иосифу, мужу Марии. В начале перечня Луки рядом с именем Иосифа стоит имя Илия. Оба текста нужно читать с учётом свидетельства о рождении Иисуса от Девы.',
+  reu: 'В родословии Сима Рагав назван между Фалеком и Серугом. В этом же порядке эти имена читаются, если проследить перечень Луки от предков ко Христу (Лк 3:35).',
+  serug:
+    'Серуг назван между Рагавом и Нахором. Этот Нахор был отцом Фарры, дедом Авраама и его брата Нахора (Быт 11:20–26).',
 };
-const escapeHTML=x=>String(x??'').replace(/[<>"'&]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const title=id=>escapeHTML(book[id].name.ru);
-const short=id=>escapeHTML(book[id].name.ru.split(' (')[0]);
-const verified=e=>e.evidence.refsStatus==='editorially-reviewed';
-const interpretation=e=>e.evidence.assertion==='editorial-harmonization';
-const conflict=e=>!book.nahor_haran && e.from==='nahor_serug' && e.to==='bethuel';
-const status=e=>conflict(e)?'Требуется исправление':interpretation(e)?'Толкование':verified(e)?'Сверено':'Ожидает сверки';
-const index=new Map(people.map(p=>[p.id,[]]));
-for(const e of edges){
-  index.get(e.from).push({e,id:e.to});
-  index.get(e.to).push({e,id:e.from});
+const escapeHTML = (x) =>
+  String(x ?? '').replace(
+    /[<>"'&]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
+const title = (id) => escapeHTML(book[id].name.ru);
+const short = (id) => escapeHTML(book[id].name.ru.split(' (')[0]);
+const verified = (e) => e.evidence.refsStatus === 'editorially-reviewed';
+const interpretation = (e) => e.evidence.assertion === 'editorial-harmonization';
+const conflict = (e) => !book.nahor_haran && e.from === 'nahor_serug' && e.to === 'bethuel';
+const status = (e) =>
+  conflict(e)
+    ? 'Требуется исправление'
+    : interpretation(e)
+      ? 'Толкование'
+      : verified(e)
+        ? 'Сверено'
+        : 'Ожидает сверки';
+const index = new Map(people.map((p) => [p.id, []]));
+for (const e of edges) {
+  index.get(e.from).push({ e, id: e.to });
+  index.get(e.to).push({ e, id: e.from });
 }
-function label(e,id) {
- if(e.kind==='legal-parent')return id===e.from?'Законный отец':'Сын по закону';
- if(e.kind==='spouse')return book[id].gender==='f'?'Жена':'Муж';
- if(id===e.from)return e.role==='mother'?'Мать':'Отец';
- return book[id].gender==='f'?'Дочь':'Сын';
+function label(e, id) {
+  if (conflict(e)) return 'Спорная запись';
+  if (interpretation(e)) return id === e.from ? 'Отец по толкованию' : 'Дочь по толкованию';
+  if (
+    e.evidence.assertion === 'explicit-genealogical-text' &&
+    !['abram', 'isaac', 'jacob', 'judah', 'david', 'boaz', 'obed', 'jesse'].includes(e.from)
+  )
+    return id === e.from ? 'Предок в перечне' : 'Потомок в перечне';
+  if (e.kind === 'legal-parent') return id === e.from ? 'Законный отец' : 'Сын по закону';
+  if (e.kind === 'spouse') return book[id].gender === 'f' ? 'Жена' : 'Муж';
+  if (id === e.from) return e.role === 'mother' ? 'Мать' : 'Отец';
+  return book[id].gender === 'f' ? 'Дочь' : 'Сын';
 }
-function route(a,b,accept=()=>true){
- const paths=new Map([[a,[]]]);
- for(const [id,path] of paths){
-  if(id===b)return path;
-  for(const step of index.get(id)) if(!paths.has(step.id)&&!conflict(step.e)&&accept(step.e,id))paths.set(step.id,[...path,step]);
- }
- return null;
+function route(a, b, accept = () => true) {
+  const paths = new Map([[a, []]]);
+  for (const [id, path] of paths) {
+    if (id === b) return path;
+    for (const step of index.get(id))
+      if (!paths.has(step.id) && !conflict(step.e) && accept(step.e, id)) paths.set(step.id, [...path, step]);
+  }
+  return null;
 }
-const downward=(a,b)=>route(a,b,(e,id)=>e.kind==='parent'&&e.from===id&&!interpretation(e));
-const occurrence=(line,id)=>line.occurrences.find(o=>o.sourcePersonId===id);
-const known=q=>people.find(p=>p.id===q||p.uid===q)?.id;
-const sequenceIds=line=>line.occurrences.map(o=>o.sourcePersonId);
-const normalize=q=>q.toLocaleLowerCase('ru').replaceAll('ё','е').replace(/\p{M}/gu,'').trim();
-function findPeople(query){
- const q=normalize(query);
- const scored=people.map(p=>{
- const n=normalize(p.name.ru);
- return [n===q?0:n.startsWith(q)?1:normalize([n,p.name.he,p.name.greek,p.name.altName,p.name.birthName,p.ref,p.first,p.id].join(' ')).includes(q)?2:3,p];
- });
- return scored.filter(([score])=>score<3).sort(([a],[b])=>a-b).map(([,p])=>p);
+const downward = (a, b) => route(a, b, (e, id) => e.kind === 'parent' && e.from === id && !interpretation(e));
+const occurrence = (line, id) => line.occurrences.find((o) => o.sourcePersonId === id);
+const known = (q) => people.find((p) => p.id === q || p.uid === q)?.id;
+const sequenceIds = (line) => line.occurrences.map((o) => o.sourcePersonId);
+const normalize = (q) => q.toLocaleLowerCase('ru').replaceAll('ё', 'е').replace(/\p{M}/gu, '').trim();
+function findPeople(query) {
+  const q = normalize(query);
+  const scored = people.map((p) => {
+    const n = normalize(p.name.ru);
+    return [
+      n === q
+        ? 0
+        : n.startsWith(q)
+          ? 1
+          : normalize(
+                [n, p.name.he, p.name.greek, p.name.altName, p.name.birthName, p.ref, p.first, p.id].join(
+                  ' ',
+                ),
+              ).includes(q)
+            ? 2
+            : 3,
+      p,
+    ];
+  });
+  return scored
+    .filter(([score]) => score < 3)
+    .sort(([a], [b]) => a - b)
+    .map(([, p]) => p);
 }
+
+// Keep the textual order and source inflection visible even for people whose
+// only surviving entry here is a name in an enumeration.
+function reading(id) {
+  const p = book[id];
+  if (readings[id]) return readings[id];
+  const kin = ['shem', 'ham', 'japheth'].find((k) => book[k].children.includes(id));
+  if (kin) {
+    const passage = { shem: 'Быт 10:22', ham: 'Быт 10:6', japheth: 'Быт 10:2' }[kin];
+    const father = { shem: 'Сима', ham: 'Хама', japheth: 'Иафета' }[kin];
+    const names = book[kin].children.filter((x) => x !== id).map((k) => book[k].name.ru.split(' (')[0]);
+    const extra =
+      id === 'cush' ? ' Ниже в том же перечне отдельно рассказано о его сыне Нимроде (Быт 10:8–12).' : '';
+    return (
+      'В перечне народов это имя стоит среди сыновей ' +
+      father +
+      ' (' +
+      passage +
+      '). Рядом названы ' +
+      names.slice(0, -1).join(', ') +
+      ' и ' +
+      names.at(-1) +
+      '.' +
+      extra
+    );
+  }
+  const source = p.significance || '';
+  const generic = /^В (Лк |Лукановой |Матфеевой |мессианской )/.test(source);
+  if (!generic && source.length > 70) return source;
+  const notes = sequences
+    .map((line, i) => {
+      const list = line.occurrences;
+      const n = list.findIndex((t) => t.sourcePersonId === id);
+      if (n <= 0 || n === list.length - 1) return '';
+      return (
+        'У ' +
+        (i ? 'Луки' : 'Матфея') +
+        ' (' +
+        list[n].ref +
+        ') имя дано в форме «' +
+        list[n].sourceForm +
+        '». В порядке текста перед ним стоит ' +
+        list[n - 1].name +
+        ', следом — ' +
+        list[n + 1].name +
+        '.'
+      );
+    })
+    .filter(Boolean);
+  if (notes.length) return [generic ? '' : source, ...notes].filter(Boolean).join(' ');
+  if (sons.includes(id)) {
+    const mother = p.mother
+      ? 'Мать — ' + book[p.mother].name.ru + '.'
+      : 'В этом срезе связь с матерью пока не указана.';
+    return 'Один из двенадцати сыновей Иакова (Быт 35:22–26). ' + mother + ' ' + source;
+  }
+  const parent = p.father && book[p.father] && (id !== 'bethuel' || book.nahor_haran);
+  return source + (parent ? ' В предыдущем поколении этой ветви — ' + book[p.father].name.ru + '.' : '');
+}
+
+function otherParent(parent, step) {
+  if (step.e.kind !== 'parent' || interpretation(step.e)) return 'unknown';
+  const other = index
+    .get(step.id)
+    .find(
+      ({ e }) =>
+        e.kind === 'parent' && e.to === step.id && e.from !== parent && !conflict(e) && !interpretation(e),
+    );
+  return other?.id || 'unknown';
+}
+function layersFor(parent) {
+  const groups = new Map();
+  for (const step of index.get(parent)) {
+    if (step.e.from !== parent || step.e.kind !== 'parent' || conflict(step.e)) continue;
+    const key = otherParent(parent, step);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(step.id);
+  }
+  return groups;
+}
+const layerName = (k) => (k === 'unknown' ? 'Нет записи' : title(k));

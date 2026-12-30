@@ -1,303 +1,799 @@
-const icons={
- branch:'M12 3v6M4 16v-4h16v4M12 12v4M9 3h6v5H9zM2 16h4v4H2zM10 16h4v4h-4zM18 16h4v4h-4z',
- cube:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
- search:'M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0M16 16l5 5',
- sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
- moon:'M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z',
- close:'M6 6l12 12M6 18L18 6',back:'M20 12H4m7-7-7 7 7 7', right:'m9 6 6 6-6 6',
- print:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1',
- info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M11 11h1v5m-1 0h2m-1-9v.4',
- book:'M2 5Q7 3 12 6Q17 3 22 5v14q-5-2-10 1-5-3-10-1zM12 6v14m3-10 4-1M5 9l4 1',
- ring:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 3v6m0 6v6M3 12h6m6 0h6M6 6l4 4m4 4 4 4M6 18l4-4m4-4 4-4M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
- path:'M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M9 6h9a3 3 0 1 1 0 6H6a3 3 0 1 0 0 6h9',
- list:'M8 5h13M3 5h.3M8 12h13M3 12h.3M8 19h13M3 19h.3',plus:'M5 12h14M12 5v14',minus:'M5 12h14',
- reset:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
- turn:'M4 12C-1 6 18 4 21 10s-11 9-16 5m5-2-5 2 3 4',prev:'M19 12H5m6-6-6 6 6 6',next:'M5 12h14m-6-6 6 6-6 6',
- crown:'M4 16 2 6l6 5 4-8 4 8 6-5-2 10H4zm1 3h14', tent:'M3 19 12 4l9 15H3Zm9-15v15m-4 0 4-7 4 7M2 16l3 3m17-3-3 3',
+const icons = {
+  branch: 'M12 3v6M4 16v-4h16v4M12 12v4M9 3h6v5H9zM2 16h4v4H2zM10 16h4v4h-4zM18 16h4v4h-4z',
+  cube: 'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
+  search: 'M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0M16 16l5 5',
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  moon: 'M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z',
+  close: 'M6 6l12 12M6 18L18 6',
+  back: 'M20 12H4m7-7-7 7 7 7',
+  right: 'm9 6 6 6-6 6',
+  print: 'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1',
+  info: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M11 11h1v5m-1 0h2m-1-9v.4',
+  book: 'M2 5Q7 3 12 6Q17 3 22 5v14q-5-2-10 1-5-3-10-1zM12 6v14m3-10 4-1M5 9l4 1',
+  ring: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 3v6m0 6v6M3 12h6m6 0h6M6 6l4 4m4 4 4 4M6 18l4-4m4-4 4-4M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  path: 'M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M9 6h9a3 3 0 1 1 0 6H6a3 3 0 1 0 0 6h9',
+  list: 'M8 5h13M3 5h.3M8 12h13M3 12h.3M8 19h13M3 19h.3',
+  plus: 'M5 12h14M12 5v14',
+  minus: 'M5 12h14',
+  reset: 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  turn: 'M4 12C-1 6 18 4 21 10s-11 9-16 5m5-2-5 2 3 4',
+  prev: 'M19 12H5m6-6-6 6 6 6',
+  next: 'M5 12h14m-6-6 6 6-6 6',
+  crown: 'M4 16 2 6l6 5 4-8 4 8 6-5-2 10H4zm1 3h14',
+  tent: 'M3 19 12 4l9 15H3Zm9-15v15m-4 0 4-7 4 7M2 16l3 3m17-3-3 3',
 };
-function icon(k,size=19){
- return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>';
+function icon(k, size = 19) {
+  return (
+    '<svg aria-hidden="true" width="' +
+    size +
+    '" height="' +
+    size +
+    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+    icons[k] +
+    '"/></svg>'
+  );
 }
-function treeSeal(){
- let s='<svg viewBox="-25 -26 50 52" width="42" height="46" aria-hidden="true" fill="currentColor"><circle cy="-3" r="20.5" stroke="currentColor" fill="none" stroke-width=".7"/>';
- const sprout=(x,y,a,l,n)=>{
- let u=x+Math.sin(a)*l,v=y-Math.cos(a)*l;
- s+='<path d="M'+x+' '+y+' Q'+(x+Math.sin(a*.85)*l*.65)+' '+(y-Math.cos(a)*l*.64)+' '+u+' '+v+'" stroke="currentColor" fill="none" stroke-width="'+(.45+n*.43)+'"/>';
- if(n)for(let k of [-1,1])sprout(u,v,a+k*(.46+n*.055),l*.71,n-1);
- else s+='<ellipse cx="'+u+'" cy="'+v+'" rx="1.2" ry="2.55" transform="rotate('+(a*57)+' '+u+' '+v+')"/>';
- };
- for(let i of [-1,0,1])sprout(0,8,i*.82,10.5,3);
- return s+'<path d="M-1.5 3Q0 17-11 19Q-2 17 0 15Q3 18 11 19Q0 16 1.5 3Z"/></svg>';
+function treeSeal() {
+  let s =
+    '<svg viewBox="-25 -26 50 52" width="42" height="46" aria-hidden="true" fill="currentColor"><circle cy="-3" r="20.5" stroke="currentColor" fill="none" stroke-width=".7"/>';
+  const sprout = (x, y, a, l, n) => {
+    let u = x + Math.sin(a) * l,
+      v = y - Math.cos(a) * l;
+    s +=
+      '<path d="M' +
+      x +
+      ' ' +
+      y +
+      ' Q' +
+      (x + Math.sin(a * 0.85) * l * 0.65) +
+      ' ' +
+      (y - Math.cos(a) * l * 0.64) +
+      ' ' +
+      u +
+      ' ' +
+      v +
+      '" stroke="currentColor" fill="none" stroke-width="' +
+      (0.45 + n * 0.43) +
+      '"/>';
+    if (n) for (let k of [-1, 1]) sprout(u, v, a + k * (0.46 + n * 0.055), l * 0.71, n - 1);
+    else
+      s +=
+        '<ellipse cx="' +
+        u +
+        '" cy="' +
+        v +
+        '" rx="1.2" ry="2.55" transform="rotate(' +
+        a * 57 +
+        ' ' +
+        u +
+        ' ' +
+        v +
+        ')"/>';
+  };
+  for (let i of [-1, 0, 1]) sprout(0, 8, i * 0.82, 10.5, 3);
+  return s + '<path d="M-1.5 3Q0 17-11 19Q-2 17 0 15Q3 18 11 19Q0 16 1.5 3Z"/></svg>';
 }
-function portrait(id,d){
- let i=anchors.indexOf(id);
- return '<span aria-hidden="true" class="portrait '+(i<0?'monogram':'')+'" style="--diameter:'+d+'px;--slot:'+i%3*50+'% '+(i>=3?100:0)+'%">'+(i<0?short(id).slice(0,1):'')+'</span>';
+const cameos = ['sarah', 'isaac', 'rebekah', 'leah', 'rachel', 'moses'];
+const pictured = (id) => anchors.includes(id) || cameos.includes(id);
+function portrait(id, d) {
+  const additional = cameos.includes(id);
+  const i = (additional ? cameos : anchors).indexOf(id);
+  return (
+    '<span aria-hidden="true" class="portrait ' +
+    (i < 0 ? 'monogram' : additional ? 'second' : '') +
+    '" style="--diameter:' +
+    d +
+    'px;--slot:' +
+    (i % 3) * 50 +
+    '% ' +
+    (i >= 3 ? 100 : 0) +
+    '%">' +
+    (i < 0 ? short(id).slice(0, 1) : '') +
+    '</span>'
+  );
 }
-const reference=id=>id==='jesus'?'Мф 1:16':escapeHTML(book[id].first);
-function seat(id,x,y,d,size,caption=true){
- const p=book[id];
- return '<button class="seat" data-person="'+id+'" aria-label="'+title(id)+', '+reference(id)+'" style="left:'+x+'px;top:'+y+'px;--size:'+size+'px">'+portrait(id,d)+(caption?'<span class="caption"><strong>'+title(id)+'</strong><b lang="he" dir="rtl">'+escapeHTML(p.name.he)+'</b><small>'+reference(id)+'</small></span>':'')+'</button>';
+const reference = (id) => (id === 'jesus' ? 'Мф 1:16' : escapeHTML(book[id].first));
+function seat(id, x, y, d, size, caption = true) {
+  const p = book[id];
+  return (
+    '<button class="seat" data-person="' +
+    id +
+    '" aria-label="' +
+    title(id) +
+    ', ' +
+    reference(id) +
+    '" style="left:' +
+    x +
+    'px;top:' +
+    y +
+    'px;--size:' +
+    size +
+    'px">' +
+    portrait(id, d) +
+    (caption
+      ? '<span class="caption"><strong>' +
+        title(id) +
+        '</strong><b lang="he" dir="rtl">' +
+        escapeHTML(p.name.he) +
+        '</b><small>' +
+        reference(id) +
+        '</small></span>'
+      : '') +
+    '</button>'
+  );
 }
-const svgOpen=(w,h)=>'<svg class="chart" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">';
-const line=(d,c='var(--line)',cl='')=>'<path class="wire '+cl+'" style="color:'+c+'" d="'+d+'"/>';
-const dot=(x,y,c,r=3.1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="dot" style="color:'+c+'"/>';
-const textAt=(x,y,t,cls='',size)=>'<text class="'+cls+'" x="'+x+'" y="'+y+'" '+(size?'style="font-size:'+size+'px"':'')+'>'+t+'</text>';
-const hit=(attrs,x,y,w,h,body,aria)=>'<g role="button" tabindex="0" '+attrs+' aria-label="'+escapeHTML(aria)+'"><rect class="hit" rx="6" x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'"/>'+body+'</g>';
-const kid=(id,x,y,w=100,fs=15,sub='',color='var(--ink)',height=34)=>hit('data-person="'+id+'"',x,y,w,height,'<g style="color:'+color+'">'+textAt(x,y-(sub?9:0),short(id),'',fs)+(sub?textAt(x,y+13,escapeHTML(sub),'note',11):'')+'</g>',book[id].name.ru+' · '+book[id].first);
-const green='var(--green)',wine='var(--wine)',gold='var(--line)',purple='var(--purple)',blue='var(--blue)';
-function connection(a,b){
- const e=index.get(a).find(s=>s.id===b)?.e;
- return !e?'':e.kind==='spouse'?'spouse'+(!verified(e)?' unconfirmed':''):e.kind==='legal-parent'?'legal':!verified(e)||interpretation(e)?'waiting':'';
+const svgOpen = (w, h) =>
+  '<svg class="chart" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">';
+const line = (d, c = 'var(--line)', cl = '') =>
+  '<path class="wire ' + cl + '" style="color:' + c + '" d="' + d + '"/>';
+const dot = (x, y, c, r = 3.1) =>
+  '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" class="dot" style="color:' + c + '"/>';
+const textAt = (x, y, t, cls = '', size) =>
+  '<text class="' +
+  cls +
+  '" x="' +
+  x +
+  '" y="' +
+  y +
+  '" ' +
+  (size ? 'style="font-size:' + size + 'px"' : '') +
+  '>' +
+  t +
+  '</text>';
+const hit = (attrs, x, y, w, h, body, aria) =>
+  '<g role="button" tabindex="0" ' +
+  attrs +
+  ' aria-label="' +
+  escapeHTML(aria) +
+  '"><rect class="hit" rx="6" x="' +
+  (x - w / 2) +
+  '" y="' +
+  (y - h / 2) +
+  '" width="' +
+  w +
+  '" height="' +
+  h +
+  '"/>' +
+  body +
+  '</g>';
+const kid = (id, x, y, w = 100, fs = 15, sub = '', color = 'var(--ink)', height = 34) =>
+  hit(
+    'data-person="' + id + '"',
+    x,
+    y,
+    w,
+    height,
+    '<g style="color:' +
+      color +
+      '">' +
+      textAt(x, y - (sub ? 9 : 0), short(id), '', fs) +
+      (sub ? textAt(x, y + 13, escapeHTML(sub), 'note', 11) : '') +
+      '</g>',
+    book[id].name.ru + ' · ' + book[id].first,
+  );
+const green = 'var(--green)',
+  wine = 'var(--wine)',
+  gold = 'var(--line)',
+  purple = 'var(--purple)',
+  blue = 'var(--blue)';
+function connection(a, b) {
+  const e = index.get(a).find((s) => s.id === b)?.e;
+  return !e
+    ? ''
+    : e.kind === 'spouse'
+      ? 'spouse' + (!verified(e) ? ' unconfirmed' : '')
+      : e.kind === 'legal-parent'
+        ? 'legal'
+        : !verified(e) || interpretation(e)
+          ? 'waiting'
+          : '';
 }
-function overview(w,h){
- const phone=h>w*.875;
- const pos=[.082,.241,.395,.557,.72,.911];
- const dy=phone?h/6:0;
- const r=Math.min(phone?Math.min(w*.085,dy*.292):w*.037,h*.091,61);
- const d=r*2,cy=h*.465;
- let s=svgOpen(w,h),faces='';
- const loc=i=>phone?[w*.412,dy*(i+.5)]:[pos[i]*w,cy];
- 
- for(let i=0;i<6;i++){
-  const id=anchors[i],[x,y]=loc(i),[u,v]=loc(i+1);
-  const c=[wine,blue,green,green,purple,gold][i];
-  const fs=phone?Math.min(16,w*.038):Math.max(10.5,Math.min(18,w*.0135));
-  if(i<4){
-   const mx=(x+u)/2,my=(y+v)/2;
-   s+=line('M'+x+' '+y+' L'+u+' '+v,gold);
-   const length=downward(id,anchors[i+1]).length-1;
-   let badge=phone?8:Math.min(16,w*.012);
-   s+=hit('data-run="'+i+'"',mx,my,phone?35:50,phone?Math.max(26,dy-2*r-5):42,
-    dot(mx,my,gold,badge)+textAt(mx,my+.6,phone?'⋯':'+'+length,'count',phone?11:Math.min(13,w*.01)),
-    'Раскрыть пропущенные имена, '+length);
-  }
-  faces+=seat(id,x,y,d,Math.min(w*.024,h*.071,37)*(id==='jesus'?.83:1),!phone);
-  if(phone){
-   let tx=(x-r-9)*.5;
-   let name=id==='jesus'?'Иисус Христос':short(id);
-   s+=hit('data-person="'+id+'"',tx,y,tx*1.94,dy*.83,
-    textAt(tx,y-6,name,'',Math.min(w*(i===5?.033:.043),18))+textAt(tx,y+14,reference(id),'note',Math.min(12,w*.03)),book[id].name.ru);
-   const branches=[['cain','abel','seth'],['shem','ham','japheth'],['sarah','isaac'],['judah','levi'],['solomon','nathan_prince'],['mary','joseph_nt']][i];
-   if(i===4){
-     for (const [sign,tone] of [[-1,purple],[1,blue]])s+=line('M'+x+' '+y+' Q'+(x+sign*dy*.52)+' '+(y+dy*.5)+' '+x+' '+v,tone);
-     s+=hit('data-act="gospel"',x,y+dy/2,36,25,dot(x,y+dy/2,gold,9)+textAt(x,y+dy/2,'⋯','count',11),'Сопоставить Евангелия');
-   }
-   const tx2=w*.789;
-   branches.forEach((b,j)=>{
-    let yy=y+(j-(branches.length-1)/2)*Math.min(dy*.29,34)-(i===3?dy*.125:0);
-    s+=line('M'+x+' '+y+'C'+(x+r+16)+' '+y+' '+(tx2-w*.18-10)+' '+yy+' '+(tx2-w*.145)+' '+yy,c,connection(id,b)+' twig')+dot(tx2-w*.145,yy,c,2.4);
-    s+=kid(b,tx2,yy,w*.26,fs,'',c,Math.min(33,dy*.29));
-   });
-   if(i===3)s+=hit('data-act="ring"',tx2,y+dy*.29,w*.34,dy*.31,textAt(tx2,y+dy*.29,'Все 12 сыновей ›','note',Math.min(13,w*.032)),'Все 12 сыновей');
-   continue;
-  }
-  if(i<4){
-   const sets=[['cain','abel','seth'],['shem','ham','japheth'],['sarah','isaac'],['judah','levi','joseph']];
-   const names=sets[i],top=h*.113,step=Math.min(39,h*.073),a=x-w*.047;
-   const stem='M'+x+' '+(cy-r)+' C'+x+' '+(cy-r-48)+' '+a+' '+(cy-r-28)+' '+a+' '+(top+step*(names.length-.5));
-   s+=line(stem,c,'twig');
-   // A small engraved olive sprig distinguishes a side branch from the central line.
-   const ax=a+(x-a)*.32,ay=(cy-r+top+step*(names.length-.5))*.5;
-   if(h>430){
-    s+='<g transform="translate('+ax+' '+ay+') scale('+Math.min(1.05,w/1280)+')" style="color:'+c+';opacity:.78">'+line('M10 1 Q-18 -9 -30 -40',c,'twig');
-    for(let k=0;k<4;k++){
-     const px=-6-k*6,py=-6-k*8;
-     s+='<path transform="translate('+px+' '+py+') rotate('+(k%2?7:-62)+')" fill="currentColor" d="M0 0Q-16 0 -21 -7Q-8 -9 0 0 M-1 -1L-18 -6Q-8 -4 -1 -1" fill-rule="evenodd"/>';
+function overview(w, h) {
+  const phone = h > w * 0.875;
+  const pos = [0.082, 0.241, 0.395, 0.557, 0.72, 0.911];
+  const dy = phone ? h / 6 : 0;
+  const r = Math.min(phone ? Math.min(w * 0.085, dy * 0.292) : w * 0.037, h * 0.091, 61);
+  const d = r * 2,
+    cy = h * 0.465;
+  let s = svgOpen(w, h),
+    faces = '';
+  const loc = (i) => (phone ? [w * 0.412, dy * (i + 0.5)] : [pos[i] * w, cy]);
+
+  for (let i = 0; i < 6; i++) {
+    const id = anchors[i],
+      [x, y] = loc(i),
+      [u, v] = loc(i + 1);
+    const c = [wine, blue, green, green, purple, gold][i];
+    const fs = phone ? Math.min(16, w * 0.038) : Math.max(10.5, Math.min(18, w * 0.0135));
+    if (i < 4) {
+      const mx = (x + u) / 2,
+        my = (y + v) / 2;
+      s += line('M' + x + ' ' + y + ' L' + u + ' ' + v, gold);
+      const length = downward(id, anchors[i + 1]).length - 1;
+      let badge = phone ? 8 : Math.min(16, w * 0.012);
+      s += hit(
+        'data-run="' + i + '"',
+        mx,
+        my,
+        phone ? 35 : 50,
+        phone ? Math.max(26, dy - 2 * r - 5) : 42,
+        dot(mx, my, gold, badge) +
+          textAt(mx, my + 0.6, phone ? '⋯' : '+' + length, 'count', phone ? 11 : Math.min(13, w * 0.01)),
+        'Раскрыть пропущенные имена, ' + length,
+      );
     }
-    s+='</g>';
-   }
-   s+=line('M'+a+' '+(top+step*(names.length-.5))+'V'+(top+12),c,'twig');
-   names.forEach((b,j)=>{
-    let yy=top+j*step,end=x-.017*w;
-    s+=line('M'+a+' '+(yy+12)+' q0 -12 12 -12 H'+end,c,connection(id,b)+' twig')+dot(end,yy,c);
-    s+=kid(b,x+w*.023,yy,w*.077,fs,'',c,step);
-   });
-   if(i===3)s+=hit('data-act="ring"',x+.05*w,top+3*step,w*.103,step,textAt(x+.05*w,top+3*step,w<720?'12 сыновей ›':'Все 12 сыновей ›','note',Math.min(Math.max(10,w*.011),14)),'Все сыновья Иакова');
+    faces += seat(id, x, y, d, Math.min(w * 0.024, h * 0.071, 37) * (id === 'jesus' ? 0.83 : 1), !phone);
+    if (phone) {
+      let tx = (x - r - 9) * 0.5;
+      let name = id === 'jesus' ? 'Иисус Христос' : short(id);
+      s += hit(
+        'data-person="' + id + '"',
+        tx,
+        y,
+        tx * 1.94,
+        dy * 0.83,
+        textAt(tx, y - 6, name, '', Math.min(w * (i === 5 ? 0.033 : 0.043), 18)) +
+          textAt(tx, y + 14, reference(id), 'note', Math.min(12, w * 0.03)),
+        book[id].name.ru,
+      );
+      const branches = [
+        ['cain', 'abel', 'seth'],
+        ['shem', 'ham', 'japheth'],
+        ['sarah', 'isaac'],
+        ['judah', 'levi'],
+        ['solomon', 'nathan_prince'],
+        ['mary', 'joseph_nt'],
+      ][i];
+      if (i === 4) {
+        for (const [sign, tone] of [
+          [-1, purple],
+          [1, blue],
+        ])
+          s += line(
+            'M' + x + ' ' + y + ' Q' + (x + sign * dy * 0.52) + ' ' + (y + dy * 0.5) + ' ' + x + ' ' + v,
+            tone,
+          );
+        s += hit(
+          'data-act="gospel"',
+          x,
+          y + dy / 2,
+          36,
+          25,
+          dot(x, y + dy / 2, gold, 9) + textAt(x, y + dy / 2, '⋯', 'count', 11),
+          'Сопоставить Евангелия',
+        );
+      }
+      const tx2 = w * 0.789;
+      branches.forEach((b, j) => {
+        let yy = y + (j - (branches.length - 1) / 2) * Math.min(dy * 0.29, 34) - (i === 3 ? dy * 0.125 : 0);
+        s +=
+          line(
+            'M' +
+              x +
+              ' ' +
+              y +
+              'C' +
+              (x + r + 16) +
+              ' ' +
+              y +
+              ' ' +
+              (tx2 - w * 0.18 - 10) +
+              ' ' +
+              yy +
+              ' ' +
+              (tx2 - w * 0.145) +
+              ' ' +
+              yy,
+            c,
+            connection(id, b) + ' twig',
+          ) + dot(tx2 - w * 0.145, yy, c, 2.4);
+        s += kid(b, tx2, yy, w * 0.26, fs, '', c, Math.min(33, dy * 0.29));
+      });
+      if (i === 3)
+        s += hit(
+          'data-act="ring"',
+          tx2,
+          y + dy * 0.29,
+          w * 0.34,
+          dy * 0.31,
+          textAt(tx2, y + dy * 0.29, 'Все 12 сыновей ›', 'note', Math.min(13, w * 0.032)),
+          'Все 12 сыновей',
+        );
+      continue;
+    }
+    if (i < 4) {
+      const sets = [
+        ['cain', 'abel', 'seth'],
+        ['shem', 'ham', 'japheth'],
+        ['sarah', 'isaac'],
+        ['judah', 'levi', 'joseph'],
+      ];
+      const names = sets[i],
+        top = h * 0.113,
+        step = Math.min(39, h * 0.073),
+        a = x - w * 0.047;
+      const stem =
+        'M' +
+        x +
+        ' ' +
+        (cy - r) +
+        ' C' +
+        x +
+        ' ' +
+        (cy - r - 48) +
+        ' ' +
+        a +
+        ' ' +
+        (cy - r - 28) +
+        ' ' +
+        a +
+        ' ' +
+        (top + step * (names.length - 0.5));
+      s += line(stem, c, 'twig');
+      // A small engraved olive sprig distinguishes a side branch from the central line.
+      const ax = a + (x - a) * 0.32,
+        ay = (cy - r + top + step * (names.length - 0.5)) * 0.5;
+      if (h > 430) {
+        s +=
+          '<g transform="translate(' +
+          ax +
+          ' ' +
+          ay +
+          ') scale(' +
+          Math.min(1.05, w / 1280) +
+          ')" style="color:' +
+          c +
+          ';opacity:.78">' +
+          line('M10 1 Q-18 -9 -30 -40', c, 'twig');
+        for (let k = 0; k < 4; k++) {
+          const px = -6 - k * 6,
+            py = -6 - k * 8;
+          s +=
+            '<path transform="translate(' +
+            px +
+            ' ' +
+            py +
+            ') rotate(' +
+            (k % 2 ? 7 : -62) +
+            ')" fill="currentColor" d="M0 0Q-16 0 -21 -7Q-8 -9 0 0 M-1 -1L-18 -6Q-8 -4 -1 -1" fill-rule="evenodd"/>';
+        }
+        s += '</g>';
+      }
+      s += line('M' + a + ' ' + (top + step * (names.length - 0.5)) + 'V' + (top + 12), c, 'twig');
+      names.forEach((b, j) => {
+        let yy = top + j * step,
+          end = x - 0.017 * w;
+        s +=
+          line('M' + a + ' ' + (yy + 12) + ' q0 -12 12 -12 H' + end, c, connection(id, b) + ' twig') +
+          dot(end, yy, c);
+        s += kid(b, x + w * 0.023, yy, w * 0.077, fs, '', c, step);
+      });
+      if (i === 3)
+        s += hit(
+          'data-act="ring"',
+          x + 0.05 * w,
+          top + 3 * step,
+          w * 0.103,
+          step,
+          textAt(
+            x + 0.05 * w,
+            top + 3 * step,
+            w < 720 ? '12 сыновей ›' : 'Все 12 сыновей ›',
+            'note',
+            Math.min(Math.max(10, w * 0.011), 14),
+          ),
+          'Все сыновья Иакова',
+        );
+    }
+    if (i === 4) {
+      for (const [sign, name, tone, k] of [
+        [-1, 'solomon', purple, 'Матфей'],
+        [1, 'nathan_prince', blue, 'Лука'],
+      ]) {
+        const center = (x + u) / 2,
+          ty = y + sign * Math.min(h * 0.252, w * 0.109);
+        const shift = h < 310 ? 17 : 24;
+        s += line(
+          'M' +
+            x +
+            ' ' +
+            y +
+            ' C' +
+            (x + w * 0.069) +
+            ' ' +
+            y +
+            ' ' +
+            (x + w * 0.037) +
+            ' ' +
+            ty +
+            ' ' +
+            center +
+            ' ' +
+            ty +
+            ' S' +
+            (u - w * 0.087) +
+            ' ' +
+            y +
+            ' ' +
+            u +
+            ' ' +
+            y,
+          tone,
+        );
+        s += dot(center, ty, tone, 4);
+        s += hit(
+          'data-act="gospel"',
+          center,
+          ty - shift,
+          w * 0.127,
+          shift * 1.6,
+          textAt(center, ty - shift, k + ' · ' + (sign === 1 ? '3' : '1'), '', fs + 1),
+          'Сравнение родословий',
+        );
+        s += kid(name, center, ty + shift, w * 0.095, fs - 1, '', tone);
+      }
+    }
   }
-  if(i===4){
-   for(const [sign,name,tone,k] of [[-1,'solomon',purple,'Матфей'],[1,'nathan_prince',blue,'Лука']]){
-    const center=(x+u)/2,ty=y+sign*Math.min(h*.252,w*.109);
-    const shift=h<310?17:24;
-    s+=line('M'+x+' '+y+' C'+(x+w*.069)+' '+y+' '+(x+w*.037)+' '+ty+' '+center+' '+ty+' S'+(u-w*.087)+' '+y+' '+u+' '+y,tone);
-    s+=dot(center,ty,tone,4);
-    s+=hit('data-act="gospel"',center,ty-shift,w*.127,shift*1.6,textAt(center,ty-shift,k+' · '+(sign===1?'3':'1'),'',fs+1),'Сравнение родословий');
-    s+=kid(name,center,ty+shift,w*.095,fs-1,'',tone);
-   }
-  }
- }
- return s+'</svg>'+faces;
+  return s + '</svg>' + faces;
 }
-function family(w,h,id){
- const p=book[id],mobile=w<670,mid=w/2,y=h*.435;
- let s=svgOpen(w,h),faces='';
- const d=Math.min(w*.21,h*.205,130);
- const related=index.get(id).filter(step=>!conflict(step.e));
- const parents=related.filter(t=>t.e.to===id&&t.e.kind!=='spouse');
- const mates=related.filter(t=>t.e.kind==='spouse');
- let children=related.filter(t=>t.e.from===id&&t.e.kind!=='spouse');
- if(id==='jacob')children.sort((a,b)=>sons.indexOf(a.id)-sons.indexOf(b.id));
- const fs=mobile?Math.min(15,w*.04):Math.min(18,w*.026);
- function twig(t,xx,yy,ex,ey,c,width,from,sub){
-  let cl=connection(id,t.id),py=(y+ey)/2;
-  const join=from==='mate'?'M'+mid+' '+y+' H'+ex:'M'+mid+' '+y+' C'+mid+' '+py+' '+ex+' '+py+' '+ex+' '+ey;
-  s+=line(join,c,cl)+dot(ex,ey,c);
-  let caption=interpretation(t.e)?'Толкование':label(t.e,t.id);
-  s+=kid(t.id,xx,yy,width,fs,sub?caption:'',c,sub?47:32);
- }
- parents.forEach((t,i)=>{
-  let xx=mid+(i-(parents.length-1)/2)*Math.min(w*.46,260),yy=Math.max(32,h*.112);
-  twig(t,xx,yy,xx,yy+28,green,Math.min(w*.45,204),'up',true);
- });
- mates.forEach((t,i)=>{
-  let sign=mates.length===1?1:i?1:-1,xx=mid+sign*Math.min(w*.34,283);
-  twig(t,xx,y,xx-sign*Math.min(w*.122,86),y,blue,Math.min(w*.24,166),'mate',!mobile||h>420);
- });
- const columns=Math.min(mobile?(w<370?3:4):Math.min(6,Math.floor(w/116)),children.length);
- const rows=Math.ceil(children.length/columns)||1;
- const slot=Math.min((w-12)/columns,196),gap=Math.min(48,(h*.325)/rows);
- if(rows>1){
-  const bus=y+d*.5+(h*.67-y-d*.5)*.49;
-  s+=line('M'+mid+' '+y+'V'+bus,gold);
-  for(let col=0;col<columns;col++){
-   let x=mid+(col-(columns-1)/2)*slot;
-   const ax=x-slot*.423;
-   s+=line('M'+mid+' '+bus+' H'+ax+' V'+(h*.69+gap*(rows-1)),gold,'twig');
-   for(let row=0;row<rows;row++){
-    const t=children[col*rows+row];
-    if(!t)continue;
-    let yy=h*.69+gap*row;
-    s+=line('M'+ax+' '+yy+'h'+Math.max(7,slot*.102),gold,connection(id,t.id))+dot(ax,yy,gold,2.4);
-    s+=kid(t.id,x+5,yy,slot*.92,Math.min(fs,slot*.125),'',t.id==='judah'?wine:green,gap);
-   }
+function family(w, h, id) {
+  const mobile = w < 670,
+    mid = w / 2,
+    y = h * 0.435;
+  let s = svgOpen(w, h),
+    faces = '';
+  const d = Math.min(w * 0.21, h * 0.205, 130);
+  const related = index.get(id).filter((step) => !conflict(step.e));
+  const parents = related.filter((t) => t.e.to === id && t.e.kind !== 'spouse');
+  const mates = related.filter((t) => t.e.kind === 'spouse');
+  let children = related.filter((t) => t.e.from === id && t.e.kind !== 'spouse');
+  if (id === 'jacob') children.sort((a, b) => sons.indexOf(a.id) - sons.indexOf(b.id));
+  const fs = mobile ? Math.min(15, w * 0.04) : Math.min(18, w * 0.026);
+  function twig(t, xx, yy, ex, ey, c, width, from, sub) {
+    let cl = connection(id, t.id),
+      py = (y + ey) / 2;
+    const join =
+      from === 'mate'
+        ? 'M' + mid + ' ' + y + ' H' + ex
+        : 'M' + mid + ' ' + y + ' C' + mid + ' ' + py + ' ' + ex + ' ' + py + ' ' + ex + ' ' + ey;
+    s += line(join, c, cl) + dot(ex, ey, c);
+    let caption = interpretation(t.e) ? 'Толкование' : label(t.e, t.id);
+    if (mobile && width < 170) caption = caption.replace(' в перечне', '');
+    s += kid(t.id, xx, yy, width, fs, sub ? caption : '', c, sub ? 47 : 32);
   }
- }else children.forEach((t,i)=>{
-   let xx=mid+(i-(columns-1)/2)*slot;
-   twig(t,xx,h*.803,xx,h*.803-(mobile?19:29),wine,slot,'down',!mobile||columns<3);
- });
- if(!parents.length&&h>380)s+=textAt(mid,h*.14,'РОДИТЕЛИ В СРЕЗЕ НЕ УКАЗАНЫ','rubric',10);
- if(!children.length&&h>330)s+=textAt(mid,h*.78,'ДЕТИ В СРЕЗЕ НЕ УКАЗАНЫ','rubric',10);
- faces+=seat(id,mid,y,d,30,false);
- return s+'</svg>'+faces;
+  parents.forEach((t, i) => {
+    let xx = mid + (i - (parents.length - 1) / 2) * Math.min(w * 0.46, 260),
+      yy = Math.max(32, h * 0.112);
+    const show = pictured(t.id) && h > 294 && w >= 356;
+    const diameter = Math.min(w * 0.087, h * 0.109, 72);
+    if (show && h > 445 && w > 630) {
+      yy = h * 0.211;
+      faces += seat(t.id, xx, yy - 28 - diameter * 0.61, diameter, 15, false);
+    } else if (show) {
+      const offset = Math.min(w * 0.12, 72);
+      faces += seat(t.id, xx - offset, yy, Math.min(diameter, 48), 15, false);
+      xx += Math.min(w * 0.052, 20);
+    }
+    twig(t, xx, yy, xx, yy + 28, green, Math.min(w * 0.34, 176), 'up', true);
+  });
+  mates.forEach((t, i) => {
+    let sign = mates.length === 1 ? 1 : i ? 1 : -1,
+      xx = mid + sign * Math.min(w * 0.34, 283);
+    const sub = !mobile || h > 420;
+    if (pictured(t.id) && h > 294 && w >= 356) {
+      const size = Math.min(w * 0.084, h * 0.107, 73);
+      faces += seat(t.id, xx, y - (sub ? 29 : 19) - size * 0.66, size, 15, false);
+    }
+    twig(t, xx, y, xx - sign * Math.min(w * 0.122, 86), y, blue, Math.min(w * 0.24, 166), 'mate', sub);
+  });
+  const columns = Math.min(mobile ? (w < 350 ? 3 : 4) : Math.min(6, Math.floor(w / 116)), children.length);
+  const rows = Math.ceil(children.length / columns) || 1;
+  const slot = Math.min((w - 12) / columns, 196),
+    gap = Math.min(48, (h * 0.325) / rows);
+  if (rows > 1) {
+    const bus = y + d * 0.5 + (h * 0.67 - y - d * 0.5) * 0.49;
+    s += line('M' + mid + ' ' + y + 'V' + bus, gold);
+    for (let col = 0; col < columns; col++) {
+      let x = mid + (col - (columns - 1) / 2) * slot;
+      const ax = x - slot * 0.44;
+      s += line('M' + mid + ' ' + bus + ' H' + ax + ' V' + (h * 0.69 + gap * (rows - 1)), gold, 'twig');
+      for (let row = 0; row < rows; row++) {
+        const t = children[col * rows + row];
+        if (!t) continue;
+        let yy = h * 0.69 + gap * row;
+        s +=
+          line('M' + ax + ' ' + yy + 'h' + Math.max(7, slot * 0.102), gold, connection(id, t.id)) +
+          dot(ax, yy, gold, 2.4);
+        s += kid(
+          t.id,
+          x + 5,
+          yy,
+          slot * 0.92,
+          Math.min(fs, slot * 0.13),
+          '',
+          t.id === 'judah' ? wine : green,
+          gap,
+        );
+      }
+    }
+  } else
+    children.forEach((t, i) => {
+      let xx = mid + (i - (columns - 1) / 2) * slot;
+      twig(t, xx, h * 0.803, xx, h * 0.803 - (mobile ? 19 : 29), wine, slot, 'down', !mobile || columns < 3);
+    });
+  if (!parents.length && h > 350) s += textAt(mid, h * 0.14, 'РОДИТЕЛИ В СРЕЗЕ НЕ УКАЗАНЫ', 'rubric', 10);
+  if (!children.length && h > 205) {
+    const gospel = id === 'jesus' || id === 'joseph_nt';
+    const page = sheets.findIndex((s) => s.cells.has(id));
+    const target = gospel ? 'data-act="gospel"' : 'data-sheet="' + page + '"';
+    const name = gospel ? 'Матфей и Лука' : 'Лист ' + (page + 1) + ' · Ветвь семьи';
+    s +=
+      line('M' + mid + ' ' + (y + d * 0.5 + 8) + 'V' + h * 0.713, gold, 'twig') +
+      dot(mid, h * 0.713, gold, 2.4);
+    s += hit(
+      target,
+      mid,
+      h * 0.833,
+      Math.min(w - 18, 310),
+      60,
+      textAt(mid, h * 0.803, name + ' ›', '', mobile ? 15 : 19) +
+        textAt(mid, h * 0.803 + 22, gospel ? 'Мф 1:1–17   ·   Лк 3:23–38' : sheets[page].name, 'note', 12),
+      name,
+    );
+  }
+  faces += seat(id, mid, y, d, 30, false);
+  return s + '</svg>' + faces;
 }
-function fan(w,h){
- const small=w<640;
- const cx=w/2,cy=h/2,ry=h*.408,rx=Math.min(w*(small?.347:.37),ry*1.62);
- let s=svgOpen(w,h);
- const d=Math.min(h*.27,w*.218);
- for(let i=0;i<12;i++){
-  const a=i*Math.PI/6,dx=Math.sin(a),dy=-Math.cos(a);
-  const x=cx+rx*dx,y=cy+ry*dy;
-  const c=sons[i]==='judah'?wine:sons[i]==='levi'?purple:green;
-  const tx=x-dx*(small?Math.min(w*.124,54):69),ty=y-dy*(small?30:47);
-  s+=line('M'+cx+' '+cy+' Q'+(cx+(tx-cx)*.64-dy*12)+' '+(cy+(ty-cy)*.64+dx*12)+' '+tx+' '+ty,c,connection('jacob',sons[i]))+dot(tx,ty,c);
-  s+=kid(sons[i],x,y,Math.min(w*.24,135),small?Math.min(15,w*.035):18,small?'':book[sons[i]].first,c,small?34:49);
- }
- return s+'</svg>'+seat('jacob',cx,cy,d,26,false);
+function fan(w, h) {
+  const small = w < 640;
+  const cx = w / 2,
+    cy = h / 2,
+    ry = h * 0.408,
+    rx = Math.min(w * (small ? 0.347 : 0.37), ry * 1.62);
+  let s = svgOpen(w, h);
+  const d = Math.min(h * 0.27, w * 0.218);
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6,
+      dx = Math.sin(a),
+      dy = -Math.cos(a);
+    const x = cx + rx * dx,
+      y = cy + ry * dy;
+    const c = sons[i] === 'judah' ? wine : sons[i] === 'levi' ? purple : green;
+    const tx = x - dx * (small ? Math.min(w * 0.124, 54) : 69),
+      ty = y - dy * (small ? 30 : 47);
+    s +=
+      line(
+        'M' +
+          cx +
+          ' ' +
+          cy +
+          ' Q' +
+          (cx + (tx - cx) * 0.64 - dy * 12) +
+          ' ' +
+          (cy + (ty - cy) * 0.64 + dx * 12) +
+          ' ' +
+          tx +
+          ' ' +
+          ty,
+        c,
+        connection('jacob', sons[i]),
+      ) + dot(tx, ty, c);
+    s += kid(
+      sons[i],
+      x,
+      y,
+      Math.min(w * 0.24, 135),
+      small ? Math.min(15, w * 0.035) : 18,
+      small ? '' : book[sons[i]].first,
+      c,
+      small ? 34 : 49,
+    );
+  }
+  return s + '</svg>' + seat('jacob', cx, cy, d, 26, false);
 }
 
 // Authored spreads specify placement only. The runtime adapter owns every
 // vertex and relationship. Sheet boundaries repeat a person as a catchword.
-function makeSheets(){
- const spread=(name,caption,rows)=>{
-  const cells=new Map();
-  rows.forEach((row,j)=>Object.entries(row).forEach(([col,id])=>{
-   if(book[id])cells.set(id,{x:80+150*(+col),y:46+j*448/(rows.length-1)});
-  }));
-  return {name,caption,cells};
- };
- function chain(a,b,companions=[]){
-  const ids=[a,...downward(a,b).map(t=>t.id)];
-  const rows=[];
-  const each=Math.min(6,Math.ceil(ids.length/Math.ceil(ids.length/6)));
-  ids.forEach((id,i)=>{
-   const j=Math.floor(i/each);
-   if(!rows[j])rows[j]={};
-   rows[j][(j%2?each-1-i%each:i%each)*6/(each-1)]=id;
-  });
-  return [...rows,...companions];
- }
- return [
- spread('От Адама до Ноя','Бытие 4–5 · От Сифа к Ною',[
-  {2:'adam',4:'eve'},{1:'cain',3:'abel',5:'seth'},
-  {5:'enosh',3:'kenan_gen5',1:'mahalalel'},
-  {1:'jared',3:'enoch',5:'methuselah'},{5:'lamech_gen5',3:'noah'}]),
- spread('Сыновья Ноя','Бытие 10 · Семьи Сима, Хама и Иафета',[
-  {3:'noah'},{1:'shem',3:'ham',5:'japheth'},
-  {0:'elam',2.65:'cush',3.72:'nimrod',4.8:'gomer',6:'magog'},
-  {0:'asshur',1.25:'lud_shem',2.65:'mizraim',4.8:'madai',6:'javan'},
-  {0:'aram',1.25:'arphaxad',2.65:'put',4.8:'tubal_jp',6:'meshech'},
-  {2.65:'canaan',4.8:'tiras'}]),
- spread('От Сима до Фарры','Бытие 11 · Каинан назван у Луки, его место требует оговорки',[
-  {1:'shem',3:'arphaxad',5:'cainan_2'},
-  {3:'shelah',1:'eber'}, {1:'peleg',3:'reu',5:'serug'},
-  {5:'nahor_serug',3:'terah'}]),
- spread('Две ветви семьи Фарры','Бытие 11, 22, 24–25 · Ревекка из дома Нахора',[
-  {3:'terah'},{.6:'sarah',2.4:'abram',5:'nahor_haran'},
-  {1.5:'isaac',5:'bethuel'},{3.2:'rebekah',5.3:'laban'},
-  {.65:'esau',2.35:'jacob',4.6:'leah',6:'rachel'}]),
- spread('Семья Иакова','Бытие 35 · У четырёх сыновей в срезе нет связи с матерью',[
-  {1:'leah',3:'jacob',5:'rachel'},
-  {0:'reuben',1.25:'simeon',2.6:'dan',3.9:'naphtali',5.4:'joseph'},
-  {0:'levi',1.25:'judah',2.6:'gad',3.9:'asher',5.4:'benjamin'},
-  {0:'issachar',1.25:'zebulun'}]),
- spread('От Левия до Финееса','Исход 6 · Священническая ветвь',[
-  {3:'levi'},{1:'kohath',4:'jochebed'},{1:'amram'},
-  {1:'miriam',3:'aaron',5:'moses'},{3:'eleazar',5:'phinehas'}]),
- spread('От Иуды до Давида','Руфь 4 · Семьи Фареса и Вооза',[
-  {1:'judah',3:'tamar'},{2:'perez',4:'hezron',6:'ram'},
-  {2:'salmon',4:'nahshon',6:'amminadab',0:'rahab'},
-  {1:'boaz',3:'ruth'},{2:'obed',4:'jesse',6:'david'}]),
- spread('Сыновья Давида','Вирсавия и две ветви, которые продолжают евангельские перечни',[
-  {2:'david',4:'bathsheba'},{1:'solomon',5:'nathan_prince'},{1:'rehoboam',5:'mattatha'}]),
- spread('Царская ветвь','От Соломона до Иехонии · Направление строки меняется на повороте',chain('solomon','jeconiah')),
- spread('От Иехонии к Иосифу','По родословной Матфея · Иосиф — муж Марии',chain('jeconiah','joseph_nt')),
- spread('От Нафана до Нирия','Лука 3 · От предков к потомкам в проекции семейных связей',chain('nathan_prince','neri')),
- spread('От Нирия до Илия','Лука 3 · Тёзки разделены по их месту в перечне',chain('neri','heli_lk')),
- spread('Рождение Иисуса Христа','Матфей 1 и Лука 3 · Связь Илия с Марией — толкование',[
-  {1:'jacob_mt',5:'heli_lk'},{1:'joseph_nt',5:'mary'},{3:'jesus'}])
- ];
-}
-const sheets=makeSheets();
-function sheetGraphic(sheet){
- let wires='',labels='';
- const width=1060,height=540;
- const {cells}=sheet;
- for(const {from,to,kind,evidence,...other} of edges){
-  const a=cells.get(from),b=cells.get(to);
-  if(!a||!b)continue;
-  const e={from,to,kind,evidence,...other};
-  if(conflict(e))continue;
-  const tone=kind==='spouse'?blue:kind==='legal-parent'?purple:interpretation(e)?wine:other.role==='mother'?green:gold;
-  const shape=connection(from,to);
-  const dx=b.x-a.x,dy=b.y-a.y;
-  let d='M'+a.x+' '+a.y;
-  if(from==='jacob'&&to==='rachel'&&sheet===sheets[3]){
-   d+='v38H'+b.x+'v-38';
-  }else if(!dy){
-   d+='H'+b.x;
-   if(kind==='parent'){
-    const x=(a.x+b.x)/2;
-    wires+=line('M'+(x-Math.sign(dx)*4)+' '+(a.y-4)+'l'+Math.sign(dx)*6+' 4 l'+(-Math.sign(dx)*6)+' 4',tone);
-   }
-  }else if((sheet===sheets[1]&&['ham','shem','japheth'].includes(from)) || (sheet===sheets[4]&&kind==='parent')){
-   // A narrow trunk alongside each sibling column keeps long branches
-   // away from labels. Parent switches have their own vertical lane.
-   const gutter=other.role==='mother'?78:-78;
-   const lane=b.x+gutter,mid=a.y+(b.y>a.y?1:-1)*(other.role==='mother'?57:40);
-   d+='V'+mid+'H'+lane+'V'+b.y+'H'+b.x;
-   if(verified(e)&&from==='jacob')d='M'+lane+' '+b.y+'H'+b.x;
-  }else{
-   const middle=a.y+dy*.5;
-   d+='C'+a.x+' '+middle+' '+b.x+' '+middle+' '+b.x+' '+b.y;
+function makeSheets() {
+  const spread = (name, caption, rows) => {
+    const cells = new Map();
+    rows.forEach((row, j) =>
+      Object.entries(row).forEach(([col, id]) => {
+        if (book[id]) cells.set(id, { x: 80 + 150 * +col, y: 46 + (j * 448) / (rows.length - 1) });
+      }),
+    );
+    return { name, caption, cells };
+  };
+  function chain(a, b, companions = []) {
+    const ids = [a, ...downward(a, b).map((t) => t.id)];
+    const rows = [];
+    const each = Math.min(6, Math.ceil(ids.length / Math.ceil(ids.length / 6)));
+    ids.forEach((id, i) => {
+      const j = Math.floor(i / each);
+      if (!rows[j]) rows[j] = {};
+      rows[j][((j % 2 ? each - 1 - (i % each) : i % each) * 6) / (each - 1)] = id;
+    });
+    return [...rows, ...companions];
   }
-  wires+=line(d,tone,shape);
-  if(kind==='legal-parent'||interpretation(e))labels+=textAt((a.x+b.x)/2+90,(a.y+b.y)/2-24,kind==='legal-parent'?'законное отцовство':'толкование','note',13);
- }
- for(const [id,{x,y}] of cells){
-  const p=book[id],c=anchors.includes(id)?'var(--gold)':p.gender==='f'?green:'var(--ink)';
-  const labelText=id==='nahor_haran'?'Нахор, брат':id==='nahor_serug'?'Нахор, дед':id==='joshua_lk'?'Иисус (Лк)':short(id);
-  labels+='<rect x="'+(x-55)+'" y="'+(y-28)+'" width="110" height="56" fill="var(--header)"/>'+
-    hit('data-person="'+id+'"',x,y,132,60,'<g style="color:'+c+'">'+textAt(x,y-8,labelText,'',Math.min(18,132/labelText.length*1.65))+textAt(x,y+15,reference(id),'note',13)+'</g>',p.name.ru+' · '+p.first);
- }
- return '<svg class="sheet chart" viewBox="0 0 '+width+' '+height+'">'+wires+labels+'</svg>';
+  return [
+    spread('От Адама до Ноя', 'Бытие 4–5 · От Сифа к Ною', [
+      { 2: 'adam', 4: 'eve' },
+      { 1: 'cain', 3: 'abel', 5: 'seth' },
+      { 5: 'enosh', 3: 'kenan_gen5', 1: 'mahalalel' },
+      { 1: 'jared', 3: 'enoch', 5: 'methuselah' },
+      { 5: 'lamech_gen5', 3: 'noah' },
+    ]),
+    spread('Сыновья Ноя', 'Бытие 10 · Семьи Сима, Хама и Иафета', [
+      { 3: 'noah' },
+      { 1: 'shem', 3: 'ham', 5: 'japheth' },
+      { 0: 'elam', 2.65: 'cush', 3.72: 'nimrod', 4.8: 'gomer', 6: 'magog' },
+      { 0: 'asshur', 1.25: 'lud_shem', 2.65: 'mizraim', 4.8: 'madai', 6: 'javan' },
+      { 0: 'aram', 1.25: 'arphaxad', 2.65: 'put', 4.8: 'tubal_jp', 6: 'meshech' },
+      { 2.65: 'canaan', 4.8: 'tiras' },
+    ]),
+    spread('От Сима до Фарры', 'Бытие 11 · Каинан назван у Луки, его место требует оговорки', [
+      { 1: 'shem', 3: 'arphaxad', 5: 'cainan_2' },
+      { 3: 'shelah', 1: 'eber' },
+      { 1: 'peleg', 3: 'reu', 5: 'serug' },
+      { 5: 'nahor_serug', 3: 'terah' },
+    ]),
+    spread('Две ветви семьи Фарры', 'Бытие 11, 22, 24–25 · Ревекка из дома Нахора', [
+      { 3: 'terah' },
+      { 0.6: 'sarah', 2.4: 'abram', 5: 'nahor_haran' },
+      { 1.5: 'isaac', 5: 'bethuel' },
+      { 3.2: 'rebekah', 5.3: 'laban' },
+      { 0.65: 'esau', 2.35: 'jacob', 4.6: 'leah', 6: 'rachel' },
+    ]),
+    spread('Семья Иакова', 'Бытие 35 · У четырёх сыновей в срезе нет связи с матерью', [
+      { 1: 'leah', 3: 'jacob', 5: 'rachel' },
+      { 0: 'reuben', 1.25: 'simeon', 2.6: 'dan', 3.9: 'naphtali', 5.4: 'joseph' },
+      { 0: 'levi', 1.25: 'judah', 2.6: 'gad', 3.9: 'asher', 5.4: 'benjamin' },
+      { 0: 'issachar', 1.25: 'zebulun' },
+    ]),
+    spread('От Левия до Финееса', 'Исход 6 · Священническая ветвь', [
+      { 3: 'levi' },
+      { 1: 'kohath', 4: 'jochebed' },
+      { 1: 'amram' },
+      { 1: 'miriam', 3: 'aaron', 5: 'moses' },
+      { 3: 'eleazar', 5: 'phinehas' },
+    ]),
+    spread('От Иуды до Давида', 'Руфь 4 · Семьи Фареса и Вооза', [
+      { 1: 'judah', 3: 'tamar' },
+      { 2: 'perez', 4: 'hezron', 6: 'ram' },
+      { 2: 'salmon', 4: 'nahshon', 6: 'amminadab', 0: 'rahab' },
+      { 1: 'boaz', 3: 'ruth' },
+      { 2: 'obed', 4: 'jesse', 6: 'david' },
+    ]),
+    spread('Сыновья Давида', 'Вирсавия и две ветви, которые продолжают евангельские перечни', [
+      { 2: 'david', 4: 'bathsheba' },
+      { 1: 'solomon', 5: 'nathan_prince' },
+      { 1: 'rehoboam', 5: 'mattatha' },
+    ]),
+    spread(
+      'Царская ветвь',
+      'От Соломона до Иехонии · Направление строки меняется на повороте',
+      chain('solomon', 'jeconiah'),
+    ),
+    spread(
+      'От Иехонии к Иосифу',
+      'По родословной Матфея · Иосиф — муж Марии',
+      chain('jeconiah', 'joseph_nt'),
+    ),
+    spread(
+      'От Нафана до Нирия',
+      'Лука 3 · От предков к потомкам в проекции семейных связей',
+      chain('nathan_prince', 'neri'),
+    ),
+    spread('От Нирия до Илия', 'Лука 3 · Тёзки разделены по их месту в перечне', chain('neri', 'heli_lk')),
+    spread('Рождение Иисуса Христа', 'Матфей 1 и Лука 3 · Связь Илия с Марией — толкование', [
+      { 1: 'jacob_mt', 5: 'heli_lk' },
+      { 1: 'joseph_nt', 5: 'mary' },
+      { 3: 'jesus' },
+    ]),
+  ];
+}
+const sheets = makeSheets();
+function sheetGraphic(sheet) {
+  let wires = '',
+    labels = '';
+  const width = 1060,
+    height = 540;
+  const { cells } = sheet;
+  for (const { from, to, kind, evidence, ...other } of edges) {
+    const a = cells.get(from),
+      b = cells.get(to);
+    if (!a || !b) continue;
+    const e = { from, to, kind, evidence, ...other };
+    if (conflict(e)) continue;
+    const tone =
+      kind === 'spouse'
+        ? blue
+        : kind === 'legal-parent'
+          ? purple
+          : interpretation(e)
+            ? wine
+            : other.role === 'mother'
+              ? green
+              : gold;
+    const shape = connection(from, to);
+    const dx = b.x - a.x,
+      dy = b.y - a.y;
+    let d = 'M' + a.x + ' ' + a.y;
+    if (from === 'jacob' && to === 'rachel' && sheet === sheets[3]) {
+      d += 'v38H' + b.x + 'v-38';
+    } else if (!dy) {
+      d += 'H' + b.x;
+      if (kind === 'parent') {
+        const x = (a.x + b.x) / 2;
+        wires += line(
+          'M' +
+            (x - Math.sign(dx) * 4) +
+            ' ' +
+            (a.y - 4) +
+            'l' +
+            Math.sign(dx) * 6 +
+            ' 4 l' +
+            -Math.sign(dx) * 6 +
+            ' 4',
+          tone,
+        );
+      }
+    } else if (
+      (sheet === sheets[1] && ['ham', 'shem', 'japheth'].includes(from)) ||
+      (sheet === sheets[4] && kind === 'parent')
+    ) {
+      // A narrow trunk alongside each sibling column keeps long branches
+      // away from labels. Parent switches have their own vertical lane.
+      const gutter = other.role === 'mother' ? 78 : -78;
+      const lane = b.x + gutter,
+        mid = a.y + (b.y > a.y ? 1 : -1) * (other.role === 'mother' ? 57 : 40);
+      d += 'V' + mid + 'H' + lane + 'V' + b.y + 'H' + b.x;
+      if (verified(e) && from === 'jacob') d = 'M' + lane + ' ' + b.y + 'H' + b.x;
+    } else {
+      const middle = a.y + dy * 0.5;
+      d += 'C' + a.x + ' ' + middle + ' ' + b.x + ' ' + middle + ' ' + b.x + ' ' + b.y;
+    }
+    wires += line(d, tone, shape);
+    if (kind === 'legal-parent' || interpretation(e))
+      labels += textAt(
+        (a.x + b.x) / 2 + 90,
+        (a.y + b.y) / 2 - 24,
+        kind === 'legal-parent' ? 'законное отцовство' : 'толкование',
+        'note',
+        13,
+      );
+  }
+  for (const [id, { x, y }] of cells) {
+    const p = book[id],
+      c = anchors.includes(id) ? 'var(--gold)' : p.gender === 'f' ? green : 'var(--ink)';
+    const labelText =
+      id === 'nahor_haran'
+        ? 'Нахор, брат'
+        : id === 'nahor_serug'
+          ? 'Нахор, дед'
+          : id === 'joshua_lk'
+            ? 'Иисус (Лк)'
+            : short(id);
+    labels +=
+      '<rect x="' +
+      (x - 55) +
+      '" y="' +
+      (y - 28) +
+      '" width="110" height="56" fill="var(--header)"/>' +
+      hit(
+        'data-person="' + id + '"',
+        x,
+        y,
+        132,
+        60,
+        '<g style="color:' +
+          c +
+          '">' +
+          textAt(x, y - 8, labelText, '', Math.min(18, (132 / labelText.length) * 1.65)) +
+          textAt(x, y + 15, reference(id), 'note', 13) +
+          '</g>',
+        p.name.ru + ' · ' + p.first,
+      );
+  }
+  return '<svg class="sheet chart" viewBox="0 0 ' + width + ' ' + height + '">' + wires + labels + '</svg>';
 }
