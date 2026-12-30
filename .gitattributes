@@ -17,10 +17,6 @@
 # repository-wide whitespace gate strict everywhere else.
 tools/actionlint/v1.7.7/LICENSE.txt whitespace=-blank-at-eof
 
-# Vendored ASTRO engine-study patch: trailing whitespace in context lines is load-bearing
-# for the original operand and must be reproduced byte-for-byte; exempt this one artifact only.
-audit/arena-atlas-2026-12-30/w13-handoff/02-engine-study-rebased.patch whitespace=-trailing-space
-
 # Binary files — no line-ending conversion
 *.png  binary
 *.jpg  binary
