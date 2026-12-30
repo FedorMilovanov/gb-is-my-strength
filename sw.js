@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_VERSION = 'gb-v265-production-recovery-20261227';
+const CACHE_VERSION = 'gb-v266-tts-speed-label-20261230';
 const CACHE_STATIC = `${CACHE_VERSION}-static`;
 const CACHE_CONTENT = `${CACHE_VERSION}-content`;
 const CACHE_DATA = `${CACHE_VERSION}-data`;
