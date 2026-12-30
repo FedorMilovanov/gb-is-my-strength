@@ -139,7 +139,9 @@ async function newScenario(browser, origin, name, options = {}) {
   });
   const page = await context.newPage();
   const errors=[];
+  let documentNavigations=0;
   page.on("pageerror",error=>errors.push(error.message));
+  page.on("framenavigated",frame=>{if(frame===page.mainFrame())documentNavigations++});
   const queue=routeQueue(page,options.responses||[{type:"abort"},{type:"ok"}],options.policyResponse);
   try {
     await page.goto(`${origin}${options.path||"/fixture/"}`,{waitUntil:options.holdInitial?"domcontentloaded":"networkidle"});
@@ -151,16 +153,36 @@ async function newScenario(browser, origin, name, options = {}) {
         assert.equal(await page.evaluate(()=>Boolean(window.__gbGlossaryRuntime.dict)),false,`${name}: failed dictionary is not cached`);
       }
     }
-    return {context,page,queue,errors};
+    return {context,page,queue,errors,navigationCount:()=>documentNavigations};
   } catch (error) {
     await context.close();
     throw error;
   }
 }
 
+async function instrumentAutomaticRecovery(page) {
+  await page.evaluate(() => {
+    const original=window.SiteUtils&&window.SiteUtils.hydrateGlossaryTerms;
+    if(typeof original!=="function")throw new Error("glossary hydration API was not installed by the runtime");
+    window.__gbManualHydrationCalls=0;
+    window.SiteUtils.hydrateGlossaryTerms=function(...args){
+      window.__gbManualHydrationCalls++;
+      return original.apply(this,args);
+    };
+  });
+}
+
+async function assertAutomaticRecovery(page,navigationCount,name) {
+  assert.equal(await page.evaluate(()=>window.__gbManualHydrationCalls),0,
+    `${name}: recovery must not be triggered through the public hydration API`);
+  assert.equal(navigationCount(),1,
+    `${name}: recovery must happen in the original document without a page reload`);
+}
+
 async function recoverBy(browser,origin,name,options={}) {
-  const {context,page,queue,errors}=await newScenario(browser,origin,name,options);
+  const {context,page,queue,errors,navigationCount}=await newScenario(browser,origin,name,options);
   try {
+    await instrumentAutomaticRecovery(page);
     if (options.trigger === "online") {
       await context.setOffline(true);
       await context.setOffline(false);
@@ -179,6 +201,7 @@ async function recoverBy(browser,origin,name,options={}) {
     await queue.waitFor(2);
     await assertHydrated(page,`${name}: user signal must restore the visible tooltip`);
     assert.equal(queue.count,2,`${name}: recovery must issue one shared request`);
+    await assertAutomaticRecovery(page,navigationCount,name);
     assert.deepEqual(errors,[],`${name}: browser page errors`);
     console.log(`${browserName} glossary recovery: ${name} passed`);
   } finally { await context.close(); }
@@ -211,11 +234,12 @@ async function concurrentHydration(browser,origin) {
 async function inFlightRecovery(browser,origin,{online=false,slowSuccess=false}={}) {
   const gate=makeGate();
   const name=online?"network returns during pending failed request":slowSuccess?"slow successful response with user activity":"interaction during pending abort";
-  const {context,page,queue}=await newScenario(browser,origin,name,{
+  const {context,page,queue,navigationCount}=await newScenario(browser,origin,name,{
     holdInitial:true,
     responses:[{type:slowSuccess?"ok":"abort",gate},{type:"ok"}]
   });
   try {
+    await instrumentAutomaticRecovery(page);
     if (online) {
       await context.setOffline(true);
       await context.setOffline(false);
@@ -233,15 +257,17 @@ async function inFlightRecovery(browser,origin,{online=false,slowSuccess=false}=
       await assertHydrated(page,name);
       assert.equal(queue.count,2,`${name}: one queued recovery follows the failed in-flight request`);
     }
+    await assertAutomaticRecovery(page,navigationCount,name);
     console.log(`${browserName} glossary recovery: ${name} passed`);
   } finally { gate.release(); await context.close(); }
 }
 
 async function repeatedFailure(browser,origin) {
-  const {context,page,queue}=await newScenario(browser,origin,"repeated transient failures",{
+  const {context,page,queue,navigationCount}=await newScenario(browser,origin,"repeated transient failures",{
     responses:[{type:"abort"},{type:"http"},{type:"ok"}]
   });
   try {
+    await instrumentAutomaticRecovery(page);
     await page.locator("#first").hover();
     await queue.waitFor(2);
     await page.waitForFunction(()=>!window.__gbGlossaryRuntime.dict && !window.__gbGlossaryRuntime.promise,{timeout:8000});
@@ -251,17 +277,19 @@ async function repeatedFailure(browser,origin) {
     await queue.waitFor(3);
     await assertHydrated(page,"repeated transient failures");
     assert.equal(queue.count,3,"success follows two distinct failures without reload or API call");
+    await assertAutomaticRecovery(page,navigationCount,"repeated transient failures");
     console.log(`${browserName} glossary recovery: repeated failures and backoff override passed`);
   } finally { await context.close(); }
 }
 
 async function recoveryWhileSlow(browser,origin) {
   const gate=makeGate();
-  const {context,page,queue}=await newScenario(browser,origin,"slow request timeout remains recoverable",{
+  const {context,page,queue,navigationCount}=await newScenario(browser,origin,"slow request timeout remains recoverable",{
     holdInitial:true,
     responses:[{type:"abort",gate},{type:"ok"}]
   });
   try {
+    await instrumentAutomaticRecovery(page);
     // The runtime aborts stalled fetches at 15 seconds; after that, ordinary
     // user intent must start another request rather than remain trapped.
     await page.waitForTimeout(15500);
@@ -271,6 +299,7 @@ async function recoveryWhileSlow(browser,origin) {
     await queue.waitFor(2);
     await assertHydrated(page,"slow request timeout remains recoverable");
     assert.equal(queue.count,2,"timed-out request is replaced by one user-requested retry");
+    await assertAutomaticRecovery(page,navigationCount,"slow request timeout remains recoverable");
     console.log(`${browserName} glossary recovery: stalled fetch timeout passed`);
   } finally { gate.release(); await context.close(); }
 }
@@ -341,10 +370,11 @@ async function reopenedArticle(browser,origin) {
 }
 
 async function focusReturn(browser,origin) {
-  const {context,page,queue}=await newScenario(browser,origin,"returning from background restores retry",{
+  const {context,page,queue,navigationCount}=await newScenario(browser,origin,"returning from background restores retry",{
     responses:[{type:"abort"},{type:"ok"}]
   });
   try {
+    await instrumentAutomaticRecovery(page);
     const other=await context.newPage();
     await other.goto(`${origin}/fixture/`,{waitUntil:"domcontentloaded"});
     await other.bringToFront();
@@ -358,6 +388,7 @@ async function focusReturn(browser,origin) {
     await queue.waitFor(2);
     await assertHydrated(page,"returning from background");
     assert.equal(queue.count,2,"foregrounding the article triggers exactly one retry");
+    await assertAutomaticRecovery(page,navigationCount,"returning from background");
     console.log(`${browserName} glossary recovery: focus return passed`);
   } finally { await context.close(); }
 }
