@@ -40,7 +40,7 @@ export const ASSET_VERSIONS = {
   'js/search.js': 'fa1a6938',
   'js/site-consent.js': '1e14c87f',
   'js/site-utils.js': '0d89f0ab',
-  'js/site.js': '72a0db03',
+  'js/site.js': 'c51e9dd4',
   'js/sw-register.js': '921dd6a2',
   'js/vosk-custom-terms.json': 'bf5ae0e3',
   'js/vosk-stress-lookup.js': '2c33f2e9',
