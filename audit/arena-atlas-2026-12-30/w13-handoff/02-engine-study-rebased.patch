@@ -78,7 +78,7 @@
 -});
  header.appendChild(searchInput);
  container.appendChild(header);
- 
+
 @@ -1873,6 +1801,7 @@
        scaleResizeObserver = new ResizeObserver(() => {
          const rect=canvas.getBoundingClientRect();
@@ -104,7 +104,7 @@
 +      function cross(a,b,c){return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)}
 +      function intersect(a,b,c,d){return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0}
 +      const pins=[...container.querySelectorAll('#me-markers .me-marker-dot,#me-waypoints circle')].filter(el=>!el.closest('[data-me-layer-hidden="1"]')).map(el=>el.getBoundingClientRect()).filter(b=>b.width>0);
-+      
++
        let hidden=0;
        let anchorKept=0;
        for(const item of placeable){
@@ -185,7 +185,7 @@
          const isFocusRole=storyRole==='focus'||storyRole==='overview';
          const isSecondaryRole=storyRole==='context'||storyRole==='candidate';
 @@ -3017,7 +2990,7 @@
- 
+
        // Head
        head.innerHTML=`
 -        ${hasCapability('stages')?`<div class="me-panel__stage"><span class="me-panel__stage-dot" style="background:${getStageColor(place.stage)}"></span>Этап ${(place.stage||0)+1} · ${esc(place.id2||'')}</div>`:''}
@@ -227,7 +227,7 @@
        _renderArchaeologyProjection(tab, place);
 +      container.dispatchEvent(new CustomEvent('atlas:tab',{detail:{id:place.id,tab,content}}));
      }
- 
+
      const ARCHAEOLOGY_LABELS = Object.freeze({
 @@ -3470,8 +3463,10 @@
        // Treat small positive values as zoom factors to avoid collapsed 1px viewBoxes.
@@ -299,7 +299,7 @@
        const r=canvas.getBoundingClientRect();
        const sc=getViewScale(r,view);
 @@ -3974,6 +3975,7 @@
- 
+
      // ── Canonical query-based deep linking (legacy hash remains readable) ──
      function updateUrl() {
 +      if (location.protocol==='about:' || location.protocol==='data:' || (location.protocol!=='file:' && self.origin==='null')) return;

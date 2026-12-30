@@ -36,8 +36,9 @@
   },
   "rebased_patch": {
     "path": "audit/arena-atlas-2026-12-30/w13-handoff/02-engine-study-rebased.patch",
-    "sha256": "4680fa573f1f4319b1ad022fb9416c8e4c110356230f5ad8674887bf44fb988b",
-    "applies_fuzz0": true
+    "sha256": "dffb00e31b494afcb5bdb3462bfa3b9015098211c4909656a2a0c59fd6ac3cde",
+    "applies_fuzz0": true,
+    "normalization_note": "At vendoring, 5 trailing-whitespace-only lines were normalized to empty (unified-diff context lines for empty source lines, plus one blank + line) so the artifact passes the repository-wide whitespace gate; that is the only deviation from the pre-normalization SHA-256 4680fa573f1f4319b1ad022fb9416c8e4c110356230f5ad8674887bf44fb988b. patch --batch --fuzz=0 re-verified clean after normalization; all 19 hunks apply. Semantic effect: the added blank line in the engine output is now truly empty rather than 6 spaces."
   },
   "contract": {
     "script": "scripts/map-engine-correctness-browser-test.mjs",
