@@ -255,3 +255,54 @@ dialog .route-start button{font-weight:600;color:var(--green)}
  .comparison button{margin:0;font-size:18px}
  .comparison span{font-size:11px}
 }
+dialog.spread{width:min(97vw,1140px);max-width:97vw;max-height:94dvh;text-align:center;padding:0 20px 10px}
+.spread .capline{justify-content:center;position:relative;padding:14px 36px}
+.spread .capline button{position:absolute;right:0}
+.sheet-nav{display:flex;justify-content:center;align-items:center;gap:6px;border-bottom:1px solid var(--rule);padding-bottom:6px}
+.sheet-nav select{background:var(--header);padding:6px 12px;color:var(--green);border:1px solid var(--rule);border-radius:4px;max-width:calc(100% - 146px);font-size:15px}
+.sheetScroll{width:100%;overflow:auto}
+.sheet{min-width:770px;width:100%;display:block}
+.sheet .wire{opacity:.9;stroke-width:1.55}
+.spread p{color:var(--muted);font:14px var(--serif)}
+.spread p.footnote{font:12px/1.45 var(--ui)}
+.spread .chart{position:static}
+#legend button[data-act=sheets]{color:var(--green);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+@media(max-width:780px){
+ #legend:has([data-act=sheets]) .key{display:none}
+ dialog.spread{padding-inline:7px}
+ .spread .capline{padding-inline:32px}
+ .sheet-nav select{min-height:40px;padding-inline:4px}
+ .spread .sheetScroll{background-image:linear-gradient(to left,var(--shade),transparent 14px)}
+}
+@media print{
+ #paper.fullPrint{padding:0}
+ #paper .spreadPage{break-before:auto;break-after:page;padding:0;text-align:center;--header:white}
+ #paper .spreadPage:last-child{break-after:auto}
+ .spreadPage h2{margin-bottom:5px}
+ .spreadPage .sheet{height:540px}
+ .spreadPage p{margin:8px 0}
+}
+.chart .legal{stroke-dasharray:13 3;stroke-width:2}
+.chart .unconfirmed{stroke-dasharray:6 3 2 3 2 5}
+.seat[data-person=jesus] .caption{left:64%}
+.married:before{border-top:1.6px dashed var(--blue)}
+#legend:has([data-act=sheets]){background:radial-gradient(ellipse 42% 86% at 50% 40%,color-mix(in srgb,var(--paper) 82%,transparent),transparent)}
+@media(max-height:540px) and (orientation:landscape){
+ .caption b{display:none}.caption small{font-size:10px;margin-top:3px}
+ .caption{top:calc(100% + 9px)}
+ .caption strong{font-size:max(var(--size),13px)}
+ .space #mast{padding-block:3px}
+ .space #mast h1{font-size:22px}
+ .space #legend{padding:0 6px 2px;justify-content:start;min-height:40px}
+ .space #lens{right:7px;transform:none;bottom:2px}
+ .detail #mast{padding-top:4px}
+ .detail #mast h1{font-size:21px}
+ .land{opacity:.36;background-size:100% auto}
+ .stepper{left:6px;max-width:176px;transform:translateY(-50%);top:50%;bottom:auto}
+ .comparison{display:block}
+ .comparison button{margin:10px 0}
+ .detail #legend .key{display:none}
+ .space.detail #lens button{width:30px;min-width:30px}
+ .space.detail .viewAbove span{display:none}
+ .space.detail .layerNote{max-width:94px;font-size:10px}
+}

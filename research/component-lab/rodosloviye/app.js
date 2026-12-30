@@ -6,7 +6,7 @@ const pref=matchMedia('(prefers-color-scheme: dark)');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const ownTheme=()=>{try{return localStorage.getItem('gb-folio-theme')}catch{return null}};
 let theme=ownTheme()||(pref.matches?'dark':'light');
-let lastButton,world,dispose,scene,view,modal,raf,clickOff=false;
+let allPrint=false,world,dispose,scene,view,modal,raf,clickOff=false;
 if(typeof sculpture!=='function')document.querySelector('[data-mode="3d"]').disabled=true;
 const originalCam=()=>({z:1,x:0,y:0,yaw:0,tilt:.1,chapter:0});
 function readState(){
@@ -25,6 +25,9 @@ function writeState(push=false){
  try{history[push?'pushState':'replaceState']({folio:view},'',url)}catch{history[push?'pushState':'replaceState']({folio:view},'')}
 }
 function move(data,push=true){
+ if(dialog.open&&modal==='spread'){
+   history.replaceState({folio:view,sheet:Number(dialog.dataset.sheet),scroll:dialog.querySelector('.sheetScroll').scrollLeft},'');
+ }
  if(dialog.open)dialog.close();
  view={...view,...data,cam:data.cam||originalCam(),depth:view.depth+Number(push)};
  writeState(push);draw(true);
@@ -36,6 +39,8 @@ function back(){
 addEventListener('popstate',()=>{
  if(dialog.open)dialog.close();
  view=history.state?.folio||readState();draw(true);
+ if(Number.isInteger(history.state?.sheet)){openSpread(history.state.sheet);dialog.querySelector('.sheetScroll').scrollLeft=history.state.scroll||0}
+
 });
 const button=(act,k,name)=>'<button data-act="'+act+'" title="'+name+'" aria-label="'+name+'">'+icon(k)+'</button>';
 function tint(){
@@ -62,7 +67,7 @@ function draw(changed=false){
  const tag=id?(space?'Семья в пространстве':'Ближайшее родство'):ring?'Иаков · Бытие 35':space?'От Адама до Христа':'Библейская родословная';
  $('#mast').innerHTML=((id||ring)?'<button class="back" data-act="back" aria-label="Назад">'+icon('back')+'<span>Назад</span></button>':'')+'<div class="eyebrow">'+tag+'</div><h1>'+head+'</h1>';
  document.title=head+' · Родословие';
- $('#legend').innerHTML=space?'':ring?'<span>Иаков и его сыновья · Быт 35:22–26</span>':id?'<span class="key pending">Ожидает сверки</span><span class="key married">Супруги</span>':'<span class="key">Избранная линия</span><button data-run="0">+ Имена между узлами</button><button data-act="info">Условные знаки '+icon('info',15)+'</button>';
+ $('#legend').innerHTML=space?'':ring?'<span>Иаков и его сыновья · Быт 35:22–26</span>':id?'<span class="key pending">Ожидает сверки</span><span class="key married">Супруги</span>':'<span class="key">Избранная линия</span><button data-act="sheets">'+icon('book',16)+' Все '+people.length+' имён на схеме</button><button data-act="info">Условные знаки '+icon('info',15)+'</button>';
  $('#lens').innerHTML='<div class="lensbar">'+(space?button('left','prev','Повернуть влево')+button('right','next','Повернуть вправо'):'')+button('minus','minus','Отдалить')+button('plus','plus','Приблизить')+button('reset','reset','Исходный вид')+'</div>';
  const nav=[['home','branch','Обзор'],['ring','ring','Сыновья Иакова'],['gospel','book','Матфей и Лука'],['path','path','Найти родство'],['index','list','Все имена']];
  $('#chapters').innerHTML=nav.map(([a,i,n],k)=>'<button data-act="'+a+'" aria-current="'+Boolean(!id&&((!ring&&!k)||(ring&&k===1)))+'">'+icon(i,20)+'<span>'+n+'</span></button>').join('');
@@ -129,7 +134,7 @@ function essay(id){
 function modalOpen(label,html,type){
  modal=type;dialog.className=type;
  dialog.innerHTML='<div class="capline"><h2 id="modalHeading">'+label+'</h2><button class="iconbtn" data-act="close" aria-label="Закрыть">'+icon('close',22)+'</button></div><div class="scroll">'+html+'</div>';
- if(!dialog.open){lastButton=document.activeElement;dialog.showModal()}
+ if(!dialog.open){dialog.showModal()}
  dialog.querySelector('input,button[data-act=close]')?.focus(focusOptions);
 }
 function search(path=false,all=false,from=view.id||'abram'){
@@ -169,21 +174,28 @@ function explain(){
  modalOpen('Как читать древо','<p>В этом срезе '+people.length+' имён и '+edges.length+' семейных связей. Из них '+edges.filter(verified).length+' прошли редакционную сверку, включая отдельно обозначенное толкование. Остальные ожидают сверки.</p><h3>Схема</h3><p>Золотая линия соединяет избранные имена через поколения. Нажмите на число или многоточие, чтобы раскрыть промежуточный ряд. У Давида линия делится на два евангельских перечня. Порядок имён сам по себе не доказывает прямое отцовство.</p><p>В семье сплошная линия означает сверенную связь. Пунктир требует сверки или оговорки. Штрих с точкой обозначает брак. Точные основания раскрываются в разделе «Семейные связи».</p><h3>Древо</h3><p>Поверните древо, чтобы разделить ветви, которые перекрываются спереди. Срезы показывают порядок ветвления, а не годы жизни. Выберите имя для разбора семьи. Цветные ветви в общем виде сгруппированы, полный состав доступен через указатель.</p><h3>Управление</h3><p>Колесо или два пальца меняют масштаб. Стрелки перемещают сцену. Клавиша / открывает поиск, Esc возвращает назад. Печать даёт плоскую схему текущей семьи.</p><p>Гравюры — художественные образы. Сведения о людях и основания связей приведены по данным проекта. Ветви показывают только семьи, представленные в срезе.</p><button class="action" data-act="print">Печатать схему '+icon('print')+'</button>','info');
 }
 function printSheet(){
+ allPrint=dialog.open&&modal==='spread';
  if(dialog.open)dialog.close();
  window.print();
 }
 addEventListener('beforeprint',()=>{
+ if(allPrint||dialog.open&&modal==='spread'){
+  $('#paper').className='fullPrint';
+  $('#paper').innerHTML=sheets.map((s,i)=>'<section class="spreadPage"><h2>'+(i+1)+' · '+s.name+'</h2><p>'+s.caption+'</p>'+sheetGraphic(s)+'<p>Пунктир — связь ожидает сверки или требует оговорки. Штрих с точкой — брак. Зелёная линия — материнская.</p></section>').join('');
+  return;
+ }
  const {id,ring}=view;
  $('#paper').innerHTML='<h1>'+(id?title(id):ring?'Двенадцать сыновей Иакова':'От Адама до Христа')+'</h1><div id="printgraph">'+(id?family(1020,490,id):ring?fan(1020,490):overview(1020,490))+'</div>'+
  '<p>'+(id?escapeHTML(book[id].ref)+' · Пунктир — ожидает сверки или толкование. Штрих с точкой — брак.':'Цифра между именами показывает число промежуточных имён. Евангельские перечни отражают порядок текста. Пунктир — связь с оговоркой или в ожидании сверки.')+'</p>'+
  (id?'<section><h2>'+title(id)+'</h2><p>'+escapeHTML(readings[id]||book[id].significance)+'</p>'+index.get(id).map(t=>'<p><b>'+label(t.e,t.id)+' · '+title(t.id)+'</b> — '+status(t.e)+' '+escapeHTML(t.e.evidence.refs.join(', '))+'</p>').join('')+'</section>':'');
 });
-addEventListener('afterprint',()=>$('#paper').replaceChildren());
+addEventListener('afterprint',()=>{allPrint=false;$('#paper').className='';$('#paper').replaceChildren()});
 function action(a){
  const c=view.cam;
  switch(a){
   case 'search':return search();
   case 'index':return search(false,true);
+  case 'sheets':return openSpread();
   case 'print':return printSheet();
   case 'back':return back();
   case 'home':return move({id:null,ring:false});
@@ -208,6 +220,7 @@ document.addEventListener('click',ev=>{
  const el=ev.target.closest('button,[role=button]');
  if(!el||clickOff&&stage.contains(el))return;
  const d=el.dataset;
+ if(d.sheet!==undefined)return openSpread(+d.sheet);
  if(d.act)return action(d.act);
  if(d.space!==undefined){move({cam:{...originalCam(),chapter:Number(d.space)}},false);return}
  if(d.mode&&d.mode!==view.mode)return move({mode:d.mode,ring:false,id:view.ring?'jacob':view.id},false);
@@ -284,3 +297,18 @@ if(['matthew-1','luke-3'].includes(new URL(location.href).searchParams.get('clus
 addEventListener('resize',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>draw())});
 document.fonts.ready.then(()=>draw());
 function titleOrUnknown(k){const p=book[k],v=[p.mother,p.father].find(z=>z&&z!==view.id);return v?title(v):'Нет сведений о втором родителе'}
+function openSpread(n=0){
+ n=clamp(n,0,sheets.length-1);
+ const item=sheets[n];
+ modalOpen(item.name,
+   '<div class="sheet-nav">'+
+   '<button class="iconbtn" data-sheet="'+(n-1)+'" '+(n===0?'disabled':'')+' aria-label="Предыдущий лист">'+icon('prev')+'</button>'+
+   '<select aria-label="Лист родословия">'+sheets.map((s,i)=>'<option value="'+i+'" '+(n===i?'selected':'')+'>'+(i+1)+' · '+s.name+'</option>').join('')+'</select>'+
+   '<button class="iconbtn" data-sheet="'+(n+1)+'" '+(n===sheets.length-1?'disabled':'')+' aria-label="Следующий лист">'+icon('next')+'</button>'+
+   '<button class="iconbtn" data-act="print" aria-label="Печать всех листов">'+icon('print')+'</button></div>'+
+   '<p>'+item.caption+'</p><div class="sheetScroll">'+sheetGraphic(item)+'</div><p class="footnote">Лист '+(n+1)+' из '+sheets.length+' · Нажмите имя для сверки. Пунктир — связь ожидает сверки или требует оговорки. Штрих с точкой — брак. Зелёная линия — материнская.</p>','spread');
+ dialog.dataset.sheet=n;
+ dialog.querySelector('select').addEventListener('change',ev=>openSpread(+ev.target.value));
+ dialog.querySelector('select').focus(focusOptions);
+ dialog.scrollTop=0;
+}
