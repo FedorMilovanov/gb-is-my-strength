@@ -361,3 +361,29 @@ a.h-row__link:focus-visible { outline: 2px solid var(--red); outline-offset: -2p
 
 .h-research-note { margin: 24px 0 0; padding-block-start: 16px; border-block-start: 1px solid var(--edition-line); font-size: 15px; color: var(--ink-soft); }
 .h-research-note a { color: var(--red); text-underline-offset: 3px; overflow-wrap: anywhere; }
+
+/* Editorial reading list. Keep the two articles together above the long index. */
+.h-article, .h-index { scroll-margin-block-start: 84px; }
+.h-article { padding-block: clamp(24px, 4vw, 52px); }
+.h-article .h-wrap { display: grid; gap: 20px; }
+.h-article .h-sec-head { margin: 0; }
+.h-article__card { min-width: 0; }
+.h-article__k { overflow-wrap: anywhere; }
+.h-article__card:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+@media (min-width: 901px) {
+  .h-article .h-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+  .h-article .h-sec-head { grid-column: 1 / -1; }
+  .h-article__card { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .h-article__k { display: flex; flex-direction: column; padding: 26px 30px 30px; }
+  .h-article__go { margin-top: auto; }
+}
+.h-article__img { grid-row: 1; min-height: 0; aspect-ratio: 2.45; }
+@media (max-width: 900px) {
+  .h-article__card { grid-template-columns: 1fr; }
+  .h-article__img { aspect-ratio: 2.8; }
+  .h-article__k { padding: clamp(18px, 4vw, 28px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-article__card { transition: none; }
+  .h-article__card:hover { transform: none; }
+}

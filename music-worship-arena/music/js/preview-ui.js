@@ -20,10 +20,11 @@
   function disclosure(buttonId, panelId, ready, breakpoint) {
     var button = document.getElementById(buttonId), panel = document.getElementById(panelId);
     if (!button || !panel) return;
+    var menuName = buttonId === 'dBurger' ? 'меню отдела' : 'меню проекта';
     function set(open, restore) {
       panel.classList.toggle('is-open', open);
       button.setAttribute('aria-expanded', String(open));
-      button.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+      button.setAttribute('aria-label', (open ? 'Закрыть ' : 'Открыть ') + menuName);
       if (restore) button.focus();
     }
     function close(restore) { if (panel.classList.contains('is-open')) set(false, restore); }

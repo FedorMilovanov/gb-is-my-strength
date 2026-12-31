@@ -17,7 +17,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f6efdf'/%3E%3Ccircle cx='26' cy='42' r='9' fill='%23bd2b1a'/%3E%3Crect x='33' y='12' width='3.5' height='31' fill='%23bd2b1a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/fonts/fonts.css?v=14332eea">
 <link rel="stylesheet" href="css/dept.css?v=20261217-cantus-w19">
-<link rel="stylesheet" href="css/home.css?v=4a2fa9a3">
+<link rel="stylesheet" href="css/home.css?v=a3b5b9a5">
 </head>
 <body data-pagefind-ignore="all">
 <a class="skip-link" href="#main" tabindex="0">Перейти к содержанию</a>
@@ -40,7 +40,7 @@
         <option value="sepia">Сепия</option>
         <option value="dark">Ночь</option>
       </select>
-      <button class="d-burger" id="dBurger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="dPanel">
+      <button class="d-burger" id="dBurger" type="button" aria-label="Открыть меню отдела" aria-expanded="false" aria-controls="dPanel">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
     </div>
@@ -60,20 +60,19 @@
   <header class="h-hero" id="top">
     <div class="h-hero__grid">
       <div class="h-hero__text">
-        <span class="d-over">Отдел проекта · большая партитура</span>
+        <span class="d-over">Господь Бог — Сила Моя · Музыка</span>
         <h1>
           <span class="l1">Музыка</span>
           <span class="l2">и&nbsp;богослужение</span>
         </h1>
         <div class="h-hero__staff" aria-hidden="true"></div>
         <p class="h-hero__lead">
-          Христианская музыка, пение, гимны, псалмы, хвала и богослужение.
-          От Псалтири Давида и храмовых левитов — к хоралу Реформации,
-          русским гимнам и сегодняшнему хору.
+          Что пел Израиль у моря? Как псалмы вошли в богослужение Церкви? Откройте Псалтирь, загляните в старинный песенник или начните с истории одного гимна.
         </p>
         <div class="h-hero__actions">
           <a class="d-btn d-btn--fill" href="psalms/index.html">Войти в Псалтирь</a>
-          <a class="d-btn d-btn--line" href="#napravleniya">11 направлений отдела</a>
+          <a class="d-btn d-btn--line" href="#napravleniya">Все направления</a>
+          <a class="d-btn d-btn--line" href="#articles">Статьи</a>
         </div>
       </div>
       <div class="h-hero__art">
@@ -94,22 +93,48 @@
     </div>
   </header>
 
+  <!-- ================= СТАТЬЯ ================= -->
+  <section class="h-article" id="articles" aria-labelledby="articles-title">
+    <div class="h-wrap">
+      <div class="h-sec-head"><h2 id="articles-title">Статьи отдела</h2><p class="h-sec-note">Предварительные редакции</p></div>
+      <a class="h-article__card d-reveal" href="/music-native-preview/iustin/">
+        <div class="h-article__k">
+          <span class="d-over">Из раздела «Пение ранней Церкви»</span>
+          <h3>Иустин Мученик: богослужение и гимны II века</h3>
+          <p>
+            Какие книги читали на воскресном собрании? Почему Иустин, говоря о гимнах в другом месте, здесь о пении умалчивает? Читаем «Первую Апологию».
+          </p>
+          <span class="h-article__go">Читать статью →</span>
+        </div>
+        <div class="h-article__img">
+          <img src="img/cover-iustin.jpg" alt="Художественная иллюстрация: раскрытый кодекс и лампада" loading="lazy" width="1376" height="768">
+        </div>
+      </a>
+      <a class="h-article__card d-reveal" href="/music-native-preview/veni-emmanuel/">
+        <div class="h-article__k">
+          <span class="d-over">История гимна · Адвент</span>
+          <h3>Приди, приди, Эммануил</h3>
+          <p>Почему в рождественском гимне звучит имя Израиля? Заглянем в старые издания и проследим, как в припеве менялось время одного глагола.</p>
+          <span class="h-article__go">Читать статью →</span>
+        </div>
+        <div class="h-article__img">
+          <img src="img/scores.jpg" alt="Художественная иллюстрация к истории гимна" loading="lazy" width="1408" height="768">
+        </div>
+      </a>
+    </div>
+  </section>
+
   <!-- ================= МАНИФЕСТ ================= -->
   <section class="h-manifest">
     <div class="h-wrap">
       <div class="h-manifest__grid d-reveal">
-        <h2>Песня в&nbsp;христианстве старше храмов,<br>в&nbsp;которых мы поём</h2>
+        <h2>Одна песнь<br>для всей земли</h2>
         <div class="h-manifest__text">
           <p>
-            «Воспойте Господу песнь новую» — эта заповедь звучала задолго до того,
-            как появились органы и хоровые капеллы. Христиане унаследовали пение
-            Давида, превратили его в гимны и понесли через столетия: от катакомб
-            до кафедральных соборов, от крестьянского хорала до студийной записи.
+            «Воспойте Господу песнь новую» (Пс. 95:1). Кого псалмопевец зовёт петь? Ответ дан в той же строке. Он обращается ко всей земле. Чуть дальше в песню вступят море, поле и деревья (Пс. 95:11–12).
           </p>
           <p>
-            Этот отдел — не каталог аудиозаписей. Это пространство о том,
-            <b>как и почему поёт христианский мир</b>: тексты, голоса, инструменты,
-            авторы и эпохи.
+            А как пели люди, жившие задолго до первых звукозаписей? В рассказе о собрании мы ищем слова очевидца. В старом песеннике смотрим, какой текст стоял под нотами. Иногда стоит перевернуть всего один лист, чтобы заметить, как менялась песнь.
           </p>
         </div>
       </div>
@@ -123,11 +148,11 @@
     <div class="h-wrap">
       <div class="h-sec-head d-reveal">
         <div>
-          <span class="d-over">Архитектура отдела</span>
+          <span class="d-over">Содержание</span>
           <h2>Указатель направлений</h2>
         </div>
         <p class="h-sec-note">
-          Одиннадцать направлений: четыре уже доступны в демонстрационном отделе, семь готовятся. Выберите открытый материал.
+          Семь направлений уже можно открыть, в трёх из них собраны первые подборки. Ещё четыре готовятся.
         </p>
       </div>
 
@@ -138,7 +163,7 @@
               <span class="h-row__n">01</span>
               <span class="h-row__body">
                 <span class="h-row__t">Псалмы Давида и Псалтирь</span>
-                <span class="h-row__d">Книга пяти частей, 150 гимнов, поэзия параллелизма, псалмы на все случаи жизни</span>
+                <span class="h-row__d">Пять книг, 150 псалмов, поэзия и история псалмопения</span>
               </span>
               <span class="h-row__go">открыть</span>
             </a>
@@ -158,7 +183,7 @@
               <span class="h-row__n">03</span>
               <span class="h-row__body">
                 <span class="h-row__t">Храмовое пение, левиты и инструменты</span>
-                <span class="h-row__d">Киннор, невел, шофар, хацицра; хоры Асафа, Емана и Идифума</span>
+                <span class="h-row__d">Киннор, невел, шофар, хацицра и хоры Асафа, Емана и Идифуна</span>
               </span>
               <span class="h-row__go">открыть</span>
             </a>
@@ -168,7 +193,7 @@
               <span class="h-row__n">04</span>
               <span class="h-row__body">
                 <span class="h-row__t">Песни и гимны Нового Завета</span>
-                <span class="h-row__d">Магнификат, Бенедиктус, Нунк димиттис; «псалмы, гимны и песни духовные» (Кол. 3:16)</span>
+                <span class="h-row__d">Песнь Марии, пророчество Захарии, молитва Симеона и наставление о пении в Кол. 3:16</span>
               </span>
               <span class="h-row__go h-row__go--wait">готовится</span>
             </span>
@@ -178,7 +203,7 @@
               <span class="h-row__n">05</span>
               <span class="h-row__body">
                 <span class="h-row__t">Пение ранней Церкви</span>
-                <span class="h-row__d">Воскресное собрание II века по Иустину Мученику; гимны вместо жертв</span>
+                <span class="h-row__d">Как Иустин описывает воскресное собрание и что он говорит о гимнах</span>
               </span>
               <span class="h-row__go">открыть</span>
             </a>
@@ -203,35 +228,35 @@
               <span class="h-row__go h-row__go--wait">готовится</span>
             </span>
           </li>
-          <li class="h-row h-row--soon d-reveal">
-            <span class="h-row__link" aria-disabled="true">
+          <li class="h-row d-reveal">
+            <a class="h-row__link" href="psalms/index.html#gimny" data-img="img/scores.jpg">
               <span class="h-row__n">08</span>
               <span class="h-row__body">
                 <span class="h-row__t">Реформация и протестантские гимны</span>
-                <span class="h-row__d">«Крепка твердыня», Женевская Псалтирь, конгрегация поёт</span>
+                <span class="h-row__d">Хорал Лютера, Женевская Псалтирь и общинное пение</span>
               </span>
-              <span class="h-row__go h-row__go--wait">готовится</span>
-            </span>
+              <span class="h-row__go">подборка</span>
+            </a>
           </li>
-          <li class="h-row h-row--soon d-reveal">
-            <span class="h-row__link" aria-disabled="true">
+          <li class="h-row d-reveal">
+            <a class="h-row__link" href="psalms/index.html#authors" data-img="img/choir.jpg">
               <span class="h-row__n">09</span>
               <span class="h-row__body">
                 <span class="h-row__t">История авторов и композиторов</span>
-                <span class="h-row__d">Амвросий, Фортунат, Лютер, Уоттс, Ньютон, Уинкворт, Бортнянский</span>
+                <span class="h-row__d">Иустин, Амвросий, Мартин Лютер и Кэтрин Уинкворт</span>
               </span>
-              <span class="h-row__go h-row__go--wait">готовится</span>
-            </span>
+              <span class="h-row__go">подборка</span>
+            </a>
           </li>
-          <li class="h-row h-row--soon d-reveal">
-            <span class="h-row__link" aria-disabled="true">
+          <li class="h-row d-reveal">
+            <a class="h-row__link" href="psalms/index.html#russian-hymnody" data-img="img/psalms.jpg">
               <span class="h-row__n">10</span>
               <span class="h-row__body">
                 <span class="h-row__t">Русская христианская гимнография</span>
-                <span class="h-row__d">Знаменный распев, партесное пение, «Гусли» (1902), Бортнянский, Львов</span>
+                <span class="h-row__d">«Гусли» Ивана Проханова и нотные издания 1923 и 1928 годов</span>
               </span>
-              <span class="h-row__go h-row__go--wait">готовится</span>
-            </span>
+              <span class="h-row__go">подборка</span>
+            </a>
           </li>
           <li class="h-row h-row--soon d-reveal">
             <span class="h-row__link" aria-disabled="true">
@@ -252,7 +277,7 @@
           <div class="h-preview__cap mono" id="hPreviewCap">01 · Псалмы Давида и Псалтирь</div>
         </aside>
       </div>
-      <p class="h-research-note"><strong>Из исследовательской коллекции:</strong> <a href="psalms/index.html#russian-hymnody">«Гусли» и русская евангельская гимнография →</a></p>
+      <p class="h-research-note"><strong>К первоисточникам</strong> · <a href="psalms/index.html#istochniki">Песенник Вальтера 1524 года и Женевская Псалтирь 1562 года →</a></p>
     </div>
   </section>
 
@@ -265,19 +290,15 @@
       </figure>
       <div class="h-ot__text d-reveal">
         <span class="d-over">Фундамент · Ветхий Завет</span>
-        <h2>Псалтирь — не приложение,<br>а начало большой музыки</h2>
+        <h2>Какие инструменты<br>названы в псалмах?</h2>
         <blockquote class="h-quote">
-          «Хвалите Его во гласе трубы; хвалите Его в псалтири и гасле;
-          хвалите Его в тимпане и лице; хвалите Его в струнах и органе;
-          хвалите Его в кимвалах доброгласных…»
-          <cite>Псалом 150:3–5 · Синодальный перевод</cite>
+          «Хвалите Его со звуком трубным, хвалите Его на псалтири и гуслях».
+          <cite>Псалом 150:3 · Синодальный перевод</cite>
         </blockquote>
         <p>
-          Песнь Моисея, хвалы Мириам, псалмы восхождения, хоры левитов при
-          Иерусалимском Храме — музыкальная традиция, которую христианство
-          приняло и продолжило.
+          В руках Мариам тимпан, в руках Давида гусли. В храме вместе звучат десятки труб. Прочитайте, когда и зачем Израиль брался за инструменты.
         </p>
-        <a class="d-btn d-btn--ink" href="ot/index.html">Раздел: музыка Ветхого Завета</a>
+        <a class="d-btn d-btn--ink" href="ot/index.html">Музыка Ветхого Завета</a>
       </div>
     </div>
   </section>
@@ -289,10 +310,7 @@
         <span class="d-over">Главное направление отдела</span>
         <h2 class="h-psalms__title"><em>PSALMVS</em> — страница Псалтири</h2>
         <p>
-          Печатное издание внутри отдела: восемь тонов псалмопения с рабочей
-          схемой распева, хроника пения, каталог гимнов и первоисточников.
-          Собственный язык страницы — киноварь, бумага и аппарат издания —
-          сохранён и продолжает развиваться.
+          Откройте пять книг Псалтири, проследите за мыслью первого псалма и сравните, как печатали тексты для пения в Виттенберге и Женеве.
         </p>
         <div class="h-hero__actions">
           <a class="d-btn d-btn--fill" href="psalms/index.html">Открыть PSALMVS</a>
@@ -322,7 +340,7 @@
         <div class="h-epoch" role="listitem"><b>VIII</b><span>восьмогласие</span></div>
         <div class="h-epoch" role="listitem"><b>XVI</b><span>Реформация поёт</span></div>
         <div class="h-epoch" role="listitem"><b>XVIII</b><span>век гимнов</span></div>
-        <div class="h-epoch" role="listitem"><b>XIX</b><span>«Гусли», русские переводы</span></div>
+        <div class="h-epoch" role="listitem"><b>1902</b><span>«Гусли» И. С. Проханова</span></div>
         <div class="h-epoch" role="listitem"><b>XX–XXI</b><span>современное пение</span></div>
       </div>
     </div>
@@ -335,12 +353,9 @@
         <span class="d-over">Продолжение истории</span>
         <h2>Голоса, которые звучат сегодня</h2>
         <p>
-          Современное христианское пение — не разрыв с традицией, а её новая
-          интонация: хоровые реконструкции древних распевов, фестивали
-          церковной музыки, авторские гимны, студийные аранжировки.
-          Раздел посвящён интерпретациям: как старые тексты обретают новый звук.
+          Как звучит один и тот же псалом, когда его поёт всё собрание и когда его исполняет хор? Здесь мы планируем сопоставить разные исполнения. Записи пока готовятся.
         </p>
-        <a class="d-btn d-btn--line" href="#napravleniya">Направление 11 · готовится</a>
+        <span class="d-over">В подготовке</span>
       </div>
       <figure class="h-modern__art d-reveal">
         <img src="img/modern.jpg" alt="Художественная иллюстрация современного богослужения: силуэты зала и сцена в тёплом свете" loading="lazy" width="1200" height="800">
@@ -348,26 +363,7 @@
     </div>
   </section>
 
-  <!-- ================= СТАТЬЯ ================= -->
-  <section class="h-article">
-    <div class="h-wrap">
-      <a class="h-article__card d-reveal" href="/music-native-preview/iustin/">
-        <div class="h-article__k">
-          <span class="d-over">Из раздела «Пение ранней Церкви»</span>
-          <h3>Иустин Мученик: богослужение и гимны II века</h3>
-          <p>
-            Философ из Самарии описал императору воскресное собрание своей
-            общины — и это одно из самых ранних подробных свидетельств о христианском
-            богослужении. В статье также рассматривается его свидетельство о гимнах.
-          </p>
-          <span class="h-article__go">Читать статью →</span>
-        </div>
-        <div class="h-article__img">
-          <img src="img/scores.jpg" alt="Художественная иллюстрация: нотные страницы при свете свечи" loading="lazy" width="1200" height="800">
-        </div>
-      </a>
-    </div>
-  </section>
+  
 
 </main>
 
@@ -378,9 +374,7 @@
       <div>
         <h4>Музыка и богослужение</h4>
         <p>
-          Отдел проекта «Господь Бог — Сила Моя» о христианской музыке, пении,
-          гимнах, псалмах, хвале и богослужении. Демонстрационная версия —
-          локальный preview.
+          Предварительное издание отдела о псалмах, гимнах и церковном пении.
         </p>
       </div>
       <div>
@@ -409,7 +403,7 @@
     </div>
     <div class="end">
       <span>Soli Deo Gloria</span>
-      <span>Отдел «Музыка и богослужение» · local preview</span>
+      <span>Отдел «Музыка и богослужение» · предпросмотр</span>
       <span>Редактор: Фёдор Милованов</span>
     </div>
   </div>
@@ -417,7 +411,7 @@
 
 <script src="/js/site-utils.js?v=1d1c72c3"></script>
 <script src="/js/reader-preferences.js?v=f7880f37"></script>
-<script src="js/preview-ui.js?v=20261217-cantus-w19"></script>
+<script src="js/preview-ui.js?v=c2bc1720"></script>
 <script src="js/dept.js?v=20261215-w04"></script>
 <script src="js/home.js?v=20261215-w04"></script>
 </body>
