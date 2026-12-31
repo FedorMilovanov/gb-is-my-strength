@@ -14,7 +14,7 @@
  *   geo{lat,lng}          — координата лучшей современной идентификации (max score)
  *   identifications[]     — ВСЕ кандидаты OpenBible со статусами по словарю ATLAS-CONTRACT §3
  *                           (score→status: ≥900 consensus, ≥500 primary, ≥250 candidate,
- *                            ≥100 alternative, <100 minor) + accuracyMeters из precision
+ *                            ≥100 alternative, <100 minor) + тип области или оценка точности для точек
  *   sameAs.openbible      — url_slug; sameAs.wikidata — Q-id из linked_data (если есть)
  *   bibleRefs             — до 5 ключевых ссылок Писания
  *
@@ -26,6 +26,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { isDeepStrictEqual } = require('node:util');
 
 const ROOT = path.resolve(__dirname, '..');
 const DRAFT = path.join(ROOT, 'data', 'atlas', 'places-draft.json');
@@ -86,11 +87,13 @@ function scoreToStatus(score) {
   return 'minor';
 }
 
-function precisionToMeters(precision) {
-  // OpenBible precision.type → грубая оценка точности в метрах.
-  const t = precision && precision.type;
-  const map = { exact: 100, close: 1000, terrain: 5000, region: 25000, unlocated: null };
-  return t && Object.prototype.hasOwnProperty.call(map, t) ? map[t] : null;
+function precisionFields(precision) {
+  // Research #689. A regional point carries no measured error radius.
+  // Keep the existing point/terrain estimates separate from this category.
+  if (precision?.type === 'region') return { precisionType: 'region' };
+  const estimates = { exact: 100, close: 1000, terrain: 5000 };
+  return Object.prototype.hasOwnProperty.call(estimates, precision?.type)
+    ? { accuracyMeters: estimates[precision.type] } : {};
 }
 
 function extractWikidata(linked) {
@@ -102,9 +105,44 @@ function extractWikidata(linked) {
 
 function parseLonlat(s) {
   if (!s) return null;
-  const [lng, lat] = String(s).split(',').map(Number);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const pair = String(s).split(',');
+  if (pair.length !== 2 || pair.some(part => !part.trim())) return null;
+  const [lng, lat] = pair.map(Number);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
   return { lat, lng };
+}
+
+// Only the winning candidate can supply the summary. A lower-ranked point
+// must not silently win when the preferred identification has no coordinates.
+function projectedGeo(best) {
+  if (!Number.isFinite(best?.lat) || !Number.isFinite(best?.lng)) return undefined;
+  const geo = { lat: best.lat, lng: best.lng };
+  if (best.precisionType) geo.precisionType = best.precisionType;
+  if (best.accuracyMeters) geo.accuracyMeters = best.accuracyMeters;
+  return geo;
+}
+
+// Check ownership against the PREVIOUS slug and candidates, before changing
+// sameAs. A bare geo, an editor's correction or extra metadata is not ours.
+function refreshProjection(place, idents) {
+  const prior = place.identifications;
+  if (prior?.length) {
+    const slug = place.sameAs?.openbible;
+    const prefix = `OpenBible.info geo: ${slug} → `;
+    if (!slug || !prior.every(i => i.sources?.length === 1 &&
+        i.sources[0].level === 'B' && i.sources[0].ref?.startsWith(prefix))) {
+      throw new Error(`atlas-enrich: ${place.id} — проверьте ручные идентификации до обновления черновика`);
+    }
+  }
+  const ownsGeo = !Object.hasOwn(place, 'geo') ||
+    isDeepStrictEqual(place.geo, projectedGeo(prior?.[0]));
+  if (idents.length) place.identifications = idents;
+  else delete place.identifications;
+  if (ownsGeo) {
+    const geo = projectedGeo(idents[0]);
+    if (geo) place.geo = geo;
+    else delete place.geo;
+  }
 }
 
 function main() {
@@ -172,18 +210,15 @@ function main() {
     else if (how === 'curated') stats.curated++;
     else if (how === 'noMatch') {
       stats.noMatch++;
+      refreshProjection(p, []);
+      if (p.sameAs) delete p.sameAs.openbible;
       p.notes = appendUniqueNoteSegment(p.notes, `no-match: ${noMatch[p.id]}`);
       continue;
     } else { stats.unmapped.push(p.id); continue; }
 
     const a = ancBySlug.get(slug);
 
-    // sameAs
     p.sameAs = p.sameAs || {};
-    p.sameAs.openbible = slug;
-    const q = extractWikidata(a.linked_data);
-    if (q) { p.sameAs.wikidata = q; stats.withWikidata++; }
-
     // identifications из modern_associations
     const idents = [];
     for (const [mid, assoc] of Object.entries(a.modern_associations || {})) {
@@ -193,26 +228,27 @@ function main() {
         status: scoreToStatus(assoc.score || 0),
         label: assoc.name || (m && m.friendly_id) || mid,
         ...(ll || {}),
-        ...(m && precisionToMeters(m.precision) ? { accuracyMeters: precisionToMeters(m.precision) } : {}),
+        ...precisionFields(m?.precision),
         score: assoc.score || 0,
         sources: [{ ref: `OpenBible.info geo: ${slug} → ${assoc.url_slug || mid}`, level: 'B' }],
       });
     }
     idents.sort((x, y) => (y.score || 0) - (x.score || 0));
-    if (idents.length) {
-      p.identifications = idents;
-      const best = idents[0];
-      if (Number.isFinite(best.lat) && Number.isFinite(best.lng)) {
-        p.geo = { lat: best.lat, lng: best.lng, ...(best.accuracyMeters ? { accuracyMeters: best.accuracyMeters } : {}) };
-      }
-      stats.enriched++;
-    }
+    refreshProjection(p, idents);
+
+    // sameAs
+    p.sameAs.openbible = slug;
+    const q = extractWikidata(a.linked_data);
+    if (q) { p.sameAs.wikidata = q; stats.withWikidata++; }
 
     // bibleRefs — до 5 ключевых ссылок
     const refs = (a.verses || []).slice(0, 5).map((v) => v.readable).filter(Boolean);
     if (refs.length && !p.bibleRefs) p.bibleRefs = refs;
   }
 
+  // Count what is actually written, including preserved editorial coordinates.
+  stats.enriched = draft.places.filter(p =>
+    Number.isFinite(p.geo?.lat) && Number.isFinite(p.geo?.lng)).length;
   draft.$comment = appendEnrichComment(draft.$comment);
   draft.attribution = 'Place identifications, confidence scores and coordinates partially derived from OpenBible.info Bible Geocoding Data (https://github.com/openbibleinfo/Bible-Geocoding-Data), CC BY 4.0, snapshot 2021-11.';
   draft.stats = draft.stats || {};

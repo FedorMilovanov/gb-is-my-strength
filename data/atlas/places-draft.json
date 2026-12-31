@@ -5614,7 +5614,7 @@
           "label": "plain near Jabal Jinayfah",
           "lat": 30.22518,
           "lng": 32.46951,
-          "accuracyMeters": 25000,
+          "precisionType": "region",
           "score": 103,
           "sources": [
             {
@@ -5722,7 +5722,7 @@
           "label": "between Maghfar and Lake Timsah",
           "lat": 30.566667,
           "lng": 32.266667,
-          "accuracyMeters": 25000,
+          "precisionType": "region",
           "score": 0,
           "sources": [
             {
@@ -5801,7 +5801,7 @@
       "geo": {
         "lat": 30.22518,
         "lng": 32.46951,
-        "accuracyMeters": 25000
+        "precisionType": "region"
       },
       "bibleRefs": [
         "Ex 14:2",
@@ -7061,7 +7061,7 @@
           "label": "south of the Lisan",
           "lat": 31.20849,
           "lng": 35.449223,
-          "accuracyMeters": 25000,
+          "precisionType": "region",
           "score": 250,
           "sources": [
             {
@@ -7088,7 +7088,7 @@
           "label": "north of the Dead Sea",
           "lat": 31.795,
           "lng": 35.595278,
-          "accuracyMeters": 25000,
+          "precisionType": "region",
           "score": 115,
           "sources": [
             {
@@ -7127,7 +7127,7 @@
       "geo": {
         "lat": 31.20849,
         "lng": 35.449223,
-        "accuracyMeters": 25000
+        "precisionType": "region"
       },
       "bibleRefs": [
         "Gen 10:19",
@@ -8013,7 +8013,7 @@
           "label": "Urartu",
           "lat": 39.702761,
           "lng": 44.300381,
-          "accuracyMeters": 25000,
+          "precisionType": "region",
           "score": 12,
           "sources": [
             {
@@ -8154,7 +8154,7 @@
           "label": "south of the Lisan",
           "lat": 31.20849,
           "lng": 35.449223,
-          "accuracyMeters": 25000,
+          "precisionType": "region",
           "score": 140,
           "sources": [
             {
@@ -8168,7 +8168,7 @@
           "label": "north of the Dead Sea",
           "lat": 31.795,
           "lng": 35.595278,
-          "accuracyMeters": 25000,
+          "precisionType": "region",
           "score": 46,
           "sources": [
             {

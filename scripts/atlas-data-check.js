@@ -47,6 +47,16 @@ function main() {
   const STATUSES = new Set(schema.properties.identifications.items.properties.status.enum);
   const scoreSchema = schema.properties.identifications.items.properties.score;
   const SCORE_MIN = scoreSchema.minimum, SCORE_MAX = scoreSchema.maximum;
+  // The standalone validator mirrors the two exclusive schema fields.
+  function checkPrecision(value, shape, where) {
+    if (!Object.hasOwn(value, 'precisionType')) return;
+    if (value.precisionType !== shape.properties.precisionType.const) {
+      fail(`${where}: неизвестный тип точности "${value.precisionType}"`);
+    }
+    if (Object.hasOwn(value, 'accuracyMeters')) {
+      fail(`${where}: для области нельзя задавать численный радиус точности`);
+    }
+  }
   const LEVELS = new Set(['A', 'B', 'C', 'HOLD']);
   const spaces = new Set(coordinateSpaces.families);
   // All consumers resolve coordinate families from the same validated registry.
@@ -93,10 +103,12 @@ function main() {
     if (!TYPES.has(p.type)) fail(`${ctx}: type "${p.type}" вне enum схемы`);
 
     if (p.geo) {
+      checkPrecision(p.geo, schema.properties.geo, `${ctx}: geo`);
       if (!(p.geo.lat >= -90 && p.geo.lat <= 90)) fail(`${ctx}: geo.lat вне диапазона`);
       if (!(p.geo.lng >= -180 && p.geo.lng <= 180)) fail(`${ctx}: geo.lng вне диапазона`);
     }
     for (const ident of p.identifications || []) {
+      checkPrecision(ident, schema.properties.identifications.items, `${ctx}: ${ident.label}`);
       if (!STATUSES.has(ident.status)) fail(`${ctx}: identification status "${ident.status}" вне словаря`);
       if (ident.score != null && !(ident.score >= SCORE_MIN && ident.score <= SCORE_MAX)) fail(`${ctx}: score ${ident.score} вне ${SCORE_MIN}..${SCORE_MAX}`);
       if (ident.lat != null && !(ident.lat >= -90 && ident.lat <= 90)) fail(`${ctx}: ident.lat вне диапазона`);
