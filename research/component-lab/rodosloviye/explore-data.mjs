@@ -232,6 +232,12 @@ export function explorerData({ root, book, read, input, add }) {
     .filter((p) => Number.isFinite(p.chronology?.mt?.birthAM))
     .map((p) => [p.v1Id, p.chronology.mt.birthAM, p.chronology.mt.deathAM ?? null])
     .sort((a, b) => a[1] - b[1]);
+  assert.equal(dates.length, 25);
+  for (const [, year] of dates)
+    assert(
+      dates.filter(([, a, b]) => year >= a && year <= (b ?? a)).length <= 16,
+      'Too many concurrent dates for the 3D lights',
+    );
   const refs = read('meta').diagnostics.externalRefs;
   const names = { ...outside };
   const nations = [];

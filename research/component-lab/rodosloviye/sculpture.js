@@ -79,7 +79,7 @@ function grove(id, chapter, layer) {
       branch(twig, 0.015, 0.0025, 0, 5);
       for (let j = 1; j <= 9; j++) {
         const idx = Math.min(8, j);
-        const a = angle + (j % 2 ? 1 : -1) * (0.30 + rand() * 0.94);
+        const a = angle + (j % 2 ? 1 : -1) * (0.3 + rand() * 0.94);
         const l = volume * (0.27 + rand() * 0.29);
         const pAt = j === 9 ? tip : twig[idx];
         leaves.push({
@@ -93,7 +93,7 @@ function grove(id, chapter, layer) {
           blossoms.push({
             p: [pAt[0] + Math.cos(a) * l * 0.45, pAt[1] + l * 0.3, pAt[2] + Math.sin(a) * l * 0.45],
             a,
-            scale: Math.max(0.034, l * 0.30),
+            scale: Math.max(0.034, l * 0.3),
             mat: rand() < 0.28 ? 6 : 8,
           });
         }
@@ -107,7 +107,7 @@ function grove(id, chapter, layer) {
         const t = i / (path.length - 1),
           a = (2 * pi * j) / n + t * 5.6;
         const flare = t < 0.24 ? 1 + Math.pow(1 - t / 0.24, 2) * 0.48 : 1;
-        const r = (0.98 + 0.28 * Math.cos(10 * t + j)) * (1 - 0.50 * t) * taper * flare;
+        const r = (0.98 + 0.28 * Math.cos(10 * t + j)) * (1 - 0.5 * t) * taper * flare;
         return [x + Math.cos(a) * r, y, z + Math.sin(a) * r];
       });
       branch(silk, taper * 0.27, taper * 0.11, j % 4 === 0 ? 1 : 0, 6);
@@ -138,13 +138,7 @@ function grove(id, chapter, layer) {
         r = 1.02 + rand() * 1.25,
         x = r * Math.cos(a),
         z = r * Math.sin(a);
-      const rootPath = run(
-        pos,
-        [x * 0.13, b - 0.15, z * 0.11],
-        [x * 0.66, b + 0.19, z * 0.70],
-        [x, b, z],
-        24,
-      );
+      const rootPath = run(pos, [x * 0.13, b - 0.15, z * 0.11], [x * 0.66, b + 0.19, z * 0.7], [x, b, z], 24);
       branch(rootPath, 0.108 + rand() * 0.098, 0.009, j % 4 === 0 ? 1 : 0, 8);
       // Fine secondary rootlet branching outward near soil ring
       const mid = rootPath[12];
@@ -199,7 +193,7 @@ function grove(id, chapter, layer) {
         const v = list[k];
         bud(v, at, mat, solo ? 0.078 : 0.05, rank, l.sourceRef.split(':')[0]);
         if (solo ? k % 2 === 1 : k % 3 === 1) {
-          let len = solo ? 0.48 : 0.30;
+          let len = solo ? 0.48 : 0.3;
           let to = [at[0] * (solo ? 1.18 : 1.34) + dir * len, at[1] + 0.15, at[2] + Math.cos(k) * 0.36];
           arch(at, to, mat, solo ? 0.031 : 0.027, solo ? 0.48 : 0.45, 0.18);
         }
@@ -244,7 +238,14 @@ function grove(id, chapter, layer) {
         const sIdx = i === 0 ? 17 : 18;
         const sp = path[sIdx];
         const side = i % 2 ? -1 : 1;
-        arch(sp, [sp[0] + side * (1.28 - i * 0.14), sp[1] + 0.36, sp[2] + (i === 1 ? -0.92 : 0.86)], i === 1 ? 2 : 0, 0.048, 0.54, 0.24);
+        arch(
+          sp,
+          [sp[0] + side * (1.28 - i * 0.14), sp[1] + 0.36, sp[2] + (i === 1 ? -0.92 : 0.86)],
+          i === 1 ? 2 : 0,
+          0.048,
+          0.54,
+          0.24,
+        );
       }
       const lineage = downward(anchors[i], anchors[i + 1]).map((t) => t.id);
       lineage.forEach((v, j) => {
@@ -321,14 +322,25 @@ function grove(id, chapter, layer) {
         const tip = [r * Math.cos(b), to[1] + 0.03 + rand() * 0.68, r * Math.sin(b)];
         if (Math.abs(tip[0]) > 1.45) arch(alt, tip, mat, 0.025, 0.68, 0.27);
       }
-      bud(v, to, mat, 0.09, v === 'levi' || v === 'joseph' ? 7 : v === 'reuben' || v === 'benjamin' ? 4 : 2.5);
+      bud(
+        v,
+        to,
+        mat,
+        0.09,
+        v === 'levi' || v === 'joseph' ? 7 : v === 'reuben' || v === 'benjamin' ? 4 : 2.5,
+      );
       if (v === 'levi') {
         const end = [to[0] * 1.17, 2.12, to[2] * 1.05];
         const walk = arch(to, end, 4, 0.049, 0.54);
         beads(['levi', ...downward('levi', 'moses').map((s) => s.id)], walk, 4, 2);
         for (let b = 4; b <= 24; b += 3) {
           const bp = walk[b];
-          blossoms.push({ p: [bp[0], bp[1] + 0.05, bp[2]], a: b * 0.9, scale: 0.062, mat: b % 6 === 0 ? 6 : 8 });
+          blossoms.push({
+            p: [bp[0], bp[1] + 0.05, bp[2]],
+            a: b * 0.9,
+            scale: 0.062,
+            mat: b % 6 === 0 ? 6 : 8,
+          });
         }
         bud('moses', end, 4, 0.086, 6);
       }
@@ -410,13 +422,24 @@ function tessellate(model, bare = false) {
   const rings = model.rings;
   const mounds = model.mounds || [];
   const leaves = bare ? [] : model.leaves;
-  const blossoms = bare ? [] : (model.blossoms || []);
+  const blossoms = bare ? [] : model.blossoms || [];
   const points = model.points;
 
   // Profile of the turned plinth: radius, height relative to the roots, outward normal.
-  const profile = [[.85,-.055,0],[1.87,-.065,.03],[2.25,-.078,.06],[2.33,-.085,.14],
-    [2.38,-.115,.76],[2.38,-.14,.99],[2.34,-.16,.52],[2.34,-.239,.998],
-    [2.39,-.25,.36],[2.41,-.27,.85],[2.41,-.295,.99],[2.35,-.32,.56]];
+  const profile = [
+    [0.85, -0.055, 0],
+    [1.87, -0.065, 0.03],
+    [2.25, -0.078, 0.06],
+    [2.33, -0.085, 0.14],
+    [2.38, -0.115, 0.76],
+    [2.38, -0.14, 0.99],
+    [2.34, -0.16, 0.52],
+    [2.34, -0.239, 0.998],
+    [2.39, -0.25, 0.36],
+    [2.41, -0.27, 0.85],
+    [2.41, -0.295, 0.99],
+    [2.35, -0.32, 0.56],
+  ];
   const M_SEGS = 192;
   const M_RINGS = profile.length;
   let totalVerts = 0,
@@ -544,13 +567,15 @@ function tessellate(model, bare = false) {
   // Sculpted Jerusalem-limestone terrace mound under roots ("Root of Jesse")
   for (let mi = 0; mi < mounds.length; mi++) {
     const [mx, my, mz] = mounds[mi];
-    const centerIdx = pushVert(mx,my-.05,mz,0,1,0,7);
+    const centerIdx = pushVert(mx, my - 0.05, mz, 0, 1, 0, 7);
     const ringBase = [];
-    for(const [radius,level,nr] of profile){
+    for (const [radius, level, nr] of profile) {
       ringBase.push(vCount);
-      for(let si=0;si<M_SEGS;si++){
-        const a=tau*si/M_SEGS,c=Math.cos(a),q=Math.sin(a);
-        pushVert(mx+radius*c,my+level,mz+radius*q,nr*c,Math.sqrt(1-nr*nr),nr*q,7);
+      for (let si = 0; si < M_SEGS; si++) {
+        const a = (tau * si) / M_SEGS,
+          c = Math.cos(a),
+          q = Math.sin(a);
+        pushVert(mx + radius * c, my + level, mz + radius * q, nr * c, Math.sqrt(1 - nr * nr), nr * q, 7);
       }
     }
     for (let si = 0; si < M_SEGS; si++) {
@@ -619,8 +644,21 @@ function tessellate(model, bare = false) {
   const sphereInst = new Float32Array(points.length * 5);
   const crownNodes = [];
   const crownedSet = new Set([
-    'adam', 'noah', 'abram', 'isaac', 'jacob', 'judah', 'david', 'solomon',
-    'hezekiah', 'josiah', 'mary', 'joseph_nt', 'jesus', 'moses', 'ruth',
+    'adam',
+    'noah',
+    'abram',
+    'isaac',
+    'jacob',
+    'judah',
+    'david',
+    'solomon',
+    'hezekiah',
+    'josiah',
+    'mary',
+    'joseph_nt',
+    'jesus',
+    'moses',
+    'ruth',
   ]);
   for (let i = 0; i < points.length; i++) {
     const pt = points[i],
@@ -684,9 +722,12 @@ function getUnitBlossom() {
   for (let i = 0; i < petals; i++) {
     const a = (i * tau) / petals;
     const da = tau / (petals * 2.1);
-    const ca = Math.cos(a), sa = Math.sin(a);
-    const cl = Math.cos(a - da), sl = Math.sin(a - da);
-    const cr = Math.cos(a + da), sr = Math.sin(a + da);
+    const ca = Math.cos(a),
+      sa = Math.sin(a);
+    const cl = Math.cos(a - da),
+      sl = Math.sin(a - da);
+    const cr = Math.cos(a + da),
+      sr = Math.sin(a + da);
     const base = verts.length / 6;
     const pts = [
       [0, 0.02, 0, 0, 1, 0],
@@ -755,33 +796,75 @@ function getUnitLeaf() {
   // Encoded as (tAlong, wingAmp, normalLift, sideSign)
   const verts = new Float32Array([
     // Left half (-1): base + 3 stations (wing, ridge) + tip = 8 verts
-    0.00, 0.000,  0.000, -1, // 0 base
-    0.24, 0.145, -0.036, -1, // 1 wing1
-    0.24, 0.000,  0.032, -1, // 2 ridge1
-    0.52, 0.195, -0.072, -1, // 3 wing2
-    0.52, 0.000,  0.044, -1, // 4 ridge2
-    0.80, 0.105, -0.052, -1, // 5 wing3
-    0.80, 0.000,  0.022, -1, // 6 ridge3
-    1.00, 0.000, -0.038, -1, // 7 tapered drooping tip
+    0.0,
+    0.0,
+    0.0,
+    -1, // 0 base
+    0.24,
+    0.145,
+    -0.036,
+    -1, // 1 wing1
+    0.24,
+    0.0,
+    0.032,
+    -1, // 2 ridge1
+    0.52,
+    0.195,
+    -0.072,
+    -1, // 3 wing2
+    0.52,
+    0.0,
+    0.044,
+    -1, // 4 ridge2
+    0.8,
+    0.105,
+    -0.052,
+    -1, // 5 wing3
+    0.8,
+    0.0,
+    0.022,
+    -1, // 6 ridge3
+    1.0,
+    0.0,
+    -0.038,
+    -1, // 7 tapered drooping tip
     // Right half (+1): mirror
-    0.00, 0.000,  0.000,  1, // 8 base
-    0.24, 0.145, -0.036,  1, // 9 wing1
-    0.24, 0.000,  0.032,  1, // 10 ridge1
-    0.52, 0.195, -0.072,  1, // 11 wing2
-    0.52, 0.000,  0.044,  1, // 12 ridge2
-    0.80, 0.105, -0.052,  1, // 13 wing3
-    0.80, 0.000,  0.022,  1, // 14 ridge3
-    1.00, 0.000, -0.038,  1, // 15 tip
+    0.0,
+    0.0,
+    0.0,
+    1, // 8 base
+    0.24,
+    0.145,
+    -0.036,
+    1, // 9 wing1
+    0.24,
+    0.0,
+    0.032,
+    1, // 10 ridge1
+    0.52,
+    0.195,
+    -0.072,
+    1, // 11 wing2
+    0.52,
+    0.0,
+    0.044,
+    1, // 12 ridge2
+    0.8,
+    0.105,
+    -0.052,
+    1, // 13 wing3
+    0.8,
+    0.0,
+    0.022,
+    1, // 14 ridge3
+    1.0,
+    0.0,
+    -0.038,
+    1, // 15 tip
   ]);
   const tris = new Uint16Array([
-    0, 1, 2,
-    1, 3, 2, 3, 4, 2,
-    3, 5, 4, 5, 6, 4,
-    5, 7, 6,
-    8, 10, 9,
-    9, 10, 11, 11, 10, 12,
-    11, 12, 13, 13, 12, 14,
-    13, 14, 15,
+    0, 1, 2, 1, 3, 2, 3, 4, 2, 3, 5, 4, 5, 6, 4, 5, 7, 6, 8, 10, 9, 9, 10, 11, 11, 10, 12, 11, 12, 13, 13, 12,
+    14, 13, 14, 15,
   ]);
   _unitLeaf = { verts, tris };
   return _unitLeaf;
@@ -789,24 +872,29 @@ function getUnitLeaf() {
 function getUnitCrown() {
   if (_unitCrown) return _unitCrown;
   // Two offset whorls. Curled petals catch light on the rim and shade the central bead.
-  const verts=[],tris=[];
-  for(let layer=0;layer<2;layer++){
-    const count=layer?6:9;
-    for(let i=0;i<count;i++){
-      const angle=Math.PI*2*(i+.33*layer)/count;
-      const base=verts.length/6;
-      for(let step=0;step<=5;step++){
-        const t=step/5;
-        for(let l=-1;l<=1;l++){
-          const a=angle+l*(.05+.95*Math.pow(Math.sin(Math.PI*t),.69))*Math.PI/count;
-          const radius=.27+t*(layer?.55:.82),height=-.13+(layer?.75:.38)*t*t+.14*Math.sin(Math.PI*t)+.06*l*l;
-          const u=Math.cos(a),v=Math.sin(a),slope=.26+t*(layer?1:.5);
-          const x=-u*slope+l*v*.36,z=-v*slope-l*u*.36;
-          const n=Math.hypot(x,1,z);
-          verts.push(radius*u,height,radius*v,x/n,1/n,z/n);
-          if(step && l>-1){
-            const q=base+step*3+l+1;
-            tris.push(q-4,q-3,q,q-4,q,q-1);
+  const verts = [],
+    tris = [];
+  for (let layer = 0; layer < 2; layer++) {
+    const count = layer ? 6 : 9;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * (i + 0.33 * layer)) / count;
+      const base = verts.length / 6;
+      for (let step = 0; step <= 5; step++) {
+        const t = step / 5;
+        for (let l = -1; l <= 1; l++) {
+          const a = angle + (l * (0.05 + 0.95 * Math.pow(Math.sin(Math.PI * t), 0.69)) * Math.PI) / count;
+          const radius = 0.27 + t * (layer ? 0.55 : 0.82),
+            height = -0.13 + (layer ? 0.75 : 0.38) * t * t + 0.14 * Math.sin(Math.PI * t) + 0.06 * l * l;
+          const u = Math.cos(a),
+            v = Math.sin(a),
+            slope = 0.26 + t * (layer ? 1 : 0.5);
+          const x = -u * slope + l * v * 0.36,
+            z = -v * slope - l * u * 0.36;
+          const n = Math.hypot(x, 1, z);
+          verts.push(radius * u, height, radius * v, x / n, 1 / n, z / n);
+          if (step && l > -1) {
+            const q = base + step * 3 + l + 1;
+            tris.push(q - 4, q - 3, q, q - 4, q, q - 1);
           }
         }
       }
@@ -995,6 +1083,9 @@ uniform float uTime;
 uniform vec3 uFocusPos;
 uniform float uFocusOn;
 uniform int uPathCount;
+// Negative count disables the temporal pass. Zero is a year with no dated names.
+uniform int uAmCount;
+uniform vec3 uAmLight[16];
 uniform vec3 uPathPts[16];
 uniform highp sampler3D canopy;
 out vec4 outColor;
@@ -1097,7 +1188,7 @@ void main(){
  // Interactive GPU golden lantern glow on focused / hovered node & adjacent collar
  if(uFocusOn>.5){
   float fDist=length(local-uFocusPos);
-  float fHalo=smoothstep(.62,.02,fDist)*uFocusOn;
+  float fHalo=(1.-smoothstep(.02,.62,fDist))*uFocusOn;
   float pulse=1.+.16*sin(uTime*2.3);
   color+=vec3(1.,.86,.42)*fHalo*(.46+.28*rim)*pulse;
  }
@@ -1113,13 +1204,24 @@ void main(){
    if(dSeg<minD){ minD=dSeg; bestT=(float(i)+t)/float(uPathCount-1); }
   }
   float wave=.5+.5*sin(bestT*18.-uTime*3.4);
-  float onPath=smoothstep(.28,.03,minD);
+  float onPath=1.-smoothstep(.03,.28,minD);
   if(metal>8.5){
    color=mix(vec3(.84,.22,.22),vec3(1.,.88,.44),.38+.62*wave)+rim*vec3(1.,.90,.55)*.55;
   } else {
    color=mix(color*.62,color,onPath);
    color+=mix(vec3(.88,.24,.24),vec3(1.,.86,.40),.35+.45*wave+.20*rim)*onPath*.56;
   }
+ }
+ if(uAmCount>=0){
+  float falloff=0.;
+  for(int j=0;j<16;j++){
+   if(j>=uAmCount)break;
+   vec3 delta=local-uAmLight[j];
+   falloff=max(falloff,1./(1.+18.*dot(delta,delta)));
+  }
+  vec3 patina=vec3(.39,.66,.72)*dot(color,vec3(.24,.62,.14));
+  color=mix(mix(patina,color,.32)*.68,color,smoothstep(.04,.44,falloff));
+  color+=falloff*(vec3(1.,.53,.1)*1.25+vec3(.78,.7,.41)*rim);
  }
  // Soft occlusion under the canopy, warm indirect bounce, red ochre bole under gold leaf, and highlight shoulder.
  float cavity=shade*(metal>8.5?.14:(metal>5.5 && metal<6.5?.22:.60));
@@ -1175,26 +1277,29 @@ function getTessellatedCached(id, c) {
 // Object-space light occlusion. Rasterise nearby twigs and foliage once per mesh.
 // One 48³ single-channel texture, reused on orbit and reconstructed on context restore.
 function canopyDensity(mesh) {
-  if(mesh.density)return mesh.density;
-  const size=48, data=new Uint8Array(size**3);
-  function put([x,y,z],amount){
-    x=Math.floor(x*4+24);y=Math.floor(y*4+24);z=Math.floor(z*4+24);
-    if(Math.min(x,y,z)<1||Math.max(x,y,z)>46)return;
-    const k=x+size*(y+size*z);
-    data[k]=Math.min(255,data[k]+amount);
-    for(const step of [1,-1,48,-48,2304,-2304]){
-      data[k+step]=Math.min(255,data[k+step]+amount*.25);
+  if (mesh.density) return mesh.density;
+  const size = 48,
+    data = new Uint8Array(size ** 3);
+  function put([x, y, z], amount) {
+    x = Math.floor(x * 4 + 24);
+    y = Math.floor(y * 4 + 24);
+    z = Math.floor(z * 4 + 24);
+    if (Math.min(x, y, z) < 1 || Math.max(x, y, z) > 46) return;
+    const k = x + size * (y + size * z);
+    data[k] = Math.min(255, data[k] + amount);
+    for (const step of [1, -1, 48, -48, 2304, -2304]) {
+      data[k + step] = Math.min(255, data[k + step] + amount * 0.25);
     }
   }
-  for(const branch of mesh.model.limbs){
-    for(let j=0;j<branch.arr.length;j+=2)put(branch.arr[j],Math.min(55,6+branch.width*270));
+  for (const branch of mesh.model.limbs) {
+    for (let j = 0; j < branch.arr.length; j += 2) put(branch.arr[j], Math.min(55, 6 + branch.width * 270));
   }
-  if(mesh.leafCount)for(const leaf of mesh.model.leaves)put(leaf.p,24);
-  const density=new Uint8Array(data.length);
-  for(let i=0;i<data.length;i++){
-    density[i]=Math.round(data[i]*.42+(data[i+48]||0)*.36+(data[i+95]||0)*.22);
+  if (mesh.leafCount) for (const leaf of mesh.model.leaves) put(leaf.p, 24);
+  const density = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i++) {
+    density[i] = Math.round(data[i] * 0.42 + (data[i + 48] || 0) * 0.36 + (data[i + 95] || 0) * 0.22);
   }
-  mesh.density=density;
+  mesh.density = density;
   return density;
 }
 
@@ -1216,7 +1321,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
   } = mesh;
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  el.append(canvas);
+  el.prepend(canvas);
   const ratio = Math.min(2, Math.max(1.45, devicePixelRatio));
   canvas.width = Math.round(w * ratio);
   canvas.height = Math.round(h * ratio);
@@ -1305,15 +1410,15 @@ function renderer(el, mesh, w, h, dark, yScale) {
       return b;
     };
 
-    const shadeVolume=gl.createTexture();
+    const shadeVolume = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_3D,shadeVolume);
-    for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R]){
-      gl.texParameteri(gl.TEXTURE_3D,axis,gl.CLAMP_TO_EDGE);
+    gl.bindTexture(gl.TEXTURE_3D, shadeVolume);
+    for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) {
+      gl.texParameteri(gl.TEXTURE_3D, axis, gl.CLAMP_TO_EDGE);
     }
-    gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,48,48,48,0,gl.RED,gl.UNSIGNED_BYTE,canopyDensity(mesh));
+    gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 48, 48, 48, 0, gl.RED, gl.UNSIGNED_BYTE, canopyDensity(mesh));
 
     // 1. Tubes VAO
     const tubeProg = buildProgram(forestVert, forestFrag);
@@ -1443,6 +1548,8 @@ function renderer(el, mesh, w, h, dark, yScale) {
       uTime: gl.getUniformLocation(p, 'uTime'),
       uFocusPos: gl.getUniformLocation(p, 'uFocusPos'),
       uFocusOn: gl.getUniformLocation(p, 'uFocusOn'),
+      uAmCount: gl.getUniformLocation(p, 'uAmCount'),
+      uAmLight: gl.getUniformLocation(p, 'uAmLight[0]'),
       uPathCount: gl.getUniformLocation(p, 'uPathCount'),
       uPathPts: gl.getUniformLocation(p, 'uPathPts[0]') || gl.getUniformLocation(p, 'uPathPts'),
       canopy: gl.getUniformLocation(p, 'canopy'),
@@ -1499,16 +1606,25 @@ function renderer(el, mesh, w, h, dark, yScale) {
 
     const spine = [];
     for (let i = 0; i < pathCount - 1; i++) {
-      const ax = pathVec[i * 3], ay = pathVec[i * 3 + 1], az = pathVec[i * 3 + 2];
-      const bx = pathVec[(i + 1) * 3], by = pathVec[(i + 1) * 3 + 1], bz = pathVec[(i + 1) * 3 + 2];
+      const ax = pathVec[i * 3],
+        ay = pathVec[i * 3 + 1],
+        az = pathVec[i * 3 + 2];
+      const bx = pathVec[(i + 1) * 3],
+        by = pathVec[(i + 1) * 3 + 1],
+        bz = pathVec[(i + 1) * 3 + 2];
       const dist = Math.hypot(bx - ax, by - ay, bz - az);
-      const mx = (ax + bx) * 0.5, my = (ay + by) * 0.5, mz = (az + bz) * 0.5;
+      const mx = (ax + bx) * 0.5,
+        my = (ay + by) * 0.5,
+        mz = (az + bz) * 0.5;
       const mr = Math.hypot(mx, mz) || 1;
       const lift = dist > 0.65 ? Math.min(0.28, dist * 0.065) : 0;
-      const cx = mx + (mx / mr) * lift * 0.45, cy = my + lift, cz = mz + (mz / mr) * lift * 0.45;
+      const cx = mx + (mx / mr) * lift * 0.45,
+        cy = my + lift,
+        cz = mz + (mz / mr) * lift * 0.45;
       const sub = 6;
       for (let s = 0; s < sub; s++) {
-        const t = s / sub, u = 1 - t;
+        const t = s / sub,
+          u = 1 - t;
         spine.push([
           u * u * ax + 2 * u * t * cx + t * t * bx,
           u * u * ay + 2 * u * t * cy + t * t * by,
@@ -1519,40 +1635,76 @@ function renderer(el, mesh, w, h, dark, yScale) {
     const lastIdx = (pathCount - 1) * 3;
     spine.push([pathVec[lastIdx], pathVec[lastIdx + 1], pathVec[lastIdx + 2]]);
 
-    const k = 6, r = 0.045, tau = Math.PI * 2;
+    const k = 6,
+      r = 0.045,
+      tau = Math.PI * 2;
     const len = spine.length;
     const pv = new Float32Array(len * k * 7);
     const pi = new Uint16Array((len - 1) * k * 6);
-    let vp = 0, tp = 0, vc = 0;
-    let ux = 0, uy = 0, uz = 0, hasU = false;
+    let vp = 0,
+      tp = 0,
+      vc = 0;
+    let ux = 0,
+      uy = 0,
+      uz = 0,
+      hasU = false;
     for (let i = 0; i < len; i++) {
       const pNext = spine[i < len - 1 ? i + 1 : len - 1];
       const pPrev = spine[i > 0 ? i - 1 : 0];
-      let dx = pNext[0] - pPrev[0], dy = pNext[1] - pPrev[1], dz = pNext[2] - pPrev[2];
+      let dx = pNext[0] - pPrev[0],
+        dy = pNext[1] - pPrev[1],
+        dz = pNext[2] - pPrev[2];
       const dm = Math.hypot(dx, dy, dz) || 1;
-      dx /= dm; dy /= dm; dz /= dm;
+      dx /= dm;
+      dy /= dm;
+      dz /= dm;
       if (!hasU) {
-        if (Math.abs(dz) < 0.9) { ux = 0; uy = 0; uz = 1; } else { ux = 0; uy = 1; uz = 0; }
+        if (Math.abs(dz) < 0.9) {
+          ux = 0;
+          uy = 0;
+          uz = 1;
+        } else {
+          ux = 0;
+          uy = 1;
+          uz = 0;
+        }
         hasU = true;
       }
-      let vx = dy * uz - dz * uy, vy = dz * ux - dx * uz, vz = dx * uy - dy * ux;
+      let vx = dy * uz - dz * uy,
+        vy = dz * ux - dx * uz,
+        vz = dx * uy - dy * ux;
       const vm = Math.hypot(vx, vy, vz) || 1;
-      vx /= vm; vy /= vm; vz /= vm;
-      ux = vy * dz - vz * dy; uy = vz * dx - vx * dz; uz = vx * dy - vy * dx;
-      const cur = spine[i], base = vc;
+      vx /= vm;
+      vy /= vm;
+      vz /= vm;
+      ux = vy * dz - vz * dy;
+      uy = vz * dx - vx * dz;
+      uz = vx * dy - vy * dx;
+      const cur = spine[i],
+        base = vc;
       for (let j = 0; j < k; j++) {
-        const a = (tau * j) / k, ca = Math.cos(a), sa = Math.sin(a);
-        const nx = ux * ca + vx * sa, ny = uy * ca + vy * sa, nz = uz * ca + vz * sa;
+        const a = (tau * j) / k,
+          ca = Math.cos(a),
+          sa = Math.sin(a);
+        const nx = ux * ca + vx * sa,
+          ny = uy * ca + vy * sa,
+          nz = uz * ca + vz * sa;
         pv[vp++] = cur[0] + nx * r;
         pv[vp++] = cur[1] + ny * r;
         pv[vp++] = cur[2] + nz * r;
-        pv[vp++] = nx; pv[vp++] = ny; pv[vp++] = nz;
+        pv[vp++] = nx;
+        pv[vp++] = ny;
+        pv[vp++] = nz;
         pv[vp++] = 9.0;
         const at = vc++;
         if (i) {
           const next = base + ((j + 1) % k);
-          pi[tp++] = at - k; pi[tp++] = next - k; pi[tp++] = next;
-          pi[tp++] = at - k; pi[tp++] = next; pi[tp++] = at;
+          pi[tp++] = at - k;
+          pi[tp++] = next - k;
+          pi[tp++] = next;
+          pi[tp++] = at - k;
+          pi[tp++] = next;
+          pi[tp++] = at;
         }
       }
     }
@@ -1575,7 +1727,8 @@ function renderer(el, mesh, w, h, dark, yScale) {
   initGPU();
 
   let moteRaf = 0;
-  let lastMoteDraw = 0, ambientUntil = 0;
+  let lastMoteDraw = 0,
+    ambientUntil = 0;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tickMotes = (now) => {
     moteRaf = 0;
@@ -1625,6 +1778,8 @@ function renderer(el, mesh, w, h, dark, yScale) {
       if (u.canopy) gl.uniform1i(u.canopy, 0);
       if (u.uFocusOn) gl.uniform1f(u.uFocusOn, focus ? 1 : 0);
       if (u.uFocusPos && focus) gl.uniform3f(u.uFocusPos, focus[0], focus[1], focus[2]);
+      if (u.uAmCount) gl.uniform1i(u.uAmCount, args.amCount ?? -1);
+      if (u.uAmLight && args.amCount > 0) gl.uniform3fv(u.uAmLight, args.amLights);
       if (u.uPathCount) gl.uniform1i(u.uPathCount, pathCount);
       if (u.uPathPts && pathCount >= 2 && pathVec) gl.uniform3fv(u.uPathPts, pathVec);
     };
@@ -1718,11 +1873,10 @@ function familyKey(id, c) {
 function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   const dark = theme === 'dark',
     tiny = w < 620;
-  const yScale = computeTinyStretch(tiny, h, id, c.chapter);
+  const temporal = !id && !c.chapter && Number.isInteger(c.am);
   const mesh = getTessellatedCached(id, c);
   const model = mesh.model;
   stage.replaceChildren();
-  const gl = renderer(stage, mesh, w, h, dark, yScale);
   const overlay = document.createElement('div');
   overlay.className = 'callouts';
   stage.append(overlay);
@@ -1794,10 +1948,12 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   $('#legend').innerHTML =
     (!id
       ? '<div class="sectionToggle"><button data-space="0" aria-pressed="' +
-        (c.chapter === 0) +
+        (c.chapter === 0 && !temporal) +
         '">Всё древо</button><button data-space="1" aria-pressed="' +
         (c.chapter === 1) +
-        '">Два перечня</button></div>'
+        '">Два перечня</button><button data-co="on" aria-pressed="' +
+        temporal +
+        '">Годы</button></div>'
       : '') +
     '<button data-act="above" aria-label="Вид сверху" class="viewAbove">' +
     icon('turn', 17) +
@@ -1851,11 +2007,11 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   if (!id && pathIds?.length >= 2) {
     $('#legend').insertAdjacentHTML(
       'beforeend',
-      '<button data-act="clear-atlas-path" class="layerNote" title="Снять подсветку пути родства">Путь: ' +
+      '<button data-act="clear-atlas-path" class="layerNote" title="Снять подсветку пути родства"><span>' +
         escapeHTML(short(pathIds[0])) +
         ' → ' +
         escapeHTML(short(pathIds.at(-1))) +
-        ' ✕</button>' +
+        '</span> ✕</button>' +
         '<button data-atlas-path="' +
         escapeHTML(pathIds[0] + ',' + pathIds.at(-1)) +
         '" class="layerNote" title="Открыть этот путь в 2D-атласе">В атласе</button>',
@@ -1865,6 +2021,85 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   countBadge.className = 'labelMeter';
   $('#legend').append(countBadge);
   const panel = stage.querySelector('.exhibit');
+  // The year selects a set of independent lights. No path is inferred between contemporaries.
+  const amLights = new Float32Array(16 * 3);
+  let amIds = [];
+  if (temporal) {
+    const mast = $('#mast');
+    mast.innerHTML =
+      '<h1>Современники</h1><div class="amDial"><output></output><input type="range" min="0" max="4000" step="1" aria-label="Год от Адама"><span>4000</span><button aria-label="Годы и места" title="Годы и места" class="amBook">' +
+      icon('book', 18) +
+      '</button></div><div class="amList"  aria-live="polite"></div>';
+    const knob = mast.querySelector('input');
+    const dial = mast.querySelector('output');
+    const names = mast.querySelector('.amList');
+    mast.querySelector('.amBook').onclick = (e) => {
+      e.stopPropagation();
+      begin('explore', true, null, {
+        d: 'time',
+        year: c.am,
+        person: amIds[0] || 'abram',
+        pair: amIds.at(-1) || 'jacob',
+      });
+    };
+    const epochs = [
+      ['Адам и Ламех', 890],
+      ['Перед потопом', 1650],
+      ['Рождение Авраама', 2008],
+      ['Исаак и Сарра', 2120],
+      ['Иаков и Авраам', 2168],
+      ['Давид', 2950],
+    ];
+    panel.innerHTML =
+      '<h2>Годы жизни</h2>' +
+      epochs
+        .map(([caption, y]) => '<button data-am="' + y + '"><span>' + y + '</span> ' + caption + '</button>')
+        .join('') +
+      '<p>Шкала от Адама по масоретскому тексту. Совпадение лет не означает встречи. Датированы ' +
+      research.dates.length +
+      ' из ' +
+      people.length +
+      '.</p>';
+    const setYear = (am, update = true) => {
+      c.am = am;
+      knob.value = am;
+      dial.textContent = am + ' AM';
+      amIds = explore.lives(am);
+      knob.setAttribute('aria-valuetext', am + ' от Адама, имён на шкале — ' + amIds.length);
+      names.innerHTML =
+        amIds
+          .map((k) => {
+            const age = am - research.dates.find(([id]) => id === k)[1];
+            return (
+              '<button data-person="' +
+              k +
+              '" aria-label="' +
+              short(k) +
+              ', возраст по шкале — ' +
+              age +
+              '">' +
+              short(k) +
+              ' <small>' +
+              age +
+              '</small></button>'
+            );
+          })
+          .join('') || 'На шкале нет имён за этот год';
+      if (update) {
+        paint();
+        writeState();
+      }
+    };
+    setYear(c.am, false);
+    knob.oninput = () => setYear(Number(knob.value));
+    panel.querySelectorAll('[data-am]').forEach(
+      (b) =>
+        (b.onclick = (e) => {
+          e.stopPropagation();
+          setYear(Number(b.dataset.am));
+        }),
+    );
+  }
   const steps = sequences.map((l, i) => {
     const ids = sequenceIds(l);
     if (i) ids.reverse();
@@ -1909,6 +2144,12 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       writeState();
     });
   }
+  // The preceding panel can have a different intrinsic width (notably a kinship path).
+  // Establish the drawing buffer after both new bars and the heading have taken their places.
+  w = stage.clientWidth || w;
+  h = stage.clientHeight || h;
+  const yScale = computeTinyStretch(tiny, h, id, c.chapter);
+  const gl = renderer(stage, mesh, w, h, dark, yScale);
   const compactCompare = counter && w <= 890 && h > 260;
   const reserved =
     counter && !compactCompare
@@ -1928,7 +2169,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       cy = Math.floor(y / PICK_CELL);
     for (let dx = -1; dx <= 1; dx++) {
       for (let dy = -1; dy <= 1; dy++) {
-        const bucket = pickGrid.get((cx + dx) + ',' + (cy + dy));
+        const bucket = pickGrid.get(cx + dx + ',' + (cy + dy));
         if (!bucket) continue;
         for (const item of bucket) {
           const d = Math.hypot(x - item.x, y - item.y);
@@ -2014,7 +2255,26 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         pathVec[k * 3 + 2] = sampled[k][2];
       }
     }
-    gl.draw({ ca, sa, ct, st, scale, ox, oy, project, focus: focusPt, pathVec, pathCount });
+    let amCount = temporal ? 0 : -1;
+    if (temporal)
+      for (const m of sorted) {
+        if (amIds.includes(m.name) && amCount < 16) amLights.set(m.p, 3 * amCount++);
+      }
+    gl.draw({
+      ca,
+      sa,
+      ct,
+      st,
+      scale,
+      ox,
+      oy,
+      project,
+      focus: focusPt,
+      pathVec,
+      pathCount,
+      amCount,
+      amLights,
+    });
     let marks = '',
       count = 0;
     const maxLabels = id
@@ -2028,9 +2288,11 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
           : c.z >= 1.35
             ? 46
             : 30;
-    const highlights = counter
-      ? steps.map((ids) => ids[Math.round(((c.position ?? 1) / 42) * (ids.length - 1))])
-      : pathIds || [];
+    const highlights = temporal
+      ? amIds
+      : counter
+        ? steps.map((ids) => ids[Math.round(((c.position ?? 1) / 42) * (ids.length - 1))])
+        : pathIds || [];
     if (counter)
       for (const m of sorted.filter((m) => highlights.includes(m.name))) {
         const { x, y } = project(m.p);
@@ -2051,7 +2313,9 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         .filter(Boolean);
       if (pts.length >= 2) {
         if (gl.isFallback) {
-          const dPath = pts.map((pt, i) => (i ? 'L' : 'M') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1)).join(' ');
+          const dPath = pts
+            .map((pt, i) => (i ? 'L' : 'M') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1))
+            .join(' ');
           marks +=
             '<path d="' +
             dPath +
@@ -2100,7 +2364,10 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
           const pt = project([Math.cos(ang) * 3.8, anchorY, Math.sin(ang) * 3.8]);
           ringPts.push((a ? 'L' : 'M') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1));
         }
-        marks += '<path d="' + ringPts.join(' ') + 'Z" fill="none" stroke="var(--rule)" stroke-width="0.7" stroke-dasharray="3 6" opacity="0.45"/>';
+        marks +=
+          '<path d="' +
+          ringPts.join(' ') +
+          'Z" fill="none" stroke="var(--rule)" stroke-width="0.7" stroke-dasharray="3 6" opacity="0.45"/>';
       }
     }
 
@@ -2125,14 +2392,41 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         el.hidden = true;
         continue;
       }
-      if (m.rank > 0) {
+      if (temporal && !amIds.includes(m.name)) {
+        el.hidden = true;
+        continue;
+      }
+      if (temporal)
+        marks +=
+          '<circle cx="' +
+          p.x +
+          '" cy="' +
+          p.y +
+          '" r="13" stroke="var(--green)" stroke-width="1.5" fill="url(#halo)"/>';
+      if (m.rank > 0 && !temporal) {
         const glow = (m.name === 'jesus' && !id ? 33 : big ? 20 : 8) * Math.min(1, usableH / 340);
         marks += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + glow + '" fill="url(#halo)"/>';
         if (m.name === 'jesus' && !id) {
           const mr = Math.min(1, usableH / 380);
           marks +=
-            '<ellipse cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" rx="' + (19 * mr).toFixed(1) + '" ry="' + (29 * mr).toFixed(1) + '" fill="none" stroke="var(--gold)" stroke-width="1.2" opacity="0.65"/>' +
-            '<ellipse cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" rx="' + (25 * mr).toFixed(1) + '" ry="' + (37 * mr).toFixed(1) + '" fill="none" stroke="var(--gold)" stroke-width="0.7" stroke-dasharray="3 4" opacity="0.5"/>';
+            '<ellipse cx="' +
+            p.x.toFixed(1) +
+            '" cy="' +
+            p.y.toFixed(1) +
+            '" rx="' +
+            (19 * mr).toFixed(1) +
+            '" ry="' +
+            (29 * mr).toFixed(1) +
+            '" fill="none" stroke="var(--gold)" stroke-width="1.2" opacity="0.65"/>' +
+            '<ellipse cx="' +
+            p.x.toFixed(1) +
+            '" cy="' +
+            p.y.toFixed(1) +
+            '" rx="' +
+            (25 * mr).toFixed(1) +
+            '" ry="' +
+            (37 * mr).toFixed(1) +
+            '" fill="none" stroke="var(--gold)" stroke-width="0.7" stroke-dasharray="3 4" opacity="0.5"/>';
           for (let j = 0; j < 24; j++) {
             const a = (j * Math.PI) / 12,
               l = (j % 6 === 0 ? 36 : j % 2 ? 14 : 22) * mr,
@@ -2171,7 +2465,12 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       const side = Math.abs(p.x - ox) < scale * 0.45 ? (i % 2 ? 1 : -1) : dir;
       const center = id === m.name && model.points.length > 4;
       const offsets = [
-        ...(center ? [[0, 0.85], [0, -1]] : []),
+        ...(center
+          ? [
+              [0, 0.85],
+              [0, -1],
+            ]
+          : []),
         [side, 0],
         [side, -0.75],
         [side, 0.75],
@@ -2293,10 +2592,25 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       tip.hidden = true;
     }
     if (!id && !c.chapter) {
-      const threadIds = ['adam', 'noah', 'shem', 'abram', 'isaac', 'jacob', 'judah', 'david', 'solomon', 'jesus'];
-      const threadPts = threadIds.map((tid) => joints[sorted.findIndex((s) => s.name === tid)]).filter(Boolean);
+      const threadIds = [
+        'adam',
+        'noah',
+        'shem',
+        'abram',
+        'isaac',
+        'jacob',
+        'judah',
+        'david',
+        'solomon',
+        'jesus',
+      ];
+      const threadPts = threadIds
+        .map((tid) => joints[sorted.findIndex((s) => s.name === tid)])
+        .filter(Boolean);
       if (threadPts.length > 2) {
-        const dThread = threadPts.map((pt, idx) => (idx ? 'L' : 'M') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1)).join(' ');
+        const dThread = threadPts
+          .map((pt, idx) => (idx ? 'L' : 'M') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1))
+          .join(' ');
         marks =
           '<path class="goldenThread" d="' +
           dThread +
@@ -2305,7 +2619,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       }
     }
     if (compassEl) {
-      const deg = Math.round((((c.yaw * 180) / Math.PI) % 360 + 360) % 360);
+      const deg = Math.round(((((c.yaw * 180) / Math.PI) % 360) + 360) % 360);
       const needle = compassEl.querySelector('.needle');
       if (needle) needle.setAttribute('transform', 'rotate(' + deg + ' 20 20)');
       const degEl = compassEl.querySelector('.deg');
@@ -2314,7 +2628,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     }
     countBadge.textContent =
       model.points.length > count && !tiny ? 'Подписано ' + count + ' из ' + model.points.length : '';
-    countBadge.title='Число подписей и узлов в текущем виде. В книге всего имён — '+people.length;
+    if (temporal) countBadge.textContent = 'Возраст в годах · ' + c.am + ' AM';
+    countBadge.title = 'Число подписей и узлов в текущем виде. В книге всего имён — ' + people.length;
     guides.innerHTML =
       '<defs><radialGradient id="halo"><stop stop-color="#fff5a8" stop-opacity=".85"/><stop offset="1" stop-color="#ffab31" stop-opacity="0"/></radialGradient></defs>' +
       marks;
@@ -2393,7 +2708,13 @@ function optimalPathCam(pa, pb) {
   const pts = groveCached(null, 0, '').model.points;
   const coords = ids.map((k) => pts.find((m) => m.name === k)?.p).filter(Boolean);
   if (coords.length < 2) return { yaw };
-  let minY = Infinity, maxY = -Infinity, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, sumY = 0;
+  let minY = Infinity,
+    maxY = -Infinity,
+    minX = Infinity,
+    maxX = -Infinity,
+    minZ = Infinity,
+    maxZ = -Infinity,
+    sumY = 0;
   for (const p of coords) {
     if (p[0] < minX) minX = p[0];
     if (p[0] > maxX) maxX = p[0];

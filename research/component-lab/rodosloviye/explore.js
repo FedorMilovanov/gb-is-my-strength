@@ -215,8 +215,12 @@ const explore = (() => {
       w / Math.max(m.base === 'w13' ? 310 : 125, (x1 - x0) * 1.31),
       h / Math.max(m.base === 'w13' ? 240 : 125, (y1 - y0) * 1.37),
     );
-    const dx = w / 2 - ((x0 + x1) / 2) * scale,
-      dy = h / 2 - ((y0 + y1) / 2) * scale;
+    const align = (size, limit, center) =>
+      size <= limit * scale
+        ? clamp(size / 2 - center * scale, size - limit * scale, 0)
+        : (size - limit * scale) / 2;
+    const dx = align(w, 1900, (x0 + x1) / 2),
+      dy = align(h, 1430, (y0 + y1) / 2);
     const pts = points.map((p) => ({
       ...p,
       x: p.x * scale + dx,
@@ -296,7 +300,7 @@ const explore = (() => {
       .slice()
       .reverse()
       .map((p) => {
-        const color = p.hero ? '#ffcb64' : p.kin ? '#6cffe0' : '#fffbe9',
+        const color = p.hero || (t.year != null && p.kin) ? '#ffcb64' : p.kin ? '#6cffe0' : '#fffbe9',
           r = p.chosen ? 8 : p.hero || p.kin ? 6 : 4.7;
         const shape =
           p.mark === 'debate'
@@ -391,7 +395,7 @@ const explore = (() => {
  ${yearSlider(t)}
  <div class="xLifes" style="--at:${t.year / 40}%">${dates.map(([id, a, b]) => `<button data-x="pair" data-val="${id}" class="${pair.includes(id) ? 'xChosen' : ''} ${active.includes(id) ? 'xAlive' : ''}" aria-label="${short(id)} · ${a}${b ? '–' + b : ''}"><span>${short(id)}</span><i><em style="left:${a / 40}%;width:${(b - a > 0 ? b - a : 0) / 40}%"></em></i><small>${a}${b ? '–' + b : ''}</small></button>`).join('')}</div>
  <p class="xFine">Шкала проекта по масоретскому тексту. AM — год от Адама. Для Еноха отмечен год взятия. Для Христа указана только начальная отметка. Без шкалы — ${people.length - dates.length}.</p>`;
-    const right = `${compare(t)}<div class="xRule">${tag('На шкале в ' + t.year + ' году')}
+    const right = `${compare(t)}<div class="xRule">${nav('coeval', '', 'Современники в 3D ' + icon('cube', 16), null, 'xInk')}<br><br>${tag('На шкале в ' + t.year + ' году')}
  <div class="xLinks">${active.map((id) => nav('pair', id, short(id))).join('') || 'Датированных имён нет'}</div>
  ${[...new Set(links.filter((l) => active.includes(l.person)).map((l) => l.map))].map((id) => nav('inYear', id, mapOf(id).title + ' · на карте ' + icon('right', 15), null, 'xInk')).join('') || '<p class="xFine">Для этого года в указателе нет мест.</p>'}
  <p class="xFine">На карте будут видны места из рассказов обо всей жизни этих людей.</p></div>`;
@@ -642,6 +646,8 @@ const explore = (() => {
         if (t.year != null) delete next.year;
         else next.year = dated(t.person)?.[1] ?? 2108;
         break;
+      case 'coeval':
+        return enter(null, '3d', { cam: { ...originalCam(), am: t.year } });
       case 'inYear':
         jump('geo', { map: value, year: t.year, stage: 0 });
         break;
@@ -662,7 +668,10 @@ const explore = (() => {
           delete next.stage;
         }
         if (t.d === 'time') {
-          if (t.person === value && key === 'pair') return;
+          if (t.person === value && key === 'pair') {
+            if (el?.tagName === 'SELECT') el.value = t.pair;
+            return;
+          }
           if (t.pair === value && key === 'person') next.pair = t.person;
           delete next.year;
         }
@@ -732,6 +741,7 @@ const explore = (() => {
     handout,
     connect,
     loc,
+    lives,
     disconnect: () => observer?.disconnect(),
   };
 })();

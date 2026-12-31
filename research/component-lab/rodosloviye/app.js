@@ -40,10 +40,15 @@ function readState() {
   const person = id || familyHints.get(cluster) || null;
   const ring = !person && ['tribes-12', 'twelve-tribes', 'tribes'].includes(cluster);
   const atlas = !person && !ring && ['atlas', 'atlas-155'].includes(cluster);
-  const kings = !person && !ring && !atlas && (cluster === 'kings' || q.get('mode') === 'kings' || kingById.has(q.get('king')));
+  const kings =
+    !person &&
+    !ring &&
+    !atlas &&
+    (cluster === 'kings' || q.get('mode') === 'kings' || kingById.has(q.get('king')));
   const selectedKing = kings && kingById.has(q.get('king')) ? q.get('king') : null;
   const requested = royalFilter(q.get('kfilter'));
-  const kingsFilter = !selectedKing || royalSelection(requested, '').some((r) => r.id === selectedKing) ? requested : 'all';
+  const kingsFilter =
+    !selectedKing || royalSelection(requested, '').some((r) => r.id === selectedKing) ? requested : 'all';
   const mode = !ring && !atlas && !kings && q.get('mode') === '3d' ? '3d' : '2d';
   const cam = originalCam();
   if (mode === '3d' && !person && (q.get('compare') === 'gospels' || q.get('chapter') === '1')) {
@@ -51,22 +56,53 @@ function readState() {
     cam.position = clamp(parseInt(q.get('step') || '1', 10) || 0, 0, 42);
   }
   if (person && mode === '3d' && layersFor(person).has(q.get('layer'))) cam.layer = q.get('layer');
-  const rawPath = (q.get('atlasPath') || '').split(',').map((s) => known(s.trim())).filter(Boolean);
-  const atlasPath = (atlas || mode === '3d') && rawPath.length === 2 && rawPath[0] !== rawPath[1] ? rawPath : null;
+  const rawPath = (q.get('atlasPath') || '')
+    .split(',')
+    .map((s) => known(s.trim()))
+    .filter(Boolean);
+  const atlasPath =
+    (atlas || mode === '3d') && rawPath.length === 2 && rawPath[0] !== rawPath[1] ? rawPath : null;
+  if (mode === '3d' && !person && !cam.chapter && !atlasPath && /^\d+$/.test(q.get('am') || ''))
+    cam.am = clamp(Number(q.get('am')), 0, 4000);
   return { id: person, mode, ring, atlas, kings, selectedKing, kingsFilter, cam, atlasPath, depth: 0 };
 }
 function writeState(push = false) {
-  if(page)return writePlace(push);
+  if (page) return writePlace(push);
   const url = new URL(location.href);
   const set = (k, v) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
-  for(const k of ['guide','birth','mother','plane','order','reveal','reigns'])set(k,null);
+  for (const k of [
+    'guide',
+    'birth',
+    'mother',
+    'plane',
+    'order',
+    'reveal',
+    'reigns',
+    'd',
+    'map',
+    'place',
+    'stage',
+    'year',
+    'pair',
+    'family',
+    'filter',
+    'node',
+  ])
+    set(k, null);
   set('person', view.id);
-  set('mode', view.mode === '3d' ? '3d' : view.kings ? 'kings' : !view.id && !view.ring && !view.atlas ? '2d' : '');
+  set(
+    'mode',
+    view.mode === '3d' ? '3d' : view.kings ? 'kings' : !view.id && !view.ring && !view.atlas ? '2d' : '',
+  );
   set('cluster', view.ring ? 'tribes-12' : view.atlas ? 'atlas' : view.kings ? 'kings' : null);
   set('king', view.kings ? view.selectedKing : null);
   set('kfilter', view.kings && view.kingsFilter && view.kingsFilter !== 'all' ? view.kingsFilter : null);
   set('layer', view.cam.layer);
-  set('atlasPath', (view.atlas || view.mode === '3d') && view.atlasPath?.length === 2 ? view.atlasPath.join(',') : null);
+  set('am', view.mode === '3d' && !view.id && Number.isInteger(view.cam.am) ? String(view.cam.am) : null);
+  set(
+    'atlasPath',
+    (view.atlas || view.mode === '3d') && view.atlasPath?.length === 2 ? view.atlasPath.join(',') : null,
+  );
   set('story', null);
   set('compare', view.cam.chapter ? 'gospels' : null);
   set('step', view.cam.chapter ? String(view.cam.position ?? 1) : null);
@@ -78,7 +114,11 @@ function writeState(push = false) {
   }
 }
 function move(data, push = true) {
-  if(page){savePlace();resetGuide();push=true}
+  if (page) {
+    savePlace();
+    resetGuide();
+    push = true;
+  }
   if (view.kings && push) {
     view.royalTop = stage.querySelector('.chronicleList')?.scrollTop || 0;
     writeState();
@@ -132,8 +172,8 @@ function back() {
   else move({ id: null, ring: false, atlas: false, kings: false, selectedKing: null }, false);
 }
 addEventListener('popstate', () => {
-  if(page)resetGuide();
-  if(allowed.includes(history.state?.study?.name))page=history.state.study;
+  if (page) resetGuide();
+  if (allowed.includes(history.state?.study?.name)) page = history.state.study;
   if (dialog.open) dialog.close();
   const previous = view.selectedKing;
   view = history.state?.folio || readState();
@@ -165,9 +205,14 @@ function tint() {
   b.setAttribute('aria-label', b.title);
 }
 function draw(changed = false) {
-  if(page){
-    if(dispose){stopInertia();dispose();dispose=scene=null}
-    displayGuide(changed);return;
+  if (page) {
+    if (dispose) {
+      stopInertia();
+      dispose();
+      dispose = scene = null;
+    }
+    displayGuide(changed);
+    return;
   }
   const { id, mode, ring, atlas, kings, selectedKing } = view;
   const has = id ? index.get(id) : [];
@@ -219,7 +264,9 @@ function draw(changed = false) {
           : space
             ? view.cam.chapter
               ? 'Матфей и Лука'
-              : 'Древо поколений'
+              : Number.isInteger(view.cam.am)
+                ? 'Современники'
+                : 'Древо поколений'
             : 'От Адама до Христа';
   const tag = id
     ? space
@@ -263,49 +310,52 @@ function draw(changed = false) {
     });
   }
   lastAtlasOut = atlasOut;
-  $('#legend').innerHTML = space || showKings
-    ? ''
-    : ring
-      ? '<span>Иаков и его сыновья · Быт 35:22–26</span>'
-      : atlasOut
-        ? '<span class="atlasStats">Имен · ' + atlasOut.stats.nodes + '</span>' +
-          '<button data-act="atlas-fit" class="atlasBtn">Вся схема</button>' +
-          '<button data-act="atlas-orient" class="atlasBtn" title="Переключить вертикальный свиток и горизонтальную ленту">' +
-          (view.atlasScroll ? 'Свиток ↕' : 'Лента ↔') +
-          '</button>' +
-          '<button data-act="atlas-thread" class="atlasBtn" aria-pressed="' +
-          Boolean(view.atlasThread) +
-          '" title="Подсветить линию обетования ко Христу и открыть путеводитель">' +
-          'Нить ко Христу' +
-          '</button>' +
-          (atlasOut.eraTargets || [])
-            .map(
-              (t) =>
-                '<button class="eraJump" data-jump-x="' +
-                Math.round(t.x) +
-                '" data-jump-y="' +
-                Math.round(t.y) +
-                '" title="' +
-                t.name +
-                '">' +
-                escapeHTML(t.label) +
-                '</button>',
-            )
-            .join('') +
-          '<button data-act="sheets">' +
-          icon('book', 16) +
-          ' 13 листов</button><button data-act="export-svg">SVG</button>'
-        : id
-          ? keys
-          : '<span class="key">Избранная линия</span><button data-act="sheets">' +
+  $('#legend').innerHTML =
+    space || showKings
+      ? ''
+      : ring
+        ? '<span>Иаков и его сыновья · Быт 35:22–26</span>'
+        : atlasOut
+          ? '<span class="atlasStats">Имен · ' +
+            atlasOut.stats.nodes +
+            '</span>' +
+            '<button data-act="atlas-fit" class="atlasBtn">Вся схема</button>' +
+            '<button data-act="atlas-orient" class="atlasBtn" title="Переключить вертикальный свиток и горизонтальную ленту">' +
+            (view.atlasScroll ? 'Свиток ↕' : 'Лента ↔') +
+            '</button>' +
+            '<button data-act="atlas-thread" class="atlasBtn" aria-pressed="' +
+            Boolean(view.atlasThread) +
+            '" title="Подсветить линию обетования ко Христу и открыть путеводитель">' +
+            'Нить ко Христу' +
+            '</button>' +
+            (atlasOut.eraTargets || [])
+              .map(
+                (t) =>
+                  '<button class="eraJump" data-jump-x="' +
+                  Math.round(t.x) +
+                  '" data-jump-y="' +
+                  Math.round(t.y) +
+                  '" title="' +
+                  t.name +
+                  '">' +
+                  escapeHTML(t.label) +
+                  '</button>',
+              )
+              .join('') +
+            '<button data-act="sheets">' +
             icon('book', 16) +
-            ' Все ' +
-            people.length +
-            ' имён на схеме</button><button data-act="atlas" class="atlasBtn">Атлас ' +
-            people.length +
-            '</button><button data-act="info">Условные знаки ' +
-            icon('info', 15) +
-            '</button>';
+            ' 13 листов</button><button data-act="export-svg">SVG</button>'
+          : id
+            ? keys
+            : '<span class="key">Избранная линия</span><button data-act="sheets">' +
+              icon('book', 16) +
+              ' Все ' +
+              people.length +
+              ' имён на схеме</button><button data-act="atlas" class="atlasBtn">Атлас ' +
+              people.length +
+              '</button><button data-act="info">Условные знаки ' +
+              icon('info', 15) +
+              '</button>';
   $('#lens').innerHTML =
     '<div class="lensbar">' +
     (space ? button('left', 'prev', 'Повернуть влево') + button('right', 'next', 'Повернуть вправо') : '') +
@@ -327,7 +377,9 @@ function draw(changed = false) {
         '<button data-act="' +
         a +
         '" aria-current="' +
-        Boolean(!id && !atlas && ((!ring && !showKings && !k) || (ring && k === 1) || (showKings && k === 2))) +
+        Boolean(
+          !id && !atlas && ((!ring && !showKings && !k) || (ring && k === 1) || (showKings && k === 2)),
+        ) +
         '">' +
         icon(i, 20) +
         '<span>' +
@@ -349,7 +401,7 @@ function draw(changed = false) {
     if (atlasOut) {
       const aw = atlasOut.stats.width,
         ah = atlasOut.stats.height;
-      const mw = view.atlasScroll ? 176 : Math.max(54, 168 * aw / ah);
+      const mw = view.atlasScroll ? 176 : Math.max(54, (168 * aw) / ah);
       const mh = Math.max(40, Math.min(168, Math.round((mw * ah) / Math.max(1, aw))));
       const pathOn = Boolean(activePathIds?.length >= 2);
       const focusActive = pathOn || view.atlasThread;
@@ -490,7 +542,8 @@ function draw(changed = false) {
 // tree makes the text illegible and changes the selected branch on rotation.
 function atlasMetrics() {
   const { width, height } = lastAtlasOut.stats;
-  const sw = stage.clientWidth, sh = stage.clientHeight;
+  const sw = stage.clientWidth,
+    sh = stage.clientHeight;
   const fit = Math.min(sw / width, sh / height);
   return { width, height, sw, sh, fit };
 }
@@ -526,20 +579,24 @@ function paint() {
     c.y = (height / 2 - y) * scale;
   }
   const scale = fit * c.z;
-  c.x = clamp(c.x, -width * scale / 2, width * scale / 2);
-  c.y = clamp(c.y, -height * scale / 2, height * scale / 2);
-  const x = width / 2 - c.x / scale, y = height / 2 - c.y / scale;
+  c.x = clamp(c.x, (-width * scale) / 2, (width * scale) / 2);
+  c.y = clamp(c.y, (-height * scale) / 2, (height * scale) / 2);
+  const x = width / 2 - c.x / scale,
+    y = height / 2 - c.y / scale;
   c.atlasCenter = { x, y, scale, fit };
-  const w = sw / scale, h = sh / scale;
-  const left = x - w / 2, top = y - h / 2;
+  const w = sw / scale,
+    h = sh / scale;
+  const left = x - w / 2,
+    top = y - h / 2;
   world.querySelector('svg.atlas').setAttribute('viewBox', [left, top, w, h].join(' '));
   const vp = $('#atlasMinimap .mmViewport');
   if (vp) {
-    const l = Math.max(0, left), t = Math.max(0, top);
-    vp.style.left = (100 * l / width) + '%';
-    vp.style.top = (100 * t / height) + '%';
-    vp.style.width = 100 * (Math.min(width, left + w) - l) / width + '%';
-    vp.style.height = 100 * (Math.min(height, top + h) - t) / height + '%';
+    const l = Math.max(0, left),
+      t = Math.max(0, top);
+    vp.style.left = (100 * l) / width + '%';
+    vp.style.top = (100 * t) / height + '%';
+    vp.style.width = (100 * (Math.min(width, left + w) - l)) / width + '%';
+    vp.style.height = (100 * (Math.min(height, top + h) - t)) / height + '%';
   }
 }
 function zoom(f, px = 0, py = 0) {
@@ -579,8 +636,10 @@ function relationNature(e) {
   if (e.kind === 'legal-parent') return 'Законное отцовство (не биологическое)';
   if (e.kind === 'spouse') return 'Супружеский союз';
   if (interpretation(e)) return 'Редакционное согласование перечней';
-  if (e.evidence.assertion === 'explicit-qualified-textual') return 'Ступень родословного списка (может включать пропуски поколений)';
-  if (e.evidence.assertion === 'explicit-genealogical-text') return 'Порядок имён в родословии. Возможны пропуски поколений.';
+  if (e.evidence.assertion === 'explicit-qualified-textual')
+    return 'Ступень родословного списка (может включать пропуски поколений)';
+  if (e.evidence.assertion === 'explicit-genealogical-text')
+    return 'Порядок имён в родословии. Возможны пропуски поколений.';
   return verified(e) ? 'Семейная связь по тексту Писания' : 'Основание связи ожидает сверки';
 }
 function proof(e) {
@@ -602,7 +661,15 @@ function proof(e) {
   );
 }
 function mapBridgeLink(id) {
-  return '<button class="action mapBridge" data-guide="explore" data-from="'+id+'">'+(explore.loc(id).length?'Места и годы':'Сопоставить годы')+' '+icon('right',16)+'</button>';
+  return (
+    '<button class="action mapBridge" data-guide="explore" data-from="' +
+    id +
+    '">' +
+    (explore.loc(id).length ? 'Места и годы' : 'Сопоставить годы') +
+    ' ' +
+    icon('right', 16) +
+    '</button>'
+  );
 }
 function essay(id) {
   const p = book[id],
@@ -642,7 +709,12 @@ function essay(id) {
     (hint ? '<div class="homonymBadge">' + escapeHTML(hint) + '</div>' : '') +
     (he
       ? '<div class="original">' +
-        (p.name.he ? '<span lang="he" dir="rtl">' + escapeHTML(p.name.he) + '</span>' : '<span lang="grc">' + escapeHTML(p.name.greek) + '</span>'+ (sources.supplement.includes(id)?'<small>Греческая форма · ожидает сверки</small>':'')) +
+        (p.name.he
+          ? '<span lang="he" dir="rtl">' + escapeHTML(p.name.he) + '</span>'
+          : '<span lang="grc">' +
+            escapeHTML(p.name.greek) +
+            '</span>' +
+            (sources.supplement.includes(id) ? '<small>Греческая форма · ожидает сверки</small>' : '')) +
         '</div>'
       : '') +
     '<div class="kinStats"><span>Связей: <b>' +
@@ -654,7 +726,7 @@ function essay(id) {
     '</b></span>' +
     (sequence.length ? '<span>Евангелия: <b>' + sequence.length + '</b></span>' : '') +
     '</div>' +
-    sourceStudy(id)+
+    sourceStudy(id) +
     '<p class="story">' +
     escapeHTML(body) +
     '</p><p class="refs">' +
@@ -702,7 +774,9 @@ function essay(id) {
     '</button>' +
     (view.mode === '2d'
       ? '<button class="action" data-act="export-svg">Экспорт схемы в SVG ' + icon('print') + '</button>'
-      : '<button class="action" data-act="export-png">Сохранить 3D-вид в PNG ' + icon('print') + '</button>') +
+      : '<button class="action" data-act="export-png">Сохранить 3D-вид в PNG ' +
+        icon('print') +
+        '</button>') +
     mapBridgeLink(id) +
     '<h3>Семейные связи</h3>' +
     links
@@ -764,11 +838,15 @@ function search(path = false, all = false, from = view.id || 'abram') {
         title(from) +
         ' ↕</button></div>'
       : '<div class="filterPills" role="group" aria-label="Фильтр имён">' +
-        '<button data-filter="all" aria-pressed="' + (activeFilter === 'all') + '">Фолиант (' +
+        '<button data-filter="all" aria-pressed="' +
+        (activeFilter === 'all') +
+        '">Фолиант (' +
         people.length +
         ')</button>' +
         '<button data-filter="royal" aria-pressed="false">Цари и пророки</button>' +
-        '<button data-filter="register" aria-pressed="false">Справочник (' + register.length + ')</button>' +
+        '<button data-filter="register" aria-pressed="false">Справочник (' +
+        register.length +
+        ')</button>' +
         '<button data-filter="story" aria-pressed="false">Истории (' +
         Object.keys(episodes).length +
         ')</button>' +
@@ -801,14 +879,18 @@ function search(path = false, all = false, from = view.id || 'abram') {
     if (!path && ['royal', 'register'].includes(activeFilter)) {
       const royal = activeFilter === 'royal';
       const q = normalize(qVal);
-      const hits = royal ? royalSelection('all', q).map((r) => [r.label, r.realm + ' · ' + spanBC(r), false, r.id])
+      const hits = royal
+        ? royalSelection('all', q).map((r) => [r.label, r.realm + ' · ' + spanBC(r), false, r.id])
         : register.filter(([name, ref]) => normalize(name + ' ' + ref).includes(q));
       const heading = document.createElement('p');
       heading.className = 'registerHint';
       heading.setAttribute('role', 'presentation');
-      heading.textContent = (royal ? 'Хронология атласа · ' :
-        'Исследовательский справочник. Указано первое упоминание. Родственные связи доступны только для имён из книги. Найдено · ') +
-        hits.length + (hits.length > 100 ? ' · Уточните запрос, показаны первые 100' : '');
+      heading.textContent =
+        (royal
+          ? 'Хронология атласа · '
+          : 'Исследовательский справочник. Указано первое упоминание. Родственные связи доступны только для имён из книги. Найдено · ') +
+        hits.length +
+        (hits.length > 100 ? ' · Уточните запрос, показаны первые 100' : '');
       list.replaceChildren(heading);
       hits.slice(0, 100).forEach(([name, ref, review, key], idx) => {
         const b = document.createElement('button');
@@ -818,8 +900,14 @@ function search(path = false, all = false, from = view.id || 'abram') {
         b.setAttribute('aria-selected', 'false');
         if (key) b.dataset[royal ? 'king' : 'person'] = key;
         else b.dataset.reference = String(register.indexOf(hits[idx]));
-        b.innerHTML = '<span>' + escapeHTML(name) + '</span><small>' + escapeHTML(ref) +
-          (review ? ' · Имя на сверке' : '') + '</small>' + icon('right', 16);
+        b.innerHTML =
+          '<span>' +
+          escapeHTML(name) +
+          '</span><small>' +
+          escapeHTML(ref) +
+          (review ? ' · Имя на сверке' : '') +
+          '</small>' +
+          icon('right', 16);
         list.append(b);
       });
       return;
@@ -835,7 +923,9 @@ function search(path = false, all = false, from = view.id || 'abram') {
     heading.className = 'caps';
     heading.setAttribute('role', 'presentation');
     heading.textContent =
-      qVal || all || showAll || activeFilter !== 'all' ? 'Имен в фолианте · ' + results.length : 'Быстрый переход';
+      qVal || all || showAll || activeFilter !== 'all'
+        ? 'Имен в фолианте · ' + results.length
+        : 'Быстрый переход';
     list.replaceChildren(heading);
     const fragment = document.createDocumentFragment();
     items.forEach((id, idx) => {
@@ -856,7 +946,8 @@ function search(path = false, all = false, from = view.id || 'abram') {
       b.insertAdjacentHTML('beforeend', icon('right', 16));
       fragment.append(b);
     });
-    if (!items.length && !fragment.querySelector('.entry')) fragment.append('Совпадений нет. Попробуйте часть имени.');
+    if (!items.length && !fragment.querySelector('.entry'))
+      fragment.append('Совпадений нет. Попробуйте часть имени.');
     list.append(fragment);
   };
   input.addEventListener('keydown', (e) => {
@@ -864,7 +955,12 @@ function search(path = false, all = false, from = view.id || 'abram') {
     const opts = [...dialog.querySelectorAll('#results .entry')];
     if (!opts.length) return;
     e.preventDefault();
-    activeIdx = e.key === 'ArrowDown' ? (activeIdx + 1) % opts.length : (activeIdx <= 0 ? opts.length - 1 : activeIdx - 1);
+    activeIdx =
+      e.key === 'ArrowDown'
+        ? (activeIdx + 1) % opts.length
+        : activeIdx <= 0
+          ? opts.length - 1
+          : activeIdx - 1;
     opts.forEach((o, k) => {
       const on = k === activeIdx;
       o.classList.toggle('isKeyboardActive', on);
@@ -880,7 +976,9 @@ function search(path = false, all = false, from = view.id || 'abram') {
     btn.addEventListener('click', () => {
       activeFilter = btn.dataset.filter;
       if (activeFilter === 'all') showAll = true;
-      dialog.querySelectorAll('.filterPills button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      dialog
+        .querySelectorAll('.filterPills button')
+        .forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       render();
     });
   });
@@ -934,8 +1032,9 @@ function describeKinship(a, b, path) {
   if (legal) notes.push('законное отцовство');
   if (interp) notes.push('толкование');
   if (spouses) notes.push('супружество');
-  if (path.some(({e}) => !verified(e))) notes.push('есть связи на сверке');
-  const summary = down && up ? 'Через разные ветви' : down ? 'Вниз по перечню' : up ? 'Вверх по перечню' : 'Семейная связь';
+  if (path.some(({ e }) => !verified(e))) notes.push('есть связи на сверке');
+  const summary =
+    down && up ? 'Через разные ветви' : down ? 'Вниз по перечню' : up ? 'Вверх по перечню' : 'Семейная связь';
   return [summary, ...notes].join(' · ');
 }
 function pathway(a, b) {
@@ -1077,16 +1176,17 @@ function printSheet(one = false) {
   window.print();
 }
 addEventListener('beforeprint', () => {
-  if(page&&page.name!=='book'&&!dialog.open){
-    $('#paper').className='guidePrint '+page.name;
-    $('#paper').innerHTML=page.name==='explore'?explore.handout():handout();
+  if (page && page.name !== 'book' && !dialog.open) {
+    $('#paper').className = 'guidePrint ' + page.name;
+    $('#paper').innerHTML = page.name === 'explore' ? explore.handout() : handout();
     return;
   }
   if (view.kings && !allPrint && singlePrintSheet < 0 && !(dialog.open && modal === 'spread')) {
     $('#paper').innerHTML = royalPrint();
     return;
   }
-  const wholeBook = page?.name === 'book' || (!page && !view.id && !view.ring && !view.kings && view.mode==='2d');
+  const wholeBook =
+    page?.name === 'book' || (!page && !view.id && !view.ring && !view.kings && view.mode === '2d');
   if (wholeBook || allPrint || singlePrintSheet >= 0 || (dialog.open && modal === 'spread')) {
     const list =
       singlePrintSheet >= 0 ? [[sheets[singlePrintSheet], singlePrintSheet]] : sheets.map((s, i) => [s, i]);
@@ -1213,7 +1313,10 @@ function exportCurrentSVG() {
     '.note{fill:var(--muted);font:400 12px var(--ui)}.rubric{fill:var(--gold);font:600 10px var(--ui);letter-spacing:1.5px}.hit{fill:transparent}' +
     'svg.atlas .wire{vector-effect:none;stroke-width:2.1}svg.atlas .wire.twig{stroke-width:1.7}svg.atlas .wire.waiting{stroke-dasharray:6 6}svg.atlas .wire.spouse{stroke-dasharray:12 4 3 4}svg.atlas .dim{opacity:.2}svg.atlas .wire.messianic{stroke-width:3.4;opacity:1}.legal{stroke-dasharray:8 3}.unconfirmed{opacity:.68}';
   clone.prepend(style);
-  const vb = (clone.getAttribute('viewBox') || '0 0 1200 700').trim().split(/[\s,]+/).map(Number);
+  const vb = (clone.getAttribute('viewBox') || '0 0 1200 700')
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
   if (vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 180 && vb[3] > 120) {
     const [vx, vy, vw, vh] = vb;
     const sc = clamp(Math.min(vw / 1200, vh / 700), 0.72, 1.45);
@@ -1236,15 +1339,61 @@ function exportCurrentSVG() {
     const stamp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     stamp.setAttribute('class', 'exportCartouche');
     stamp.innerHTML =
-      '<rect x="' + (vx + padX) + '" y="' + (vy + vh - padY - boxH) + '" width="' + boxW + '" height="' + boxH +
-      '" rx="4" fill="var(--header)" stroke="var(--gold)" stroke-width="' + (1.1 * sc).toFixed(2) + '" opacity="0.92"/>' +
-      '<text x="' + (vx + padX + boxW / 2) + '" y="' + (vy + vh - padY - boxH / 2) +
-      '" style="font:600 ' + Math.round(12 * sc) + 'px var(--serif);fill:var(--ink)">' + escapeHTML(title) + '</text>' +
-      '<g transform="translate(' + cx + ',' + cy + ')" opacity="0.82">' +
-      '<circle r="' + r + '" fill="var(--header)" stroke="var(--gold)" stroke-width="' + (1 * sc).toFixed(2) + '"/>' +
-      '<polygon points="0,' + (-r + 2) + ' ' + Math.round(3 * sc) + ',-2 0,' + (-Math.round(4 * sc)) + ' ' + (-Math.round(3 * sc)) + ',-2" fill="var(--wine)"/>' +
-      '<polygon points="0,' + (r - 2) + ' ' + Math.round(3 * sc) + ',2 0,' + Math.round(4 * sc) + ' ' + (-Math.round(3 * sc)) + ',2" fill="var(--gold)"/>' +
-      '<line x1="' + (-r + 3) + '" y1="0" x2="' + (r - 3) + '" y2="0" stroke="var(--gold)" stroke-width="' + (0.9 * sc).toFixed(2) + '"/></g>';
+      '<rect x="' +
+      (vx + padX) +
+      '" y="' +
+      (vy + vh - padY - boxH) +
+      '" width="' +
+      boxW +
+      '" height="' +
+      boxH +
+      '" rx="4" fill="var(--header)" stroke="var(--gold)" stroke-width="' +
+      (1.1 * sc).toFixed(2) +
+      '" opacity="0.92"/>' +
+      '<text x="' +
+      (vx + padX + boxW / 2) +
+      '" y="' +
+      (vy + vh - padY - boxH / 2) +
+      '" style="font:600 ' +
+      Math.round(12 * sc) +
+      'px var(--serif);fill:var(--ink)">' +
+      escapeHTML(title) +
+      '</text>' +
+      '<g transform="translate(' +
+      cx +
+      ',' +
+      cy +
+      ')" opacity="0.82">' +
+      '<circle r="' +
+      r +
+      '" fill="var(--header)" stroke="var(--gold)" stroke-width="' +
+      (1 * sc).toFixed(2) +
+      '"/>' +
+      '<polygon points="0,' +
+      (-r + 2) +
+      ' ' +
+      Math.round(3 * sc) +
+      ',-2 0,' +
+      -Math.round(4 * sc) +
+      ' ' +
+      -Math.round(3 * sc) +
+      ',-2" fill="var(--wine)"/>' +
+      '<polygon points="0,' +
+      (r - 2) +
+      ' ' +
+      Math.round(3 * sc) +
+      ',2 0,' +
+      Math.round(4 * sc) +
+      ' ' +
+      -Math.round(3 * sc) +
+      ',2" fill="var(--gold)"/>' +
+      '<line x1="' +
+      (-r + 3) +
+      '" y1="0" x2="' +
+      (r - 3) +
+      '" y2="0" stroke="var(--gold)" stroke-width="' +
+      (0.9 * sc).toFixed(2) +
+      '"/></g>';
     clone.append(stamp);
   }
   const data = '<?xml version="1.0" encoding="utf-8"?>\n' + clone.outerHTML;
@@ -1303,7 +1452,9 @@ function action(a) {
     case 'atlas':
       return move({ mode: '2d', id: null, ring: false, atlas: true, kings: false, selectedKing: null });
     case 'kings':
-      return view.kings && !view.selectedKing && view.kingsFilter === 'all' && !view.royalQuery ? undefined : filterChronicle('all');
+      return view.kings && !view.selectedKing && view.kingsFilter === 'all' && !view.royalQuery
+        ? undefined
+        : filterChronicle('all');
     case 'atlas-fit':
       if (lastAtlasOut) {
         view.cam = originalCam();
@@ -1312,12 +1463,25 @@ function action(a) {
       }
       return;
     case 'atlas-orient':
-      return move({ mode: '2d', id: null, ring: false, atlas: true, atlasScroll: !view.atlasScroll, cam: originalCam() }, false);
+      return move(
+        {
+          mode: '2d',
+          id: null,
+          ring: false,
+          atlas: true,
+          atlasScroll: !view.atlasScroll,
+          cam: originalCam(),
+        },
+        false,
+      );
     case 'clear-atlas-path':
       return move({ id: null, ring: false, atlas: view.mode !== '3d', atlasPath: null }, false);
     case 'atlas-thread': {
       const on = !view.atlasThread;
-      move({ mode: '2d', id: null, ring: false, atlas: true, atlasPath: null, atlasThread: on, atlasTourIdx: 0 }, false);
+      move(
+        { mode: '2d', id: null, ring: false, atlas: true, atlasPath: null, atlasThread: on, atlasTourIdx: 0 },
+        false,
+      );
       if (on && lastAtlasOut?.tour?.[0]) {
         const pt = lastAtlasOut.minimapNodes?.find((n) => n.id === lastAtlasOut.tour[0].id);
         if (pt) jumpToAtlasPoint(pt.x, pt.y, 1.07);
@@ -1327,7 +1491,11 @@ function action(a) {
     case 'tour-prev':
     case 'tour-next': {
       if (!lastAtlasOut?.tour?.length) return;
-      const idx = clamp((view.atlasTourIdx || 0) + (a === 'tour-next' ? 1 : -1), 0, lastAtlasOut.tour.length - 1);
+      const idx = clamp(
+        (view.atlasTourIdx || 0) + (a === 'tour-next' ? 1 : -1),
+        0,
+        lastAtlasOut.tour.length - 1,
+      );
       view.atlasTourIdx = idx;
       draw();
       const targetId = lastAtlasOut.tour[idx].id;
@@ -1368,7 +1536,7 @@ function action(a) {
     case 'info':
       return explain();
     case 'theme':
-      if(page)savePlace();
+      if (page) savePlace();
       theme = theme === 'dark' ? 'light' : 'dark';
       try {
         localStorage.setItem('gb-folio-theme', theme);
@@ -1411,16 +1579,17 @@ document.addEventListener('click', (ev) => {
   }
   if (!el || (clickOff && stage.contains(el))) return;
   const d = el.dataset;
-  if (d.guide||el===brand){
-    if(d.guide||page?.name!=='book')begin(d.guide||'book',true,d.from);
-    else guide.scrollTop=0;
+  if (d.guide || el === brand) {
+    if (d.guide || page?.name !== 'book') begin(d.guide || 'book', true, d.from);
+    else guide.scrollTop = 0;
     return;
   }
-  if(page?.name==='sons'&&['2d','3d'].includes(d.mode)){
-    if(page.flat!==(d.mode==='2d'))switchPlane(d.mode,el);
+  if (page?.name === 'sons' && ['2d', '3d'].includes(d.mode)) {
+    if (page.flat !== (d.mode === '2d')) switchPlane(d.mode, el);
     return;
   }
-  if(page && d.mode) return enter(null,d.mode==='kings'?'2d':d.mode,{kings:d.mode==='kings',kingsFilter:'all'});
+  if (page && d.mode)
+    return enter(null, d.mode === 'kings' ? '2d' : d.mode, { kings: d.mode === 'kings', kingsFilter: 'all' });
   if (d.story) return storybook(d.story);
   if (d.branch) {
     move({ cam: { ...originalCam(), layer: view.cam.layer === d.branch ? '' : d.branch } }, false);
@@ -1437,34 +1606,46 @@ document.addEventListener('click', (ev) => {
   if (d.sheet !== undefined) return openSpread(+d.sheet);
   if (d.act) return action(d.act);
   if (d.kfilter)
-    return filterChronicle(el.classList.contains('kEvent') && view.kingsFilter === d.kfilter ? 'all' : d.kfilter);
+    return filterChronicle(
+      el.classList.contains('kEvent') && view.kingsFilter === d.kfilter ? 'all' : d.kfilter,
+    );
   if (d.king) return openKing(d.king);
   if (d.reference !== undefined) {
     const [name, ref, review] = register[Number(d.reference)];
     const msg = review ? 'Русская форма имени требует сверки.' : '';
     const info = dialog.querySelector('.registerHint');
-    info.textContent = [name, 'Первое упоминание · ' + ref, msg, 'Связи в этой книге пока не показаны.'].filter(Boolean).join(' ');
+    info.textContent = [name, 'Первое упоминание · ' + ref, msg, 'Связи в этой книге пока не показаны.']
+      .filter(Boolean)
+      .join(' ');
     info.setAttribute('role', 'status');
-    info.scrollIntoView({block: 'nearest'});
+    info.scrollIntoView({ block: 'nearest' });
     return;
   }
+  if (d.co === 'on' && Number.isInteger(view.cam.am)) return;
+  if (d.co === 'on')
+    return move({ id: null, mode: '3d', atlasPath: null, cam: { ...originalCam(), am: 2168 } }, true);
   if (d.space !== undefined) {
-    move({ cam: { ...originalCam(), chapter: Number(d.space) } }, false);
+    move({ atlasPath: null, cam: { ...originalCam(), chapter: Number(d.space) } }, false);
     return;
   }
   if (d.mode) {
     if (d.mode === 'kings') {
-      return view.kings && !view.selectedKing && view.kingsFilter === 'all' && !view.royalQuery ? undefined : filterChronicle('all');
+      return view.kings && !view.selectedKing && view.kingsFilter === 'all' && !view.royalQuery
+        ? undefined
+        : filterChronicle('all');
     }
     if (d.mode !== view.mode || view.kings || view.atlas)
-      return move({
-        mode: d.mode,
-        ring: false,
-        atlas: false,
-        kings: false,
-        selectedKing: null,
-        id: view.ring ? 'jacob' : view.id,
-      }, false);
+      return move(
+        {
+          mode: d.mode,
+          ring: false,
+          atlas: false,
+          kings: false,
+          selectedKing: null,
+          id: view.ring ? 'jacob' : view.id,
+        },
+        false,
+      );
   }
   if (d.person3d && known(d.person3d)) {
     return move({ mode: '3d', id: d.person3d, ring: false, atlas: false, kings: false, selectedKing: null });
@@ -1541,7 +1722,8 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (e.target.matches('input,textarea,select')) {
-    if (!e.isComposing && e.key === 'Enter' && e.target.id === 'searchComboInput') ($('#results .isKeyboardActive') || $('#results button'))?.click();
+    if (!e.isComposing && e.key === 'Enter' && e.target.id === 'searchComboInput')
+      ($('#results .isKeyboardActive') || $('#results button'))?.click();
     return;
   }
   if (e.key === '/' && !dialog.open) {
@@ -1549,7 +1731,10 @@ document.addEventListener('keydown', (e) => {
     search();
     return;
   }
-  if(e.key==='Escape'&&page&&!dialog.open){e.preventDefault();return returnFromChapter()}
+  if (e.key === 'Escape' && page && !dialog.open) {
+    e.preventDefault();
+    return returnFromChapter();
+  }
   if (e.key === 'Escape' && !dialog.open && view.atlas && e.target.closest('svg.atlas g[data-person]')) {
     e.preventDefault();
     ($('#legend [data-act="atlas-fit"]') || $('.back'))?.focus(focusOptions);
@@ -1572,7 +1757,9 @@ document.addEventListener('keydown', (e) => {
       const target = e.key === 'Home' ? nodes[0] : nodes[nodes.length - 1];
       const el = stage.querySelector('g[data-person="' + target.id + '"]');
       if (el) {
-        stage.querySelectorAll('svg.atlas g[data-person][tabindex="0"]').forEach((g) => g.setAttribute('tabindex', '-1'));
+        stage
+          .querySelectorAll('svg.atlas g[data-person][tabindex="0"]')
+          .forEach((g) => g.setAttribute('tabindex', '-1'));
         el.setAttribute('tabindex', '0');
         el.focus(focusOptions);
         $('#status').textContent = short(target.id);
@@ -1697,9 +1884,13 @@ stage.addEventListener('pointerdown', (e) => {
 stage.addEventListener('pointermove', (e) => {
   if (!fingers.has(e.pointerId)) {
     if (scene && !fingers.size && e.pointerType !== 'touch') {
-      const jointBtn = e.target.closest?.('.joint[data-person], .eraRuler [data-person], .exhibit [data-person]');
+      const jointBtn = e.target.closest?.(
+        '.joint[data-person], .eraRuler [data-person], .exhibit [data-person]',
+      );
       const rect = stage.getBoundingClientRect();
-      const hit = jointBtn ? jointBtn.dataset.person : scene.pick(e.clientX - rect.left, e.clientY - rect.top);
+      const hit = jointBtn
+        ? jointBtn.dataset.person
+        : scene.pick(e.clientX - rect.left, e.clientY - rect.top);
       stage.style.cursor = hit ? 'pointer' : '';
       scene.setHover?.(hit);
     }
@@ -1766,7 +1957,8 @@ stage.addEventListener('scroll', () => {
 });
 stage.addEventListener('focusin', (e) => {
   if (pointerClicking) return;
-  const joint = scene && e.target.closest('.joint[data-person], .eraRuler [data-person], .exhibit [data-person]');
+  const joint =
+    scene && e.target.closest('.joint[data-person], .eraRuler [data-person], .exhibit [data-person]');
   if (joint) scene.setHover?.(joint.dataset.person);
   const g = lastAtlasOut && e.target.closest('g[data-person]');
   if (g) {
@@ -1789,10 +1981,13 @@ if (initialStory) storybook(initialStory);
 else if (['matthew-1', 'luke-3'].includes(initialCluster) && !view.id) gospel(true);
 addEventListener('resize', () => {
   cancelAnimationFrame(raf);
-  raf = requestAnimationFrame(() => {if(page)savePlace();draw()});
+  raf = requestAnimationFrame(() => {
+    if (page) savePlace();
+    draw();
+  });
 });
 document.fonts.ready.then(() => {
-  if (!scene&&!page) paint();
+  if (!scene && !page) paint();
 });
 function openSpread(n = 0) {
   n = clamp(n, 0, sheets.length - 1);

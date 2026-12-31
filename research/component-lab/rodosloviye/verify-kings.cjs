@@ -158,7 +158,7 @@ async function examine(browser, width, height, colorScheme) {
     window.dispatchEvent(new Event('afterprint'));
     return count;
   });
-  assert.equal(await pages(), 0);
+  assert.equal(await pages(), 13, 'The overview now prints the same complete book as the sheet browser');
   await click('#legend [data-act=sheets]');
   assert.equal(await pages(), 13);
   if (width === 1440) {

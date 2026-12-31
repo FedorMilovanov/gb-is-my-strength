@@ -72,7 +72,7 @@ function savePlace() {
     writePlace();
   }
 }
-function begin(name, add = true, from = null) {
+function begin(name, add = true, from = null, chapterQuery = {}) {
   if (!allowed.includes(name)) return;
   if (page) savePlace();
   if (scene) {
@@ -116,7 +116,8 @@ function begin(name, add = true, from = null) {
     if (name === 'ruth') page.step = Math.max(0, ruthTrail.indexOf(from));
     if (name === 'gap') page.reveal = true;
   }
-  if (name === 'explore') page.ex = explore.parse(add ? new URLSearchParams() : initial.searchParams, from);
+  if (name === 'explore')
+    page.ex = explore.parse(add ? new URLSearchParams(chapterQuery) : initial.searchParams, from);
   page.previous = add;
   view = {
     mode: '2d',
