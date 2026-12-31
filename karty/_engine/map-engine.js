@@ -177,22 +177,22 @@ const MapEngine = (function() {
   // Валидатор для runtime — мягче, чем regions-grammar.js: движок обязан пережить
   // любой ввод; некорректные регионы выкидываются с предупреждением, не броском.
   // Полная грамматика (площадь, знаковое ветвление) — build-time/CI, не здесь.
-  const REGION_RUNTIME_PATH = /^M\s*-?(?:\d+(?:\.\d*)?|\.\d+)(?:\s*,\s*-?(?:\d+(?:\.\d*)?|\.\d+))?(?:\s+L\s*-?(?:\d+(?:\.\d*)?|\.\d+)(?:\s*,\s*-?(?:\d+(?:\.\d*)?|\.\d+))?){2,}\s+Z\s*$/i;
+  const REGION_NUMBER = String.raw`-?(?:\d+(?:\.\d*)?|\.\d+)`;
+  const REGION_PAIR = `${REGION_NUMBER},${REGION_NUMBER}`;
+  const REGION_RUNTIME_PATH = new RegExp(`^M\\s*${REGION_PAIR}(?:\\s+L\\s*${REGION_PAIR}){2,}\\s+Z\\s*$`);
   function sanitizeRouteRegions(list){
     if(!Array.isArray(list))return [];
     const out=[];const ids=new Set();
     for(const [index,region] of list.entries()){
       if(!region||typeof region!=='object'||Array.isArray(region)){console.warn(`MapEngine regions: regions[${index}] is not an object — skipped`);continue}
-      const id=typeof region.id==='string'?region.id.trim():'';
-      if(!id||ids.has(id)){console.warn(`MapEngine regions: regions[${index}] has a missing/duplicate id — skipped`);continue}
-      const d=typeof region.d==='string'?region.d.trim():'';
-      const vertexMatches=d.match(/[ML]\s*-?(?:\d+(?:\.\d*)?|\.\d+),-?(?:\d+(?:\.\d*)?|\.\d+)/gi)||[];
-      if(!d||d.length>65536||!REGION_RUNTIME_PATH.test(d)||vertexMatches.length<3){console.warn(`MapEngine regions: regions[${index}].d is not a closed M/L polygon — skipped`);continue}
-      const verts=vertexMatches.map(part=>part.match(/-?(?:\d+(?:\.\d*)?|\.\d+)/g).map(Number));
-      if(!verts.every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y))){console.warn(`MapEngine regions: regions[${index}].d has a non-finite coordinate — skipped`);continue}
+      const id=typeof region.id==='string'?region.id:'';
+      if(!/^[a-z0-9_-]+$/.test(id)||ids.has(id)){console.warn(`MapEngine regions: regions[${index}] has an invalid or duplicate id — skipped`);continue}
+      const d=region.d;
+      if(typeof d!=='string'||d.length>65536||!REGION_RUNTIME_PATH.test(d)){console.warn(`MapEngine regions: regions[${index}].d is not a closed M/L polygon — skipped`);continue}
+      if(!d.match(new RegExp(REGION_NUMBER,'g')).every(n=>Number.isFinite(Number(n)))){console.warn(`MapEngine regions: regions[${index}].d has a non-finite coordinate — skipped`);continue}
       ids.add(id);
       const tintKey=(typeof region.tint==='string'&&Object.prototype.hasOwnProperty.call(REGION_TINTS,region.tint))?region.tint:undefined;
-      if(region.tint!==undefined&&tintKey===undefined){console.warn(`MapEngine regions: regions[${index}].tint '${String(region.tint)}' is not a palette entry — falling back to 'other'`);}
+      if(region.tint!==undefined&&tintKey===undefined){console.warn(`MapEngine regions: regions[${index}].tint is not a palette entry — falling back to 'other'`);}
       const tint=tintKey!==undefined?REGION_TINTS[tintKey]:REGION_TINTS.other;
       const labelPos=Array.isArray(region.labelPos)&&region.labelPos.length===2&&
         Number.isFinite(region.labelPos[0])&&Number.isFinite(region.labelPos[1])?[region.labelPos[0],region.labelPos[1]]:undefined;

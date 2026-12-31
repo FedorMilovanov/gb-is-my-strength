@@ -24,7 +24,7 @@ const baseRoute = {
   }],
 };
 
-async function mount(page, capabilities, { omitCapabilities = false } = {}) {
+async function mount(page, capabilities, { omitCapabilities = false, route = baseRoute } = {}) {
   await page.evaluate(({ route, caps, omit }) => {
     try { window.__capMap?.destroy?.(); } catch (_) {}
     const container = document.getElementById('map');
@@ -44,7 +44,7 @@ async function mount(page, capabilities, { omitCapabilities = false } = {}) {
       },
     });
     if (!window.__capMap) throw new Error('MapEngine fixture failed to mount');
-  }, { route: baseRoute, caps: capabilities, omit: omitCapabilities });
+  }, { route, caps: capabilities, omit: omitCapabilities });
   await page.waitForTimeout(80);
 }
 
@@ -163,6 +163,18 @@ async function snapshot(page) {
     assert.equal(legacy.routeData.scientific, true);
     assert.equal(legacy.routeData.regions, 2, 'legacy inference must recover regions from data');
     assert.equal(legacy.routeData.regionFills, 2, 'legacy regions must render filled polygons');
+
+    const malformed = structuredClone(baseRoute);
+    malformed.regions.push(
+      { id: 'half', d: 'M1 L0,0 L1,1 L2,0 Z' },
+      { id: 'relative', d: 'm0,0 l2,0 l2,2 z' },
+      { ...baseRoute.regions[0], id: 'invalid id' },
+      { ...baseRoute.regions[0] },
+    );
+    await mount(page, fullCaps, { route: malformed });
+    const guarded = await snapshot(page);
+    assert.deepEqual(guarded.routeData.regionNames, full.routeData.regionNames,
+      'malformed polygons and duplicate IDs must not reach SVG or discard valid siblings');
 
     assert.deepEqual(runtimeErrors, [], `runtime console/page errors: ${runtimeErrors.join(' | ')}`);
     console.log('MAP CAPABILITIES BROWSER CONTRACT: PASS — fail-closed and declared DOM surfaces (+ regions)');

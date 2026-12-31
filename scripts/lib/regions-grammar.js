@@ -14,7 +14,7 @@
  * Одно НЕ заменяет другое: разные бюджеты отказов.
  */
 
-const requireValue = (ok, message) => {
+const requireRegion = (ok, message) => {
   if (!ok) throw new Error(`Regions grammar: ${message}`);
 };
 const text = value => typeof value === 'string' && value.trim().length > 0;
@@ -57,14 +57,18 @@ function validRegionOutline(d) {
   return Number.isFinite(twice) && Math.abs(twice) > 1e-10;
 }
 
-function assertRegions(regions) {
-  requireValue(Array.isArray(regions), 'regions must be an array');
+// The sheet renderer owns its public diagnostic prefix. Keep one grammar
+// while allowing both entry points to report their own validation errors.
+function assertRegions(regions, requireValue = requireRegion) {
+  requireValue(Array.isArray(regions) && regions.length > 0, 'regions must be a non-empty array');
   const ids = new Set();
   for (const [index, region] of regions.entries()) {
     const label = `regions[${index}]`;
     requireValue(region !== null && typeof region === 'object' && !Array.isArray(region), `${label} must be an object`);
-    requireValue(text(region.id) && !ids.has(region.id), `${label} must have a unique non-empty id`);
+    requireValue(text(region.id) && /^[a-z0-9_-]+$/.test(region.id) && !ids.has(region.id),
+      `${label} must have a unique non-empty id matching [a-z0-9_-]+`);
     ids.add(region.id);
+    requireValue(!Object.hasOwn(region, 'name') || typeof region.name === 'string', `${label}.name must be a string`);
     requireValue(validRegionOutline(region.d), `${label}.d must be a non-degenerate closed M/L polygon`);
     requireValue(regionTint(region.tint) !== null, `${label}.tint must name an own palette entry`);
     requireValue(!Object.hasOwn(region, 'labelPos') || point(region.labelPos), `${label}.labelPos must be a finite [x, y]`);
