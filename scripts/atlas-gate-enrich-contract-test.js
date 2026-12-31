@@ -235,13 +235,18 @@ function runAll() {
   });
 
   test('atlas-enrich preserves regional precision across ranking and repeated imports', (tmp) => {
+    const previousRegion = id => ({
+      id, geo: { lat: 31, lng: 35, accuracyMeters: 25000 }, sameAs: { openbible: id },
+      identifications: [{ lat: 31, lng: 35, accuracyMeters: 25000, score: 370,
+        sources: [{ ref: `OpenBible.info geo: ${id} → south`, level: 'B' }] }],
+    });
     const regional = { name: 'southern area', score: 370, url_slug: 'south' };
     const exact = { name: 'reference site', score: 120, url_slug: 'site' };
     const sb = makeEnrichSandbox(tmp, {
       draft: { places: [
-        { id: 'regional', geo: { lat: 31, lng: 35, accuracyMeters: 25000 }, needsReview: true },
+        { ...previousRegion('regional'), needsReview: true },
         { id: 'site' },
-        { id: 'no-point', geo: { lat: 31, lng: 35, accuracyMeters: 25000 } },
+        previousRegion('no-point'),
       ] },
       mapping: {},
       ancient: [
@@ -283,6 +288,91 @@ function runAll() {
       assert.strictEqual(entry.precisionType, 'region');
       for (const key of ['accuracyMeters', 'lat', 'lng']) assert(!Object.hasOwn(entry, key));
     }
+  });
+
+  test('atlas-enrich rebuilds only its own geo on changed, invalid and missing associations', (tmp) => {
+    const ids = ['region', 'exact', 'empty', 'missing', 'valid'];
+    const ancient = ids.map(id => ({
+      url_slug: id, modern_associations: { [id]: { name: id, score: 550 } },
+    }));
+    const modern = ids.map(id => ({ id, lonlat: '35.3,31.5', precision: { type: 'region' } }));
+    const sb = makeEnrichSandbox(tmp, {
+      draft: { places: ids.map(id => ({ id })) }, mapping: {}, ancient, modern,
+    });
+    function run() {
+      const result = spawnSync(process.execPath, [sb.script], { encoding: 'utf8' });
+      assert.strictEqual(result.status, 0, result.stderr);
+      return fs.readFileSync(sb.draftPath, 'utf8');
+    }
+    const first = JSON.parse(run());
+    assert.strictEqual(first.stats.enrichment.withGeo, 5);
+    for (const p of first.places) assert.deepStrictEqual(p.geo, { lat: 31.5, lng: 35.3, precisionType: 'region' });
+
+    ancient[2].modern_associations = {};
+    modern[0].lonlat = modern[1].lonlat = '35,95';
+    modern[1].precision.type = modern[4].precision.type = 'exact';
+    modern[4].lonlat = '35.2,31.9';
+    modern.splice(3, 1);
+    for (const [file, rows] of Object.entries({ ancient, modern })) {
+      fs.writeFileSync(path.join(tmp, '.cache/openbible', file + '.jsonl'), rows.map(row => JSON.stringify(row)).join('\n'));
+    }
+    const second = run();
+    const { places, stats } = JSON.parse(second);
+    assert.deepStrictEqual(places.filter(p => p.geo).map(p => p.id), ['valid']);
+    assert.strictEqual(stats.enrichment.withGeo, 1);
+    assert.deepStrictEqual(places[4].geo, { lat: 31.9, lng: 35.2, accuracyMeters: 100 });
+    assert(!Object.hasOwn(places[2], 'identifications'));
+    for (const i of [0, 1, 3]) {
+      const [candidate] = places[i].identifications;
+      assert.strictEqual(candidate.score, 550);
+      assert(!Object.hasOwn(candidate, 'lat') && !Object.hasOwn(candidate, 'lng'));
+    }
+    assert.strictEqual(run(), second);
+  });
+
+  test('atlas-enrich preserves manual coordinates across a new match, a remap and noMatch', (tmp) => {
+    const manual = { lat: 33, lng: 36, accuracyMeters: 25000 };
+    const corrected = { lat: 34, lng: 37, accuracyMeters: 100 };
+    const sb = makeEnrichSandbox(tmp, {
+      draft: { places: [{ id: 'site', geo: manual }, { id: 'edited' }, { id: 'gone' }] },
+      mapping: {},
+      ancient: ['site', 'edited', 'replacement', 'gone'].map(url_slug => ({
+        url_slug, modern_associations: { m: { name: 'town', score: 600 } },
+      })),
+      modern: [{ id: 'm', lonlat: '35,32', precision: { type: 'exact' } }],
+    });
+    function run() {
+      const result = spawnSync(process.execPath, [sb.script], { encoding: 'utf8' });
+      assert.strictEqual(result.status, 0, result.stderr);
+      return fs.readFileSync(sb.draftPath, 'utf8');
+    }
+    const first = JSON.parse(run());
+    assert.deepStrictEqual(first.places[0].geo, manual);
+    assert.deepStrictEqual(first.places[1].geo, { lat: 32, lng: 35, accuracyMeters: 100 });
+    first.places[1].geo = corrected;
+    fs.writeFileSync(sb.draftPath, JSON.stringify(first));
+    fs.writeFileSync(path.join(tmp, 'data/atlas/openbible-mapping.json'), JSON.stringify({
+      overrides: { edited: 'replacement' }, noMatch: { gone: 'outside canon' },
+    }));
+    const second = run();
+    const { places, stats } = JSON.parse(second);
+    assert.deepStrictEqual(places.map(p => p.geo), [manual, corrected, undefined]);
+    assert.strictEqual(places[1].sameAs.openbible, 'replacement');
+    assert(!places[2].sameAs?.openbible && !places[2].identifications);
+    assert.strictEqual(stats.enrichment.withGeo, 2);
+    assert.strictEqual(run(), second);
+  });
+
+  test('atlas-enrich rejects mixed editorial evidence before replacing the draft', (tmp) => {
+    const sb = makeEnrichSandbox(tmp, {
+      draft: { places: [{ id: 'site', identifications: [{ sources: [{ ref: 'field survey' }] }] }] },
+      mapping: {}, ancient: [{ url_slug: 'site' }],
+    });
+    const original = fs.readFileSync(sb.draftPath);
+    const result = spawnSync(process.execPath, [sb.script], { encoding: 'utf8' });
+    assert.strictEqual(result.status, 1);
+    assert.match(result.stderr, /site.*ручные идентификации/);
+    assert.deepStrictEqual(fs.readFileSync(sb.draftPath), original);
   });
 
   test('OpenBible 7eb18a5 regional identifications agree in the draft and canonical atlas', () => {
