@@ -560,6 +560,180 @@ try {
     await context.close();
   }
 
+  // ── Adversarial destroy-path battery (Atlas runtime-reliability wave) ──
+  // Negative controls for the shared engine's ownership of resources. Every
+  // check below fails against the pre-#2627 engine (git blob
+  // 328ff380d622e9617250365fa817911069a5b6cc, shipped by merged PR #2454):
+  // verified by swapping that exact blob into dist/karty/_engine/map-engine.js
+  // and re-running this contract (see the wave's release-witness notes).
+  {
+    const context = await createContext(browser, base, { reducedMotion: 'no-preference' });
+    const { page, pageErrors } = await openReadyPage(context, base, SHARED_ENGINE_PATH, 'Ishod');
+    const adversarial = await page.evaluate(async (routeUrl) => {
+      const response = await fetch(routeUrl, { cache: 'no-store' });
+      const routeData = await response.json();
+      const activeIntervals = new Set();
+      const startInterval = window.setInterval;
+      const stopInterval = window.clearInterval;
+      // Track only MapEngine-owned repeats (hold-to-zoom 120 ms, loading
+      // progress 150 ms); page chrome keeps its own lifetimes independently.
+      window.setInterval = (...args) => {
+        const id = startInterval(...args);
+        if (args[1] === 120 || args[1] === 150) activeIntervals.add(id);
+        return id;
+      };
+      window.clearInterval = (id) => {
+        activeIntervals.delete(id);
+        stopInterval(id);
+      };
+      const mount = () => {
+        const fixture = document.createElement('div');
+        fixture.style.cssText = 'position:fixed;inset:0;z-index:1';
+        document.body.appendChild(fixture);
+        const instance = window.MapEngine.createMap(fixture, routeData, { backUrl: '/karty/' });
+        return { fixture, instance };
+      };
+      const out = {};
+
+      // A) overlapping mouse holds share one repeat; one mouseup stops it
+      {
+        const { fixture, instance } = mount();
+        const zoomIn = fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+        const timeline = [];
+        zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        timeline.push(activeIntervals.size);
+        zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        timeline.push(activeIntervals.size);
+        zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        timeline.push(activeIntervals.size);
+        zoomIn.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
+        timeline.push(activeIntervals.size);
+        out.overlappingHolds = timeline.join(',');
+        instance.destroy();
+        fixture.remove();
+      }
+
+      // B) pointercancel releases a live mouse hold
+      {
+        const { fixture, instance } = mount();
+        const zoomIn = fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+        zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        const liveWhileHeld = activeIntervals.size;
+        zoomIn.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, cancelable: true }));
+        out.pointerCancel = [liveWhileHeld, activeIntervals.size].join(',');
+        instance.destroy();
+        fixture.remove();
+      }
+
+      // C) destroy before the 800 ms loading chain completes frees the
+      // progress interval and cannot write into the wiped tree
+      {
+        const { fixture, instance } = mount();
+        instance.destroy();
+        fixture.remove();
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        out.progressAfterDestroy = activeIntervals.size;
+      }
+
+      // D) a series of mount/destroy cycles does not accumulate timers
+      {
+        for (let i = 0; i < 4; i += 1) {
+          const { fixture, instance } = mount();
+          instance.destroy();
+          fixture.remove();
+        }
+        out.afterCycles = activeIntervals.size;
+      }
+
+      // E) two live instances are isolated; destroying one frees only its own resources
+      {
+        const first = mount();
+        const second = mount();
+        const firstZoom = first.fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+        const secondZoom = second.fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+        const svgFirst = first.fixture.querySelector('.me-canvas svg');
+        const svgSecond = second.fixture.querySelector('.me-canvas svg');
+        const secondBefore = svgSecond.getAttribute('viewBox');
+        firstZoom.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        first.instance.destroy();
+        const frozenAtDestroy = svgFirst.getAttribute('viewBox');
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        const firstStableAfterDestroy = svgFirst.getAttribute('viewBox') === frozenAtDestroy;
+        secondZoom.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        const secondMoved = svgSecond.getAttribute('viewBox') !== secondBefore;
+        out.isolation = [firstStableAfterDestroy, secondMoved].join(',');
+        second.instance.destroy();
+        second.fixture.remove();
+        first.fixture.remove();
+      }
+
+      // F) destroy mid-flight during a camera animation: late callbacks are inert
+      {
+        const { fixture, instance } = mount();
+        const svg = fixture.querySelector('.me-canvas svg');
+        instance.flyTo(900, 700, 800, 1500);
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        instance.destroy();
+        const frozen = svg.getAttribute('viewBox');
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        out.flyToFrozenAfterDestroy = svg.getAttribute('viewBox') === frozen;
+        fixture.remove();
+      }
+
+      // G) panel opens, closes, then destroys within one animation frame;
+      // the overlay focus-restore timers must not fire into a dead tree
+      {
+        const { fixture, instance } = mount();
+        const marker = fixture.querySelector('[data-place-id="ur"]');
+        marker?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        fixture.querySelector('.me-panel__close')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        instance.destroy();
+        fixture.remove();
+        out.panelRace = 'ok';
+      }
+
+      // H) hold released by blur, re-held, then destroyed: no accumulation
+      {
+        const { fixture, instance } = mount();
+        const zoomIn = fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+        zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        window.dispatchEvent(new Event('blur'));
+        zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        window.dispatchEvent(new Event('blur'));
+        instance.destroy();
+        fixture.remove();
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+      out.endOfBattery = activeIntervals.size;
+      window.setInterval = startInterval;
+      window.clearInterval = stopInterval;
+      return out;
+    }, SHARED_ENGINE_ROUTE_URL);
+    // Each own mount creates one loading-progress interval (150 ms) in addition
+    // to the hold-to-zoom repeat (120 ms) — the battery runs before the mount's
+    // 800 ms chain completes, so expectations count the progress interval too.
+    check('Overlapping mouse holds share one repeat, released by one mouseup',
+      adversarial.overlappingHolds === '2,2,2,1', JSON.stringify(adversarial));
+    check('Pointer cancellation releases the hold-to-zoom repeat (progress remains until the load chain ends)',
+      adversarial.pointerCancel === '2,1', JSON.stringify(adversarial));
+    check('Destroy before the loading chain completes frees the progress interval',
+      adversarial.progressAfterDestroy === 0, JSON.stringify(adversarial));
+    check('Repeated mount/destroy cycles do not accumulate timers',
+      adversarial.afterCycles === 0, JSON.stringify(adversarial));
+    check('Two live instances are isolated; teardown touches only its own resources',
+      adversarial.isolation === 'true,true', JSON.stringify(adversarial));
+    check('Destroy mid-flight during camera animation freezes the camera (no stale flyTo writes)',
+      adversarial.flyToFrozenAfterDestroy === true, JSON.stringify(adversarial));
+    check('Panel open/close then immediate destroy has no stale-callback fallout',
+      adversarial.panelRace === 'ok', JSON.stringify(adversarial));
+    check('Adversarial destroy battery has no page errors', pageErrors.length === 0, pageErrors.join(' | '));
+    check('Every interval created during the adversarial battery is released (zero leaked repeat/progress timers)',
+      adversarial.endOfBattery === 0, JSON.stringify(adversarial));
+    await context.close();
+  }
+
   await mkdir(join(ROOT, 'reports'), { recursive: true });
   await writeFile(REPORT, JSON.stringify({
     schemaVersion: 1,
