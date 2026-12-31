@@ -188,6 +188,8 @@ addEventListener('popstate', () => {
   const previous = view.selectedKing;
   view = history.state?.folio || readState();
   draw(true);
+  const kin = history.state?.kin;
+  if (kin && view.id === kin.owner && !reader.hidden && !page) restoreKin(kin);
   if (previous && view.kings && !view.selectedKing) {
     stage.querySelector('[data-king="' + previous + '"]')?.focus();
   }
@@ -266,6 +268,13 @@ function draw(changed = false) {
     reader.scrollTop = 0;
   }
   reader.dataset.name = readerKey;
+  const expandButton = reader.querySelector('.kinHeader .expandBtn');
+  const expanded = $('main').classList.contains('readerExpanded');
+  if (expandButton && expandButton.getAttribute('aria-expanded') !== String(expanded)) {
+    expandButton.textContent = expanded ? 'Свернуть ↕' : 'Развернуть ↕';
+    expandButton.setAttribute('aria-expanded', String(expanded));
+    expandButton.setAttribute('aria-label', expanded ? 'Свернуть панель' : 'Развернуть панель');
+  }
   const head = id
     ? title(id)
     : showKings
@@ -698,12 +707,39 @@ function mapBridgeLink(id) {
     '</button>'
   );
 }
-// A short navigation view of the same edges as the evidence panel.
+// Preserve a relative's reading position across a change of orientation or text size.
+function restoreKin(kin) {
+  const link = Array.from(reader.querySelectorAll('.familyLinks button')).find(
+    (el) => el.dataset.person === kin.target,
+  );
+  if (!link || !link.closest('.familyLinks').offsetWidth) return;
+  const expand = reader.querySelector('.expandBtn');
+  if (kin.expanded && expand.offsetWidth && !$('main').classList.contains('readerExpanded')) {
+    $('main').classList.add('readerExpanded');
+    draw();
+  }
+  const panel = reader.querySelector('.familyLinks details');
+  if (panel && kin.open && !panel.open) {
+    panel.dataset.restoring = 'true';
+    panel.open = true;
+  }
+  const start = reader.querySelector('.kinHeader').getBoundingClientRect().bottom;
+  const box = link.getBoundingClientRect();
+  const limit = reader.getBoundingClientRect().bottom - start - box.height - 4;
+  reader.scrollTop += box.top - start - clamp(kin.offset, 0, Math.max(0, limit));
+  link.focus(focusOptions);
+  link.classList.add('returnKin');
+  link.addEventListener('blur', () => link.classList.remove('returnKin'), { once: true });
+}
 reader.addEventListener(
   'toggle',
   (event) => {
     const panel = event.target;
     if (!panel.matches('.familyLinks details') || !panel.offsetHeight) return;
+    if (panel.dataset.restoring) {
+      delete panel.dataset.restoring;
+      if (panel.open) return;
+    }
     const header = reader.querySelector('.kinHeader');
     if (panel.open)
       reader.scrollTop += panel.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
@@ -773,7 +809,7 @@ function essay(id) {
   return (
     '<div class="capline kinHeader"><span class="caps">О человеке</span><button class="kinHome" data-act="home">' +
     icon('branch', 17) +
-    ' Всё древо</button><button class="expandBtn" data-act="reader-expand" aria-label="Развернуть панель">Развернуть ↕</button><button class="iconbtn" data-act="back" aria-label="Вернуться">' +
+    ' Всё древо</button><button class="expandBtn" data-act="reader-expand" aria-label="Развернуть панель" aria-expanded="false">Развернуть ↕</button><button class="iconbtn" data-act="back" aria-label="Вернуться">' +
     icon('close') +
     '</button></div>' +
     familyLinks(id, links) +
@@ -1590,24 +1626,13 @@ function action(a) {
     case 'family-view': {
       if (!view.id) return;
       fullFamily = fullFamily ? null : view.id;
-      const expand = reader.querySelector('.expandBtn');
-      if (expand) {
-        expand.textContent = 'Развернуть ↕';
-        expand.setAttribute('aria-label', 'Развернуть панель');
-      }
       $('main').classList.remove('readerExpanded');
       draw();
       document.querySelector('.familyView')?.focus(focusOptions);
       return;
     }
     case 'reader-expand': {
-      const m = $('main');
-      const exp = m.classList.toggle('readerExpanded');
-      const btn = $('[data-act=reader-expand]');
-      if (btn) {
-        btn.textContent = exp ? 'Свернуть ↕' : 'Развернуть ↕';
-        btn.setAttribute('aria-label', exp ? 'Свернуть панель' : 'Развернуть панель');
-      }
+      $('main').classList.toggle('readerExpanded');
       draw();
       return;
     }
@@ -1767,6 +1792,23 @@ document.addEventListener('click', (ev) => {
       reader.querySelector('h2').focus(focusOptions);
       reader.scrollTop = 0;
       return;
+    }
+    if (el.closest('.familyLinks')) {
+      history.replaceState(
+        {
+          folio: view,
+          kin: {
+            owner: view.id,
+            target: d.person,
+            expanded: $('main').classList.contains('readerExpanded'),
+            open: !!reader.querySelector('.familyLinks details[open]'),
+            offset:
+              el.getBoundingClientRect().top -
+              reader.querySelector('.kinHeader').getBoundingClientRect().bottom,
+          },
+        },
+        '',
+      );
     }
     return move({ id: d.person, ring: false, atlas: false, kings: false, selectedKing: null });
   }

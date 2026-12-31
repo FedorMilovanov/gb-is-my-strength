@@ -421,6 +421,10 @@
   header .tools button[data-act='print'] {
     display: none;
   }
+}
+@media screen and (max-width: 780px),
+  screen and (max-aspect-ratio: 9/11),
+  screen and (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
   .kinHeader > .caps {
     display: none;
   }
@@ -531,5 +535,74 @@
   .familyLinks button {
     min-height: 44px;
     padding-block: 2px;
+  }
+}
+
+.familyLinks .returnKin {
+  background: color-mix(in srgb, var(--green) 14%, var(--header));
+  border-color: var(--green);
+  box-shadow: inset 3px 0 var(--green);
+}
+@media screen and (orientation: landscape) and (max-height: 540px) {
+  body.detail:not(.kingsMode) #reader:has(.kinHeader) {
+    padding-inline: 10px;
+    max-height: 100%;
+  }
+  .kinHeader {
+    gap: 3px;
+    padding-block: 2px;
+  }
+  .kinHeader .kinHome {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .kinHeader .expandBtn {
+    padding-inline: 6px;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+  .familyLinks .kinPair {
+    gap: 4px;
+  }
+  .familyLinks .kinPair button {
+    padding-inline: 6px;
+  }
+  .familyLinks button b {
+    font-size: 16px;
+  }
+  .familyLinks summary {
+    font-size: 13px;
+    padding: 8px;
+  }
+}
+@media screen and (orientation: landscape) and (max-height: 540px) and (max-width: 780px) {
+  body.detail main.readerExpanded:has(.kinHeader) {
+    flex-direction: column;
+  }
+  main.readerExpanded:has(.kinHeader) #reader {
+    width: 100%;
+    height: auto;
+    flex: 1;
+  }
+}
+@media screen and (orientation: landscape) and (max-height: 540px) and (max-width: 610px) {
+  .kinHeader .kinHome svg {
+    display: none;
+  }
+}
+#reader:has(.kinHeader) {
+  scroll-padding-block: 54px 8px;
+}
+@media screen and (orientation: landscape) and (max-height: 540px) and (max-width: 780px) {
+  main.readerExpanded:has(.kinHeader) #mast {
+    top: 0;
+    min-height: 46px;
+    padding: 8px 0;
+  }
+  main.readerExpanded:has(.kinHeader) #mast .familyView {
+    top: 5px;
+  }
+  main.readerExpanded:has(.kinHeader) #mast .back {
+    top: 5px;
   }
 }

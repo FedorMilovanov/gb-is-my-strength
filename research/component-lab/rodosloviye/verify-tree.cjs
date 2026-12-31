@@ -186,8 +186,24 @@ async function check(browser, [label, width, height, colorScheme]) {
       area = await page.locator('#reader').boundingBox();
     assert(top.y >= area.y && top.y + top.height <= area.y + area.height);
     await shoot('49-sons');
-    await goKin('judah');
-    await goKin('jacob');
+    await goKin('benjamin');
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.locator('.kinHeader [data-act="back"]').tap();
+    await page.locator('#reader[data-name=jacob] .returnKin').waitFor();
+    await tick();
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.person), 'benjamin');
+    const last = await children.last().boundingBox(),
+      head = await page.locator('.kinHeader').boundingBox();
+    assert(
+      last.y >= head.y + head.height - 1 &&
+        last.y + last.height <= (await page.locator('#reader').boundingBox()).height + head.y + 1,
+    );
+    await shoot('50-return');
+    await page.setViewportSize({ width: 320, height: 568 });
+    await tick();
+    await family.locator('summary').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await family.locator('summary').tap();
+    await tick();
     await page.locator('.expandBtn').tap();
     await goKin('rachel');
     await page.locator('.kinHome').tap();
