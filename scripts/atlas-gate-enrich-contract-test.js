@@ -234,6 +234,52 @@ function runAll() {
     assert.strictEqual(parsed.$comment.split('Обогащено atlas-enrich-places.js').length - 1, 1);
   });
 
+  test('atlas-enrich preserves regional precision across ranking and repeated imports', (tmp) => {
+    const regional = { name: 'southern area', score: 370, url_slug: 'south' };
+    const exact = { name: 'reference site', score: 120, url_slug: 'site' };
+    const sb = makeEnrichSandbox(tmp, {
+      draft: { places: [
+        { id: 'regional', geo: { lat: 31, lng: 35, accuracyMeters: 25000 }, needsReview: true },
+        { id: 'site' },
+        { id: 'no-point', geo: { lat: 31, lng: 35, accuracyMeters: 25000 } },
+      ] },
+      mapping: {},
+      ancient: [
+        { url_slug: 'regional', modern_associations: { m1: exact, m2: regional } },
+        { url_slug: 'site', modern_associations: { m2: regional, m1: { ...exact, score: 700 } } },
+        { url_slug: 'no-point', modern_associations: { m3: regional } },
+      ],
+      modern: [
+        { id: 'm1', lonlat: '35.2,31.4', precision: { type: 'exact' } },
+        { id: 'm2', lonlat: '35.3,31.5', precision: { type: 'region', description: 'point in region' } },
+        { id: 'm3', precision: { type: 'region' } },
+      ],
+    });
+    function run() {
+      const result = spawnSync(process.execPath, [sb.script], { encoding: 'utf8' });
+      assert.strictEqual(result.status, 0, result.stderr);
+      return fs.readFileSync(sb.draftPath, 'utf8');
+    }
+    const first = run();
+    assert.strictEqual(run(), first);
+    const result = JSON.parse(first);
+    assert.strictEqual(result.stats.enrichment.withGeo, 2);
+    const [area, site, unknown] = result.places;
+    assert.deepStrictEqual(area.geo, { lat: 31.5, lng: 35.3, precisionType: 'region' });
+    assert.strictEqual(area.needsReview, true);
+    assert.deepStrictEqual(area.identifications[0], {
+      status: 'candidate', label: 'southern area', lat: 31.5, lng: 35.3,
+      precisionType: 'region', score: 370,
+      sources: [{ ref: 'OpenBible.info geo: regional → south', level: 'B' }],
+    });
+    assert.deepStrictEqual(site.geo, { lat: 31.4, lng: 35.2, accuracyMeters: 100 });
+    assert.strictEqual(site.identifications[1].precisionType, 'region');
+    assert(!Object.hasOwn(site.identifications[1], 'accuracyMeters'));
+    assert(!Object.hasOwn(unknown, 'geo'));
+    assert.strictEqual(unknown.identifications[0].precisionType, 'region');
+    assert(!Object.hasOwn(unknown.identifications[0], 'accuracyMeters'));
+  });
+
   test('atlas-enrich handles missing $comment and missing stats without TypeError', (tmp) => {
     const sb = makeEnrichSandbox(tmp, {
       draft: { places: [{ id: 'masada', names: { ru: 'Масада' }, maps: [] }] },

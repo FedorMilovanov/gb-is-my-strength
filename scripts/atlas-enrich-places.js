@@ -14,7 +14,7 @@
  *   geo{lat,lng}          — координата лучшей современной идентификации (max score)
  *   identifications[]     — ВСЕ кандидаты OpenBible со статусами по словарю ATLAS-CONTRACT §3
  *                           (score→status: ≥900 consensus, ≥500 primary, ≥250 candidate,
- *                            ≥100 alternative, <100 minor) + accuracyMeters из precision
+ *                            ≥100 alternative, <100 minor) + тип области или оценка точности для точек
  *   sameAs.openbible      — url_slug; sameAs.wikidata — Q-id из linked_data (если есть)
  *   bibleRefs             — до 5 ключевых ссылок Писания
  *
@@ -86,11 +86,13 @@ function scoreToStatus(score) {
   return 'minor';
 }
 
-function precisionToMeters(precision) {
-  // OpenBible precision.type → грубая оценка точности в метрах.
-  const t = precision && precision.type;
-  const map = { exact: 100, close: 1000, terrain: 5000, region: 25000, unlocated: null };
-  return t && Object.prototype.hasOwnProperty.call(map, t) ? map[t] : null;
+function precisionFields(precision) {
+  // Research #689. A regional point carries no measured error radius.
+  // Keep the existing point/terrain estimates separate from this category.
+  if (precision?.type === 'region') return { precisionType: 'region' };
+  const estimates = { exact: 100, close: 1000, terrain: 5000 };
+  return Object.prototype.hasOwnProperty.call(estimates, precision?.type)
+    ? { accuracyMeters: estimates[precision.type] } : {};
 }
 
 function extractWikidata(linked) {
@@ -193,7 +195,7 @@ function main() {
         status: scoreToStatus(assoc.score || 0),
         label: assoc.name || (m && m.friendly_id) || mid,
         ...(ll || {}),
-        ...(m && precisionToMeters(m.precision) ? { accuracyMeters: precisionToMeters(m.precision) } : {}),
+        ...precisionFields(m?.precision),
         score: assoc.score || 0,
         sources: [{ ref: `OpenBible.info geo: ${slug} → ${assoc.url_slug || mid}`, level: 'B' }],
       });
@@ -203,9 +205,14 @@ function main() {
       p.identifications = idents;
       const best = idents[0];
       if (Number.isFinite(best.lat) && Number.isFinite(best.lng)) {
-        p.geo = { lat: best.lat, lng: best.lng, ...(best.accuracyMeters ? { accuracyMeters: best.accuracyMeters } : {}) };
+        p.geo = { lat: best.lat, lng: best.lng };
+        if (best.precisionType) p.geo.precisionType = best.precisionType;
+        if (best.accuracyMeters) p.geo.accuracyMeters = best.accuracyMeters;
+      } else if (best.precisionType === 'region') {
+        // A re-import must not retain an earlier point for an unlocated region.
+        delete p.geo;
       }
-      stats.enriched++;
+      if (p.geo) stats.enriched++;
     }
 
     // bibleRefs — до 5 ключевых ссылок
