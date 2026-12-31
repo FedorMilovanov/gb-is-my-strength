@@ -389,7 +389,7 @@ function projectSitemapXml(xml, registry) {
 
 function projectSitemaps(distRoot, registry, dryRun) {
   const files = fs.readdirSync(distRoot)
-    .filter((name) => /^sitemap(?:-\d+)?\.xml$/i.test(name))
+    .filter((name) => /^sitemap(?:-\d+|-pastor-series)?\.xml$/i.test(name))
     .map((name) => path.join(distRoot, name))
     .sort();
   if (!files.length) throw new Error(`dist sitemap missing in ${distRoot}`);

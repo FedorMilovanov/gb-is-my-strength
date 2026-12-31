@@ -219,6 +219,27 @@ function runSitemapImageProjectionContract() {
   }
 }
 
+function runSitemapDateProjectionContract() {
+  const { projectSitemaps } = require('./lib/editorial-metadata-v3');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gb-sitemap-dates-'));
+  try {
+    const route = '/articles/20-antisovetov-pastoru/';
+    const date = '2026-08-04T23:29:43.000Z';
+    const registry = { records: { [route]: { editorialModifiedAt: date } } };
+    const xml = '<urlset><url><loc>https://gospod-bog.ru' + route + '</loc><lastmod>2026-08-02</lastmod></url></urlset>';
+    const maps = ['sitemap.xml', 'sitemap-pastor-series.xml', 'sitemap-1.xml'];
+    const read = name => fs.readFileSync(path.join(dir, name), 'utf8');
+    for (const name of [...maps, 'sitemap-index.xml']) fs.writeFileSync(path.join(dir, name), xml);
+    projectSitemaps(dir, registry, false);
+    for (const name of maps) assert.ok(read(name).includes('<lastmod>' + date + '</lastmod>'), name);
+    assert.equal(read('sitemap-index.xml'), xml);
+    assert.equal(projectSitemaps(dir, registry, false).changed, 0);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+runSitemapDateProjectionContract();
 runSitemapImageProjectionContract();
 
 console.log(
