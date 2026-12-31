@@ -45,9 +45,13 @@ function disposition(overrides = {}) {
 }
 
 function run(report, dispositions, env = {}) {
+  return runRaw(makeReport(report), dispositions, env);
+}
+
+function runRaw(report, dispositions, env = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'npm-security-contract-'));
   const reportPath = path.join(dir, 'audit.json');
-  fs.writeFileSync(reportPath, JSON.stringify(makeReport(report)));
+  fs.writeFileSync(reportPath, JSON.stringify(report));
   const args = [CONTRACT, reportPath];
   if (dispositions !== null) {
     const dispositionsPath = path.join(dir, 'dispositions.json');
@@ -169,4 +173,48 @@ const renewedDecision = disposition({ decidedAt: '2026-11-19', expiresAt: '2027-
 result = run({ [name]: moderateRow(name, urlA) }, [priorDecision, renewedDecision], todayEnv);
 assert.equal(result.status, 0, 'non-overlapping historical renewal must remain valid: ' + result.stderr);
 
-console.log('✅ npm security contract test passed (22 cases)');
+// Malformed evidence must fail before disposition matching.
+const cleanReport = () => makeReport({});
+const lowRow = { name: 'low-fixture', severity: 'low', via: [] };
+const withCounts = (overrides) => ({ ...cleanReport(), metadata: { vulnerabilities: { ...cleanReport().metadata.vulnerabilities, ...overrides } } });
+const malformed = [
+  ['moderate metadata without rows', withCounts({ moderate: 1, total: 1 })],
+  ['null row', { ...cleanReport(), vulnerabilities: { broken: null } }],
+  ['unknown severity', { ...withCounts({ high: 1, total: 1 }), vulnerabilities: { broken: { name: 'broken', severity: 'unknown' } } }],
+  ['string vulnerabilities', { ...cleanReport(), vulnerabilities: 'not-an-object' }],
+  ['array vulnerabilities', { ...cleanReport(), vulnerabilities: [] }],
+  ['low row missing from metadata', { ...cleanReport(), vulnerabilities: { 'low-fixture': lowRow } }],
+  ['package key/name mismatch', makeReport({ 'different-key': lowRow })],
+  ['total without rows', withCounts({ total: 1 })],
+  ['array row', { ...cleanReport(), vulnerabilities: { broken: [] } }],
+  ['string row', { ...cleanReport(), vulnerabilities: { broken: 'broken' } }],
+  ['missing name', { ...cleanReport(), vulnerabilities: { broken: { severity: 'low' } } }],
+  ['empty name', makeReport({ '': { name: '', severity: 'low' } })],
+  ['missing severity', { ...cleanReport(), vulnerabilities: { broken: { name: 'broken' } } }],
+  ['null vulnerabilities', { ...cleanReport(), vulnerabilities: null }],
+  ['array metadata', { ...cleanReport(), metadata: { vulnerabilities: [] } }],
+  ['missing metadata', { ...cleanReport(), metadata: {} }],
+  ['unsafe count', withCounts({ total: Number.MAX_SAFE_INTEGER + 1 })],
+  ['wrong severity with correct total', { ...withCounts({ info: 1, total: 1 }), vulnerabilities: { 'low-fixture': lowRow } }],
+];
+for (const [label, report] of malformed) {
+  result = runRaw(report, [disposition()], todayEnv);
+  assert.equal(result.status, 2, label + ': must reject malformed evidence: ' + result.stdout + result.stderr);
+  assert.match(result.stderr, /invalid audit report/);
+  assert.doesNotMatch(result.stdout, /NPM SECURITY CONTRACT: PASS/);
+}
+result = run({ '@scope/info': { name: '@scope/info', severity: 'info', via: [] }, 'low-fixture': lowRow }, [], todayEnv);
+assert.equal(result.status, 0, 'valid info/low rows must remain non-blocking: ' + result.stderr);
+assert.match(result.stdout, /total=2 critical=0 high=0 moderate=0 low=1 info=1/);
+const allSeverities = {
+  '@scope/info': { name: '@scope/info', severity: 'info', via: [] },
+  'low-fixture': lowRow,
+  [name]: moderateRow(name, urlA),
+  'high-fixture': { name: 'high-fixture', severity: 'high', via: ['upstream-fixture'] },
+  'critical-fixture': { ...mixed, name: 'critical-fixture' },
+};
+result = run(allSeverities, [], todayEnv);
+assert.equal(result.status, 1, 'valid blocking rows must remain blocking: ' + result.stderr);
+assert.match(result.stdout, /total=5 critical=1 high=1 moderate=1 low=1 info=1/);
+assert.match(result.stderr, /3 undispositioned moderate\/high\/critical vulnerabilities/);
+console.log('npm security contract test passed (' + (22 + malformed.length + 2) + ' cases)');
