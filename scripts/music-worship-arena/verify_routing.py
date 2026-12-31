@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 import hashlib
 import json
+import re
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "music-worship-arena/native-preview"))
 from stage_music import (
@@ -176,7 +177,10 @@ class RoutingContract(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from"):
             verify_editorial_body(legacy, canonical)
         spec = json.loads(contract.read_text(encoding="utf-8"))
-        self.assertEqual(spec["readingMinutes"], 5)
+        self.assertEqual((spec["wordCount"], spec["wordsPerMinute"], spec["readingMinutes"]), (959, 180, 6))
+        config = canonical.parent / "series/musicSeriesConfig.ts"
+        declared = re.findall(r"^export\s+const\s+readingMinutes\s*=\s*(\d+)\s*;", config.read_text(encoding="utf-8"), re.MULTILINE)
+        self.assertEqual(declared, [str(spec["readingMinutes"])])
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             archive, body, pin = root / "legacy.html", root / "body.astro", root / "pin.json"
@@ -195,7 +199,8 @@ class RoutingContract(unittest.TestCase):
             check(dict(spec, historicalBodySha256="0"*64), "historicalBodySha256")
             check(dict(spec, state="approved"), "Unsupported")
             check(dict(spec, anchors=spec["anchors"][::-1]), "anchor identity")
-            check(dict(spec, readingMinutes=6), "reading estimate")
+            for wrong_minutes in (spec["readingMinutes"] - 1, spec["readingMinutes"] + 1):
+                check(dict(spec, readingMinutes=wrong_minutes), "reading estimate")
             check(dict(spec, wordCount=spec["wordCount"]+1), "reading estimate")
             changed = current.replace('class="demo-note"', 'class="other"')
             self.assertNotEqual(changed, current)

@@ -3,8 +3,8 @@ import { defineSeriesConfig } from '@/components/article-pilots/_shared/series/s
 export const hub = '/music-worship-arena/music/';
 export const title = 'Иустин Мученик: богослужение и гимны II века';
 export const cover = hub + 'img/cover-iustin.jpg';
-// Editorial estimate: 858 words incl. bibliography and imprint, excluding demo note; 180 wpm, rounded up.
-export const readingMinutes = 5;
+// Editorial estimate: 959 words incl. bibliography and imprint, excluding demo note; 180 wpm, rounded up.
+export const readingMinutes = 6;
 export const pageId = 'iustin';
 export const localRoute = '/music-native-preview/iustin/';
 export const MUSIC = defineSeriesConfig({
