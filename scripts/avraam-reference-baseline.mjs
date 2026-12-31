@@ -200,6 +200,24 @@ async function runViewport(browser,viewport){
     }
     await screenshot(page,dir,'01-overview.png');
     result.overview=await collectGeometry(page,`${viewport.id}:overview`);
+    // A passing interaction sweep used to overlook visible overlaps here.
+    // Keep measuring actual text boxes and require the affected names to
+    // survive placement. Removing a waypoint or masking its name must fail.
+    const expectedNames = viewport.width === 360 ? ['Урук','Ниппур'] :
+      viewport.width === 1024 ? ['Ниппур','Вавилон'] : [];
+    if(expectedNames.length){
+      const namesVisible = await page.evaluate(names => names.every(name =>
+        [...document.querySelectorAll('#me-waypoints text, #me-markers text')].some(node => {
+          const box = node.getBoundingClientRect();
+          return node.textContent.trim() === name && box.width > 0 && box.height > 0 &&
+            box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight &&
+            node.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
+        })),expectedNames);
+      if(!namesVisible)result.verificationFailures.push('Missing overview label in ' + expectedNames.join(' / '));
+    }
+    if(result.overview.counts.labelOverlaps > 0){
+      result.verificationFailures.push('Overlapping overview captions: '+result.overview.counts.labelOverlaps);
+    }
     if(result.overview.map.zoomBucket!=='overview')result.verificationFailures.push(`unexpected overview zoom bucket: ${result.overview.map.zoomBucket}`);
     if(viewport.width<=560){
       const values=String(result.overview.map.viewBox||'').trim().split(/\s+/).map(Number);

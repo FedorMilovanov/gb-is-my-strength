@@ -2428,8 +2428,12 @@ container.appendChild(panel);
       };
       const items=[];
       const callouts=opts.labelCallouts===true;
-      if(callouts)markersG.querySelectorAll('.study-callout').forEach(l=>l.remove());
-      if(callouts)markersG.querySelectorAll('.me-place-label,.me-place-label-bg').forEach(el=>el.removeAttribute('transform'));
+      // Waypoints also need a free placement when both sides of their pin
+      // are occupied. Recompute from authored positions on every pass.
+      if(callouts)for(const layer of [markersG,waypointsG]){
+        layer.querySelectorAll('.study-callout').forEach(l=>l.remove());
+        layer.querySelectorAll('.me-place-label,.me-place-label-bg').forEach(el=>el.removeAttribute('transform'));
+      }
       markersG.querySelectorAll('g[data-place-id] .me-place-label').forEach(label=>{
         const g=label.closest('g[data-place-id]');
         if(!g)return;
@@ -2536,8 +2540,11 @@ container.appendChild(panel);
         // none), because a nameless focus marker breaks the story-hierarchy
         // contract of scripts/avraam-reference-baseline.mjs. The frame still takes
         // its slot so that a lower tier cannot paint over the anchor.
-        if(callouts&&item.g.hasAttribute('data-place-id')&&!item.leader){
-          const pin=item.g.querySelector('.me-marker-dot').getBoundingClientRect();
+        const pinNode=callouts&&!item.leader&&!item.annotation
+          ? item.g.querySelector(item.g.dataset.screenAnchor==='waypoint'?'circle':'.me-marker-dot')
+          : null;
+        if(pinNode){
+          const pin=pinNode.getBoundingClientRect();
           const x=pin.left+pin.width/2,y=pin.top+pin.height/2;
           const matrix=item.g.getScreenCTM();
           if(matrix?.a&&matrix.d&&x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom){
