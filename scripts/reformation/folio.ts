@@ -1,0 +1,61 @@
+import {root, type Part} from './book';
+import type {SeriesConfig} from '../../src/components/article-pilots/_shared/series/seriesConfig';
+
+const esc = (s: string) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+  .replaceAll('"','&quot;').replaceAll("'",'&#39;');
+const prose = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+?)\*/g,'<em>$1</em>');
+const paras = (a: string[]) => a.map(s=>'<p>'+prose(s)+'</p>').join('');
+const number = (p: Part) => String(p.number).padStart(2,'0');
+const link = (p: Part) => root + p.id + '/';
+const kind = (p: Part) => p.number === 0 || p.number===13 ? p.date : 'Глава '+number(p)+' · '+p.date;
+
+// Original type ornament. It neither depicts nor reproduces an archival object.
+function device(era: Part['era'], large=false) {
+  const count = era==='ancient' ? 8 : era==='hope' ? 12 : 16;
+  const ring = Array.from({length:count},(_,i)=>
+    '<g transform="rotate('+i*360/count+')">'+
+    '<path d="M0 -43 Q-25 -78 0 -105 Q25 -78 0 -43M0 -62 Q-12 -81 0 -95 Q12 -81 0 -62Z"/>'+
+    '<path d="M0 -80V-115 M-3 -111 L0 -118 L3 -111 L0 -105Z"/>'+
+    '<circle cy="-123" r="1.7" fill="currentColor"/>'+
+    '</g>').join('');
+  const rays = Array.from({length:120},(_,i)=>
+    '<path transform="rotate('+i*3+')" d="M0 -133v-'+(i%5===0?13:i%2?6:3)+'"/>').join('');
+  const sign = era==='ancient'?'Α':era==='hope'?'Ω':'XVI';
+  return '<svg class="rf-device" aria-hidden="true" focusable="false" viewBox="-150 -150 300 300">'+
+    '<g stroke="currentColor" stroke-width="'+(large?0.86:1.55)+'" fill="none">'+
+    (large?rays:'')+'<circle r="130"/><circle r="127"/><circle r="105"/>'+ring+
+    '<circle r="46"/><circle r="41"/><circle r="37" stroke-dasharray="1 3"/></g>'+
+    '<text text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="28" y="10">'+sign+'</text></svg>';
+}
+
+export function renderHub(parts: Part[], config: SeriesConfig) {
+  const cycles = config.items.filter(i=>i.tier==='chapter');
+  const end = (p: Part) => '<a class="rf-end" data-era="'+p.era+'" href="'+link(p)+'"><span class="rf-label">'+p.date+'</span><span>'+esc(p.short)+'</span><span aria-hidden="true">→</span></a>';
+  const list = cycles.map((cycle,i)=>
+    '<section class="rf-cycle"><header><span class="rf-numeral">'+cycle.mark.value+'</span><div><span class="rf-label">'+esc(cycle.shortTitle)+'</span><h3>'+esc(cycle.title)+'</h3></div></header>'+
+    parts.slice(1+i*3,4+i*3).map(p=>'<a class="rf-line" href="'+link(p)+'"><span>'+number(p)+'</span><span>'+esc(p.short)+'</span><small>'+p.minutes+' мин</small></a>').join('')+
+    '</section>').join('');
+  return '<div class="rf rf-hub"><div class="rf-mast"><span>Господь Бог — Сила Моя</span><span>Редакторский просмотр</span></div>'+
+    '<header class="rf-cover"><div class="rf-copy"><div class="rf-label">История церкви</div><h1>Реформация <i>XVI века</i></h1>'+
+    '<p>Как спор о покаянии дошёл до императорского суда, разделил друзей за одним столом и изменил жизнь европейских городов?</p>'+
+    '<a href="'+link(parts[0])+'">Читать с введения <span aria-hidden="true">→</span></a></div>'+device('press',true)+'</header>'+
+    '<section class="rf-contents"><header><h2>Оглавление</h2><span>4 цикла · 12 глав</span></header>'+
+    end(parts[0])+'<div class="rf-grid">'+list+'</div>'+end(parts.at(-1)!)+
+    '</section><footer>Рукопись для чтения и сверки · Указатели к документам есть в каждой части</footer></div>';
+}
+
+export function renderPart(p: Part, parts: Part[]) {
+  const previous = parts[p.number-1], next = parts[p.number+1];
+  const step = (other: Part|undefined, caption: string) => '<a href="'+(other?link(other):root)+'">'+
+    '<span class="rf-label">'+caption+'</span>'+esc(other?.short??'Оглавление')+'</a>';
+  const witnesses = '<aside class="rf-sources" id="'+p.id+'-docs" aria-label="Чтение источников"><div class="rf-label">Читаем документ</div>'+
+    p.sources.map(s=>'<section><a target="_blank" rel="noopener noreferrer" href="'+esc(s.url)+'">'+esc(s.title)+' <span aria-hidden="true">↗</span></a><small>'+
+      esc(s.locator)+'</small><p>'+esc(s.note)+'</p></section>').join('')+'</aside>';
+  const body = p.sections.map(s=>'<h'+s.level+' id="'+s.id+'">'+esc(s.title)+'</h'+s.level+'>'+paras(s.paragraphs)).join('');
+  return '<div class="rf rf-leaf" data-era="'+p.era+'"><div class="rf-mast"><a href="'+root+'">← Реформация</a><span>Рукопись · '+p.minutes+' мин</span></div>'+
+    '<header class="article-header gbs2-head rf-heading"><div class="rf-label">'+kind(p)+'</div><h1>'+esc(p.title)+'</h1>'+
+    '<p>'+esc(p.question)+'</p><a class="rf-reference" href="#'+p.id+'-docs">К документам ↓</a>'+device(p.era)+'</header>'+
+    '<article class="article-body rf-prose">'+paras(p.intro)+body+'</article>'+witnesses+
+    '<footer class="author-card rf-editor">Редактор: Фёдор Милованов</footer>'+
+    '<nav aria-label="По книге" class="rf-next">'+step(previous,'← Назад')+step(next,'Далее →')+'</nav></div>';
+}
