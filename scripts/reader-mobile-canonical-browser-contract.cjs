@@ -21,22 +21,34 @@ const routes=[
  for(const [engineName,engine] of Object.entries({chromium,firefox,webkit})){
   const browser=await engine.launch({headless:true});
   try{
-   for(const [slug,route] of routes)for(const width of [320,390,430,1440]){
+   for(const [slug,route] of routes.filter(([id])=>!process.env.GB_READER_MOBILE_ROUTE||id===process.env.GB_READER_MOBILE_ROUTE))for(const width of [320,390,430,1440]){
     const page=await browser.newPage({viewport:{width,height:width===1440?900:844},colorScheme:'light',reducedMotion:'reduce',serviceWorkers:'block'});
     const row={engine:engineName,slug,width},pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
     try{
-     const resp=await page.goto(url+route,{waitUntil:'domcontentloaded',timeout:25000});await page.waitForTimeout(250);row.http=resp.status();
+     const resp=await page.goto(url+route,{waitUntil:'domcontentloaded',timeout:25000});row.http=resp.status();
      if(width<1200){
+      // The canonical owner is mounted asynchronously after DOMContentLoaded;
+      // a fixed 250ms sleep races slower CI runners and reports a false missing bar.
+      await page.locator('[data-reader-mobile-speed]').waitFor({state:'visible',timeout:10000});
       const bar=page.locator('[data-reader-mobile-speed]');
       if(await bar.count()!==1)throw Error('missing shared mobile speed owner');
       const play=bar.locator('.reader-mobile-play');
       const before=await play.boundingBox();
       const badge=bar.locator('.reader-mobile-speed-badge');
-      const menuBtn=bar.locator('[data-reader-mobile-menu-target]');
+      // Shared Gill/Analytics chrome is reused by several article families:
+      // discover the actual DOM variant, not the test fixture's route label.
+      const isResearchVariant=(await bar.getAttribute('data-gill-mobile-bar'))!==null;
+      const menuBtn=bar.locator(isResearchVariant?'[data-gill-marginalia-open]':'[data-reader-mobile-menu-target]');
       const settings=page.locator('.reader-mobile-action[aria-label^="Настройки чтения"]');
       if(await play.count()!==1||await badge.count()!==1||await menuBtn.count()!==1||await settings.count()!==1)throw Error('canonical controls missing or duplicate');
-      const nav=await menuBtn.locator('svg path').getAttribute('d');
-      if(nav!=='M4 7h16M4 12h16M4 17h16')throw Error('noncanonical hamburger');
+      const nav=await menuBtn.locator('svg path').first().getAttribute('d');
+      if(isResearchVariant){
+        const research=bar.locator('[data-gill-marginalia-open]');
+        if(await research.count()!==1
+          ||await research.getAttribute('aria-controls')!=='partTocOverlay'
+          ||await page.locator('#partTocOverlay').count()!==1)
+          throw Error('shared Analytics research trigger missing/incorrect');
+      }else if(nav!=='M4 7h16M4 12h16M4 17h16')throw Error('noncanonical hamburger');
       if(before.width>44)throw Error('oversized Play='+before.width);
       if(await page.locator('[data-fc-action="scroll-top"]:visible').count())throw Error('unwanted back-to-top arrow');
       if(await page.locator('.mobile-bottom-bar .gb-theme-toggle:visible,.hmbar .gb-theme-toggle:visible').count())throw Error('theme still occupies toolbar');
@@ -69,6 +81,7 @@ const routes=[
       if(count!==3)throw Error('three themes not inside settings: '+count);
       if(engineName==='chromium'&&slug==='herm'&&width===390)await page.screenshot({path:path.join(out,'herm-mobile-v12-settings.png'),animations:'disabled'});
      }else{
+      await page.locator('.gb-ember:visible').first().waitFor({state:'visible',timeout:10000});
       const play=page.locator('.gb-ember:visible').first();
       await play.hover();await page.waitForTimeout(180);
       const menu=play.locator('xpath=..').locator('.gb-ember-expand.is-open');

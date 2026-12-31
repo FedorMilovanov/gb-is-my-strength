@@ -10,7 +10,7 @@ const KEYS = Object.freeze({
   revisit: 'gb-library-revisit-v1',
 });
 const FORMAT = 'gospod-bog-reader-library';
-const MAX = { quotes: 200, notes: 500, favorites: 50, tags: 800, reading: 1000 };
+const MAX = { quotes: 200, notes: 500, favorites: 50, tags: 800, tagsPerItem: 20, reading: 1000 };
 const cap = (v, n) => String(v == null ? '' : v).slice(0, n);
 const node = (tag, className, text) => {
   const el = document.createElement(tag);
@@ -75,9 +75,16 @@ export function matchesResearch(value, query) {
 }
 function safeTags(values) {
   if (!Array.isArray(values)) return [];
+  // A repeated imported tag must not evict the twentieth distinct value.
   return distinct(values.filter((x) => typeof x === 'string')
     .map((x) => x.trim().replace(/\s+/g, ' ').slice(0, 36))
-    .filter(Boolean).slice(0, 20), (x) => x.toLocaleLowerCase('ru-RU'));
+    .filter(Boolean), (x) => x.toLocaleLowerCase('ru-RU'));
+}
+function boundedTags(values) {
+  const result = safeTags(values);
+  if (result.length > MAX.tagsPerItem)
+    throw new Error('Больше 20 уникальных меток у одной записи. Импорт отменён без изменения данных.');
+  return result;
 }
 function objectMap(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -117,7 +124,7 @@ function validateBackup(payload) {
   const cleanTags = Object.create(null);
   for (const [key, value] of Object.entries(tags)) {
     if (key.length > 260 || !/^(quote|note|favorite):.{1,240}$/.test(key)) throw new Error('Некорректный ключ метки.');
-    cleanTags[key] = safeTags(value);
+    cleanTags[key] = boundedTags(value);
   }
   const reading = objectMap(p.reading);
   if (Object.keys(reading).length > MAX.reading) throw new Error('Слишком много статусов чтения.');
@@ -151,13 +158,18 @@ function serializeCurrent() {
 }
 function safeMerge(old, next) {
   const merged = {
-    quotes: mergeUnique(old.quotes, next.quotes, (q) => cleanPath(q.url) + '\n' + String(q.text).replace(/\s+/g, ' ').toLocaleLowerCase(), MAX.quotes),
+    quotes: mergeUnique(old.quotes, next.quotes, (q) => q.id || JSON.stringify([q.url, q.text, q.before, q.after]), MAX.quotes),
     notes: mergeUnique(old.notes, next.notes, (n) => n.id, MAX.notes),
     favorites: mergeUnique(old.favorites, next.favorites, (f) => cleanPath(f.path || f.url), MAX.favorites),
     tags: { ...next.tags, ...old.tags }, reading: { ...next.reading, ...old.reading },
     revisit: { ...next.revisit, ...old.revisit, suppressed: { ...next.revisit.suppressed, ...objectMap(old.revisit.suppressed) } },
   };
-  for (const [key, values] of Object.entries(next.tags)) merged.tags[key] = safeTags((old.tags[key] || []).concat(values));
+  for (const key of Object.keys(merged.tags)) {
+    const prior = old.tags[key] || [], incoming = next.tags[key] || [];
+    if (!Array.isArray(prior) || !Array.isArray(incoming))
+      throw new Error('Некорректный список меток. Импорт отменён.');
+    merged.tags[key] = boundedTags(prior.concat(incoming));
+  }
   if (Object.keys(merged.tags).length > MAX.tags || Object.keys(merged.reading).length > MAX.reading)
     throw new Error('Слишком много меток или статусов чтения.');
   return merged;
@@ -192,11 +204,17 @@ function atomicImport(merged) {
   window.dispatchEvent(new CustomEvent('gb:favorites-changed', { detail: { source: 'library-import', items: merged.favorites } }));
 }
 
-export function createLibraryResearch({ overlay, getItems, notify, refresh, isOpen, renderItem }) {
+export function createLibraryResearch({ overlay, getItems, notify, refresh, isOpen, renderItem, exitForResume }) {
   let topic = '', sortBy = 'new', tags = objectMap(parse(KEYS.tags, {}));
   let reading = objectMap(parse(KEYS.reading, {}));
   let revisit = objectMap(parse(KEYS.revisit, {}));
   let selectedItem = null, pendingImport = null;
+  let importGeneration = 0;
+  function invalidateImport() {
+    importGeneration++;
+    pendingImport = null;
+    confirmation.hidden = true;
+  }
   const h = (sel) => overlay.querySelector(sel);
   const panel = h('#gb-hl-panel'), header = h('#gb-hl-header');
   const manage = btn('⋯', 'manage');
@@ -248,14 +266,32 @@ export function createLibraryResearch({ overlay, getItems, notify, refresh, isOp
 
   function getTags(item) { return safeTags(tags[stringKey(item)]); }
   function setTag(item, text) {
-    const label = cap(text.trim().replace(/\s+/g, ' '), 36);
-    if (!label) return;
-    const key = stringKey(item), prev = tags;
-    tags = { ...prev, [key]: safeTags((prev[key] || []).concat(label)) };
-    if (!store(KEYS.tags, tags)) { tags = prev; notify('Метки не сохранены: проверьте место в браузере.', true); return; }
-    notify('Метка добавлена.'); refresh();
+    const label = cap(String(text || '').trim().replace(/\s+/g, ' '), 36);
+    if (!label) { notify('Введите название метки.', true); return false; }
+    const key = stringKey(item), prev = tags, current = safeTags(prev[key]);
+    if (current.some((x) => x.toLocaleLowerCase('ru-RU') === label.toLocaleLowerCase('ru-RU'))) {
+      notify('Такая метка уже есть у записи.', true); return false;
+    }
+    if (current.length >= MAX.tagsPerItem) {
+      notify('Для одной записи можно сохранить не более 20 меток.', true); return false;
+    }
+    tags = { ...prev, [key]: current.concat(label) };
+    if (!store(KEYS.tags, tags)) {
+      tags = prev; notify('Метки не сохранены: проверьте место в браузере.', true); return false;
+    }
+    notify('Метка добавлена.'); refresh(); return true;
   }
-  function getTopics() { return [...new Set(Object.values(tags).flatMap(safeTags))].sort((a, b) => a.localeCompare(b, 'ru')); }
+  function getTopics(items = getItems()) {
+    // Preserve orphan data for Undo/import; do not display orphan-only filters.
+    const live = new Set(items.map(stringKey));
+    return [...new Set(Object.entries(tags).filter(([key]) => live.has(key))
+      .flatMap(([, values]) => safeTags(values)))].sort((a, b) => a.localeCompare(b, 'ru'));
+  }
+  function reconcileTopic(items) {
+    // Filter state must be validated before renderList filters the records:
+    // a deleted note may remove the last owner of the selected topic.
+    if (topic && !getTopics(items).includes(topic)) topic = '';
+  }
   function renderTopics() {
     topics.replaceChildren();
     const values = getTopics();
@@ -370,12 +406,29 @@ export function createLibraryResearch({ overlay, getItems, notify, refresh, isOp
       location.assign(key);
       return;
     }
-    const target = data.anchor ? document.getElementById(data.anchor) : null;
-    if (target) target.scrollIntoView({ block: 'start' });
-    else {
-      const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
-      window.scrollTo(0, max * Math.min(1, Math.max(0, Number(data.ratio) || 0)));
+    const scrollToSavedPosition = () => {
+      const target = data.anchor ? document.getElementById(data.anchor) : null;
+      if (target) {
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        // Heading focus tells keyboard and screen-reader users where reading
+        // resumed; never focus a detached or hidden overlay element.
+        if (target.isConnected && target.focus) {
+          if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+        }
+      } else {
+        const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+        window.scrollTo({ top: max * Math.min(1, Math.max(0, Number(data.ratio) || 0)), behavior: 'instant' });
+      }
+    };
+    if (isOpen()) {
+      // The Product Library owns the only overlay and scroll lock. Scrolling
+      // before it closes is silently undone by SiteUtils.unlockScroll.
+      if (typeof exitForResume === 'function') exitForResume(scrollToSavedPosition);
+      else notify('Закройте библиотеку, затем повторите переход к месту чтения.', true);
+      return;
     }
+    scrollToSavedPosition();
   }
   function autoResumeOnce() {
     try {
@@ -500,7 +553,7 @@ export function createLibraryResearch({ overlay, getItems, notify, refresh, isOp
       notify('Полная резервная копия сохранена.'); return;
     }
     if (action === 'import-json') { file.click(); return; }
-    if (action === 'cancel-import') { pendingImport = null; confirmation.hidden = true; return; }
+    if (action === 'cancel-import') { invalidateImport(); return; }
     if (action === 'confirm-import') {
       if (!pendingImport) return;
       try {
@@ -521,8 +574,10 @@ export function createLibraryResearch({ overlay, getItems, notify, refresh, isOp
     if (action === 'cancel-tag') { tagEditor.hidden = true; selectedItem = null; return; }
     if (action === 'save-tag') {
       if (!selectedItem) return;
-      setTag(selectedItem, tagInput.value);
-      tagEditor.hidden = true; selectedItem = null; return;
+      if (setTag(selectedItem, tagInput.value)) {
+        tagEditor.hidden = true; selectedItem = null;
+      }
+      return;
     }
     if (action === 'context') {
       const card = b.closest('.gb-hl-item'), item = getItems().find((x) => stringKey(x) === value);
@@ -563,16 +618,25 @@ export function createLibraryResearch({ overlay, getItems, notify, refresh, isOp
   tagInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tagSave.click(); } });
   file.addEventListener('change', async () => {
     const input = file.files?.[0]; file.value = '';
+    invalidateImport();
+    const generation = importGeneration;
     if (!input) return;
     if (input.size > 4 * 1024 * 1024) { notify('Файл больше 4 МБ.', true); return; }
     try {
-      const json = JSON.parse(await input.text());
+      const contents = await input.text();
+      if (generation !== importGeneration) return;
+      const json = JSON.parse(contents);
       pendingImport = validateBackup(json);
       prompt.textContent = 'В копии ' + pendingImport.quotes.length + ' цитат, '
         + pendingImport.notes.length + ' заметок, ' + pendingImport.favorites.length
         + ' статей. Существующие записи сохранятся; дубликаты будут пропущены.';
-      confirmation.hidden = false; confirm.focus({ preventScroll: true });
-    } catch (error) { pendingImport = null; confirmation.hidden = true; notify('Импорт отменён: ' + error.message, true); }
+      confirmation.hidden = false;
+      requestAnimationFrame(() => {
+        if (generation !== importGeneration || confirmation.hidden) return;
+        confirmation.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        confirm.focus({ preventScroll: true });
+      });
+    } catch (error) { if (generation !== importGeneration) return; invalidateImport(); notify('Импорт отменён: ' + error.message, true); }
   });
   window.addEventListener('storage', (event) => {
     if (event.key === KEYS.tags) { tags = objectMap(parse(KEYS.tags, {})); refresh(); }
@@ -580,9 +644,10 @@ export function createLibraryResearch({ overlay, getItems, notify, refresh, isOp
     if (event.key === KEYS.revisit) { revisit = objectMap(parse(KEYS.revisit, {})); refresh(); }
   });
   return Object.freeze({
-    getTags, itemMatches, orderItems, decorate, renderGroups, decorateList,
-    resetMenu() { menu.hidden = true; confirmation.hidden = true; tagEditor.hidden = true; manage.setAttribute('aria-expanded', 'false'); },
+    getTags, itemMatches, orderItems, decorate, renderGroups, decorateList, reconcileTopic,
+    resetMenu() { invalidateImport(); menu.hidden = true; confirmation.hidden = true; tagEditor.hidden = true; manage.setAttribute('aria-expanded', 'false'); },
     handleEscape() {
+      importGeneration++;
       if (!confirmation.hidden) { confirmation.hidden = true; pendingImport = null; jsonImport.focus({ preventScroll: true }); return true; }
       if (!tagEditor.hidden) { tagEditor.hidden = true; selectedItem = null; h('#gb-hl-list')?.focus({ preventScroll: true }); return true; }
       if (!menu.hidden) { menu.hidden = true; manage.setAttribute('aria-expanded', 'false'); manage.focus({ preventScroll: true }); return true; }
@@ -592,3 +657,6 @@ export function createLibraryResearch({ overlay, getItems, notify, refresh, isOp
     refreshState() { tags = objectMap(parse(KEYS.tags, {})); reading = objectMap(parse(KEYS.reading, {})); revisit = objectMap(parse(KEYS.revisit, {})); },
   });
 }
+
+// Pure fail-closed backup contract functions (Node regression tests).
+export { safeTags, boundedTags, safeMerge, validateBackup };

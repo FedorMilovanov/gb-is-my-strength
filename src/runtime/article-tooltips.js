@@ -615,8 +615,9 @@ function initializeAnchor(anchor) {
     if (active?.anchor === anchor) { cancelClose(); return; }
     // On mobile, a pointer click focuses the marker before its click handler.
     // Opening the bottom sheet on that focus blocks the very click that owns it.
-    // Keyboard focus still opens the tooltip through :focus-visible.
-    if (mobileMode() && !anchor.matches(':focus-visible')) return;
+    // A glossary definition becomes a modal sheet on mobile. Tab visits the
+    // term; activation by Enter, Space or tap opens that sheet deliberately.
+    if (mobileMode() && (anchor.matches('.gterm') || !anchor.matches(':focus-visible'))) return;
     openTooltip(anchor, 'focus');
   });
   anchor.addEventListener('blur', (event) => {
@@ -630,6 +631,19 @@ function initializeAnchor(anchor) {
   anchor.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
+    // A mobile tap on a glossary term can leave the surrounding paragraph
+    // selected when the tip's dimming layer opens. Behind the blur it renders
+    // as hard horizontal bands. Drop ONLY incidental text selection that
+    // actually intersects this tapped term; leave unrelated W57 note drafts
+    // and keyboard selections alone.
+    if (event.detail && mobileMode() && anchor.matches('.gterm')) {
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed && selection.rangeCount) {
+        try {
+          if (selection.getRangeAt(0).intersectsNode(anchor)) selection.removeAllRanges();
+        } catch (_) {}
+      }
+    }
     cancelClose();
     if (active?.anchor !== anchor) {
       openTooltip(anchor, 'click');

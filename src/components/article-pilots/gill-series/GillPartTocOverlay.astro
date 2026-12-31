@@ -1,5 +1,6 @@
 ---
 import { GILL_SERIES, satellitesOf, chapterArticles, sectionLabel, type SeriesConfig } from '../_shared/series/seriesConfig';
+import GillMobileMarginalia from './GillMobileMarginalia.astro';
 
 interface Props { pageId: string; config?: SeriesConfig; }
 const { pageId, config = GILL_SERIES } = Astro.props;
@@ -33,6 +34,10 @@ const currentPartLabel = currentRaw.mark.kind === 'arabic'
 /* Время текущей статьи/части — для подписи кнопки «Слушать» (референс владельца
    2026-07-17: play-в-кружке + подпись + время). */
 const listenTime = currentRaw.readingTime;
+// Label/frontmatter routes are full articles; keep the canonical contextual Listen action in their TOC footer too.
+const listenActionLabel = currentRaw.mark.kind === 'label' || current.tier === 'chapter'
+  ? 'Слушать статью'
+  : 'Слушать часть';
 /* Убираем дубль «Часть N.»/«Глава N.» из заголовка строки — колонка нумерала уже говорит это. */
 const shortTitle = (t: string) => t.replace(/^(?:Часть|Глава)\s+[IVXLC]+\.\s*/, '');
 const currentAnchor = (page.partToc.find((r) => r.current) || page.partToc[0])?.href || '';
@@ -45,7 +50,11 @@ const currentAnchor = (page.partToc.find((r) => r.current) || page.partToc[0])?.
       <div class="toc-head-txt"><div class="lab">{config.seriesTitle} · {currentPartLabel}</div><h3>{current.tier === 'chapter' ? 'Оглавление главы' : 'Оглавление части'}</h3></div>
     </div>
     <div class="toc-sheet__scroll-bar"><i style="--scroll-pct:0%"></i></div>
-    <div class="toc-sheet__list gbat" id="gbs2PartToc" data-gill-parts-nav>
+    <div class="gbr-marginalia-tabs" role="tablist" aria-label="Оглавление и исследовательские материалы">
+      <button type="button" id="gbrTocTab" class="gbr-marginalia-tab" role="tab" data-gbr-tab="toc" aria-selected="true" aria-controls="gbs2PartToc" tabindex="0">Оглавление</button>
+      <button type="button" id="gbrMarginaliaTab" class="gbr-marginalia-tab" role="tab" data-gbr-tab="research" aria-selected="false" aria-controls="gbrMarginalia" tabindex="-1">Аналитика</button>
+    </div>
+    <div class="toc-sheet__list gbat" id="gbs2PartToc" data-gill-parts-nav role="tabpanel" aria-labelledby="gbrTocTab">
       {seriesItems.map((item) => {
         const isCurrent = item.id === currentPartId;
         const sats = satellitesOf(config, item.id);
@@ -132,10 +141,11 @@ const currentAnchor = (page.partToc.find((r) => r.current) || page.partToc[0])?.
         );
       })}
     </div>
+    <GillMobileMarginalia />
     <div class="toc-sheet__actions gbat-foot">
       <button class="gbat-fbtn gbat-fbtn--listen" type="button" data-gbat-listen>
         <span class="gbat-fbtn-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72L19 12 8 5.14z" /></svg></span>
-        <span class="gbat-fbtn-txt"><b>{current.tier === 'chapter' ? 'Слушать статью' : 'Слушать часть'}</b><small>{listenTime}</small></span>
+        <span class="gbat-fbtn-txt"><b>{listenActionLabel}</b><small>{listenTime}</small></span>
       </button>
       <button class="gbat-fbtn gbat-fbtn--cont" type="button" data-gbat-continue>
         <span class="gbat-cont-label">Продолжить</span>
@@ -226,3 +236,39 @@ const currentAnchor = (page.partToc.find((r) => r.current) || page.partToc[0])?.
   });
 })();
 </script>
+
+<style is:global>
+  /* W99b owner correction: reference/frontmatter lists are typographic,
+     not miniature progress timelines. W89 inadvertently reinstated dots
+     hidden in W84; restore the calm Classic editorial hierarchy here only.
+     Numbered chapters retain their authentic dot + rail navigation. */
+  @media (max-width:84.999em) {
+    [data-gill-v16] #partTocOverlay .gbat-part--label .gbat-rail,
+    [data-gill-v16] #partTocOverlay .gbat-part--label .gbat-sub .gbat-dot {
+      display:none;
+    }
+    [data-gill-v16] #partTocOverlay .gbat-part--label .gbat-sub:not(.gbat-sat) {
+      padding-inline-start:20px;
+    }
+    [data-gill-v16] #partTocOverlay .gbat-part--label .gbat-sub.h3:not(.gbat-sat) {
+      padding-inline-start:28px;
+    }
+  }
+  @media (max-width:84.999em) {
+    [data-gill-v16] #partTocOverlay .toc-sheet__handle {
+      flex:0 0 28px;
+      height:28px !important;
+      margin:0 auto !important;
+      background:transparent !important;
+    }
+    [data-gill-v16] #partTocOverlay .toc-sheet__handle::before {
+      content:'';
+      display:block;
+      width:40px;
+      height:4px;
+      margin:auto;
+      border-radius:4px;
+      background:var(--gill-mobile-bar-gold, #a78252);
+    }
+  }
+</style>
