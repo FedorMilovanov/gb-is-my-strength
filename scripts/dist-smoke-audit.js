@@ -70,7 +70,7 @@ function createServer() {
 function isExpectedConsoleNoise(message) {
   const text = message.text();
   // Retain the existing browser CSP diagnostic policy, but never apply it to pageerror.
-  if (/violates the following Content Security Policy directive/i.test(text) && /https:\/\/gospod-bog\.ru\//i.test(text)) return true;
+  if (/^Framing 'https:\/\/gospod-bog\.ru\/' violates the following Content Security Policy directive/i.test(text)) return true;
   if (!/^Failed to load resource: the server responded with a status of 404 \(Not Found\)$/i.test(text.trim())) return false;
   try {
     const source = new URL(message.location()?.url || '');
@@ -79,83 +79,104 @@ function isExpectedConsoleNoise(message) {
     return false;
   }
 }
-function isExpectedTrackerDisconnect(request, errorText) {
-  if (errorText !== 'net::ERR_CONNECTION_CLOSED') return false;
-  try {
-    const url = new URL(request.url());
-    return url.origin === 'https://mc.yandex.ru'
-      && !url.username && !url.password
-      && url.pathname === '/metrika/tag.js'
-      && url.searchParams.get('id') === '108353327';
-  } catch (_) {
-    return false;
-  }
-}
-function captureDiagnostics(page) {
-  const seen = [];
-  let expectedTrackerDisconnects = 0;
-  page.on('pageerror', error => {
-    // JavaScript exceptions are product evidence, regardless of their wording.
-    seen.push({ kind: 'pageerror', text: 'pageerror: ' + String(error.message || error) });
-  });
-  page.on('requestfailed', request => {
-    const errorText = request.failure()?.errorText || 'unknown network error';
-    if (isExpectedTrackerDisconnect(request, errorText)) {
-      expectedTrackerDisconnects += 1;
-      return;
+// Smoke visits never grant analytics consent. A provider request is a product
+// error even when it would be a valid fixture in the explicit opt-in suite.
+// Route before navigation so the result cannot depend on provider availability.
+function smokeBoundary({ DEFAULT_CURRENT_YANDEX_METRIKA_COUNTER: counter, metrikaTagPattern, metrikaPixelPattern }) {
+  const tag = metrikaTagPattern(counter);
+  const pixel = metrikaPixelPattern(counter);
+  return raw => {
+    const url = new URL(raw);
+    if (url.origin === BASE) return null;
+    if (tag.test(raw) && url.pathname === '/metrika/tag.js' && url.searchParams.getAll('id').length === 1) {
+      return 'Metrika tag before consent';
     }
-    seen.push({ kind: 'requestfailed', text: 'resource request failed: ' + request.url() + ' (' + errorText + ')' });
-  });
-  page.on('console', message => {
-    if (message.type() !== 'error' || isExpectedConsoleNoise(message)) return;
-    const source = message.location()?.url || '';
-    seen.push({ kind: 'console', source, text: message.text() });
-  });
-  return () => {
-    let remainingExpectedConsoleErrors = expectedTrackerDisconnects;
-    const errors = seen.filter(event => {
-      // Only a console diagnostic with the confirmed tracker origin/path may
-      // consume the allowance; unknown-source and same-origin errors remain.
-      if (event.kind === 'console' && remainingExpectedConsoleErrors > 0 &&
-          /^Failed to load resource: net::ERR_CONNECTION_CLOSED$/i.test(event.text.trim()) &&
-          isExpectedTrackerDisconnect({ url: () => event.source }, 'net::ERR_CONNECTION_CLOSED')) {
-        remainingExpectedConsoleErrors -= 1;
-        return false;
-      }
-      return true;
-    }).map(event => event.kind === 'console' ? event.text.slice(0, 180) : event.text);
-    return { errors, expectedTrackerDisconnects };
+    if (pixel.test(raw) && url.pathname === '/watch/' + counter) return 'Metrika pixel before consent';
+    return 'unexpected external request';
   };
 }
+
+async function isolateSmoke(context, classify, report) {
+  await context.route('**/*', route => {
+    const raw = route.request().url();
+    const problem = classify(raw);
+    if (!problem) return route.continue();
+    const url = new URL(raw);
+    report(problem + ': ' + url.origin + url.pathname);
+    return route.abort('blockedbyclient');
+  });
+}
+
+function captureDiagnostics(page) {
+  const errors = [];
+  page.on('pageerror', error => errors.push('pageerror: ' + String(error.message || error)));
+  page.on('requestfailed', request => {
+    const errorText = request.failure()?.errorText || 'unknown network error';
+    errors.push('resource request failed: ' + request.url().split('?')[0] + ' (' + errorText + ')');
+  });
+  page.on('console', message => {
+    if (message.type() === 'error' && !isExpectedConsoleNoise(message)) errors.push(message.text().slice(0, 180));
+  });
+  return () => ({ errors });
+}
+
+function verifyBoundary(classify, fixture) {
+  const current = fixture.DEFAULT_CURRENT_YANDEX_METRIKA_COUNTER;
+  const retired = fixture.DEFAULT_RETIRED_YANDEX_METRIKA_COUNTER;
+  const tag = fixture.canonicalTagUrl(current);
+  const pixel = fixture.canonicalPixelUrl(current, 'com');
+  const external = 'unexpected external request';
+  const cases = [
+    [BASE + '/js/site.js', null],
+    [tag, 'Metrika tag before consent'],
+    [pixel + '?page-url=test', 'Metrika pixel before consent'],
+    [fixture.canonicalTagUrl(retired), external],
+    [fixture.canonicalPixelUrl(retired), external],
+    [tag + '&id=' + retired, external],
+    [tag.replace('https:', 'http:'), external],
+    [tag.replace('.ru/', '.ru.example.org/'), external],
+    [tag.replace('.ru/', '.ru:8443/'), external],
+    [tag.replace('mc.', 'user@mc.'), external],
+    [pixel + '0', external],
+    [pixel + '/other', external],
+    [tag.replace('tag.js', 'TAG.js'), external],
+  ];
+  for (const [url, expected] of cases) {
+    if (classify(url) !== expected) throw new Error('Dist smoke boundary mismatch: ' + url);
+  }
+  console.log('Dist smoke request boundary: ' + cases.length + '/' + cases.length + ' controls PASS');
+}
+
 function verifyDiagnosticCapture() {
-  const tracker = 'https://mc.yandex.ru/metrika/tag.js?id=108353327';
+  const tracker = 'https://mc.yandex.ru/metrika/tag.js?id=108353327'; // Retired, including connection failures.
   const load404 = 'Failed to load resource: the server responded with a status of 404 (Not Found)';
   const closed = 'Failed to load resource: net::ERR_CONNECTION_CLOSED';
   const csp = "Framing 'https://gospod-bog.ru/' violates the following Content Security Policy directive";
   const consoleEvent = (text, source, type = 'error') => ({ type: () => type, text: () => text, location: () => ({ url: source }) });
   const request = (url, errorText = 'net::ERR_CONNECTION_CLOSED') => ({ url: () => url, failure: () => ({ errorText }) });
   const fixtures = [
-    { events: [['pageerror', new Error('TypeError: favicon controller is undefined')]], errors: 1, trackers: 0 },
-    { events: [['pageerror', new Error(csp)]], errors: 1, trackers: 0 },
-    { events: [['console', consoleEvent('TypeError: favicon controller is undefined', BASE + '/js/site.js')]], errors: 1, trackers: 0 },
-    { events: [['console', consoleEvent(load404, BASE + '/favicon.ico')]], errors: 0, trackers: 0 },
-    { events: [['console', consoleEvent(load404, BASE + '/js/favicon-controller.js')]], errors: 1, trackers: 0 },
-    { events: [['console', consoleEvent(load404, '')]], errors: 1, trackers: 0 },
-    { events: [['console', consoleEvent(csp, BASE)]], errors: 0, trackers: 0 },
-    { events: [['requestfailed', request(tracker)], ['console', consoleEvent(closed, tracker)]], errors: 0, trackers: 1 },
-    { events: [['requestfailed', request(tracker)], ['console', consoleEvent(closed, '')]], errors: 1, trackers: 1 },
-    { events: [['requestfailed', request(tracker)], ['console', consoleEvent(closed, BASE + '/js/site.js')]], errors: 1, trackers: 1 },
-    { events: [['requestfailed', request(BASE + '/js/site.js')]], errors: 1, trackers: 0 },
-    { events: [['requestfailed', request('https://mc.yandex.ru.example.org/metrika/tag.js?id=108353327')]], errors: 1, trackers: 0 },
-    { events: [['requestfailed', request(tracker)], ['pageerror', new Error(closed)], ['console', consoleEvent(closed, tracker)]], errors: 1, trackers: 1 },
-    { events: [['console', consoleEvent('favicon warning', BASE, 'warning')]], errors: 0, trackers: 0 },
+    { events: [['pageerror', new Error('TypeError: favicon controller is undefined')]], errors: 1 },
+    { events: [['pageerror', new Error(csp)]], errors: 1 },
+    { events: [['console', consoleEvent('TypeError: favicon controller is undefined', BASE + '/js/site.js')]], errors: 1 },
+    { events: [['console', consoleEvent(load404, BASE + '/favicon.ico')]], errors: 0 },
+    { events: [['console', consoleEvent(load404, BASE + '/js/favicon-controller.js')]], errors: 1 },
+    { events: [['console', consoleEvent(load404, '')]], errors: 1 },
+    { events: [['console', consoleEvent(csp, BASE)]], errors: 0 },
+    { events: [['console', consoleEvent(csp.replace('Framing', 'Loading the script'), BASE)]], errors: 1 },
+    { events: [['requestfailed', request(tracker)], ['console', consoleEvent(closed, tracker)]], errors: 2 },
+    { events: [['requestfailed', request(tracker)], ['console', consoleEvent(closed, '')]], errors: 2 },
+    { events: [['requestfailed', request(tracker)], ['console', consoleEvent(closed, BASE + '/js/site.js')]], errors: 2 },
+    { events: [['requestfailed', request(BASE + '/js/site.js')]], errors: 1 },
+    { events: [['requestfailed', request('https://mc.yandex.ru.example.org/metrika/tag.js?id=108353327')]], errors: 1 },
+    { events: [['requestfailed', request(tracker)], ['pageerror', new Error(closed)], ['console', consoleEvent(closed, tracker)]], errors: 3 },
+    { events: [['console', consoleEvent('favicon warning', BASE, 'warning')]], errors: 0 },
   ];
   for (const [index, fixture] of fixtures.entries()) {
     const handlers = new Map();
     const finish = captureDiagnostics({ on: (kind, handler) => handlers.set(kind, handler) });
     for (const [kind, event] of fixture.events) handlers.get(kind)(event);
     const actual = finish();
-    if (actual.errors.length !== fixture.errors || actual.expectedTrackerDisconnects !== fixture.trackers) {
+    if (actual.errors.length !== fixture.errors) {
       throw new Error('Dist smoke diagnostic capture fixture failed: ' + (index + 1) + ' ' + JSON.stringify(actual));
     }
   }
@@ -203,6 +224,9 @@ async function inspect(page, route, viewportName) {
     console.error('❌ production-like dist smoke found build-only route: /dev/astro-test/');
     process.exit(1);
   }
+  const fixture = await import('./lib/metrika-fixture-core.mjs');
+  const classify = smokeBoundary(fixture);
+  verifyBoundary(classify, fixture);
   let chromium;
   try { ({ chromium } = require('playwright')); }
   catch (error) { console.error('❌ Playwright import failed; dist smoke cannot run.', error); process.exit(1); }
@@ -214,15 +238,16 @@ async function inspect(page, route, viewportName) {
     { name: 'mobile', options: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ];
   const problems = [];
-  let recognizedTrackerDisconnects = 0;
   try {
     for (const vp of viewports) {
-      const context = await browser.newContext(vp.options);
+      // Fresh context, no stored consent. A service worker must not be able to
+      // answer a request ahead of the test route. Offline behavior has its own suite.
+      const context = await browser.newContext({ ...vp.options, serviceWorkers: 'block' });
+      await isolateSmoke(context, classify, problem => problems.push(`[${vp.name}] ${problem}`));
       for (const route of ROUTES) {
         const page = await context.newPage();
-        const r = await inspect(page, route, vp.name).catch(e => ({ status: 0, errors: [e.message], expectedTrackerDisconnects: 0, title: '', canonical: '', h1: [], text: '', overflow: 0, iframeCount: 0, canvasCount: 0, robots: '' }));
+        const r = await inspect(page, route, vp.name).catch(e => ({ status: 0, errors: [e.message], title: '', canonical: '', h1: [], text: '', overflow: 0, iframeCount: 0, canvasCount: 0, robots: '' }));
         await page.close();
-        recognizedTrackerDisconnects += r.expectedTrackerDisconnects || 0;
         const label = `[${vp.name}] ${route.path}`;
         if (r.status !== 200) problems.push(`${label}: status ${r.status}`);
         if (route.canonical && r.canonical !== route.canonical) problems.push(`${label}: canonical ${JSON.stringify(r.canonical)} != ${route.canonical}`);
@@ -242,9 +267,6 @@ async function inspect(page, route, viewportName) {
     server.close();
   }
   console.log('');
-  if (recognizedTrackerDisconnects > 0) {
-    console.log(`ℹ Recognized ${recognizedTrackerDisconnects} confirmed mc.yandex.ru/metrika/tag.js connection-closed request(s); all other failed requests remain errors.`);
-  }
   if (problems.length) {
     console.error(`❌ dist smoke failed: ${problems.length} issue(s)`);
     problems.slice(0, 40).forEach(p => console.error('  - ' + p));
