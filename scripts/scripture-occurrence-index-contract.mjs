@@ -456,6 +456,28 @@ function runRepresentationOracleFixtures() {
     fail('producer fixture: data-note-id was accepted as a real id attribute');
   }
 
+  // An occurrence without a section must stay discoverable as a page-only card.
+  // Non-section ids must not replace a real heading, even when they are closer.
+  const otherIds = [
+    '<main id="root">', '<button id="q1">', '<div id="a1" class="faq-accordion__body">',
+    '<span id="note">', '<figure id="hero">', '<figcaption id="caption">',
+    '<ul id="timeline">', '<section-card id="widget">', '<Section id="component">',
+  ];
+  for (const tag of otherIds) {
+    for (const [prefix, expected] of [['', null], ['<h3 id="topic">Тема</h3>', 'topic']]) {
+      const fixture = prefix + tag + 'Рим. 8:28';
+      if (nearestExplicitAnchor(fixture, fixture.indexOf('Рим. 8:28'), '.astro') !== expected) {
+        fail(`producer fixture: ${tag} must leave the section target at ${expected}`);
+      }
+    }
+  }
+  for (const tag of ['section', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']) {
+    const fixture = `<${tag} id="real">Рим. 8:28</${tag}>`;
+    if (nearestExplicitAnchor(fixture, fixture.indexOf('Рим. 8:28'), '.html') !== 'real') {
+      fail(`producer fixture: valid ${tag} id was lost`);
+    }
+  }
+
   const projected = projectVisibleSource(astro, '.astro');
   const context = contextAroundVisible(projected, offset, end, '.astro');
   if (!context.includes('До Рим. 8:28 после.') || contextHasSourceSyntax(context) || context.includes('false-anchor')) {

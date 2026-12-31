@@ -23,6 +23,10 @@ export const ROOT = DEFAULT_REPOSITORY_ROOT;
 export const OUTPUT_FILE = path.join(ROOT, 'data/scripture-search-index.json');
 const MANIFEST_FILE = path.join(ROOT, 'data/search-manifest.json');
 const SOURCE_EXTENSIONS = new Set(['.astro', '.mdx', '.html']);
+// A source id is a section jump only on a native section or heading. Keep
+// unrelated ids (FAQ controls, captions, wrappers, etc.) out of the index.
+// The rendered DOM contract separately checks visibility and duplicate ids.
+const SECTION_TAG = /^<(?:section|h[1-6])(?=[\s/>])/u;
 const SAFE_ANCHOR = /^[A-Za-zА-Яа-яЁё0-9][A-Za-zА-Яа-яЁё0-9_:.-]{0,127}$/u;
 
 function readJson(file) {
@@ -251,15 +255,12 @@ export function nearestExplicitAnchor(source, offset, extension) {
   if (!['.astro', '.mdx', '.html'].includes(extension)) return null;
   const start = Math.max(0, offset - 1800);
   const prefix = maskAnchorNoise(source.slice(start, offset), extension);
+  // Match whole tags before filtering so a component prop is never a DOM id.
   const tagPattern = /<[A-Za-z][^<>]*>/gu;
   let match;
   let last = null;
   while ((match = tagPattern.exec(prefix))) {
-    // Only native HTML tags can guarantee a literal DOM id. A component's
-    // `id` prop (for example <LawsonSourceRef id="LAW-18" />) is a registry
-    // key, is not forwarded to the document, and may repeat many times per
-    // page, so it must never be projected as a dist anchor.
-    if (/^<[A-Z]/.test(match[0])) continue;
+    if (!SECTION_TAG.test(match[0])) continue;
     const attribute = literalIdAttribute(match[0]);
     if (!attribute) continue;
     const value = attribute.value;
