@@ -6,7 +6,7 @@
 import ledger from '../../data/editorial-updates.json';
 import searchManifest from '../../data/search-manifest.json';
 import pageOwnership from '../../migration/page-ownership.json';
-import { assertPublishedEditorialUpdate, hasExplicitUpdateDate } from './editorial-update-admission.mjs';
+import { assertPublishedEditorialUpdate, hasExplicitUpdateDate, isPublishedRoute } from './editorial-update-admission.mjs';
 
 export type EditorialUpdateKind = 'new-evidence' | 'correction' | 'expanded' | 'revised-conclusion';
 
@@ -36,13 +36,24 @@ export const EDITORIAL_UPDATE_LABELS: Record<EditorialUpdateKind, string> = {
   'revised-conclusion': 'Пересмотрен вывод',
 };
 
-const articleIndex = new Map(
+type PublicationState = { status?: string; publicationStatus?: string; publicationGate?: string };
+type IndexedArticle = (typeof searchManifest.items)[number] & PublicationState;
+const articleIndex = new Map<string, IndexedArticle>(
   searchManifest.items
     .filter((item) => item.type === 'article' && item.url)
-    .map((item) => [item.url, item]),
+    .map((item) => [item.url, item] as const),
 );
 const ids = new Set<string>();
-const productionRoutes = pageOwnership.routes as Record<string, { status?: string; publicationStatus?: string; publicationGate?: string }>;
+const productionRoutes = pageOwnership.routes as Record<string, PublicationState>;
+
+// A publication and an amendment are different events. Never give an old
+// article a fresh publication date because its source or build changed.
+export function latestPublishedArticle() {
+  return [...articleIndex.values()]
+    .filter(item => item.url.startsWith('/articles/') && item.title?.trim() &&
+      isPublishedRoute(item, productionRoutes[item.url]) && hasExplicitUpdateDate(item.publishedTime))
+    .sort((a, b) => Date.parse(b.publishedTime!) - Date.parse(a.publishedTime!))[0];
+}
 
 export const publishedEditorialUpdates: EditorialUpdate[] = (ledger.entries as RawEditorialUpdate[])
   .map((entry) => {

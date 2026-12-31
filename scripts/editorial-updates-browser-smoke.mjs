@@ -20,6 +20,9 @@ const expectedCatalog = manifest.items.filter(item => {
   return item.type === 'article' && owner?.status === 'production-dist' &&
     ![item, owner].some(record => ['status', 'publicationStatus', 'publicationGate'].some(field => record?.[field] === 'PUBLICATION_HOLD'));
 }).map(i => i.url).sort();
+const latestPublication = manifest.items.filter(item => expectedCatalog.includes(item.url) &&
+  item.url.startsWith('/articles/') && item.title?.trim() && Number.isFinite(Date.parse(item.publishedTime)))
+  .sort((a, b) => Date.parse(b.publishedTime) - Date.parse(a.publishedTime))[0];
 const latestByRoute = new Map();
 for (const e of published) if (!latestByRoute.has(e.articleUrl)) latestByRoute.set(e.articleUrl, e);
 const publicationDates = manifest.items.filter(i => expectedCatalog.includes(i.url) && !latestByRoute.has(i.url) && Number.isFinite(Date.parse(i.publishedTime)))
@@ -95,6 +98,32 @@ try {
         if (!isHome) check(await container.getByText('Пока нет опубликованных содержательных обновлений.', { exact: true }).isVisible(), width + ' empty archive');
         await page.close();
         continue;
+      }
+      if (isHome) {
+        const brief = page.locator('#obnovleniya-issledovaniy');
+        const metrics = await brief.evaluate(el => ({
+          height: el.getBoundingClientRect().height,
+          images: [...el.querySelectorAll('img')].map(img => img.getBoundingClientRect().height),
+          headlines: [...el.querySelectorAll('[data-ed-entry] h3 a')].map(link => ({
+            href: link.getAttribute('href'), height: link.getBoundingClientRect().height,
+            overflow: link.scrollWidth - link.clientWidth,
+          })),
+        }));
+        // A multi-row desktop list grows with events. The phone shows one slide at a time.
+        const rows = mobile ? 1 : Math.ceil(events.length / (width >= 1000 ? 2 : 1));
+        check(metrics.height <= (mobile ? 430 : 240 + 135 * rows),
+          width + ' home update section takes over the viewport: ' + JSON.stringify(metrics));
+        check(metrics.images.every(h => h > 0 && h <= 84), width + ' updates keep thumbnail scale');
+        check(metrics.headlines.length === events.length && metrics.headlines.every((link, index) =>
+          link.href === events[index].articleUrl + '#' + events[index].anchor &&
+          link.height >= 44 && link.overflow <= 1), width + ' compact headlines preserve order, deep links and hit area');
+        const publication = brief.locator('[data-ed-publication]');
+        check(await publication.count() === Number(Boolean(latestPublication)), width + ' publication availability');
+        if (latestPublication) {
+          check(await publication.getAttribute('href') === latestPublication.url &&
+            await publication.locator('time').getAttribute('datetime') === latestPublication.publishedTime,
+          width + ' last publication follows the admitted original publication date');
+        }
       }
       if (!isHome) {
         const bounds = await page.locator('main.astro-main--editorial-updates').boundingBox();

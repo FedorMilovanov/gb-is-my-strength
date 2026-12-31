@@ -7,6 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 const { monitorRuntime, isTelemetryUrl } = createRequire(import.meta.url)('./lib/browser-runtime-noise.js');
 import { chromium, webkit } from 'playwright';
+import homeScrollTopDiagnostic from './lib/home-scroll-top-diagnostic.js';
 
 const ROOT = path.resolve(process.cwd());
 const DIST = path.join(ROOT, 'dist');
@@ -572,9 +573,10 @@ async function interactionAudit(page) {
   await page.keyboard.press('Enter');
   record(`${ENGINE}:hebrew-keyboard-toggle`, await word.getAttribute('aria-pressed') === 'false');
 
-  // The canonical clear fixture is y=900, not the old y=1100:
-  // real archive controls can intersect the button at y=1100.
-  // Prove both collision protection and recovery on the same real page.
+  // Editorial rows can occupy the former y=900 fixture. Locate the first
+  // geometrically clear footprint within one screen, independently of whether
+  // the real button appears. A hidden or broken button still fails there.
+  await page.evaluate(homeScrollTopDiagnostic.installHomeScrollTopDiagnostic);
   const top = page.locator('#hScrollTop');
   const scrollInstantly = (y) => page.evaluate((target) => {
     const rootBehavior = document.documentElement.style.scrollBehavior;
@@ -585,16 +587,36 @@ async function interactionAudit(page) {
     document.documentElement.style.scrollBehavior = rootBehavior;
     document.body.style.scrollBehavior = bodyBehavior;
   }, y);
-  const waitForClearTop = () => page.waitForFunction(() => {
+  const waitForClearTop = () => page.waitForFunction((y) => {
     const button = document.getElementById('hScrollTop');
     if (!button) return false;
     const style = getComputedStyle(button);
-    return Math.round(window.scrollY) === 900 && button.classList.contains('visible')
+    return Math.round(window.scrollY) === y && button.classList.contains('visible')
       && !button.hidden && style.visibility === 'visible' && Number(style.opacity) > 0.95;
-  }, null, { timeout: 5000 });
+  }, clearY, { timeout: 5000 });
 
   await page.evaluate(() => document.fonts.ready);
-  await scrollInstantly(900);
+  let clearY;
+  const limit = 900 + page.viewportSize().height;
+  for (let y = 900; y <= limit; y += 48) {
+    await scrollInstantly(y);
+    const footprint = await page.evaluate(async () => {
+      for (let frame = 0; frame < 4; frame++) await new Promise(requestAnimationFrame);
+      const { scrollY, candidates, button } = window.__captureHomeScrollTopDiagnostic();
+      return { scrollY, rect: button.rect, blockers: candidates.filter(c => c.blocksClearPosition).map(c => c.path) };
+    });
+    assert.equal(footprint.scrollY, y);
+    assert.ok(footprint.rect.width > 0 && footprint.rect.height > 0, 'missing scroll-top footprint');
+    if (!footprint.blockers.length) {
+      clearY = y;
+      break;
+    }
+    if (y === 900) {
+      record(`${ENGINE}:scroll-top-protects-editorial-content`, await top.evaluate(el => el.hidden), footprint);
+    }
+  }
+  assert.ok(clearY, 'no independent clear scroll-top fixture within one screen');
+  await scrollInstantly(clearY);
   await waitForClearTop();
   const clearBox = await top.boundingBox();
   assert.ok(clearBox, 'scroll-top clearance fixture must expose a real hit target');
@@ -625,7 +647,7 @@ async function interactionAudit(page) {
   }, null, { timeout: 5000 });
   record(`${ENGINE}:scroll-top-protects-content`, await top.evaluate((button) => button.hidden && button.classList.contains('visible')), collision);
 
-  await scrollInstantly(900);
+  await scrollInstantly(clearY);
   await waitForClearTop();
   record(`${ENGINE}:scroll-top-visible`, await top.isVisible());
   const box = await top.boundingBox();
@@ -681,8 +703,7 @@ try {
   context = await browser.newContext({ locale: 'ru-RU', colorScheme: 'light', reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
   // This audit measures homepage design and interactions, not consent UX: the
   // first-visit banner and the decided-flow manage chip both occupy flow space
-  // and shift homepage sections beneath the canonical scroll-top clearance
-  // fixture (y=900), where the collision guard correctly hides the button.
+  // and shift homepage sections under the floating controls.
   // Every other home contract pins a consent state; serve an empty runtime so
   // layout assertions run against the settled page. All assertions are unchanged.
   await context.route(

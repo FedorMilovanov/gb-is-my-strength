@@ -63,7 +63,6 @@ const EXEMPT_NO_SKIP_LINK = new Set([
  * them. Discovered at runtime, never hardcoded per route.
  */
 const LAYOUT_OWNERS = [
-  { match: /^\/$/, owner: '#2615 HomeMain.astro (home visual-parity charter)' },
   { match: /^\/articles\/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki\//, owner: '#2622 HermenevtikaBody.astro' },
   { match: /^\/rodosloviye\//, owner: '#2536 src/components/rodosloviye/RodosloviyeBody.astro' },
   { match: /^\/articles\/diotrefy-nashego-vremeni\//, owner: 'Diotrophes Wave 10/12 lane (DiotrophesDraft.astro is lane-exclusive: diotrophes-wave10-product-draft.yml fails any PR that edits it)' },
@@ -82,8 +81,8 @@ const layoutOwnerFor = (route) => LAYOUT_OWNERS.find((entry) => entry.match.test
  */
 const FLEX_TAB_ORDER = new Set(['/karty/avraam/']);
 
-/** Measured ceiling for routes whose <main> is not focusable (2026-12-05 post-fix). */
-const LANDMARK_GAP_BASELINE = 7;
+/** Remaining exceptions after restoring native focus on Home. */
+const LANDMARK_GAP_BASELINE = 6;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
