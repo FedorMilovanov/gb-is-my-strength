@@ -51,6 +51,19 @@ async function run(browser, label) {
     await p.mouse.move(0, 0);
     await tick();
     assert.deepEqual(errors, []);
+    const borders = await p.locator('.portrait:visible').evaluateAll((all) =>
+      all
+        .filter((el) => {
+          const css = getComputedStyle(el);
+          return (
+            css.borderWidth !== '0px' ||
+            css.boxShadow !== 'none' ||
+            getComputedStyle(el, '::after').content !== 'none'
+          );
+        })
+        .map((el) => el.className),
+    );
+    assert.deepEqual(borders, [], key);
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), key);
     await p.screenshot({ path: join(out, label + '-' + key + '.png') });
     console.log(label, key, new URL(p.url()).search);

@@ -1961,26 +1961,9 @@
   aspect-ratio: 1;
   border-radius: 50%;
 }
-.bookIndex .coverArt .portrait,
-.xDuet .portrait,
-.xSeal .portrait {
-  border: 0;
-  box-shadow: none;
-  background: radial-gradient(ellipse at 42% 34%, #fffcf3, #f3e5c7);
-}
 .bookIndex .coverArt .portrait {
   width: 100%;
   height: 100%;
-}
-.bookIndex .coverArt .portrait:after,
-.xDuet .portrait:after,
-.xSeal .portrait:after {
-  content: none;
-}
-.bookIndex .coverArt .portrait:before,
-.xDuet .portrait:before,
-.xSeal .portrait:before {
-  inset: 0;
 }
 @media (max-width: 780px), (max-aspect-ratio: 9/11), (max-height: 520px) {
   .bookIndex .exhibits .coverArt {

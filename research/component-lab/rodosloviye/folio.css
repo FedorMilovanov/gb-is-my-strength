@@ -386,28 +386,16 @@ main {
   position: relative;
   flex: none;
   border-radius: 50%;
-  border: 1px solid #aa7938;
-  box-shadow:
-    0 0 0 3px #fff3da,
-    0 0 0 4px #b48b4b,
-    0 3px 14px #72481725;
-  background: radial-gradient(circle, #fffdf5, #f5e4bd);
+  background: radial-gradient(ellipse at 42% 34%, #fffcf3, #f3e5c7);
   color: #70441b;
 }
 .portrait:before {
   content: '';
   background: url(cameos.webp) var(--slot) / 300% 200%;
   position: absolute;
-  inset: 2.5%;
+  inset: 0;
   border-radius: 50%;
   mix-blend-mode: multiply;
-}
-.portrait:after {
-  content: '';
-  position: absolute;
-  inset: -8px;
-  border: 1px solid #ac8043aa;
-  border-radius: 50%;
 }
 .monogram:before {
   background: none;
@@ -416,12 +404,13 @@ main {
   font: 600 calc(var(--diameter) * 0.52) / var(--diameter) var(--display);
   text-align: center;
 }
-.seat:hover .portrait,
-.seat:focus-visible .portrait {
-  box-shadow:
-    0 0 0 3px #fff0c8,
-    0 0 0 5px var(--line),
-    0 0 0 10px var(--rule);
+.seat:hover .portrait {
+  filter: contrast(1.13);
+  transform: scale(1.06);
+}
+.seat:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
 }
 .caption {
   position: absolute;

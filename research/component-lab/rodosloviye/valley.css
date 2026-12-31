@@ -843,10 +843,8 @@
 }
 .linePerson[aria-current] b {
   color: var(--green);
-}
-.linePerson[aria-current] .portrait {
-  outline: 2px solid var(--green);
-  outline-offset: 7px;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 .linePerson:not([aria-current]) .portrait {
   filter: saturate(0.55);
@@ -1193,9 +1191,6 @@ dialog.families {
   padding: 5px 2px;
   border: 1px solid var(--rule);
   border-radius: 8px;
-}
-.branchTabs .portrait:after {
-  display: none;
 }
 .branchTabs [aria-pressed='true'] {
   border-color: var(--green);
