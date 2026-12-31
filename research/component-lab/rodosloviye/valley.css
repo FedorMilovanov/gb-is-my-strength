@@ -1887,9 +1887,22 @@ main.readerExpanded:has(.kinHeader) .land {
   pointer-events: none;
 }
 @media screen {
-  #field:has(#kinPreview) #stage :is(.joint, .seat):not(.kinPeer),
+  /* Dim the ink rather than the whole label. Busy leaves must never
+     show through a neighbouring name, even in the light palette. */
+  #field:has(#kinPreview) #stage .joint:not(.kinPeer) {
+    background: var(--header);
+    color: var(--muted);
+    box-shadow: none;
+  }
+  #field:has(#kinPreview) #stage .joint.kinPeer.tracing {
+    box-shadow: none;
+    outline-offset: 1px;
+  }
+  #field:has(#kinPreview) #stage .seat:not(.kinPeer) {
+    opacity: 0.62;
+  }
   #field:has(#kinPreview) #stage .chart > g:has(+ g[data-person]:not(.kinPeer)) {
-    opacity: 0.59;
+    opacity: 0.84;
   }
   #field:has(#kinPreview) #stage .world .chart :is(.wire, .dot):not(.kinPeer) {
     opacity: 0.26;
