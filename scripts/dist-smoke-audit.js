@@ -16,7 +16,10 @@ const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const PORT = Number(process.env.DIST_SMOKE_PORT || 8146);
-const BASE = `http://127.0.0.1:${PORT}`;
+const LOCAL = `http://127.0.0.1:${PORT}`;
+// Resolve the document and its absolute first-party assets to the same origin.
+// Only the test's loopback server supplies bytes, including on the 404 page.
+const BASE = 'https://gospod-bog.ru';
 const WRITE_SHOTS = process.argv.includes('--write-shots');
 const NO_BUILD = process.argv.includes('--no-build');
 const PRODUCTION_LIKE = process.argv.includes('--production-like') || process.argv.includes('--forbid-dev');
@@ -67,18 +70,6 @@ function createServer() {
   });
   return new Promise(resolve => server.listen(PORT, '127.0.0.1', () => resolve(server)));
 }
-function isExpectedConsoleNoise(message) {
-  const text = message.text();
-  // Retain the existing browser CSP diagnostic policy, but never apply it to pageerror.
-  if (/^Framing 'https:\/\/gospod-bog\.ru\/' violates the following Content Security Policy directive/i.test(text)) return true;
-  if (!/^Failed to load resource: the server responded with a status of 404 \(Not Found\)$/i.test(text.trim())) return false;
-  try {
-    const source = new URL(message.location()?.url || '');
-    return source.origin === BASE && source.pathname === '/favicon.ico' && !source.search;
-  } catch (_) {
-    return false;
-  }
-}
 // Smoke visits never grant analytics consent. A provider request is a product
 // error even when it would be a valid fixture in the explicit opt-in suite.
 // Route before navigation so the result cannot depend on provider availability.
@@ -97,13 +88,32 @@ function smokeBoundary({ DEFAULT_CURRENT_YANDEX_METRIKA_COUNTER: counter, metrik
 }
 
 async function isolateSmoke(context, classify, report) {
-  await context.route('**/*', route => {
+  await context.route('**/*', async route => {
     const raw = route.request().url();
     const problem = classify(raw);
-    if (!problem) return route.continue();
     const url = new URL(raw);
-    report(problem + ': ' + url.origin + url.pathname);
-    return route.abort('blockedbyclient');
+    if (problem) {
+      report(problem + ': ' + url.origin + url.pathname);
+      return route.abort('blockedbyclient');
+    }
+    // Never resolve an arbitrary path as a URL and never follow a redirect
+    // out of the stub. An accidental mutation is not a static asset request.
+    const method = route.request().method();
+    if (method !== 'GET' && method !== 'HEAD') {
+      report('unexpected ' + method + ': ' + url.pathname);
+      return route.abort('blockedbyclient');
+    }
+    let response;
+    try {
+      response = await context.request.fetch(LOCAL + url.pathname + url.search, { method, maxRedirects: 0 });
+      if (!response.ok()) report('HTTP ' + response.status() + ': ' + url.pathname);
+      await route.fulfill({ response });
+    } catch (error) {
+      report('local response failed: ' + url.pathname + ' ' + error.message.split('\n')[0]);
+      await route.abort('failed').catch(() => {});
+    } finally {
+      if (response) await response.dispose();
+    }
   });
 }
 
@@ -115,7 +125,7 @@ function captureDiagnostics(page) {
     errors.push('resource request failed: ' + request.url().split('?')[0] + ' (' + errorText + ')');
   });
   page.on('console', message => {
-    if (message.type() === 'error' && !isExpectedConsoleNoise(message)) errors.push(message.text().slice(0, 180));
+    if (message.type() === 'error') errors.push(message.text().slice(0, 180));
   });
   return () => ({ errors });
 }
@@ -158,10 +168,10 @@ function verifyDiagnosticCapture() {
     { events: [['pageerror', new Error('TypeError: favicon controller is undefined')]], errors: 1 },
     { events: [['pageerror', new Error(csp)]], errors: 1 },
     { events: [['console', consoleEvent('TypeError: favicon controller is undefined', BASE + '/js/site.js')]], errors: 1 },
-    { events: [['console', consoleEvent(load404, BASE + '/favicon.ico')]], errors: 0 },
+    { events: [['console', consoleEvent(load404, BASE + '/favicon.ico')]], errors: 1 },
     { events: [['console', consoleEvent(load404, BASE + '/js/favicon-controller.js')]], errors: 1 },
     { events: [['console', consoleEvent(load404, '')]], errors: 1 },
-    { events: [['console', consoleEvent(csp, BASE)]], errors: 0 },
+    { events: [['console', consoleEvent(csp, BASE)]], errors: 1 },
     { events: [['console', consoleEvent(csp.replace('Framing', 'Loading the script'), BASE)]], errors: 1 },
     { events: [['requestfailed', request(tracker)], ['console', consoleEvent(closed, tracker)]], errors: 2 },
     { events: [['requestfailed', request(tracker)], ['console', consoleEvent(closed, '')]], errors: 2 },
@@ -245,6 +255,7 @@ async function inspect(page, route, viewportName) {
       const context = await browser.newContext({ ...vp.options, serviceWorkers: 'block' });
       await isolateSmoke(context, classify, problem => problems.push(`[${vp.name}] ${problem}`));
       for (const route of ROUTES) {
+        const before = problems.length;
         const page = await context.newPage();
         const r = await inspect(page, route, vp.name).catch(e => ({ status: 0, errors: [e.message], title: '', canonical: '', h1: [], text: '', overflow: 0, iframeCount: 0, canvasCount: 0, robots: '' }));
         await page.close();
@@ -258,7 +269,11 @@ async function inspect(page, route, viewportName) {
         if (!route.allowNoindex && !route.mustNoindex && /\bnoindex\b/i.test(r.robots)) problems.push(`${label}: unexpected noindex`);
         if (route.kind === 'iframe-app-wrapper' && r.iframeCount < 1) problems.push(`${label}: iframe missing`);
         if (r.errors.length) problems.push(`${label}: page/console errors: ${r.errors.slice(0, 2).join(' | ')}`);
-        console.log(`✔ ${label} status=${r.status} h1=${r.h1[0] || '-'} overflow=${r.overflow}`);
+        if (problems.length === before) {
+          console.log(`✔ ${label} status=${r.status} h1=${r.h1[0] || '-'} overflow=${r.overflow}`);
+        } else {
+          console.error(`✘ ${label} ${problems.slice(before).join(' | ')}`);
+        }
       }
       await context.close();
     }
