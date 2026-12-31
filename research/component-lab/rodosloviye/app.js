@@ -1853,7 +1853,7 @@ document.addEventListener('keydown', (e) => {
     const c = view.cam;
     if (scene) {
       c.yaw += dx * 0.25;
-      c.tilt = clamp(c.tilt + dy * 0.1, -0.5, 1.22);
+      c.tilt = clamp(c.tilt + dy * 0.1, portableGrove.matches ? -0.5 : -0.04, 1.22);
     } else {
       c.x += dx * 32;
       c.y += dy * 32;
@@ -1894,7 +1894,7 @@ function runInertia() {
     prev = now;
     const frameScale = dt * 60;
     c.yaw += velYaw * frameScale;
-    c.tilt = clamp(c.tilt + velTilt * frameScale, -0.55, 1.3);
+    c.tilt = clamp(c.tilt + velTilt * frameScale, portableGrove.matches ? -0.55 : -0.04, 1.3);
     const damp = Math.exp(-6.8 * dt);
     velYaw *= damp;
     velTilt *= damp;
@@ -1958,7 +1958,7 @@ stage.addEventListener('pointermove', (e) => {
     velYaw = dx * 0.009;
     velTilt = dy * 0.006;
     c.yaw += velYaw;
-    c.tilt = clamp(c.tilt + velTilt, -0.55, 1.3);
+    c.tilt = clamp(c.tilt + velTilt, portableGrove.matches ? -0.55 : -0.04, 1.3);
   } else {
     c.x += dx;
     c.y += dy;

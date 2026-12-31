@@ -2,8 +2,7 @@
 .depth,
 .slope,
 .firmament,
-.air,
-.ground {
+.air {
   position: absolute;
   pointer-events: none;
   user-select: none;
@@ -94,17 +93,6 @@
 [data-theme='dark'] .space #field > .land {
   opacity: 0.52;
   filter: invert() sepia(0.75) hue-rotate(135deg);
-}
-.ground {
-  width: 2px;
-  height: 2px;
-  left: -1px;
-  top: -1px;
-  background: radial-gradient(closest-side, #321908dc 28%, #4a260bb5 57%, #76492244 78%, transparent);
-  transform-origin: center;
-}
-[data-theme='dark'] .ground {
-  background: radial-gradient(closest-side, #01070eef 32%, #03101bde 56%, #04203166 79%, transparent);
 }
 .space .joint {
   background: color-mix(in srgb, var(--header) 97%, transparent);
@@ -198,8 +186,7 @@
   }
 }
 @media print {
-  .depth,
-  .ground {
+  .depth {
     display: none;
   }
 }
@@ -318,9 +305,6 @@
 }
 .opening .orbit canvas {
   filter: none;
-}
-.opening .ground {
-  z-index: -1;
 }
 .opening .orbitNode {
   background: color-mix(in srgb, var(--header) 97%, transparent);

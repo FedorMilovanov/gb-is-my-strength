@@ -147,7 +147,7 @@ function meridian() {
 }
 function orbitMount(node, kind, position) {
   const intro = kind === 'book';
-  const mesh = intro ? getTessellatedCached(null, { chapter: 0 }) : asMesh(familyGrove());
+  let mesh = intro ? getTessellatedCached(null, { chapter: 0 }) : asMesh(familyGrove());
   const labels = intro ? anchors : families.map((f) => f.name);
   const controls = labels.map((v, i) => {
     const b = document.createElement('button');
@@ -245,10 +245,9 @@ function orbitMount(node, kind, position) {
 
   const beam = document.createElement('span');
   beam.className = 'beacon';
-  node.append(beam);
+  if (!intro) node.append(beam);
   const openingHost = intro ? node.closest('.opening') : null;
-  const contact = intro ? mountGround(node, mesh.model) : null;
-  // A rebuilt canvas is prepended on resize. Keep the shadow behind it by stacking order.
+
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
   let ptrTargetX = 0,
     ptrTargetY = 0,
@@ -320,7 +319,7 @@ function orbitMount(node, kind, position) {
   const dark = document.documentElement.dataset.theme === 'dark';
   function focusTargetName(lateral) {
     if (hoverName) return hoverName;
-    return intro ? 'jesus' : lateral ? sons[position.birth] : families[position.group]?.name;
+    return intro ? null : lateral ? sons[position.birth] : families[position.group]?.name;
   }
   function paint(labelsOnly = false) {
     const ca = Math.cos(yaw),
@@ -345,7 +344,6 @@ function orbitMount(node, kind, position) {
     if (!labelsOnly) {
       gl.draw({ ca, sa, ct, st, scale, ox, oy, project, focus: focusPt });
       syncBackdrop();
-      contact?.(project, scale, 1, st, ct);
     }
     if (!intro) {
       node.classList.toggle('lateral', lateral);
@@ -368,7 +366,7 @@ function orbitMount(node, kind, position) {
       const sign = intro ? [-1, 1, -1, 1, -1, 1][i] : v.x >= ox ? 1 : -1;
       const tw = b.offsetWidth,
         th = b.offsetHeight;
-      const near = intro ? 15 : 7;
+      const near = intro ? (labels[i] === 'jesus' ? (scale * 0.35) / (1 - v.z / 23) + 11 : 17) : 7;
       let x = clamp(v.x + (sign === 1 ? near : -tw - near), 3, w - tw - 3),
         y = clamp(v.y - th / 2, 2, h - th - 2);
       for (
@@ -392,6 +390,10 @@ function orbitMount(node, kind, position) {
     }
     w = node.clientWidth;
     h = node.clientHeight;
+    if (intro && mesh.model.portable !== portableGrove.matches) {
+      mesh = getTessellatedCached(null, { chapter: 0 });
+      if (!mesh.model.portable) tilt = position.tilt = Math.max(-0.04, tilt);
+    }
     gl = renderer(node, mesh, w, h, dark, 1);
     paint();
   }
@@ -431,7 +433,7 @@ function orbitMount(node, kind, position) {
     yaw = position.yaw = drag[2] + (e.clientX - drag[0]) * 0.009;
     tilt = position.tilt = clamp(
       drag[3] + (e.clientY - drag[1]) * 0.006,
-      intro ? -0.2 : position.lateral ? -0.16 : 0.87,
+      intro ? (mesh.model.portable ? -0.2 : -0.04) : position.lateral ? -0.16 : 0.87,
       intro ? 0.35 : position.lateral ? 0.31 : 1.56,
     );
 

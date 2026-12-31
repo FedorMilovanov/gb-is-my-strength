@@ -12,11 +12,14 @@
  */
 const layerRank = (name) => (name === 'leah' ? 0 : name === 'unknown' ? 1 : 2);
 const modelCache = new Map();
-function groveCached(id, chapter, layer) {
-  const key = (id || '') + '|' + chapter + '|' + (layer || '');
+// Read the viewport, never the width of the tree inside a desktop detail pane.
+// Keep a free-standing, closed turntable in portrait and landscape on phones.
+const portableGrove = matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 580px)');
+function groveCached(id, chapter, layer, portable = portableGrove.matches) {
+  const key = (id || '') + '|' + chapter + '|' + (layer || '') + '|' + Number(portable);
   let entry = modelCache.get(key);
   if (entry) return entry;
-  const model = grove(id, chapter, layer);
+  const model = grove(id, chapter, layer, portable);
   entry = { model, meshFull: null, meshBare: null };
   if (modelCache.size > 16) modelCache.delete(modelCache.keys().next().value);
   modelCache.set(key, entry);
@@ -29,10 +32,20 @@ function computeTinyStretch(tiny, h, id, chapter) {
     Math.max(1, ((chapter ? h - 86 : h) / Math.max(320, 390)) * (id ? 1.24 : chapter ? 0.89 : 1.31)),
   );
 }
-function grove(id, chapter, layer) {
+// The roots and the triangulated hillside sample the same uneven surface.
+function hillside(x, z) {
+  const r = Math.hypot(x, z);
+  const swell =
+    0.027 * Math.cos(3 * x + z * 2) +
+    0.026 * Math.cos(x * 7 - z * 6) +
+    0.015 * Math.sin(x * 15 + z * 7) * Math.sin(z * 12);
+  return 0.18 * Math.exp(-r * r * 0.56) - 0.092 * r + 0.052 * Math.sin(2 * x + Math.cos(z * 4)) + swell;
+}
+function grove(id, chapter, layer, portable) {
   let seed = 7621;
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const points = [],
+  const stones = [],
+    points = [],
     limbs = [],
     leaves = [],
     blossoms = [],
@@ -80,13 +93,13 @@ function grove(id, chapter, layer) {
       for (let j = 1; j <= 9; j++) {
         const idx = Math.min(8, j);
         const a = angle + (j % 2 ? 1 : -1) * (0.3 + rand() * 0.94);
-        const l = volume * (0.27 + rand() * 0.29);
+        const l = volume * (0.25 + rand() * 0.25);
         const pAt = j === 9 ? tip : twig[idx];
         leaves.push({
           p: pAt,
           delta: [Math.cos(a) * l, l * (0.12 + rand() * 0.96), Math.sin(a) * l],
           a,
-          mat: rand() < 0.22 ? 1 : mat,
+          mat: rand() < 0.105 ? 1 : mat,
           scale: l,
         });
         if (j >= 6 && rand() < 0.16) {
@@ -100,18 +113,11 @@ function grove(id, chapter, layer) {
       }
     }
   }
-  function trunk(path, taper, n = 11) {
-    branch(path, taper * 1.24, taper * 0.48, 0, 16);
-    for (let j = 0; j < n; j++) {
-      const silk = path.map(([x, y, z], i) => {
-        const t = i / (path.length - 1),
-          a = (2 * pi * j) / n + t * 5.6;
-        const flare = t < 0.24 ? 1 + Math.pow(1 - t / 0.24, 2) * 0.48 : 1;
-        const r = (0.98 + 0.28 * Math.cos(10 * t + j)) * (1 - 0.5 * t) * taper * flare;
-        return [x + Math.cos(a) * r, y, z + Math.sin(a) * r];
-      });
-      branch(silk, taper * 0.27, taper * 0.11, j % 4 === 0 ? 1 : 0, 6);
-    }
+  // One continuous bole. The changes in radius are independent of the family markers.
+  function trunk(path, width, end = width * 0.32) {
+    const [x, y, z] = path[0];
+    const collar = run([0, mounds[0][1] - 0.19, 0], [0, y - 0.22, 0], [x - 0.002, y - 0.12, z], path[0], 8);
+    branch([...collar.slice(0, -1), ...path], width, end, 0, 52);
   }
   function arch(from, to, mat, bulk = 0.068, fol = 0.43, bend = 0.38) {
     const [x, y, z] = from,
@@ -132,37 +138,122 @@ function grove(id, chapter, layer) {
     return path;
   }
   function rootSystem(pos) {
-    const b = pos[1] - 0.52;
-    for (let j = 0; j < 28; j++) {
-      const a = (j * pi) / 14 + (rand() - 0.5) * 0.08,
-        r = 1.02 + rand() * 1.25,
-        x = r * Math.cos(a),
-        z = r * Math.sin(a);
-      const rootPath = run(pos, [x * 0.13, b - 0.15, z * 0.11], [x * 0.66, b + 0.19, z * 0.7], [x, b, z], 24);
-      branch(rootPath, 0.108 + rand() * 0.098, 0.009, j % 4 === 0 ? 1 : 0, 8);
-      // Fine secondary rootlet branching outward near soil ring
-      const mid = rootPath[12];
-      const a2 = a + (j % 2 ? 0.34 : -0.34);
-      const r2 = r + 0.24 + rand() * 0.26;
-      branch(
-        run(
-          mid,
-          [mid[0] * 1.08, b + 0.09, mid[2] * 1.08],
-          [r2 * 0.88 * Math.cos(a2), b - 0.01, r2 * 0.88 * Math.sin(a2)],
-          [r2 * Math.cos(a2), b - 0.03, r2 * Math.sin(a2)],
+    const b = pos[1] - 0.48;
+    mounds.push([0, b, 0]);
+    if (portable) {
+      // Polished azurite with a rolled gold edge. All roots end inside the rim.
+      for (let j = 0; j < 15; j++) {
+        const a = (pi * 2 * (j + 0.26 * Math.cos(j * 11))) / 15;
+        const path = [];
+        const length = 1.48 + 0.38 * Math.cos(21 * j);
+        for (let i = 0; i <= 24; i++) {
+          const t = i / 24,
+            r = 0.08 + length * t ** 1.36,
+            phi = a + 0.19 * Math.sin(5 * t + j) * t;
+          path.push([
+            r * Math.cos(phi),
+            b + 0.44 * (1 - t) ** 2.4 + 0.12 + 0.026 * Math.sin(t * 9 + j) * t - 0.127 * t ** 4,
+            r * Math.sin(phi),
+          ]);
+        }
+        branch(path, id ? 0.134 : 0.184, 0.009, 0, 22);
+        const mid = path[12],
+          theta = a + 0.29;
+        branch(
+          run(
+            mid,
+            [mid[0], b + 0.17, mid[2]],
+            [Math.cos(theta) * 1.12, b + 0.18, Math.sin(theta) * 1.12],
+            [1.73 * Math.cos(theta), b, 1.73 * Math.sin(theta)],
+            11,
+          ),
+          0.056,
+          0.004,
+          j % 3 === 0 ? 5 : 0,
           10,
-        ),
-        0.032,
-        0.0045,
-        0,
-        5,
-      );
+        );
+      }
+      return;
     }
-    rings.push([pos[1] - 0.55, 2.02], [pos[1] - 0.55, 2.13], [pos[1] - 0.55, 2.24], [pos[1] - 0.55, 2.33]);
-    mounds.push([pos[0], pos[1] - 0.52, pos[2]]);
+    // Buttress roots reach down from the bark, split and disappear into the slope.
+    let state = 937;
+    const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const count = id ? 9 : 13;
+    for (let j = 0; j < count; j++) {
+      const a = (pi * 2 * (j + random() * 0.46)) / count;
+      const length = (id ? 1.04 : 1.61) + random() * (id ? 0.85 : 1.18);
+      const girth = (id ? 0.102 : 0.17) + random() * 0.098;
+      const curl = (random() - 0.5) * 0.8;
+      const stem = [];
+      for (let k = 0; k <= 40; k++) {
+        const t = k / 40,
+          r = 0.04 + length * t ** 1.32;
+        const phi = a + curl * t + 0.048 * Math.sin(10 * t + j) + 0.023 * Math.sin(18 * t);
+        const x = r * Math.cos(phi),
+          z = r * Math.sin(phi);
+        const arch = (1 - t) ** 3.1 * (0.82 + 0.13 * Math.cos(j)) + 0.043 * Math.sin(t * 17 + j) * t;
+        stem.push([x, b + hillside(x, z) + arch + 0.028 - 0.146 * t ** 6, z]);
+      }
+      branch(stem, girth, 0.006, 0, 22);
+      for (const [k, s] of [
+        [18, 1],
+        [24, -1],
+        [27, 1],
+      ]) {
+        const [x, y, z] = stem[k],
+          root = [];
+        for (let l = 0; l <= 15; l++) {
+          const t = l / 15,
+            phi = a + s * (0.54 + 0.34 * Math.cos(6 * t + j));
+          const u = x + t * Math.cos(phi) * 0.81,
+            v = z + t * Math.sin(phi) * 0.81;
+          root.push([
+            u,
+            (1 - t) ** 3 * (y - b - hillside(x, z)) +
+              b +
+              hillside(u, v) +
+              Math.sin(t * 4) * 0.027 -
+              0.086 * t ** 4,
+            v,
+          ]);
+        }
+        branch(root, 0.081, 0.002, 0, 10);
+      }
+    }
+    // Weathered limestone scree. Broken groups rather than a circular border.
+    const save = seed;
+    for (let i = 0; i < 32; i++) {
+      const a = i * 2.39996,
+        r = 0.96 + random() * 2.68;
+      const x = Math.cos(a) * r,
+        z = Math.sin(a) * r;
+      const size = (0.068 + random() * 0.115) * (id ? 0.73 : 1);
+      for (let j = 0; j < 7; j++) {
+        const u = x + (random() - 0.5) * size * 4,
+          v = z + (random() - 0.5) * size * 3;
+        const d = size / (1 + j * 0.68);
+        stones.push([u, b + hillside(u, v) - d * 0.28, v, d, a + j * 0.85]);
+      }
+      if (r > 1.68 && random() > 0.4) {
+        for (let l = 0; l < 16; l++) {
+          const angle = random() * 6.283,
+            h = (0.4 + random()) * size;
+          const u = x + Math.sin(angle) * h,
+            v = z + Math.cos(angle) * h;
+          leaves.push({
+            p: [u, b + hillside(u, v) - 0.027, v],
+            delta: [Math.sin(angle) * h * 0.72, h, Math.cos(angle) * h * 0.72],
+            a: angle,
+            scale: h * 0.54,
+            mat: l % 3 ? 5 : 2,
+          });
+        }
+      }
+    }
+    seed = save;
   }
   function gospels(start, finish, solo) {
-    const joint = [finish[0] - 0.05, finish[1] - 0.47, finish[2] - 0.16];
+    const joint = [finish[0], finish[1] - 0.49, finish[2] - 0.06];
     sequences.forEach((l, i) => {
       const ids = sequenceIds(l);
       if (i) ids.reverse();
@@ -172,16 +263,16 @@ function grove(id, chapter, layer) {
       const path = branch(
         Array.from({ length: 181 }, (_, j) => {
           const t = j / 180;
-          const a = solo ? t * 5.45 - 0.67 : t * 2.85 - 1.42;
+          const a = solo ? t * 5.45 - 0.67 : t * 2.75 - 1.375;
           const r = (solo ? 2.45 : 2.04) * Math.pow(Math.sin(pi * t), 0.56) * dir;
           return [
-            r * Math.cos(a) + joint[0] * t,
-            start[1] + (joint[1] - start[1]) * t,
-            r * Math.sin(a) + joint[2] * t,
+            r * Math.cos(a) + start[0] * (1 - t) + joint[0] * t,
+            start[1] + (joint[1] - start[1]) * (solo ? t : t + 0.077 * Math.sin(t * 2 * pi)),
+            r * Math.sin(a) + start[2] * (1 - t) + joint[2] * t,
           ];
         }),
-        solo ? 0.064 : 0.052,
-        0.025,
+        solo ? 0.079 : 0.109,
+        0.036,
         mat,
         9,
       );
@@ -192,50 +283,58 @@ function grove(id, chapter, layer) {
         const rank = featured ? 5 : solo && k % 4 === 0 ? 2 : 0;
         const v = list[k];
         bud(v, at, mat, solo ? 0.078 : 0.05, rank, l.sourceRef.split(':')[0]);
-        if (solo ? k % 2 === 1 : k % 3 === 1) {
+        if (solo ? k % 2 === 1 && t < 0.92 : k % 3 === 1 && t < 0.72) {
           let len = solo ? 0.48 : 0.3;
           let to = [at[0] * (solo ? 1.18 : 1.34) + dir * len, at[1] + 0.15, at[2] + Math.cos(k) * 0.36];
-          arch(at, to, mat, solo ? 0.031 : 0.027, solo ? 0.48 : 0.45, 0.18);
+          arch(at, to, mat, 0.036, solo ? 0.47 : 0.49 - 0.095 * t, 0.18);
         }
       }
+      if (!solo) {
+        const saved = seed;
+        const to = [dir * 1.35, 2.79, i ? 0.32 : -0.32];
+        const flow = arch(path[135], to, mat, 0.029, 0.33, 0.23);
+        foliage(flow[18], mat, 0.31, 4);
+        seed = saved;
+      }
     });
-    branch(run(joint, [0, joint[1] + 0.19, 0.07], [0.04, finish[1] - 0.2, 0.04], finish), 0.056, 0.042, 1);
+    branch(run(joint, [0, joint[1] + 0.19, 0.07], [0.04, finish[1] - 0.2, 0.04], finish), 0.046, 0.024, 1);
     bud('joseph_nt', joint, 1, 0.098, solo ? 7 : 0, 'Законный отец · Мф 1');
-    bud('jesus', finish, 1, 0.172, 16);
+    bud('jesus', finish, 1, 0.32, 16);
   }
   if (!id && chapter === 1) {
     const foot = [0, -2.66, 0];
     const david = [0, -2.06, 0.02];
     rootSystem(foot);
-    trunk(run(foot, [-0.14, -2.44, 0.06], [0.12, -2.22, -0.04], david, 24), 0.195, 9);
+    trunk(run(foot, [-0.14, -2.44, 0.06], [0.12, -2.22, -0.04], david, 24), 0.35, 0.2);
     bud('david', david, 1, 0.195, 13);
     gospels(david, [0, 3.24, 0], true);
   } else if (!id) {
     const A = [0, -2.77, 0],
-      N = [-0.19, -1.47, 0],
-      B = [0.16, -0.55, 0.13],
-      J = [-0.06, 0.24, 0.1],
-      D = [0, 1.36, -0.12],
-      H = [0, 3.45, 0];
+      N = [-0.27, -1.38, 0.065],
+      B = [0.11, -0.47, 0.13],
+      J = [-0.09, 0.38, 0.1],
+      D = [0, 1.54, -0.12],
+      H = [0, 3.43, 0];
     const stem = [A, N, B, J, D];
     rootSystem(A);
-    const fork = {};
+    const fork = {},
+      spine = [];
     stem.forEach((p, i) => {
       bud(anchors[i], p, 1, i === 0 ? 0.18 : 0.157, 15 - i);
       if (i === 4) return;
-      const q = stem[i + 1],
-        dx = i % 2 ? 0.28 : -0.24;
-      let path = run(p, [p[0] - dx, p[1] + 0.36, p[2] + 0.08], [q[0] + dx, q[1] - 0.32, q[2] - 0.15], q, 32);
-      if (i === 1) {
-        const shem = [-0.74, -1.05, 0.33];
-        path = [
-          ...run(N, [-0.29, -1.32, 0.1], [-0.65, -1.27, 0.28], shem, 8).slice(0, -1),
-          ...run(shem, [-0.64, -0.75, 0.48], [0.05, -0.97, 0.2], B, 24),
-        ];
-      }
-      trunk(path, 0.235 - i * 0.032);
-      if (i < 3) {
-        const sIdx = i === 0 ? 17 : 18;
+      const q = stem[i + 1];
+      // Place the Shem joint on the actual trunk, keep the same lineage order.
+      const bend = [0.24, -0.56, 0.37, -0.43][i];
+      const path = run(
+        p,
+        [p[0] + bend, p[1] + 0.45, p[2] + 0.16],
+        [q[0] - 0.67 * bend, q[1] - 0.39, q[2] - 0.16],
+        q,
+        32,
+      );
+      spine.push(...(i ? path.slice(1) : path));
+      if (i === 1 || i === 2) {
+        const sIdx = 18;
         const sp = path[sIdx];
         const side = i % 2 ? -1 : 1;
         arch(
@@ -243,7 +342,7 @@ function grove(id, chapter, layer) {
           [sp[0] + side * (1.28 - i * 0.14), sp[1] + 0.36, sp[2] + (i === 1 ? -0.92 : 0.86)],
           i === 1 ? 2 : 0,
           0.048,
-          0.54,
+          0.31,
           0.24,
         );
       }
@@ -261,10 +360,11 @@ function grove(id, chapter, layer) {
         }
       });
     });
+    trunk(spine, 0.448, 0.091);
     function spray(key, start, tip, mat, width, span, children, rank) {
-      const path = arch(start, tip, mat, width * 1.12, 0.76);
-      foliage(path[9], mat, 0.54, 5);
-      foliage(path[17], mat, 0.72, 6);
+      const path = arch(start, tip, mat, width * 1.74, 0.72);
+
+      foliage(path[18], mat, 0.48, 5);
       bud(key, key === 'shem' ? start : path[23], mat, 0.102, rank);
       children.forEach((v, j) => {
         let a = (j / Math.max(1, children.length - 1) - 0.5) * span + Math.sign(tip[0]) * 0.63;
@@ -274,17 +374,44 @@ function grove(id, chapter, layer) {
           tip[1] + 0.39 + (0.48 + rand() * 0.63) * Math.cos(a * 0.83),
           tip[2] + Math.cos(a) * dist,
         ];
-        arch(path[23], end, mat, 0.048, 0.68);
+        arch(path[23], end, mat, 0.059, 0.56);
         bud(v, end, mat, 0.068, ['cush', 'gomer', 'aram'].includes(v) ? 3 : 0.5);
       });
     }
-    for (const [v, x, z] of [
-      ['cain', -2.24, 1.2],
-      ['abel', 1.8, 1.63],
+    // Two mature low boughs, one windward and the other closer to the reader.
+    // Keep the decorative growth separate from the named family joints.
+    for (const [v, x, y, z] of [
+      ['cain', -2.96, -1.47, 0.65],
+      ['abel', 1.98, -1.86, 1.68],
     ]) {
-      const end = [x, -1.52, z];
-      arch(A, end, 5, 0.069, 0.72);
-      bud(v, end, 5, 0.078, 5);
+      const dir = Math.sign(x);
+      const bend = branch(
+        run(
+          A,
+          [x * 0.24, dir > 0 ? -1.57 : -2.75, -0.37],
+          [x * 0.71, y - (dir > 0 ? 0.68 : 1.17), z + 0.34],
+          [x, y, z],
+          36,
+        ),
+        0.181,
+        0.046,
+        5,
+        16,
+      );
+      bud(v, bend[36], 5, 0.078, 5);
+      const saved = seed;
+      foliage(bend[36], 5, 0.59);
+      for (const [i, dx, dy, dz] of [
+        [15, -0.61, dir > 0 ? 0.15 : -0.59, -0.76],
+        [24, 0.61, -0.26, -0.52],
+        [29, 0.34, 0.11, 0.52],
+        [33, 0.88, 0.18, -0.21],
+        [27, 0.94, dir > 0 ? 0.38 : -0.39, -0.47],
+      ]) {
+        const off = arch(bend[i], [x + dx * dir, y + dy, z + dz], 5, 0.066, i === 27 ? 0.61 : 0.51, 0.31);
+        foliage(off[19], 5, 0.34, 4);
+      }
+      seed = saved;
     }
     spray('japheth', N, [-3.42, -0.57, -1.48], 3, 0.11, 3.3, book.japheth.children, 8);
     spray('ham', N, [3.55, -0.56, -1.7], 5, 0.11, 2.8, book.ham.children, 8);
@@ -305,7 +432,7 @@ function grove(id, chapter, layer) {
       if (!book[v]) continue;
       const origin = fork[v === 'esau' ? 'isaac' : 'terah'];
       const end = [x, 0.51, z];
-      arch(origin, end, mat, 0.068, 0.64);
+      arch(origin, end, mat, 0.1, 0.55);
       bud(v, end, mat, 0.078, 3.5);
     }
     const lines = sons.filter((s) => s !== 'judah');
@@ -314,13 +441,13 @@ function grove(id, chapter, layer) {
       const to = [Math.cos(a) * 3.42, 0.84 + Math.cos(a * 2) * 0.38 + rand() * 0.42, Math.sin(a) * 3.23];
       const partner = book[v].mother;
       const mat = partner === 'leah' ? 3 : partner === 'rachel' ? 2 : 5;
-      const branchPath = arch(J, to, mat, 0.058, Math.abs(to[0]) < 1.6 ? 0.52 : 0.78);
+      const branchPath = arch(J, to, mat, 0.091, Math.abs(to[0]) < 1.6 ? 0.34 : 0.63);
       for (let j = 0; j < 2; j++) {
         const alt = branchPath[14 + 4 * j],
           r = 3.12 + rand() * 0.95,
           b = a + (j - 0.5) * 0.5;
         const tip = [r * Math.cos(b), to[1] + 0.03 + rand() * 0.68, r * Math.sin(b)];
-        if (Math.abs(tip[0]) > 1.45) arch(alt, tip, mat, 0.025, 0.68, 0.27);
+        if (Math.abs(tip[0]) > 1.45) arch(alt, tip, mat, 0.036, 0.55, 0.27);
       }
       bud(
         v,
@@ -344,7 +471,7 @@ function grove(id, chapter, layer) {
         }
         bud('moses', end, 4, 0.086, 6);
       }
-      if (Math.abs(to[0]) > 1.4) foliage(branchPath[15], mat, 0.42, 5);
+      if (Math.abs(to[0]) > 1.9) foliage(branchPath[18], mat, 0.34, 4);
     });
     gospels(D, H, false);
     // Keep an explicit joint for each person. A twig always terminates at a real
@@ -368,7 +495,7 @@ function grove(id, chapter, layer) {
       branch(path, 0.029, 0.012, mat, 7);
       bud(person, pos, mat, 0.082, rank);
       positions.set(person, pos);
-      if (book[person].gender === 'f') {
+      if (book[person].gender === 'f' && person !== 'mary') {
         blossoms.push({ p: [x, y + 0.038, z], a: x + z, scale: 0.091, mat: 8 });
         foliage(pos, mat, 0.24, 3);
       }
@@ -392,7 +519,7 @@ function grove(id, chapter, layer) {
     twig('rahab', 'boaz', [-1.43, 0.95, 0.81], 3);
     twig('ruth', 'obed', [1.45, 1.02, 0.92], 3, 5);
     twig('bathsheba', 'solomon', [-1.04, 1.42, 1.57], 3);
-    twig('mary', 'jesus', [0.74, 2.99, 0.39], 3, 5);
+    twig('mary', 'jesus', [1.01, 2.79, 0.39], 3, 5);
     if (positions.size !== people.length || points.length !== positions.size)
       throw Error('Incomplete 3D index');
   } else {
@@ -402,7 +529,7 @@ function grove(id, chapter, layer) {
     const upper = rel.filter((t) => t.e.from === id && t.e.kind !== 'spouse');
     const wives = rel.filter((t) => t.e.kind === 'spouse');
     rootSystem([0, -2.69, 0]);
-    trunk(run([0, -2.74, 0], [0.67, -2.34, -0.7], [-0.65, -1.37, 0.68], P), 0.15);
+    trunk(run([0, -2.74, 0], [0.67, -2.34, -0.7], [-0.65, -1.37, 0.68], P), 0.285, 0.105);
     bud(id, P, 1, 0.209, 20, '');
     lower.forEach(({ id: v, e }, i) => {
       const q = [(i ? 1 : -1) * (lower.length === 1 ? 1.98 : 2.66), -2.18, (i ? -1 : 1) * 1.25];
@@ -460,7 +587,7 @@ function grove(id, chapter, layer) {
       }
     }
   }
-  return { points, limbs, leaves, blossoms, rings, mounds };
+  return { points, limbs, leaves, blossoms, rings, mounds, stones, portable, summit: !id };
 }
 
 // Build static tube geometry + instanced descriptor buffers for leaves, blossoms, spheres, crowns & motes.
@@ -469,27 +596,33 @@ function tessellate(model, bare = false) {
   const limbs = bare ? model.limbs.filter((l) => l.width > 0.026 || l.detail === 6) : model.limbs;
   const rings = model.rings;
   const mounds = model.mounds || [];
+  const stones = model.stones || [];
   const leaves = bare ? [] : model.leaves;
   const blossoms = bare ? [] : model.blossoms || [];
   const points = model.points;
 
-  // Profile of the turned plinth: radius, height relative to the roots, outward normal.
+  // Profile entries are radius, elevation, outward normal angle and inlay strength.
   const profile = [
-    [0.85, -0.055, 0],
-    [1.87, -0.065, 0.03],
-    [2.25, -0.078, 0.06],
-    [2.33, -0.085, 0.14],
-    [2.38, -0.115, 0.76],
-    [2.38, -0.14, 0.99],
-    [2.34, -0.16, 0.52],
-    [2.34, -0.239, 0.998],
-    [2.39, -0.25, 0.36],
-    [2.41, -0.27, 0.85],
-    [2.41, -0.295, 0.99],
-    [2.35, -0.32, 0.56],
+    [0, 0.18, 0, 0],
+    [0.79, 0.139, 0.11, 0],
+    [1.68, 0.016, 0.14, 0],
+    [1.73, 0.014, 0, 1],
+    [1.76, 0.013, 0, 0],
+    [1.91, 0.004, 0.12, 0],
+    [1.94, 0.014, -0.4, 1],
+    [1.986, 0.014, 0.49, 1],
+    [2.015, -0.006, 1.3, 1],
+    [2.015, -0.042, 1.62, 1],
+    [1.98, -0.055, 2.4, 0.15],
+    [1.98, -0.129, 1.6, 0],
+    [2.004, -0.146, 1.25, 1],
+    [1.985, -0.175, 2.03, 1],
+    [1.81, -0.192, 2.49, 0.12],
+    [1.71, -0.218, 3.14, 0.28],
+    [0, -0.218, 3.14, 0.05],
   ];
-  const M_SEGS = 192;
-  const M_RINGS = profile.length;
+  const M_SEGS = model.portable ? 112 : 192,
+    M_RINGS = model.portable ? profile.length : 76;
   let totalVerts = 0,
     totalTris = 0;
   for (let li = 0; li < limbs.length; li++) {
@@ -499,18 +632,20 @@ function tessellate(model, bare = false) {
     totalVerts += len * k;
     if (len > 1) totalTris += (len - 1) * k * 2;
   }
+  totalVerts += stones.length * 28;
+  totalTris += stones.length * 42;
   totalVerts += rings.length * 145 * 4;
   totalTris += rings.length * 144 * 4 * 2;
-  totalVerts += mounds.length * (M_RINGS * M_SEGS + 1);
-  totalTris += mounds.length * ((M_RINGS - 1) * M_SEGS * 2 + M_SEGS);
+  totalVerts += mounds.length * (M_RINGS * M_SEGS + (model.portable ? 0 : 1));
+  totalTris += mounds.length * ((M_RINGS - 1) * M_SEGS * 2 + (model.portable ? 0 : M_SEGS));
 
-  const pos = new Float32Array(totalVerts * 7);
+  const pos = new Float32Array(totalVerts * 9);
   const tri = new Uint32Array(totalTris * 3);
   let vp = 0,
     tp = 0,
     vCount = 0;
 
-  function pushVert(px, py, pz, nx, ny, nz, mat) {
+  function pushVert(px, py, pz, nx, ny, nz, mat, u = 0, v = 0) {
     const o = vp;
     pos[o] = px;
     pos[o + 1] = py;
@@ -519,7 +654,9 @@ function tessellate(model, bare = false) {
     pos[o + 4] = ny;
     pos[o + 5] = nz;
     pos[o + 6] = mat;
-    vp = o + 7;
+    pos[o + 7] = u;
+    pos[o + 8] = v;
+    vp = o + 9;
     return vCount++;
   }
   function pushQuad(a, b, c, d) {
@@ -573,9 +710,12 @@ function tessellate(model, bare = false) {
       uy = vz * dx - vx * dz;
       uz = vx * dy - vy * dx;
 
+      const along = i / last,
+        bole = k === 52,
+        root = k === 22;
       const r =
-        (end + (width - end) * Math.pow(1 - i / last, 0.85)) *
-        (k === 16 && i < 6 ? 1 + Math.pow(1 - i / 5, 2) * 0.24 : 1);
+        (end + (width - end) * Math.pow(1 - along, bole ? 1.13 : 0.85)) *
+        (bole ? 1 + 0.57 * Math.exp(-along * 19) + 0.057 * Math.cos(26 * along) : 1);
       const cur = arr[i],
         cx = cur[0],
         cy = cur[1],
@@ -587,7 +727,30 @@ function tessellate(model, bare = false) {
         const nx = ux * ca + vx * sa,
           ny = uy * ca + vy * sa,
           nz = uz * ca + vz * sa;
-        const at = pushVert(cx + nx * r, cy + ny * r, cz + nz * r, nx, ny, nz, mat);
+        let radius = r,
+          slope = 0,
+          kind = mat;
+        if (bole || root || (width > 0.055 && k >= 8)) {
+          const phase = a + along * (bole ? 2.45 : 0.73) + 0.08 * Math.sin(14 * along + 2 * a);
+          const f = phase * 5 + Math.sin(7 * along + a * 2);
+          const g = phase * 9 + 1.4 * Math.sin(19 * along);
+          const lobe = 0.104 * Math.cos(f) + 0.043 * Math.sin(g) + 0.029 * Math.cos(phase * 14);
+          radius *= 1 + (bole ? 1 : root ? 0.72 : 0.46) * lobe;
+          slope =
+            (0.48 * Math.sin(f) - 0.38 * Math.cos(g) + 0.2 * Math.sin(phase * 14)) * (bole ? 0.92 : 0.43);
+          if (mat === 0) kind = -1.5 - lobe * 2.85;
+        }
+        const at = pushVert(
+          cx + nx * radius,
+          cy + ny * radius,
+          cz + nz * radius,
+          nx + slope * (vx * ca - ux * sa),
+          ny + slope * (vy * ca - uy * sa),
+          nz + slope * (vz * ca - uz * sa),
+          kind,
+          Math.cos(a + along * (bole ? 1.82 : 0.54)),
+          Math.sin(a + along * (bole ? 1.82 : 0.54)),
+        );
         if (i) {
           const next = base + i * k + ((j + 1) % k);
           pushQuad(at - k, next - k, next, at);
@@ -612,36 +775,95 @@ function tessellate(model, bare = false) {
     tube(ringArr, 0.01, 0.01, 1, 4);
   }
 
-  // Sculpted Jerusalem-limestone terrace mound under roots ("Root of Jesse")
-  for (let mi = 0; mi < mounds.length; mi++) {
-    const [mx, my, mz] = mounds[mi];
-    const centerIdx = pushVert(mx, my - 0.05, mz, 0, 1, 0, 7);
-    const ringBase = [];
-    for (const [radius, level, nr] of profile) {
-      ringBase.push(vCount);
-      for (let si = 0; si < M_SEGS; si++) {
-        const a = (tau * si) / M_SEGS,
-          c = Math.cos(a),
-          q = Math.sin(a);
-        pushVert(mx + radius * c, my + level, mz + radius * q, nr * c, Math.sqrt(1 - nr * nr), nr * q, 7);
-      }
-    }
-    for (let si = 0; si < M_SEGS; si++) {
-      const next = (si + 1) % M_SEGS;
-      tri[tp++] = centerIdx;
-      tri[tp++] = ringBase[0] + next;
-      tri[tp++] = ringBase[0] + si;
-    }
-    for (let ri = 1; ri < M_RINGS; ri++) {
-      const prevR = ringBase[ri - 1];
-      const curR = ringBase[ri];
-      for (let si = 0; si < M_SEGS; si++) {
-        const next = (si + 1) % M_SEGS;
-        pushQuad(prevR + si, prevR + next, curR + next, curR + si);
+  const groundStart = tp;
+  for (const [x, y, z, size, seed] of stones) {
+    const base = vCount;
+    for (let row = 0; row < 4; row++) {
+      const b = -0.57 + row * 0.715;
+      for (let k = 0; k < 7; k++) {
+        const a = (tau * k) / 7 + seed,
+          uneven = 1 + 0.206 * Math.sin(a * 3 + seed * 3);
+        const nx = Math.cos(a) * Math.cos(b),
+          ny = Math.sin(b),
+          nz = Math.sin(a) * Math.cos(b);
+        const r = size * uneven;
+        const u = pushVert(x + nx * r, y + ny * r * 0.74, z + nz * r * 0.87, nx, ny * 1.37, nz, 11);
+        const v = base + row * 7 + ((k + 1) % 7);
+        if (row) pushQuad(u - 7, v - 7, v, u);
       }
     }
   }
-
+  for (const [mx, my, mz] of mounds) {
+    if (model.portable) {
+      for (const [r, dy, angle, trim] of profile) {
+        const base = vCount;
+        for (let i = 0; i < M_SEGS; i++) {
+          const a = (tau * i) / M_SEGS,
+            c = Math.cos(a),
+            q = Math.sin(a);
+          const u = pushVert(
+            mx + c * r,
+            my + dy,
+            mz + q * r,
+            c * Math.sin(angle),
+            Math.cos(angle),
+            q * Math.sin(angle),
+            12 + trim,
+          );
+          const v = base + ((i + 1) % M_SEGS);
+          if (r !== 0 || dy < 0) pushQuad(u - M_SEGS, v - M_SEGS, v, u);
+        }
+      }
+      continue;
+    }
+    // Bake root contact in the soil's own x/z coordinates, independent of orbit.
+    const contacts = new Float32Array(129 * 129);
+    for (const { arr, width, detail } of limbs) {
+      if (detail !== 22 && detail !== 10) continue;
+      arr.forEach(([x, y, z], i) => {
+        if (y < my + hillside(x, z) - 0.06) return;
+        const radius = 24 * (0.068 + width * 1.9 * (1 - i / arr.length));
+        const u = 64 + x * 24,
+          v = 64 + z * 24;
+        for (let l = Math.max(0, Math.floor(v - radius)); l <= Math.min(v + radius, 128); l++) {
+          for (let k = Math.max(0, Math.floor(u - radius)); k <= Math.min(u + radius, 128); k++) {
+            const t = 1 - ((u - k) ** 2 + (v - l) ** 2) / (radius * radius);
+            contacts[l * 129 + k] = Math.max(contacts[l * 129 + k], 0.39 * t);
+          }
+        }
+      });
+    }
+    const pole = pushVert(mx, my + hillside(0, 0), mz, 0, 1, 0, 7);
+    for (let j = 1; j <= M_RINGS; j++) {
+      const radius = 0.043 * j + 0.00045 * j * j + 0.004 * Math.max(0, j - 42) ** 2;
+      const base = vCount;
+      for (let i = 0; i < M_SEGS; i++) {
+        const a = (tau * i) / M_SEGS,
+          x = radius * Math.cos(a),
+          z = radius * Math.sin(a);
+        const e = 0.022,
+          nx = hillside(x - e, z) - hillside(x + e, z),
+          nz = hillside(x, z - e) - hillside(x, z + e);
+        const contact =
+          radius < 2.66 ? contacts[(64 + Math.round(z * 24)) * 129 + 64 + Math.round(x * 24)] : 0;
+        pushVert(mx + x, my + hillside(x, z), mz + z, nx, 2 * e, nz, 7 + contact);
+        const u = base + i,
+          v = base + ((i + 1) % M_SEGS);
+        if (j === 1) {
+          tri[tp++] = pole;
+          tri[tp++] = v;
+          tri[tp++] = u;
+        } else pushQuad(u - M_SEGS, v - M_SEGS, v, u);
+      }
+    }
+  }
+  // Deposit the semi-transparent hillside first. Its depth must mask the parts
+  // of roots hidden in the slope even where the colour dissolves into the valley.
+  if (mounds.length && !model.portable) {
+    const ground = tri.slice(groundStart);
+    tri.copyWithin(ground.length, 0, groundStart);
+    tri.set(ground);
+  }
   // Instance buffer for leaves: [px, py, pz, dx, dy, dz, a, mat, scale] (9 floats per leaf)
   const leafInst = new Float32Array(leaves.length * 9);
   for (let i = 0; i < leaves.length; i++) {
@@ -689,57 +911,17 @@ function tessellate(model, bare = false) {
   }
 
   // Instance buffer for person spheres: [px, py, pz, size, mat] (5 floats per sphere)
+  // A single, hollow diadem replaces the sphere at the Gospel terminus.
+  // Local family charts use the ordinary marker, including the family of Jesus.
   const sphereInst = new Float32Array(points.length * 5);
-  const crownNodes = [];
-  const crownedSet = new Set([
-    'adam',
-    'noah',
-    'abram',
-    'isaac',
-    'jacob',
-    'judah',
-    'david',
-    'solomon',
-    'hezekiah',
-    'josiah',
-    'mary',
-    'joseph_nt',
-    'jesus',
-    'moses',
-    'ruth',
-  ]);
-  for (let i = 0; i < points.length; i++) {
-    const pt = points[i],
-      o = i * 5;
-    sphereInst[o] = pt.p[0];
-    sphereInst[o + 1] = pt.p[1];
-    sphereInst[o + 2] = pt.p[2];
-    sphereInst[o + 3] = pt.size;
-    sphereInst[o + 4] = pt.rank ? 6 : 1;
-    if (!bare && (pt.rank >= 4.5 || crownedSet.has(pt.name))) {
-      crownNodes.push({
-        p: pt.p,
-        size: pt.size * (pt.name === 'jesus' ? 2.35 : pt.rank >= 10 ? 1.95 : 1.7),
-        mat: 6,
-      });
-      if (pt.name === 'jesus') {
-        crownNodes.push({
-          p: [pt.p[0], pt.p[1] + pt.size * 0.35, pt.p[2]],
-          size: pt.size * 3.15,
-          mat: 6,
-        });
-      }
+  let spheres = 0;
+  let crownInst = new Float32Array(0);
+  for (const pt of points) {
+    if (model.summit && pt.name === 'jesus') {
+      crownInst = new Float32Array([...pt.p, pt.size, 10]);
+    } else {
+      sphereInst.set([...pt.p, pt.size, pt.rank >= 5 ? 6 : 1], spheres++ * 5);
     }
-  }
-  const crownInst = new Float32Array(crownNodes.length * 5);
-  for (let i = 0; i < crownNodes.length; i++) {
-    const cn = crownNodes[i],
-      o = i * 5;
-    crownInst[o] = cn.p[0];
-    crownInst[o + 1] = cn.p[1];
-    crownInst[o + 2] = cn.p[2];
-    crownInst[o + 3] = cn.size;
-    crownInst[o + 4] = cn.mat;
   }
 
   return [
@@ -748,9 +930,9 @@ function tessellate(model, bare = false) {
     leafInst,
     sphereInst,
     leaves.length,
-    points.length,
+    spheres,
     crownInst,
-    crownNodes.length,
+    crownInst.length / 5,
     blossomInst,
     blossoms.length,
     moteInst,
@@ -919,34 +1101,62 @@ function getUnitLeaf() {
 }
 function getUnitCrown() {
   if (_unitCrown) return _unitCrown;
-  // Two offset whorls. Curled petals catch light on the rim and shade the central bead.
+  // Embossed foot, scalloped wall, rolled rim and a dark inner surface.
+  // Rings share edges and the eight tips rotate with the tree.
   const verts = [],
-    tris = [];
-  for (let layer = 0; layer < 2; layer++) {
-    const count = layer ? 6 : 9;
-    for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * (i + 0.33 * layer)) / count;
-      const base = verts.length / 6;
-      for (let step = 0; step <= 5; step++) {
-        const t = step / 5;
-        for (let l = -1; l <= 1; l++) {
-          const a = angle + (l * (0.05 + 0.95 * Math.pow(Math.sin(Math.PI * t), 0.69)) * Math.PI) / count;
-          const radius = 0.27 + t * (layer ? 0.55 : 0.82),
-            height = -0.13 + (layer ? 0.75 : 0.38) * t * t + 0.14 * Math.sin(Math.PI * t) + 0.06 * l * l;
-          const u = Math.cos(a),
-            v = Math.sin(a),
-            slope = 0.26 + t * (layer ? 1 : 0.5);
-          const x = -u * slope + l * v * 0.36,
-            z = -v * slope - l * u * 0.36;
-          const n = Math.hypot(x, 1, z);
-          verts.push(radius * u, height, radius * v, x / n, 1 / n, z / n);
-          if (step && l > -1) {
-            const q = base + step * 3 + l + 1;
-            tris.push(q - 4, q - 3, q, q - 4, q, q - 1);
-          }
-        }
+    tris = [],
+    count = 8,
+    segments = 16 * count;
+  function lathe(profile, n = segments, x = 0, z = 0) {
+    const base = verts.length / 6;
+    for (let i = 0; i < n; i++) {
+      const a = (i * 2 * Math.PI) / n,
+        ca = Math.cos(a),
+        sa = Math.sin(a);
+      const crest = Math.pow(0.5 + 0.5 * Math.cos(a * count), 2.1);
+      const rows = profile(crest, Math.sin(a * count));
+      for (let j = 0; j < rows.length; j++) {
+        const [r, h, tilt, twist = 0] = rows[j],
+          nr = Math.cos(tilt),
+          ny = Math.sin(tilt);
+        verts.push(x + ca * r, h, z + sa * r, nr * ca - twist * sa, ny, nr * sa + twist * ca);
+        if (!j) continue;
+        const u = base + i * rows.length + j,
+          v = base + ((i + 1) % n) * rows.length + j;
+        tris.push(u - 1, u, v, v, v - 1, u - 1);
       }
     }
+  }
+  lathe((c, s) => [
+    [0.49, -0.45, -1.5],
+    [0.74, -0.45, -1.4],
+    [0.81, -0.4, -0.54],
+    [0.81, -0.35, 0.8],
+    [0.76, -0.33, 1],
+    [0.78, -0.29, -0.5],
+    [0.8, -0.2, 0.35],
+    [0.85, -0.17, -0.79],
+    [0.86, -0.11, 0.68],
+    [0.82, -0.09, 0.85],
+    [0.88 + 0.09 * c, 0.01 + 0.6 * c, -0.23, -0.47 * s],
+    [0.91 + 0.09 * c, 0.06 + 0.6 * c, 0.22, -0.47 * s],
+    [0.88 + 0.09 * c, 0.1 + 0.6 * c, 1.3, -0.56 * s],
+    [0.82 + 0.09 * c, 0.07 + 0.6 * c, 2.85],
+    [0.7, -0.34, 3],
+    [0.49, -0.44, 2.4],
+  ]);
+  for (let i = 0; i < count; i++) {
+    const a = (2 * Math.PI * i) / count;
+    lathe(
+      () =>
+        Array.from({ length: 7 }, (_, j) => {
+          const t = Math.PI * (j / 6 - 0.5);
+          return [0.081 * Math.cos(t), 0.724 + 0.084 * Math.sin(t), t];
+        }),
+      10,
+      0.96 * Math.cos(a),
+      0.96 * Math.sin(a),
+    );
   }
   _unitCrown = { verts: new Float32Array(verts), tris: new Uint16Array(tris) };
   return _unitCrown;
@@ -956,6 +1166,7 @@ const forestVert = `#version 300 es
 layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in float kind;
+layout(location=3) in vec2 grain;
 uniform vec4 orbit;
 uniform vec4 frame;
 uniform float yScale;
@@ -975,7 +1186,7 @@ void main(){
  depth=q.z;
  float d=1.-q.z/23.;
  gl_Position=vec4(q.xy*frame.xy+frame.zw*d,-q.z*.088,d);
- N=camera(normal); worldPos=sp; metal=kind; leafCoord=vec2(-1.,0.);
+ N=camera(vec3(normal.x,normal.y/yScale,normal.z)); worldPos=sp; metal=kind; leafCoord=vec2(-2.,0.)+grain;
 }`;
 
 const leafInstVert = `#version 300 es
@@ -1136,6 +1347,7 @@ uniform int uAmCount;
 uniform vec3 uAmLight[16];
 uniform vec3 uPathPts[16];
 uniform highp sampler3D canopy;
+uniform vec4 frame;
 uniform vec4 orbit;
 // Shading normals, the leaf envelope and the key light share camera coordinates.
 vec3 viewDir(vec3 v){
@@ -1146,12 +1358,19 @@ out vec4 outColor;
 void main(){
  vec3 n=normalize(N);
  vec3 local=vec3(worldPos.x,worldPos.y/yScale,worldPos.z);
+ if(metal>9.5 && metal<10.5){
+    float gold=clamp(.24+.28*n.y+.37*n.z+.17*cos(10.*n.x+1.)+.13*cos(19.*n.x),.0,1.);
+    vec3 plate=mix(vec3(.34,.14,.025),vec3(1.,.75,.28),gold);
+    plate=mix(plate,vec3(1.,.985,.8),smoothstep(.76,1.,gold));
+    plate+=vec3(.29,.21,.08)*pow(1.-abs(n.z),2.);
+    outColor=vec4(plate,1.);return;
+ }
  vec3 uvw=.5+local/12.;
  float shade=texture(canopy,uvw+vec3(-.004,.012,0.)).r;
  if((leafCoord.x>=0. || (metal>7.5 && metal<8.5)) && n.z<0.)n=-n;
  vec3 L=normalize(vec3(-.62,.76,.53));
  vec3 Q=normalize(vec3(.84,.26,-.36));
- vec3 bronze=vec3(.56,.36,.16);
+ vec3 bronze=vec3(.47,.279,.128);
  vec3 paint=bronze;
  if(metal>.5)paint=vec3(.97,.76,.29); // Antique gold
  if(metal>1.5)paint=vec3(.16,.46,.33); // Olive-emerald (Shem / Rachel)
@@ -1159,7 +1378,7 @@ void main(){
  if(metal>3.5)paint=vec3(.75,.34,.28); // Royal pomegranate terracotta (Matthew / Levi)
  if(metal>4.5)paint=vec3(.66,.43,.18); // Cedar amber ochre (Ham / Esau)
  if(metal>5.5)paint=vec3(1.,.83,.34); // Sovereign crown leaf gold
- if(metal>6.5)paint=vec3(.76,.70,.57); // Jerusalem limestone pedestal
+ if(metal>6.5)paint=vec3(.76,.70,.57); // Limestone
  if(metal>7.5)paint=vec3(1.,.94,.87); // Almond blossom ("Aaron's rod")
  if(metal>8.5)paint=vec3(.92,.28,.24); // Luminous 3D kinship path cord
 
@@ -1168,19 +1387,45 @@ void main(){
  float specPower=28.;
  float specGain=.48;
  float fresnelTint=.25;
- if(metal>6.5 && metal<7.5){
-  float angle=atan(local.z,local.x);
-  float flute=pow(.5+.5*cos(angle*96.),3.);
-  float grain=sin(dot(local,vec3(44.,37.,-31.))+.4*sin(23.*local.z));
+ if(metal>11.5){
+  float key=clamp(dot(n,L)*.69+.38,.08,1.);
+  float a=atan(local.z,local.x+.00001);
   float r=length(local.xz);
-  float rimBand=smoothstep(2.355,2.39,r);
-  float inset=1.-smoothstep(.006,.017,abs(r-2.24));
-  float innerRing=1.-smoothstep(.005,.014,abs(r-2.02));
-  paint=mix(vec3(.28,.19,.105),vec3(.06,.14,.16),night);
-  paint=mix(paint,vec3(.94,.71,.33),max(max(inset,innerRing*.85),rimBand*.94));
-  surf=.82+.07*grain+.54*flute*(1.-n.y*n.y);
-  specPower=18.;
-  specGain=mix(.16,.64,max(inset,rimBand));
+  float line=smoothstep(.78,.96,cos(a*48.))*(1.-smoothstep(.017,.046,abs(r-1.855)));
+  float band=max(clamp(metal-12.,0.,1.),line*.87);
+  vec3 lapis=mix(vec3(.016,.052,.073),vec3(.17,.335,.355),key);
+  lapis*=.63+.37*smoothstep(.26,1.76,r);
+  vec3 gilt=mix(vec3(.5,.27,.078),vec3(1.,.876,.52),key);
+  gilt+=.28*pow(max(0.,cos(a*11.)),6.);
+  outColor=vec4(mix(lapis,gilt,band)+.09*(1.-abs(n.z)),1.);return;
+ }
+ if(metal>10.5){
+  float key=clamp(dot(n,L)*.6+.39,.05,1.);
+  vec3 limestone=mix(vec3(.36,.22,.11),vec3(.825,.69,.495),key);
+  vec3 basalt=mix(vec3(.037,.061,.079),vec3(.24,.336,.36),key);
+  vec3 rock=mix(limestone,basalt,night)*(.93+.07*sin(87.*local.x+local.z*35.));
+  float alpha=smoothstep(-1.,-.81,frame.w+viewDir(worldPos).y*frame.y/(1.-depth/23.))*
+    (1.-smoothstep(1.46,4.2,length(local.xz)));
+  outColor=vec4(rock*(1.-shade*.56)*alpha,alpha);return;
+ }
+ if(metal>6.5 && metal<7.5){
+  // Gravel and eroded strata recede into the ink of the valley.
+  float r=length(local.xz);
+  float grit=fract(sin(dot(floor(local.xz*67.),vec2(67.1,13.8)))*4375.3);
+  float drift=sin(local.x*7.+local.z*5.+sin(local.z*13.));
+  float dapple=.5+.3*drift+.2*sin(local.x*24.+local.z*36.);
+  float light=dot(n,L)*.35+.37+.105*dapple+.09*grit;
+  float shadow=mix(.26,1.,smoothstep(.24,1.93,r))*(1.-shade*.6)*(1.-abs(metal-7.)*1.56);
+  vec3 clay=mix(vec3(.33,.21,.115),vec3(.94,.77,.53),light);
+  vec3 slate=mix(vec3(.03,.065,.09),vec3(.23,.36,.397),light);
+  vec3 mineral=mix(clay,slate,night)*shadow;
+  mineral+=vec3(.11,.087,.058)*smoothstep(.71,1.,light)*shadow;
+  vec3 eye=viewDir(worldPos);
+  float y=frame.w+eye.y*frame.y/(1.-eye.z/23.);
+  float fade=smoothstep(-1.,-.86,y);
+  float blend=(1.-smoothstep(1.86,8.35,r+.25*drift))*fade;
+  if(blend<.012 && r>3.5)discard;
+  outColor=vec4(min(mineral,vec3(1.))*blend,blend);return;
  } else if(metal>7.5 && metal<8.5){
   float centerGlow=1.-smoothstep(.02,.24,length(worldPos.xz));
   paint=mix(vec3(.98,.91,.85), vec3(1.,.82,.38), .18);
@@ -1202,22 +1447,23 @@ void main(){
   paint=mix(paint, leafTip, .16*patina + leafCoord.x*.22);
   paint=mix(paint, vec3(1.,.90,.55), midrib*.28);
   specPower=28.;
-  specGain=.24;
+  specGain=.17;
   fresnelTint=.34;
  } else if(metal<.5 || (metal>3.5 && metal<5.5)){
-  // Aged olive/cedar bark: deep dark fissures + warm amber-bronze ridges + height-warmed crown transition
-  float ang=atan(worldPos.z, worldPos.x)*5.0;
-  float warp=sin(worldPos.y*6.5 + ang*1.4)*.58 + cos(worldPos.y*13.0 - ang*2.1)*.26;
-  float phase=ang*3.4 + warp*2.7 + worldPos.x*11.0 + worldPos.z*11.0;
-  float furrow=sin(phase);
-  float ridge=smoothstep(-.40,.72,furrow);
-  float micro=.94+.06*sin(dot(worldPos,vec3(54.,19.,-41.)));
-  vec3 tang=normalize(vec3(-worldPos.z,.18,worldPos.x)+vec3(1e-4));
-  n=normalize(n + viewDir(tang)*(cos(phase)*.16));
-  surf=(.68 + .42*ridge)*micro;
-  paint=mix(paint*.62, paint*1.18, ridge);
-  specPower=20.;
-  specGain=.32;
+  // The ridges are modelled. Add fine cambium fibres and dark seams
+  // along each ridge, attenuated below the pixel footprint.
+  float groove=metal<-.5?clamp((-metal-1.10)*1.23,0.,1.):.64;
+  float angle=atan(leafCoord.y,leafCoord.x+2.+.001);
+  float knot=.59*sin(7.*local.y+local.z*7.+angle*3.);
+  float phase=angle*23.+knot*1.94+sin(angle*11.+local.y*2.)+.54*sin(6.*local.z+local.x*7.);
+  float grain=sin(phase)+.35*sin(phase*2.-knot);
+  float cut=1.-smoothstep(.93,4.6,fwidth(phase));
+  float broad=sin(angle*11.+knot+sin(angle*3.));
+  float crack=smoothstep(.57,1.05,grain);
+  paint=mix(paint*.64,paint*1.38,groove);
+  surf=.97+.15*broad+cut*(.17*sin(phase+2.)-.46*crack);
+  specPower=14.;
+  specGain=.12;
  } else {
   // Antique & sovereign gold joints, veins & Messiah crown
   surf=.96+.06*sin(dot(worldPos,vec3(87.,15.,-12.)));
@@ -1237,8 +1483,8 @@ void main(){
  vec3 dayRim=mix(vec3(1.,.93,.76), paint, fresnelTint);
  vec3 nightRim=mix(vec3(.44,.74,.90), vec3(1.,.86,.48), step(0.5, metal)*(1.-step(1.5, metal)) + step(5.5, metal)*(1.-step(6.5, metal)));
  vec3 fresnelCol=mix(dayRim, nightRim, night*.75);
- if(metal>6.5 && metal<7.5)fresnelCol*=.32;
- vec3 color=paint*surf*(.26+.80*d+.24*max(0.,dot(n,Q))+sss)+sssTint+vec3(1.,.91,.7)*(spec*specGain+bounce*.30)+rim*fresnelCol*(metal>5.5&&metal<6.5?.72:mix(.44,.58,night));
+ if(metal<.5)fresnelCol*=.38;
+ vec3 color=paint*surf*(.26+.80*d+.24*max(0.,dot(n,Q))+sss)+sssTint+vec3(1.,.91,.7)*(spec*specGain+bounce*.30)+rim*fresnelCol*(metal>5.5&&metal<6.5?.72:mix(.36,.44,night));
  if(metal>5.5 && metal<6.5)color+=vec3(.30,.20,.06)*mix(.38,.92,night);
  // Grazing light through foliage. Tarnished metal has a cooler low reflection
  // and a narrow warm edge. Keep these separate from the lights of named people.
@@ -1248,14 +1494,20 @@ void main(){
  vec3 sky=mix(vec3(.77,.85,.85),vec3(.32,.68,.94),night);
  float open=1.-shade*.72;
  if(leaf){
-   color*=vec3(.90,.94,.92)*(.84+.19*d);
+   color*=vec3(.85,.94,.86)*(.85+.16*d);
    color+=open*(vec3(.99,.74,.28)*west*west*.38+sky*east*.36);
  } else if(metal<7.5) {
    vec3 refl=reflect(vec3(0.,0.,-1.),n);
    float shine=smoothstep(.72,.99,dot(refl,normalize(vec3(-.44,.47,.77))));
-   float polished=metal<.5?.24:metal>6.5?.39:.89;
+   float polished=metal<.5?.13:metal>6.5?.39:.89;
    color=color*(.85+.08*d)+open*(sky*(.18*east+.16*rim)+
      polished*vec3(1.,.79,.45)*(shine*.47+west*rim*.53));
+ }
+ // Slim veins follow the local frame of each coloured bough.
+ if(!leaf && metal>1.5 && metal<5.5){
+   float vein=abs(leafCoord.x+2.);
+   float strip=1.-smoothstep(.025,.069+min(.3,fwidth(vein)),vein);
+   color+=strip*mix(vec3(.94,.65,.27),vec3(.86,.95,.87),step(metal,3.5))*(.22+.33*d);
  }
  // Interactive GPU golden lantern glow on focused / hovered node & adjacent collar
  if(uFocusOn>.5){
@@ -1296,7 +1548,7 @@ void main(){
   color+=falloff*(vec3(1.,.53,.1)*1.25+vec3(.78,.7,.41)*rim);
  }
  // Soft occlusion under the canopy, warm indirect bounce, red ochre bole under gold leaf, and highlight shoulder.
- float cavity=shade*(metal>8.5?.14:(metal>5.5 && metal<6.5?.22:.60));
+ float cavity=shade*(metal<0.5?.37:metal>8.5?.14:(metal>5.5 && metal<6.5?.22:.60));
  vec3 boleTint=(metal>.5 && metal<1.5) || (metal>5.5 && metal<6.5) ? vec3(.34,.11,.05) : vec3(.14,.09,.055);
  color=color*(1.-cavity)+paint*boleTint*cavity;
  color*=mix(.98,1.10,night);
@@ -1305,7 +1557,14 @@ void main(){
  float fog=smoothstep(.15,4.6,-depth);
  vec3 fogTone=mix(vec3(.96,.92,.82),vec3(.07,.19,.25),night);
  color=mix(color,fogTone,fog*.55);
+ if(metal<.5 && local.y< -2.6){
+    float above=smoothstep(-3.43,-2.58,local.y);
+    color=mix(color*.56,color,above);
+ }
  float alpha=1.-fog*.20;
+ if(leaf && local.y< -2.78){
+   alpha*=.76*smoothstep(-1.,-.8,frame.w+viewDir(worldPos).y*frame.y/(1.-depth/23.));
+ }
  outColor=vec4(color*alpha,alpha);
 }`;
 
@@ -1393,6 +1652,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
   } = mesh;
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
+  if (model.mounds?.length) canvas.dataset.base = model.portable ? 'turntable' : 'valley';
   el.prepend(canvas);
   const ratio = Math.min(2, Math.max(1.45, devicePixelRatio));
   canvas.width = Math.round(w * ratio);
@@ -1402,39 +1662,89 @@ function renderer(el, mesh, w, h, dark, yScale) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return { draw() {}, destroy() {} };
     ctx.scale(ratio, ratio);
-    const palette = ['#8f5c29', '#eab949', '#2b7554', '#247591', '#bf5747', '#a86e2e'];
+    const palette = ['#765032', '#eab949', '#2b7554', '#247591', '#bf5747', '#a86e2e'];
     return {
-      draw({ project, scale }) {
+      draw({ project, scale, st }) {
         ctx.clearRect(0, 0, w, h);
+        for (const m of model.mounds || []) {
+          const p = project(m);
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.scale(scale, scale * clamp(0.24 + Math.abs(st) * 0.74, 0.22, 1.1));
+          const g = ctx.createRadialGradient(0, 0, 0.25, 0, 0, model.portable ? 2 : 4.7);
+          g.addColorStop(0, dark ? '#050d13' : '#563d20');
+          if (model.portable) {
+            g.addColorStop(1, '#335458');
+            ctx.strokeStyle = '#e2bc6f';
+            ctx.lineWidth = 0.07;
+          } else g.addColorStop(1, dark ? '#10273200' : '#ad854400');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, 0, model.portable ? 2 : 4.7, 0, Math.PI * 2);
+          ctx.fill();
+          if (model.portable) ctx.stroke();
+          ctx.restore();
+        }
         const sorted = model.limbs
-          .map((l) => ({ ...l, pts: l.arr.map(([x, y, z]) => project([x, y * yScale, z])) }))
+          .filter((l) => leafCount || l.width > 0.026 || l.detail === 6)
+          .map((l) => ({ ...l, pts: l.arr.map(project) }))
           .sort((a, b) => a.pts[0].z - b.pts[0].z);
+        ctx.lineCap = 'round';
         for (const l of sorted) {
           ctx.strokeStyle = palette[l.mat];
-          ctx.beginPath();
-          for (const v of l.pts) ctx.lineTo(v.x, v.y);
-          ctx.lineWidth = Math.max(0.6, l.width * scale);
-          ctx.stroke();
+          const n = l.pts.length - 1;
+          const steps = l.width < 0.024 ? 1 : Math.min(n, 14);
+          for (let i = 0; i < steps; i++) {
+            const start = Math.floor((i * n) / steps),
+              end = Math.floor(((i + 1) * n) / steps);
+            ctx.beginPath();
+            for (let j = start; j <= end; j++) ctx.lineTo(l.pts[j].x, l.pts[j].y);
+            ctx.lineWidth = Math.max(
+              0.56,
+              1.74 * scale * (l.width + ((l.end - l.width) * (i + 0.5)) / steps),
+            );
+            ctx.stroke();
+          }
         }
-        for (const { p, delta, mat } of model.leaves) {
-          const sp = [p[0], p[1] * yScale, p[2]];
-          const a = project(sp),
-            b = project([sp[0] + delta[0], sp[1] + delta[1] * yScale, sp[2] + delta[2]]);
-          ctx.fillStyle = palette[mat];
-          ctx.beginPath();
-          ctx.ellipse(
-            a.x,
-            a.y,
-            Math.abs(b.x - a.x) * 0.54,
-            scale * 0.025,
-            Math.atan2(b.y - a.y, b.x - a.x),
-            0,
-            Math.PI * 2,
-          );
-          ctx.fill();
-        }
-        for (const { p, size } of model.points) {
-          const a = project([p[0], p[1] * yScale, p[2]]);
+        if (leafCount)
+          for (const { p, delta, mat } of model.leaves) {
+            const a = project(p),
+              b = project(p.map((q, i) => q + delta[i]));
+            ctx.fillStyle = palette[mat];
+            ctx.beginPath();
+            ctx.ellipse(
+              a.x,
+              a.y,
+              Math.abs(b.x - a.x) * 0.54,
+              scale * 0.025,
+              Math.atan2(b.y - a.y, b.x - a.x),
+              0,
+              Math.PI * 2,
+            );
+            ctx.fill();
+          }
+        for (const { p, size, name } of model.points) {
+          const a = project(p);
+          if (model.summit && name === 'jesus') {
+            ctx.save();
+            ctx.translate(a.x, a.y);
+            const d = (scale * size) / (1 - a.z / 23);
+            ctx.scale(d, d);
+            const gold = ctx.createLinearGradient(-1, 0, 1, 0);
+            gold.addColorStop(0, '#a7601b');
+            gold.addColorStop(0.4, '#ffe395');
+            gold.addColorStop(1, '#af671e');
+            ctx.fillStyle = gold;
+            ctx.strokeStyle = '#94571b';
+            ctx.lineWidth = 0.06;
+            const emblem = new Path2D(
+              'M-.81 .41 L-1 -.73 Q-.6 .55 -.43 -.6 Q0 .74 .43 -.6 Q.6 .55 1 -.73 L.81 .41 Q0 .61 -.81 .41 Z',
+            );
+            ctx.fill(emblem);
+            ctx.stroke(emblem);
+            ctx.restore();
+            continue;
+          }
           ctx.fillStyle = palette[1];
           ctx.beginPath();
           ctx.arc(a.x, a.y, size * scale, 0, Math.PI * 2);
@@ -1498,9 +1808,9 @@ function renderer(el, mesh, w, h, dark, yScale) {
     gl.bindVertexArray(tubeVao);
     const tubeVBO = makeBuf(gl.ARRAY_BUFFER, verts);
     const tubeEBO = makeBuf(gl.ELEMENT_ARRAY_BUFFER, indices);
-    [3, 3, 1].forEach((sz, i) => {
+    [3, 3, 1, 2].forEach((sz, i) => {
       gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, sz, gl.FLOAT, false, 28, i * 12);
+      gl.vertexAttribPointer(i, sz, gl.FLOAT, false, 36, i === 3 ? 28 : i * 12);
     });
 
     // 2. Instanced Leaves VAO
@@ -1942,36 +2252,6 @@ function familyKey(id, c) {
   );
 }
 
-// The same plinth and projected footprint are used on the opening spread and the tree.
-function mountGround(stage, model) {
-  const ground = model.mounds.map(() => {
-    const shadow = document.createElement('div');
-    shadow.className = 'ground';
-    stage.prepend(shadow);
-    return shadow;
-  });
-  return (project, scale, yScale, st, ct) => {
-    model.mounds.forEach(([mx, my, mz], i) => {
-      const level = my - 0.327;
-      const foot = project([mx, level, mz]);
-      const radius = (scale * 2.41) / (1 - foot.z / 23);
-      const flatten = Math.abs(st - (level * yScale * ct) / (23 - foot.z));
-      const wid = radius * 1.39,
-        high = radius * (flatten * 1.19 + 0.062);
-      ground[i].style.transform =
-        'translate(' +
-        (foot.x + radius * 0.05) +
-        'px,' +
-        (foot.y + radius * 0.018) +
-        'px) scale(' +
-        wid +
-        ',' +
-        high +
-        ')';
-      ground[i].style.opacity = String(clamp((flatten + 0.05) * 4, 0.16, 1));
-    });
-  };
-}
 function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   const dark = theme === 'dark',
     tiny = w < 620;
@@ -1980,6 +2260,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   const temporal = timelineActive || femaleLayer;
   const mesh = getTessellatedCached(id, c);
   const model = mesh.model;
+  if (!model.portable) c.tilt = Math.max(-0.04, c.tilt);
   stage.replaceChildren();
   const overlay = document.createElement('div');
   overlay.className = 'callouts';
@@ -2285,7 +2566,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     });
   }
   measureNames();
-  const contact = mountGround(stage, model);
+
   const compactCompare = counter && w <= 890 && h > 260;
   const reserved =
     counter && !compactCompare
@@ -2382,7 +2663,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       }
       scale /= fit;
     }
-    contact(project, scale, yScale, st, ct);
+
     const focusTarget = hoverName || id || null;
     const focusPt = focusTarget ? model.points.find((m) => m.name === focusTarget)?.p || null : null;
     const pathVec = new Float32Array(48);
@@ -2439,7 +2720,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         ? steps.map((ids) => ids[Math.round(((c.position ?? 1) / 42) * (ids.length - 1))])
         : pathIds || [];
     if (counter)
-      for (const m of sorted.filter((m) => highlights.includes(m.name))) {
+      for (const m of sorted.filter((m) => highlights.includes(m.name) && m.name !== 'jesus')) {
         const { x, y } = project(m.p);
         marks +=
           '<circle cx="' +
@@ -2467,6 +2748,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
             '" fill="none" stroke="var(--wine)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>';
         }
         for (const [k, pt] of pts.entries()) {
+          if (model.summit && pathIds[k] === 'jesus') continue;
           const endPt = k === 0 || k === pts.length - 1;
           if (endPt) {
             marks +=
@@ -2528,6 +2810,12 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         if (Math.abs(dr) > 0.75) return dr;
         return joints[ib].z - joints[ia].z;
       });
+    if (model.summit) {
+      const apex = model.points.find((m) => m.name === 'jesus'),
+        p = project(apex.p);
+      const d = (scale * apex.size) / (1 - p.z / 23);
+      blocked.push({ x: p.x, y: p.y, bw: 2 * d + 6, bh: 1.85 * d + 6 });
+    }
     for (const i of labelOrder) {
       const m = sorted[i],
         el = nodes[i],
@@ -2541,49 +2829,17 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         el.hidden = true;
         continue;
       }
-      if (temporal)
+      if (temporal && !(model.summit && m.name === 'jesus'))
         marks +=
           '<circle cx="' +
           p.x +
           '" cy="' +
           p.y +
           '" r="13" stroke="var(--green)" stroke-width="1.5" fill="url(#halo)"/>';
-      if (m.rank > 0 && !temporal) {
-        const glow = (m.name === 'jesus' && !id ? 33 : big ? 20 : 8) * Math.min(1, usableH / 340);
+      const summit = model.summit && m.name === 'jesus';
+      if (m.rank >= 4 && !temporal && !summit) {
+        const glow = (big ? 14 : 6) * Math.min(1, usableH / 340);
         marks += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + glow + '" fill="url(#halo)"/>';
-        if (m.name === 'jesus' && !id) {
-          const mr = Math.min(1, usableH / 380);
-          marks +=
-            '<ellipse cx="' +
-            p.x.toFixed(1) +
-            '" cy="' +
-            p.y.toFixed(1) +
-            '" rx="' +
-            (19 * mr).toFixed(1) +
-            '" ry="' +
-            (29 * mr).toFixed(1) +
-            '" fill="none" stroke="var(--gold)" stroke-width="1.2" opacity="0.65"/>' +
-            '<ellipse cx="' +
-            p.x.toFixed(1) +
-            '" cy="' +
-            p.y.toFixed(1) +
-            '" rx="' +
-            (25 * mr).toFixed(1) +
-            '" ry="' +
-            (37 * mr).toFixed(1) +
-            '" fill="none" stroke="var(--gold)" stroke-width="0.7" stroke-dasharray="3 4" opacity="0.5"/>';
-          for (let j = 0; j < 24; j++) {
-            const a = (j * Math.PI) / 12,
-              l = (j % 6 === 0 ? 36 : j % 2 ? 14 : 22) * mr,
-              dx = Math.sin(a),
-              dy = Math.cos(a);
-            marks += line(
-              'M' + (p.x + dx * 4) + ' ' + (p.y + dy * 4) + 'l' + dx * l + ' ' + dy * l,
-              'var(--gold)',
-              'twig',
-            );
-          }
-        }
       }
       if (
         !highlights.includes(m.name) &&
@@ -2605,7 +2861,11 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       const dir = p.x >= ox ? 1 : -1;
       let rect;
       const alongMargin = !id && !c.chapter && w >= 560 && usableH < 300 && c.z < 1.2;
-      const gap = alongMargin ? 4.65 * scale : (big ? (tiny ? 12 : 26) : tiny ? 8 : 15) + scale * m.size;
+      const gap = summit
+        ? 15 + (scale * m.size) / (1 - p.z / 23)
+        : alongMargin
+          ? 4.65 * scale
+          : (big ? (tiny ? 12 : 26) : tiny ? 8 : 15) + scale * m.size;
       const left = reserved ? reserved - 10 : 2;
       const side = Math.abs(p.x - ox) < scale * 0.45 ? (i % 2 ? 1 : -1) : dir;
       const center = id === m.name && model.points.length > 4;
@@ -2678,9 +2938,9 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         if (
           blocked.some(
             (r) =>
-              throughLabel(r, p, end) ||
-              throughLabel(candidate, r.from, r.end) ||
-              segCross(p, end, r.from, r.end),
+              !summit &&
+              (throughLabel(r, p, end) ||
+                (r.from && (throughLabel(candidate, r.from, r.end) || segCross(p, end, r.from, r.end)))),
           )
         )
           continue;
@@ -2692,11 +2952,12 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         continue;
       }
       const { x, y, end } = rect;
-      blocked.push(rect);
+      blocked.push(summit ? { x, y, bw, bh } : rect);
       count++;
       el.hidden = false;
       el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%)';
 
+      if (summit) continue;
       marks += line(
         'M' + p.x + ' ' + p.y + 'L' + end.x + ' ' + end.y,
         big ? 'var(--gold)' : 'var(--muted)',
@@ -2713,7 +2974,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         (dark ? '#fff7c5' : '#ffefb0') +
         '" stroke="#b48136"/>';
     }
-    if (hoverName) {
+    if (hoverName && !(model.summit && hoverName === 'jesus')) {
       const hItem = visible.find((v) => v.name === hoverName);
       if (hItem) {
         marks +=
@@ -2744,33 +3005,6 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       }
     } else {
       tip.hidden = true;
-    }
-    if (!id && !c.chapter && !temporal && !pathIds?.length) {
-      const threadIds = [
-        'adam',
-        'noah',
-        'shem',
-        'abram',
-        'isaac',
-        'jacob',
-        'judah',
-        'david',
-        'solomon',
-        'jesus',
-      ];
-      const threadPts = threadIds
-        .map((tid) => joints[sorted.findIndex((s) => s.name === tid)])
-        .filter(Boolean);
-      if (threadPts.length > 2) {
-        const dThread = threadPts
-          .map((pt, idx) => (idx ? 'L' : 'M') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1))
-          .join(' ');
-        marks =
-          '<path class="goldenThread" d="' +
-          dThread +
-          '" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.45"/>' +
-          marks;
-      }
     }
     if (compassEl) {
       const deg = Math.round(((((c.yaw * 180) / Math.PI) % 360) + 360) % 360);
