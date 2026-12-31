@@ -142,6 +142,12 @@ function grove(id, chapter, layer, portable) {
     // Keep daylight above the high sprays when seen side-on. The crown
     // stays at its real depth. Only new foliage follows this soft profile.
     const cap = 3.06 - 0.039 * radial + 0.055 * wind;
+    // Leave skylights in the upper boughs when viewed across the trunk.
+    // Compress inward growth, then incline whole shoots toward open air.
+    // No named joint, seed, or branch of the family graph moves.
+    const upper = !id && !chapter && pos[1] > 0.85;
+    const inset = upper ? Math.max(0, 1 - Math.abs(pos[2]) / 2.45) : 0;
+    const lean = Math.sign(pos[2]) * inset * 0.59;
     const high = !id && !chapter && pos[1] > 1.65;
     const bendTip = (y) => {
       if (!high || y <= cap - 0.44) return y;
@@ -151,11 +157,12 @@ function grove(id, chapter, layer, portable) {
     for (let k = 0; k < number; k++) {
       const angle = axis + (k === 0 ? 0 : (k % 2 ? 1 : -1) * (0.44 + 0.27 * k)) + (rand() - 0.5) * 0.49;
       const side = Math.cos(angle - facing);
-      const len = size * (0.5 + 0.45 * rand()) * (k === 0 ? 1.32 : 1 + side * 0.11);
+      const growth = 1 - inset * (k === 0 ? 0.11 : 0.38 - 0.11 * spread);
+      const len = size * growth * (0.5 + 0.45 * rand()) * (k === 0 ? 1.32 : 1 + side * 0.11);
       const rise = rand();
       const base = k === 0 || k % 4 === 0 ? pos : leader[1 + ((k * 3) % 5)];
       const dx = Math.cos(angle) * len + size * (0.14 + 0.1 * wind),
-        dz = Math.sin(angle) * len,
+        dz = (Math.sin(angle) + lean) * len,
         dy = (0.11 + rise * 0.76 - (side + 0.39) * weight * 0.55 + (k === 0 ? 0.19 : 0)) * size;
       const tip = [base[0] + dx, base[1] + dy, base[2] + dz];
       const archHeight = size * (0.2 + 0.22 * weight + 0.08 * wind);
@@ -172,10 +179,13 @@ function grove(id, chapter, layer, portable) {
       for (let j = 1; j <= 9; j++) {
         const pAt = twig[Math.min(8, j)];
         const turn = (j % 2 ? 1 : -1) * (0.42 + rand() * 0.89) * (j === 9 ? 0.24 : 1);
-        const l = size * (0.32 + rand() * 0.235) * (j > 7 ? 0.81 : 1);
+        const l = size * growth * (0.32 + rand() * 0.235) * (j > 7 ? 0.81 : 1);
         const lift = rand() * 0.74 + rise * 0.41 - 0.07 - ((0.39 + weight * 0.29) * j) / 9;
         const tint = rand();
         function blade(a, size, slope, tone) {
+          // Shaded inner nodes carry fewer leaves. Keep the exposed
+          // terminals, and do not consume a different random sequence.
+          if (j < 6 && inset > 0.32 && (k + j) % 3 === 1) return;
           leaves.push({
             p: pAt,
             delta: [
@@ -513,6 +523,10 @@ function grove(id, chapter, layer, portable) {
     // opening under the crown. They have no named joints of their own.
     function fan(base, end, mat, size, dir) {
       const saved = seed;
+      if (end[1] > 0.85) {
+        const sweep = Math.sin(end[2] * 2.6 + dir * 0.81);
+        end = [end[0], end[1] + sweep * 0.23, end[2] * 1.18 + Math.sign(end[2]) * 0.41];
+      }
       const arm = arch(base, end, mat, 0.047, size, 0.21);
       const [x, y, z] = end;
       arch(arm[14], [x + dir * 0.37, y - 0.23, z + 0.46], mat, 0.025, size * 0.79, 0.14);
@@ -812,7 +826,14 @@ function grove(id, chapter, layer, portable) {
           v === 'joseph' || v === 'judah' || v === 'levi' || v === 'dan' ? 9.5 : 9,
           upper.length > 5 ? '' : interpretation(e) ? 'Толкование' : label(e, v),
         );
-        if (tiers) joint.arm = j % 2 ? 1 : -1;
+        // The child's twig can be grafted halfway up a shared limb. Record
+        // actual spline indices so the light stops before the next sibling.
+        joint.approach = new Map([[bearing, bearing.length - 1]]);
+        if (tiers) {
+          joint.arm = j % 2 ? 1 : -1;
+          const graft = spine.indexOf(origin);
+          if (graft > 0) joint.approach.set(spine, graft);
+        }
       });
     });
     if (!upper.length) {
@@ -1091,14 +1112,27 @@ function tessellate(model, bare = false) {
   // crossings cannot turn a neighbour into part of the trace.
   const owners = new Map(points.map((pt) => [pt.p, pt.name]));
   const traces = new Map();
+  const grafts = new Map();
+  for (const pt of points) {
+    if (!pt.approach) continue;
+    for (const [arr, stop] of pt.approach) {
+      if (!grafts.has(arr)) grafts.set(arr, []);
+      grafts.get(arr).push([pt.name, stop]);
+    }
+  }
   for (const l of limbs) {
     const k = l.detail || 8;
     if (l.width > 0.026) {
+      for (const [name, stop] of grafts.get(l.arr) || []) {
+        const span = traces.get(name) || [];
+        span.push(vCount, vCount + k * (stop + 1));
+        traces.set(name, span);
+      }
       for (let j = 1; j < l.arr.length; j++) {
         const name = owners.get(l.arr[j]);
         if (!name) continue;
         const span = traces.get(name) || [];
-        if (span.length < 4) span.push(vCount, vCount + k * (j + 1));
+        if (span.length < (model.summit ? 4 : 6)) span.push(vCount, vCount + k * (j + 1));
         traces.set(name, span);
       }
     }
@@ -1465,6 +1499,7 @@ layout(location=1) in vec3 normal;
 layout(location=2) in float kind;
 layout(location=3) in vec2 grain;
 uniform highp ivec4 uWood;
+uniform highp ivec2 uTwig;
 uniform vec4 orbit;
 uniform vec4 frame;
 uniform float yScale;
@@ -1484,7 +1519,8 @@ void main(){
  vec3 q=camera(sp);
  depth=q.z;
  onBough=((gl_VertexID>=uWood.x && gl_VertexID<uWood.y) ||
-   (gl_VertexID>=uWood.z && gl_VertexID<uWood.w)) ? 1. : 0.;
+   (gl_VertexID>=uWood.z && gl_VertexID<uWood.w) ||
+   (gl_VertexID>=uTwig.x && gl_VertexID<uTwig.y)) ? 1. : 0.;
  float d=1.-q.z/23.;
  gl_Position=vec4(q.xy*frame.xy+frame.zw*d,-q.z*.088,d);
  N=camera(vec3(normal.x,normal.y/yScale,normal.z)); worldPos=sp; metal=kind; leafCoord=vec2(-2.,0.)+grain;
@@ -2002,6 +2038,13 @@ void main(){
  color=min(color,vec3(.76))+.24*(1.-exp(-4.15*excess));
  float fog=smoothstep(.02,4.35,-depth);
  vec3 fogTone=mix(vec3(.96,.92,.82),vec3(.07,.19,.25),night);
+ // Aerial perspective across the upper sprays. Far leaves lose
+ // contrast first, leaving lit wood and the nearest shoots legible.
+ if(leaf){
+   float farSpray=smoothstep(-.40,1.3,local.y)*(1.-smoothstep(-2.6,2.,depth));
+   color*=mix(vec3(1.),mix(vec3(.86,.91,.94),vec3(.62,.72,.81),night),farSpray);
+   fog+=farSpray*.52*(1.-fog);
+ }
  color=mix(color,fogTone,fog*mix(.54,.42,night));
  if(metal<.5 && local.y< -2.6){
     float above=smoothstep(-3.43,-2.58,local.y);
@@ -2172,7 +2215,8 @@ function renderer(el, mesh, w, h, dark, yScale) {
           p,
           tip: p.map((v, k) => v + delta[k]),
           size: length,
-          shade: 1.65 + (delta[1] / length) * 1.15 - (delta[0] / length) * 0.54 + 0.91 * Math.sin(13 * i + 0.3),
+          shade:
+            1.65 + (delta[1] / length) * 1.15 - (delta[0] / length) * 0.54 + 0.91 * Math.sin(13 * i + 0.3),
           ramp: pigment[mat],
         }))
       : [];
@@ -2264,7 +2308,8 @@ function renderer(el, mesh, w, h, dark, yScale) {
         wood.sort((a, b) => a.z - b.z);
         ctx.lineJoin = ctx.lineCap = 'round';
         for (const { l, pts } of wood) {
-          const ink = pigment[point && l.arr.indexOf(point.p) > 0 ? 1 : l.mat];
+          const graft = point?.approach?.get(l.arr);
+          const ink = pigment[graft === pts.length - 1 || (point && l.arr.indexOf(point.p) > 0) ? 1 : l.mat];
           const n = pts.length - 1;
           const width = l.width * scale;
           if (!n) continue;
@@ -2318,6 +2363,13 @@ function renderer(el, mesh, w, h, dark, yScale) {
               band(0.51, 0.57, 2);
             }
           } else band(0.05, 0.46, 3);
+          if (graft && graft < n) {
+            ctx.beginPath();
+            ctx.strokeStyle = pigment[1][3];
+            ctx.lineWidth = Math.max(1.6, width);
+            for (let i = 0; i <= graft; i++) ctx.lineTo(pts[i].x, pts[i].y);
+            ctx.stroke();
+          }
         }
         // Split a lanceolate leaf on its midrib. Small faces need just one fill.
         for (const { p, tip, size, shade, ramp } of leaves) {
@@ -2637,6 +2689,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
       night: gl.getUniformLocation(p, 'night'),
       uTime: gl.getUniformLocation(p, 'uTime'),
       uWood: gl.getUniformLocation(p, 'uWood'),
+      uTwig: gl.getUniformLocation(p, 'uTwig'),
       uFocusPos: gl.getUniformLocation(p, 'uFocusPos'),
       uFocusOn: gl.getUniformLocation(p, 'uFocusOn'),
       uAmCount: gl.getUniformLocation(p, 'uAmCount'),
@@ -2848,6 +2901,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
         gl.uniformMatrix3fv(u.sunFrame, false, gpu.light.basis);
         gl.uniform1f(u.texel, gpu.light.texel);
       }
+      if (u.uTwig) gl.uniform2i(u.uTwig, trace?.[4] || 0, trace?.[5] || 0);
       if (u.uWood) gl.uniform4i(u.uWood, trace?.[0] || 0, trace?.[1] || 0, trace?.[2] || 0, trace?.[3] || 0);
       if (u.uFocusOn) gl.uniform1f(u.uFocusOn, focus ? 1 : 0);
       if (u.uFocusPos && focus) gl.uniform3f(u.uFocusPos, focus[0], focus[1], focus[2]);
@@ -3727,6 +3781,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
     visible = joints.map((p, i) => ({ ...p, name: sorted[i].name })).sort((a, b) => b.z - a.z);
     pickGrid = new Map();
     for (const item of visible) {
+      // A filtered-out name has no hit target, even under a visible label.
+      if (temporal && !amIds.includes(item.name)) continue;
       // The rest of the tree is context while a pair is being read.
       if (pathIds && !highlights.includes(item.name) && !ends.includes(item.name)) continue;
       const gk = Math.floor(item.x / PICK_CELL) + ',' + Math.floor(item.y / PICK_CELL);
@@ -4012,7 +4068,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
         '" stroke="#b48136"/>';
     }
     tip.hidden = true;
-    if (hoverName) {
+    if (hoverName && !kinEdge(hoverName)) {
       const at = sorted.findIndex((m) => m.name === hoverName);
       const hItem = joints[at];
       if (hItem) {
@@ -4109,6 +4165,10 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
     overlay.querySelector('.joint.tracing')?.classList.remove('tracing');
     hoverName = name || null;
     showParents(hoverName);
+    if (id) {
+      const joint = hoverName && visible.find((p) => p.name === hoverName);
+      showKinPreview(hoverName, joint ? joint.y + stage.getBoundingClientRect().top : undefined);
+    }
     const i = sorted.findIndex((m) => m.name === hoverName);
     if (i >= 0) nodes[i].classList.add('tracing');
     paintNow();
@@ -4179,6 +4239,14 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
       paint();
     },
     renderNow: paintNow,
+    // app.js sends coordinates relative to the stage centre. The tree's
+    // optical centre excludes the branch menu and the comparison strip.
+    zoomAt(px, py, ratio) {
+      settle();
+      const usableH = compactCompare ? h - 102 : h;
+      c.x += (px + w / 2 - oX - c.x) * (1 - ratio);
+      c.y += (py + h / 2 - usableH * 0.495 - c.y) * (1 - ratio);
+    },
     pick,
     setHover,
     dispose() {

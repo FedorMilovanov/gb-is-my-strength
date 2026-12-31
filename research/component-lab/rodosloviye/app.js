@@ -757,6 +757,8 @@ function walkAction(action) {
 }
 
 function draw(changed = false, landing = null) {
+  releaseBranch();
+  showKinPreview(null);
   stopPull();
   if (page) {
     $('#lineage')?.remove();
@@ -852,9 +854,7 @@ function draw(changed = false, landing = null) {
                   : 'Древо поколений'
             : 'От Адама до Христа';
   const tag = id
-    ? space
-      ? 'Семья в пространстве'
-      : 'Ближайшее родство'
+    ? 'Наведите на имя, чтобы увидеть связь'
     : showKings
       ? 'Израиль и Иудея · Летопись'
       : ring
@@ -1250,7 +1250,7 @@ function zoom(f, px = 0, py = 0) {
   if (!scene) {
     c.x = px + ((c.x - px) * z) / c.z;
     c.y = py + ((c.y - py) * z) / c.z;
-  }
+  } else if (arguments.length > 1) scene.zoomAt(px, py, z / c.z);
   c.z = z;
   paint();
   writeState();
@@ -1475,7 +1475,7 @@ function familyLinks(id, links) {
   return `<nav class="familyLinks" aria-label="Близкие связи · ${short(id)}">
   ${pair(parents)}${brothers(id)}${pair(partners)}
   ${next.length > 2 ? `<details><summary>${heading} · ${next.length}${birthOrder ? ' по порядку рождения' : ''}</summary>${pair(next)}</details>` : pair(next)}
-  ${family.some(({ e }) => !verified(e)) ? '<small class="kinKey">Пунктиром отмечены связи, ожидающие сверки</small>' : ''}
+  <small class="kinKey">${family.some(({ e }) => !verified(e)) ? 'Пунктир — на сверке · ' : ''}Удерживайте имя ${view.mode === '3d' ? 'на дереве' : 'на схеме'}, чтобы увидеть связь</small>
   </nav>`;
 }
 function essay(id) {
@@ -2850,6 +2850,11 @@ document.addEventListener('keydown', (e) => {
     search();
     return;
   }
+  if (e.key === 'Escape' && !dialog.open && $('#kinPreview')) {
+    scene?.setHover(null);
+    showKinPreview(null);
+    return;
+  }
   if (!page && !dialog.open && view.atlasPath && e.key === 'Escape') {
     e.preventDefault();
     return move({ atlasPath: null }, false);
@@ -2988,12 +2993,72 @@ const point = () => {
     span: b ? Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) : 0,
   };
 };
+// Read the edge, never the first mention of a person or a nearby name in a list.
+function kinEdge(name) {
+  return view.id && name && index.get(view.id)?.find((step) => step.id === name && !conflict(step.e))?.e;
+}
+function showKinPreview(name, pointY) {
+  const prior = $('#kinPreview');
+  const e = kinEdge(name);
+  if (!e && !prior) return;
+  if (e && prior?.dataset.peer === name) return;
+  prior?.remove();
+  for (const el of stage.querySelectorAll('.kinPeer')) el.classList.remove('kinPeer');
+  if (!e) return;
+  const panel = document.createElement('div');
+  panel.id = 'kinPreview';
+  panel.dataset.peer = name;
+  panel.setAttribute('role', 'status');
+  panel.setAttribute('aria-atomic', 'true');
+  const field = $('#field');
+  const boundary = field.getBoundingClientRect();
+  const related = Array.from(stage.querySelectorAll('[data-person]')).filter(
+    (el) => el.dataset.person === name || el.dataset.person === view.id,
+  );
+  for (const el of related) el.classList.add('kinPeer');
+  if (!scene) {
+    const trace = Array.from(stage.querySelectorAll('[data-kin-trace]')).find(
+      (p) => p.dataset.kinTrace === name,
+    );
+    trace?.classList.add('kinPeer');
+  }
+  const anchor = related.find((el) => el.dataset.person === name && el.getClientRects().length);
+  const y = pointY ?? anchor?.getBoundingClientRect().top ?? boundary.top;
+  const narrow = boundary.width < 720;
+  const shortField = boundary.height < 500;
+  panel.classList.toggle('slim', shortField);
+  panel.classList.toggle('narrow', narrow);
+  panel.classList.toggle('below', y < boundary.top + (narrow ? boundary.height / 2 : 104));
+  panel.classList.toggle('uncertain', !verified(e) || interpretation(e));
+  const person = (key) =>
+    '<div><strong>' + short(key) + '</strong><span>' + escapeHTML(label(e, key)) + '</span></div>';
+  const ref = e.evidence.refs[0];
+  const mark = interpretation(e) ? '†' : e.kind === 'legal-parent' ? '□' : e.role === 'mother' ? '◇' : '·';
+  field.append(panel);
+  panel.innerHTML =
+    person(e.from) +
+    '<i aria-hidden="true">' +
+    mark +
+    '</i>' +
+    person(e.to) +
+    '<small>' +
+    (ref ? escapeHTML(ref) + ' · ' : '') +
+    escapeHTML(status(e)) +
+    '</small>';
+}
+stage.addEventListener('pointerover', (e) => {
+  if (!scene && view.id && e.pointerType !== 'touch' && !fingers.size)
+    showKinPreview(e.target.closest('[data-person]')?.dataset.person, e.clientY);
+});
 // A stationary hold previews a bough. A normal tap still opens the person.
 let branchHold = 0,
   heldBranch = false;
 function releaseBranch() {
   clearTimeout(branchHold);
-  if (heldBranch) scene?.setHover?.(null);
+  if (heldBranch) {
+    scene?.setHover(null);
+    showKinPreview(null);
+  }
   heldBranch = false;
 }
 stage.addEventListener('pointerdown', (e) => {
@@ -3013,16 +3078,18 @@ stage.addEventListener('pointerdown', (e) => {
   gesture = point();
   clickOff = fingers.size > 1;
   releaseBranch();
-  if (scene && e.pointerType === 'touch' && !clickOff) {
+  if ((scene || view.id) && e.pointerType === 'touch' && !clickOff) {
     const current = scene;
     const rect = stage.getBoundingClientRect();
     const name =
-      e.target.closest('.joint')?.dataset.person || scene.pick(e.clientX - rect.left, e.clientY - rect.top);
-    if (name)
+      e.target.closest('[data-person]')?.dataset.person ||
+      scene?.pick(e.clientX - rect.left, e.clientY - rect.top);
+    if (name && (!view.id || kinEdge(name)))
       branchHold = setTimeout(() => {
         if (current !== scene || !fingers.has(e.pointerId) || clickOff) return;
         heldBranch = clickOff = true;
-        scene.setHover(name);
+        if (current) current.setHover(name);
+        else showKinPreview(name, e.clientY);
       }, 350);
   }
 });
@@ -3082,6 +3149,7 @@ for (const event of ['pointerup', 'pointercancel'])
 stage.addEventListener('pointerleave', () => {
   stage.style.cursor = '';
   scene?.setHover?.(null);
+  showKinPreview(null);
 });
 stage.addEventListener(
   'wheel',
@@ -3105,6 +3173,7 @@ stage.addEventListener('scroll', () => {
 });
 stage.addEventListener('focusin', (e) => {
   if (pointerClicking) return;
+  if (!scene && view.id) showKinPreview(e.target.closest('[data-person]')?.dataset.person);
   const joint =
     scene && e.target.closest('.joint[data-person], .eraRuler [data-person], .exhibit [data-person]');
   if (joint) scene.setHover?.(joint.dataset.person);
@@ -3116,7 +3185,10 @@ stage.addEventListener('focusin', (e) => {
   }
 });
 stage.addEventListener('focusout', (e) => {
-  if (scene && (!e.relatedTarget || !stage.contains(e.relatedTarget))) scene.setHover?.(null);
+  if (view.id && !scene) showKinPreview(null);
+  const next = e.relatedTarget;
+  if (scene && (!next || !stage.contains(next) || (view.id && !next.closest?.('.joint'))))
+    scene.setHover?.(null);
 });
 for (const i of document.querySelectorAll('i[data-icon]')) i.innerHTML = icon(i.dataset.icon);
 $('#seal').innerHTML = treeSeal();

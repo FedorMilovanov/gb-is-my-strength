@@ -1783,3 +1783,135 @@ main.readerExpanded:has(.kinHeader) .land {
     inset-block: -2px;
   }
 }
+
+/* A held relative is a two-person reading, outside the camera transform. */
+.detail #stage [data-person] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#kinPreview {
+  position: absolute;
+  z-index: 18;
+  inset: 5px 0 auto;
+  width: min(394px, 100% - 14px);
+  margin-inline: auto;
+  padding: 9px 10px 7px;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(22px, 10vw, 55px) minmax(0, 1fr);
+  align-items: center;
+  text-align: center;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 15px;
+  box-shadow: 0 4px 24px #130a002b;
+}
+#kinPreview.below {
+  inset-block: auto 5px;
+}
+#kinPreview strong {
+  display: block;
+  font: 600 clamp(14px, 4vw, 18px) / 1.32 var(--serif);
+  overflow-wrap: anywhere;
+}
+#kinPreview span {
+  font: 600 12px/1.35 var(--ui);
+  color: var(--green);
+}
+#kinPreview i {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--green);
+  font: 18px/1 var(--serif);
+}
+#kinPreview i::before,
+#kinPreview i::after {
+  content: '';
+  border-block-start: 1.5px solid currentColor;
+  flex: 1;
+}
+#kinPreview.uncertain i::before,
+#kinPreview.uncertain i::after {
+  border-block-start-style: dashed;
+}
+#kinPreview small {
+  grid-column: 1 / -1;
+  margin-top: 5px;
+  color: var(--muted);
+  font: 500 12px/1.35 var(--ui);
+}
+#kinPreview.uncertain :is(span, i, small) {
+  color: var(--gold);
+}
+#field:has(#kinPreview:not(.below)) #mast :is(h1, .eyebrow),
+#field:has(#kinPreview.below) #legend {
+  visibility: hidden;
+}
+#field:has(#kinPreview.narrow:not(.below)) #mast,
+#field:has(#kinPreview:not(.below)) #mast .branchKey,
+#field:has(#kinPreview.narrow.below) #lens {
+  visibility: hidden;
+}
+#kinPreview.slim {
+  padding: 4px 6px;
+  border-radius: 10px;
+  line-height: 1;
+}
+#kinPreview.slim :is(small, span) {
+  font-size: 11px;
+}
+#kinPreview.slim small {
+  margin-top: 2px;
+}
+#kinPreview.slim strong {
+  font-size: 14px;
+}
+#kinPreview.slim:not(.narrow) {
+  width: min(458px, 100% - 212px);
+  grid-template-columns: 1fr 30px 1fr 1.15fr;
+  inset-block-start: 2px;
+}
+#kinPreview.slim:not(.narrow).below {
+  inset-block: auto 2px;
+}
+#kinPreview.slim:not(.narrow) small {
+  grid-column: 4;
+  padding-inline: 5px;
+  border-inline-start: 1px solid var(--rule);
+}
+.chart .kinStroke {
+  display: none;
+  pointer-events: none;
+}
+@media screen {
+  #field:has(#kinPreview) #stage :is(.joint, .seat):not(.kinPeer),
+  #field:has(#kinPreview) #stage .chart > g:has(+ g[data-person]:not(.kinPeer)) {
+    opacity: 0.59;
+  }
+  #field:has(#kinPreview) #stage .world .chart :is(.wire, .dot):not(.kinPeer) {
+    opacity: 0.26;
+  }
+  #field #stage .chart .kinStroke.kinPeer {
+    display: block;
+    color: var(--gold);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-width: 2.6;
+  }
+  #field #stage .chart .kinStroke.kinPeer.waiting {
+    stroke-dasharray: 4 5;
+  }
+  #field #stage .chart g.kinPeer .hit {
+    stroke: var(--gold);
+    fill: var(--shade);
+    stroke-width: 1.7;
+  }
+}
+@media print {
+  #kinPreview {
+    display: none;
+  }
+}

@@ -585,6 +585,16 @@ function family(w, h, id) {
     children.sort((a, b) => sons.indexOf(a.id) - sons.indexOf(b.id));
   }
   const fs = mobile ? Math.min(15, w * 0.04) : Math.min(18, w * 0.026);
+  // Retrace the actual connector, including only this child's share of
+  // a horizontal bus. Do not infer the path from label positions.
+  const trace = (key, path) =>
+    '<path class="wire kinStroke ' +
+    connection(id, key) +
+    '" aria-hidden="true" data-kin-trace="' +
+    key +
+    '" d="' +
+    path +
+    '"/>';
   function twig(t, xx, yy, ex, ey, c, width, from, sub) {
     let cl = connection(id, t.id),
       py = (y + ey) / 2;
@@ -592,7 +602,7 @@ function family(w, h, id) {
       from === 'mate'
         ? 'M' + mid + ' ' + y + ' H' + ex
         : 'M' + mid + ' ' + y + ' C' + mid + ' ' + py + ' ' + ex + ' ' + py + ' ' + ex + ' ' + ey;
-    s += line(join, c, cl) + dot(ex, ey, c);
+    s += line(join, c, cl) + trace(t.id, join) + dot(ex, ey, c);
     if (t.e.kind === 'legal-parent') {
       const mx = (mid + ex) / 2;
       s +=
@@ -733,6 +743,10 @@ function family(w, h, id) {
         const wireTone = motherKey === 'leah' ? blue : motherKey === 'rachel' ? green : gold;
         s +=
           line('M' + ax + ' ' + yy + 'h' + Math.max(7, slot * 0.102), wireTone, connection(id, t.id)) +
+          trace(
+            t.id,
+            'M' + mid + ' ' + y + 'V' + bus + 'H' + ax + 'V' + yy + 'h' + Math.max(7, slot * 0.102),
+          ) +
           dot(ax, yy, wireTone, 2.4);
         s += kid(
           t.id,
