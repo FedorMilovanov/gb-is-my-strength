@@ -738,6 +738,32 @@ html.dark ::highlight(gb-hl-sage)  { background-color: #4a6440; color: #f0f7ea; 
 html.dark ::highlight(gb-hl-blue)  { background-color: #35586e; color: #eaf3fb; }
 html.dark ::highlight(gb-hl-lime)  { background-color: #5d6f34; color: #f4f9e7; }
 html.dark ::highlight(gb-hl-rose)  { background-color: #7a4450; color: #fbeef0; }
+::highlight(gb-hl-underline-amber) { text-decoration: underline 1.7px #ac7825; }
+::highlight(gb-hl-underline-sage) { text-decoration: underline 1.7px #5f8747; }
+::highlight(gb-hl-underline-blue) { text-decoration: underline 1.7px #477aa3; }
+::highlight(gb-hl-underline-lime) { text-decoration: underline 1.7px #839238; }
+::highlight(gb-hl-underline-rose) { text-decoration: underline 1.7px #ad5969; }
+}
+@media screen and (forced-colors: none) {
+  /* Native paint is retained outside eligible prose and in high-contrast mode. */
+  [data-gb-ink] {
+    background-image: var(--gb-ink);
+    background-origin: border-box;
+    background-repeat: no-repeat;
+  }
+  html:root :is([data-gb-ink], [data-gb-ink] *)::highlight(gb-hl-amber),
+  html:root :is([data-gb-ink], [data-gb-ink] *)::highlight(gb-hl-sage),
+  html:root :is([data-gb-ink], [data-gb-ink] *)::highlight(gb-hl-blue),
+  html:root :is([data-gb-ink], [data-gb-ink] *)::highlight(gb-hl-lime),
+  html:root :is([data-gb-ink], [data-gb-ink] *)::highlight(gb-hl-rose),
+  html:root :is([data-gb-ink], [data-gb-ink] *)::highlight(np-w57-marker-amber),
+  html:root :is([data-gb-ink], [data-gb-ink] *)::highlight(np-w57-marker-sage),
+  html:root :is([data-gb-ink], [data-gb-ink] *)::highlight(np-w57-marker-blue),
+  html:root :is([data-gb-ink], [data-gb-ink] *)::highlight(np-w57-marker-lime),
+  html:root :is([data-gb-ink], [data-gb-ink] *)::highlight(np-w57-marker-rose) {
+    background-color: transparent;
+    color: inherit;
+  }
 }
 /* P2: цвет пометы в списке библиотеки. Точка повторяет тот же оттенок, что
  * и подсветка в тексте, и не зависит от темы — цвет это смысл, не декор. */

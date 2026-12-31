@@ -291,6 +291,18 @@
     } catch (_) {}
   }
 
+  // Match the reading line used by the TOC, even after the text reflows.
+  function sectionEnd(index) {
+    var next = sectionPositions[index + 1];
+    return next ? next.top : rootBounds.bottom;
+  }
+
+  function sectionRatio(index, y) {
+    var start = sectionPositions[index].top;
+    var span = sectionEnd(index) - start;
+    return span > 0 ? clamp((y - start) / span, 0, 1) : null;
+  }
+
   function createState() {
     if (!root) return null;
     var scrollY = Math.round(window.scrollY || window.pageYOffset || 0);
@@ -318,6 +330,7 @@
       sectionId: section.id,
       sectionTitle: section.title,
       sectionIndex: section.index,
+      sectionRatio: section.id ? sectionRatio(section.index, scrollY + readingLine) : null,
       sectionCount: section.count,
       completed: p.percent >= COMPLETE_AT,
       totalMinutes: totalMinutes,
@@ -395,6 +408,8 @@
       pageId: meta.pageId,
       title: normalizeText(input.title || document.title),
       sectionId: String(input.sectionId || ''),
+      sectionRatio: Number.isFinite(input.sectionRatio) && input.sectionRatio >= 0 && input.sectionRatio < 1
+        ? input.sectionRatio : null,
       sectionTitle: normalizeText(input.sectionTitle || ''),
       progress: clamp(progress, 0, 100),
       scrollY: Math.max(0, Math.round(Number.isFinite(scrollY) ? scrollY : 0)),
@@ -436,6 +451,7 @@
       title: normalizeText(document.title),
       sectionId: state.sectionId,
       sectionTitle: state.sectionTitle,
+      sectionRatio: state.sectionRatio,
       progress: state.progress,
       scrollY: state.scrollY,
       completed: state.completed,
@@ -498,6 +514,18 @@
     measureGeometry();
     var target = findSection(saved);
     var behavior = options.behavior || (reducedMotion() ? 'auto' : 'smooth');
+    if (target && target.id === saved.sectionId && saved.sectionRatio !== null) {
+      var index = sectionPositions.findIndex(function (entry) { return entry.element === target; });
+      if (index >= 0) {
+        var start = sectionPositions[index].top;
+        var span = sectionEnd(index) - start;
+        if (span > 0) {
+          var y = start + saved.sectionRatio * span - getReadingLine();
+          window.scrollTo({ top: clamp(y, range.start, range.end), behavior: behavior });
+          return true;
+        }
+      }
+    }
     if (target && target.scrollIntoView) {
       target.scrollIntoView({ behavior: behavior, block: 'start' });
       return true;

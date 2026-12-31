@@ -31,15 +31,17 @@
     let currentColor='amber',lastUndo=null;
     const section=document.createElement('details');
     section.id='npW57NotesDetails';section.className='np-w57-accordion';
-    section.innerHTML='<summary><span class="np-w57-summary-label">✎ Пометы <span class="np-w57-count" id="npW57NotesCount">0</span></span></summary>'+
+    section.innerHTML='<summary><span class="np-w57-summary-label"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h12M6 15l1-4L17 1l4 4-10 10-5 1zM14 4l4 4"/></svg>Пометы <span class="np-w57-count" id="npW57NotesCount">0</span></span></summary>'+
       '<div class="np-w57-detail-body">'+
-       '<p class="np-w57-tool-help">Выделите фразу в статье, чтобы сохранить помету.</p>'+
+       '<p class="np-w57-tool-help">Цвет следующего выделения</p>'+
        '<div class="np-w57-palette" role="group" aria-label="Цвет выделения" id="npW57Palette"></div>'+
        '<div id="npW57NotesStatus" role="status" aria-live="polite" class="np-w57-tool-help"></div>'+
        '<div id="npW57NoteEditor" class="np-w57-comment" hidden><label for="npW57NoteText">Заметка к выбранной цитате</label>'+
        '<textarea id="npW57NoteText" maxlength="12000" placeholder="Ваша мысль, вопрос или наблюдение"></textarea>'+
        '<div class="np-w57-note-actions"><button type="button" id="npW57SaveNote">Сохранить заметку</button>'+
        '<button type="button" id="npW57CancelNote">Отмена</button></div></div>'+
+       '<div class="np-w57-find" hidden><input type="search" aria-label="Поиск по фрагментам этой статьи" placeholder="Найти в пометах" autocomplete="off" maxlength="160" aria-controls="npW57NotesList">'+
+       '<output aria-live="polite"></output></div>'+
        '<ol id="npW57NotesList" class="np-w57-annotation-list"></ol></div>';
     rightScroll.insertBefore(section,rightScroll.firstElementChild);
     const palette=section.querySelector('#npW57Palette');
@@ -56,48 +58,10 @@
       '<button type="button" data-w57-action="underline">Подчеркнуть</button>'+
       '<button type="button" data-w57-action="quote">Цитата</button>'+
       '<button type="button" data-w57-action="note">Заметка</button>';
+    const showInk=()=>toolbar.style.setProperty('--np-w57-ink',hex[currentColor]);
+    showInk();
     document.body.append(toolbar);
-    const edgeLayer=document.createElement('div');
-    edgeLayer.id='npW57EdgeLayer';edgeLayer.setAttribute('aria-hidden','true');
-    document.body.append(edgeLayer);
-    function paintFrayedEnds(saved){
-      const fragment=document.createDocumentFragment();
-      let caps=0;
-      for(const item of saved){
-        if(item.annotation?.kind!=='marker'||item.annotation?.version!==1)continue;
-        const range=rangeById.get(item.id);
-        if(!range)continue;
-        const source=[...range.getClientRects()].filter(x=>x.width>2&&x.height>7).sort((a,b)=>a.top-b.top||a.left-b.left);
-        const lines=[];
-        for(const r of source){
-          const line=lines.find(x=>Math.abs(x.top-r.top)<4);
-          if(line){line.left=Math.min(line.left,r.left);line.right=Math.max(line.right,r.right);line.height=Math.max(line.height,r.height)}
-          else lines.push({top:r.top,left:r.left,right:r.right,height:r.height});
-        }
-        for(const line of lines){
-          if(caps>=1200)break;
-          const h=Math.max(10,Math.min(19,line.height*.61));
-          for(const side of ['start','end']){
-            const cap=document.createElement('span');
-            cap.className='np-w57-frayed-end np-w57-frayed-'+side;
-            cap.style.setProperty('--np-w57-fray-color',hex[item.annotation.color]||hex.amber);
-            cap.style.left=(window.scrollX+(side==='start'?line.left-4:line.right-3))+'px';
-            cap.style.top=(window.scrollY+line.top+(line.height-h)*.5)+'px';
-            cap.style.height=h+'px';
-            fragment.append(cap);caps++;
-          }
-        }
-        if(caps>=1200)break;
-      }
-      edgeLayer.replaceChildren(fragment);
-    }
-    let repaintFrame=0;
-    function scheduleFrayed(){
-      if(repaintFrame)return;
-      repaintFrame=requestAnimationFrame(()=>{repaintFrame=0;paintFrayedEnds(entries())});
-    }
-    new ResizeObserver(scheduleFrayed).observe(article);
-    new MutationObserver(scheduleFrayed).observe(document.body,{attributes:true,attributeFilter:['class']});
+    const scheduleFrayed=()=>window.GBReaderAnchors?.paintInk?.();
     window.GBReaderPreferences?.subscribe?.(scheduleFrayed);
     document.fonts?.ready?.then(scheduleFrayed).catch(()=>{});
     for(const color of colors){
@@ -138,7 +102,7 @@
           else CSS.highlights.delete(name);
         }
       }
-      paintFrayedEnds(entries());
+      scheduleFrayed();
       return missing;
     }
     function say(text){status.textContent=text;status.hidden=!text}
@@ -170,12 +134,31 @@
       });
       sync();host.append(toggle);
     }
+    // Filter the full saved text, including the part behind «Читать полностью».
+    // Never re-anchor or rewrite records on a search keystroke.
+    const find=section.querySelector('.np-w57-find');
+    const query=find.querySelector('input');
+    const results=find.querySelector('output');
+    const searchable=new WeakMap();
+    const fold=value=>normalize(value).toLocaleLowerCase('ru').replace(/ё/g,'е');
+    function filterCards(){
+      const term=fold(query.value);
+      let visible=0;
+      for(const row of list.children){
+        row.hidden=!!term&&!(searchable.get(row)||'').includes(term);
+        if(!row.hidden)visible++;
+      }
+      results.textContent=term?(visible?visible+' из '+list.children.length:'Нет совпадений'):'';
+    }
+    query.addEventListener('input',filterCards);
     let rangeRepaintPending=false;
     function repaint(){
       const saved=entries();
       const validKeys=new Set(saved.map(r=>String(r.id)+':quote'));
       for(const key of expandedAnnotationText)if(!validKeys.has(key))expandedAnnotationText.delete(key);
       count.textContent=String(saved.length);
+      find.hidden=!saved.length;
+      if(!saved.length){query.value='';results.textContent=''}
       if(saved.length&&!window.GBReaderAnchors){
         if(rangeRepaintPending)return;
         rangeRepaintPending=true;
@@ -193,7 +176,7 @@
       const missing=paint();list.replaceChildren();
       if(!saved.length){
         const msg=document.createElement('li');msg.className='np-w57-tool-help';
-        msg.textContent='Выделений ещё нет. Выберите предложение в статье — появятся редакторские действия.';
+        msg.textContent='Выделите фразу в статье и выберите «Маркер», «Подчеркнуть» или «Цитата».';
         list.append(msg);return;
       }
       for(const record of saved.slice().sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))){
@@ -226,8 +209,13 @@
           const warn=document.createElement('span');warn.className='np-w57-anchor-warning';
           warn.textContent='Место в статье не найдено';warn.title='Цитата сохранена. Исходный текст изменился или привязка неоднозначна.';meta.append(warn);
         }
+        const snippet=normalize(record.text).slice(0,60);
+        remove.setAttribute('aria-label','Удалить помету «'+snippet+'»');
+        goto.setAttribute('aria-label','К тексту «'+snippet+'»');
+        searchable.set(li,fold([record.text,heading.textContent,type.textContent].join(' ')));
         li.append(meta);list.append(li);
       }
+      filterCards();
       if(missing)say('Часть выделений не удалось уверенно привязать. Исходные записи сохранены.');
     }
     async function save(selection,kind){
@@ -451,6 +439,7 @@
       if(!record||generation!==actionGeneration||url!==location.href||!article.isConnected)return;
       const live=capture(article);
       if(!live||!window.GBReaderAnchors?.sameRange(s.range,live.range)||s.text!==live.text)return;
+      if(query.value){query.value='';filterCards()}
       if(kind==='note'&&record){
         openNoteEditor(record);
         requestAnimationFrame(()=>editor.scrollIntoView({block:'nearest'}));
@@ -464,7 +453,7 @@
     // Palette selects the color for the next explicit selection action only.
     palette.addEventListener('click',e=>{
       const button=e.target.closest('[data-color]');if(!button)return;
-      currentColor=button.dataset.color;
+      currentColor=button.dataset.color;showInk();
       for(const b of palette.querySelectorAll('button')){
         const chosen=b.dataset.color===currentColor;
         b.setAttribute('aria-pressed',String(chosen));b.style.color=chosen?'#3c2c26':'transparent';

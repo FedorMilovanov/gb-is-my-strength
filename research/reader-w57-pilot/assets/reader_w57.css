@@ -293,30 +293,12 @@ html.dark #npW57SelectionToolbar button:hover{background:rgba(215,177,121,.13)}
  #npUniversalDemo .np-w57-accordion > summary:after{transition:none!important;translate:none!important}
 }
 
-/* Quiet irregular ink endpoints: additive decoration only, real text untouched. */
-#npW57EdgeLayer{position:absolute;top:0;left:0;width:0;height:0;
- pointer-events:none!important;z-index:4;overflow:visible}
-.np-w57-frayed-end{
- position:absolute;display:block;width:8px;
- background:var(--np-w57-fray-color,#eacb93);opacity:.43;
- mix-blend-mode:multiply;pointer-events:none!important;
- filter:blur(.12px);border-radius:.4px;
-}
-.np-w57-frayed-start{
- clip-path:polygon(42% 0,85% 5%,72% 17%,100% 28%,60% 42%,90% 55%,58% 70%,80% 88%,15% 100%,7% 83%,32% 65%,0 48%,26% 27%,0 13%);
-}
-.np-w57-frayed-end.np-w57-frayed-end:not(.np-w57-frayed-start){
- clip-path:polygon(0 6%,56% 0,100% 19%,72% 34%,100% 51%,65% 63%,100% 82%,47% 100%,12% 90%,25% 74%,0 61%,23% 42%,0 24%);
-}
-html[data-reader-theme="dark"] .np-w57-frayed-end,
-html.dark .np-w57-frayed-end{mix-blend-mode:screen;opacity:.30}
 /* The native print engine owns article content and pagination. ARGON's
    sibling shell, source-derived duplicate projections and personal workspace
    are screen UI only. Never hide the authored summary or article root. */
 @media print{
  html body.np-u-preview > #npUniversalDemo,
  html body.np-u-preview #npW57SelectionToolbar,
- html body.np-u-preview #npW57EdgeLayer,
  html body.np-u-preview .np-u-central-overview[data-np-u-central-overview="true"],
  html body.np-u-preview .np-u-central-contents,
  html body.np-u-preview.np-u-native-product-actions > #gbFloatingControls.np-u-native-legacy-float,
@@ -689,3 +671,95 @@ html body.np-u-preview.np-w57-ready #npUniversalDemo #npUFontPanel .np-u-type-op
  background:var(--np-w57-settings-selected);border-color:var(--np-w57-settings-rule);color:var(--np-w57-settings-ink)
 }
 html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:inline-block;vertical-align:middle}
+
+/* Fine Orbit: keep the existing hit area, glyph, rate controls and native --p. */
+@media screen and (forced-colors:none) {
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember {
+  --orbit-track:#748da3;
+  --orbit-ink:#365775;
+ }
+ html:is(.dark,[data-reader-theme=dark]) body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember {
+  --orbit-track:#91abc2;
+  --orbit-ink:#d3e6f5;
+ }
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember .gb-ember__ring-track,
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember .gb-ember__ring-progress {
+  vector-effect:non-scaling-stroke;
+  fill:none!important;
+  stroke:var(--orbit-track)!important;
+  stroke-width:1.2px!important;
+  opacity:1!important;
+  filter:none!important;
+ }
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember .gb-ember__ring-progress {
+  stroke:var(--orbit-ink)!important;
+  stroke-width:1.65px!important;
+ }
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember .gb-ember__glyph path {fill:var(--orbit-ink)!important}
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember :is(.gb-ember__check,.gb-ember__pause) path {stroke:var(--orbit-ink)!important}
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember::before {background:none!important;box-shadow:none!important}
+}
+/* The contents of the research panel follow the active section. */
+#npUniversalDemo #npUSectionHost .np-u-reading-context {
+ display:block;text-align:left;width:100%;padding:4px 2px 12px;min-height:36px;
+ border:0;background:transparent;color:var(--np-u-ink);cursor:pointer;
+ font:500 15px/1.45 'Lora',Georgia,serif;overflow-wrap:anywhere;text-wrap:pretty;
+}
+#npUniversalDemo #npUSectionHost .np-u-reading-context span {
+ color:var(--np-u-red);font-style:italic;margin-right:3px;
+}
+#npUniversalDemo #npUSectionHost .np-u-reading-context:hover {color:var(--np-u-red)}
+#npUniversalDemo #npUSectionHost .np-u-reading-context:focus-visible {
+ outline:2px solid var(--np-u-red);outline-offset:-2px;
+}
+#npUniversalDemo.np-u-research-focused #npUSectionHost .np-u-reading-context {display:none}
+#npUniversalDemo #npUResearch .np-u-classic-related .np-u-verse-chip[aria-current=true] {
+ background:var(--np-u-red-soft);box-shadow:inset 0 -2px var(--np-u-red);
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-summary-label {
+ display:inline-flex;align-items:center;gap:7px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-summary-label svg {color:var(--np-u-red)}
+#npUniversalDemo #npW57NotesDetails .np-w57-tool-help:empty {display:none}
+#npUniversalDemo #npW57NotesDetails .np-w57-palette {
+ gap:10px;margin:9px 3px 15px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-palette button {
+ border-radius:7px;box-shadow:none;border:1px solid rgba(0,0,0,.1)
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-palette button[aria-pressed=true] {
+ outline:2px solid var(--np-u-red);outline-offset:2px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-find {margin:0 0 12px}
+#npUniversalDemo #npW57NotesDetails .np-w57-find input {
+ box-sizing:border-box;width:100%;min-height:36px;border:1px solid var(--np-u-rule);
+ padding:6px 10px;background:var(--np-u-white);color:var(--np-u-ink);border-radius:6px;
+ font:400 14px/1.4 'Source Sans 3',system-ui,sans-serif;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-find input:focus-visible {
+ outline:2px solid var(--np-u-red);outline-offset:1px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-find output:not(:empty) {
+ display:block;margin-top:6px;font-size:13px;color:var(--np-u-muted)
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-heading,
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-color,
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-meta button,
+#npUniversalDemo #npW57NotesDetails .np-w57-text-disclosure {font-size:12px}
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-card {padding:11px 12px 6px}
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-quote {
+ font:400 14px/1.55 'Lora',Georgia,serif;overflow-wrap:anywhere;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-type::before {
+ flex-basis:15px;width:15px;
+}
+#npUniversalDemo #npW57NotesDetails [data-kind=marker] .np-w57-annotation-type::before {
+ transform:rotate(-4deg);clip-path:polygon(5% 13%,97% 0,92% 23%,100% 80%,4% 100%,9% 67%,0 40%);
+}
+#npW57SelectionToolbar button {font-size:13px}
+#npW57SelectionToolbar [data-w57-action=marker]::before,
+#npW57SelectionToolbar [data-w57-action=underline]::before {
+ content:'';display:inline-block;width:13px;height:8px;margin-right:5px;
+ background:var(--np-w57-ink);transform:rotate(-5deg);border-radius:2px;
+}
+#npW57SelectionToolbar [data-w57-action=underline]::before {height:3px;transform:none}

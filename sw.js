@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_VERSION = 'gb-v265-production-recovery-20261227';
+const CACHE_VERSION = 'gb-v266-reader-ink-20270101';
 const CACHE_STATIC = `${CACHE_VERSION}-static`;
 const CACHE_CONTENT = `${CACHE_VERSION}-content`;
 const CACHE_DATA = `${CACHE_VERSION}-data`;
@@ -26,7 +26,7 @@ const PRECACHE_ASSETS = [
   '/css/series-samizdat.css?v=6d9658bd',
   '/css/reader-preferences.css?v=731a0689',
   '/css/enhancements-runtime.css?v=d195a91d',
-  '/css/highlights-runtime.css?v=57a53df0',
+  '/css/highlights-runtime.css?v=658dc88f',
   '/css/sw-toast.css?v=2e540077',
   '/fonts/fonts.css?v=14332eea',
   '/nagornaya/tw.min.css?v=bee34e73',
@@ -37,11 +37,11 @@ const PRECACHE_ASSETS = [
   '/js/scroll-perf.js?v=454d6f7b',
   '/js/bookmark-engine.js?v=e7d193e0',
   '/js/enhancements.js?v=72ed09b1',
-  '/js/highlights.js?v=2f8e5aba',
-  '/js/reader-library-ranges.js?v=2319a958',
+  '/js/highlights.js?v=5c562510',
+  '/js/reader-library-ranges.js?v=7a37302d',
   '/js/reader-library-storage.js?v=c5ca73c9',
   '/js/reader-library-record-transactions.js?v=ecb28bb6',
-  '/js/reader-library-presenter.js?v=bd492493',
+  '/js/reader-library-presenter.js?v=20afdcd9',
   '/js/reader-library-selection.js?v=9473eecd',
   '/js/reader-library-v3.js?v=37f4304d',
   '/js/reader-library-research-core.js?v=1ab03704',
@@ -52,7 +52,7 @@ const PRECACHE_ASSETS = [
   '/js/floating-cluster-controller.js?v=738ca853',
   '/js/reader-preferences-head.js?v=dd2cf999',
   '/js/reader-preferences.js?v=f7880f37',
-  '/js/reader-state.js?v=b5ffaed9',
+  '/js/reader-state.js?v=10c6ec66',
   '/pagefind/pagefind.js',
   '/favicon.ico',
   '/favicon-48.png',

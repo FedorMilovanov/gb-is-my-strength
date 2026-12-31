@@ -304,6 +304,38 @@ assert.strictEqual(measured.api.getSnapshot().phase, 'after-content');
 assert.strictEqual(measured.api.getSnapshot().sectionId, '');
 assert.strictEqual(measured.api.getSnapshot().sectionTitle, 'Завершено');
 
+// Continue within a heading instead of jumping to its start.
+const resume = loadMeasuredApi();
+position(resume, 900);
+resume.api.measure();
+resume.api.saveSnapshot(true);
+position(resume, 0);
+resume.api.restoreSnapshot();
+assert.strictEqual(resume.window.scrollY, 900, 'resume within a long section after reading stored JSON');
+const mark = resume.api.getSaved();
+assert.strictEqual(mark.sectionRatio, 0.55, 'reading line at 1140 inside 700–1500');
+resume.headings[1].getBoundingClientRect = () => ({ top: 1900 - resume.window.scrollY, height: 40 });
+resume.window.innerHeight = 600;
+resume.api.restoreSnapshot(mark);
+assert.strictEqual(resume.window.scrollY, 1180, 'same section fraction after reflow and a new reading line');
+resume.window.location.hash = '#other';
+assert.strictEqual(resume.api.restoreSnapshot(mark), false, 'a direct link takes priority over resume');
+assert.strictEqual(resume.window.scrollY, 1180);
+resume.window.location.hash = '';
+for (const sectionRatio of [undefined, null, NaN, -0.5, 1, '0.5']) {
+  resume.api.restoreSnapshot({ ...mark, sectionRatio });
+  assert.strictEqual(resume.window.scrollY, 700, 'old bookmarks and invalid fractions retain the heading fallback');
+}
+resume.api.restoreSnapshot({ ...mark, sectionId: 'old-id' });
+assert.strictEqual(resume.window.scrollY, 700, 'title fallback never reuses a fraction from a different ID');
+position(resume, 2000);
+resume.api.measure();
+resume.api.saveSnapshot(true);
+position(resume, 0);
+resume.api.restoreSnapshot();
+assert.strictEqual(resume.window.scrollY, 2000, 'last section ends at the reading root');
+resume.api.destroy();
+
 // Lifecycle persistence must not depend on the next animation frame.
 const lifecycleKey = 'gb:reader-state:v1:gb-strength:/series/part-one';
 function position(h, y) { h.window.scrollY = y; h.window.pageYOffset = y; }

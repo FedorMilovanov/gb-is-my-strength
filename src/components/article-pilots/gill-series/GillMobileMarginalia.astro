@@ -200,7 +200,8 @@ const aliasEntries = Object.entries(registry.books).flatMap(([bookId, book]) => 
     entries.forEach(function (item) {
       var row = node('div', 'gbr-marginalia-personal');
       row.appendChild(node('small', '', item.type === 'note' ? 'Заметка'
-        : item.kind === 'marker' ? 'Помета' : 'Цитата'));
+        : item.kind === 'underline' ? 'Подчёркнуто'
+        : item.kind === 'marker' ? 'Маркер' : 'Цитата'));
       row.appendChild(node('p', '', item.text || item.quoteText));
       marksPanel.appendChild(row);
     });

@@ -7,12 +7,12 @@
   max-width:760px!important;margin-left:auto!important;margin-right:auto!important;
  }
 }
-/* Secondary module actions appear on intent, not by default.
+/* Keep secondary controls discoverable before hover.
    Keyboard focus and pinned states stay visible. */
 @media(min-width:1121px) and (hover:hover) and (pointer:fine){
  body.np-u-preview #npUResearch .np-u-research-module>button.np-u-module-pin,
  body.np-u-preview #npUResearch .np-u-research-module>button.np-u-module-focus{
-  opacity:.08!important;transition:opacity .16s ease
+  opacity:.78!important;transition:opacity .16s ease
  }
  body.np-u-preview #npUResearch .np-u-research-module:is(:hover,:focus-within)>button:is(.np-u-module-pin,.np-u-module-focus),
  body.np-u-preview #npUResearch .np-u-research-module>button:is(.np-u-module-pin,.np-u-module-focus):focus-visible,

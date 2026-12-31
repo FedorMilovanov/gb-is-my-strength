@@ -1,8 +1,86 @@
 /* One on-demand visible-prose, anchor and native-paint owner. */
-export function createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighlightKey,MARK_COLORS,cancelScheduledPaint,rememberShareText}) {
+export function createRangeRuntime({normalizeText,quotes,annotationKind,annotationColor,gbHighlightPath,gbHighlightKey,MARK_COLORS,cancelScheduledPaint,rememberShareText}) {
   /* W57/Product share one positional identity and one exact DOM resolver.
      Reusing the published visible text avoids blind string-index guesses. */
   const GBReaderAnchors = (() => {
+  // Background ink follows the original Range. No wrappers, text edits or scroll listeners.
+  const inkBlocks = new Set();
+  let inkFrame, inkObserver;
+  function paintInk() {
+    if (inkFrame || !globalThis.CSS?.highlights?.get || typeof ResizeObserver !== 'function') return;
+    inkFrame = requestAnimationFrame(() => {
+      inkFrame = 0;
+      const blocks = new Map();
+      for (const prefix of ['gb-hl-', 'np-w57-marker-']) for (const color of MARK_COLORS) {
+        for (const range of CSS.highlights.get(prefix + color) || []) {
+          const node = range.commonAncestorContainer;
+          const block = (node.nodeType === 1 ? node : node.parentElement)?.closest('p,li,blockquote');
+          if (!block?.isConnected) continue;
+          if (!blocks.has(block)) blocks.set(block, []);
+          blocks.get(block).push({range,color});
+        }
+      }
+      // Separate geometry reads from writes. Keep native highlights for decorated
+      // or multi-column blocks, and on any browser without usable line geometry.
+      const layers = new Map();
+      for (const [block, marks] of blocks) {
+        const bounds = block.getBoundingClientRect();
+        if (!bounds.width || !bounds.height || block.getClientRects().length !== 1) continue;
+        if (!inkBlocks.has(block) && getComputedStyle(block).backgroundImage !== 'none') continue;
+        const paths = [];
+        for (const {range,color} of marks) {
+          const lines = [];
+          for (const r of range.getClientRects()) {
+            if (r.width < .5 || r.height < 6) continue;
+            const prev = lines.at(-1);
+            if (prev && Math.abs(prev.top-r.top)<4 && r.left<=prev.right+1 && r.right>=prev.left-1) {
+              prev.left = Math.min(prev.left,r.left);
+              prev.right = Math.max(prev.right,r.right);
+              prev.height = Math.max(prev.height,r.height);
+            } else lines.push({left:r.left,right:r.right,top:r.top,height:r.height});
+          }
+          for (const line of lines) {
+            const x = Math.round(line.left - bounds.left);
+            const y = Math.round(line.top - bounds.top + line.height * .31);
+            const w = Math.max(2,Math.round(line.right - line.left));
+            const h = Math.max(4,Math.round(line.height * .57));
+            // A slanted nib, a second translucent pass and a few dry fibres.
+            const nib = Math.min(7,w/5);
+            const bend = y%5 - 2 || 1;
+            const dye = {amber:'#edb22b',sage:'#76aa56',blue:'#509dcd',lime:'#a3bc2e',rose:'#cf637e'}[color];
+            const stroke = `M${nib} 1 Q${w*.4} ${bend*2} ${w} 0 l-4 2 3 -1 -4 4 3 -1
+              L${w-nib} ${h} Q${w*.6} ${h-bend*2} 0 ${h} l3 -2 -3 1 5 -5 -3 1Z`;
+            paths.push(`<g transform="translate(${x} ${y})" fill="${dye}">
+              <path opacity=".29" d="${stroke}"/>
+              <path opacity=".12" transform="translate(-1 2)" d="${stroke}"/>
+              <path fill="none" stroke="${dye}" stroke-width=".7" opacity=".48"
+                d="M2 ${h+1} Q${w*.4} ${h-bend*2} ${w-3} ${h+1} M5 0 Q${w*.5} ${bend*2} ${w-9} -1"/>
+              <path opacity=".23" d="M1 3 Q${w*.4} ${bend-3} ${w+1} -1 L${w-2} 1Z
+                M-1 ${h+2} Q${w*.5} ${h-1} ${w} ${h-3} L${w-nib} ${h+1}Z"/>
+            </g>`);
+          }
+        }
+        if (!paths.length) continue;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${bounds.width}" height="${bounds.height}">${paths.join('')}</svg>`;
+        layers.set(block, 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+      }
+      for (const block of inkBlocks) if (!layers.has(block)) {
+        inkObserver.unobserve(block);
+        inkBlocks.delete(block);
+        block.removeAttribute('data-gb-ink');
+        block.style.removeProperty('--gb-ink');
+      }
+      for (const [block, url] of layers) {
+        if (!inkBlocks.has(block)) {
+          (inkObserver ||= new ResizeObserver(paintInk)).observe(block);
+          inkBlocks.add(block);
+          block.setAttribute('data-gb-ink','');
+        }
+        if (block.style.getPropertyValue('--gb-ink') !== url) block.style.setProperty('--gb-ink', url);
+      }
+    });
+  }
+
     const normalize = normalizeText;
     const pathname = () => location.pathname.replace(/\/+$/, '') || '/';
     const hash = s => { let h=2166136261; for(let i=0;i<s.length;i++){
@@ -208,7 +286,7 @@ export function createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighl
         && a.compareBoundaryPoints(Range.END_TO_END,b)===0; }
       catch(_) {return false;}
     }
-    return Object.freeze({blocks,visibleProjection,makeRange,capture,resolve,resolution,sameRange,selectionContext});
+    return Object.freeze({blocks,visibleProjection,makeRange,capture,resolve,resolution,sameRange,selectionContext,paintInk});
   })();
 
   /* Цветные пометы: одно хранилище (gb-highlights-v1), один владелец.
@@ -265,7 +343,11 @@ export function createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighl
     if (!window.CSS || !CSS.highlights) return { supported: false, painted: 0, placed: new Set() };
     const scope = document.querySelector('article.article-body') || document.querySelector('article') || document.querySelector('main');
     if (!scope) {
-      for (const color of MARK_COLORS) CSS.highlights.delete('gb-hl-' + color);
+      for (const color of MARK_COLORS) {
+        CSS.highlights.delete('gb-hl-' + color);
+        if (CSS.highlights.has?.('gb-hl-underline-' + color)) CSS.highlights.delete('gb-hl-underline-' + color);
+      }
+      GBReaderAnchors.paintInk?.();
       return { supported: true, painted: 0, placed: new Set() };
     }
     let index = null, resolve;
@@ -280,21 +362,25 @@ export function createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighl
       if (gbHighlightPath(item) !== here) continue;
       const annotated = item?.annotation?.version === 1;
       if (annotated && desktopW57) continue;
-      const color = String(item && (item.color || item.annotation?.color) || '');
+      const kind = typeof annotationKind === 'function' ? annotationKind(item) : item.annotation?.kind || item.kind;
+      if (kind === 'quote') continue;
+      const color = typeof annotationColor === 'function' ? annotationColor(item) : String(item.annotation?.color || item.color || '');
       if (!MARK_COLORS.includes(color)) continue;
       const range = annotated
         ? (resolve ||= GBReaderAnchors.resolution(scope))(item.annotation.anchor) : locate(index ||= textIndex(scope), item);
       if (!range) continue;
-      if (!groups.has(color)) groups.set(color, []);
-      groups.get(color).push(range);
+      const key = kind === 'underline' ? 'underline-' + color : color;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(range);
       placed.add(gbHighlightKey(item));
       painted++;
     }
-    for (const color of MARK_COLORS) {
-      const name = 'gb-hl-' + color;
-      if (groups.has(color)) CSS.highlights.set(name, new Highlight(...groups.get(color)));
-      else CSS.highlights.delete(name);
+    for (const color of MARK_COLORS) for (const key of [color, 'underline-' + color]) {
+      const name = 'gb-hl-' + key;
+      if (groups.has(key)) CSS.highlights.set(name, new Highlight(...groups.get(key)));
+      else if (key === color || CSS.highlights.has?.(name)) CSS.highlights.delete(name);
     }
+    GBReaderAnchors.paintInk?.();
     return { supported: true, painted, placed };
   }
 

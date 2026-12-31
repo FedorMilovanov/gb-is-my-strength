@@ -135,7 +135,7 @@
   if(index<0||index>=sections.length)return;
   const section=sections[index];
   if(historyTrail.at(-1)?.id===section.id)return;
-  historyTrail.push({id:section.id,label:section.title,number:section.numeral});
+  historyTrail.push({id:section.id,label:section.title.replace(new RegExp('^'+section.numeral+'[.)]\\s+','i'),''),number:section.numeral});
   if(historyTrail.length>12)historyTrail.shift();
   historyDrawer.innerHTML='<strong>История чтения</strong>'+
    '<ol>'+historyTrail.slice().reverse().map(item=>
@@ -1394,6 +1394,10 @@
   const ref=pick.value;
   const counter=module.querySelector('[data-np-u-scripture-count]');
   if(counter)counter.textContent=(n+1)+' / '+pick.options.length;
+  for(const chip of module.querySelectorAll('.np-u-classic-related [data-np-u-ref]')){
+   if(chip.dataset.npURef===ref)chip.setAttribute('aria-current','true');
+   else chip.removeAttribute('aria-current');
+  }
   for(const button of module.querySelectorAll('[data-np-u-scripture-step]')){
    button.disabled=n+Number(button.dataset.npUScriptureStep)<0||
     n+Number(button.dataset.npUScriptureStep)>=pick.options.length;
@@ -1418,7 +1422,7 @@
   }:null;
   if(!spot)return;
   if(!passage?.text){
-   spot.innerHTML='<p class="np-u-muted">Текст отрывка не загружен штатным источником. Откройте ссылку в статье.</p>';
+   spot.innerHTML='<p class="np-u-muted">Текст отрывка недоступен. Перейдите к ссылке в статье.</p>';
    spot.dataset.npUScriptureText='';
    spot.dataset.npUScriptureCredit='';
   }else{
@@ -1433,7 +1437,7 @@
   const note=module.querySelector('[data-np-u-scripture-scroll-note]');
   if(note)note.hidden=!passage?.text||passage.text.length<=480;
   const copy=module.querySelector('[data-np-u-scripture-copy]');
-  if(copy)copy.textContent='Копировать текст';
+  if(copy){copy.disabled=!passage?.text;copy.textContent='Копировать текст';}
   if(pinnedMarkup.has('scripture'))pinnedMarkup.set('scripture',module.outerHTML);
  }
  function renderLexiconAt(module,index){
@@ -1596,7 +1600,8 @@
     '<button type="button" class="np-u-jump" data-np-u-goto="'+escape(group.id)+'">Перейти к разделу <span aria-hidden="true">↗</span></button>';
   // ARGON UPDATE's order: scripture, lexicon, thought trajectory.
   // Every entry is grounded in the actual opened article, never demo data.
-  let html='';
+  let html='<button type="button" class="np-u-reading-context" data-np-u-goto="'+escape(group.id)+'" title="Перейти к разделу">'+
+   '<span>'+escape(group.numeral)+'.</span> '+escape(heading)+'</button>';
   // The three ARGON research windows stay in a stable order. If this
   // section has no tags, show sourced article-wide research immediately
   // rather than three empty windows. Provenance is displayed explicitly.
@@ -1612,12 +1617,12 @@
     '</select><span class="np-u-study-picker-counter" data-np-u-scripture-count>1 / '+studyRefs.length+'</span>'+
     '<button type="button" data-np-u-scripture-step="-1" aria-label="Предыдущее место Писания">‹</button>'+
     '<button type="button" data-np-u-scripture-step="1" aria-label="Следующее место Писания">›</button></div></div>'+
-    '<div class="np-u-scripture-reading" data-np-u-scripture-reading aria-live="off"><p class="np-u-muted">Выберите место Писания, чтобы прочитать текст здесь.</p></div>'+
+    '<div class="np-u-scripture-reading" data-np-u-scripture-reading aria-live="off"><p class="np-u-muted">Выберите ссылку, чтобы прочитать отрывок.</p></div>'+
     '<div class="np-u-scripture-scroll-note" data-np-u-scripture-scroll-note hidden><span>Продолжение отрывка — прокрутите текст.</span><button type="button" data-np-u-reading-expand data-np-u-focus="scripture" aria-pressed="false">Читать в большом окне ↗</button></div>'+
-    '<p class="np-u-research-data-caption np-u-related-caption">Другие связанные ссылки</p>'+
+    '<p class="np-u-research-data-caption np-u-related-caption">Ссылки на Писание</p>'+
     '<div class="np-u-classic-related">'+studyRefs.slice(0,5).map(ref=>
       '<button type="button" class="np-u-verse-chip" data-np-u-ref="'+escape(ref)+'">'+escape(ref)+'</button>').join('')+'</div>'+
-    '<div class="np-u-study-actions"><button type="button" data-np-u-scripture-source>Найти в статье ↗</button>'+
+    '<div class="np-u-study-actions"><button type="button" data-np-u-scripture-source>Найти в статье</button>'+
     '<button type="button" data-np-u-scripture-copy>Копировать текст</button></div>'
    :'<p class="np-u-muted">В этом разделе нет размеченных ссылок на Писание.</p>';
   html+=sectionCard('Писание',scriptureContent,!!studyRefs.length,studyRefs.length?String(studyRefs.length):'—','scripture');
@@ -1711,7 +1716,7 @@
       const label=note.getAttribute('aria-label')?.trim()||'Открыть сноску '+number;
       return '<button type="button" class="np-u-note-link" data-np-u-note="'+escape(id)+'"><span>'+escape(number)+'</span><span>'+escape(label)+'</span></button>';
     }).join('');
-    if(noteButtons)html+=sectionCard('Сноски','<p class="np-u-muted">Открой исходное примечание в тексте.</p><div class="np-u-note-list">'+noteButtons+'</div>',false,String(data.notes.length),'notes');
+    if(noteButtons)html+=sectionCard('Сноски','<p class="np-u-muted">Выберите сноску, чтобы перейти к ней в тексте.</p><div class="np-u-note-list">'+noteButtons+'</div>',false,String(data.notes.length),'notes');
   }
   if(data.figures.length){
     const rows=data.figures.map((f,i)=>{
@@ -1767,7 +1772,7 @@
     for(const card of sectionHost.querySelectorAll('.np-u-research-module > details.np-u-window[open]'))card.open=false;
    root.querySelector('#npUFollowChapter').textContent='Раздел '+group.numeral;
    const peek=tocPeek.querySelector('[data-np-u-toc-peek]');
-   peek.textContent=group.numeral+'. '+group.title;
+   peek.textContent=group.numeral+'. '+heading;
    peek.href='#'+group.id;
    peek.dataset.npUGoto=group.id;
    syncModuleFocus();
