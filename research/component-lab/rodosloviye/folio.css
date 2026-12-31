@@ -248,6 +248,18 @@ main {
   opacity: 0.76;
   mix-blend-mode: multiply;
 }
+#field > .land {
+  inset: 0 -2%;
+  transform-origin: center bottom;
+  transform: translate3d(var(--land-x, 0px), var(--land-y, 0px), 0) scale(1.045);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  #field > .land {
+    transform: none !important;
+    will-change: auto;
+  }
+}
 [data-theme='dark'] .land {
   filter: invert() sepia(1);
   opacity: 0.43;
@@ -1127,6 +1139,7 @@ dialog .route-start button {
   padding: 0 13px;
   border-radius: 6px;
   min-height: 32px;
+  white-space: nowrap;
 }
 .sectionToggle [aria-pressed='true'] {
   color: var(--green);
@@ -1134,6 +1147,7 @@ dialog .route-start button {
   font-weight: 600;
 }
 .space .viewAbove,
+.space .exportPng,
 .layerNote {
   border: 1px solid var(--rule);
   background: var(--header);
@@ -1142,6 +1156,21 @@ dialog .route-start button {
   display: flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
+}
+.layerNote[data-act='clear-atlas-path'] {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  line-height: 30px;
+}
+@media (min-width: 781px) {
+  .space:not(.detail) #legend {
+    padding: 6px clamp(210px, 18vw, 250px) 16px clamp(95px, 9vw, 130px);
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
 }
 @media (max-width: 1110px), (max-height: 610px) {
   .exhibit {
@@ -1151,9 +1180,9 @@ dialog .route-start button {
 @media (max-width: 780px) {
   .space #legend {
     min-height: 88px;
-    padding: 0 0 52px;
+    padding: 4px 8px 52px;
     font-size: 12px;
-    gap: 8px;
+    gap: 5px;
     justify-content: center;
   }
   .space #lens {
@@ -1197,7 +1226,8 @@ dialog .route-start button {
     font-size: 10px;
   }
   .sectionToggle button {
-    padding: 0 9px;
+    padding: 0 8px;
+    font-size: 11.5px;
   }
   .layerNote {
     font-size: 10px;
@@ -1542,6 +1572,7 @@ dialog.spread {
 }
 .sheet-nav {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 6px;
@@ -1554,8 +1585,10 @@ dialog.spread {
   color: var(--green);
   border: 1px solid var(--rule);
   border-radius: 4px;
-  max-width: calc(100% - 146px);
+  min-width: 0;
+  max-width: calc(100% - 216px);
   font-size: 15px;
+  text-overflow: ellipsis;
 }
 .sheetScroll {
   width: 100%;
@@ -1597,9 +1630,19 @@ dialog.spread {
   .spread .capline {
     padding-inline: 32px;
   }
+  .sheet-nav {
+    gap: 4px;
+  }
+  .sheet-nav .iconbtn {
+    min-width: 34px;
+    padding-inline: 6px;
+  }
   .sheet-nav select {
     min-height: 40px;
-    padding-inline: 4px;
+    padding-inline: 6px;
+    flex: 1 1 90px;
+    max-width: 100%;
+    font-size: 14px;
   }
   .spread .sheetScroll {
     background-image: linear-gradient(to left, var(--shade), transparent 14px);
@@ -1780,7 +1823,9 @@ dialog.spread {
     min-height: 40px;
   }
 }
-.readerPan {
+.readerPan,
+.readerPan[hidden],
+.sheetMobileList[hidden] {
   display: none;
 }
 @media (max-width: 850px) {
@@ -2289,12 +2334,12 @@ dialog.spread {
     padding: 0 9px;
   }
 }
-@media (max-width: 365px) {
+@media (max-width: 410px) {
   .space .viewAbove span {
     display: none;
   }
   .space #legend .sectionToggle button {
-    padding-inline: 6px;
+    padding-inline: 7px;
   }
 }
 @media print {
@@ -2870,9 +2915,83 @@ svg.atlas .dim {
   min-width: 0;
   margin: auto;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
   --columns: 16% minmax(0, 26%) 15% 1fr 18px;
   --gutter: clamp(10px, 2cqi, 25px);
+}
+.kingsChart {
+  width: 100%;
+  height: 36px;
+  display: block;
+  margin-bottom: 4px;
+  overflow: visible;
+}
+.kingsChart .kAxis {
+  stroke: var(--rule);
+  stroke-width: 1.5;
+}
+.kingsChart .kEvent {
+  cursor: pointer;
+}
+.kingsChart .kEvent line {
+  stroke: color-mix(in srgb, var(--gold) 55%, transparent);
+  stroke-width: 1.4;
+}
+.kingsChart .kEvent circle {
+  fill: var(--header);
+  stroke: var(--gold);
+  stroke-width: 1.8;
+  transition: transform 0.12s ease, fill 0.12s ease;
+}
+.kingsChart .kEvent:hover circle,
+.kingsChart .kEvent:focus-visible circle,
+.kingsChart .kEvent.active circle {
+  fill: var(--wine);
+  stroke: var(--wine);
+}
+.kingsChart .kEvent:focus-visible {
+  outline: none;
+}
+.kingsChart .kGapBand {
+  cursor: pointer;
+}
+.kingsChart .kGapBand line {
+  stroke: var(--wine);
+  stroke-width: 1.8;
+  stroke-dasharray: 3 2;
+  opacity: 0.72;
+  transition: opacity 0.12s ease, stroke-width 0.12s ease;
+}
+.kingsChart .kGapBand:hover line,
+.kingsChart .kGapBand:focus-visible line,
+.kingsChart .kGapBand.active line {
+  opacity: 1;
+  stroke-width: 2.6;
+}
+.kingsChart .kGapBand:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+a.action.mapBridge {
+  text-decoration: none;
+  color: var(--green);
+  border-color: color-mix(in srgb, var(--green) 42%, var(--rule));
+}
+.exportPng {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  min-height: 36px;
+}
+.exportPng:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+@media (max-width: 520px) {
+  .space.detail .exportPng { display: none; }
+}
+@media (max-height: 480px) {
+  .kingsChart { display: none; }
 }
 .royalControls {
   display: grid;
@@ -2967,6 +3086,32 @@ svg.atlas .dim {
 .reignRealm {
   color: var(--accent);
   padding-right: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.reignTag {
+  font: 600 10.5px/1.2 var(--ui);
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  white-space: nowrap;
+}
+.reignTag.gap {
+  border-color: color-mix(in srgb, var(--wine) 62%, transparent);
+  border-style: dashed;
+  color: var(--wine);
+  background: color-mix(in srgb, var(--wine) 9%, transparent);
+}
+.reign[data-gap='true'] .timeRule i {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--wine) 0 4px,
+    transparent 4px 7px
+  );
 }
 .reignDates {
   white-space: nowrap;
@@ -3077,6 +3222,7 @@ svg.atlas .dim {
   }
 }
 @container (max-width: 520px) {
+  .kingsChart { display: none; }
   .royalControls {
     grid-template-columns: 1fr auto;
     gap: 6px;
@@ -3154,7 +3300,9 @@ svg.atlas .dim {
   .atlasMode #legend:has(.atlasStats) {
     min-height: 54px;
     width: calc(100% - 122px);
-    padding: 6px;
+    padding: 6px 22px 6px 8px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
   }
   .atlasMode #legend button { font-size: 12px; }
 }

@@ -46,7 +46,7 @@ function readState() {
   const kingsFilter = !selectedKing || royalSelection(requested, '').some((r) => r.id === selectedKing) ? requested : 'all';
   const mode = !ring && !atlas && !kings && q.get('mode') === '3d' ? '3d' : '2d';
   const cam = originalCam();
-  if (mode === '3d' && !person && q.get('compare') === 'gospels') {
+  if (mode === '3d' && !person && (q.get('compare') === 'gospels' || q.get('chapter') === '1')) {
     cam.chapter = 1;
     cam.position = clamp(parseInt(q.get('step') || '1', 10) || 0, 0, 42);
   }
@@ -158,6 +158,7 @@ const button = (act, k, name) =>
   '<button data-act="' + act + '" title="' + name + '" aria-label="' + name + '">' + icon(k) + '</button>';
 function tint() {
   document.documentElement.dataset.theme = theme;
+  document.documentElement.classList.toggle('dark', theme === 'dark');
   const b = $('[data-act=theme]');
   b.innerHTML = icon(theme === 'light' ? 'moon' : 'sun', 21);
   b.title = theme === 'light' ? 'Тёмная тема' : 'Светлая тема';
@@ -350,6 +351,18 @@ function draw(changed = false) {
         ah = atlasOut.stats.height;
       const mw = view.atlasScroll ? 176 : Math.max(54, 168 * aw / ah);
       const mh = Math.max(40, Math.min(168, Math.round((mw * ah) / Math.max(1, aw))));
+      const pathOn = Boolean(activePathIds?.length >= 2);
+      const focusActive = pathOn || view.atlasThread;
+      const mmMap = pathOn ? new Map((atlasOut.minimapNodes || []).map((n) => [n.id, n])) : null;
+      const mmLine = pathOn
+        ? '<polyline fill="none" stroke="var(--wine)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" points="' +
+          activePathIds
+            .map((pid) => mmMap.get(pid))
+            .filter(Boolean)
+            .map((n) => n.x.toFixed(0) + ',' + n.y.toFixed(0))
+            .join(' ') +
+          '"/>'
+        : '';
       const dots = (atlasOut.minimapNodes || [])
         .map(
           (n) =>
@@ -358,11 +371,15 @@ function draw(changed = false) {
             '" cy="' +
             n.y.toFixed(0) +
             '" r="' +
-            (n.anchor ? 52 : 24) +
+            (pathOn && n.inThread ? 46 : n.anchor ? 52 : 24) +
             '" fill="' +
-            (n.anchor || (view.atlasThread && n.inThread) ? 'var(--gold)' : 'var(--muted)') +
+            (pathOn && n.inThread
+              ? 'var(--wine)'
+              : n.anchor || (view.atlasThread && n.inThread)
+                ? 'var(--gold)'
+                : 'var(--muted)') +
             '" opacity="' +
-            (view.atlasThread && !n.inThread ? '0.22' : '0.85') +
+            (focusActive && !n.inThread ? '0.22' : '0.88') +
             '"/>',
         )
         .join('');
@@ -380,6 +397,7 @@ function draw(changed = false) {
         ' ' +
         ah +
         '" preserveAspectRatio="none" aria-hidden="true">' +
+        mmLine +
         dots +
         '</svg><div class="mmViewport"></div></div>';
       if (activePathIds?.length >= 2) {
@@ -406,6 +424,9 @@ function draw(changed = false) {
           '">' +
           escapeHTML(short(pb)) +
           '</button>' +
+          '<button data-tree-path="' +
+          escapeHTML(pa + ',' + pb) +
+          '">В 3D-древе</button>' +
           '</div></aside>';
       } else if (view.atlasThread && atlasOut.tour?.length) {
         const ti = clamp(view.atlasTourIdx || 0, 0, atlasOut.tour.length - 1);
@@ -431,9 +452,9 @@ function draw(changed = false) {
           '<button data-person="' +
           step.id +
           '">Карточка</button>' +
-          '<button data-act="tour-next"' +
-          (ti === atlasOut.tour.length - 1 ? ' disabled' : '') +
-          '>Далее ›</button>' +
+          (ti === atlasOut.tour.length - 1
+            ? '<button data-person3d="jesus">В 3D-крону</button>'
+            : '<button data-act="tour-next">Далее ›</button>') +
           '</div></aside>';
       }
     }
@@ -443,11 +464,17 @@ function draw(changed = false) {
       '</div>' +
       extras;
     world = stage.firstElementChild;
-    if (atlasOut && !view.cam.atlasCenter) {
+    if (atlasOut) {
       const first = activePathIds?.[0] || atlasOut.tour[view.atlasTourIdx || 0]?.id;
       const target = view.atlasThread || activePathIds ? first : 'abram';
-      const center = atlasOut.minimapNodes.find((n) => n.id === target);
-      jumpToAtlasPoint(center.x, center.y, 1.07);
+      const nodes = stage.querySelectorAll('svg.atlas g[data-person]');
+      nodes.forEach((g) => g.setAttribute('tabindex', g.dataset.person === target ? '0' : '-1'));
+      if (!view.cam.atlasCenter) {
+        const center = atlasOut.minimapNodes.find((n) => n.id === target);
+        jumpToAtlasPoint(center.x, center.y, 1.07);
+      } else {
+        paint();
+      }
     } else {
       paint();
     }
@@ -574,6 +601,31 @@ function proof(e) {
     '</div>'
   );
 }
+const LIVE_MAP_BRIDGES = {
+  terah: ['/karty/avraam/', 'Карта странствия Авраама'],
+  abram: ['/karty/avraam/', 'Карта странствия Авраама'],
+  sarah: ['/karty/avraam/', 'Карта странствия Авраама'],
+  lot: ['/karty/avraam/', 'Карта странствия Авраама'],
+  isaac: ['/karty/avraam/', 'Карта странствия Авраама'],
+  jacob: ['/karty/avraam/', 'Карта земли обетованной'],
+  moses: ['/karty/ishod/', 'Карта Исхода'],
+  aaron: ['/karty/ishod/', 'Карта Исхода'],
+  miriam: ['/karty/ishod/', 'Карта Исхода'],
+  joshua: ['/karty/ishod/', 'Карта Исхода'],
+};
+function mapBridgeLink(id) {
+  const m = LIVE_MAP_BRIDGES[id];
+  if (!m) return '';
+  return (
+    '<a class="action mapBridge" href="' +
+    m[0] +
+    '" target="_blank" rel="noopener">' +
+    escapeHTML(m[1]) +
+    ' ' +
+    icon('right', 16) +
+    '</a>'
+  );
+}
 function essay(id) {
   const p = book[id],
     he = p.name.he || p.name.greek;
@@ -672,7 +724,8 @@ function essay(id) {
     '</button>' +
     (view.mode === '2d'
       ? '<button class="action" data-act="export-svg">Экспорт схемы в SVG ' + icon('print') + '</button>'
-      : '') +
+      : '<button class="action" data-act="export-png">Сохранить 3D-вид в PNG ' + icon('print') + '</button>') +
+    mapBridgeLink(id) +
     '<h3>Семейные связи</h3>' +
     links
       .map(
@@ -1141,7 +1194,11 @@ function easeCam(target) {
     const t = Math.min(1, (now - t0) / dur);
     const e = 1 - Math.pow(1 - t, 3);
     for (const k of Object.keys(target)) {
-      c[k] = start[k] + (target[k] - start[k]) * e;
+      const delta =
+        k === 'yaw'
+          ? ((((target[k] - start[k] + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI
+          : target[k] - start[k];
+      c[k] = start[k] + delta * e;
     }
     paint();
     if (t < 1) {
@@ -1165,14 +1222,52 @@ function exportCurrentSVG() {
   }
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  const darkVars =
+    ':root{--ink:#fff1d8;--muted:#c7bcac;--paper:#10232d;--header:#101e24;--gold:#ebc27f;--rule:#b49c7259;--line:#cb9953;--shade:#f7ce800b;--green:#82d8c0;--wine:#ffa993;--blue:#8dd3f2;--purple:#d5b3fc;--surface:#152d39;--serif:Georgia,serif;--ui:sans-serif}';
+  const lightVars =
+    ':root{--ink:#2c271e;--muted:#715f4b;--paper:#f8f2e5;--header:#fcf9f1;--gold:#976121;--rule:#b597634e;--line:#b28038;--shade:#4327000a;--green:#245e55;--wine:#913d37;--blue:#205971;--purple:#734577;--surface:#fffaf0;--serif:Georgia,serif;--ui:sans-serif}';
   style.textContent =
-    ':root{--ink:#2c271e;--muted:#715f4b;--paper:#f8f2e5;--header:#fcf9f1;--gold:#976121;--rule:#b597634e;--line:#b28038;--shade:#4327000a;--green:#245e55;--wine:#913d37;--blue:#205971;--purple:#734577;--surface:#fffaf0;--serif:Georgia,serif;--ui:sans-serif}' +
-    'svg{background:var(--paper);font-family:var(--ui)}' +
+    (theme === 'dark' ? darkVars : lightVars) +
+    'svg{background:var(--paper);color:var(--ink);font-family:var(--ui)}' +
     '.wire{stroke:currentColor;fill:none;stroke-width:1.45}.twig{stroke-width:1.1;opacity:.75}.waiting{stroke-dasharray:3 4}.spouse{stroke-dasharray:8 3 2 3}.legal{stroke-dasharray:13 3;stroke-width:2}' +
     '.dot{fill:var(--surface);stroke:currentColor;stroke-width:1.25}text{fill:currentColor;text-anchor:middle;dominant-baseline:middle;font:600 15px var(--serif)}' +
     '.note{fill:var(--muted);font:400 12px var(--ui)}.rubric{fill:var(--gold);font:600 10px var(--ui);letter-spacing:1.5px}.hit{fill:transparent}' +
-    'svg.atlas .wire{vector-effect:none}svg.atlas .dim{opacity:.24}svg.atlas .messianic{stroke-width:3.4;opacity:1}.legal{stroke-dasharray:8 3}.unconfirmed{opacity:.68}';
+    'svg.atlas .wire{vector-effect:none;stroke-width:2.1}svg.atlas .wire.twig{stroke-width:1.7}svg.atlas .wire.waiting{stroke-dasharray:6 6}svg.atlas .wire.spouse{stroke-dasharray:12 4 3 4}svg.atlas .dim{opacity:.2}svg.atlas .wire.messianic{stroke-width:3.4;opacity:1}.legal{stroke-dasharray:8 3}.unconfirmed{opacity:.68}';
   clone.prepend(style);
+  const vb = (clone.getAttribute('viewBox') || '0 0 1200 700').trim().split(/[\s,]+/).map(Number);
+  if (vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 180 && vb[3] > 120) {
+    const [vx, vy, vw, vh] = vb;
+    const sc = clamp(Math.min(vw / 1200, vh / 700), 0.72, 1.45);
+    const title =
+      'Родословие · ' +
+      (view.atlasPath
+        ? short(view.atlasPath[0]) + ' → ' + short(view.atlasPath[1])
+        : view.id
+          ? book[view.id].name.ru.split(' (')[0]
+          : view.atlas
+            ? 'Полный атлас (' + people.length + ')'
+            : 'От Адама до Христа');
+    const padX = Math.round(18 * sc),
+      padY = Math.round(16 * sc),
+      boxW = Math.round(Math.min(vw * 0.45, Math.max(210, title.length * 8.2) * sc)),
+      boxH = Math.round(34 * sc);
+    const cx = vx + vw - padX - Math.round(18 * sc),
+      cy = vy + vh - padY - Math.round(18 * sc),
+      r = Math.round(14 * sc);
+    const stamp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    stamp.setAttribute('class', 'exportCartouche');
+    stamp.innerHTML =
+      '<rect x="' + (vx + padX) + '" y="' + (vy + vh - padY - boxH) + '" width="' + boxW + '" height="' + boxH +
+      '" rx="4" fill="var(--header)" stroke="var(--gold)" stroke-width="' + (1.1 * sc).toFixed(2) + '" opacity="0.92"/>' +
+      '<text x="' + (vx + padX + boxW / 2) + '" y="' + (vy + vh - padY - boxH / 2) +
+      '" style="font:600 ' + Math.round(12 * sc) + 'px var(--serif);fill:var(--ink)">' + escapeHTML(title) + '</text>' +
+      '<g transform="translate(' + cx + ',' + cy + ')" opacity="0.82">' +
+      '<circle r="' + r + '" fill="var(--header)" stroke="var(--gold)" stroke-width="' + (1 * sc).toFixed(2) + '"/>' +
+      '<polygon points="0,' + (-r + 2) + ' ' + Math.round(3 * sc) + ',-2 0,' + (-Math.round(4 * sc)) + ' ' + (-Math.round(3 * sc)) + ',-2" fill="var(--wine)"/>' +
+      '<polygon points="0,' + (r - 2) + ' ' + Math.round(3 * sc) + ',2 0,' + Math.round(4 * sc) + ' ' + (-Math.round(3 * sc)) + ',2" fill="var(--gold)"/>' +
+      '<line x1="' + (-r + 3) + '" y1="0" x2="' + (r - 3) + '" y2="0" stroke="var(--gold)" stroke-width="' + (0.9 * sc).toFixed(2) + '"/></g>';
+    clone.append(stamp);
+  }
   const data = '<?xml version="1.0" encoding="utf-8"?>\n' + clone.outerHTML;
   const blob = new Blob([data], { type: 'image/svg+xml;charset=utf-8' });
   const a = document.createElement('a');
@@ -1180,6 +1275,40 @@ function exportCurrentSVG() {
   a.download = (view.id || (view.atlas ? 'atlas' : 'rodosloviye')) + '.svg';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportCurrentPNG() {
+  const src = stage.querySelector('canvas');
+  if (!src || !src.width || !src.height) return;
+  if (scene?.renderNow) scene.renderNow();
+  else paint();
+  const out = document.createElement('canvas');
+  out.width = src.width;
+  out.height = src.height;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = theme === 'dark' ? '#0b181f' : '#f8f2e5';
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(src, 0, 0);
+  const label =
+    'Родословие · ' +
+    (view.atlasPath
+      ? short(view.atlasPath[0]) + ' → ' + short(view.atlasPath[1])
+      : view.id
+        ? book[view.id].name.ru.split(' (')[0]
+        : view.cam.chapter
+          ? 'Матфей и Лука'
+          : 'От Адама до Христа');
+  const fs = Math.max(15, Math.round(out.height * 0.021));
+  ctx.font = '600 ' + fs + 'px Georgia, serif';
+  ctx.fillStyle = theme === 'dark' ? 'rgba(232,201,126,0.82)' : 'rgba(113,95,75,0.84)';
+  ctx.fillText(label, Math.round(fs * 1.1), out.height - Math.round(fs * 1.0));
+  out.toBlob((blob) => {
+    if (!blob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (view.id || 'rodosloviye') + '-3d.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }, 'image/png');
 }
 function action(a) {
   const c = view.cam;
@@ -1229,6 +1358,8 @@ function action(a) {
     }
     case 'export-svg':
       return exportCurrentSVG();
+    case 'export-png':
+      return exportCurrentPNG();
     case 'reader-expand': {
       const m = $('main');
       const exp = m.classList.toggle('readerExpanded');
@@ -1326,7 +1457,8 @@ document.addEventListener('click', (ev) => {
   }
   if (d.sheet !== undefined) return openSpread(+d.sheet);
   if (d.act) return action(d.act);
-  if (d.kfilter) return filterChronicle(d.kfilter);
+  if (d.kfilter)
+    return filterChronicle(el.classList.contains('kEvent') && view.kingsFilter === d.kfilter ? 'all' : d.kfilter);
   if (d.king) return openKing(d.king);
   if (d.reference !== undefined) {
     const [name, ref, review] = register[Number(d.reference)];
@@ -1381,7 +1513,16 @@ document.addEventListener('click', (ev) => {
     const [pa, pb] = d.treePath.split(',');
     if (known(pa) && known(pb)) {
       dialog.close();
-      move({ mode: '3d', id: null, ring: false, atlas: false, atlasPath: [pa, pb] });
+      move({
+        mode: '3d',
+        id: null,
+        ring: false,
+        atlas: false,
+        kings: false,
+        selectedKing: null,
+        atlasPath: [pa, pb],
+        cam: { ...originalCam(), ...optimalPathCam(pa, pb) },
+      });
     }
     return;
   }
@@ -1430,6 +1571,12 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if(e.key==='Escape'&&page&&!dialog.open){e.preventDefault();return returnFromChapter()}
+  if (e.key === 'Escape' && !dialog.open && view.atlas && e.target.closest('svg.atlas g[data-person]')) {
+    e.preventDefault();
+    ($('#legend [data-act="atlas-fit"]') || $('.back'))?.focus(focusOptions);
+    $('#status').textContent = 'Выход со схемы';
+    return;
+  }
   if (e.key === 'Escape' && !dialog.open && (view.id || view.ring || view.atlas || view.kings)) {
     e.preventDefault();
     back();
@@ -1438,6 +1585,23 @@ document.addEventListener('keydown', (e) => {
   if (view.kings || !stage.contains(e.target) || e.target.closest('.stepper,#atlasTour')) return;
   if (e.key === '+' || e.key === '=') return zoom(1.2);
   if (e.key === '-') return zoom(1 / 1.2);
+  if ((e.key === 'Home' || e.key === 'End') && lastAtlasOut) {
+    const focusedNode = e.target.closest('g[data-person]');
+    const nodes = lastAtlasOut.minimapNodes || [];
+    if (focusedNode && nodes.length) {
+      e.preventDefault();
+      const target = e.key === 'Home' ? nodes[0] : nodes[nodes.length - 1];
+      const el = stage.querySelector('g[data-person="' + target.id + '"]');
+      if (el) {
+        stage.querySelectorAll('svg.atlas g[data-person][tabindex="0"]').forEach((g) => g.setAttribute('tabindex', '-1'));
+        el.setAttribute('tabindex', '0');
+        el.focus(focusOptions);
+        $('#status').textContent = short(target.id);
+        jumpToAtlasPoint(target.x, target.y, 0.85);
+      }
+      return;
+    }
+  }
   if (e.key.startsWith('Arrow')) {
     e.preventDefault();
     const dx = (e.key === 'ArrowRight') - (e.key === 'ArrowLeft'),
@@ -1466,6 +1630,7 @@ document.addEventListener('keydown', (e) => {
         if (best) {
           const el = stage.querySelector('g[data-person="' + best.id + '"]');
           el?.focus(focusOptions);
+          $('#status').textContent = short(best.id);
           jumpToAtlasPoint(best.x, best.y, 0.85);
           return;
         }
@@ -1487,6 +1652,7 @@ const fingers = new Map();
 let gesture;
 let velYaw = 0,
   velTilt = 0,
+  lastMoveAt = 0,
   inertiaRaf = 0;
 function stopInertia() {
   cancelAnimationFrame(inertiaRaf);
@@ -1496,18 +1662,28 @@ function stopInertia() {
 }
 function runInertia() {
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || !scene || (Math.abs(velYaw) < 0.001 && Math.abs(velTilt) < 0.0008)) return;
+  if (reduced || !scene || performance.now() - lastMoveAt > 90) {
+    velYaw = 0;
+    velTilt = 0;
+    return;
+  }
+  if (Math.abs(velYaw) < 0.001 && Math.abs(velTilt) < 0.0008) return;
   const c = view.cam;
-  const step = () => {
+  let prev = performance.now();
+  const step = (now) => {
     if (!scene || fingers.size || (Math.abs(velYaw) < 0.0007 && Math.abs(velTilt) < 0.0005)) {
       inertiaRaf = 0;
       writeState();
       return;
     }
-    c.yaw += velYaw;
-    c.tilt = clamp(c.tilt + velTilt, -0.55, 1.3);
-    velYaw *= 0.9;
-    velTilt *= 0.88;
+    const dt = Math.min(0.05, Math.max(0.004, (now - prev) / 1000));
+    prev = now;
+    const frameScale = dt * 60;
+    c.yaw += velYaw * frameScale;
+    c.tilt = clamp(c.tilt + velTilt * frameScale, -0.55, 1.3);
+    const damp = Math.exp(-6.8 * dt);
+    velYaw *= damp;
+    velTilt *= damp;
     paint();
     inertiaRaf = requestAnimationFrame(step);
   };
@@ -1542,8 +1718,9 @@ stage.addEventListener('pointerdown', (e) => {
 stage.addEventListener('pointermove', (e) => {
   if (!fingers.has(e.pointerId)) {
     if (scene && !fingers.size && e.pointerType !== 'touch') {
+      const jointBtn = e.target.closest?.('.joint[data-person], .eraRuler [data-person], .exhibit [data-person]');
       const rect = stage.getBoundingClientRect();
-      const hit = scene.pick(e.clientX - rect.left, e.clientY - rect.top);
+      const hit = jointBtn ? jointBtn.dataset.person : scene.pick(e.clientX - rect.left, e.clientY - rect.top);
       stage.style.cursor = hit ? 'pointer' : '';
       scene.setHover?.(hit);
     }
@@ -1559,6 +1736,7 @@ stage.addEventListener('pointermove', (e) => {
   const c = view.cam;
   if (p.span && gesture.span) zoom(p.span / gesture.span, gesture.x, gesture.y);
   if (scene && !p.span) {
+    lastMoveAt = performance.now();
     velYaw = dx * 0.009;
     velTilt = dy * 0.006;
     c.yaw += velYaw;
@@ -1609,12 +1787,17 @@ stage.addEventListener('scroll', () => {
 });
 stage.addEventListener('focusin', (e) => {
   if (pointerClicking) return;
+  const joint = scene && e.target.closest('.joint[data-person], .eraRuler [data-person], .exhibit [data-person]');
+  if (joint) scene.setHover?.(joint.dataset.person);
   const g = lastAtlasOut && e.target.closest('g[data-person]');
   if (g) {
     const key = g.dataset.person;
     const pt = lastAtlasOut.minimapNodes?.find((n) => n.id === key);
     if (pt) jumpToAtlasPoint(pt.x, pt.y, 1.07);
   }
+});
+stage.addEventListener('focusout', (e) => {
+  if (scene && (!e.relatedTarget || !stage.contains(e.relatedTarget))) scene.setHover?.(null);
 });
 for (const i of document.querySelectorAll('i[data-icon]')) i.innerHTML = icon(i.dataset.icon);
 $('#seal').innerHTML = treeSeal();

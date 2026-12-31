@@ -42,15 +42,77 @@
   position: relative;
   isolation: isolate;
   min-height: 0;
+  overflow: hidden;
+}
+#bookGuide .landDepth {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
 }
 #bookGuide .land {
+  inset: 0 -4%;
   opacity: 0.64;
   mix-blend-mode: multiply;
   background-size: max(100%, 1040px) auto;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+#bookGuide .land-far {
+  opacity: 0.44;
+  transform: translate3d(calc(var(--land-x, 0px) * 0.35), calc(var(--land-y, 0px) * 0.35), 0) scale(1.03);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, #000 28%, #000 72%, rgba(0, 0, 0, 0.18) 100%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, #000 28%, #000 72%, rgba(0, 0, 0, 0.18) 100%);
+}
+#bookGuide .land-mid {
+  opacity: 0.62;
+  transform: translate3d(calc(var(--land-x, 0px) * 0.68), calc(var(--land-y, 0px) * 0.65), 0) scale(1.045);
+  -webkit-mask-image: linear-gradient(90deg, transparent 42%, #000 66%);
+  mask-image: linear-gradient(90deg, transparent 42%, #000 66%);
+}
+#bookGuide .land-near {
+  opacity: 0.72;
+  transform: translate3d(calc(var(--land-x, 0px) * 1.15), calc(var(--land-y, 0px) * 1), 0) scale(1.06);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 32%, transparent 50%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 32%, transparent 50%);
+}
+#bookGuide .landMist {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: 0;
+  height: 28%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 68% 65% at 50% 96%,
+    color-mix(in srgb, var(--paper) 64%, transparent),
+    transparent 74%
+  );
+  transform: translate3d(calc(var(--land-x, 0px) * 0.5), 0, 0);
 }
 [data-theme='dark'] #bookGuide .land {
   opacity: 0.43;
   mix-blend-mode: screen;
+}
+[data-theme='dark'] #bookGuide .land-far {
+  opacity: 0.3;
+}
+[data-theme='dark'] #bookGuide .land-mid {
+  opacity: 0.42;
+}
+[data-theme='dark'] #bookGuide .land-near {
+  opacity: 0.48;
+}
+[data-theme='dark'] #bookGuide .landMist {
+  background: radial-gradient(ellipse 68% 65% at 50% 96%, rgba(16, 36, 46, 0.58), transparent 74%);
+}
+@media (prefers-reduced-motion: reduce) {
+  #bookGuide .land,
+  #bookGuide .landMist {
+    transform: none !important;
+    will-change: auto;
+  }
 }
 .overture {
   align-self: center;
@@ -181,6 +243,26 @@
   display: grid;
   place-items: center;
   pointer-events: none;
+}
+.skyAura {
+  position: absolute;
+  inset: 4% 5% 6%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 58% 54% at 50% 48%,
+    rgba(255, 251, 236, 0.72) 0%,
+    rgba(222, 186, 114, 0.14) 44%,
+    transparent 74%
+  );
+  transform: translate3d(calc(var(--land-x, 0px) * -0.2), calc(var(--land-y, 0px) * -0.15), 0);
+}
+[data-theme='dark'] .skyAura {
+  background: radial-gradient(
+    ellipse 58% 54% at 50% 48%,
+    rgba(244, 206, 141, 0.11) 0%,
+    rgba(47, 116, 114, 0.1) 46%,
+    transparent 74%
+  );
 }
 .meridian {
   position: absolute;
@@ -989,11 +1071,6 @@
 .missingKings:before {
   height: 0;
 }
-.missingKings:after,
-.missingKings:before,
-.regalWire:before {
-  pointer-events: none;
-}
 .missingKings:after {
   content: '';
   border-inline: 1px solid var(--line);
@@ -1008,11 +1085,16 @@
 }
 
 /* Keep the engraved horizon soft even when its aspect ratio differs from the viewport. */
-#bookGuide .land {
+#bookGuide .landDepth,
+#bookGuide .royalLand.land {
+  -webkit-mask-image: linear-gradient(transparent 46%, #000 85%);
   mask-image: linear-gradient(transparent 46%, #000 85%);
+}
+#bookGuide .land {
   background-size: max(100%, 1040px) min(32vw, 56%);
 }
-[data-theme='dark'] #bookGuide .land {
+[data-theme='dark'] #bookGuide .royalLand.land {
+  -webkit-mask-image: linear-gradient(transparent 46%, #000 85%);
   mask-image: linear-gradient(transparent 46%, #000 85%);
 }
 .coverArt .folioArt {
@@ -1842,4 +1924,10 @@
   .guidePrint .reignLine small {
     font-size: 10px;
   }
+}
+/* Decorative dynasty lines must never intercept taps on a king. */
+.missingKings:after,
+.missingKings:before,
+.regalWire:before {
+  pointer-events: none;
 }

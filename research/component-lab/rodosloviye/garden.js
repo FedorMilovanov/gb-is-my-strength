@@ -26,26 +26,27 @@ function familyGrove() {
   }
   const foot = [0, -2.72, 0],
     center = [0, -2.25, 0];
-  for (let k = 0; k < 18; k++) {
-    const a = (k * Math.PI) / 9;
+  bough(foot, [0.06, -2.54, -0.04], [-0.05, -2.38, 0.05], center, 0, 0.22, 0.135, 14);
+  for (let k = 0; k < 22; k++) {
+    const a = (k * Math.PI) / 11;
     bough(
       [0, -2.44, 0],
-      polar(a - 0.35, 0.4, -2.7),
-      polar(a, 0.52, -2.64),
-      polar(a + 0.05, 0.86 + rand() * 0.4, -2.72),
-      k % 2,
-      0.095,
+      polar(a - 0.35, 0.42, -2.7),
+      polar(a, 0.56, -2.63),
+      polar(a + 0.05, 0.90 + rand() * 0.42, -2.72),
+      k % 4 === 0 ? 1 : 0,
+      0.112,
     );
   }
-  for (let k = 0; k < 7; k++) {
-    const a = (k * 2 * Math.PI) / 7;
-    bough(foot, polar(a, 0.23, -2.48), polar(a + 1.62, 0.18, -2.35), center, k % 2, 0.135, 0.066);
+  for (let k = 0; k < 9; k++) {
+    const a = (k * 2 * Math.PI) / 9;
+    bough(foot, polar(a, 0.25, -2.48), polar(a + 1.62, 0.20, -2.35), center, k % 3 === 0 ? 1 : 0, 0.142, 0.068);
   }
-  bud('jacob', center, 1, 0.2, 10);
+  bud('jacob', center, 1, 0.21, 10);
   families.forEach(({ name, ids, mat }, g) => {
     const a = (g * Math.PI) / 2,
       neck = polar(a, 1.55, -1.87);
-    bough(center, polar(a - 0.33, 0.78, -2.23), polar(a + 0.16, 1.23, -2.15), neck, mat, 0.158, 0.092);
+    bough(center, polar(a - 0.33, 0.78, -2.23), polar(a + 0.16, 1.23, -2.15), neck, mat, 0.175, 0.10);
     bud(name, neck, mat, 0.143, 8);
     ids.forEach((v, i) => {
       const dx = i / (ids.length - 1) - 0.5,
@@ -60,15 +61,15 @@ function familyGrove() {
         polar(b - 0.025, 2.89, elevation * 0.68 - 0.3),
         tip,
         mat,
-        0.073,
-        0.025,
+        0.082,
+        0.028,
       );
       bud(v, tip, mat, 0.109, 5);
       for (let j = 0; j < 8; j++) {
         const side = j % 2 ? -1 : 1,
           base = stem[7 + j * 2],
           angle = b + side * (0.66 + rand() * 0.49),
-          size = 0.47 + rand() * 0.27;
+          size = 0.50 + rand() * 0.29;
         const add = (p, r, dy, t) => [p[0] + Math.sin(t) * r, p[1] + dy, p[2] + Math.cos(t) * r];
         const end = add(base, size, 0.32 + rand() * 0.35, angle);
         const twig = bough(
@@ -77,13 +78,13 @@ function familyGrove() {
           add(base, 0.4, 0.14, angle),
           end,
           mat,
-          0.021,
-          0.004,
+          0.023,
+          0.0045,
           9,
         );
         for (let n = 1; n < 9; n++) {
           const az = angle + (n % 2 ? 1 : -1) * (0.62 + rand() * 0.88),
-            s = 0.2 + rand() * 0.17;
+            s = 0.23 + rand() * 0.19;
           m.leaves.push({
             p: twig[n],
             delta: polar(az, s, 0.1 + rand() * 0.17),
@@ -237,15 +238,80 @@ function orbitMount(node, kind, position) {
   const beam = document.createElement('span');
   beam.className = 'beacon';
   node.append(beam);
+  const openingHost = intro ? node.closest('.opening') : null;
+  const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  let ptrTargetX = 0,
+    ptrTargetY = 0,
+    ptrX = 0,
+    ptrY = 0,
+    ptrRaf = 0,
+    ptrLast = 0;
+  function syncBackdrop() {
+    if (!openingHost) return;
+    if (motionQuery.matches) {
+      openingHost.style.setProperty('--land-x', '0px');
+      openingHost.style.setProperty('--land-y', '0px');
+      return;
+    }
+    const camX = clamp(-Math.sin(yaw) * 22, -26, 26);
+    const camY = clamp((tilt - 0.09) * 14, -9, 9);
+    openingHost.style.setProperty('--land-x', (camX + ptrX).toFixed(2) + 'px');
+    openingHost.style.setProperty('--land-y', (camY + ptrY).toFixed(2) + 'px');
+  }
+  function stepPointerParallax(now) {
+    if (stopped || motionQuery.matches) {
+      ptrRaf = 0;
+      return;
+    }
+    const dt = ptrLast ? Math.min(0.05, (now - ptrLast) / 1000) : 0.016;
+    ptrLast = now;
+    const k = 1 - Math.exp(-8.5 * dt);
+    ptrX += (ptrTargetX - ptrX) * k;
+    ptrY += (ptrTargetY - ptrY) * k;
+    syncBackdrop();
+    if (Math.abs(ptrTargetX - ptrX) > 0.05 || Math.abs(ptrTargetY - ptrY) > 0.05) {
+      ptrRaf = requestAnimationFrame(stepPointerParallax);
+    } else {
+      ptrX = ptrTargetX;
+      ptrY = ptrTargetY;
+      syncBackdrop();
+      ptrRaf = 0;
+      ptrLast = 0;
+    }
+  }
+  const onOpeningMove = (e) => {
+    if (!openingHost || motionQuery.matches || drag) return;
+    const rect = openingHost.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    ptrTargetX = clamp(-nx * 10, -10, 10);
+    ptrTargetY = clamp(-ny * 5, -5, 5);
+    if (!ptrRaf) ptrRaf = requestAnimationFrame(stepPointerParallax);
+  };
+  const onOpeningLeave = () => {
+    ptrTargetX = 0;
+    ptrTargetY = 0;
+    if (openingHost && !ptrRaf && !motionQuery.matches) ptrRaf = requestAnimationFrame(stepPointerParallax);
+  };
+  if (openingHost) {
+    openingHost.addEventListener('pointermove', onOpeningMove, { passive: true });
+    openingHost.addEventListener('pointerleave', onOpeningLeave);
+  }
   let w = 0,
     h = 0,
     gl,
     frame = 0,
     drag = null,
     stopped = false,
+    hoverName = null,
     tilt = position.tilt,
     yaw = position.yaw;
   const dark = document.documentElement.dataset.theme === 'dark';
+  function focusTargetName(lateral) {
+    if (hoverName) return hoverName;
+    return intro ? 'jesus' : lateral ? sons[position.birth] : families[position.group]?.name;
+  }
   function paint(labelsOnly = false) {
     const ca = Math.cos(yaw),
       sa = Math.sin(yaw),
@@ -265,7 +331,11 @@ function orbitMount(node, kind, position) {
         k = scale / (1 - zz / 23);
       return { x: ox + (x * ca - z * sa) * k, y: oy - (y * ct - depth * st) * k, z: zz };
     }
-    if (!labelsOnly) gl.draw({ ca, sa, ct, st, scale, ox, oy, project });
+    const focusPt = buds.find((v) => v.name === focusTargetName(lateral))?.p || null;
+    if (!labelsOnly) {
+      gl.draw({ ca, sa, ct, st, scale, ox, oy, project, focus: focusPt });
+      syncBackdrop();
+    }
     if (!intro) {
       node.classList.toggle('lateral', lateral);
       scaleBox.hidden = !lateral;
@@ -273,7 +343,7 @@ function orbitMount(node, kind, position) {
     }
     const focus = lateral
       ? markBirth(project)
-      : project(mesh.model.points.find((x) => x.name === (intro ? 'jesus' : 'jacob')).p);
+      : project(hoverName && focusPt ? focusPt : mesh.model.points.find((x) => x.name === (intro ? 'jesus' : 'jacob')).p);
     beam.style.left = focus.x + 'px';
     beam.style.top = focus.y + 'px';
     if (lateral) return;
@@ -356,6 +426,35 @@ function orbitMount(node, kind, position) {
     drag = null;
     savePlace();
   });
+  function resolveHover(target) {
+    const b = target?.closest?.('button');
+    if (!b || !node.contains(b)) return null;
+    if (b.dataset.enter) return b.dataset.enter;
+    if (b.dataset.group !== undefined) return families[+b.dataset.group]?.name || null;
+    if (b.dataset.birth !== undefined) return sons[+b.dataset.birth] || null;
+    return null;
+  }
+  function setHover(name) {
+    if (hoverName === name) return;
+    hoverName = name || null;
+    if (gl && !stopped) paint();
+  }
+  node.addEventListener('pointerover', (e) => {
+    const next = resolveHover(e.target);
+    if (next) setHover(next);
+  });
+  node.addEventListener('pointerout', (e) => {
+    const b = e.target?.closest?.('button');
+    if (b && !b.contains(e.relatedTarget)) setHover(resolveHover(e.relatedTarget));
+  });
+  node.addEventListener('focusin', (e) => {
+    const next = resolveHover(e.target);
+    if (next) setHover(next);
+  });
+  node.addEventListener('focusout', (e) => {
+    if (!e.relatedTarget || !node.contains(e.relatedTarget)) setHover(null);
+    else setHover(resolveHover(e.relatedTarget));
+  });
   node.addEventListener('keydown', (e) => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
     e.stopPropagation();
@@ -376,6 +475,11 @@ function orbitMount(node, kind, position) {
       stopped = true;
       observe.disconnect();
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(ptrRaf);
+      if (openingHost) {
+        openingHost.removeEventListener('pointermove', onOpeningMove);
+        openingHost.removeEventListener('pointerleave', onOpeningLeave);
+      }
       gl?.destroy();
     },
   };

@@ -21,6 +21,7 @@ const icons = {
   next: 'M5 12h14m-6-6 6 6-6 6',
   crown: 'M4 16 2 6l6 5 4-8 4 8 6-5-2 10H4zm1 3h14',
   tent: 'M3 19 12 4l9 15H3Zm9-15v15m-4 0 4-7 4 7M2 16l3 3m17-3-3 3',
+  tree: 'M12 22v-9m0 0C7 13 5 9 7 5c2 0 4 1 5 3 1-2 3-3 5-3 2 4 0 8-5 8Zm-4 9h8',
 };
 function icon(k, size = 19) {
   return (

@@ -170,7 +170,9 @@ function kingEssay(id) {
     (reading ? '<p class="refs">' + escapeHTML(reading) + '</p>' : '') +
     sourceStudy('king:'+id)+
     (r.tree ? '<button class="action" data-person="' + r.tree + '">В родословии · ' +
-      escapeHTML(book[r.tree].name.ru) + icon('branch', 18) + '</button>' : '') +
+      escapeHTML(book[r.tree].name.ru) + icon('branch', 18) + '</button>' +
+      '<button class="action" data-person3d="' + r.tree + '">На 3D-древе · ' +
+      escapeHTML(book[r.tree].name.ru) + icon('cube', 18) + '</button>' : '') +
     (gospel ? '<p>У Матфея — «' + escapeHTML(gospel.sourceForm) + '» (' + escapeHTML(gospel.ref) + ').</p>' : '') +
     compareRoyalLists(id) +
     (events.length ? '<h3>В эти годы</h3>' + events.map((e) =>
@@ -186,11 +188,84 @@ function reignRow(r, active) {
   const { start, end } = timeline.range;
   const pct = (n) => (100 * n / (end - start)).toFixed(3) + '%';
   const position = '--from:' + pct(r.start - start) + ';--span:' + pct(r.end - r.start);
+  const isGap = intervening.includes(r.id);
+  const inMatt = Boolean(r.tree && occurrence(sequences[0], r.tree));
+  const tag = isGap
+    ? '<span class="reignTag gap">Мф 1:8 · пропуск</span>'
+    : inMatt
+      ? '<span class="reignTag matt">Мф 1</span>'
+      : '';
   return '<button class="reign" data-lane="' + r.lane + '" data-king="' + r.id +
-    '" aria-current="' + (r.id === active) + '"><span class="reignRealm">' + escapeHTML(r.realm) +
-    '</span><strong>' + escapeHTML(r.label) + '</strong><span class="reignDates">' + spanBC(r) +
+    '"' + (isGap ? ' data-gap="true"' : '') + (inMatt ? ' data-matthew="true"' : '') +
+    ' aria-current="' + (r.id === active) + '"><span class="reignRealm">' + escapeHTML(r.realm) +
+    tag + '</span><strong>' + escapeHTML(r.label) + '</strong><span class="reignDates">' + spanBC(r) +
     '<span class="sr"> до Рождества Христова</span></span><span class="timeRule" aria-hidden="true" style="' +
     position + '"><i></i></span>' + icon('right', 16) + '</button>';
+}
+function chronicleMilestonesSVG(activeFilter) {
+  const { start, end } = timeline.range;
+  const xOf = (y) => 24 + ((y - start) / (end - start)) * 952;
+  const gx1 = xOf(-841).toFixed(1);
+  const gx2 = xOf(-796).toFixed(1);
+  const gapBand =
+    '<g class="kGapBand' +
+    (activeFilter === 'gap' ? ' active' : '') +
+    '" data-kfilter="gap" tabindex="0" role="button" aria-pressed="' +
+    (activeFilter === 'gap') +
+    '" aria-label="Мф 1:8 — три поколения между Иорамом и Озией (841–796 до Р. Х.)">' +
+    '<title>Мф 1:8 · три пропущенных царя (841–796 до Р. Х.)</title>' +
+    '<rect x="' + gx1 + '" y="4" width="' + (gx2 - gx1).toFixed(1) + '" height="30" fill="transparent"/>' +
+    '<line x1="' + gx1 + '" y1="7" x2="' + gx2 + '" y2="7"/>' +
+    '<line x1="' + gx1 + '" y1="5" x2="' + gx1 + '" y2="10"/>' +
+    '<line x1="' + gx2 + '" y1="5" x2="' + gx2 + '" y2="10"/>' +
+    '</g>';
+  const pins = timeline.events
+    .map((e) => {
+      const x = xOf(e.year).toFixed(1);
+      const active = activeFilter === e.id;
+      return (
+        '<g class="kEvent' +
+        (active ? ' active' : '') +
+        '" data-kfilter="' +
+        e.id +
+        '" tabindex="0" role="button" aria-pressed="' +
+        active +
+        '" aria-label="' +
+        -e.year +
+        ' до Р. Х. — ' +
+        escapeHTML(e.label) +
+        '">' +
+        '<title>' +
+        -e.year +
+        ' до Р. Х. · ' +
+        escapeHTML(e.label) +
+        '</title>' +
+        '<line x1="' +
+        x +
+        '" y1="10" x2="' +
+        x +
+        '" y2="30"/>' +
+        '<circle class="kHit" cx="' +
+        x +
+        '" cy="20" r="13" fill="transparent"/>' +
+        '<circle cx="' +
+        x +
+        '" cy="20" r="' +
+        (active ? '5.5' : '4') +
+        '"/>' +
+        '</g>'
+      );
+    })
+    .join('');
+  return (
+    '<svg class="kingsChart" viewBox="0 0 1000 38" role="group" aria-label="Ключевые вехи летописи (' +
+    timeline.events.length +
+    ')">' +
+    '<line class="kAxis" x1="24" y1="20" x2="976" y2="20"/>' +
+    gapBand +
+    pins +
+    '</svg>'
+  );
 }
 function showChronicle(changed) {
   const previous = stage.querySelector('.chronicleList');
@@ -210,7 +285,16 @@ function showChronicle(changed) {
     '<div class="chronicleCaption"><span role="status" id="reignCount"></span>' +
     '<span>Даты приблизительные · до Р. Х.</span><span class="rulerDates" aria-hidden="true">' +
     '<span>' + -timeline.range.start + '</span><span>' + -timeline.range.end + '</span></span></div>' +
+    chronicleMilestonesSVG(view.kingsFilter) +
     '<div class="chronicleList" aria-label="Хронология" role="region"></div></div>';
+  stage.querySelectorAll('.kEvent, .kGapBand').forEach((g) => {
+    g.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        filterChronicle(view.kingsFilter === g.dataset.kfilter ? 'all' : g.dataset.kfilter);
+      }
+    });
+  });
   const list = stage.querySelector('.chronicleList');
   const input = $('#reignSearch');
   const select = $('#reignFilter');

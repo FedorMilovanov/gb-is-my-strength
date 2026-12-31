@@ -61,13 +61,13 @@ function grove(id, chapter, layer) {
       bud(v, path[Math.round(((path.length - 1) * i) / (ids.length - 1))], mat, 0.055, rank);
     });
   }
-  function foliage(pos, mat, volume = 0.6, number = 7) {
+  function foliage(pos, mat, volume = 0.66, number = 8) {
     for (let k = 0; k < number; k++) {
       let angle = pi * 2 * (k / number + rand() * 0.1),
-        len = volume * (0.46 + 0.63 * rand());
+        len = volume * (0.48 + 0.65 * rand());
       const dx = Math.cos(angle) * len,
         dz = Math.sin(angle) * len,
-        dy = (0.34 + rand() * 0.72) * volume;
+        dy = (0.34 + rand() * 0.74) * volume;
       const tip = [pos[0] + dx, pos[1] + dy, pos[2] + dz];
       const twig = run(
         pos,
@@ -76,39 +76,41 @@ function grove(id, chapter, layer) {
         tip,
         8,
       );
-      branch(twig, 0.013, 0.0022, 0, 5);
-      for (let j = 1; j <= 8; j++) {
-        const a = angle + (j % 2 ? 1 : -1) * (0.32 + rand() * 0.92);
-        const l = volume * (0.25 + rand() * 0.27);
+      branch(twig, 0.015, 0.0025, 0, 5);
+      for (let j = 1; j <= 9; j++) {
+        const idx = Math.min(8, j);
+        const a = angle + (j % 2 ? 1 : -1) * (0.30 + rand() * 0.94);
+        const l = volume * (0.27 + rand() * 0.29);
+        const pAt = j === 9 ? tip : twig[idx];
         leaves.push({
-          p: twig[j],
+          p: pAt,
           delta: [Math.cos(a) * l, l * (0.12 + rand() * 0.96), Math.sin(a) * l],
           a,
-          mat: rand() < 0.24 ? 1 : mat,
+          mat: rand() < 0.22 ? 1 : mat,
           scale: l,
         });
-        if (j >= 6 && rand() < 0.14) {
+        if (j >= 6 && rand() < 0.16) {
           blossoms.push({
-            p: [twig[j][0] + Math.cos(a) * l * 0.45, twig[j][1] + l * 0.3, twig[j][2] + Math.sin(a) * l * 0.45],
+            p: [pAt[0] + Math.cos(a) * l * 0.45, pAt[1] + l * 0.3, pAt[2] + Math.sin(a) * l * 0.45],
             a,
-            scale: Math.max(0.032, l * 0.28),
-            mat: rand() < 0.25 ? 6 : 8,
+            scale: Math.max(0.034, l * 0.30),
+            mat: rand() < 0.28 ? 6 : 8,
           });
         }
       }
     }
   }
-  function trunk(path, taper, n = 9) {
-    branch(path, taper * 1.16, taper * 0.46, 0, 16);
+  function trunk(path, taper, n = 11) {
+    branch(path, taper * 1.24, taper * 0.48, 0, 16);
     for (let j = 0; j < n; j++) {
       const silk = path.map(([x, y, z], i) => {
         const t = i / (path.length - 1),
-          a = (2 * pi * j) / n + t * 5.2;
-        const flare = t < 0.2 ? 1 + Math.pow(1 - t / 0.2, 2) * 0.34 : 1;
-        const r = (0.96 + 0.26 * Math.cos(9 * t + j)) * (1 - 0.52 * t) * taper * flare;
+          a = (2 * pi * j) / n + t * 5.6;
+        const flare = t < 0.24 ? 1 + Math.pow(1 - t / 0.24, 2) * 0.48 : 1;
+        const r = (0.98 + 0.28 * Math.cos(10 * t + j)) * (1 - 0.50 * t) * taper * flare;
         return [x + Math.cos(a) * r, y, z + Math.sin(a) * r];
       });
-      branch(silk, taper * 0.25, taper * 0.11, j % 3 === 0 ? 1 : 0, 6);
+      branch(silk, taper * 0.27, taper * 0.11, j % 4 === 0 ? 1 : 0, 6);
     }
   }
   function arch(from, to, mat, bulk = 0.068, fol = 0.43, bend = 0.38) {
@@ -131,38 +133,38 @@ function grove(id, chapter, layer) {
   }
   function rootSystem(pos) {
     const b = pos[1] - 0.52;
-    for (let j = 0; j < 24; j++) {
-      const a = (j * pi) / 12 + (rand() - 0.5) * 0.08,
-        r = 0.96 + rand() * 1.22,
+    for (let j = 0; j < 28; j++) {
+      const a = (j * pi) / 14 + (rand() - 0.5) * 0.08,
+        r = 1.02 + rand() * 1.25,
         x = r * Math.cos(a),
         z = r * Math.sin(a);
       const rootPath = run(
         pos,
-        [x * 0.11, b - 0.17, z * 0.09],
-        [x * 0.65, b + 0.17, z * 0.69],
+        [x * 0.13, b - 0.15, z * 0.11],
+        [x * 0.66, b + 0.19, z * 0.70],
         [x, b, z],
         24,
       );
-      branch(rootPath, 0.096 + rand() * 0.092, 0.008, j % 4 === 0 ? 1 : 0, 8);
+      branch(rootPath, 0.108 + rand() * 0.098, 0.009, j % 4 === 0 ? 1 : 0, 8);
       // Fine secondary rootlet branching outward near soil ring
-      const mid = rootPath[13];
+      const mid = rootPath[12];
       const a2 = a + (j % 2 ? 0.34 : -0.34);
       const r2 = r + 0.24 + rand() * 0.26;
       branch(
         run(
           mid,
-          [mid[0] * 1.08, b + 0.08, mid[2] * 1.08],
-          [r2 * 0.88 * Math.cos(a2), b - 0.02, r2 * 0.88 * Math.sin(a2)],
-          [r2 * Math.cos(a2), b - 0.04, r2 * Math.sin(a2)],
+          [mid[0] * 1.08, b + 0.09, mid[2] * 1.08],
+          [r2 * 0.88 * Math.cos(a2), b - 0.01, r2 * 0.88 * Math.sin(a2)],
+          [r2 * Math.cos(a2), b - 0.03, r2 * Math.sin(a2)],
           10,
         ),
-        0.028,
-        0.004,
+        0.032,
+        0.0045,
         0,
         5,
       );
     }
-    rings.push([pos[1] - 0.55, 2.06], [pos[1] - 0.55, 2.18], [pos[1] - 0.55, 2.31]);
+    rings.push([pos[1] - 0.55, 2.02], [pos[1] - 0.55, 2.13], [pos[1] - 0.55, 2.24], [pos[1] - 0.55, 2.33]);
     mounds.push([pos[0], pos[1] - 0.52, pos[2]]);
   }
   function gospels(start, finish, solo) {
@@ -184,8 +186,8 @@ function grove(id, chapter, layer) {
             r * Math.sin(a) + joint[2] * t,
           ];
         }),
-        solo ? 0.052 : 0.047,
-        0.022,
+        solo ? 0.064 : 0.052,
+        0.025,
         mat,
         9,
       );
@@ -196,21 +198,23 @@ function grove(id, chapter, layer) {
         const rank = featured ? 5 : solo && k % 4 === 0 ? 2 : 0;
         const v = list[k];
         bud(v, at, mat, solo ? 0.078 : 0.05, rank, l.sourceRef.split(':')[0]);
-        if (k % 3 === 1) {
-          let len = solo ? 0.43 : 0.28;
-          let to = [at[0] * (solo ? 1.18 : 1.34) + dir * len, at[1] + 0.14, at[2] + Math.cos(k) * 0.35];
-          arch(at, to, mat, 0.026, solo ? 0.42 : 0.43, 0.18);
+        if (solo ? k % 2 === 1 : k % 3 === 1) {
+          let len = solo ? 0.48 : 0.30;
+          let to = [at[0] * (solo ? 1.18 : 1.34) + dir * len, at[1] + 0.15, at[2] + Math.cos(k) * 0.36];
+          arch(at, to, mat, solo ? 0.031 : 0.027, solo ? 0.48 : 0.45, 0.18);
         }
       }
     });
-    branch(run(joint, [0, joint[1] + 0.19, 0.07], [0.04, finish[1] - 0.2, 0.04], finish), 0.05, 0.038, 1);
-    bud('joseph_nt', joint, 0, 0.094, solo ? 7 : 0, 'Законный отец · Мф 1');
-    bud('jesus', finish, 1, 0.167, 16);
+    branch(run(joint, [0, joint[1] + 0.19, 0.07], [0.04, finish[1] - 0.2, 0.04], finish), 0.056, 0.042, 1);
+    bud('joseph_nt', joint, 1, 0.098, solo ? 7 : 0, 'Законный отец · Мф 1');
+    bud('jesus', finish, 1, 0.172, 16);
   }
   if (!id && chapter === 1) {
-    const david = [0, -2.62, 0];
-    rootSystem(david);
-    bud('david', david, 0, 0.18, 12);
+    const foot = [0, -2.66, 0];
+    const david = [0, -2.06, 0.02];
+    rootSystem(foot);
+    trunk(run(foot, [-0.14, -2.44, 0.06], [0.12, -2.22, -0.04], david, 24), 0.195, 9);
+    bud('david', david, 1, 0.195, 13);
     gospels(david, [0, 3.24, 0], true);
   } else if (!id) {
     const A = [0, -2.77, 0],
@@ -235,7 +239,13 @@ function grove(id, chapter, layer) {
           ...run(shem, [-0.64, -0.75, 0.48], [0.05, -0.97, 0.2], B, 24),
         ];
       }
-      trunk(path, 0.183 - i * 0.03);
+      trunk(path, 0.235 - i * 0.032);
+      if (i < 3) {
+        const sIdx = i === 0 ? 17 : 18;
+        const sp = path[sIdx];
+        const side = i % 2 ? -1 : 1;
+        arch(sp, [sp[0] + side * (1.28 - i * 0.14), sp[1] + 0.36, sp[2] + (i === 1 ? -0.92 : 0.86)], i === 1 ? 2 : 0, 0.048, 0.54, 0.24);
+      }
       const lineage = downward(anchors[i], anchors[i + 1]).map((t) => t.id);
       lineage.forEach((v, j) => {
         fork[v] =
@@ -251,8 +261,9 @@ function grove(id, chapter, layer) {
       });
     });
     function spray(key, start, tip, mat, width, span, children, rank) {
-      const path = arch(start, tip, mat, width, 0.7);
-      foliage(path[15], mat, 0.67, 5);
+      const path = arch(start, tip, mat, width * 1.12, 0.76);
+      foliage(path[9], mat, 0.54, 5);
+      foliage(path[17], mat, 0.72, 6);
       bud(key, key === 'shem' ? start : path[23], mat, 0.102, rank);
       children.forEach((v, j) => {
         let a = (j / Math.max(1, children.length - 1) - 0.5) * span + Math.sign(tip[0]) * 0.63;
@@ -262,7 +273,7 @@ function grove(id, chapter, layer) {
           tip[1] + 0.39 + (0.48 + rand() * 0.63) * Math.cos(a * 0.83),
           tip[2] + Math.cos(a) * dist,
         ];
-        arch(path[23], end, mat, 0.042, 0.65);
+        arch(path[23], end, mat, 0.048, 0.68);
         bud(v, end, mat, 0.068, ['cush', 'gomer', 'aram'].includes(v) ? 3 : 0.5);
       });
     }
@@ -302,22 +313,26 @@ function grove(id, chapter, layer) {
       const to = [Math.cos(a) * 3.42, 0.84 + Math.cos(a * 2) * 0.38 + rand() * 0.42, Math.sin(a) * 3.23];
       const partner = book[v].mother;
       const mat = partner === 'leah' ? 3 : partner === 'rachel' ? 2 : 5;
-      const branchPath = arch(J, to, mat, 0.052, Math.abs(to[0]) < 1.6 ? 0.46 : 0.73);
+      const branchPath = arch(J, to, mat, 0.058, Math.abs(to[0]) < 1.6 ? 0.52 : 0.78);
       for (let j = 0; j < 2; j++) {
         const alt = branchPath[14 + 4 * j],
           r = 3.12 + rand() * 0.95,
           b = a + (j - 0.5) * 0.5;
         const tip = [r * Math.cos(b), to[1] + 0.03 + rand() * 0.68, r * Math.sin(b)];
-        if (Math.abs(tip[0]) > 1.45) arch(alt, tip, mat, 0.021, 0.64, 0.27);
+        if (Math.abs(tip[0]) > 1.45) arch(alt, tip, mat, 0.025, 0.68, 0.27);
       }
       bud(v, to, mat, 0.09, v === 'levi' || v === 'joseph' ? 7 : v === 'reuben' || v === 'benjamin' ? 4 : 2.5);
       if (v === 'levi') {
         const end = [to[0] * 1.17, 2.12, to[2] * 1.05];
-        const walk = arch(to, end, 4, 0.044, 0.48);
+        const walk = arch(to, end, 4, 0.049, 0.54);
         beads(['levi', ...downward('levi', 'moses').map((s) => s.id)], walk, 4, 2);
+        for (let b = 4; b <= 24; b += 3) {
+          const bp = walk[b];
+          blossoms.push({ p: [bp[0], bp[1] + 0.05, bp[2]], a: b * 0.9, scale: 0.062, mat: b % 6 === 0 ? 6 : 8 });
+        }
         bud('moses', end, 4, 0.086, 6);
       }
-      if (Math.abs(to[0]) > 1.5) foliage(branchPath[16], mat, 0.35, 4);
+      if (Math.abs(to[0]) > 1.4) foliage(branchPath[15], mat, 0.42, 5);
     });
     gospels(D, H, false);
   } else {
@@ -583,21 +598,21 @@ function tessellate(model, bare = false) {
     blossomInst[o + 5] = bl.a;
   }
 
-  // Instance buffer for golden light motes floating softly around the canopy: 140 * [px, py, pz, seed, size]
-  const moteCount = bare ? 40 : 140;
+  // Instance buffer for golden light motes floating softly around the canopy: 190 * [px, py, pz, seed, size]
+  const moteCount = bare ? 48 : 190;
   const moteInst = new Float32Array(moteCount * 5);
   let mSeed = 9187;
   const mRand = () => (mSeed = (Math.imul(mSeed, 1664525) + 1013904223) >>> 0) / 4294967296;
   for (let i = 0; i < moteCount; i++) {
     const o = i * 5;
     const ang = mRand() * tau;
-    const rad = i < 24 ? 0.35 + mRand() * 1.1 : 1.0 + mRand() * 3.3;
-    const py = i < 24 ? 2.45 + mRand() * 1.55 : -2.2 + mRand() * 5.8;
+    const rad = i < 34 ? 0.32 + mRand() * 1.18 : 0.95 + mRand() * 3.45;
+    const py = i < 34 ? 2.42 + mRand() * 1.62 : -2.3 + mRand() * 5.95;
     moteInst[o] = Math.cos(ang) * rad;
     moteInst[o + 1] = py;
     moteInst[o + 2] = Math.sin(ang) * rad;
     moteInst[o + 3] = mRand() * tau;
-    moteInst[o + 4] = i < 24 ? 0.045 + mRand() * 0.032 : 0.024 + mRand() * 0.034;
+    moteInst[o + 4] = i < 34 ? 0.048 + mRand() * 0.036 : 0.025 + mRand() * 0.036;
   }
 
   // Instance buffer for person spheres: [px, py, pz, size, mat] (5 floats per sphere)
@@ -976,6 +991,11 @@ in float depth;
 in vec2 leafCoord;
 uniform float night;
 uniform float yScale;
+uniform float uTime;
+uniform vec3 uFocusPos;
+uniform float uFocusOn;
+uniform int uPathCount;
+uniform vec3 uPathPts[16];
 uniform highp sampler3D canopy;
 out vec4 outColor;
 void main(){
@@ -983,24 +1003,26 @@ void main(){
  vec3 local=vec3(worldPos.x,worldPos.y/yScale,worldPos.z);
  vec3 uvw=.5+local/12.;
  float shade=texture(canopy,uvw+vec3(-.004,.012,0.)).r;
- if(n.z<0.)n=-n;
- vec3 L=normalize(vec3(-.42,.78,.49));
- vec3 Q=normalize(vec3(.86,.24,-.32));
- float d=dot(n,L);
- float rim=pow(1.-max(n.z,0.),2.2);
- vec3 bronze=vec3(.80,.535,.24);
+ if((leafCoord.x>=0. || (metal>7.5 && metal<8.5)) && n.z<0.)n=-n;
+ vec3 L=normalize(vec3(-.44,.80,.46));
+ vec3 Q=normalize(vec3(.84,.26,-.36));
+ vec3 bronze=vec3(.56,.36,.16);
  vec3 paint=bronze;
- if(metal>.5)paint=vec3(1.,.785,.34);
- if(metal>1.5)paint=vec3(.23,.60,.48);
- if(metal>2.5)paint=vec3(.22,.62,.68);
- if(metal>3.5)paint=vec3(.85,.52,.41);
- if(metal>4.5)paint=vec3(.70,.47,.24);
- if(metal>5.5)paint=vec3(1.,.80,.30);
+ if(metal>.5)paint=vec3(.97,.76,.29); // Antique gold
+ if(metal>1.5)paint=vec3(.16,.46,.33); // Olive-emerald (Shem / Rachel)
+ if(metal>2.5)paint=vec3(.14,.46,.57); // Mediterranean lapis-teal (Japheth / Leah / Luke)
+ if(metal>3.5)paint=vec3(.75,.34,.28); // Royal pomegranate terracotta (Matthew / Levi)
+ if(metal>4.5)paint=vec3(.66,.43,.18); // Cedar amber ochre (Ham / Esau)
+ if(metal>5.5)paint=vec3(1.,.83,.34); // Sovereign crown leaf gold
  if(metal>6.5)paint=vec3(.76,.70,.57); // Jerusalem limestone pedestal
- if(metal>7.5)paint=vec3(1.,.95,.88); // Almond blossom ("Aaron's rod")
+ if(metal>7.5)paint=vec3(1.,.94,.87); // Almond blossom ("Aaron's rod")
+ if(metal>8.5)paint=vec3(.92,.28,.24); // Luminous 3D kinship path cord
 
- // Procedural anisotropic bark furrows on wood/bronze limbs vs botanical midrib venation on leaves vs moss on stone
+ // Procedural anisotropic bark furrows on wood/bronze limbs vs botanical midrib venation on leaves vs stone
  float surf=1.0;
+ float specPower=28.;
+ float specGain=.62;
+ float fresnelTint=.25;
  if(metal>6.5 && metal<7.5){
   float angle=atan(local.z,local.x);
   float flute=pow(.5+.5*cos(angle*96.),3.);
@@ -1008,49 +1030,108 @@ void main(){
   float r=length(local.xz);
   float rimBand=smoothstep(2.346,2.38,r);
   float inset=1.-smoothstep(.006,.017,abs(r-2.24));
-  paint=mix(vec3(.33,.22,.115),vec3(.07,.16,.17),night);
-  paint=mix(paint,vec3(.88,.64,.31),max(inset,rimBand*.92));
-  surf=.84+.06*grain+.5*flute*(1.-n.y*n.y);
- } else if(metal>7.5){
+  float innerRing=1.-smoothstep(.005,.014,abs(r-2.02));
+  paint=mix(vec3(.28,.19,.105),vec3(.06,.14,.16),night);
+  paint=mix(paint,vec3(.94,.71,.33),max(max(inset,innerRing*.85),rimBand*.94));
+  surf=.82+.07*grain+.54*flute*(1.-n.y*n.y);
+  specPower=18.;
+  specGain=mix(.16,.64,max(inset,rimBand));
+ } else if(metal>7.5 && metal<8.5){
   float centerGlow=1.-smoothstep(.02,.24,length(worldPos.xz));
-  paint=mix(vec3(.98,.91,.85), vec3(1.,.82,.38), .14);
-  surf=1.02 + .06*centerGlow;
+  paint=mix(vec3(.98,.91,.85), vec3(1.,.82,.38), .18);
+  surf=1.04 + .08*centerGlow;
+  specPower=24.;
+  specGain=.38;
+ } else if(metal>8.5){
+  surf=1.08;
+  specPower=48.;
+  specGain=.88;
+  fresnelTint=.55;
  } else if(leafCoord.x>=0.){
-  // Botanical leaf: luminous central vein + fine oblique lateral veins + translucent sun-kissed tip
-  float midrib=1.-smoothstep(.02,.16,leafCoord.y);
+  // Botanical olive/laurel leaf: warm central vein + lateral veins + silver-sage sheen & sunlit tip
+  float midrib=1.-smoothstep(.02,.15,leafCoord.y);
   float latVein=sin((leafCoord.x*18.-leafCoord.y*7.)*3.14159)*.5+.5;
-  float patina=sin(9.*local.x+local.z*5.+sin(local.y*11.))*.5+.5;
-  surf=.80 + .16*midrib + .07*latVein+.12*patina;
-  paint=mix(paint,vec3(.83,.89,.53),.08*patina);
-  paint=mix(paint, vec3(1.,.89,.54), midrib*.26 + leafCoord.x*.10);
+  float patina=sin(8.*local.x+local.z*5.+sin(local.y*11.))*.5+.5;
+  surf=.82 + .18*midrib + .08*latVein + .12*patina;
+  vec3 leafTip=metal>2.5 && metal<3.5 ? vec3(.48,.80,.78) : metal>4.5 ? vec3(.94,.74,.36) : vec3(.62,.78,.45);
+  paint=mix(paint, leafTip, .16*patina + leafCoord.x*.22);
+  paint=mix(paint, vec3(1.,.90,.55), midrib*.28);
+  specPower=28.;
+  specGain=.54;
+  fresnelTint=.34;
  } else if(metal<.5 || (metal>3.5 && metal<5.5)){
-  // Olive/cedar bark: longitudinal anisotropic grain + recessed dark fissures + warm ridge patina
+  // Aged olive/cedar bark: deep dark fissures + warm amber-bronze ridges + height-warmed crown transition
   float ang=atan(worldPos.z, worldPos.x)*5.0;
-  float warp=sin(worldPos.y*6.5 + ang*1.4)*.55 + cos(worldPos.y*13.0 - ang*2.1)*.25;
-  float furrow=sin(ang*3.2 + warp*2.6 + worldPos.x*11.0 + worldPos.z*11.0);
-  float ridge=smoothstep(-.45,.75,furrow);
-  float micro=.95+.05*sin(dot(worldPos,vec3(54.,19.,-41.)));
-  surf=(.78 + .32*ridge)*micro;
-  paint=mix(paint*.78, paint*1.12, ridge);
+  float warp=sin(worldPos.y*6.5 + ang*1.4)*.58 + cos(worldPos.y*13.0 - ang*2.1)*.26;
+  float phase=ang*3.4 + warp*2.7 + worldPos.x*11.0 + worldPos.z*11.0;
+  float furrow=sin(phase);
+  float ridge=smoothstep(-.40,.72,furrow);
+  float micro=.94+.06*sin(dot(worldPos,vec3(54.,19.,-41.)));
+  vec3 tang=normalize(vec3(-worldPos.z,.18,worldPos.x)+vec3(1e-4));
+  n=normalize(n + tang*(cos(phase)*.20));
+  surf=(.68 + .42*ridge)*micro;
+  paint=mix(paint*.62, paint*1.18, ridge);
+  specPower=20.;
+  specGain=.32;
  } else {
-  surf=.95+.05*sin(dot(worldPos,vec3(87.,15.,-12.)));
+  // Antique & sovereign gold joints, veins & Messiah crown
+  surf=.96+.06*sin(dot(worldPos,vec3(87.,15.,-12.)));
+  specPower=(metal>5.5 && metal<6.5) ? 52. : 42.;
+  specGain=.86;
+  fresnelTint=.68;
  }
 
- float spec=pow(max(0.,dot(n,normalize(vec3(0.,0.,1.)+L))),metal>5.5&&metal<6.5?36.:28.);
+ vec3 shapeN=normalize(local-vec3(0.,.78,0.)+vec3(0.,.18,0.));
+ vec3 diffN=leafCoord.x>=0. ? normalize(mix(n,shapeN,.34)) : n;
+ float d=max(0.,dot(diffN,L)*.86+.14);
+ float rim=pow(1.-max(abs(n.z),0.),2.15);
+ float spec=pow(max(0.,dot(n,normalize(vec3(0.,0.,1.)+L))),specPower);
  float bounce=pow(max(0.,dot(n,normalize(vec3(0.,0.,1.)+Q))),16.);
- float sss=pow(max(0.,dot(-n,L)),1.5)*(leafCoord.x>=0. ? .34 : metal>7.5 ? .42 : .20);
- vec3 color=paint*surf*(.30+.78*max(0.,d)+.20*max(0.,dot(n,Q))+sss)+vec3(1.,.91,.7)*(spec*(metal>6.5&&metal<7.5?.22:.68)+bounce*.34)+rim*paint*(metal>5.5&&metal<6.5?.60:.44);
- if(metal>5.5 && metal<6.5)color+=vec3(.28,.18,.06)*mix(.35,.83,night);
- // Soft occlusion under the canopy, warm indirect bounce and a highlight shoulder.
- float cavity=shade*(metal>5.5 && metal<6.5?.24:.56);
- color=color*(1.-cavity)+paint*vec3(.16,.105,.065)*cavity;
- color*=mix(.98,1.09,night);
+ float sss=pow(max(0.,dot(-n,L)),1.45)*(leafCoord.x>=0. ? .42 : metal>7.5 ? .46 : .14);
+ vec3 sssTint=leafCoord.x>=0. ? vec3(.78,.88,.42)*sss*.28 : vec3(0.);
+ vec3 dayRim=mix(vec3(1.,.93,.76), paint, fresnelTint);
+ vec3 nightRim=mix(vec3(.44,.74,.90), vec3(1.,.86,.48), step(0.5, metal)*(1.-step(1.5, metal)) + step(5.5, metal)*(1.-step(6.5, metal)));
+ vec3 fresnelCol=mix(dayRim, nightRim, night*.75);
+ vec3 color=paint*surf*(.26+.80*d+.24*max(0.,dot(n,Q))+sss)+sssTint+vec3(1.,.91,.7)*(spec*specGain+bounce*.30)+rim*fresnelCol*(metal>5.5&&metal<6.5?.72:mix(.44,.58,night));
+ if(metal>5.5 && metal<6.5)color+=vec3(.30,.20,.06)*mix(.38,.92,night);
+ // Interactive GPU golden lantern glow on focused / hovered node & adjacent collar
+ if(uFocusOn>.5){
+  float fDist=length(local-uFocusPos);
+  float fHalo=smoothstep(.62,.02,fDist)*uFocusOn;
+  float pulse=1.+.16*sin(uTime*2.3);
+  color+=vec3(1.,.86,.42)*fHalo*(.46+.28*rim)*pulse;
+ }
+ // GPU 3D kinship path illumination ("Показать в 3D-древе")
+ if(uPathCount>=2){
+  float minD=999., bestT=0.;
+  for(int i=0;i<15;i++){
+   if(i+1>=uPathCount)break;
+   vec3 pa=uPathPts[i], pb=uPathPts[i+1], ba=pb-pa;
+   float denom=max(dot(ba,ba),1e-5);
+   float t=clamp(dot(local-pa,ba)/denom,0.,1.);
+   float dSeg=length(local-(pa+ba*t));
+   if(dSeg<minD){ minD=dSeg; bestT=(float(i)+t)/float(uPathCount-1); }
+  }
+  float wave=.5+.5*sin(bestT*18.-uTime*3.4);
+  float onPath=smoothstep(.28,.03,minD);
+  if(metal>8.5){
+   color=mix(vec3(.84,.22,.22),vec3(1.,.88,.44),.38+.62*wave)+rim*vec3(1.,.90,.55)*.55;
+  } else {
+   color=mix(color*.62,color,onPath);
+   color+=mix(vec3(.88,.24,.24),vec3(1.,.86,.40),.35+.45*wave+.20*rim)*onPath*.56;
+  }
+ }
+ // Soft occlusion under the canopy, warm indirect bounce, red ochre bole under gold leaf, and highlight shoulder.
+ float cavity=shade*(metal>8.5?.14:(metal>5.5 && metal<6.5?.22:.60));
+ vec3 boleTint=(metal>.5 && metal<1.5) || (metal>5.5 && metal<6.5) ? vec3(.34,.11,.05) : vec3(.14,.09,.055);
+ color=color*(1.-cavity)+paint*boleTint*cavity;
+ color*=mix(.98,1.10,night);
  vec3 excess=max(color-.76,vec3(0.));
  color=min(color,vec3(.76))+.24*(1.-exp(-4.15*excess));
- float fog=smoothstep(.45,5.4,-depth);
+ float fog=smoothstep(.55,5.6,-depth);
  vec3 fogTone=mix(vec3(.96,.92,.82),vec3(.07,.19,.25),night);
- color=mix(color,fogTone,fog*.46);
- float alpha=1.-fog*.22;
+ color=mix(color,fogTone,fog*.42);
+ float alpha=1.-fog*.20;
  outColor=vec4(color*alpha,alpha);
 }`;
 
@@ -1144,7 +1225,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return { draw() {}, destroy() {} };
     ctx.scale(ratio, ratio);
-    const palette = ['#ad7230', '#d3a758', '#47896e', '#3d8eaf', '#b7749f', '#ba6932'];
+    const palette = ['#8f5c29', '#eab949', '#2b7554', '#247591', '#bf5747', '#a86e2e'];
     return {
       draw({ project, scale }) {
         ctx.clearRect(0, 0, w, h);
@@ -1183,6 +1264,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
           ctx.fill();
         }
       },
+      isFallback: true,
       destroy() {},
     };
   }
@@ -1337,6 +1419,20 @@ function renderer(el, mesh, w, h, dark, yScale) {
     gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 20, 12);
     gl.vertexAttribDivisor(2, 1);
 
+    // 7. Dynamic 3D Kinship Path Cord VAO (reuses tubeProg with kind=9.0)
+    const pathVao = gl.createVertexArray();
+    gl.bindVertexArray(pathVao);
+    const pathVBO = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, pathVBO);
+    gl.bufferData(gl.ARRAY_BUFFER, 0, gl.DYNAMIC_DRAW);
+    const pathEBO = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pathEBO);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, 0, gl.DYNAMIC_DRAW);
+    [3, 3, 1].forEach((sz, i) => {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, sz, gl.FLOAT, false, 28, i * 12);
+    });
+
     gl.bindVertexArray(null);
 
     const locs = (p) => ({
@@ -1345,12 +1441,17 @@ function renderer(el, mesh, w, h, dark, yScale) {
       yScale: gl.getUniformLocation(p, 'yScale'),
       night: gl.getUniformLocation(p, 'night'),
       uTime: gl.getUniformLocation(p, 'uTime'),
+      uFocusPos: gl.getUniformLocation(p, 'uFocusPos'),
+      uFocusOn: gl.getUniformLocation(p, 'uFocusOn'),
+      uPathCount: gl.getUniformLocation(p, 'uPathCount'),
+      uPathPts: gl.getUniformLocation(p, 'uPathPts[0]') || gl.getUniformLocation(p, 'uPathPts'),
+      canopy: gl.getUniformLocation(p, 'canopy'),
     });
 
     gpu = {
       shadeVolume,
       progs: [tubeProg, leafProg, sphProg, blProg, mProg],
-      vaos: [tubeVao, leafVao, sphVao, crVao, blVao, mVao],
+      vaos: [tubeVao, leafVao, sphVao, crVao, blVao, mVao, pathVao],
       bufs: [
         tubeVBO,
         tubeEBO,
@@ -1369,13 +1470,97 @@ function renderer(el, mesh, w, h, dark, yScale) {
         mGeoVBO,
         mGeoEBO,
         mInstVBO,
+        pathVBO,
+        pathEBO,
       ],
       locs: [locs(tubeProg), locs(leafProg), locs(sphProg), locs(blProg), locs(mProg)],
       uLeafCount: uLeaf.tris.length,
       uSphCount: uSph.tris.length,
       uCrCount: uCr.tris.length,
       uBlCount: uBl.tris.length,
+      pathVBO,
+      pathEBO,
+      pathTriCount: 0,
+      lastPathKey: '',
     };
+  }
+
+  function syncPathCord(pathVec, pathCount) {
+    if (!gpu) return;
+    if (pathCount < 2 || !pathVec) {
+      gpu.pathTriCount = 0;
+      gpu.lastPathKey = '';
+      return;
+    }
+    let key = String(pathCount);
+    for (let i = 0; i < pathCount * 3; i++) key += ',' + pathVec[i].toFixed(3);
+    if (key === gpu.lastPathKey) return;
+    gpu.lastPathKey = key;
+
+    const spine = [];
+    for (let i = 0; i < pathCount - 1; i++) {
+      const ax = pathVec[i * 3], ay = pathVec[i * 3 + 1], az = pathVec[i * 3 + 2];
+      const bx = pathVec[(i + 1) * 3], by = pathVec[(i + 1) * 3 + 1], bz = pathVec[(i + 1) * 3 + 2];
+      const dist = Math.hypot(bx - ax, by - ay, bz - az);
+      const mx = (ax + bx) * 0.5, my = (ay + by) * 0.5, mz = (az + bz) * 0.5;
+      const mr = Math.hypot(mx, mz) || 1;
+      const lift = dist > 0.65 ? Math.min(0.28, dist * 0.065) : 0;
+      const cx = mx + (mx / mr) * lift * 0.45, cy = my + lift, cz = mz + (mz / mr) * lift * 0.45;
+      const sub = 6;
+      for (let s = 0; s < sub; s++) {
+        const t = s / sub, u = 1 - t;
+        spine.push([
+          u * u * ax + 2 * u * t * cx + t * t * bx,
+          u * u * ay + 2 * u * t * cy + t * t * by,
+          u * u * az + 2 * u * t * cz + t * t * bz,
+        ]);
+      }
+    }
+    const lastIdx = (pathCount - 1) * 3;
+    spine.push([pathVec[lastIdx], pathVec[lastIdx + 1], pathVec[lastIdx + 2]]);
+
+    const k = 6, r = 0.045, tau = Math.PI * 2;
+    const len = spine.length;
+    const pv = new Float32Array(len * k * 7);
+    const pi = new Uint16Array((len - 1) * k * 6);
+    let vp = 0, tp = 0, vc = 0;
+    let ux = 0, uy = 0, uz = 0, hasU = false;
+    for (let i = 0; i < len; i++) {
+      const pNext = spine[i < len - 1 ? i + 1 : len - 1];
+      const pPrev = spine[i > 0 ? i - 1 : 0];
+      let dx = pNext[0] - pPrev[0], dy = pNext[1] - pPrev[1], dz = pNext[2] - pPrev[2];
+      const dm = Math.hypot(dx, dy, dz) || 1;
+      dx /= dm; dy /= dm; dz /= dm;
+      if (!hasU) {
+        if (Math.abs(dz) < 0.9) { ux = 0; uy = 0; uz = 1; } else { ux = 0; uy = 1; uz = 0; }
+        hasU = true;
+      }
+      let vx = dy * uz - dz * uy, vy = dz * ux - dx * uz, vz = dx * uy - dy * ux;
+      const vm = Math.hypot(vx, vy, vz) || 1;
+      vx /= vm; vy /= vm; vz /= vm;
+      ux = vy * dz - vz * dy; uy = vz * dx - vx * dz; uz = vx * dy - vy * dx;
+      const cur = spine[i], base = vc;
+      for (let j = 0; j < k; j++) {
+        const a = (tau * j) / k, ca = Math.cos(a), sa = Math.sin(a);
+        const nx = ux * ca + vx * sa, ny = uy * ca + vy * sa, nz = uz * ca + vz * sa;
+        pv[vp++] = cur[0] + nx * r;
+        pv[vp++] = cur[1] + ny * r;
+        pv[vp++] = cur[2] + nz * r;
+        pv[vp++] = nx; pv[vp++] = ny; pv[vp++] = nz;
+        pv[vp++] = 9.0;
+        const at = vc++;
+        if (i) {
+          const next = base + ((j + 1) % k);
+          pi[tp++] = at - k; pi[tp++] = next - k; pi[tp++] = next;
+          pi[tp++] = at - k; pi[tp++] = next; pi[tp++] = at;
+        }
+      }
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, gpu.pathVBO);
+    gl.bufferData(gl.ARRAY_BUFFER, pv, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gpu.pathEBO);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pi, gl.DYNAMIC_DRAW);
+    gpu.pathTriCount = pi.length;
   }
 
   function releaseGPU() {
@@ -1421,7 +1606,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
   function drawImpl(args, tSec = performance.now() * 0.001, ambient = false) {
     lastDrawArgs = args;
     if (contextLost || !gpu) return;
-    const { ca, sa, ct, st, scale, ox, oy } = args;
+    const { ca, sa, ct, st, scale, ox, oy, focus, pathVec, pathCount = 0 } = args;
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const fx = (2 * scale) / w,
       fy = (2 * scale) / h,
@@ -1437,6 +1622,11 @@ function renderer(el, mesh, w, h, dark, yScale) {
       gl.uniform1f(u.yScale, yScale);
       gl.uniform1f(u.night, Number(dark));
       if (u.uTime) gl.uniform1f(u.uTime, reducedMotion ? 0 : tSec);
+      if (u.canopy) gl.uniform1i(u.canopy, 0);
+      if (u.uFocusOn) gl.uniform1f(u.uFocusOn, focus ? 1 : 0);
+      if (u.uFocusPos && focus) gl.uniform3f(u.uFocusPos, focus[0], focus[1], focus[2]);
+      if (u.uPathCount) gl.uniform1i(u.uPathCount, pathCount);
+      if (u.uPathPts && pathCount >= 2 && pathVec) gl.uniform3fv(u.uPathPts, pathVec);
     };
 
     if (indices.length) {
@@ -1459,6 +1649,11 @@ function renderer(el, mesh, w, h, dark, yScale) {
       setup(3, 4);
       gl.drawElementsInstanced(gl.TRIANGLES, gpu.uBlCount, gl.UNSIGNED_SHORT, 0, blossomCount);
     }
+    syncPathCord(pathVec, pathCount);
+    if (gpu.pathTriCount) {
+      setup(0, 6);
+      gl.drawElements(gl.TRIANGLES, gpu.pathTriCount, gl.UNSIGNED_SHORT, 0);
+    }
     if (moteCount) {
       gl.depthMask(false);
       setup(4, 5);
@@ -1478,6 +1673,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
 
   return {
     draw: drawImpl,
+    isFallback: false,
     destroy() {
       if (moteRaf) cancelAnimationFrame(moteRaf);
       moteRaf = 0;
@@ -1605,7 +1801,9 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       : '') +
     '<button data-act="above" aria-label="Вид сверху" class="viewAbove">' +
     icon('turn', 17) +
-    ' <span>Вид сверху</span></button>';
+    ' <span>Вид сверху</span></button>' +
+    '<button data-act="export-png" aria-label="Сохранить PNG" title="Сохранить 3D-вид как PNG" class="exportPng">' +
+    '<span>PNG</span></button>';
   if (id) {
     const groups = layersFor(id);
     if (groups.size > 1) {
@@ -1657,7 +1855,10 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         escapeHTML(short(pathIds[0])) +
         ' → ' +
         escapeHTML(short(pathIds.at(-1))) +
-        ' ✕</button>',
+        ' ✕</button>' +
+        '<button data-atlas-path="' +
+        escapeHTML(pathIds[0] + ',' + pathIds.at(-1)) +
+        '" class="layerNote" title="Открыть этот путь в 2D-атласе">В атласе</button>',
     );
   }
   const countBadge = document.createElement('span');
@@ -1796,7 +1997,24 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       }
       scale /= fit;
     }
-    gl.draw({ ca, sa, ct, st, scale, ox, oy, project });
+    const focusTarget = hoverName || id || null;
+    const focusPt = focusTarget ? model.points.find((m) => m.name === focusTarget)?.p || null : null;
+    const pathVec = new Float32Array(48);
+    let pathCount = 0;
+    if (!id && !c.chapter && pathIds?.length >= 2) {
+      const rawPts = pathIds.map((pid) => model.points.find((m) => m.name === pid)?.p).filter(Boolean);
+      const sampled =
+        rawPts.length <= 16
+          ? rawPts
+          : Array.from({ length: 16 }, (_, k) => rawPts[Math.round((k * (rawPts.length - 1)) / 15)]);
+      pathCount = sampled.length;
+      for (let k = 0; k < pathCount; k++) {
+        pathVec[k * 3] = sampled[k][0];
+        pathVec[k * 3 + 1] = sampled[k][1];
+        pathVec[k * 3 + 2] = sampled[k][2];
+      }
+    }
+    gl.draw({ ca, sa, ct, st, scale, ox, oy, project, focus: focusPt, pathVec, pathCount });
     let marks = '',
       count = 0;
     const maxLabels = id
@@ -1832,13 +2050,23 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         })
         .filter(Boolean);
       if (pts.length >= 2) {
-        const dPath = pts.map((pt, i) => (i ? 'L' : 'M') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1)).join(' ');
-        marks +=
-          '<path d="' +
-          dPath +
-          '" fill="none" stroke="var(--wine)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>';
+        if (gl.isFallback) {
+          const dPath = pts.map((pt, i) => (i ? 'L' : 'M') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1)).join(' ');
+          marks +=
+            '<path d="' +
+            dPath +
+            '" fill="none" stroke="var(--wine)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>';
+        }
         for (const [k, pt] of pts.entries()) {
           const endPt = k === 0 || k === pts.length - 1;
+          if (endPt) {
+            marks +=
+              '<circle cx="' +
+              pt.x.toFixed(1) +
+              '" cy="' +
+              pt.y.toFixed(1) +
+              '" r="11" fill="none" stroke="var(--wine)" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.82"/>';
+          }
           marks +=
             '<circle cx="' +
             pt.x.toFixed(1) +
@@ -1876,7 +2104,19 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       }
     }
 
-    for (let i = 0; i < sorted.length; i++) {
+    const labelOrder = sorted
+      .map((_, idx) => idx)
+      .sort((ia, ib) => {
+        const ma = sorted[ia],
+          mb = sorted[ib];
+        const ha = highlights.includes(ma.name) ? 1 : 0;
+        const hb = highlights.includes(mb.name) ? 1 : 0;
+        if (hb !== ha) return hb - ha;
+        const dr = mb.rank - ma.rank;
+        if (Math.abs(dr) > 0.75) return dr;
+        return joints[ib].z - joints[ia].z;
+      });
+    for (const i of labelOrder) {
       const m = sorted[i],
         el = nodes[i],
         p = joints[i],
@@ -2083,6 +2323,16 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       b.textContent = c.tilt > 0.75 ? 'Вид сбоку' : 'Вид сверху';
       b.parentElement.setAttribute('aria-label', b.textContent);
     }
+    const fieldEl = document.getElementById('field');
+    if (fieldEl) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        fieldEl.style.setProperty('--land-x', '0px');
+        fieldEl.style.setProperty('--land-y', '0px');
+      } else {
+        fieldEl.style.setProperty('--land-x', clamp(-Math.sin(c.yaw) * 18, -22, 22).toFixed(2) + 'px');
+        fieldEl.style.setProperty('--land-y', clamp((c.tilt - 0.1) * 10, -8, 8).toFixed(2) + 'px');
+      }
+    }
   }
   let drawId;
   function paint() {
@@ -2097,14 +2347,90 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     hoverName = name || null;
     paintNow();
   }
+  overlay.addEventListener('pointerover', (e) => {
+    const b = e.target.closest('.joint[data-person]');
+    if (b) setHover(b.dataset.person);
+  });
+  overlay.addEventListener('pointerout', (e) => {
+    const b = e.target.closest('.joint[data-person]');
+    if (b && !b.contains(e.relatedTarget)) setHover(null);
+  });
+  for (const box of [panel, stage.querySelector('.eraRuler')].filter(Boolean)) {
+    box.addEventListener('pointerover', (e) => {
+      const b = e.target.closest('[data-person]');
+      if (b) setHover(b.dataset.person);
+    });
+    box.addEventListener('pointerout', (e) => {
+      const b = e.target.closest('[data-person]');
+      if (b && !b.contains(e.relatedTarget)) {
+        const next = e.relatedTarget?.closest?.('[data-person]');
+        setHover(next && box.contains(next) ? next.dataset.person : null);
+      }
+    });
+  }
   paintNow();
   return {
     paint,
+    renderNow: paintNow,
     pick,
     setHover,
     dispose() {
       cancelAnimationFrame(drawId);
+      const fieldEl = document.getElementById('field');
+      if (fieldEl) {
+        fieldEl.style.setProperty('--land-x', '0px');
+        fieldEl.style.setProperty('--land-y', '0px');
+      }
       gl.destroy();
     },
   };
+}
+function optimalPathCam(pa, pb) {
+  const yaw = optimalPathYaw(pa, pb);
+  const path = route(pa, pb);
+  if (!path?.length) return { yaw };
+  const ids = [pa, ...path.map((s) => s.id)];
+  const pts = groveCached(null, 0, '').model.points;
+  const coords = ids.map((k) => pts.find((m) => m.name === k)?.p).filter(Boolean);
+  if (coords.length < 2) return { yaw };
+  let minY = Infinity, maxY = -Infinity, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, sumY = 0;
+  for (const p of coords) {
+    if (p[0] < minX) minX = p[0];
+    if (p[0] > maxX) maxX = p[0];
+    if (p[1] < minY) minY = p[1];
+    if (p[1] > maxY) maxY = p[1];
+    if (p[2] < minZ) minZ = p[2];
+    if (p[2] > maxZ) maxZ = p[2];
+    sumY += p[1];
+  }
+  const avgY = sumY / coords.length;
+  const spanY = maxY - minY;
+  const spanXZ = Math.hypot(maxX - minX, maxZ - minZ);
+  return {
+    yaw,
+    tilt: avgY > 1.1 ? 0.16 : 0.1,
+    z: spanY < 3.0 && spanXZ < 4.8 ? 1.16 : 1.0,
+  };
+}
+function optimalPathYaw(pa, pb) {
+  const path = route(pa, pb);
+  if (!path?.length) return 0.24;
+  const ids = [pa, ...path.map((s) => s.id)];
+  const pts = groveCached(null, 0, '').model.points;
+  const coords = ids.map((k) => pts.find((m) => m.name === k)?.p).filter(Boolean);
+  if (coords.length < 2) return 0.24;
+  let cx = 0,
+    cz = 0;
+  for (const p of coords) {
+    cx += p[0];
+    cz += p[2];
+  }
+  cx /= coords.length;
+  cz /= coords.length;
+  const dx = coords.at(-1)[0] - coords[0][0],
+    dz = coords.at(-1)[2] - coords[0][2];
+  if (Math.hypot(cx, cz) < 0.18 && Math.hypot(dx, dz) < 0.35) return 0.24;
+  let yaw = Math.hypot(dx, dz) > 0.35 ? Math.atan2(-dz, dx) : Math.atan2(cx, cz);
+  if (cz * Math.cos(yaw) + cx * Math.sin(yaw) < 0) yaw += Math.PI;
+  return yaw;
 }

@@ -6,7 +6,7 @@ guide.hidden = true;
 guide.setAttribute('aria-label', 'Путеводитель по родословию');
 host.insertBefore(guide, host.querySelector('main'));
 const brand = host.querySelector('.brand');
-brand.title = 'Книга родов · К началу';
+brand.title = 'Родословие — Книга родов · к началу';
 brand.setAttribute('aria-label', brand.title);
 const allowed = ['book', ...readingsIndex.map((r) => r[0])];
 const initial = new URL(location.href);
@@ -130,14 +130,14 @@ function enter(id, mode = '2d', extras = {}) {
   move({ id, mode, ring: false, atlas: false, kings: false, selectedKing: null, atlasPath: null, ...extras });
 }
 function cover() {
-  return `<div class="opening"><div class="land"></div>
+  return `<div class="opening"><div class="landDepth" aria-hidden="true"><div class="land land-far"></div><div class="land land-mid"></div><div class="land land-near"></div><div class="landMist"></div></div>
  <div class="overture"><div class="smallCaps"><i></i> Библейская родословная</div>
  <h1 tabindex="-1">От Адама <br>до Христа</h1>
  <p>Проследите путь от одной семьи к другой. Откройте имя, чтобы увидеть его место в родословии и прочитать стих.</p>
  <div class="coverActions"><button class="studyPrimary" data-go="tree">Открыть атлас ${glyph('next', 20)}</button>
  <button class="textAction" data-go="line">${glyph('branch')} Схема 2D</button></div>
  </div>
- <div class="sky"><div class="medal">${meridian()}</div><div class="orbit" tabindex="0" role="group" aria-label="Древо. Поверните его стрелками или проведите по кроне. Выберите имя для чтения."></div>
+ <div class="sky"><div class="skyAura" aria-hidden="true"></div><div class="orbit" tabindex="0" role="group" aria-label="Древо. Поверните его стрелками или проведите по кроне. Выберите имя для чтения."></div>
  <div class="drift">${glyph('turn', 17)} Поверните древо</div></div></div>
  <nav class="exhibits" aria-label="Главы с вопросами">${readingsIndex
    .map(
@@ -158,7 +158,7 @@ function lesson() {
     article = '',
     tabs = '';
   if (k === 0) {
-    tabs = `<button data-go="tree" class="fullTree" aria-label="Общее древо">${glyph('branch', 17)} <span>Всё древо</span></button>`;
+    tabs = `<button data-go="tree" class="fullTree" aria-label="Всё древо — общее древо поколений">${glyph('branch', 17)} <span>Всё древо</span></button>`;
     art = `${familyButtons(group)}${flat ? weave(group, sort) : `<div class="sky"><div class="medal">${meridian()}</div><div class="orbit" tabindex="0" role="group" aria-label="Четыре ветви. Влево и вправо — поворот. Вверх и вниз — выбор."></div><div class="birthStrip" ${page.lateral ? '' : 'hidden'}>${birthStrip(page.birth)}</div></div>`}
    <div class="transforms">${flat ? `<button data-plane="3d">${glyph('cube')} Крона</button><button data-sort aria-pressed="${sort}">${glyph('path')} ${sort ? 'В порядке рождения' : 'Собрать по матерям'}</button>` : `<button data-lift>${glyph('turn')} ${page.lateral ? 'По матерям' : 'По рождению'}</button><button data-plane="2d">${glyph('branch')} Два порядка</button>`}</div>`;
     article = page.lateral && !flat ? birthText(page.birth) : familyText(group);
