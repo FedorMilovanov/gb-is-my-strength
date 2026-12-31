@@ -14,7 +14,7 @@ if len(sys.argv) != 5:
 R, OUT, NODE, CLI = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
 MAIN = "e86fac109c7d6888d60c0e4c47925e387daf42ca"
-CANTUS_SOURCE = "4009fc0377e3513326e21ed33e88af197edfb389"
+CANTUS_SOURCE = "1a59a8c7b52c97062da8120e8ed788970cefd038"
 HUB = "/music-worship-arena/music/"
 ARTICLE = "/music-native-preview/iustin/"
 VENI = "/music-native-preview/veni-emmanuel/"
@@ -59,6 +59,7 @@ for path in [
     "public/js/site-utils.js",
     "migration/page-ownership.json",
     "public/music-worship-arena/music/css/dept.css",
+    "public/music-worship-arena/music/css/music-home.css",
     "public/music-worship-arena/music/psalms/css/main.css",
     "public/music-worship-arena/music/js/preview-ui.js",
 ] + ["public" + x for x in paths]:
@@ -151,6 +152,8 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
                                     }}""")
                                     page.reload(wait_until="load")
                                 page.evaluate("document.fonts.ready")
+                                record("overview fits viewport", page.evaluate(
+                                    "document.documentElement.scrollWidth <= innerWidth + 1"), **case)
                                 if route == paths[0]:
                                     active = page.locator('a.h-row__link')
                                     record("seven working directions and four planned",
@@ -179,6 +182,19 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
                                             record("menu closes with focus and distinct label", opened
                                                    and control.get_attribute("aria-label") == "Открыть " + label
                                                    and control.evaluate("el=>el===document.activeElement"), **case, button=button)
+                                        page.locator("#authors").evaluate("el=>el.scrollIntoView()")
+                                        page.wait_for_function("window.scrollY > innerHeight")
+                                        page.locator("#burger").click(timeout=5000)
+                                        panel = page.locator("#mobilePanel")
+                                        accessible = panel.evaluate("""el => {
+                                            const r = el.getBoundingClientRect();
+                                            const first = el.querySelector('a').getBoundingClientRect();
+                                            const hit = document.elementFromPoint(first.x + first.width/2, first.y + first.height/2);
+                                            return r.top >= 0 && r.bottom <= innerHeight && !!hit && el.contains(hit);
+                                        }""")
+                                        record("project menu reachable after deep scroll", accessible, **case)
+                                        page.keyboard.press("Escape")
+                                        page.evaluate("window.scrollTo(0,0)")
                                 nav = page.locator('a[href="' + ARTICLE + '"]')
                                 info = page.evaluate("""() => ({
                                   noindex:document.querySelector('meta[name=robots]')?.content.includes('noindex'),

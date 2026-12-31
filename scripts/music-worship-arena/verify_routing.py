@@ -228,6 +228,9 @@ class MusicEdition(unittest.TestCase):
     def test_collections_and_local_navigation(self):
         hub = (self.base / 'index.html').read_text(encoding="utf-8")
         psalms = (self.base / 'psalms/index.html').read_text(encoding="utf-8")
+        self.assertNotIn('href="css/home.css', hub)
+        self.assertIn('href="css/music-home.css?v=', hub)
+        self.assertTrue((self.base / 'css/music-home.css').is_file())
         self.assertEqual(hub.count('<a class="h-row__link"'), 7)
         self.assertEqual(hub.count('aria-disabled="true"'), 4)
         self.assertEqual(psalms.count('class="toc-row"'), 10)
