@@ -2051,7 +2051,7 @@ header.appendChild(shareBtn);
     panel.setAttribute('aria-label','Досье места');
     panel.setAttribute('aria-hidden','true');
     panel.setAttribute('inert','');
-    panel.innerHTML='<button class="me-panel__close">×</button><button class="me-panel__scroll-top" style="display:none;position:absolute;top:10px;right:44px;z-index:5;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#9aa2ae;font-size:14px;cursor:pointer;padding:3px 7px;line-height:1">↑</button><div class="me-panel__resize"></div><div class="me-tour-progress" id="me-tour-bar"><div class="me-tour-progress__fill"></div><div id="me-tour-speed" style="display:none;position:absolute;top:4px;right:8px;display:none;gap:4px"><button id="me-tour-faster" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:4px;color:#9aa2ae;font-size:10px;cursor:pointer;padding:1px 6px">▶▶</button><button id="me-tour-slower" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:4px;color:#9aa2ae;font-size:10px;cursor:pointer;padding:1px 6px">▶</button></div></div><div class="me-panel__head"></div><div class="me-tabs"></div><div class="me-content"></div><div class="me-nav"></div>';
+    panel.innerHTML='<button class="me-panel__close" type="button" aria-label="Закрыть досье">×</button><button class="me-panel__scroll-top" type="button" aria-label="К началу досье" style="display:none;position:absolute;top:10px;right:44px;z-index:5;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#9aa2ae;font-size:14px;cursor:pointer;padding:3px 7px;line-height:1">↑</button><div class="me-panel__resize"></div><div class="me-tour-progress" id="me-tour-bar"><div class="me-tour-progress__fill"></div><div id="me-tour-speed" style="display:none;position:absolute;top:4px;right:8px;display:none;gap:4px"><button id="me-tour-faster" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:4px;color:#9aa2ae;font-size:10px;cursor:pointer;padding:1px 6px">▶▶</button><button id="me-tour-slower" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:4px;color:#9aa2ae;font-size:10px;cursor:pointer;padding:1px 6px">▶</button></div></div><div class="me-panel__head"></div><div class="me-tabs"></div><div class="me-content"></div><div class="me-nav"></div>';
     // Scroll-to-top button logic
     const scrollTopBtn = panel.querySelector('.me-panel__scroll-top');
     const contentEl = panel.querySelector('.me-content');
@@ -4127,33 +4127,43 @@ container.appendChild(panel);
     // 2–6 c на экране жили ДВЕ одинаковые подсказки.
     
     
-    // Swipe between places (mobile)
-    let swipeStartX = 0;
-    panel.addEventListener('touchstart', e => {
-      if (e.target.closest('button,a,.me-tab')) return;
-      swipeStartX = e.touches[0].clientX;
-    }, {passive: true});
-    
-    panel.addEventListener('touchend', e => {
-      if (!activePlaceId) return;
-      const dx = (e.changedTouches[0]?.clientX || 0) - swipeStartX;
-      if (Math.abs(dx) < 60) return;
-      const vis = visiblePlaces(); const idx = placeIndexInStory();
-      if (dx < -60 && idx < vis.length - 1) open(vis[idx+1].id);
-      if (dx > 60 && idx > 0) open(vis[idx-1].id);
-    }, {passive: true});
-
-    // Touch swipe-to-close on mobile
-    let touchStartY = 0;
-    _on(panel,'touchstart', (e) => {
-      touchStartY = e.touches[0].clientY;
-    }, {passive: true});
-    _on(panel,'touchmove', (e) => {
-      const dy = e.touches[0].clientY - touchStartY;
-      if (dy > 40 && panel.querySelector('.me-content')?.scrollTop <= 5) {
-        close();
+    // A native control owns its whole tap. Never use a previous contact (or
+    // x=0) as the start of a swipe when a button or the tab strip was tapped.
+    let panelTouch=null;
+    const atPanelTop=()=>panel.scrollTop<=5 && (panel.querySelector('.me-content')?.scrollTop||0)<=5;
+    _on(panel,'touchstart',e=>{
+      panelTouch=null;
+      if(!activePlaceId || e.touches.length!==1 ||
+          e.target.closest('button,a,input,select,textarea,summary,[role="button"],[contenteditable],.me-tabs,.me-panel__resize'))return;
+      const t=e.touches[0];
+      panelTouch={id:t.identifier,x:t.clientX,y:t.clientY,place:activePlaceId,top:atPanelTop()};
+    },{passive:true});
+    _on(panel,'touchcancel',()=>{panelTouch=null;},{passive:true});
+    _on(panel,'touchmove',e=>{
+      if(!panelTouch)return;
+      const t=e.touches[0];
+      if(e.touches.length!==1 || t.identifier!==panelTouch.id || activePlaceId!==panelTouch.place){
+        panelTouch=null;
+        return;
       }
-    }, {passive: true});
+      const dx=t.clientX-panelTouch.x, dy=t.clientY-panelTouch.y;
+      if(dy>40 && dy>Math.abs(dx) && panelTouch.top && atPanelTop()){
+        panelTouch=null;
+        close('swipe');
+      }
+    },{passive:true});
+    _on(panel,'touchend',e=>{
+      const start=panelTouch;
+      panelTouch=null;
+      if(!start || e.touches.length || e.changedTouches.length!==1 || activePlaceId!==start.place)return;
+      const t=e.changedTouches[0];
+      if(t.identifier!==start.id)return;
+      const dx=t.clientX-start.x, dy=t.clientY-start.y;
+      if(Math.abs(dx)<=60 || Math.abs(dx)<=Math.abs(dy))return;
+      const vis=visiblePlaces(), idx=placeIndexInStory();
+      const next=idx<0?null:vis[idx+(dx<0?1:-1)];
+      if(next)open(next.id);
+    },{passive:true});
 
     // Toggle shortcuts help overlay
     let shortcutsVisible = false;

@@ -360,6 +360,52 @@ try {
       closed.aligned && !closed.tab && closed.searchTop === initial.searchTop, JSON.stringify(closed));
     const drift = await page.locator('#stage').getAttribute('data-test-drift');
     check('Touch drawer never scrolls an ancestor during transition', !drift, drift || '');
+    // The first location has no previous record, so a false swipe there
+    // goes unnoticed. Use the third stop, followed by a real touch on ×.
+    for (let i=0; i<2; ++i) await page.tap('#next');
+    await page.waitForTimeout(720);
+    await page.tap('#jump');
+    await page.waitForSelector('.me-panel--open .me-panel__name');
+    await page.waitForTimeout(500);
+    const gestures = await page.evaluate(() => {
+      const drawer = document.querySelector('.me-panel--open');
+      const name = () => drawer.querySelector('.me-panel__name').textContent;
+      const send = (target, type, id, x, y) => {
+        const contact = new Touch({identifier:id, target, clientX:x, clientY:y});
+        const held = type === 'touchstart' || type === 'touchmove';
+        target.dispatchEvent(new TouchEvent(type, {bubbles:true, touches:held?[contact]:[],changedTouches:[contact]}));
+      };
+      const body = drawer.querySelector('.me-content');
+      const before = name();
+      send(body,'touchstart',1,80,100);
+      send(body,'touchcancel',1,80,100);
+      send(body,'touchend',1,260,100);
+      const cancelled = name();
+      send(body,'touchstart',2,80,100);
+      send(body,'touchend',3,260,100);
+      const unmatched = name();
+      send(body,'touchstart',4,80,240);
+      send(body,'touchend',4,160,100);
+      const vertical = name();
+      const tabs = drawer.querySelector('.me-tabs');
+      send(tabs,'touchstart',5,260,100);
+      send(tabs,'touchend',5,80,100);
+      const strip = name();
+      send(body,'touchstart',6,260,100);
+      send(body,'touchend',6,80,100);
+      const next = name();
+      send(body,'touchstart',7,80,100);
+      send(body,'touchend',7,260,100);
+      return {before,cancelled,unmatched,vertical,strip,next,back:name()};
+    });
+    check('Cancelled, unrelated, vertical and tab touches preserve the dossier',
+      ['cancelled','unmatched','vertical','strip'].every(k => gestures[k] === gestures.before), JSON.stringify(gestures));
+    check('Horizontal content swipes can advance and return',
+      gestures.next !== gestures.before && gestures.back === gestures.before, JSON.stringify(gestures));
+    await page.getByRole('button',{name:'Закрыть досье',exact:true}).tap();
+    await page.waitForTimeout(450);
+    const remaining = await page.locator('.me-panel--open').count();
+    check('Tapping close on a later stop dismisses instead of moving back', remaining === 0, String(remaining));
     check('Touch drawer produces no errors', !pageErrors.length, pageErrors.join(' | '));
     await context.close();
   }
