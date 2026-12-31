@@ -19,6 +19,10 @@ function fixture() {
 }
 const inspect = (html = fixture(), options = {}) => inspectCatalogHtml(html, { manifest, ownership, ...options });
 
+test('Atlas accepts a visible label next to a decorative icon', () => {
+  inspect(fixture().replace('>Атлас исследований</a>', '><svg aria-hidden="true"><title>Карта</title></svg><span>Атлас исследований</span></a>'));
+});
+
 test('image budget separates the raw no-JS telemetry pixel from the one rendered cover', () => {
   const cover = { url: 'https://catalog.invalid/images/curated.webp', bytes: 12345 }, pixel = { url: 'https://mc.yandex.ru/watch/123', bytes: 0 };
   assert.deepEqual(assertCatalogImageBudget([pixel, cover], [cover.url]), { content: [cover], telemetry: [pixel] });
@@ -79,6 +83,11 @@ for (const [name, from, to, message] of [
   ['changed href', 'href="/articles/original/"', 'href="/wrong/"', /href mismatch/],
   ['focused Atlas instead of canonical route', 'href="/map/"', 'href="/map/?focus=abc"', /canonical Atlas link/],
   ['unlabelled Atlas link', '>Атлас исследований</a>', '></a>', /visible label/],
+  ['hidden Atlas label', '>Атлас исследований</a>', '><span hidden>Атлас исследований</span></a>', /visible label/],
+  ['SVG title as Atlas label', '>Атлас исследований</a>', '><svg aria-hidden="true"><title>Атлас исследований</title></svg></a>', /visible label/],
+  ['aria-hidden Atlas label', '>Атлас исследований</a>', '><span aria-hidden="true">Атлас исследований</span></a>', /visible label/],
+  ['hidden Atlas navigation', '<nav class="articles-hero-links">', '<nav hidden class="articles-hero-links">', /visible label/],
+  ['wrong Atlas label', '>Атлас исследований</a>', '>Карта</a>', /visible label/],
   ['changed catalog kind', 'data-catalog-route="/articles/original/"', 'data-catalog-series="/articles/original/"', /kind changed/],
   ['role label promotion', 'Автор-редактор: Фёдор Милованов', 'Автор: Фёдор Милованов', /Role label drift/],
   ['role kind promotion', 'data-catalog-role="author-editor"', 'data-catalog-role="author"', /Role kind drift/],
