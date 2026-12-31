@@ -28,7 +28,7 @@
       "label": "plain near Jabal Jinayfah",
       "lat": 30.22518,
       "lng": 32.46951,
-      "accuracyMeters": 25000,
+      "precisionType": "region",
       "score": 103,
       "sources": [
         {
@@ -136,7 +136,7 @@
       "label": "between Maghfar and Lake Timsah",
       "lat": 30.566667,
       "lng": 32.266667,
-      "accuracyMeters": 25000,
+      "precisionType": "region",
       "score": 0,
       "sources": [
         {
@@ -215,7 +215,7 @@
   "geo": {
     "lat": 30.22518,
     "lng": 32.46951,
-    "accuracyMeters": 25000
+    "precisionType": "region"
   },
   "bibleRefs": [
     "Ex 14:2",

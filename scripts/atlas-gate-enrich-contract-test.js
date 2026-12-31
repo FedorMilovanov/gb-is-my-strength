@@ -247,12 +247,14 @@ function runAll() {
       ancient: [
         { url_slug: 'regional', modern_associations: { m1: exact, m2: regional } },
         { url_slug: 'site', modern_associations: { m2: regional, m1: { ...exact, score: 700 } } },
-        { url_slug: 'no-point', modern_associations: { m3: regional } },
+        { url_slug: 'no-point', modern_associations: { m3: regional, m4: regional, m5: regional } },
       ],
       modern: [
         { id: 'm1', lonlat: '35.2,31.4', precision: { type: 'exact' } },
         { id: 'm2', lonlat: '35.3,31.5', precision: { type: 'region', description: 'point in region' } },
         { id: 'm3', precision: { type: 'region' } },
+        { id: 'm4', lonlat: '35, ', precision: { type: 'region' } },
+        { id: 'm5', lonlat: '35,95', precision: { type: 'region' } },
       ],
     });
     function run() {
@@ -276,8 +278,44 @@ function runAll() {
     assert.strictEqual(site.identifications[1].precisionType, 'region');
     assert(!Object.hasOwn(site.identifications[1], 'accuracyMeters'));
     assert(!Object.hasOwn(unknown, 'geo'));
-    assert.strictEqual(unknown.identifications[0].precisionType, 'region');
-    assert(!Object.hasOwn(unknown.identifications[0], 'accuracyMeters'));
+    assert.strictEqual(unknown.identifications.length, 3);
+    for (const entry of unknown.identifications) {
+      assert.strictEqual(entry.precisionType, 'region');
+      for (const key of ['accuracyMeters', 'lat', 'lng']) assert(!Object.hasOwn(entry, key));
+    }
+  });
+
+  test('OpenBible 7eb18a5 regional identifications agree in the draft and canonical atlas', () => {
+    const read = file => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'atlas', file), 'utf8'));
+    const draft = read('places-draft.json').places;
+    const deadSea = ['south-of-the-lisan', 'north-of-the-dead-sea'];
+    const regions = {
+      ur: ['urartu'], sodom: deadSea, zoar: deadSea,
+      pihahiroth: ['plain-near-jabal-jinayfah', 'between-maghfar-and-lake-timsah'],
+    };
+    for (const [id, slugs] of Object.entries(regions)) {
+      const current = read(`places/${id}.json`);
+      const record = draft.find(p => p.id === id);
+      for (const slug of slugs) {
+        const ref = `OpenBible.info geo: ${current.sameAs.openbible} → ${slug}`;
+        const select = place => place.identifications.filter(i => i.sources.some(s => s.ref === ref));
+        const matches = select(current);
+        assert.strictEqual(matches.length, 1, ref);
+        const area = matches[0];
+        assert.strictEqual(area.precisionType, 'region', ref);
+        assert(!Object.hasOwn(area, 'accuracyMeters'), ref);
+        const proposed = select(record);
+        assert.strictEqual(proposed.length, 1, ref);
+        assert.strictEqual(proposed[0].precisionType, 'region', ref);
+        assert(!Object.hasOwn(proposed[0], 'accuracyMeters'), ref);
+        for (const place of [current, record]) {
+          if (place.geo?.lat === area.lat && place.geo.lng === area.lng) {
+            assert.strictEqual(place.geo.precisionType, 'region', ref);
+            assert(!Object.hasOwn(place.geo, 'accuracyMeters'), ref);
+          }
+        }
+      }
+    }
   });
 
   test('atlas-enrich handles missing $comment and missing stats without TypeError', (tmp) => {

@@ -41,7 +41,7 @@
       "label": "south of the Lisan",
       "lat": 31.20849,
       "lng": 35.449223,
-      "accuracyMeters": 25000,
+      "precisionType": "region",
       "score": 140,
       "sources": [
         {
@@ -55,7 +55,7 @@
       "label": "north of the Dead Sea",
       "lat": 31.795,
       "lng": 35.595278,
-      "accuracyMeters": 25000,
+      "precisionType": "region",
       "score": 46,
       "sources": [
         {

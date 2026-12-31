@@ -75,7 +75,7 @@
       "label": "Urartu",
       "lat": 39.702761,
       "lng": 44.300381,
-      "accuracyMeters": 25000,
+      "precisionType": "region",
       "score": 12,
       "sources": [
         {

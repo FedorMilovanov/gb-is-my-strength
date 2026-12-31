@@ -104,8 +104,10 @@ function extractWikidata(linked) {
 
 function parseLonlat(s) {
   if (!s) return null;
-  const [lng, lat] = String(s).split(',').map(Number);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const pair = String(s).split(',');
+  if (pair.length !== 2 || pair.some(part => !part.trim())) return null;
+  const [lng, lat] = pair.map(Number);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
   return { lat, lng };
 }
 
