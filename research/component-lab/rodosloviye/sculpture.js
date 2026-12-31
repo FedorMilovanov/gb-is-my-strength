@@ -156,37 +156,50 @@ function grove(id, chapter, layer, portable) {
     const b = pos[1] - 0.48;
     mounds.push([0, b, 0]);
     if (portable) {
-      // Polished azurite with a rolled gold edge. All roots end inside the rim.
-      for (let j = 0; j < 15; j++) {
-        const a = (pi * 2 * (j + 0.26 * Math.cos(j * 11))) / 15;
+      // Fit the turned stone profile. Bury each taper before the inner gilt ring.
+      const surface = (r) => 0.18 - 0.041 * Math.min(r / 0.79, 1) - (0.123 * Math.max(0, r - 0.79)) / 0.89;
+      const count = id ? 9 : 12;
+      for (let j = 0; j < count; j++) {
+        const a = (pi * 2 * (j + 0.21 * Math.cos(8 * j))) / count;
+        const length = 1.49 + 0.16 * Math.cos(j * 2.7),
+          bend = 0.37 * Math.sin(j * 4 + 1);
         const path = [];
-        const length = 1.48 + 0.38 * Math.cos(21 * j);
-        for (let i = 0; i <= 24; i++) {
-          const t = i / 24,
-            r = 0.08 + length * t ** 1.36,
-            phi = a + 0.19 * Math.sin(5 * t + j) * t;
-          path.push([
-            r * Math.cos(phi),
-            b + 0.44 * (1 - t) ** 2.4 + 0.12 + 0.026 * Math.sin(t * 9 + j) * t - 0.127 * t ** 4,
-            r * Math.sin(phi),
-          ]);
+        for (let i = 0; i <= 30; i++) {
+          const t = i / 30,
+            r = 0.048 + length * t ** 1.24;
+          const phi = a + bend * t + 0.077 * Math.sin(10 * t + j);
+          const y =
+            surface(r) +
+            (0.91 + 0.14 * Math.cos(4 * j)) * (1 - t) ** 3.3 +
+            0.028 * Math.sin(t * 15 + j) * t +
+            0.012 -
+            0.085 * t ** 7;
+          path.push([r * Math.cos(phi), b + y, r * Math.sin(phi)]);
         }
-        branch(path, id ? 0.134 : 0.184, 0.009, 0, 22);
-        const mid = path[12],
-          theta = a + 0.29;
-        branch(
-          run(
-            mid,
-            [mid[0], b + 0.17, mid[2]],
-            [Math.cos(theta) * 1.12, b + 0.18, Math.sin(theta) * 1.12],
-            [1.73 * Math.cos(theta), b, 1.73 * Math.sin(theta)],
-            11,
-          ),
-          0.056,
-          0.004,
-          j % 3 === 0 ? 5 : 0,
-          10,
-        );
+        branch(path, (id ? 0.158 : 0.24) + 0.038 * Math.sin(9 * j), 0.008, 0, 22);
+        for (const [idx, direction] of [
+          [13, 1],
+          [18, -1],
+        ]) {
+          const [x, y, z] = path[idx],
+            root = [];
+          const start = Math.hypot(x, z);
+          for (let l = 0; l <= 14; l++) {
+            const t = l / 14,
+              r = start + (1.57 + 0.085 * Math.sin(j * 5 + idx) - start) * t;
+            const phi = Math.atan2(z, x) + direction * (0.32 * t + 0.086 * Math.sin(7 * t));
+            root.push([
+              r * Math.cos(phi),
+              b +
+                surface(r) +
+                (y - b - surface(start)) * (1 - t) ** 2 +
+                0.015 * Math.sin(t * 11) -
+                0.04 * t ** 6,
+              r * Math.sin(phi),
+            ]);
+          }
+          branch(root, 0.079, 0.005, 0, 10);
+        }
       }
       return;
     }
@@ -202,11 +215,11 @@ function grove(id, chapter, layer, portable) {
       const stem = [];
       for (let k = 0; k <= 40; k++) {
         const t = k / 40,
-          r = 0.04 + length * t ** 1.32;
+          r = 0.04 + length * t ** 1.22;
         const phi = a + curl * t + 0.048 * Math.sin(10 * t + j) + 0.023 * Math.sin(18 * t);
         const x = r * Math.cos(phi),
           z = r * Math.sin(phi);
-        const arch = (1 - t) ** 3.1 * (0.82 + 0.13 * Math.cos(j)) + 0.043 * Math.sin(t * 17 + j) * t;
+        const arch = (1 - t) ** 3.1 * (0.94 + 0.15 * Math.cos(j)) + 0.043 * Math.sin(t * 17 + j) * t;
         stem.push([x, b + hillside(x, z) + arch + 0.028 - 0.146 * t ** 6, z]);
       }
       branch(stem, girth, 0.006, 0, 22);
@@ -340,15 +353,17 @@ function grove(id, chapter, layer, portable) {
       bud(anchors[i], p, 1, i === 0 ? 0.18 : 0.157, 15 - i);
       if (i === 4) return;
       const q = stem[i + 1];
-      // Place the Shem joint on the actual trunk, keep the same lineage order.
-      const bend = [0.24, -0.56, 0.37, -0.43][i];
-      const path = run(
-        p,
-        [p[0] + bend, p[1] + 0.45, p[2] + 0.16],
-        [q[0] - 0.67 * bend, q[1] - 0.39, q[2] - 0.16],
-        q,
-        32,
-      );
+      // Shared slopes across generations. Keep every indexed joint on its own segment.
+      const slopes = [
+        [0, 0.04],
+        [-0.12, 0.28],
+        [0.15, -0.12],
+        [-0.36, -0.31],
+        [0.59, 0.18],
+      ];
+      const handle = (v, j, f) => [v[0] + slopes[j][0] * f, v[1] + f, v[2] + slopes[j][1] * f];
+      const rise = (q[1] - p[1]) / 3;
+      const path = run(p, handle(p, i, rise), handle(q, i + 1, -rise), q, 32);
       spine.push(...(i ? path.slice(1) : path));
       if (i === 1 || i === 2) {
         const sIdx = 18;
@@ -377,7 +392,7 @@ function grove(id, chapter, layer, portable) {
         }
       });
     });
-    trunk(spine, 0.448, 0.091);
+    trunk(spine, 0.481, 0.1);
     function spray(key, start, tip, mat, width, span, children, rank) {
       const path = arch(start, tip, mat, width * 1.74, 0.72);
 
@@ -546,7 +561,7 @@ function grove(id, chapter, layer, portable) {
     const upper = rel.filter((t) => t.e.from === id && t.e.kind !== 'spouse');
     const wives = rel.filter((t) => t.e.kind === 'spouse');
     rootSystem([0, -2.69, 0]);
-    trunk(run([0, -2.74, 0], [0.67, -2.34, -0.7], [-0.65, -1.37, 0.68], P), 0.285, 0.105);
+    trunk(run([0, -2.74, 0], [0.67, -2.34, -0.7], [-0.65, -1.37, 0.68], P), 0.337, 0.116);
     bud(id, P, 1, 0.209, 20, '');
     lower.forEach(({ id: v, e }, i) => {
       const q = [(i ? 1 : -1) * (lower.length === 1 ? 1.98 : 2.66), -2.18, (i ? -1 : 1) * 1.25];
@@ -686,6 +701,41 @@ function tessellate(model, bare = false) {
     tri[o + 5] = d;
     tp = o + 6;
   }
+  // Raised lips around old pruning scars. Circumferential distance wraps at the seam.
+  const scars = [
+    [0.196, 0.96, 0.46, 0.046],
+    [0.327, 3.8, 0.53, 0.059],
+    [0.485, 5.86, 0.41, 0.035],
+    [0.64, 2.4, 0.51, 0.041],
+    [0.835, 0.33, 0.52, 0.034],
+  ];
+  function barkNormals(base, k, last) {
+    for (let i = 0; i <= last; i++) {
+      const row = base + i * k;
+      for (let j = 0; j < k; j++) {
+        const v = 9 * (row + j),
+          a = 9 * (row + ((j + k - 1) % k)),
+          b = 9 * (row + ((j + 1) % k));
+        const c = i === 0 ? v : v - 9 * k,
+          d = i === last ? v : v + 9 * k;
+        const ax = pos[b] - pos[a],
+          ay = pos[b + 1] - pos[a + 1],
+          az = pos[b + 2] - pos[a + 2];
+        const bx = pos[d] - pos[c],
+          by = pos[d + 1] - pos[c + 1],
+          bz = pos[d + 2] - pos[c + 2];
+        const x = ay * bz - az * by,
+          y = az * bx - ax * bz,
+          z = ax * by - ay * bx;
+        const length = Math.hypot(x, y, z);
+        if (length < 1e-8) continue;
+        const gain = (x * pos[v + 3] + y * pos[v + 4] + z * pos[v + 5] < 0 ? -1 : 1) / length;
+        pos[v + 3] = x * gain;
+        pos[v + 4] = y * gain;
+        pos[v + 5] = z * gain;
+      }
+    }
+  }
   function tube(arr, width, end, mat, k) {
     const base = vCount,
       len = arr.length,
@@ -732,7 +782,7 @@ function tessellate(model, bare = false) {
         root = k === 22;
       const r =
         (end + (width - end) * Math.pow(1 - along, bole ? 1.13 : 0.85)) *
-        (bole ? 1 + 0.57 * Math.exp(-along * 19) + 0.057 * Math.cos(26 * along) : 1);
+        (bole ? 1 + 0.26 * Math.exp(-along * 11) + 0.046 * Math.cos(26 * along) : 1);
       const cur = arr[i],
         cx = cur[0],
         cy = cur[1],
@@ -747,14 +797,43 @@ function tessellate(model, bare = false) {
         let radius = r,
           slope = 0,
           kind = mat;
-        if (bole || root || (width > 0.055 && k >= 8)) {
-          const phase = a + along * (bole ? 2.45 : 0.73) + 0.08 * Math.sin(14 * along + 2 * a);
+        let grainAngle = a + along * 0.54;
+        if (bole || root) {
+          // Low frequency torsion carries the broad ribs, curls and fine fibres together.
+          const twist =
+            a +
+            (bole ? 1.86 : 0.61) * along +
+            0.148 * Math.sin(11 * along + a * 2) +
+            0.052 * Math.sin(23 * along - a * 3);
+          let scar = 0,
+            curl = 0;
+          if (bole && last >= 100) {
+            for (const [t0, theta, w, h] of scars) {
+              const t = (along - t0) / h;
+              if (Math.abs(t) > 2.6) continue;
+              const delta = a - theta + 0.18 * t;
+              const x = Math.atan2(Math.sin(delta), Math.cos(delta)) / w;
+              const rr = x * x + t * t;
+              curl += 0.91 * x * Math.exp(-rr * 0.88);
+              scar += 0.145 * Math.exp(-5 * (rr - 0.79) ** 2) - 0.18 * Math.exp(-5 * rr);
+            }
+          }
+          grainAngle = twist + curl;
+          const cleft = Math.max(0, Math.sin(6 * grainAngle + 2 * Math.cos(twist + along * 8)));
+          const folds =
+            0.098 * Math.cos(4 * grainAngle) +
+            0.05 * Math.sin(9 * grainAngle + along * 7) -
+            0.087 * cleft ** 5;
+          const relief = folds + scar + 0.024 * Math.cos(13 * grainAngle + along * 13);
+          radius *= 1 + (bole ? 1 : 0.74) * relief;
+          kind = -1.52 - 2.85 * Math.max(-0.25, Math.min(0.24, relief));
+        } else if (width > 0.055 && k >= 8) {
+          const phase = a + along * 0.73 + 0.08 * Math.sin(14 * along + 2 * a);
           const f = phase * 5 + Math.sin(7 * along + a * 2);
           const g = phase * 9 + 1.4 * Math.sin(19 * along);
           const lobe = 0.104 * Math.cos(f) + 0.043 * Math.sin(g) + 0.029 * Math.cos(phase * 14);
-          radius *= 1 + (bole ? 1 : root ? 0.72 : 0.46) * lobe;
-          slope =
-            (0.48 * Math.sin(f) - 0.38 * Math.cos(g) + 0.2 * Math.sin(phase * 14)) * (bole ? 0.92 : 0.43);
+          radius *= 1 + 0.46 * lobe;
+          slope = (0.48 * Math.sin(f) - 0.38 * Math.cos(g) + 0.2 * Math.sin(phase * 14)) * 0.43;
           if (mat === 0) kind = -1.5 - lobe * 2.85;
         }
         const at = pushVert(
@@ -765,8 +844,8 @@ function tessellate(model, bare = false) {
           ny + slope * (vy * ca - uy * sa),
           nz + slope * (vz * ca - uz * sa),
           kind,
-          Math.cos(a + along * (bole ? 1.82 : 0.54)),
-          Math.sin(a + along * (bole ? 1.82 : 0.54)),
+          Math.cos(grainAngle),
+          Math.sin(grainAngle),
         );
         if (i) {
           const next = base + i * k + ((j + 1) % k);
@@ -774,6 +853,7 @@ function tessellate(model, bare = false) {
         }
       }
     }
+    if (k === 52 || k === 22) barkNormals(base, k, last);
   }
   // A pickup is tied to the exact joint object. Screen proximity and branch
   // crossings cannot turn a neighbour into part of the trace.
@@ -1252,9 +1332,13 @@ void main(){
  vec3 d=vec3(instDelta.x, instDelta.y*yScale, instDelta.z);
  vec3 n0=normalize(cross(ax, d)+vec3(1e-5));
  vec3 p0=vec3(instPos.x, instPos.y*yScale, instPos.z);
- vec3 wp=p0 + d*localSpec.x + ax*(localSpec.w*sc*localSpec.y) + n0*(sc*localSpec.z);
+ // Grow the silver face at an individual angle rather than displaying all edges at once.
+ float roll=.54*sin(a*8.+instPos.y*13.)+.39*(localSpec.x-.48);
+ vec3 wing=ax*cos(roll)+n0*sin(roll);
+ n0=n0*cos(roll)-ax*sin(roll);
+ vec3 wp=p0 + d*localSpec.x + wing*(localSpec.w*sc*localSpec.y*1.14) + n0*(sc*localSpec.z*.75);
  float flutter=.20*sin(a*7.+localSpec.x*2.7);
- vec3 wn=normalize(n0+ax*(localSpec.w*(.14+localSpec.y*2.1)+flutter)+normalize(d)*(localSpec.x-.36)*.76);
+ vec3 wn=normalize(n0+wing*(localSpec.w*(.08+localSpec.y*1.5)+flutter)+normalize(d)*(localSpec.x-.36)*.76);
  vec3 q=camera(wp);
  depth=q.z; onBough=0.;
  float persp=1.-q.z/23.;
@@ -1441,7 +1525,10 @@ void main(){
   float line=smoothstep(.78,.96,cos(a*48.))*(1.-smoothstep(.017,.046,abs(r-1.855)));
   float band=max(clamp(metal-12.,0.,1.),line*.87);
   vec3 lapis=mix(vec3(.016,.052,.073),vec3(.17,.335,.355),key);
-  lapis*=.63+.37*smoothstep(.26,1.76,r);
+  // Contact shade beneath the radiating wood and faint veins in the stone.
+  float marble=sin(local.x*24.+local.z*19.+sin(local.z*12.)+3.*sin(4.*local.x+local.z));
+  lapis*=.26+.74*smoothstep(.54,1.69,r);
+  lapis+=vec3(.034,.05,.05)*smoothstep(.85,1.,marble)*smoothstep(1.,1.62,r);
   vec3 gilt=mix(vec3(.5,.27,.078),vec3(1.,.876,.52),key);
   gilt+=.28*pow(max(0.,cos(a*11.)),6.);
   outColor=vec4(mix(lapis,gilt,band)+.09*(1.-abs(n.z)),1.);return;
@@ -1487,28 +1574,40 @@ void main(){
   float midrib=1.-smoothstep(.02,.15,leafCoord.y);
   float latVein=sin((leafCoord.x*18.-leafCoord.y*7.)*3.14159)*.5+.5;
   float patina=sin(8.*local.x+local.z*5.+sin(local.y*11.))*.5+.5;
-  surf=.82 + .18*midrib + .08*latVein + .12*patina;
+  surf=.84 + .12*midrib + .08*latVein + .12*patina;
   vec3 leafTip=metal>2.5 && metal<3.5 ? vec3(.48,.80,.78) : metal>4.5 ? vec3(.94,.74,.36) : vec3(.62,.78,.45);
   paint=mix(paint, leafTip, .16*patina + leafCoord.x*.22);
-  paint=mix(paint, vec3(1.,.90,.55), midrib*.28);
+  paint=mix(paint, vec3(1.,.90,.55), midrib*.21);
   specPower=28.;
-  specGain=.17;
+  specGain=.135;
   fresnelTint=.34;
  } else if(metal<.5 || (metal>3.5 && metal<5.5)){
   // The ridges are modelled. Add fine cambium fibres and dark seams
   // along each ridge, attenuated below the pixel footprint.
   float groove=metal<-.5?clamp((-metal-1.10)*1.23,0.,1.):.64;
   float angle=atan(leafCoord.y,leafCoord.x+2.+.001);
-  float knot=.59*sin(7.*local.y+local.z*7.+angle*3.);
-  float phase=angle*23.+knot*1.94+sin(angle*11.+local.y*2.)+.54*sin(6.*local.z+local.x*7.);
+  float knot=.52*sin(10.*local.y+local.z*9.+angle*3.)+.18*sin(39.*local.y+angle*5.);
+  float phase=angle*19.+knot*1.94+sin(angle*11.+local.y*2.)+.54*sin(6.*local.z+local.x*7.);
   float grain=sin(phase)+.35*sin(phase*2.-knot);
   float cut=1.-smoothstep(.93,4.6,fwidth(phase));
   float broad=sin(angle*11.+knot+sin(angle*3.));
   float crack=smoothstep(.57,1.05,grain);
-  paint=mix(paint*.64,paint*1.38,groove);
-  surf=.97+.15*broad+cut*(.17*sin(phase+2.)-.46*crack);
-  specPower=14.;
-  specGain=.12;
+  vec3 heartwood=paint*vec3(.62,.54,.52);
+  vec3 sapwood=paint*vec3(1.38,1.52,1.64);
+  paint=mix(heartwood,sapwood,groove);
+  float weather=smoothstep(.15,.92,broad*.65+sin(local.x*16.+local.y*4.+sin(angle*7.))*.45);
+  paint=mix(paint,vec3(.39,.375,.235),weather*.32);
+  surf=.97+.15*broad+cut*(.17*sin(phase+2.)-.56*crack);
+  // Broken longitudinal fibres in weathered wood, with independent filtering
+  // of the coarse split and the finer lines on its two faces.
+  float strands=angle*38.+sin(angle*8.+local.y*5.)*2.+1.8*knot;
+  float chip=sin(local.y*31.+4.*angle+sin(local.x*20.));
+  float split=sin(strands+.39*chip);
+  float limit=1.-smoothstep(1.6,4.7,fwidth(strands));
+  surf+=limit*(.107*split-.29*smoothstep(.76,1.,split)*(.67+.33*chip)+.065*sin(strands*2.));
+  surf+=.036*sin(dot(local,vec3(57.,24.,47.))+3.*knot);
+  specPower=19.;
+  specGain=.095;
  } else {
   // Antique & sovereign gold joints, veins & Messiah crown
   surf=.96+.06*sin(dot(worldPos,vec3(87.,15.,-12.)));
