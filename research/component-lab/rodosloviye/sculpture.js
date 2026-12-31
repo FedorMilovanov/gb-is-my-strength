@@ -18,10 +18,14 @@ const portableGrove = matchMedia('(max-width: 760px), (pointer: coarse) and (max
 function groveCached(id, chapter, layer, portable = portableGrove.matches) {
   const key = (id || '') + '|' + chapter + '|' + (layer || '') + '|' + Number(portable);
   let entry = modelCache.get(key);
-  if (entry) return entry;
+  if (entry) {
+    modelCache.delete(key);
+    modelCache.set(key, entry);
+    return entry;
+  }
   const model = grove(id, chapter, layer, portable);
   entry = { model, meshFull: null, meshBare: null };
-  if (modelCache.size > 16) modelCache.delete(modelCache.keys().next().value);
+  if (modelCache.size >= 6) modelCache.delete(modelCache.keys().next().value);
   modelCache.set(key, entry);
   return entry;
 }
@@ -55,6 +59,8 @@ function grove(id, chapter, layer, portable) {
 
   function run(a, b, c, d, n = 36) {
     return Array.from({ length: n + 1 }, (_, i) => {
+      if (i === 0) return a;
+      if (i === n) return d;
       const t = i / n,
         u = 1 - t;
       return a.map((v, k) => v * u * u * u + 3 * b[k] * t * u * u + 3 * c[k] * t * t * u + d[k] * t * t * t);
@@ -262,6 +268,8 @@ function grove(id, chapter, layer, portable) {
         mat = i ? 3 : 4;
       const path = branch(
         Array.from({ length: 181 }, (_, j) => {
+          if (!j) return start;
+          if (j === 180) return joint;
           const t = j / 180;
           const a = solo ? t * 5.45 - 0.67 : t * 2.75 - 1.375;
           const r = (solo ? 2.45 : 2.04) * Math.pow(Math.sin(pi * t), 0.56) * dir;
@@ -758,10 +766,25 @@ function tessellate(model, bare = false) {
       }
     }
   }
-  for (let li = 0; li < limbs.length; li++) {
-    const l = limbs[li];
-    tube(l.arr, l.width, l.end, l.mat, l.detail || 8);
+  // A pickup is tied to the exact joint object. Screen proximity and branch
+  // crossings cannot turn a neighbour into part of the trace.
+  const owners = new Map(points.map((pt) => [pt.p, pt.name]));
+  const traces = new Map();
+  for (const l of limbs) {
+    const k = l.detail || 8;
+    if (l.width > 0.026) {
+      for (let j = 1; j < l.arr.length; j++) {
+        const name = owners.get(l.arr[j]);
+        if (!name) continue;
+        const span = traces.get(name) || [];
+        if (span.length < 4) span.push(vCount, vCount + k * (j + 1));
+        traces.set(name, span);
+      }
+    }
+    tube(l.arr, l.width, l.end, l.mat, k);
   }
+  // The two lists have their own channels. At the summit show both together.
+  if (model.summit && traces.has('joseph_nt')) traces.set('jesus', traces.get('joseph_nt'));
   const ringArr = Array.from({ length: 145 }, () => [0, 0, 0]);
   for (let ri = 0; ri < rings.length; ri++) {
     const y = rings[ri][0],
@@ -937,6 +960,7 @@ function tessellate(model, bare = false) {
     blossoms.length,
     moteInst,
     moteCount,
+    traces,
   ];
 }
 
@@ -1167,6 +1191,7 @@ layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in float kind;
 layout(location=3) in vec2 grain;
+uniform highp ivec4 uWood;
 uniform vec4 orbit;
 uniform vec4 frame;
 uniform float yScale;
@@ -1175,6 +1200,7 @@ out vec3 worldPos;
 out float metal;
 out float depth;
 out vec2 leafCoord;
+out float onBough;
 vec3 camera(vec3 p){
  float x=p.x*orbit.x-p.z*orbit.y;
  float z=p.z*orbit.x+p.x*orbit.y;
@@ -1184,6 +1210,8 @@ void main(){
  vec3 sp=vec3(position.x, position.y*yScale, position.z);
  vec3 q=camera(sp);
  depth=q.z;
+ onBough=((gl_VertexID>=uWood.x && gl_VertexID<uWood.y) ||
+   (gl_VertexID>=uWood.z && gl_VertexID<uWood.w)) ? 1. : 0.;
  float d=1.-q.z/23.;
  gl_Position=vec4(q.xy*frame.xy+frame.zw*d,-q.z*.088,d);
  N=camera(vec3(normal.x,normal.y/yScale,normal.z)); worldPos=sp; metal=kind; leafCoord=vec2(-2.,0.)+grain;
@@ -1202,6 +1230,7 @@ out vec3 worldPos;
 out float metal;
 out float depth;
 out vec2 leafCoord;
+out float onBough;
 vec3 camera(vec3 p){
  float x=p.x*orbit.x-p.z*orbit.y;
  float z=p.z*orbit.x+p.x*orbit.y;
@@ -1218,7 +1247,7 @@ void main(){
  float flutter=.20*sin(a*7.+localSpec.x*2.7);
  vec3 wn=normalize(n0+ax*(localSpec.w*(.14+localSpec.y*2.1)+flutter)+normalize(d)*(localSpec.x-.36)*.76);
  vec3 q=camera(wp);
- depth=q.z;
+ depth=q.z; onBough=0.;
  float persp=1.-q.z/23.;
  gl_Position=vec4(q.xy*frame.xy+frame.zw*persp,-q.z*.088,persp);
  N=camera(wn); worldPos=wp; metal=instMeta.y; leafCoord=vec2(localSpec.x, abs(localSpec.y)*4.8);
@@ -1237,6 +1266,7 @@ out vec3 worldPos;
 out float metal;
 out float depth;
 out vec2 leafCoord;
+out float onBough;
 vec3 camera(vec3 p){
  float x=p.x*orbit.x-p.z*orbit.y;
  float z=p.z*orbit.x+p.x*orbit.y;
@@ -1245,7 +1275,7 @@ vec3 camera(vec3 p){
 void main(){
  vec3 wp=vec3(instPos.x, instPos.y*yScale, instPos.z) + unitPos*instMeta.x;
  vec3 q=camera(wp);
- depth=q.z;
+ depth=q.z; onBough=0.;
  float persp=1.-q.z/23.;
  gl_Position=vec4(q.xy*frame.xy+frame.zw*persp,-q.z*.088,persp);
  N=camera(unitNorm); worldPos=wp; metal=instMeta.y; leafCoord=vec2(-1.,0.);
@@ -1264,6 +1294,7 @@ out vec3 worldPos;
 out float metal;
 out float depth;
 out vec2 leafCoord;
+out float onBough;
 vec3 camera(vec3 p){
  float x=p.x*orbit.x-p.z*orbit.y;
  float z=p.z*orbit.x+p.x*orbit.y;
@@ -1275,7 +1306,7 @@ void main(){
  vec3 rn=vec3(unitNorm.x*ca - unitNorm.z*sa, unitNorm.y, unitNorm.z*ca + unitNorm.x*sa);
  vec3 wp=vec3(instPos.x, instPos.y*yScale, instPos.z) + rp*instMeta.x;
  vec3 q=camera(wp);
- depth=q.z;
+ depth=q.z; onBough=0.;
  float persp=1.-q.z/23.;
  gl_Position=vec4(q.xy*frame.xy+frame.zw*persp,-q.z*.088,persp);
  N=camera(rn); worldPos=wp; metal=instMeta.y; leafCoord=vec2(-1.,0.);
@@ -1336,6 +1367,8 @@ in float metal;
 in vec3 worldPos;
 in float depth;
 in vec2 leafCoord;
+in float onBough;
+uniform highp ivec4 uWood;
 uniform float night;
 uniform float yScale;
 uniform float uTime;
@@ -1353,6 +1386,11 @@ uniform vec4 orbit;
 vec3 viewDir(vec3 v){
  float z=dot(v.xz,orbit.yx);
  return vec3(v.x*orbit.x-v.z*orbit.y,v.y*orbit.z-z*orbit.w,z*orbit.z+v.y*orbit.w);
+}
+float terrainEdge(vec3 p){
+  vec3 q=viewDir(p);
+  vec2 clip=frame.zw+q.xy*frame.xy/(1.-q.z/23.);
+  return smoothstep(-1.,-.84,clip.y)*(1.-smoothstep(.66,1.,abs(clip.x)));
 }
 out vec4 outColor;
 void main(){
@@ -1404,7 +1442,7 @@ void main(){
   vec3 limestone=mix(vec3(.36,.22,.11),vec3(.825,.69,.495),key);
   vec3 basalt=mix(vec3(.037,.061,.079),vec3(.24,.336,.36),key);
   vec3 rock=mix(limestone,basalt,night)*(.93+.07*sin(87.*local.x+local.z*35.));
-  float alpha=smoothstep(-1.,-.81,frame.w+viewDir(worldPos).y*frame.y/(1.-depth/23.))*
+  float alpha=terrainEdge(worldPos)*
     (1.-smoothstep(1.46,4.2,length(local.xz)));
   outColor=vec4(rock*(1.-shade*.56)*alpha,alpha);return;
  }
@@ -1420,9 +1458,7 @@ void main(){
   vec3 slate=mix(vec3(.03,.065,.09),vec3(.23,.36,.397),light);
   vec3 mineral=mix(clay,slate,night)*shadow;
   mineral+=vec3(.11,.087,.058)*smoothstep(.71,1.,light)*shadow;
-  vec3 eye=viewDir(worldPos);
-  float y=frame.w+eye.y*frame.y/(1.-eye.z/23.);
-  float fade=smoothstep(-1.,-.86,y);
+  float fade=terrainEdge(worldPos);
   float blend=(1.-smoothstep(1.86,8.35,r+.25*drift))*fade;
   if(blend<.012 && r>3.5)discard;
   outColor=vec4(min(mineral,vec3(1.))*blend,blend);return;
@@ -1509,6 +1545,14 @@ void main(){
    float strip=1.-smoothstep(.025,.069+min(.3,fwidth(vein)),vein);
    color+=strip*mix(vec3(.94,.65,.27),vec3(.86,.95,.87),step(metal,3.5))*(.22+.33*d);
  }
+ // Directional light clings to the selected wood, including the hidden side
+ // when the tree revolves. No new lines are drawn over unrelated branches.
+ if(uWood.y>0){
+    float grey=dot(color,vec3(.24,.62,.14));
+    vec3 rest=mix(color,vec3(grey)*mix(vec3(1.,.96,.89),vec3(.8,.96,1.),night),leaf?.64:.23);
+    rest*=leaf?.67:.86;
+    color=mix(rest,color+vec3(1.,.63,.18)*(.42+.23*d+.33*rim),onBough);
+ }
  // Interactive GPU golden lantern glow on focused / hovered node & adjacent collar
  if(uFocusOn>.5){
   float fDist=length(local-uFocusPos);
@@ -1563,7 +1607,7 @@ void main(){
  }
  float alpha=1.-fog*.20;
  if(leaf && local.y< -2.78){
-   alpha*=.76*smoothstep(-1.,-.8,frame.w+viewDir(worldPos).y*frame.y/(1.-depth/23.));
+   alpha*=.76*terrainEdge(worldPos);
  }
  outColor=vec4(color*alpha,alpha);
 }`;
@@ -1585,6 +1629,7 @@ function getTessellatedCached(id, c) {
       blossomCount,
       moteInst,
       moteCount,
+      traces,
     ] = tessellate(entry.model, !!c.bare);
     entry[slot] = {
       model: entry.model,
@@ -1600,6 +1645,7 @@ function getTessellatedCached(id, c) {
       blossomCount,
       moteInst,
       moteCount,
+      traces,
     };
   }
   return entry[slot];
@@ -1664,7 +1710,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
     ctx.scale(ratio, ratio);
     const palette = ['#765032', '#eab949', '#2b7554', '#247591', '#bf5747', '#a86e2e'];
     return {
-      draw({ project, scale, st }) {
+      draw({ project, scale, st, traceName }) {
         ctx.clearRect(0, 0, w, h);
         for (const m of model.mounds || []) {
           const p = project(m);
@@ -1690,8 +1736,9 @@ function renderer(el, mesh, w, h, dark, yScale) {
           .map((l) => ({ ...l, pts: l.arr.map(project) }))
           .sort((a, b) => a.pts[0].z - b.pts[0].z);
         ctx.lineCap = 'round';
+        const point = traceName && model.points.find((m) => m.name === traceName);
         for (const l of sorted) {
-          ctx.strokeStyle = palette[l.mat];
+          ctx.strokeStyle = point && l.arr.indexOf(point.p) > 0 ? '#e7a535' : palette[l.mat];
           const n = l.pts.length - 1;
           const steps = l.width < 0.024 ? 1 : Math.min(n, 14);
           for (let i = 0; i < steps; i++) {
@@ -1928,6 +1975,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
       yScale: gl.getUniformLocation(p, 'yScale'),
       night: gl.getUniformLocation(p, 'night'),
       uTime: gl.getUniformLocation(p, 'uTime'),
+      uWood: gl.getUniformLocation(p, 'uWood'),
       uFocusPos: gl.getUniformLocation(p, 'uFocusPos'),
       uFocusOn: gl.getUniformLocation(p, 'uFocusOn'),
       uAmCount: gl.getUniformLocation(p, 'uAmCount'),
@@ -2142,6 +2190,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
     lastDrawArgs = args;
     if (contextLost || !gpu) return;
     const { ca, sa, ct, st, scale, ox, oy, focus, pathVec, pathCount = 0 } = args;
+    const trace = mesh.traces?.get(args.traceName);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const fx = (2 * scale) / w,
       fy = (2 * scale) / h,
@@ -2158,6 +2207,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
       gl.uniform1f(u.night, Number(dark));
       if (u.uTime) gl.uniform1f(u.uTime, reducedMotion ? 0 : tSec);
       if (u.canopy) gl.uniform1i(u.canopy, 0);
+      if (u.uWood) gl.uniform4i(u.uWood, trace?.[0] || 0, trace?.[1] || 0, trace?.[2] || 0, trace?.[3] || 0);
       if (u.uFocusOn) gl.uniform1f(u.uFocusOn, focus ? 1 : 0);
       if (u.uFocusPos && focus) gl.uniform3f(u.uFocusPos, focus[0], focus[1], focus[2]);
       if (u.uAmCount) gl.uniform1i(u.uAmCount, args.amCount ?? -1);
@@ -2388,7 +2438,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
               '</button>',
           )
           .join('') +
-        '<button data-guide="sons"><span>IV</span>Четыре матери</button><p>Поверните древо, наведите на имя или скройте листву.</p><button class="branches" data-space="1"><small>От Давида ко Христу</small><span class="copper">Матфей</span><span class="turquoise">Лука</span></button></div>',
+        '<button data-guide="sons"><span>IV</span>Четыре матери</button><p>Наведите на имя, чтобы увидеть его ветвь.</p><button class="branches" data-space="1"><small>От Давида ко Христу</small><span class="copper">Матфей</span><span class="turquoise">Лука</span></button></div>',
     );
   }
   if (!id && pathIds?.length >= 2) {
@@ -2408,6 +2458,11 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   countBadge.className = 'labelMeter';
   $('#legend').append(countBadge);
   const panel = stage.querySelector('.exhibit');
+  const help = !temporal && !c.chapter && !id && panel?.offsetWidth ? panel.querySelector('p') : null;
+  const ribbon = !temporal && !c.chapter && !id && !help ? document.querySelector('#mast .eyebrow') : null;
+  const ribbonDefault = ribbon?.textContent;
+  if (help) help.classList.add('traceHelp');
+  const instructions = help?.textContent;
   // The year selects a set of independent lights. No path is inferred between contemporaries.
   const amLights = new Float32Array(16 * 3);
   let amIds = [];
@@ -2696,6 +2751,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       oy,
       project,
       focus: focusPt,
+      traceName: !temporal && !pathCount ? hoverName : null,
       pathVec,
       pathCount,
       amCount,
@@ -2703,17 +2759,23 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     });
     let marks = '',
       count = 0;
+    const studying = !id && !temporal && !c.chapter && c.z > 1.16;
+    stage.classList.toggle('treeStudy', studying && reserved > 0);
     const maxLabels = id
       ? Math.max(model.points.length, 24)
       : usableH < 300 && w >= 540
         ? 14
-        : tiny
-          ? c.z >= 1.35
-            ? 22
-            : 15
-          : c.z >= 1.35
-            ? 46
-            : 30;
+        : studying && !pathIds?.length
+          ? tiny
+            ? 13
+            : Math.min(24, Math.max(14, Math.round((stageWidth * usableH) / 33400)))
+          : tiny
+            ? c.z >= 1.35
+              ? 22
+              : 15
+            : c.z >= 1.35
+              ? 46
+              : 30;
     const highlights = temporal
       ? amIds
       : counter
@@ -2862,11 +2924,12 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       let rect;
       const alongMargin = !id && !c.chapter && w >= 560 && usableH < 300 && c.z < 1.2;
       const gap = summit
-        ? 15 + (scale * m.size) / (1 - p.z / 23)
+        ? (w < 365 ? 10 : 15) + (scale * m.size) / (1 - p.z / 23)
         : alongMargin
           ? 4.65 * scale
           : (big ? (tiny ? 12 : 26) : tiny ? 8 : 15) + scale * m.size;
       const left = reserved ? reserved - 10 : 2;
+      const rightBound = studying && !tiny && h >= 380 ? w - 124 : w - 3;
       const side = Math.abs(p.x - ox) < scale * 0.45 ? (i % 2 ? 1 : -1) : dir;
       const center = id === m.name && model.points.length > 4;
       const offsets = [
@@ -2877,6 +2940,12 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
             ]
           : []),
         [side, 0],
+        ...(summit
+          ? [
+              [-side, 0],
+              [0, -(gap + 0.5 * bh) / (0.92 * bh)],
+            ]
+          : []),
         [side, -0.75],
         [side, 0.75],
         [-side, 0],
@@ -2915,7 +2984,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       for (const [d, dy] of offsets) {
         const x = p.x + (bw * 0.5 + gap) * d;
         const y = (alongMargin ? clamp(p.y, bh / 2 + 2, usableH - bh / 2 - 2) : p.y) + dy * (bh * 0.92);
-        if (x - bw / 2 < left || x + bw / 2 > w - 3 || y - bh / 2 < 2 || y + bh / 2 > usableH - 2) continue;
+        if (x - bw / 2 < left || x + bw / 2 > rightBound || y - bh / 2 < 2 || y + bh / 2 > usableH - 2)
+          continue;
         if (
           blocked.some(
             (r) => Math.abs(r.x - x) < (r.bw + bw) * 0.5 + 3 && Math.abs(r.y - y) < (r.bh + bh) * 0.5 + 3,
@@ -2974,37 +3044,57 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         (dark ? '#fff7c5' : '#ffefb0') +
         '" stroke="#b48136"/>';
     }
-    if (hoverName && !(model.summit && hoverName === 'jesus')) {
-      const hItem = visible.find((v) => v.name === hoverName);
+    tip.hidden = true;
+    if (hoverName) {
+      const at = sorted.findIndex((m) => m.name === hoverName);
+      const hItem = joints[at];
       if (hItem) {
-        marks +=
-          '<circle cx="' +
-          hItem.x +
-          '" cy="' +
-          hItem.y +
-          '" r="11" fill="none" stroke="var(--gold)" stroke-width="2" opacity="0.9"/>' +
-          '<circle cx="' +
-          hItem.x +
-          '" cy="' +
-          hItem.y +
-          '" r="16" fill="none" stroke="var(--gold)" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>';
         const hint = homonymHint(hoverName);
-        tip.innerHTML =
-          '<strong>' +
-          short(hoverName) +
-          (hint ? ' <em>(' + escapeHTML(hint) + ')</em>' : '') +
-          '</strong><small>' +
-          reference(hoverName) +
-          '</small>';
-        tip.hidden = false;
-        const tx = clamp(hItem.x, 85, w - 85);
-        const ty = hItem.y > 68 ? hItem.y - 24 : hItem.y + 34;
-        tip.style.transform = 'translate(' + tx + 'px,' + ty + 'px) translate(-50%,-100%)';
-      } else {
-        tip.hidden = true;
+        const title = short(hoverName) + (hint ? ' (' + hint + ')' : '');
+        const stamp = hoverName === 'jesus' ? 'Мф 1:16' : book[hoverName].first;
+        if (ribbon) ribbon.textContent = title.length + stamp.length < 29 ? title + ' · ' + stamp : stamp;
+        if (help) help.textContent = title + ' · ' + stamp;
+        if (nodes[at].hidden || (!help && !ribbon?.offsetWidth)) {
+          tip.innerHTML =
+            '<strong>' + escapeHTML(title) + '</strong><small>' + escapeHTML(stamp) + '</small>';
+          tip.hidden = false;
+          const bw = tip.offsetWidth,
+            bh = tip.offsetHeight;
+          const left = Math.max(6, reserved);
+          const places = [];
+          for (const [a, b] of [
+            [0, -1],
+            [0, 1],
+            [1, 0],
+            [-1, 0],
+            [1, -1],
+            [-1, -1],
+            [1, 1],
+            [-1, 1],
+            [0, -2],
+            [0, 2],
+          ]) {
+            const x = clamp(hItem.x + a * (bw * 0.5 + 22), left + bw * 0.5, w - bw * 0.5 - 6);
+            const y = clamp(hItem.y + b * (bh * 0.5 + 24), bh * 0.5 + 3, usableH - bh * 0.5 - 3);
+            const cost = blocked.reduce(
+              (v, r) =>
+                v +
+                (Math.abs(x - r.x) < (r.bw + bw) * 0.5 + 3 && Math.abs(y - r.y) < (r.bh + bh) * 0.5 + 3
+                  ? 1
+                  : 0),
+              0,
+            );
+            if (Math.abs(x - hItem.x) > bw * 0.5 + 10 || Math.abs(y - hItem.y) > bh * 0.5 + 10)
+              places.push({ x, y, cost });
+          }
+          const location = places.sort((a, b) => a.cost - b.cost)[0];
+          if (!location || (location.cost && !nodes[at].hidden)) tip.hidden = true;
+          else tip.style.transform = `translate(${location.x}px,${location.y}px) translate(-50%,-50%)`;
+        }
       }
     } else {
-      tip.hidden = true;
+      if (help) help.textContent = instructions;
+      if (ribbon) ribbon.textContent = ribbonDefault;
     }
     if (compassEl) {
       const deg = Math.round(((((c.yaw * 180) / Math.PI) % 360) + 360) % 360);
@@ -3048,10 +3138,14 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   }
   function setHover(name) {
     if (hoverName === name) return;
+    overlay.querySelector('.joint.tracing')?.classList.remove('tracing');
     hoverName = name || null;
+    const i = sorted.findIndex((m) => m.name === hoverName);
+    if (i >= 0) nodes[i].classList.add('tracing');
     paintNow();
   }
   overlay.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
     const b = e.target.closest('.joint[data-person]');
     if (b) setHover(b.dataset.person);
   });
@@ -3084,6 +3178,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     setHover,
     dispose() {
       cancelAnimationFrame(drawId);
+      stage.classList.remove('treeStudy');
       const fieldEl = document.getElementById('field');
       if (fieldEl) {
         fieldEl.style.setProperty('--land-x', '0px');

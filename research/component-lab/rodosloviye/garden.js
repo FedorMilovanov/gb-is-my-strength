@@ -342,7 +342,18 @@ function orbitMount(node, kind, position) {
     }
     const focusPt = buds.find((v) => v.name === focusTargetName(lateral))?.p || null;
     if (!labelsOnly) {
-      gl.draw({ ca, sa, ct, st, scale, ox, oy, project, focus: focusPt });
+      gl.draw({
+        ca,
+        sa,
+        ct,
+        st,
+        scale,
+        ox,
+        oy,
+        project,
+        focus: focusPt,
+        traceName: intro ? hoverName : null,
+      });
       syncBackdrop();
     }
     if (!intro) {
