@@ -464,6 +464,9 @@ function draw(changed = false) {
   if (dispose) {
     dispose();
     dispose = scene = null;
+    // The retired canvas still has its intrinsic pixel width. It must leave
+    // the grid before the incoming mode measures the available space.
+    stage.replaceChildren();
   }
   const space = mode === '3d';
   const showKings = !space && !id && !ring && !!kings;
@@ -768,12 +771,19 @@ function draw(changed = false) {
           '</div></aside>';
       }
     }
-    // Measure again once the legend has its final height. A stale SVG viewBox
-    // would rescale the lines independently of the absolutely placed portraits.
-    const height = stage.clientHeight;
+    // The old 3D controls can temporarily widen the grid after a mode
+    // change. Use both final dimensions for SVG and HTML portraits.
+    const width = stage.clientWidth,
+      height = stage.clientHeight;
     stage.innerHTML =
       '<div class="world">' +
-      (id ? family(w, height, id) : ring ? fan(w, height) : atlasOut ? atlasOut.svg : overview(w, height)) +
+      (id
+        ? family(width, height, id)
+        : ring
+          ? fan(width, height)
+          : atlasOut
+            ? atlasOut.svg
+            : overview(width, height)) +
       '</div>' +
       extras;
     world = stage.firstElementChild;

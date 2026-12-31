@@ -177,6 +177,22 @@ assert(file, 'node verify-passage.cjs <html>');
       return broken;
     });
     assert.deepEqual(pairs, []);
+    // A wide legend left by the 3D layer chooser must not move 2D portraits.
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.goto(url + '?mode=3d&person=jacob');
+    await tap('.familyView');
+    await tap('header [data-mode="2d"]');
+    const alignment = await p.evaluate(() => {
+      const svg = stage.querySelector('.chart').viewBox.baseVal;
+      const center = stage.querySelector('.seat[data-person=jacob]').getBoundingClientRect();
+      const bounds = stage.getBoundingClientRect();
+      return [
+        svg.width === stage.clientWidth,
+        svg.height === stage.clientHeight,
+        Math.abs(center.left + center.width / 2 - bounds.left - bounds.width / 2) < 1,
+      ];
+    });
+    assert.deepEqual(alignment, [true, true, true]);
     await p.goto(url + '?mode=2d');
     for (const [width, height] of [
       [320, 568],
