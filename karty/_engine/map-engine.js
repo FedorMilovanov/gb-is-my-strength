@@ -1,5 +1,5 @@
 /**
- * map-engine.js v0.62.0 — reusable biblical map rendering engine. Provenance projection + authored route geometry + viewport-bound panels.
+ * map-engine.js v0.63.0 — reusable biblical map rendering engine. Provenance projection + authored route geometry + viewport-bound panels.
  * v0.53 (§11 P-8/P-9): label-модель v2 — 8 якорей place.labelAnchor + выноски place.leader{dx,dy};
  * labelBg следует за сдвигом текста (фикс разорванных плашек). Legacy side 'l'/'r' полностью совместим.
  *
@@ -350,6 +350,9 @@ const MapEngine = (function() {
     if(!instance)throw new Error('MapEngine.mountRoute: createMap returned no instance');
 
     try{
+      if(mapOptions.requiredBaseSelector && !(await instance.baseReady)){
+        throw Error('Не удалось загрузить географическую основу карты');
+      }
       if(typeof config.afterCreate==='function'){
         await config.afterCreate({container,route,resources,instance,mapOptions});
       }
@@ -816,6 +819,12 @@ const MapEngine = (function() {
     let touring = false;
     let tourStepIdx = 0;
     let rafId = null;
+    let activeFlight = null;
+    function cancelFlight(){
+      cancelAnimationFrame(rafId);
+      rafId = null;
+      activeFlight = null;
+    }
     let dragState = null;
     let tourTimer = null;
     let view = {x:0, y:0, w:cfg.W0, h:cfg.H0};
@@ -838,6 +847,7 @@ const MapEngine = (function() {
     const _listeners = [];
     const _timers = [];
     const _intervals = new Set();
+    let baseController = null;
     let scaleResizeObserver = null;
     let baseCssLeaseActive = false;
     let cleanupComplete = false;
@@ -864,9 +874,10 @@ const MapEngine = (function() {
       _timers.forEach(t => clearTimeout(t));
       _timers.length = 0;
       _intervals.forEach(_stopInterval);
-      cancelAnimationFrame(rafId);
+      cancelFlight();
       cancelAnimationFrame(labelDeclutterFrame);
       if (tourTimer) clearTimeout(tourTimer);
+      baseController?.abort();
       scaleResizeObserver?.disconnect();
       scaleResizeObserver = null;
       legendObserver?.disconnect();
@@ -1089,6 +1100,9 @@ const MapEngine = (function() {
 .me-photo-modal__backdrop{position:absolute;inset:0;background:rgba(0,0,0,.92);cursor:pointer}
 .me-photo-modal__close{position:absolute;top:16px;right:16px;z-index:2;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.5);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);transition:all .15s}
 .me-photo-modal__close:hover{border-color:rgba(232,200,121,.5);color:#e8c879}
+.me-content .me-photo-trigger{display:block;width:100%;height:auto;padding:0;cursor:zoom-in}
+.me-photo-trigger img{display:block;width:100%;height:auto}
+.me-photo-trigger:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .me-photo-modal__img{max-width:90vw;max-height:80vh;border-radius:8px;box-shadow:0 16px 48px rgba(0,0,0,.6);position:relative;z-index:1}
 .me-photo-modal__caption{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:2;color:#9aa2ae;font-size:12px;text-align:center;max-width:80vw;background:rgba(0,0,0,.7);padding:6px 16px;border-radius:999px}
 .me-photo-modal__credit{color:rgba(232,200,121,.7);font-size:10px}
@@ -1725,6 +1739,7 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
     if(hasCapability('stories'))header.appendChild(storiesBar);
     // Search input
 const searchInput=document.createElement('input');searchInput.className='me-search';searchInput.type='text';searchInput.placeholder='Поиск места…';searchInput.setAttribute('aria-label','Поиск места на карте');searchInput.setAttribute('role','searchbox');
+if(opts.searchMode!=='external'){
 let searchTimer = null;
 _on(searchInput,'input',()=>{
   if (searchTimer) clearTimeout(searchTimer);
@@ -1797,6 +1812,7 @@ _on(searchInput,'input',()=>{
     applyLayerVisibility();
   }, 200);
 });
+}
 header.appendChild(searchInput);
 container.appendChild(header);
 
@@ -2005,11 +2021,13 @@ header.appendChild(shareBtn);
       scaleResizeObserver = new ResizeObserver(() => {
         const rect=canvas.getBoundingClientRect();
         if(!(rect.width>1&&rect.height>1))return;
+        if(opts.fitWorldOnResize)cfg.maxW=Math.max(2600,cfg.H0*rect.width/rect.height);
         const nextHeight=view.w*rect.height/rect.width;
         if(Math.abs(nextHeight-view.h)>0.01){
-          // Keep the map centre and zoom on resize; an old animation target
-          // belongs to the previous aspect ratio and must not overwrite it.
-          cancelAnimationFrame(rafId);
+          // A panel may resize the canvas during a camera flight. The target
+          // belongs to the map, but the interpolated box belongs to the old
+          // viewport. Refit both endpoints without scheduling a second flight.
+          if(activeFlight)activeFlight.refit();
           view=clampViewAround(view.x+view.w/2,view.y+view.h/2,view.w);
         }
         applyViewBox();
@@ -2409,6 +2427,9 @@ container.appendChild(panel);
         }
       };
       const items=[];
+      const callouts=opts.labelCallouts===true;
+      if(callouts)markersG.querySelectorAll('.study-callout').forEach(l=>l.remove());
+      if(callouts)markersG.querySelectorAll('.me-place-label,.me-place-label-bg').forEach(el=>el.removeAttribute('transform'));
       markersG.querySelectorAll('g[data-place-id] .me-place-label').forEach(label=>{
         const g=label.closest('g[data-place-id]');
         if(!g)return;
@@ -2483,10 +2504,15 @@ container.appendChild(panel);
       placeable.forEach(item=>{item.area=boxOf(item).width*boxOf(item).height});
       placeable.sort((a,b)=>a.isActive-b.isActive||a.rank-b.rank||b.area-a.area);
       const accepted=[];
+      const leaders=[];
+      function cross(a,b,c){return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)}
+      function intersect(a,b,c,d){return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0}
+      const pins=!callouts?[]:[...container.querySelectorAll('#me-markers .me-marker-dot,#me-waypoints circle')].filter(el=>!el.closest('[data-me-layer-hidden="1"]')).map(el=>el.getBoundingClientRect()).filter(b=>b.width>0);
+
       let hidden=0;
       let anchorKept=0;
       for(const item of placeable){
-        const collides=(box)=>accepted.some(o=>Math.min(o.right,box.right)-Math.max(o.left,box.left)>-GAP&&Math.min(o.bottom,box.bottom)-Math.max(o.top,box.top)>-GAP);
+        const collides=(box)=>pins.some(o=>box.right>o.left-1&&box.left<o.right+1&&box.bottom>o.top-1&&box.top<o.bottom+1)||accepted.some(o=>Math.min(o.right,box.right)-Math.max(o.left,box.left)>-GAP&&Math.min(o.bottom,box.bottom)-Math.max(o.top,box.top)>-GAP);
         let box=boxOf(item);
         if(fits(box)&&!collides(box)){
           accepted.push(box);
@@ -2510,7 +2536,43 @@ container.appendChild(panel);
         // none), because a nameless focus marker breaks the story-hierarchy
         // contract of scripts/avraam-reference-baseline.mjs. The frame still takes
         // its slot so that a lower tier cannot paint over the anchor.
-        if(item.rank===0||item.isActive===0){
+        if(callouts&&item.g.hasAttribute('data-place-id')&&!item.leader){
+          const pin=item.g.querySelector('.me-marker-dot').getBoundingClientRect();
+          const x=pin.left+pin.width/2,y=pin.top+pin.height/2;
+          const matrix=item.g.getScreenCTM();
+          if(matrix?.a&&matrix.d&&x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom){
+            let found=false;
+            for(const dy of [-20,20,-40,40,-60,60]){
+              for(const side of [1,-1]){
+                const left=side===1?x+14:x-14-box.width;
+                const top=y+dy-box.height/2;
+                const trial={left,top,right:left+box.width,bottom:top+box.height};
+                if(!fits(trial)||collides(trial))continue;
+                const origin={x,y},tip={x:x+14*side,y:y+dy};
+                if(leaders.some(([a,b])=>intersect(a,b,origin,tip)))continue;
+                leaders.push([origin,tip]);
+                const shift='translate('+((left-box.left)/matrix.a)+' '+((top-box.top)/matrix.d)+')';
+                item.label.setAttribute('transform',shift);
+                item.bg?.setAttribute('transform',shift);
+                const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+                line.setAttribute('class','me-place-label-part study-callout');
+                line.setAttribute('x2',14*side/matrix.a);
+                line.setAttribute('y2',dy/matrix.d);
+                line.setAttribute('stroke','#614832');line.setAttribute('stroke-width','1.15');
+                line.setAttribute('pointer-events','none');
+                item.g.prepend(line);
+                accepted.push(trial);found=true;break;
+              }
+              if(found)break;
+            }
+            if(found)continue;
+          }
+        }
+        // Preserve focus priority for visible anchors only. A cropped neighbour
+        // cannot own a caption once its pin has left the map.
+        const anchor=callouts&&item.g.querySelector('.me-marker-dot')?.getBoundingClientRect();
+        const onSheet=anchor&&anchor.right>=rect.left&&anchor.left<=rect.right&&anchor.top<=rect.bottom&&anchor.bottom>=rect.top;
+        if((!callouts||onSheet)&&(item.rank===0||item.isActive===0)){
           accepted.push(box);
           anchorKept+=1;
           continue;
@@ -2699,6 +2761,7 @@ container.appendChild(panel);
       });
       stagePaths.forEach((places,i)=>{
         const stage=route.stages?.[i]||{};
+        if(stage.geometryPending===true)return;
         const authored=normalizeAuthoredStagePaths(stage);
         const specs=authored.length
           ?authored
@@ -2755,7 +2818,7 @@ container.appendChild(panel);
       });
       // Dashed connection lines between waypoints
       const wps = route.verified_waypoints||[];
-      if (wps.length >= 2) {
+      if (route.meta.connectWaypoints!==false && wps.length >= 2) {
         const wpD = wps.map((wp,j) => `${j===0?'M':'L'}${wp.x},${wp.y}`).join(' ');
         const wpLine = document.createElementNS('http://www.w3.org/2000/svg','path');
         wpLine.setAttribute('d', wpD);
@@ -2932,7 +2995,7 @@ container.appendChild(panel);
         if(!hasRenderablePoint(place))return;
         const inStory=visIds.has(place.id);
         const isRoutePlace=Number.isInteger(place.stage);
-        const markerInteractive=inStory&&isRoutePlace;
+        const markerInteractive=inStory&&(isRoutePlace||(opts.contextDossiers&&place.type==='ctx'));
         const storyRole=resolveStoryRole(place,inStory);
         const isFocusRole=storyRole==='focus'||storyRole==='overview';
         const isSecondaryRole=storyRole==='context'||storyRole==='candidate';
@@ -3149,7 +3212,7 @@ container.appendChild(panel);
 
       // Head
       head.innerHTML=`
-        ${hasCapability('stages')?`<div class="me-panel__stage"><span class="me-panel__stage-dot" style="background:${getStageColor(place.stage)}"></span>Этап ${(place.stage||0)+1} · ${esc(place.id2||'')}</div>`:''}
+        ${hasCapability('stages')?`<div class="me-panel__stage"><span class="me-panel__stage-dot" style="background:${getStageColor(place.stage)}"></span>${stage?'Этап '+(place.stage+1):'Контекст'} · ${esc(place.id2||'')}</div>`:''}
         <div class="me-panel__name">${esc(place.name)}</div>
         ${place.he?`<div class="me-panel__he" lang="he" dir="rtl">${esc(place.he)}</div>`:''}
         ${place.kick?`<div class="me-panel__kick">${esc(place.kick)}</div>`:''}
@@ -3286,7 +3349,56 @@ container.appendChild(panel);
         }
       }else if(tab==='photos'&&place.photos){
         const photos = place.photos;
-        if (photos.length <= 1) {
+        if(opts.photoLoading==='on-demand'){
+          content.replaceChildren();
+          for(const [index,ph] of photos.entries()){
+            const card=document.createElement('article');
+            const title=document.createElement('b'),credit=document.createElement('p');
+            const link=document.createElement('a'),trigger=document.createElement('button');
+            title.textContent=ph.alt||ph.label||('Фото '+(index+1));
+            credit.textContent=ph.credit||'';
+            link.textContent='Оригинал ↗';
+            link.href=_archSafeUrl(ph.src);
+            link.target='_blank';
+            link.rel='noopener noreferrer';
+            trigger.type='button';
+            trigger.textContent='Загрузить фото';
+            trigger.setAttribute('aria-label','Загрузить фото · '+title.textContent);
+            // Keep the same native button, including while a retry is in
+            // progress. Async completion must never move the user's focus.
+            trigger.onclick=()=>{
+              if(trigger.hasAttribute('aria-busy')||trigger.querySelector('img'))return;
+              const im=document.createElement('img');
+              im.alt=title.textContent;
+              im.referrerPolicy='no-referrer';
+              im.className='me-clickable-photo';
+              im.dataset.photoIndex=String(index);
+              im.dataset.src=link.href;
+              im.dataset.label=ph.label||'';
+              im.dataset.credit=ph.credit||'';
+              trigger.setAttribute('aria-busy','true');
+              trigger.textContent='Загрузка…';
+              im.onload=()=>{
+                if(cleanupComplete||!trigger.isConnected)return;
+                credit.textContent=ph.credit||'';
+                trigger.removeAttribute('aria-busy');
+                trigger.setAttribute('aria-label','Открыть фото · '+title.textContent);
+                trigger.classList.add('me-photo-trigger');
+                trigger.replaceChildren(im);
+              };
+              im.onerror=()=>{
+                if(cleanupComplete||!trigger.isConnected)return;
+                trigger.removeAttribute('aria-busy');
+                trigger.textContent='Повторить загрузку';
+                trigger.setAttribute('aria-label','Повторить загрузку · '+title.textContent);
+                credit.textContent=(ph.credit||'')+' · Фото недоступно. Проверьте ссылку на оригинал.';
+              };
+              im.src=_archSafeUrl(ph.thumb||ph.src);
+            };
+            card.append(title,credit,trigger,link);
+            content.append(card);
+          }
+        }else if (photos.length <= 1) {
           content.innerHTML = photos.map(ph=>`
             <div><img src="${esc(ph.thumb||ph.src)}" alt="${esc(ph.alt||ph.label||'')}" loading="lazy" class="me-clickable-photo" data-photo-index="0" data-src="${esc(ph.src||ph.thumb||'')}" data-label="${esc(ph.label||'')}" data-credit="${esc(ph.credit||'')}">
             <div class="me-photo-label">${esc(ph.label||'')} · ${esc(ph.credit||'')}</div></div>
@@ -3324,6 +3436,7 @@ container.appendChild(panel);
         token.setAttribute('dir','rtl');
       });
       _renderArchaeologyProjection(tab, place);
+      if(opts.notifyTab)container.dispatchEvent(new CustomEvent('atlas:tab',{detail:{id:place.id,tab,content}}));
     }
 
     const ARCHAEOLOGY_LABELS = Object.freeze({
@@ -3602,9 +3715,11 @@ container.appendChild(panel);
       // Treat small positive values as zoom factors to avoid collapsed 1px viewBoxes.
       if (typeof w === 'number' && w > 0 && w <= 10) w = cfg.W0 / w;
       w = clamp(w || cfg.W0, activeMinViewWidth(), cfg.maxW);
-      const from={...view};
+      // Start both endpoints at the current aspect after a panel changes height.
+      const from=clampViewAround(view.x+view.w/2,view.y+view.h/2,view.w);
       const to=clampViewAround(cx,cy,w);
-      cancelAnimationFrame(rafId);
+      view={...from};
+      cancelFlight();
       const reduceMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(reduceMotion||duration<=0){
         view={...to};
@@ -3612,12 +3727,18 @@ container.appendChild(panel);
         return;
       }
       const t0=performance.now();
+      const startX=from.x+from.w/2,startY=from.y+from.h/2;
+      activeFlight={refit(){
+        Object.assign(from,clampViewAround(startX,startY,from.w));
+        Object.assign(to,clampViewAround(cx,cy,w));
+      }};
       function step(t){
         let p=clamp((t-t0)/Math.max(1,duration),0,1);p=EASE.outCubic(p);
         view.x=from.x+(to.x-from.x)*p;view.y=from.y+(to.y-from.y)*p;
         view.w=from.w+(to.w-from.w)*p;view.h=from.h+(to.h-from.h)*p;
         applyViewBox();
         if(p<1)rafId=requestAnimationFrame(step);
+        else{rafId=null;activeFlight=null}
       }
       rafId=requestAnimationFrame(step);
     }
@@ -3634,6 +3755,7 @@ container.appendChild(panel);
     }
     _on(canvas,'pointerdown',e=>{
       if(e.target.closest('button,a,.me-story-chip'))return;
+      cancelFlight();
       dragState={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,moved:false,pointerId:e.pointerId};
     });
     _on(canvas,'pointermove',e=>{
@@ -3652,20 +3774,23 @@ container.appendChild(panel);
     });
     // Pinch-to-zoom on mobile
     let pinchDist0 = 0;
-    let pinchView0 = null;
-    canvas.addEventListener('touchstart', e => {
+    let pinchView0 = null, pinchAnchor = null;
+    const midpoint=e=>[(e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2];
+    _on(canvas,'touchstart', e => {
       if (e.touches.length === 2) {
         e.preventDefault();
         pinchDist0 = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
           e.touches[0].clientY - e.touches[1].clientY
         );
+        cancelFlight();
         pinchView0 = { ...view };
+        pinchAnchor=clientPointToView(canvas.getBoundingClientRect(),view,...midpoint(e));
         dragState = null; // Cancel any ongoing drag
       }
     }, { passive: false });
-    canvas.addEventListener('touchmove', e => {
-      if (e.touches.length === 2 && pinchView0) {
+    _on(canvas,'touchmove', e => {
+      if (e.touches.length === 2 && pinchView0 && pinchAnchor) {
         e.preventDefault();
         const dist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
@@ -3673,20 +3798,22 @@ container.appendChild(panel);
         );
         const scale = pinchDist0 / Math.max(1, dist);
         const nw = clamp(pinchView0.w * scale, activeMinViewWidth(), cfg.maxW);
-        const cx = pinchView0.x + pinchView0.w / 2;
-        const cy = pinchView0.y + pinchView0.h / 2;
-        view=clampViewAround(cx,cy,nw);
+        const r=canvas.getBoundingClientRect(),[mx,my]=midpoint(e);
+        if(!(r.width>1&&r.height>1))return;
+        const nh=viewHeightForWidth(nw);
+        view=clampViewAround(pinchAnchor.x+(.5-(mx-r.left)/r.width)*nw,
+                             pinchAnchor.y+(.5-(my-r.top)/r.height)*nh,nw);
         applyViewBox();
       }
     }, { passive: false });
-    canvas.addEventListener('touchend', e => {
-      if (e.touches.length < 2) { pinchView0 = null; }
+    for(const ev of ['touchend','touchcancel'])_on(canvas,ev,e=>{
+      if(e.touches.length<2){pinchView0=null;pinchAnchor=null}
     });
     // The captured pointer is always released when the gesture ends, so the next
     // tap is evaluated against the real element under the finger/cursor.
     const endDrag=()=>{if(dragState)releaseDragCapture(dragState.pointerId);dragState=null};
-    canvas.addEventListener('pointerup',endDrag);
-    canvas.addEventListener('pointercancel',endDrag);
+    _on(canvas,'pointerup',endDrag);
+    _on(canvas,'pointercancel',endDrag);
     // With the dimming layer inert, "click outside the dossier closes it" is
     // enforced here. The listener sits on the container because the header band
     // and the map margins are not covered by the canvas element; clicking another
@@ -3700,7 +3827,8 @@ container.appendChild(panel);
       if(e.target.closest('.me-panel,[data-place-id],button,a,.me-story-chip'))return;
       close('outside');
     });
-    canvas.addEventListener('wheel',e=>{
+    _on(canvas,'wheel',e=>{
+      cancelFlight();
       e.preventDefault();
       const r=canvas.getBoundingClientRect();
       const sc=getViewScale(r,view);
@@ -3834,8 +3962,7 @@ container.appendChild(panel);
     _on(photoModal.querySelector('.me-photo-modal__backdrop'), 'click', () => closePhoto('backdrop'));
     _on(photoModal.querySelector('.me-photo-modal__close'), 'click', () => closePhoto('button'));
 
-    function openPhoto(src, caption, credit, place, idx) {
-      const opener = document.activeElement;
+    function openPhoto(src, caption, credit, place, idx, opener = document.activeElement) {
       if (place) { photoCurrentPlace = place; photoCurrentIdx = idx || 0; }
       setPhotoImage(src);
       photoModal.querySelector('.me-photo-modal__caption').innerHTML = caption ? caption + (credit ? ' · <span class="me-photo-modal__credit">' + credit + '</span>' : '') : '';
@@ -3851,7 +3978,8 @@ container.appendChild(panel);
     
     // One gallery owner: delegation opens the canonical full-size source once.
     _on(panel,'click',e=>{
-      const img=e.target.closest('img.me-clickable-photo');
+      const trigger=e.target.closest('button.me-photo-trigger');
+      const img=trigger?trigger.querySelector('img.me-clickable-photo'):e.target.closest('img.me-clickable-photo');
       if(!img||!panel.contains(img))return;
       const src=img.dataset.src||img.currentSrc||img.src;
       if(!src)return;
@@ -3860,7 +3988,7 @@ container.appendChild(panel);
       const activePlace=getActivePlace();
       const parsedIndex=Number.parseInt(img.dataset.photoIndex||'0',10);
       const photoIndex=Number.isInteger(parsedIndex)?parsedIndex:0;
-      openPhoto(src,label,img.dataset.credit||'',activePlace,photoIndex);
+      openPhoto(src,label,img.dataset.credit||'',activePlace,photoIndex,trigger||document.activeElement);
     });
 
     
@@ -4055,6 +4183,10 @@ container.appendChild(panel);
       }
       const editableTarget=isEditableShortcutTarget(e.target)||isEditableShortcutTarget(document.activeElement);
       if(e.isComposing||editableTarget||e.altKey||e.ctrlKey||e.metaKey)return;
+      // A focused control owns Space. In particular a photo retry must not
+      // start a tour, close its own dossier or lose its native keyup click.
+      if((e.key===' '||e.key==='Spacebar') &&
+        (e.defaultPrevented || e.target?.closest?.('button,summary,[role="button"],[role="tab"],[role="switch"],[role="checkbox"]')))return;
       if(e.key===' '||e.key==='Spacebar'){e.preventDefault();if(touring){stopTour();hideCaption()}else{startTour()};return}
       if(e.key==='?'||(e.key==='/'&&e.shiftKey)){e.preventDefault();toggleShortcutsHelp();return}
       if(!activePlaceId)return;
@@ -4106,6 +4238,7 @@ container.appendChild(panel);
 
     // ── Canonical query-based deep linking (legacy hash remains readable) ──
     function updateUrl() {
+      if (location.protocol==='about:' || location.protocol==='data:' || (location.protocol!=='file:' && self.origin==='null')) return;
       const next=buildMapStateUrl(location,{story:activeStoryId,place:activePlaceId});
       const current=location.origin+location.pathname+location.search+location.hash;
       if(next!==current)history.replaceState(null,'',next);
@@ -4246,13 +4379,22 @@ container.appendChild(panel);
         image.replaceWith(wrap);
       }
     }
+    let baseReady=Promise.resolve(false);
     if (opts.baseGeoUrl) {
-      fetch(opts.baseGeoUrl).then(r => r.text()).then(async svgText => {
+      const controller=baseController=new AbortController();
+      const timeout=_tm(()=>controller.abort(),20000);
+      baseReady=fetch(opts.baseGeoUrl,{signal:controller.signal}).then(response=>{
+        if(!response.ok)throw Error('Atlas SVG '+response.status);
+        return response.text();
+      }).then(async svgText => {
         const parser = new DOMParser();
         const geoDoc = parser.parseFromString(svgText, 'image/svg+xml');
         const geoRoot = geoDoc.querySelector('svg');
+        if(!geoRoot||geoDoc.querySelector('parsererror'))throw Error('Invalid map SVG');
+        if(opts.requiredBaseSelector&&!geoRoot.querySelector(opts.requiredBaseSelector))throw Error('Incomplete map SVG');
         if (geoRoot) {
           await inlineNestedBaseGeo(geoRoot,opts.baseGeoUrl);
+          if(cleanupComplete)return false;
           // Insert base-geo as first child of SVG (behind paths/markers)
           const baseGeoG = document.createElementNS('http://www.w3.org/2000/svg','g');
           baseGeoG.id = 'me-base-geo';
@@ -4266,7 +4408,11 @@ container.appendChild(panel);
             catch{svg.setAttribute('data-smil-paused','0')}
           }
         }
-      }).catch(e => console.warn('Base geo load failed:', e));
+        return true;
+      }).catch(e=>{
+        if(!cleanupComplete)console.warn('Base geo load failed:',e);
+        return false;
+      }).finally(()=>clearTimeout(timeout));
     }
     renderStories();
     renderStages();
@@ -4289,6 +4435,7 @@ container.appendChild(panel);
     // ── Instance ──
     const instance={
       open,close,setStory,startTour,stopTour,flyTo,resetView,setLayerEnabled,applyMapTheme,
+      baseReady,refreshLabels:scheduleLabelDeclutter,
       get routeData(){return route},
       get archetype(){return routeArchetype},
       get capabilities(){return [...routeCapabilities]},
@@ -4323,7 +4470,7 @@ container.appendChild(panel);
     getStageColor,getViewScale,clampViewAxis,clientPointToView,hasDistanceScale,distanceKm,formatApproximateDistance,normalizeCoordinateSpace,resolveCoordinateSpace,readCoordinateSpacePayload,
     // v0.3 rendering
     createMap,
-    version:'0.62.0',buildDate:'2026-12-31'
+    version:'0.63.0',buildDate:'2026-12-31'
   };
 })();
 

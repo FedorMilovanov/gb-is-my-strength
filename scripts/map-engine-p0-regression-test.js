@@ -172,7 +172,10 @@ check(
     /data-src="\$\{esc\(ph\.src\|\|ph\.thumb\|\|''\)\}"/.test(photoRenderBlock) &&
     /closest\(['"]img\.me-clickable-photo['"]\)/.test(photoOwnerBlock) &&
     /getActivePlace\(\)/.test(photoOwnerBlock) &&
-    /openPhoto\(src,label,img\.dataset\.credit\|\|'',activePlace,photoIndex\)/.test(photoOwnerBlock),
+    /im\.dataset\.photoIndex=String\(index\)/.test(photoRenderBlock) &&
+    /im\.dataset\.src=link\.href/.test(photoRenderBlock) &&
+    /trigger\.replaceChildren\(im\)/.test(photoRenderBlock) &&
+    /openPhoto\(src,label,img\.dataset\.credit\|\|'',activePlace,photoIndex,trigger\|\|document\.activeElement\)/.test(photoOwnerBlock),
   'MAP-P1-18 requires modal swipe state to start from the clicked full-size photo, not a thumbnail-only delegated image.'
 );
 

@@ -22,12 +22,20 @@ assert.equal(nodes.find(n=>n.tag==='link' && n.attrs.rel==='canonical')?.attrs.h
 const base = registry.route + registry.package + '/';
 const entries = JSON.parse(readFileSync(join('public',base,'integrity.json')));
 const urls = nodes.filter(n=>(n.tag==='script' && n.attrs.src) || (n.tag==='link' && n.attrs.rel==='stylesheet')).map(n=>new URL(n.attrs.src || n.attrs.href,'https://gospod-bog.ru'+registry.route).pathname);
-assert(!urls.some(url => /\/(avraam-app|map-engine)\.js$/.test(url)), 'Duplicate historic loader');
-for (const suffix of ['.js', '.css']) {
-  const links = urls.filter(url => url.startsWith(base) && url.endsWith(suffix));
-  assert.equal(links.length,1);
-  assert(entries[links[0].slice(base.length)]);
+// Exactly one engine for both native pages. A renamed JS copy in the
+// publication manifest would silently freeze engine fixes again.
+const shared = '/karty/_engine/map-engine.js';
+const app = registry.route + 'atlas-edition.js';
+const scripts = urls.filter(url => url.startsWith('/karty/') && url.endsWith('.js'));
+assert.deepEqual(scripts, [shared, app], 'Expected shared MapEngine followed by the W13 edition');
+for (const url of scripts) {
+  const relative = url.slice(1);
+  assert.deepEqual(readFileSync(join(process.argv[2] || 'dist', relative)), readFileSync(relative), relative);
 }
+assert(!Object.keys(entries).some(file=>file.endsWith('.js')), 'Executable in W13 payload');
+const styles = urls.filter(url => url.startsWith(base) && url.endsWith('.css'));
+assert.equal(styles.length, 1);
+assert(entries[styles[0].slice(base.length)]);
 for (const [file, hash] of Object.entries(entries)) {
   const bytes = readFileSync(join(folder,registry.package,file));
   assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,file);
@@ -39,6 +47,18 @@ const bootScripts = nodes.filter(n => n.tag === 'script' && !n.attrs.src && /win
 assert.equal(bootScripts.length, 1, 'Expected one inline Atlas bootstrap');
 const routeOptions = [...text(bootScripts[0].element).matchAll(/\brouteUrl\s*:\s*(['"])([^'"]+)\1/g)];
 assert.deepEqual(routeOptions.map(match => match[2]), [base + routeFile], 'W13 bootstrap must reference the verified route asset');
+const studyFiles = Object.keys(entries).filter(file => /^study-[a-f0-9]{16}\.json$/.test(file));
+assert.equal(studyFiles.length, 1);
+const [studyFile] = studyFiles;
+const studyOptions = [...text(bootScripts[0].element).matchAll(/\bstudy\s*:\s*(['"])([^'"]+)\1/g)];
+assert.deepEqual(studyOptions.map(match => match[2]), [base + studyFile]);
+const study = JSON.parse(readFileSync(join(folder, registry.package, studyFile)));
+assert.equal(study.corpus.projection.mapId, 'avraam');
+assert.deepEqual([study.images.length, study.detail.length, study.rows.length, study.items.length,
+  Object.keys(study.profiles).length, Object.keys(study.sections).length], [8, 8, 13, 10, 153, 56]);
+for (const asset of [study.base, ...study.images, ...study.detail, ...study.rows.map(row => row.src)]) {
+  assert(asset.startsWith(base) && entries[asset.slice(base.length)], 'Missing local plate in W13 manifest');
+}
 const route = JSON.parse(readFileSync(join(folder,registry.package,routeFile), 'utf8'));
 const photoCount = route.places.reduce((total, place) => total + (place.photos?.length ?? 0), 0);
 assert.equal(route.meta.stats.photos, photoCount, 'W13 metadata must agree with its place-photo inventory');

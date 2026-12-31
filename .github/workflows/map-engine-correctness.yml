@@ -4,6 +4,12 @@ on:
   pull_request:
     paths:
       - karty/_engine/map-engine.js
+      - karty/avraam/atlas-edition.js
+      - public/karty/avraam/atlas-w13/**
+      - src/components/karty/avraam/AvraamMap.astro
+      - docs/atlas/avraam-edition.json
+      - scripts/verify-avraam-edition.mjs
+      - scripts/avraam-edition-source.mjs
       - scripts/map-engine-correctness-browser-test.mjs
       - .github/workflows/map-engine-correctness.yml
   push:
@@ -11,6 +17,12 @@ on:
       - main
     paths:
       - karty/_engine/map-engine.js
+      - karty/avraam/atlas-edition.js
+      - public/karty/avraam/atlas-w13/**
+      - src/components/karty/avraam/AvraamMap.astro
+      - docs/atlas/avraam-edition.json
+      - scripts/verify-avraam-edition.mjs
+      - scripts/avraam-edition-source.mjs
       - scripts/map-engine-correctness-browser-test.mjs
       - .github/workflows/map-engine-correctness.yml
 
@@ -44,6 +56,9 @@ jobs:
 
       - name: Build production-like dist
         run: npm run strangler:build:production-like
+
+      - name: Check single engine, W13 dataset and immutable art
+        run: node scripts/verify-avraam-edition.mjs dist
 
       - name: Install Playwright chromium
         run: npx playwright install --with-deps chromium

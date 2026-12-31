@@ -141,13 +141,15 @@ import MapRuntimeFallback from '@/components/karty/_shared/MapRuntimeFallback.as
     console.error('[avraam]',error)
   }
 </script>
-<script is:inline src="/karty/avraam/atlas-w13/66c6ad36a9d15d33-map-engine.js" onerror="window.atlasFailed(event)"></script>
+<script is:inline src="../_engine/map-engine.js" onerror="window.atlasFailed(event)"></script>
+<script is:inline src="atlas-edition.js" onerror="window.atlasFailed(event)"></script>
 <script is:inline>
   if (window.GBMapRuntime && typeof window.GBMapRuntime.bootEngineRoute === 'function') {
-    if (window.abrahamAtlasEdition) {
+    if (window.MapEngine && window.abrahamAtlasEdition) {
       window.GBMapRuntime.bootEngineRoute({
         ...window.abrahamAtlasEdition,
         container: '#stage',
+        resources: { study: '/karty/avraam/atlas-w13/study-2fb4603e69143e1e.json' },
         routeUrl: '/karty/avraam/atlas-w13/route-1d0708dfd4909c48.json',
         errorTitle: 'Карта пути Авраама временно недоступна',
         logLabel: 'avraam'

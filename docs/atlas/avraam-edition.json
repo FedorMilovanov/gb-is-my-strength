@@ -10,11 +10,6 @@
       "pr": 2445,
       "commit": "e107b649be8ac3e372aa68838eb6630024fe67ee",
       "blob": "5f1abddb90f5781188eb0bfd6d30ac260f50fc23"
-    },
-    "karty/_engine/map-engine.js": {
-      "pr": 2454,
-      "commit": "088942f2620866cf095d3e98a1d21af7b32e5699",
-      "blob": "328ff380d622e9617250365fa817911069a5b6cc"
     }
   },
   "legacy": {
@@ -30,5 +25,16 @@
       "karty/avraam/base.svg": "9b02b022c54ea0f7e1a8b65e9b64265de35fa364",
       "karty/_engine/map-engine.js": "213fe2b7d521e0b8df3ed5d3f4c8933be69b3a19"
     }
+  },
+  "historicalEngineInput": {
+    "pr": 2454,
+    "commit": "088942f2620866cf095d3e98a1d21af7b32e5699",
+    "blob": "328ff380d622e9617250365fa817911069a5b6cc"
+  },
+  "web": {
+    "engine": "karty/_engine/map-engine.js",
+    "edition": "karty/avraam/atlas-edition.js",
+    "prototype": "32005e310b2079ff372100c889a41a1e9b750af2",
+    "studyInput": "66c6ad36a9d15d338217880b73a085e981f66bc50d88b9984a6b795b90eb7024"
   }
 }

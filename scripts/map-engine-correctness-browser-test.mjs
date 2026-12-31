@@ -13,9 +13,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const REPORT = join(ROOT, 'reports', 'map-engine-correctness-browser.json');
 const ROUTE_PATH = '/karty/avraam/';
-// Native Ishod page is the shared-engine host (the Avraam native page pins its
-// own frozen W13 export instead). Lifecycle fixtures that must exercise the
-// CURRENT karty/_engine/map-engine.js mount on this host.
+// Keep a second native consumer for independent lifecycle and teardown fixtures.
 const SHARED_ENGINE_PATH = '/karty/ishod/';
 const SHARED_ENGINE_ROUTE_URL = '/karty/ishod/route.json';
 const MIME = {
@@ -301,13 +299,85 @@ try {
     await context.close();
   }
 
+  // On narrow screens the journey ribbon reduces the canvas height during
+  // an animated flight. Check the actual projected dot, not just the caption.
+  for (const [width, height, reducedMotion] of [
+    [320, 760, 'no-preference'], [390, 844, 'no-preference'],
+    [320, 760, 'reduce'], [390, 844, 'reduce'], [1440, 900, 'no-preference'],
+  ]) {
+    const viewport = { width, height };
+    const context = await createContext(browser, base, { viewport, reducedMotion });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    const label = width + ' ' + reducedMotion;
+    await page.selectOption('#artwork', { index: 1 });
+    const print = await page.evaluate(() => {
+      const relief = () => document.querySelector('#relief')?.getAttribute('href');
+      const screen = relief();
+      window.dispatchEvent(new Event('beforeprint'));
+      const paper = relief();
+      window.dispatchEvent(new Event('afterprint'));
+      return !!screen && !!paper && paper !== screen && screen === relief() && document.body.dataset.art === 'B';
+    });
+    check(label + ' artwork survives print', print);
+    await page.selectOption('#artwork', { index: 7 });
+    for (const [control, id] of [['begin','ur'], ['next','harran'], ['previous','ur']]) {
+      await page.locator('#' + control).click();
+      // Sample after the complete 420ms flight and responsive layout change.
+      await page.waitForTimeout(reducedMotion === 'reduce' ? 250 : 800);
+      const state = await page.evaluate(() => {
+        const rect = document.querySelector('#stage .me-canvas').getBoundingClientRect();
+        const marker = document.querySelector('[data-stop]');
+        const dot = marker?.querySelector('.me-marker-dot')?.getBoundingClientRect();
+        const x = dot?.x + dot?.width / 2, y = dot?.y + dot?.height / 2;
+        return { id: marker?.dataset.placeId, x, y, travel: document.querySelector('#stage').dataset.travel,
+          visible: dot?.width > 0 && x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom };
+      });
+      check(label + ' ' + control + ' shows ' + id, state.visible && state.id === id && state.travel === id, JSON.stringify(state));
+    }
+    await page.locator('#end').click();
+    check(label + ' ends at journey control', await page.evaluate(() =>
+      document.querySelector('#journey').hidden && document.activeElement?.id === 'begin'));
+    check(label + ' has no artwork, print or journey errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // Cross the 500px height breakpoint with the same open chart.
+  {
+    const context = await createContext(browser, base, { viewport: { width: 390, height: 501 } });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    await page.locator('#profile').click();
+    for (const [width, height] of [[390, 501], [390, 500], [390, 499], [568, 320], [667, 375], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction(() => {
+        const svg = document.querySelector('#cross svg');
+        return svg.clientWidth > 0 && svg.clientHeight > 0 &&
+          svg.viewBox.baseVal.height === svg.clientHeight && svg.viewBox.baseVal.width === svg.clientWidth;
+      }, null, { timeout: 5000 });
+      const facts = await page.locator('#cross svg').evaluate(svg => {
+        const box = svg.getBoundingClientRect();
+        const labels = Array.from(svg.querySelectorAll('text'), t => t.getBoundingClientRect());
+        const matrix = svg.getScreenCTM();
+        return { scaleX: matrix.a, scaleY: matrix.d, labels: labels.length,
+          inside: labels.every(l => l.top >= box.top - 1 && l.bottom <= box.bottom + 1 &&
+            l.left >= box.left - 1 && l.right <= box.right + 1) };
+      });
+      check(width + 'x' + height + ' profile labels retain one CSS pixel per SVG unit',
+        facts.labels >= 6 && facts.inside && Math.abs(facts.scaleX - 1) < .01 &&
+        Math.abs(facts.scaleY - 1) < .01, JSON.stringify(facts));
+    }
+    check('Profile resizes without script errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
   // Multi-photo modal must open the clicked full-size source and own its index/place.
   {
     const context = await createContext(browser, base);
     const { page, pageErrors } = await openReadyPage(context, base);
     // Deterministic image transport; URLs, controls and modal are the actual W13 DOM.
     const photo = ur.photos[1];
-    await page.route(url => url.href === new URL(photo.thumb || photo.src).href, request => request.fulfill({
+    let attempts = 0;
+    await page.route(url => url.href === new URL(photo.thumb || photo.src).href, request =>
+      ++attempts === 1 ? request.abort() : request.fulfill({
       contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"/>',
     }));
     await page.locator('#me-markers [data-place-id="ur"]').dispatchEvent('click');
@@ -315,14 +385,29 @@ try {
     const cards = page.locator('.me-content article');
     check('Ur photos are initially on demand', await cards.count() === ur.photos.length && await cards.locator('img').count() === 0);
     const card = cards.nth(1);
-    await card.getByRole('button', { name: 'Загрузить фото' }).click();
+    const button = card.getByRole('button');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await card.getByRole('button', { name: /Повторить загрузку/ }).waitFor();
+    const focused = () => button.evaluate(b => b === document.activeElement);
+    check('A failed photo request keeps the keyboard on retry', await focused());
+    await page.keyboard.press('Space');
     const image = card.locator('img.me-clickable-photo');
     await image.waitFor();
     check('Second loaded image carries its own index and original URL',
       await image.getAttribute('data-photo-index') === '1' && await image.getAttribute('data-src') === new URL(photo.src).href);
-    await image.click();
+    check('Async success keeps focus on the same button', await focused());
     const modal = page.locator('.me-photo-modal--open');
     const original = modal.locator('img');
+    for (const key of ['Enter', 'Space']) {
+      await page.keyboard.press(key);
+      await modal.waitFor({ timeout: 5000 });
+      check(key + ' opens the second original', await original.getAttribute('src') === new URL(photo.src).href);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.activeElement?.matches('.me-photo-trigger'), null, { timeout: 5000 });
+      check('Escape restores the opener after ' + key, await focused());
+    }
+    await image.click();
     check('Photo modal opens the canonical full-size second source', await original.getAttribute('src') === new URL(photo.src).href);
     await modal.evaluate(el => {
       for (const [type, x] of [['touchstart', 80], ['touchend', 190]]) {
