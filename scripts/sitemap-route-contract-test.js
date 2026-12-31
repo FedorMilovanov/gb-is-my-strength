@@ -8,6 +8,7 @@ const path = require('path');
 const { loadRouteRecords } = require('./lib/effective-route-registry');
 const {
   auditSitemapCoverage,
+  auditSitemapLastmodParity,
   contractProblems,
   expectedSitemapRoutes,
   routeToUrl,
@@ -219,6 +220,51 @@ function runSitemapImageProjectionContract() {
   }
 }
 
+function runSitemapDateProjectionContract() {
+  const { projectSitemaps } = require('./lib/editorial-metadata-v3');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gb-sitemap-dates-'));
+  try {
+    const route = '/articles/20-antisovetov-pastoru/';
+    const date = '2026-08-04T23:29:43.000Z';
+    const registry = { records: { [route]: { editorialModifiedAt: date } } };
+    const xml = '<urlset><url><loc>https://gospod-bog.ru' + route + '</loc><lastmod>2026-08-02</lastmod></url></urlset>';
+    const maps = ['sitemap.xml', 'sitemap-pastor-series.xml', 'sitemap-1.xml'];
+    const read = name => fs.readFileSync(path.join(dir, name), 'utf8');
+    for (const name of [...maps, 'sitemap-index.xml']) fs.writeFileSync(path.join(dir, name), xml);
+    projectSitemaps(dir, registry, false);
+    for (const name of maps) assert.ok(read(name).includes('<lastmod>' + date + '</lastmod>'), name);
+    assert.equal(read('sitemap-index.xml'), xml);
+    assert.equal(projectSitemaps(dir, registry, false).changed, 0);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function runLastmodParityContract() {
+  const local = '2026-08-02T00:00:00+03:00';
+  const utc = '2026-08-01T21:00:00.000Z';
+  const later = '2026-08-04T23:29:43.000Z';
+  const entry = (slug, date) => '<url><loc>https://gospod-bog.ru/' + slug + '/</loc>' +
+    (date ? '<lastmod>' + date + '</lastmod>' : '') + '<image:loc>ignored</image:loc></url>';
+  const compare = (main, named) => auditSitemapLastmodParity('<urlset>' + main + '</urlset>', '<urlset>' + named + '</urlset>');
+  const main = entry('a', utc) + entry('other') + entry('b', later);
+  const named = entry('b', later) + entry('a', local);
+  assert.deepEqual(compare(main, named), { checked: 2, problems: [] });
+  assert.match(compare(main, entry('a', later)).problems.join(), /mismatch.*\/a\//);
+  assert.match(compare(main, entry('missing', local)).problems.join(), /missing.*\/missing\//);
+  assert.match(compare(main, '').problems.join(), /empty/);
+  assert.match(compare(main, named + named).problems.join(), /duplicate/);
+  assert.match(compare(main + main, named).problems.join(), /duplicate/);
+  for (const date of [null, 'invalid', '2026-02-30T00:00:00Z', '2026-08-01T21:00:00']) {
+    const broken = entry('a', date);
+    assert.match(compare(main, broken).problems.join(), /invalid lastmod.*\/a\//);
+    assert.match(compare(broken, entry('a', utc)).problems.join(), /invalid lastmod.*\/a\//);
+    assert.match(compare(broken, broken).problems.join(), /invalid lastmod.*\/a\//);
+  }
+}
+
+runLastmodParityContract();
+runSitemapDateProjectionContract();
 runSitemapImageProjectionContract();
 
 console.log(

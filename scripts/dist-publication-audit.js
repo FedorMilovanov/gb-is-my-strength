@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('node:child_process');
+const { auditSitemapLastmodParity } = require('./lib/sitemap-route-contract');
 
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -203,6 +204,12 @@ function checkSitemaps() {
   else ok('no partial Astro sitemap-index/sitemap-N files in dist');
   if (!exists('sitemap.xml')) return;
   const sitemap = read('sitemap.xml');
+  if (!exists('sitemap-pastor-series.xml')) bad('missing sitemap-pastor-series.xml');
+  else {
+    const result = auditSitemapLastmodParity(sitemap, read('sitemap-pastor-series.xml'));
+    if (result.problems.length) result.problems.forEach(bad);
+    else ok(`pastor sitemap lastmod matches sitemap.xml by URL and instant (${result.checked})`);
+  }
   if (/\/dev\/astro-test\//.test(sitemap)) bad('sitemap.xml includes dev/astro-test');
   if (/\/dev\/article-mdx-pilot\//.test(sitemap)) bad('sitemap.xml includes dev/article-mdx-pilot');
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
