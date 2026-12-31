@@ -13,6 +13,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH =
   path.join(process.env.HOME || process.cwd(), '.cache', 'ms-playwright');
 
 const { chromium } = require('playwright');
+const { collectRuntimeFindings } = require('./lib/visual-audit-console-classification.cjs');
 
 const SHOTS = path.join(__dirname, '..', 'shots');
 fs.mkdirSync(SHOTS, { recursive: true });
@@ -47,6 +48,12 @@ const URLS = [
   '/404.html',
 ];
 const BASE = (process.env.AUDIT_BASE || 'http://127.0.0.1:8080').replace(/\/$/, '');
+const ENVIRONMENT_CONTEXT = {
+  runner: process.env.GITHUB_ACTIONS === 'true' ? 'github-actions' : 'local-or-other',
+  ci: process.env.CI === 'true',
+  baseUrl: BASE,
+  browser: 'chromium',
+};
 
 const VIEWPORTS = [
   { name: 'mobile',  width: 375,  height: 812 },
@@ -54,7 +61,7 @@ const VIEWPORTS = [
 ];
 
 const bugs = [];
-const stats = { pages: 0, screenshots: 0, consoleErrors: 0, networkErrors: 0 };
+const stats = { pages: 0, screenshots: 0, consoleErrors: 0, networkErrors: 0, requestFailures: 0 };
 
 function sanitize(s) {
   return s.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'root';
@@ -73,23 +80,37 @@ async function auditPage(browser, urlPath, vp) {
   const page = await ctx.newPage();
   const consoleErrors = [];
   const networkErrors = [];
+  const failedRequests = [];
+  let documentStatus = null;
 
   page.on('console', (msg) => {
     if (msg.type() === 'error') {
-      const text = msg.text();
-      // filter noise
-      if (
-        /favicon|net::ERR_FAILED.*\.ico|Failed to load resource:.*404.*\.ico/i.test(text)
-      ) return;
-      consoleErrors.push(text);
+      const location = msg.location();
+      consoleErrors.push({
+        message: msg.text(),
+        sourceUrl: location.url || '',
+        line: location.lineNumber || 0,
+        column: location.columnNumber || 0,
+      });
     }
   });
-  page.on('pageerror', (err) => consoleErrors.push('PAGE_ERROR: ' + err.message));
+  page.on('pageerror', (err) => consoleErrors.push({
+    message: 'PAGE_ERROR: ' + err.message,
+    sourceUrl: '',
+    line: 0,
+    column: 0,
+  }));
+  page.on('requestfailed', (request) => {
+    failedRequests.push({
+      url: request.url(),
+      resourceType: request.resourceType(),
+      errorText: request.failure()?.errorText || 'unknown',
+    });
+  });
   page.on('response', (resp) => {
     const s = resp.status();
     if (s >= 400 && s !== 304) {
       const u = resp.url();
-      if (/favicon\.ico|apple-touch-icon/.test(u)) return;
       networkErrors.push(`${s} ${u}`);
     }
   });
@@ -99,6 +120,7 @@ async function auditPage(browser, urlPath, vp) {
       waitUntil: 'domcontentloaded',
       timeout: 30000,
     });
+    documentStatus = resp?.status() ?? null;
     if (!resp || !resp.ok()) {
       bugs.push({
         severity: 'HIGH',
@@ -266,7 +288,9 @@ async function auditPage(browser, urlPath, vp) {
 
       // ── REGRESSION GUARDS ─────────────────────────────
       // 1. Ambient phrases (home page only)
-      const phrases = document.querySelectorAll('.h-phrase');
+      // The current homepage renders the native ambient layer as
+      // .h-ambient-word; retain .h-phrase for legacy layouts during migration.
+      const phrases = document.querySelectorAll('.h-ambient-word, .h-phrase');
       out.ambientPhrases = phrases.length;
 
       // 2. FC controls height (must be compact pill, < 100px)
@@ -327,15 +351,6 @@ async function auditPage(browser, urlPath, vp) {
     findings.bigImgs.forEach((b) =>
       bugs.push({ severity: 'LOW', page: urlPath, viewport: vp.name, kind: 'oversized-image', detail: JSON.stringify(b) })
     );
-    consoleErrors.forEach((e) => {
-      stats.consoleErrors++;
-      bugs.push({ severity: 'MEDIUM', page: urlPath, viewport: vp.name, kind: 'console-error', detail: e.slice(0, 240) });
-    });
-    networkErrors.forEach((e) => {
-      stats.networkErrors++;
-      bugs.push({ severity: 'MEDIUM', page: urlPath, viewport: vp.name, kind: 'network-error', detail: e.slice(0, 240) });
-    });
-
     // screenshots: top, middle, bottom
     // Use CDP clipped screenshots instead of page.screenshot({ fullPage:false }).
     // Headless Chromium can return a blank viewport on long mobile documents after
@@ -377,6 +392,21 @@ async function auditPage(browser, urlPath, vp) {
       detail: e.message.slice(0, 300),
     });
   } finally {
+    // Record events even when navigation throws/times out; otherwise the failed
+    // document request and page exceptions disappear behind the catch-path crash.
+    const runtimeFindings = collectRuntimeFindings({
+      consoleErrors,
+      failedRequests,
+      networkErrors,
+      page: urlPath,
+      viewport: vp.name,
+      documentStatus,
+      environmentContext: ENVIRONMENT_CONTEXT,
+    });
+    stats.consoleErrors += consoleErrors.length;
+    stats.requestFailures += failedRequests.length;
+    stats.networkErrors += networkErrors.length;
+    bugs.push(...runtimeFindings);
     await page.close().catch(() => {});
     await ctx.close().catch(() => {});
     stats.pages++;
@@ -414,23 +444,48 @@ async function auditPage(browser, urlPath, vp) {
 
   await browser.close();
 
-  // Suppress false-positives: any check that fires on >60% of (page,viewport) combos
-  const totalCombos = URLS.length * VIEWPORTS.length;
-  const byKind = {};
-  bugs.forEach((b) => {
-    byKind[b.kind] = (byKind[b.kind] || 0) + 1;
-  });
-  const suppressed = {};
-  Object.entries(byKind).forEach(([k, n]) => {
-    if (k !== 'crash' && n / totalCombos > 0.6) suppressed[k] = n;
-  });
-  const filtered = bugs.filter((b) => !suppressed[b.kind]);
-
+  // Frequency is not evidence of a false positive. Preserve every finding;
+  // repeated reports are grouped for diagnosis, never silently removed.
+  const bugGroups = new Map();
+  for (const bug of bugs) {
+    const classification = bug.classification || null;
+    const resourceIdentity = bug.evidence?.resourceIdentity || null;
+    const key = `${bug.kind}\u0000${classification || ''}\u0000${JSON.stringify(resourceIdentity)}\u0000${bug.detail}`;
+    const group = bugGroups.get(key) || {
+      kind: bug.kind,
+      severity: bug.severity,
+      classification,
+      resourceIdentity,
+      detail: bug.detail,
+      occurrences: 0,
+      pages: new Set(),
+      viewports: new Set(),
+    };
+    group.occurrences += 1;
+    group.pages.add(bug.page);
+    group.viewports.add(bug.viewport);
+    bugGroups.set(key, group);
+  }
+  const groupedFindings = [...bugGroups.values()].map((group) => ({
+    ...group,
+    pages: [...group.pages].sort(),
+    viewports: [...group.viewports].sort(),
+  })).sort((a, b) => a.kind.localeCompare(b.kind) || a.detail.localeCompare(b.detail));
   const report = {
     generatedAt: new Date().toISOString(),
+    baseUrl: BASE,
+    environmentContext: ENVIRONMENT_CONTEXT,
     stats,
-    totals: { rawBugs: bugs.length, filteredBugs: filtered.length, suppressedKinds: suppressed },
-    bugs: filtered.sort((a, b) => {
+    // Preserve legacy counters while adding clearer names. No finding is filtered.
+    totals: {
+      rawBugs: bugs.length,
+      filteredBugs: bugs.length,
+      suppressedKinds: {},
+      findings: bugs.length,
+      distinctFindings: groupedFindings.length,
+    },
+    groupedFindings,
+    bugs: bugs.sort((a, b) => {
       const sev = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 };
       return sev[a.severity] - sev[b.severity] || a.page.localeCompare(b.page);
     }),
@@ -443,16 +498,17 @@ async function auditPage(browser, urlPath, vp) {
   console.log('\n========================================');
   console.log('VISUAL AUDIT COMPLETE');
   console.log('========================================');
+  console.log('Base URL:         ', BASE);
   console.log('Pages audited:    ', stats.pages);
   console.log('Screenshots:      ', stats.screenshots);
   console.log('Console errors:   ', stats.consoleErrors);
   console.log('Network errors:   ', stats.networkErrors);
-  console.log('Raw bugs:         ', bugs.length);
-  console.log('After suppression:', filtered.length);
-  console.log('Suppressed kinds: ', JSON.stringify(suppressed));
+  console.log('Findings:         ', bugs.length);
+  console.log('Distinct findings:', groupedFindings.length);
+  console.log('Suppressed kinds: ', '{} (frequency-based suppression removed)');
   console.log('Report:           visual-audit-report.json');
   console.log('Screenshots dir:  shots/');
-  const blocking = filtered.filter((b) => b.severity === 'CRITICAL' || b.severity === 'HIGH');
+  const blocking = bugs.filter((b) => b.severity === 'CRITICAL' || b.severity === 'HIGH');
   if (blocking.length) {
     console.error(`❌ Visual audit found ${blocking.length} blocking HIGH/CRITICAL bug(s).`);
     process.exitCode = 1;

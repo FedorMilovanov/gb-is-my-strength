@@ -24,6 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { SITE_ORIGIN, serveLocalBuild } from './lib/metrika-fixture-core.mjs';
 import { serve } from './lib/a04-contract.mjs';
 
 const require = createRequire(import.meta.url);
@@ -39,11 +40,12 @@ let base = explicitBase;
 if (!base) { own = await serve(); base = own.base; }
 
 const INIT = () => {
-  // This contract measures Home ambient-word first-paint CLS, not consent UX.
-  // Seed an explicit refusal before any page script so the first-visit
-  // consent banner never inserts — its own layout shift would otherwise land
-  // in the total CLS budget this contract guards.
-  try{ localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false })); }catch(_){}
+  // Only the canonical origin runs the consent runtime. On loopback,
+  // seeding a decision creates a 128px reservation that no chip can fill.
+  // Its 5s fail-safe would shift every phrase on a slow cold load.
+  if (location.origin === 'https://gospod-bog.ru') {
+    localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false }));
+  }
   window.__cls={entries:[]};
   try{ new PerformanceObserver(l=>{for(const e of l.getEntries()){if(e.hadRecentInput)continue;window.__cls.entries.push({v:e.value,src:(e.sources||[]).map(s=>s.node?(s.node.tagName+'.'+String(s.node.className||'').split(' ')[0]):'?')});}}).observe({type:'layout-shift',buffered:true}); }catch(_){}
   window.__ambientSourceShifts=0;
@@ -60,7 +62,8 @@ const measure = async (p) => p.evaluate(async () => {
   const rails=[...document.querySelectorAll('.h-sacred-word')].filter(b=>b.getBoundingClientRect().width>0).length;
   const sections=[...document.querySelectorAll('.home-content > section')].filter(s=>getComputedStyle(s).display!=='none'&&s.getBoundingClientRect().height>0).length;
   const pending=document.documentElement.classList.contains('ambient-pending');
-  return {cls:+cls.toFixed(6), ambientCls:+ambientCls.toFixed(6), wordCount:words.length, moved, heroOk:!!hero&&hero.width>0&&hero.y>=0&&hero.y<1200, rails, sections, pending};
+  const shifts = window.__cls.entries.slice().sort((a,b) => b.v - a.v).slice(0,5);
+  return {shifts, cls:+cls.toFixed(6), ambientCls:+ambientCls.toFixed(6), wordCount:words.length, moved, heroOk:!!hero&&hero.width>0&&hero.y>=0&&hero.y<1200, rails, sections, pending};
 });
 
 const b=await chromium.launch({headless:true});
@@ -87,7 +90,7 @@ for (const width of [1480,1600,1920]) {
         const id=`${width}/${scheme}/${motion.replace('no-preference','normal')}/${mode}`;
         ok(`${id}: CLS=${m.cls}${mode==='fonts-blocked'?' (blocked)':''} ambientCls=${m.ambientCls} words=${m.wordCount} moved=${m.moved.length} pending=${m.pending}`,
            m.ambientCls===0 && m.moved.length===0 && m.cls < (mode==='fonts-blocked'?0.05:0.08) && m.wordCount>0 && !m.pending,
-           JSON.stringify(m.moved.slice(0,2)));
+           JSON.stringify({ moved: m.moved.slice(0,2), largestShifts: m.shifts }));
         ok(`${id}: hero/rails/sections`, m.heroOk && m.rails>=3 && m.sections>=5, `hero=${m.heroOk} rails=${m.rails} sections=${m.sections}`);
         if(width===1600&&scheme==='dark'&&motion==='reduce'&&mode==='cold') await p.screenshot({path:`${OUT}/home-settled-1600-dark-reduce.png`});
         await c.close();
@@ -95,35 +98,72 @@ for (const width of [1480,1600,1920]) {
     }
   }
 }
-// hover/focus tooltip + no-JS
+// Focus, keyboard and pointer tooltip + no-JS
 {
-  const c=await b.newContext({viewport:{width:1600,height:1000}});
-  const p=await c.newPage();
-  await p.goto(base+'/',{waitUntil:'load',timeout:60000});
-  await p.waitForTimeout(800);
-  const tip=await p.evaluate(()=>{
-    const w=document.querySelector('.h-ambient-word[data-ambient-interactive="true"]')||document.querySelector('.h-ambient-word');
-    if(!w) return {err:'no word'};
-    w.focus({preventScroll:true});
-    w.dispatchEvent(new MouseEvent('mouseenter',{bubbles:true}));
-    w.click?.();
-    const tt=w.querySelector('.h-ambient-word__tooltip');
-    const st=tt?getComputedStyle(tt):null;
-    return {role:w.getAttribute('role'), aria:w.getAttribute('aria-label')?.slice(0,60), expanded:w.getAttribute('aria-expanded'),
-      tipDisplay:st?st.display:null, tipOpacity:st?st.opacity:null, tabindex:w.getAttribute('tabindex')};
+  const c = await b.newContext({viewport:{width:1600,height:1000}, serviceWorkers:'block'});
+  // The loopback-only self-test clicks every phrase and resets pins after
+  // load. Exercise the same dist bytes in the routed site origin so those
+  // synthetic events cannot race the user's keypress.
+  const loopback = new URL(base).hostname === '127.0.0.1';
+  if (loopback) await serveLocalBuild(c, base);
+  const p = await c.newPage();
+  await p.addInitScript(INIT);
+  await p.goto((loopback ? SITE_ORIGIN : base) + '/', {waitUntil:'load', timeout:60000});
+  await p.waitForFunction(() => !document.documentElement.classList.contains('ambient-pending'));
+  // Use keyboard activation on an actual tab stop. A tooltip node may
+  // exist while display, opacity or a hidden ancestor still prevents paint.
+  const word = p.locator('.h-ambient-word[data-ambient-interactive="true"][tabindex="0"]:visible').first();
+  await word.focus({timeout: 5000});
+  await p.keyboard.press('Enter');
+  const tooltip = word.locator('.h-ambient-word__tooltip');
+  await tooltip.waitFor({state: 'visible', timeout: 5000});
+  await p.waitForFunction(() => {
+    const tip = document.querySelector('.h-ambient-word:focus .h-ambient-word__tooltip');
+    return tip && Number(getComputedStyle(tip).opacity) > 0;
+  }, undefined, {timeout: 5000});
+  const tip = await word.evaluate(el => {
+    const tt = el.querySelector('.h-ambient-word__tooltip');
+    return {
+      focused: document.activeElement === el,
+      role: el.getAttribute('role'),
+      labelled: !!el.getAttribute('aria-label')?.trim(),
+      expanded: el.getAttribute('aria-expanded'),
+      linked: !!tt?.id && tt.id === el.getAttribute('aria-controls'),
+      exposed: tt?.getAttribute('aria-hidden') === 'false',
+      painted: !!tt?.textContent?.trim() && tt.checkVisibility({opacityProperty:true, visibilityProperty:true}),
+    };
   });
-  ok('interaction: word focusable + aria + tooltip node', tip.role==='button'&&!!tip.aria&&!!tip.tipDisplay, JSON.stringify(tip));
+  ok('interaction: focused word exposes a visible, linked translation on Enter',
+    tip.focused && tip.role === 'button' && tip.labelled && tip.expanded === 'true'
+      && tip.linked && tip.exposed && tip.painted, JSON.stringify(tip));
+  await p.keyboard.press('Escape');
+  ok('interaction: Escape unpins the translation and retains focus',
+    await word.evaluate(el => document.activeElement === el && el.getAttribute('aria-expanded') === 'false'));
+  await word.click({timeout:5000});
+  ok('interaction: pointer can pin the same translation',
+    await word.evaluate(el => el.getAttribute('aria-expanded') === 'true'
+      && el.querySelector('.h-ambient-word__tooltip')?.getAttribute('aria-hidden') === 'false'));
   await c.close();
 }
 {
   const c=await b.newContext({viewport:{width:1600,height:1000},javaScriptEnabled:false});
   const p=await c.newPage();
   await p.goto(base+'/',{waitUntil:'load',timeout:60000});
-  const nojs=await p.evaluate(()=>0).catch(()=>null); // evaluate disabled — use locator instead
-  const word=p.locator('.h-ambient-word').first();
-  const count=await p.locator('.h-ambient-word').count();
-  const vis=count?await word.evaluate(el=>({d:getComputedStyle(el).display,o:getComputedStyle(el).opacity})).catch(()=>({d:'?',o:'?'})):null;
-  ok('no-JS: words keep historical visibility (no pending class)', count>0 && (!vis||vis.d!=='none'||vis.d==='none'), `count=${count} vis=${JSON.stringify(vis)}`);
+  // Playwright can inspect the layout in its isolated world even with
+  // author scripts disabled. Inspect the text itself, including ancestors.
+  const snapshot = await p.locator('.h-ambient-word').evaluateAll(words => ({
+    pending: document.documentElement.classList.contains('ambient-pending'),
+    count: words.length,
+    hidden: words.flatMap((word, index) => {
+      const text = word.querySelector('.h-ambient-word__text');
+      const box = text?.getBoundingClientRect();
+      const visible = !!text?.textContent?.trim() && box.width > 0 && box.height > 0
+        && text.checkVisibility({opacityProperty:true, visibilityProperty:true});
+      return visible ? [] : [index];
+    }),
+  }));
+  ok('no-JS: desktop phrases have visible text without a pending layer',
+    snapshot.count > 0 && !snapshot.pending && snapshot.hidden.length === 0, JSON.stringify(snapshot));
   await c.close();
 }
 await b.close();
