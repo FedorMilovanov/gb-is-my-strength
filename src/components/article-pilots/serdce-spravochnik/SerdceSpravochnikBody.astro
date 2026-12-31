@@ -144,6 +144,7 @@ import '../../../styles/reader-responsive-tables.css';
 <li><strong>Главный практический вывод:</strong> не «слушай своё сердце», а <em>испытывай</em> его (Пс. 138:23), <em>храни</em> (Прит. 4:23) и <em>неси к Богу</em> — потому что оно может искренне лгать, а Бог его видит и способен переменить.</li>
 </ul>
 <h2 id="seriya">IX. Вся серия по порядку</h2>
+<nav aria-labelledby="seriya">
 {HARD_TEXTS_SERIES.items.filter(item => !item.parent).map(item =>
   item.tier === 'chapter' ? (
     <details>
@@ -160,6 +161,7 @@ import '../../../styles/reader-responsive-tables.css';
     <p><a href={item.href}>{item.title}</a></p>
   )
 )}
+</nav>
 <section class="sources-block" id="istochniki">
 <h2>Источники справочника</h2>
 <p><strong>Писание:</strong> все цитаты — по Синодальному переводу; полный перечень мест — в разделах II и VI и в прологе.</p>
