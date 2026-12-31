@@ -73,10 +73,30 @@ async function stabilizeVisualState(page) {
 }
 
 async function pinMobileChromeForScreenshotEvidence(page) {
+  // W57 hides the shell at the desktop breakpoint. The header inside it can
+  // still report display:block, but cannot take focus or cover a screenshot.
+  if (await page.evaluate(() => matchMedia('(min-width:1121px)').matches)) {
+    await page.waitForFunction(() =>
+      document.body.classList.contains('np-w57-ready') &&
+      window.__NP_UNIVERSAL_PREVIEW__?.ready === true &&
+      window.__NP_W57_ANNOTATIONS__?.ready === true,
+      null, { timeout: 15_000 },
+    );
+    return page.evaluate(() => {
+      const bar = document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
+      const shell = bar?.closest('[data-mobile-chrome]');
+      const shellHidden = !!shell && getComputedStyle(shell).display === 'none' &&
+        bar.getClientRects().length === 0;
+      const desktopReady = shellHidden && !!document.querySelector('#npUniversalDemo');
+      return { applicable:false, active:false, owner:'reader-desktop', desktopReady, shellHidden };
+    });
+  }
+
   const pin = await page.evaluate((pinId) => {
     const topBar = document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
-    if (!topBar || getComputedStyle(topBar).display === 'none') {
-      return { applicable:false, active:true, owner:'none' };
+    const rect = topBar?.getBoundingClientRect();
+    if (!rect || !rect.width || !rect.height || getComputedStyle(topBar).visibility !== 'visible') {
+      return { applicable:true, active:false, owner:'top-bar-unavailable' };
     }
 
     let sink = document.getElementById(pinId);
@@ -105,7 +125,7 @@ async function pinMobileChromeForScreenshotEvidence(page) {
     sink.focus({ preventScroll:true });
     return {
       applicable:true,
-      active:topBar.contains(document.activeElement),
+      active:document.activeElement === sink,
       owner:'top-bar-focus-containment',
       activeElementId:document.activeElement?.id || '',
     };
@@ -438,7 +458,7 @@ async function captureSegmentedScreenshot(page, engine, profile) {
   );
   const terminalScreenshotReachable = terminalViewportCoversBottom || terminalClipCoversBottom;
   const complete =
-    mobileChromePin.active &&
+    (mobileChromePin.applicable ? mobileChromePin.active : mobileChromePin.desktopReady) &&
     preconditioning.complete &&
     metrics.pageHeight > 0 &&
     pngGeometryValid &&
