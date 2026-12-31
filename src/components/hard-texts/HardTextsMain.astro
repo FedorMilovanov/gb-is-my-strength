@@ -1,6 +1,6 @@
 ---
 /**
- * HardTextsMain.astro — <main id="main-content"> of /hard-texts/.
+ * HardTextsMain.astro — main landmark of /hard-texts/.
  *
  * Refactoring 6.0 parallel pilot: the route no longer proxies one monolithic
  * `_legacy/main.html?raw` block. Instead, the semantic main shell is composed
@@ -15,9 +15,32 @@ import HardTextsStatsSection from './HardTextsStatsSection.astro';
 import HardTextsSeriesMapSection from './HardTextsSeriesMapSection.astro';
 import HardTextsArticleEndBlock from './HardTextsArticleEndBlock.astro';
 ---
-<main id="main-content" data-pagefind-body>
+<main id="main-content" tabindex="-1" data-pagefind-body>
+  <HardTextsSeriesMapSection />
   <HardTextsCardsSection />
   <HardTextsStatsSection />
-  <HardTextsSeriesMapSection />
   <HardTextsArticleEndBlock />
 </main>
+<style>
+@media print {
+  main :global(.h-article-list) { display: block; }
+  main :global(.heart-directory__articles > li),
+  main :global(.heart-directory__endpaper),
+  main :global(.h-article-list > li) { break-inside: avoid; }
+  main :global(.h-article-card) {
+    margin-inline: 0;
+    gap: 12pt;
+    padding: 10pt 0;
+    align-items: flex-start;
+  }
+  main :global(.h-article-title),
+  main :global(.h-article-abstract) {
+    display: block;
+    overflow: visible;
+    white-space: normal;
+    -webkit-line-clamp: unset;
+    max-height: none;
+  }
+  main :global(.h-article-abstract) { font-size: 10pt; line-height: 1.4; }
+}
+</style>
