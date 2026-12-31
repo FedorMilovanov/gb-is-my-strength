@@ -37,9 +37,9 @@ function createHarness() {
   };
 
   const github = {
-    paginate: async (method, parameters) => {
+    paginate: async (method, parameters, map) => {
       const response = await method(parameters);
-      return response.data;
+      return map ? map(response) : response.data;
     },
     rest: {
       actions: {
@@ -302,63 +302,69 @@ function failedJob(stepName, run = makeRun({ id: 100 }), overrides = {}) {
   assert.deepEqual(emptyArtifactResult.evidence.errors, []);
   assert.ok(emptyArtifacts.state.infos.some((line) => /No unexpired diagnostic artifacts/.test(line)));
 
-  const partialArtifacts = createHarness();
-  const partialArtifactRun = makeRun({ id: 118 });
-  partialArtifacts.github.rest.actions.listWorkflowRunArtifacts = async () => ({
-    data: { total_count: 2, artifacts: [{ id: 1, name: 'only page one', expired: false }] },
-  });
-  partialArtifacts.github.paginate = async (method, parameters) => {
-    const response = await method(parameters);
-    if (parameters.attempt_number) return response.data;
-    return response.data.artifacts.slice(0, 1);
-  };
-  const partialArtifactResult = await runDiagnostics({ ...partialArtifacts, workflowRun: partialArtifactRun });
-  assert.deepEqual(partialArtifactResult.evidence.artifacts, []);
-  assert.ok(partialArtifactResult.evidence.errors.some((line) => /Incomplete paginated evidence/.test(line)));
-
-  const partialPage = createHarness();
-  const partialRun = makeRun({ id: 110 });
-  const pageJobs = [
-    failedJob('page one', partialRun, { id: 9101 })[0],
-    failedJob('page two', partialRun, { id: 9102 })[0],
-  ];
-  partialPage.github.rest.actions.listJobsForWorkflowRunAttempt = async () => ({
-    data: { total_count: 2, jobs: pageJobs },
-  });
-  partialPage.github.paginate = async (method, parameters) => {
-    const response = await method(parameters);
-    return response.data.jobs.slice(0, 1);
-  };
-  const partialPageResult = await runDiagnostics({ ...partialPage, workflowRun: partialRun });
-  assert.equal(partialPageResult.evidence.failedJobs.length, 0);
-  assert.ok(partialPageResult.evidence.errors.some((line) => /Incomplete paginated evidence/.test(line)));
-
-  // A complete multi-page response remains valid; the total_count guard must
-  // reject only incomplete or contradictory page sets.
-  const multiPage = createHarness();
-  const multiRun = makeRun({ id: 114 });
-  const multiJobs = [
-    failedJob('page one', multiRun, { id: 9201 })[0],
-    failedJob('page two', multiRun, { id: 9202 })[0],
-  ];
-  multiPage.github.rest.actions.listJobsForWorkflowRunAttempt = async ({ page = 1 }) => ({
-    data: { total_count: 2, jobs: [multiJobs[page - 1]] },
-  });
-  multiPage.github.paginate = async (method, parameters) => {
-    if (!parameters.attempt_number) {
-      const response = await method(parameters);
-      return response.data;
+  // Octokit resolves route.endpoint before making a request. Its map callback
+  // receives normalized arrays with total_count attached to each page.
+  function pagedHarness(jobs, artifacts) {
+    const harness = createHarness();
+    const actions = harness.github.rest.actions;
+    function endpoint(pages) {
+      const route = async ({ page }) => {
+        const [total_count, rows] = pages[page];
+        return { data: Object.assign([...rows], { total_count }) };
+      };
+      route.endpoint = (parameters) => {
+        assert.equal(parameters.per_page, 100);
+        return { pages: pages.length };
+      };
+      return route;
     }
-    const rows = [];
-    for (let page = 1; page <= 2; page += 1) {
-      const response = await method({ ...parameters, page });
-      rows.push(...response.data.jobs);
-    }
-    return rows;
-  };
-  const multiPageResult = await runDiagnostics({ ...multiPage, workflowRun: multiRun });
-  assert.deepEqual(multiPageResult.evidence.failedJobs.map((job) => job.id), [9201, 9202]);
-  assert.deepEqual(multiPageResult.evidence.errors, []);
+    actions.listJobsForWorkflowRunAttempt = endpoint(jobs);
+    actions.listWorkflowRunArtifacts = endpoint(artifacts);
+    harness.github.paginate = async (route, parameters, map) => {
+      const { pages } = route.endpoint(parameters);
+      const rows = [];
+      for (let page = 0; page < pages; page++) {
+        const response = await route({ page });
+        rows.push(...(map ? map(response) : response.data));
+      }
+      return rows;
+    };
+    return harness;
+  }
+
+  const multiRun = makeRun({ id: 114, run_attempt: 2 });
+  const first = failedJob('page one', multiRun, { id: 9201 });
+  const second = failedJob('page two', multiRun, { id: 9202 });
+  const firstArtifact = [{ id: 1, name: 'one', expired: false }];
+  const secondArtifact = [{ id: 2, name: 'two', expired: false }];
+  const multiPage = pagedHarness([[2, first], [2, second]], [[2, firstArtifact], [2, secondArtifact]]);
+  const complete = await runDiagnostics({ ...multiPage, workflowRun: multiRun });
+  assert.deepEqual(complete.evidence.errors, []);
+  assert.deepEqual(complete.evidence.failedJobs.map((job) => job.id), [9201, 9202]);
+  assert.deepEqual(complete.evidence.artifacts.map((item) => item.id), [1, 2]);
+  assert.equal(multiPage.state.issueWrites, 0);
+
+  const truncated = pagedHarness([[2, first]], [[2, firstArtifact]]);
+  const partialResult = await runDiagnostics({ ...truncated, workflowRun: multiRun });
+  assert.deepEqual(partialResult.evidence.failedJobs, []);
+  assert.deepEqual(partialResult.evidence.artifacts, []);
+  assert.deepEqual(partialResult.evidence.errors, [
+    'Jobs API: Incomplete paginated evidence',
+    'Artifacts API: Incomplete paginated evidence',
+  ]);
+
+  const changed = pagedHarness([[3, first], [2, second]], [[1, firstArtifact]]);
+  const conflict = await runDiagnostics({ ...changed, workflowRun: multiRun });
+  assert.deepEqual(conflict.evidence.failedJobs, []);
+  assert.deepEqual(conflict.evidence.errors, ['Jobs API: Conflicting paginated total_count']);
+  assert.equal(conflict.evidence.artifacts.length, 1);
+
+  const malformed = pagedHarness([[1, first]], [['1', firstArtifact]]);
+  const invalidTotal = await runDiagnostics({ ...malformed, workflowRun: multiRun });
+  assert.equal(invalidTotal.evidence.failedJobs.length, 1);
+  assert.deepEqual(invalidTotal.evidence.artifacts, []);
+  assert.deepEqual(invalidTotal.evidence.errors, ['Artifacts API: Invalid total_count']);
+  assert.ok(!malformed.state.infos.some((line) => /No unexpired diagnostic artifacts/.test(line)));
 
   // A cancellation after a real step failure remains useful mixed evidence;
   // it is not relabelled as a successful job or discarded as contradictory.
