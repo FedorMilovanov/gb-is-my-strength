@@ -63,6 +63,8 @@ body[data-journal-surface] > a.skip-link { color: var(--color-canvas); }
 .journal-edition .journal-feature-grid--text-first > .je-editorial-rail { grid-row: 1 / span 2; }
 .journal-edition .journal-feature-grid--text-first > .journal-story-column { grid-row: 2; }
 .journal-edition .journal-opening-column > .reader-framing { margin: 24px 0 0; }
+.journal-edition .reader-framing a { color: var(--je-ink); text-underline-offset: .2em; text-decoration: underline; }
+.journal-edition .reader-framing a:focus-visible { outline: 2px solid var(--je-gold); outline-offset: 3px; }
 .journal-edition .je-contents-jump { display: none; }
 .journal-edition .je-contents > .je-contents-return { display: none; }
 .journal-edition .je-contents { border-top: 2px solid var(--je-gold); background: var(--je-paper); }
@@ -366,7 +368,7 @@ body[data-journal-surface] > a.skip-link { color: var(--color-canvas); }
      within the full text measure when the reader enlarges the text. */
   .journal-edition .journal-lead-phrase { display: inline-block; max-inline-size: 100%; }
 }
-/* The history route explicitly admits two feature chapters. Prose remains
+/* Only explicitly marked graphics can use the wider tracks. Prose remains
    the default measure; the TOC owns a separate grid track at every width. */
 @media screen and (min-width: 1440px) {
   .journal-edition .journal-dossier-shell:has(> [data-editorial-layout="wide"]) {
@@ -379,15 +381,16 @@ body[data-journal-surface] > a.skip-link { color: var(--color-canvas); }
     max-width: none; grid-template-columns: minmax(0, 1fr) clamp(220px, 13vw, 248px);
     column-gap: clamp(32px, 2.1vw, 40px);
   }
-  .journal-edition [data-editorial-layout="wide"] > .journal-story-column {
+  .journal-edition [data-editorial-layout="wide"] > :is(.journal-story-column, .journal-opening-column) {
     --je-prose-measure: 740px; --je-wide-measure: 1000px; --je-feature-measure: 1500px;
   }
-  .journal-edition [data-editorial-layout="wide"] > .journal-story-column > .module {
+  .journal-edition [data-editorial-layout="wide"] > .journal-opening-column,
+  .journal-edition [data-editorial-layout="wide"] > .journal-story-column > :is(.module, .research-disclosure) {
     width: 100%; max-width: var(--je-prose-measure);
   }
   .journal-edition [data-editorial-layout="wide"] > .journal-story-column > [data-editorial-measure="wide"] { max-width: var(--je-wide-measure); }
   .journal-edition [data-editorial-layout="wide"] > .journal-story-column > [data-editorial-measure="feature"] { max-width: var(--je-feature-measure); }
-  .journal-edition [data-editorial-layout="wide"] [data-editorial-measure="feature"] > :is(.je-history-heading, .je-history-origin, .prose),
+  .journal-edition [data-editorial-layout="wide"] [data-editorial-measure="feature"] > :is(.je-history-heading, .je-history-origin, .module-label, .prose),
   .journal-edition [data-editorial-layout="wide"] [data-editorial-measure="feature"] > .je-history-text > p {
     max-width: var(--je-prose-measure);
   }

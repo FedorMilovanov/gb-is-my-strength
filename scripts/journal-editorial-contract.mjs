@@ -198,7 +198,8 @@ function assertG44Dist(doc) {
   assert.equal(attr(origin,'data-editorial-measure'),'feature','atlas explicit wide admission');
   const grid=one(doc,n=>attr(n,'data-editorial-layout')==='wide','one existing wide editorial grid');
   assert.deepEqual(all(grid,n=>attr(n,'data-editorial-measure')==='feature').map(n=>attr(n,'id')),['g3-history','g3-year-2018'],'only the first two approved feature chapters');
-  assert.equal(all(grid,n=>attr(n,'data-editorial-measure')==='wide').length,0,'no premature additional wide modules');
+  assert.deepEqual(all(grid,n=>attr(n,'data-editorial-measure')==='wide').map(n=>attr(n,'id')),
+    ['g3-catalogue-matrix'],'the catalogue alone uses the intermediate measure');
   assert.equal(paragraphs[2],(prose.childNodes||[]).filter(n=>n.tagName).at(-2),'index follows reordered complete narrative');
   assert.equal(g44VisibleText(text(one(index,n=>n.tagName==='h3','index heading'))),g44VisibleText('Две линии одного года'));
   const groups=all(index,n=>hasClass(n,'jcdi-group'));
@@ -318,6 +319,19 @@ const after = sourceDoc(current);
 const factualModules = ['overview', 'timeline', 'finance', 'governance', 'buice', 'buck', 'wind-down', 'unknowns', 'documents', 'corrections'];
 let paragraphCount = 0;
 const proseHashes = {};
+// Exact copy edits against the original handoff. No new facts or free-form exceptions.
+const copyEdits = new Map([
+  ['timeline', ['отставка Buice с поста президента', 'отставка Бьюса с поста президента']],
+  ['documents', [
+    'Это позволяют проверять числа и формальный статус, но не являются самостоятельными выводами о преступлении или чьих-либо мотивах.',
+    'По этим документам можно проверить суммы и статус организации на указанную дату. Сами по себе они не доказывают совершения преступления и не раскрывают ничьих мотивов.',
+  ]],
+]);
+const dossierGrid = all(after, node => attr(node, 'data-editorial-layout') === 'wide');
+assert.equal(dossierGrid.length, 1, 'one grid for the full dossier');
+assert.deepEqual(all(dossierGrid[0], node => attr(node,'data-editorial-measure') !== undefined)
+  .map(node => [attr(node,'id'), attr(node,'data-editorial-measure')]),
+  [['finance','feature'],['wind-down','feature']], 'only illustrated sections may expand');
 for (const id of factualModules) {
   const paragraphs = (doc) => {
     const section = byId(doc, id);
@@ -329,6 +343,10 @@ for (const id of factualModules) {
     assert.ok(a[0].includes(normalize('В мае 2025 года G3 опубликовала заявление')));
     assert.deepEqual(b,[normalize(r6Crisis.readerSafeText),...a.slice(1)],'only approved R6 replacement in crisis narrative');
     assert.equal(all(byId(after,id),node=>attr(node,'data-publication-claims')===r6Crisis.id).length,1);
+  } else if (copyEdits.has(id)) {
+    const [from, to] = copyEdits.get(id).map(normalize);
+    assert.equal(a.reduce((n, p) => n + p.split(from).length - 1, 0), 1, 'one exact baseline phrase in ' + id);
+    assert.deepEqual(b, a.map(p => p.replace(from, to)), 'only the pinned copy edit in ' + id);
   } else assert.deepEqual(b, a, `factual narrative changed in #${id}`);
   paragraphCount += a.length;
   proseHashes[id] = digest(b.join('\n'));
@@ -534,6 +552,16 @@ if (!process.argv.includes('--source-only')) {
         const id=href.split('#history-source-')[1];
         assert.ok(historySources.some(source=>source.id===id),'cross-route source must be in history registry');
         assert.ok(byId(parse(read('dist'+historyRoute+'index.html')),'history-source-'+id),'cross-route source must exist in built history');
+      }
+    }
+    if (route === '/journal/') {
+      const paths = nodes.filter(n => hasClass(n, 'news-reading-paths'));
+      assert.equal(paths.length, 1);
+      const targets = all(paths[0], n => n.tagName === 'a').map(n => attr(n,'href'));
+      assert.deepEqual(targets, [historyRoute+'#g3-catalogue-matrix', '/journal/dossiers/g3/#finance', '/journal/dossiers/g3/#wind-down']);
+      for (const href of targets) {
+        const [target, fragment] = href.split('#');
+        assert.equal(all(parse(read('dist'+target+'index.html')), n => attr(n,'id') === fragment).length, 1, href);
       }
     }
     const covers = nodes.filter((node) => node.tagName === 'source' && attr(node, 'type') === 'image/avif');
@@ -805,12 +833,12 @@ const productionProbes = args.has('--probe-publication') ? probePublishedRoute()
 const report = { baseline, head: execFileSync('git', ['rev-parse','HEAD'], {cwd:root,encoding:'utf8'}).trim(),
   literalParagraphs, pagefind, productionProbes,
   note: 'Built Journal and G3 history publication contract; not a completed live GitHub Pages deployment',
-  dossierSourceSha256: digest(current), factualParagraphsUnchanged: paragraphCount, proseHashes,
+  dossierSourceSha256: digest(current), factualParagraphsChecked: paragraphCount, copyEditedSections: [...copyEdits.keys()], proseHashes,
   approvedClaims: claimIds.length, approvedSourceObjects: sources.length, historySourceLinks: historySources.length,
   historyApprovedClaims: history.approvedClaimIds.length, historyResearchHandoff: history.researchHandoffUrl, historyPublished: true, built };
 const outputDirectory = process.argv.find((arg) => arg.startsWith('--output='))?.slice('--output='.length) || 'reports/g3-editorial-local-20261118';
 const output = path.resolve(root, outputDirectory, 'contract.json');
 fs.mkdirSync(path.dirname(output), { recursive: true });
 fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
-console.log(`PASS: ${paragraphCount} crisis factual paragraphs unchanged; ${claimIds.length}/21 reader-visible crisis claim/source projection (Q020 withdrawal preserved; 16-ID historical handoff unchanged), 9 approved historical groups, ${historySources.length} historical sources; ${built.length} built routes.`);
+console.log(`PASS: ${paragraphCount} crisis factual paragraphs verified against the handoff and pinned edits; ${claimIds.length}/21 reader-visible crisis claim/source projection (Q020 withdrawal preserved; 16-ID historical handoff unchanged), 9 approved historical groups, ${historySources.length} historical sources; ${built.length} built routes.`);
 console.log(path.relative(root, output));

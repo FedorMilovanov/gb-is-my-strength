@@ -156,6 +156,45 @@ html.dark .g3g{--accent:#8fd4bd;--rust:#f1a38d}
   .g3g.g3g-history .g3g-timeline li{grid-template-columns:auto minmax(0,1fr)}
  }
 }
+/* Follow the actual story width. On paper and in narrow columns the figures
+   retain the vertical timeline and the source order of chart, table, caption. */
+@media screen {
+  .journal-edition [data-journal-dossier="g3"] [data-editorial-measure="feature"] { container-name: journal-feature; container-type: inline-size; }
+  .g3g-ecosystem .g3g-deck, .g3g-ecosystem .g3g-boundary { max-width: 72ch; }
+  @container journal-feature (min-width: 1020px) {
+    .g3g-finance {
+      display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(20rem, 1fr);
+      gap: 1rem 2rem; align-items: center;
+    }
+    .g3g-finance .g3g-chart svg { max-height: none; }
+    .g3g-finance .g3g-finance-table { margin: 0; font-size: .96rem; }
+    .g3g-finance .g3g-finance-table :is(th,td) { padding-block: 12px; }
+    .g3g-finance figcaption { grid-column: 1 / -1; max-width: 88ch; margin-top: 0; }
+  }
+  @container (min-width: 960px) {
+    .g3g-ecosystem .g3g-institution-rail {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 28px;
+    }
+    .g3g-ecosystem .g3g-institution-rail > li {
+      display: block; min-width: 0; padding: 0;
+    }
+    .g3g-ecosystem .g3g-institution-rail > li > time {
+      display: block; padding: 0 0 12px; color: var(--je-gold); font-size: 2rem;
+      border-right: 0; border-bottom: 1px solid var(--ink);
+    }
+    .g3g-ecosystem .g3g-institution-rail > li > time::after {
+      inset: auto auto -5px 1px; width: 9px; height: 9px;
+      background: var(--ink); border-color: var(--paper);
+    }
+    .g3g-ecosystem .g3g-institution-rail > li > div {
+      padding: 16px 1.25rem 0 0; border-bottom: 0;
+    }
+    .g3g-ecosystem .g3g-institution-rail > li:last-child > div { padding-inline-end: 0; }
+    .g3g-ecosystem .g3g-institution-rail h4 { font-size: 1.24rem; margin-block: .4rem; }
+    .g3g-ecosystem .g3g-institution-rail p, .g3g-ecosystem .g3g-snapshot article p { font-size: 1rem; }
+    .g3g-ecosystem .g3g-snapshot { column-gap: 2rem; }
+  }
+}
 @media(forced-colors:active){
  .g3g{--accent:CanvasText;--rust:CanvasText;--ink:CanvasText;--paper:Canvas;--panel:Canvas;--muted:CanvasText;--line:CanvasText}
  .g3g .g3g-dot.g3g-full{forced-color-adjust:none;background:CanvasText}
