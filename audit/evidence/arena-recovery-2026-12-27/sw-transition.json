@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-27",
+  "branch": "arena/7c22acbb-gb-is-my-strength",
+  "recoveryCommit": "7069eaa5b3ae17748e7ef5a47201130211bd5544",
+  "pullRequest": 2616,
+  "liveOrigin": "https://gospod-bog.ru",
+  "livePointer": {
+    "schemaVersion": 3,
+    "releaseSha": "67426ef82a6058baed056f3bee00da08af93f7d5",
+    "controlPlaneSha": "67426ef82a6058baed056f3bee00da08af93f7d5",
+    "immutablePath": "/deployments/67426ef82a6058baed056f3bee00da08af93f7d5/51993192221-1.json",
+    "candidateId": "67426ef82a6058baed056f3bee00da08af93f7d5:51993192221-1",
+    "treeDigest": "sha256:730c0d0535fef868e9952c489777041570b541ddf561cb745ecc7f6ec9e2e599"
+  },
+  "liveWorker": {
+    "bytes": 12377,
+    "sha256": "sha256:fb20732b52a41d5c8fac1a23b9bd64913ea8ac65e4af4df52f1c9b38ea60dcce",
+    "cacheVersion": "gb-v264-reader-w57-candidate-20261217",
+    "sourceCommit": "67426ef82a6058baed056f3bee00da08af93f7d5"
+  },
+  "failedCandidate": {
+    "mainSha": "2c0a9bb7c91ed7cb1173c8488177877aeb79373b",
+    "runId": 52287415286,
+    "jobId": 161719093002,
+    "failedStep": "Verify live service worker generation transition",
+    "bytes": 12413,
+    "sha256": "sha256:529755d68f9c913b11b512ca73cefe15d772886ca2550ee0126b84abbb416892",
+    "cacheVersion": "gb-v264-reader-w57-candidate-20261217",
+    "reproducedError": "changed worker reuses live generation"
+  },
+  "recoveryCandidate": {
+    "cacheVersion": "gb-v265-production-recovery-20261227",
+    "distWorkerBytes": 12412,
+    "distWorkerSha256": "sha256:9b25174699187e21ca3e6b6951cb24d1871f516da2f975bac4b4c61eb640becd",
+    "transitionReplay": {
+      "result": "PASS",
+      "transition": "forward",
+      "liveGeneration": "gb-v264-reader-w57-candidate-20261217",
+      "candidateGeneration": "gb-v265-production-recovery-20261227"
+    }
+  },
+  "protectiveChecks": {
+    "preflightModified": false,
+    "releasePipelineContract": "PASS (128 adversarial cases)",
+    "swDistReadiness": "PASS",
+    "distPublicationWithPagefind": "PASS"
+  },
+  "ownerBlockers": [
+    {"pr": 2575, "files": ["sw.js"]},
+    {"pr": 2580, "files": ["data/offline-route-matrix.json", "migration/sw-cache-version-baseline.json"]},
+    {"pr": 2591, "files": ["sw.js"]}
+  ],
+  "deploymentStatus": "PENDING_OWNER_DISPOSITION_AND_REMOTE_VERIFICATION"
+}

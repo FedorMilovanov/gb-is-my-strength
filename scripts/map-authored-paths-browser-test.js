@@ -138,7 +138,7 @@ async function run() {
     await page.waitForFunction(() => Boolean(window.MapEngine && document.querySelector('#stage #me-paths .me-route-main')), null, { timeout: 20000 });
 
     report.engineVersion = await page.evaluate(() => window.MapEngine?.version || null);
-    assert(report.engineVersion === '0.61.0', 'MapEngine public version is not synchronized with v0.61 capability-driven renderer', { engineVersion: report.engineVersion });
+    assert(report.engineVersion === '0.62.0', 'MapEngine public version is not synchronized with v0.62 capability-driven renderer', { engineVersion: report.engineVersion });
 
     const fallback = await collectRenderedPaths(page, '#stage');
     assert(fallback.main.length > 0, 'Ishod generated fallback paths are missing', fallback);

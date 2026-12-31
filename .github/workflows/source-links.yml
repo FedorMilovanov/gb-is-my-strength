@@ -14,8 +14,12 @@ on:
       - 'src/components/article-pilots/diotrophes/DiotrophesDraft.astro'
       - 'src/components/article-pilots/gill-context/GillContextSectionSourcesAndSeriesTail.astro'
       - 'src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionSummaryTitleAuto.astro'
+      - 'src/components/article-pilots/lawson/sourceRegistry.ts'
       - 'src/components/baptisty-rossii/BaptistyRossiiNochNaKureBody.astro'
       - 'src/components/baptisty-rossii/BaptistyRossiiYuzhnayaShtundaBody.astro'
+      - 'src/content/articles/kod-da-vinchi.mdx'
+      - 'src/content/articles/otstuplenie-ot-very-iuda-evreyam-6.mdx'
+      - 'src/content/articles/otreklis-ot-hrista-istoriya-cerkvi.mdx'
       - 'data/diotrophes-wave11-faithful-witness-sources.json'
   pull_request:
     paths:

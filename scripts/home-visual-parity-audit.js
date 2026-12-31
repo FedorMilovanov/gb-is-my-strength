@@ -194,7 +194,7 @@ for (const legacyTitleSelector of ['.h-title-static', '.h-title-dash', '.h-title
 }
 
 const main = read('src/components/home/HomeMain.astro');
-must(main, '<main id="main-content" data-pagefind-body>', 'HomeMain semantic wrapper');
+must(main, '<main id="main-content" tabindex="-1" data-pagefind-body>', 'HomeMain semantic wrapper');
 must(main, '<div class="home-content">', 'HomeMain home-content wrapper');
 for (const component of [
   'HomeHero', 'ResumeMobile', 'Favorites', 'Directions', 'Publications',

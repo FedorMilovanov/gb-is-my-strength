@@ -136,6 +136,43 @@ engine.destroy()              // remove event listeners, stop tour
 
 ---
 
+## 2A. Capabilities contract (archetype + capabilities)
+
+`route.json` declares `archetype` (`route|political|thematic|territorial|overview`) and
+`capabilities` (subset of `stages|stories|layers|timeline|signature|interpretations|uncertainty|regions`).
+The runtime projects the route through the declared set — undeclared surfaces fail closed:
+their data never reaches the renderer. Declared-but-absent data fails the CI contract instead
+(`scripts/map-capabilities-contract-test.js`, `route.schema.json`, `scripts/validate-map-routes.js`).
+
+### `regions` capability (v0.62, E1 territories)
+
+Territory polygons for tribal allotments and kingdoms. Authored once in `route.json` as
+`regions: [...]`, rendered by the shared engine below routes and markers (`#me-regions`),
+filled at `fill-opacity:.42`, bordered (`kingdom` solid / `tribe` dashed), labeled in place.
+
+Authored shape per region:
+
+```json
+{
+  "id": "judah",                  // unique, kebab-case
+  "name": "Иуда",                 // shown as label (uppercase chip above the polygon)
+  "d": "M580,640 L570,700 ... Z", // closed M/L polygon only (shared grammar)
+  "tint": "judah",                // REGION_TINTS key (see scripts/lib/regions-grammar.js)
+  "labelPos": [560, 690],         // optional finite [x, y]
+  "labelSize": 6,                 // optional, (0, 64]; default 6
+  "badge": 1,                     // optional integer 1..12 (numbered chip above the label)
+  "border": "tribe",              // optional: "tribe" (default, dashed) | "kingdom" (solid)
+  "era": "divided"                // optional: "united" | "divided" (reserved for E2 eras)
+}
+```
+
+Single authority for the polygon grammar + palette: **`scripts/lib/regions-grammar.js`**
+(used by the sheet build, by `scripts/validate-map-routes.js`, and mirrored — with a
+non-throwing budget — by `karty/_engine/map-engine.js`). `publication.hub` and the withheld
+publication policy are NOT part of this contract.
+
+---
+
 ## 3. Map Coordinates System
 
 - Canvas: 1900×1430 logical units (W0×H0)

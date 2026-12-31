@@ -328,7 +328,12 @@
     body.home-page .h-mobile-nav {
       top: calc(62px + env(safe-area-inset-top, 0px));
       max-height: calc(100dvh - 62px - env(safe-area-inset-top, 0px));
-      background: color-mix(in srgb, var(--h-surface-solid) 94%, transparent);
+    }
+
+    /* The open sheet and header share an opaque surface over the hero. */
+    html:not(.dark) body.home-page .h-navbar:has(.h-mobile-menu-btn.is-open),
+    html:not(.dark) body.home-page .h-mobile-nav {
+      background: var(--h-surface-solid);
     }
 
     body.home-page .cp-backdrop {

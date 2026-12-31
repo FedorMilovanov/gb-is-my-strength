@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "sourceHead": "1f4e4bb593bf4749f843c283053a1c3be200a081",
+  "sourcePullRequest": 2613,
+  "ownership": "Harness-only handoff patch; product CSS remains owned by PR #2613.",
+  "patch": "audit/patches/pr2613-browser-contract-hardening.patch",
+  "patchApplyCheck": "PASS on the exact source head; patched files match the tested copies byte-for-byte",
+  "popup": {
+    "originalWithUnavailableWebKit": {
+      "exitCode": 0,
+      "reportedResult": "PASS",
+      "missingCoverage": "WebKit launch was SKIP"
+    },
+    "hardenedWithUnavailableWebKit": {
+      "exitCode": 1,
+      "reportedResult": "no PASS",
+      "measuredCombinations": "2/4",
+      "reason": "browser launch failure and incomplete coverage are failures"
+    },
+    "hardenedCandidateChromium": {
+      "exitCode": 0,
+      "reportedResult": "PASS (2/2 combinations)",
+      "touchTargets": "44x44 for every popup control",
+      "desktopTargets": "36x36 for every popup control",
+      "visibilityAndHitTesting": "all controls visible, in viewport, and hit-testable"
+    },
+    "nativeRouteNote": "The Gill article uses #gb-hl-selbar or #npW57SelectionToolbar, not the legacy #selection-share-popup. The legacy contract scopes its default to /rodosloviye/ and fails honestly if a native route is explicitly configured without the legacy popup."
+  },
+  "routeMatrix": {
+    "originalNegativeOverflow": {
+      "exitCode": 1,
+      "route": "/izbrannoe/",
+      "signedOverflow": -15,
+      "reason": "old assertion incorrectly required signed overflow === 0"
+    },
+    "hardenedNegativeOverflow": {
+      "exitCode": 0,
+      "reportedResult": "PASS (12/12 route/viewport rows)",
+      "signedOverflow": -15,
+      "classification": "negative signed overflow is not positive page overflow"
+    },
+    "hardenedPositiveOverflowFixture": {
+      "exitCode": 1,
+      "signedOverflow": [1232, 976],
+      "classification": "positive page overflow remains a failure"
+    }
+  },
+  "atlas": {
+    "hardenedCandidateChromium": {
+      "exitCode": 0,
+      "reportedResult": "PASS with 1 owner-decision warning (2/2 combinations)",
+      "coverageAccounting": "launch failures and incomplete viewport coverage cannot produce PASS"
+    }
+  },
+  "logs": "logs/ in this evidence directory"
+}

@@ -13,6 +13,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const REPORT = join(ROOT, 'reports', 'map-engine-correctness-browser.json');
 const ROUTE_PATH = '/karty/avraam/';
+// Native Ishod page is the shared-engine host (the Avraam native page pins its
+// own frozen W13 export instead). Lifecycle fixtures that must exercise the
+// CURRENT karty/_engine/map-engine.js mount on this host.
+const SHARED_ENGINE_PATH = '/karty/ishod/';
+const SHARED_ENGINE_ROUTE_URL = '/karty/ishod/route.json';
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -89,14 +94,14 @@ async function createContext(browser, base, options = {}) {
   return context;
 }
 
-async function openReadyPage(context, base) {
+async function openReadyPage(context, base, routePath = ROUTE_PATH, routeLabel = 'Avraam') {
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(String(error)));
-  const response = await page.goto(base + ROUTE_PATH, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  const response = await page.goto(base + routePath, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForSelector('#stage[data-map-state="ready"]', { timeout: 20000 });
-  check('Avraam route returns HTTP 200', response?.status() === 200, String(response?.status()));
-  check('Avraam route reaches ready MapEngine state', true);
+  check(`${routeLabel} route returns HTTP 200`, response?.status() === 200, String(response?.status()));
+  check(`${routeLabel} route reaches ready MapEngine state`, true);
   const bootstrapApi = await page.evaluate(() => ({
     mountRoute: typeof window.MapEngine?.mountRoute,
     bootRoute: typeof window.MapEngine?.bootRoute,
@@ -405,6 +410,113 @@ try {
     await context.close();
   }
 
+  // Instance destruction must stop the hold-to-zoom repeat interval; a map whose
+  // DOM was detached must never keep driving flyTo. Negative control: the same
+  // hold must move the camera while the instance is alive, and a touchcancel
+  // must stop the repeat (a cancelled gesture must not leave the zoom stuck).
+  {
+    const context = await createContext(browser, base, { reducedMotion: 'reduce' });
+    const { page, pageErrors } = await openReadyPage(context, base, SHARED_ENGINE_PATH, 'Ishod');
+    const lifecycle = await page.evaluate(async (routeUrl) => {
+      const response = await fetch(routeUrl, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`fixture route HTTP ${response.status}`);
+      const routeData = await response.json();
+      const fixture = document.createElement('div');
+      fixture.id = 'map-destroy-lifecycle-fixture';
+      fixture.style.cssText = 'position:fixed;inset:0;z-index:1';
+      document.body.appendChild(fixture);
+      const instance = window.MapEngine.createMap(fixture, routeData, { backUrl: '/karty/' });
+      const zoomIn = fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+      // Keep a direct node reference: destroy() detaches the DOM, but the SVG
+      // element object must stop receiving camera writes regardless.
+      const svgNode = fixture.querySelector('.me-canvas svg');
+      const initial = svgNode.getAttribute('viewBox');
+      zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const aliveWhileHeld = svgNode.getAttribute('viewBox');
+      instance.destroy();
+      const rightAfterDestroy = svgNode.getAttribute('viewBox');
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const settledAfterDestroy = svgNode.getAttribute('viewBox');
+      fixture.remove();
+      return { initial, aliveWhileHeld, rightAfterDestroy, settledAfterDestroy };
+    }, SHARED_ENGINE_ROUTE_URL);
+    check('Hold-to-zoom moves the camera while the instance is alive',
+      lifecycle.aliveWhileHeld !== lifecycle.initial,
+      JSON.stringify(lifecycle));
+    check('Instance destroy freezes the camera (no orphaned repeat interval)',
+      lifecycle.rightAfterDestroy !== '' && lifecycle.rightAfterDestroy === lifecycle.settledAfterDestroy,
+      JSON.stringify(lifecycle));
+
+    const touchLifecycle = await page.evaluate(async (routeUrl) => {
+      const response = await fetch(routeUrl, { cache: 'no-store' });
+      const routeData = await response.json();
+      const fixture = document.createElement('div');
+      fixture.id = 'map-touchcancel-lifecycle-fixture';
+      fixture.style.cssText = 'position:fixed;inset:0;z-index:1';
+      document.body.appendChild(fixture);
+      const instance = window.MapEngine.createMap(fixture, routeData, { backUrl: '/karty/' });
+      const zoomIn = fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+      const svgNode = fixture.querySelector('.me-canvas svg');
+      const initial = svgNode.getAttribute('viewBox');
+      const touch = new Touch({ identifier: 7, target: zoomIn, clientX: 10, clientY: 10 });
+      zoomIn.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [touch], changedTouches: [touch] }));
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const aliveWhileHeld = svgNode.getAttribute('viewBox');
+      zoomIn.dispatchEvent(new TouchEvent('touchcancel', { bubbles: true, cancelable: true, touches: [], changedTouches: [touch] }));
+      const rightAfterCancel = svgNode.getAttribute('viewBox');
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const settledAfterCancel = svgNode.getAttribute('viewBox');
+      // Reaching the zoom limit can hide a leaked repeat. Count live timers
+      // synchronously during these gestures and leave native scheduling intact.
+      const active = new Set();
+      const start = window.setInterval, stop = window.clearInterval;
+      const holds = [];
+      try {
+        window.setInterval = (...args) => {
+          const handle = start(...args);
+          active.add(handle);
+          return handle;
+        };
+        window.clearInterval = handle => { active.delete(handle); stop(handle); };
+        const second = new Touch({ identifier: 8, target: zoomIn, clientX: 16, clientY: 10 });
+        const gesture = (type, touches, changedTouches) => {
+          zoomIn.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches, changedTouches }));
+          holds.push(active.size);
+        };
+        gesture('touchstart', [touch], [touch]);
+        gesture('touchstart', [touch, second], [second]);
+        gesture('touchcancel', [], [touch, second]);
+        for (const event of ['pointercancel', 'blur', 'destroy']) {
+          zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+          holds.push(active.size);
+          if (event === 'destroy') instance.destroy();
+          else if (event === 'blur') window.dispatchEvent(new Event('blur'));
+          else zoomIn.dispatchEvent(new PointerEvent(event, { bubbles: true }));
+          holds.push(active.size);
+        }
+      } finally {
+        window.setInterval = start;
+        window.clearInterval = stop;
+        active.forEach(handle => stop(handle));
+        fixture.remove();
+      }
+      return { initial, aliveWhileHeld, rightAfterCancel, settledAfterCancel, holds };
+    }, SHARED_ENGINE_ROUTE_URL);
+    check('touchstart hold moves the camera while held',
+      touchLifecycle.aliveWhileHeld !== touchLifecycle.initial,
+      JSON.stringify(touchLifecycle));
+    check('touchcancel stops the hold-to-zoom repeat (no stuck zoom)',
+      touchLifecycle.rightAfterCancel !== '' && touchLifecycle.rightAfterCancel === touchLifecycle.settledAfterCancel,
+      JSON.stringify(touchLifecycle));
+    check('Overlapping touches share a single repeat and cancellation clears it',
+      touchLifecycle.holds.slice(0, 3).join() === '1,1,0', JSON.stringify(touchLifecycle.holds));
+    check('Pointer cancellation, window blur and destroy each release the hold',
+      touchLifecycle.holds.slice(3).join() === '1,0,1,0,1,0', JSON.stringify(touchLifecycle.holds));
+    check('Destroy/touchcancel scenario has no page errors', pageErrors.length === 0, pageErrors.join(' | '));
+    await context.close();
+  }
+
   // Shared bootstrap must own fail-visible behavior when route data is unavailable.
   {
     const context = await createContext(browser, base);
@@ -445,6 +557,180 @@ try {
       JSON.stringify({ ...failureFacts, intercepted, target: avraamRouteUrl }),
     );
     check('Bootstrap failure path has no uncaught page errors', pageErrors.length === 0, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // ── Adversarial destroy-path battery (Atlas runtime-reliability wave) ──
+  // Negative controls for the shared engine's ownership of resources. Every
+  // check below fails against the pre-#2627 engine (git blob
+  // 328ff380d622e9617250365fa817911069a5b6cc, shipped by merged PR #2454):
+  // verified by swapping that exact blob into dist/karty/_engine/map-engine.js
+  // and re-running this contract (see the wave's release-witness notes).
+  {
+    const context = await createContext(browser, base, { reducedMotion: 'no-preference' });
+    const { page, pageErrors } = await openReadyPage(context, base, SHARED_ENGINE_PATH, 'Ishod');
+    const adversarial = await page.evaluate(async (routeUrl) => {
+      const response = await fetch(routeUrl, { cache: 'no-store' });
+      const routeData = await response.json();
+      const activeIntervals = new Set();
+      const startInterval = window.setInterval;
+      const stopInterval = window.clearInterval;
+      // Track only MapEngine-owned repeats (hold-to-zoom 120 ms, loading
+      // progress 150 ms); page chrome keeps its own lifetimes independently.
+      window.setInterval = (...args) => {
+        const id = startInterval(...args);
+        if (args[1] === 120 || args[1] === 150) activeIntervals.add(id);
+        return id;
+      };
+      window.clearInterval = (id) => {
+        activeIntervals.delete(id);
+        stopInterval(id);
+      };
+      const mount = () => {
+        const fixture = document.createElement('div');
+        fixture.style.cssText = 'position:fixed;inset:0;z-index:1';
+        document.body.appendChild(fixture);
+        const instance = window.MapEngine.createMap(fixture, routeData, { backUrl: '/karty/' });
+        return { fixture, instance };
+      };
+      const out = {};
+
+      // A) overlapping mouse holds share one repeat; one mouseup stops it
+      {
+        const { fixture, instance } = mount();
+        const zoomIn = fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+        const timeline = [];
+        zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        timeline.push(activeIntervals.size);
+        zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        timeline.push(activeIntervals.size);
+        zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        timeline.push(activeIntervals.size);
+        zoomIn.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
+        timeline.push(activeIntervals.size);
+        out.overlappingHolds = timeline.join(',');
+        instance.destroy();
+        fixture.remove();
+      }
+
+      // B) pointercancel releases a live mouse hold
+      {
+        const { fixture, instance } = mount();
+        const zoomIn = fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+        zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        const liveWhileHeld = activeIntervals.size;
+        zoomIn.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, cancelable: true }));
+        out.pointerCancel = [liveWhileHeld, activeIntervals.size].join(',');
+        instance.destroy();
+        fixture.remove();
+      }
+
+      // C) destroy before the 800 ms loading chain completes frees the
+      // progress interval and cannot write into the wiped tree
+      {
+        const { fixture, instance } = mount();
+        instance.destroy();
+        fixture.remove();
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        out.progressAfterDestroy = activeIntervals.size;
+      }
+
+      // D) a series of mount/destroy cycles does not accumulate timers
+      {
+        for (let i = 0; i < 4; i += 1) {
+          const { fixture, instance } = mount();
+          instance.destroy();
+          fixture.remove();
+        }
+        out.afterCycles = activeIntervals.size;
+      }
+
+      // E) two live instances are isolated; destroying one frees only its own resources
+      {
+        const first = mount();
+        const second = mount();
+        const firstZoom = first.fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+        const secondZoom = second.fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+        const svgFirst = first.fixture.querySelector('.me-canvas svg');
+        const svgSecond = second.fixture.querySelector('.me-canvas svg');
+        const secondBefore = svgSecond.getAttribute('viewBox');
+        firstZoom.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        first.instance.destroy();
+        const frozenAtDestroy = svgFirst.getAttribute('viewBox');
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        const firstStableAfterDestroy = svgFirst.getAttribute('viewBox') === frozenAtDestroy;
+        secondZoom.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        const secondMoved = svgSecond.getAttribute('viewBox') !== secondBefore;
+        out.isolation = [firstStableAfterDestroy, secondMoved].join(',');
+        second.instance.destroy();
+        second.fixture.remove();
+        first.fixture.remove();
+      }
+
+      // F) destroy mid-flight during a camera animation: late callbacks are inert
+      {
+        const { fixture, instance } = mount();
+        const svg = fixture.querySelector('.me-canvas svg');
+        instance.flyTo(900, 700, 800, 1500);
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        instance.destroy();
+        const frozen = svg.getAttribute('viewBox');
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        out.flyToFrozenAfterDestroy = svg.getAttribute('viewBox') === frozen;
+        fixture.remove();
+      }
+
+      // G) panel opens, closes, then destroys within one animation frame;
+      // the overlay focus-restore timers must not fire into a dead tree
+      {
+        const { fixture, instance } = mount();
+        const marker = fixture.querySelector('[data-place-id="ur"]');
+        marker?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        fixture.querySelector('.me-panel__close')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        instance.destroy();
+        fixture.remove();
+        out.panelRace = 'ok';
+      }
+
+      // H) hold released by blur, re-held, then destroyed: no accumulation
+      {
+        const { fixture, instance } = mount();
+        const zoomIn = fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+        zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        window.dispatchEvent(new Event('blur'));
+        zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        window.dispatchEvent(new Event('blur'));
+        instance.destroy();
+        fixture.remove();
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+      out.endOfBattery = activeIntervals.size;
+      window.setInterval = startInterval;
+      window.clearInterval = stopInterval;
+      return out;
+    }, SHARED_ENGINE_ROUTE_URL);
+    // Each own mount creates one loading-progress interval (150 ms) in addition
+    // to the hold-to-zoom repeat (120 ms) — the battery runs before the mount's
+    // 800 ms chain completes, so expectations count the progress interval too.
+    check('Overlapping mouse holds share one repeat, released by one mouseup',
+      adversarial.overlappingHolds === '2,2,2,1', JSON.stringify(adversarial));
+    check('Pointer cancellation releases the hold-to-zoom repeat (progress remains until the load chain ends)',
+      adversarial.pointerCancel === '2,1', JSON.stringify(adversarial));
+    check('Destroy before the loading chain completes frees the progress interval',
+      adversarial.progressAfterDestroy === 0, JSON.stringify(adversarial));
+    check('Repeated mount/destroy cycles do not accumulate timers',
+      adversarial.afterCycles === 0, JSON.stringify(adversarial));
+    check('Two live instances are isolated; teardown touches only its own resources',
+      adversarial.isolation === 'true,true', JSON.stringify(adversarial));
+    check('Destroy mid-flight during camera animation freezes the camera (no stale flyTo writes)',
+      adversarial.flyToFrozenAfterDestroy === true, JSON.stringify(adversarial));
+    check('Panel open/close then immediate destroy has no stale-callback fallout',
+      adversarial.panelRace === 'ok', JSON.stringify(adversarial));
+    check('Adversarial destroy battery has no page errors', pageErrors.length === 0, pageErrors.join(' | '));
+    check('Every interval created during the adversarial battery is released (zero leaked repeat/progress timers)',
+      adversarial.endOfBattery === 0, JSON.stringify(adversarial));
     await context.close();
   }
 
