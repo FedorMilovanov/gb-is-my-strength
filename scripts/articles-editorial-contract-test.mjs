@@ -15,9 +15,13 @@ function card(item) {
   return `<li class="h-article-card"><a class="articles-entry" data-catalog-${item.type === 'series' ? 'series' : 'route'}="${item.url}" href="${item.url}"><h3>${escape(item.title)}</h3><div class="h-article-meta">${item.type === 'article' ? `<span data-catalog-role="${role.kind}">${role.label}</span>` : ''}<span class="h-meta-time">${item.readTime} мин</span></div><p class="h-article-abstract">${escape(item.description)}</p></a></li>`;
 }
 function fixture() {
-  return `<!doctype html><html lang="ru"><head><title>Статьи</title><link rel="canonical" href="https://gospod-bog.ru/articles/"><meta property="og:image:alt" content="Библиотека"><meta name="twitter:image:alt" content="Библиотека">${[1, 2, 3, 4].map((i) => `<link rel="preload" as="font" href="/font-${i}.woff2">`).join('')}<link rel="preload" as="font" href="/fonts/SourceSans3/sourcesans3-cyrillic-600.woff2"><link rel="preload" as="font" href="/fonts/Lora/lora-latin-400.woff2"><script type="application/ld+json">{"@graph":[{"@type":"CollectionPage"},{"@type":"BreadcrumbList"}]}</script><script data-gb-search-bootstrap></script></head><body><a class="skip-link" href="#main-content">Содержание</a><div class="articles-edition"><header class="ae-masthead"><nav class="ae-masthead__nav"><a href="/articles/" aria-current="page">Статьи</a></nav><button data-articles-theme>Тема</button></header><div id="mobileChromePage"></div><main id="main-content"><h1>Статьи</h1><section data-catalog-source="search-manifest+page-ownership"><p class="articles-count"><strong>2</strong> материала<span>1 серия и сборник</span></p><nav data-catalog-topics><a href="#topic">Другие материалы <span class="articles-topic-count">2</span></a><a href="#catalog-series">Серии и сборники</a></nav><section class="articles-topic" aria-labelledby="topic"><h3 id="topic">Другие материалы</h3>${[article, featured].map(card).join('')}</section><section id="catalog-series">${card(series)}</section></section><ul><li class="h-article-card"><a class="articles-entry" data-catalog-featured-repeat="/articles/kod-da-vinchi/" href="/articles/kod-da-vinchi/"><img src="/images/curated.webp" alt="Иллюстрация рекомендации" width="160" height="108">Редакционный выбор</a></li></ul></main></div></body></html>`;
+  return `<!doctype html><html lang="ru"><head><title>Статьи</title><link rel="canonical" href="https://gospod-bog.ru/articles/"><meta property="og:image:alt" content="Библиотека"><meta name="twitter:image:alt" content="Библиотека">${[1, 2, 3, 4].map((i) => `<link rel="preload" as="font" href="/font-${i}.woff2">`).join('')}<link rel="preload" as="font" href="/fonts/SourceSans3/sourcesans3-cyrillic-600.woff2"><link rel="preload" as="font" href="/fonts/Lora/lora-latin-400.woff2"><script type="application/ld+json">{"@graph":[{"@type":"CollectionPage"},{"@type":"BreadcrumbList"}]}</script><script data-gb-search-bootstrap></script></head><body><a class="skip-link" href="#main-content">Содержание</a><div class="articles-edition"><header class="ae-masthead"><nav class="ae-masthead__nav"><a href="/articles/" aria-current="page">Статьи</a></nav><button data-articles-theme>Тема</button></header><div id="mobileChromePage"></div><main id="main-content"><h1>Статьи</h1><nav class="articles-hero-links"><a href="/map/">Атлас исследований</a></nav><section data-catalog-source="search-manifest+page-ownership"><p class="articles-count"><strong>2</strong> материала<span>1 серия и сборник</span></p><nav data-catalog-topics><a href="#topic">Другие материалы <span class="articles-topic-count">2</span></a><a href="#catalog-series">Серии и сборники</a></nav><section class="articles-topic" aria-labelledby="topic"><h3 id="topic">Другие материалы</h3>${[article, featured].map(card).join('')}</section><section id="catalog-series">${card(series)}</section></section><ul><li class="h-article-card"><a class="articles-entry" data-catalog-featured-repeat="/articles/kod-da-vinchi/" href="/articles/kod-da-vinchi/"><img src="/images/curated.webp" alt="Иллюстрация рекомендации" width="160" height="108">Редакционный выбор</a></li></ul></main></div></body></html>`;
 }
 const inspect = (html = fixture(), options = {}) => inspectCatalogHtml(html, { manifest, ownership, ...options });
+
+test('Atlas accepts a visible label next to a decorative icon', () => {
+  inspect(fixture().replace('>Атлас исследований</a>', '><svg aria-hidden="true"><title>Карта</title></svg><span>Атлас исследований</span></a>'));
+});
 
 test('image budget separates the raw no-JS telemetry pixel from the one rendered cover', () => {
   const cover = { url: 'https://catalog.invalid/images/curated.webp', bytes: 12345 }, pixel = { url: 'https://mc.yandex.ru/watch/123', bytes: 0 };
@@ -77,6 +81,13 @@ for (const [name, from, to, message] of [
   ['compressed em-dash word boundary', '— 30 409', '—30 409', /Title drift/],
   ['changed abstract', escape(article.description), 'Другое описание', /Description drift/],
   ['changed href', 'href="/articles/original/"', 'href="/wrong/"', /href mismatch/],
+  ['focused Atlas instead of canonical route', 'href="/map/"', 'href="/map/?focus=abc"', /canonical Atlas link/],
+  ['unlabelled Atlas link', '>Атлас исследований</a>', '></a>', /visible label/],
+  ['hidden Atlas label', '>Атлас исследований</a>', '><span hidden>Атлас исследований</span></a>', /visible label/],
+  ['SVG title as Atlas label', '>Атлас исследований</a>', '><svg aria-hidden="true"><title>Атлас исследований</title></svg></a>', /visible label/],
+  ['aria-hidden Atlas label', '>Атлас исследований</a>', '><span aria-hidden="true">Атлас исследований</span></a>', /visible label/],
+  ['hidden Atlas navigation', '<nav class="articles-hero-links">', '<nav hidden class="articles-hero-links">', /visible label/],
+  ['wrong Atlas label', '>Атлас исследований</a>', '>Карта</a>', /visible label/],
   ['changed catalog kind', 'data-catalog-route="/articles/original/"', 'data-catalog-series="/articles/original/"', /kind changed/],
   ['role label promotion', 'Автор-редактор: Фёдор Милованов', 'Автор: Фёдор Милованов', /Role label drift/],
   ['role kind promotion', 'data-catalog-role="author-editor"', 'data-catalog-role="author"', /Role kind drift/],
@@ -132,7 +143,7 @@ test('CLI fails closed on unknown, duplicate, missing and malformed options', ()
 });
 
 test('actual PDF pagination logic rejects split entries and orphan section headings without requiring a PDF dependency', () => {
-  const result = spawnSync('python3', [fileURLToPath(new URL('./lib/articles-print-pdf.py', import.meta.url)), '--self-test'], { encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+  const result = spawnSync(process.platform === 'win32' ? 'python' : 'python3', [fileURLToPath(new URL('./lib/articles-print-pdf.py', import.meta.url)), '--self-test'], { encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
   assert.equal(result.status, 0, result.stderr || result.error?.message);
   for (const witness of ['PASS actual-PDF pagination logic', 'section-heading/first-entry negatives', 'repeated metadata', 'measured paper-fit scaling']) assert.ok(result.stdout.includes(witness), `Missing PDF regression witness: ${witness}`);
 });

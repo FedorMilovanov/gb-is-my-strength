@@ -19,6 +19,16 @@ export const attribute = (node, name) => node.attrs?.find((a) => a.name === name
 export const hasClass = (node, name) => (attribute(node, 'class') || '').split(/\s+/).includes(name);
 export function descendants(node) { return (node.childNodes || []).flatMap((child) => [child, ...descendants(child)]); }
 export function text(node) { return node?.nodeName === '#text' ? node.value : (node?.childNodes || []).map(text).join(''); }
+// Exclude non-label subtrees without changing the general editorial text projection.
+// Computed visibility and the accessible name are checked in the browser.
+function hidesLabel(node) {
+  return attribute(node, 'hidden') !== undefined || attribute(node, 'inert') !== undefined ||
+    attribute(node, 'aria-hidden')?.trim().toLowerCase() === 'true';
+}
+function labelText(node) {
+  if (hidesLabel(node) || ['svg', 'title', 'template', 'script', 'style'].includes(node.tagName)) return '';
+  return node.nodeName === '#text' ? node.value : (node.childNodes || []).map(labelText).join('');
+}
 export function parseCatalogArguments(argv, valueNames, flagNames = []) {
   const result = {};
   for (const arg of argv) {
@@ -167,6 +177,13 @@ export function inspectCatalogHtml(html, { manifest, ownership, baselineHtml, ed
     assert.equal(count((n) => attribute(n, 'data-gb-search-bootstrap') !== undefined), 1, 'Exactly one search bootstrap');
     assert.equal(count((n) => attribute(n, 'data-articles-theme') !== undefined), 1, 'Exactly one catalog theme adapter');
     assert.equal(count((n) => ['hNavbar', 'hMobileNav', 'themeToggle', 'hScrollTop'].includes(attribute(n, 'id'))), 0, 'Competing legacy chrome');
+    // Focused links in individual articles carry a query string blocked by the default robots rule.
+    const atlas = nodes.filter((n) => n.tagName === 'a' && attribute(n, 'href') === '/map/' && hasClass(n.parentNode, 'articles-hero-links'));
+    assert.equal(atlas.length, 1, 'Expected one canonical Atlas link in catalog navigation');
+    for (let parent = atlas[0].parentNode; parent; parent = parent.parentNode) {
+      assert.ok(!hidesLabel(parent), 'Atlas link needs a visible label in visible navigation');
+    }
+    assert.equal(normalize(labelText(atlas[0])), 'Атлас исследований', 'Atlas link needs a visible label');
     const active = nodes.filter((n) => n.tagName === 'a' && attribute(n, 'aria-current') !== undefined);
     assert.equal(active.length, 1, 'Exactly one active edition section');
     assert.equal(attribute(active[0], 'href'), '/articles/', 'Active section is not articles');

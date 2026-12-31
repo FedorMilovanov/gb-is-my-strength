@@ -195,6 +195,15 @@ try {
         report.assets.push({ url: image, status: response.status(), bytes: (await response.body()).length });
       }
     }
+    const atlas = page.locator('.articles-hero-links').getByRole('link', { name: 'Атлас исследований', exact: true });
+    assert.equal(await atlas.count(), 1);
+    assert.ok(await atlas.isVisible());
+    assert.equal((await atlas.innerText()).replace(/\s+/gu, ' ').trim(), 'Атлас исследований');
+    assert.equal(await atlas.getAttribute('href'), '/map/');
+    await atlas.click();
+    await page.waitForURL(origin + '/map/', { waitUntil: 'domcontentloaded' });
+    assert.equal(page.url(), origin + '/map/');
+    item.atlas = page.url();
     // NEWS no longer owns a catalog primary item: follow the explicit site exit.
     await page.goto(origin + '/journal/', { waitUntil: 'networkidle' }); await page.locator('.je-masthead__home').click(); await page.waitForURL((url) => url.pathname === '/'); await page.locator('.h-nav-links a[href="/articles/"]').click(); await page.waitForURL('**/articles/'); await page.locator('[data-catalog-route]').first().click(); await page.waitForURL((url) => url.pathname !== '/articles/'); assert.ok(await page.locator('h1').isVisible()); item.publication = page.url(); await page.goBack({ waitUntil: 'networkidle' }); assert.equal(new URL(page.url()).pathname, '/articles/'); assert.equal(await page.locator('[data-catalog-route],[data-catalog-series]').count(), expected.length); await page.goForward({ waitUntil: 'networkidle' }); assert.equal(page.url(), item.publication); await page.goBack({ waitUntil: 'networkidle' }); assert.equal(new URL(page.url()).pathname, '/articles/'); await page.goBack({ waitUntil: 'networkidle' }); assert.equal(new URL(page.url()).pathname, '/'); await page.goBack({ waitUntil: 'networkidle' }); assert.equal(new URL(page.url()).pathname, '/journal/'); item.nativeBackForwardRoundTrip = true;
   }); } finally { await context.close(); }
