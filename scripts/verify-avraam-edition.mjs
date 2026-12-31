@@ -59,6 +59,8 @@ assert.deepEqual([study.images.length, study.detail.length, study.rows.length, s
 for (const asset of [study.base, ...study.images, ...study.detail, ...study.rows.map(row => row.src)]) {
   assert(asset.startsWith(base) && entries[asset.slice(base.length)], 'Missing local plate in W13 manifest');
 }
+const plate = readFileSync(join(folder, registry.package, study.base.slice(base.length)), 'utf8');
+assert.doesNotMatch(plate, /sodomRange|погрешност[^<]*25\s*км/iu, 'Unsupported regional radius in SVG');
 const route = JSON.parse(readFileSync(join(folder,registry.package,routeFile), 'utf8'));
 // The three OpenBible regions supply a representative point, not a 25 km
 // error radius. Cover the evidence shown both in the dossier and on the map.

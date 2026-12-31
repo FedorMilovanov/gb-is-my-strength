@@ -59,7 +59,7 @@ function attachEdition(map, data, study) {
   let context=document.createElement('h2');context.textContent='Исторический контекст';dlg.append(context)
   for(const q of data.backgroundReading){const d=document.createElement('details'),head=document.createElement('summary'),p=document.createElement('p');head.textContent=q.n+' · '+q.per;p.textContent=q.d;d.append(head,p);dlg.append(d)}
   for(const p of data.places)sites.add(new Option(p.name,p.id))
-  sites.onchange=()=>{if(sites.value==="versions")compare("ur");else if(sites.value)map.open(sites.value);sites.selectedIndex=0}
+  sites.onchange=()=>{if(sites.value==="versions")compare("ur",sites);else if(sites.value)map.open(sites.value);sites.selectedIndex=0}
   function closeDossier(){if(main.querySelector('.me-panel--open'))map.close()}
   area.onchange=()=>{endJourney();leaveComparison();if(main.dataset.activeStory!=='main')map.setStory('main');else closeDossier();let [x,y,w,h]=[[950,715,1900,1430],[1280,694,1050,900],[680,937,396,334],[349,1110,630,435],[525,1130,440,390]][area.selectedIndex];map.flyTo(x,y,Math.max(w,h*main.clientWidth/main.clientHeight),450)}
   if(innerWidth<=560)area.selectedIndex=2
@@ -177,7 +177,7 @@ function attachEdition(map, data, study) {
    'Узнав о пленении Лота, Аврам собирает своих людей и идёт в погоню.',
    'В рассказе Хова находится к северу от Дамаска. Её положение спорно.',
    'В знойный час Авраам сидит у входа в шатёр. Здесь начинается встреча с тремя путниками.',
-   'Теперь повествование следует за Лотом. Вечером у ворот Содома он встречает двух ангелов.',
+   'Вечером у ворот Содома Лот встречает двух ангелов. Здесь показана южная версия. Точное место неизвестно.',
    'К восходу солнца Лот достигает Цоара.',
    'В рассказе появляется Авимелех, царь Герара.',
    'У колодца Авраам и Авимелех скрепляют клятвой свой договор.',
@@ -351,7 +351,10 @@ function attachEdition(map, data, study) {
   }
   new MutationObserver(resizeLocator).observe(camera,{attributes:true,attributeFilter:['viewBox']})
   new ResizeObserver(resizeLocator).observe(main)
-  function compare(id){
+  const versions=document.querySelector('#versions')
+  let comparisonOpener=sites
+  function compare(id,opener){
+   if(opener)comparisonOpener=opener
    endJourney();closeDossier()
    if(main.dataset.activeStory!=='main')map.setStory('main')
    tray.hidden=false
@@ -360,12 +363,17 @@ function attachEdition(map, data, study) {
    reading.replaceChildren()
    p.readings.forEach((q,i)=>reading.add(new Option((i+1)+' · '+displayReading(q),String(i))))
    drawReading()
+   if(opener)target.focus({preventScroll:true})
   }
   function leaveComparison(){if(!tray.hidden&&area.selectedIndex===5)area.selectedIndex=0;tray.hidden=true;overlay.replaceChildren()}
-  document.querySelector('#versions').onclick=()=>compare('ur')
+  versions.onclick=()=>compare('ur',versions)
   target.onchange=()=>compare(target.value)
   reading.onchange=drawReading
-  document.querySelector('#leave').onclick=()=>{leaveComparison();area.selectedIndex=0;area.onchange()}
+  document.querySelector('#leave').onclick=()=>{
+   leaveComparison();area.selectedIndex=0;area.onchange()
+   const opener=comparisonOpener.getClientRects().length?comparisonOpener:sites
+   opener.focus({preventScroll:true})
+  }
   area.addEventListener('change',leaveComparison)
   sites.addEventListener('input',leaveComparison)
   main.addEventListener('click',e=>{if(e.target.closest('.me-story-chip,[data-zoom=reset],[data-place-id]'))leaveComparison()},true)

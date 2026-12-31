@@ -29,4 +29,7 @@ const study = {
 };
 assert.equal(study.corpus.projection.mapId, 'avraam');
 assert.deepEqual([study.images.length, study.detail.length, study.rows.length], [8, 8, 13]);
+// Retain the original catalogue and point it at the research-corrected plate.
+assert.equal(study.base, '/karty/avraam/atlas-w13/base-b072eb98a7106298.svg');
+study.base = '/karty/avraam/atlas-w13/base-316367859fe58e27.svg';
 process.stdout.write(JSON.stringify(study) + '\n');

@@ -407,6 +407,54 @@ try {
     await context.close();
   }
 
+  // Exercise the real southern and northern regional readings, then the
+  // separate SVG used by event 13. A DOM hit alone does not determine the
+  // dossier opened when two transparent touch targets overlap.
+  {
+    const context = await createContext(browser, base, { viewport: { width: 1160, height: 730 }, reducedMotion: 'reduce' });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    await page.locator('#versions').click();
+    check('Comparison receives keyboard focus', await page.evaluate(() => document.activeElement?.id === 'target'));
+    await page.selectOption('#target', 'sodom');
+    await page.setViewportSize({ width: 320, height: 320 });
+    for (const index of [0, 2]) {
+      await page.selectOption('#reading', { index });
+      await page.locator('#citation').click();
+      const evidence = await page.locator('#evidence').innerText();
+      check('Sodom reading ' + index + ' cites its source without a fabricated radius',
+        evidence.includes('OpenBible') && /област/iu.test(evidence) && !/25\s*км/iu.test(evidence));
+      await page.keyboard.press('Escape');
+    }
+    check('Comparison retains usable targets in a short viewport', await page.evaluate(() =>
+      [...document.querySelectorAll('#compare button, #compare select, .me-zoom button, .me-layers__summary, .me-theme-btn, .me-search')].every(node => {
+        const r = node.getBoundingClientRect();
+        return r.height >= 44 && r.width >= 44 && node.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      })));
+    await page.locator('#leave').click();
+    check('Closing comparison returns focus to the visible dossier selector',
+      await page.evaluate(() => document.activeElement?.id === 'sites'));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('#sequence').click();
+    await page.locator('#steps section .start').nth(5).click();
+    await page.locator('#next').click();
+    await page.waitForTimeout(300);
+    const stop = await page.evaluate(() => {
+      const r = document.querySelector('[data-stop] .me-marker-dot')?.getBoundingClientRect();
+      return {id: document.querySelector('#stage').dataset.travel, x:r?.x + r?.width / 2, y:r?.y + r?.height / 2,
+        legacy: !!document.querySelector('#sodomRange'), caption: document.querySelector('#brief').textContent};
+    });
+    check('Sodom journey shows a qualified region without a numeric ellipse',
+      stop.id === 'sodom' && !stop.legacy && stop.caption.includes('южная версия'), JSON.stringify(stop));
+    if (Number.isFinite(stop.x) && Number.isFinite(stop.y)) {
+      await page.mouse.click(stop.x, stop.y);
+      await page.locator('.me-panel--open').waitFor();
+      check('Overlapping touch targets open Sodom at its reference location',
+        (await page.locator('.me-panel--open .me-panel__name').innerText()).includes('Содом'));
+    } else check('Sodom reference is reachable', false, JSON.stringify(stop));
+    check('Comparison and Sodom journey have no page errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
   // At the minimum supported width, a waypoint plate can miss the edge
   // by a few pixels. Check the real painted names after entering overview.
   {

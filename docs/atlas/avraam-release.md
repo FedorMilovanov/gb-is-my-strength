@@ -19,10 +19,10 @@
 git show b63e1ae1a5868409aa8c7916795f01447f73daf9:public/karty/avraam/atlas-w13/66c6ad36a9d15d33-map-engine.js | \
   node scripts/extract-avraam-w13-study.mjs > /tmp/avraam-study.json
 sha256sum /tmp/avraam-study.json
-cmp /tmp/avraam-study.json public/karty/avraam/atlas-w13/study-2fb4603e69143e1e.json
+cmp /tmp/avraam-study.json public/karty/avraam/atlas-w13/study-95fd63562aba33aa.json
 ```
 
-Контрольная сумма данных `2fb4603e69143e1e3e9738bc53d4923c0e8c0d1e11603015c54e136e7e69e285`. В набор входят 153 профиля, 56 сечений, 13 иллюстраций, 10 экспонатов, ссылки на основы и научный корпус. Старый `scripts/export-avraam-w13-photo-index.mjs` нужен только для воспроизведения истории.
+Контрольная сумма данных `95fd63562aba33aa5426da88a1549e43a9ae36ffee2c260f1e74555d0e8efd2e`. В набор входят 153 профиля, 56 сечений, 13 иллюстраций, 10 экспонатов, ссылки на основы и научный корпус. Старый `scripts/export-avraam-w13-photo-index.mjs` нужен только для воспроизведения истории.
 
 После сборки `npm run strangler:build:production-like` проверить состав пакета и адреса скриптов через `node scripts/verify-avraam-edition.mjs dist`, затем запустить `node scripts/map-engine-correctness-browser-test.mjs` и `node scripts/map-runtime-fallback-browser-test.mjs`. Проверки не заменяют приёмку на устройствах и проверку печати.
 
@@ -34,6 +34,14 @@ cmp /tmp/avraam-study.json public/karty/avraam/atlas-w13/study-2fb4603e69143e1e.
 git show b63e1ae1a5868409aa8c7916795f01447f73daf9:public/karty/avraam/atlas-w13/route-1d0708dfd4909c48.json | \
   node scripts/export-avraam-w13-regions.mjs > /tmp/avraam-route.json
 cmp /tmp/avraam-route.json public/karty/avraam/atlas-w13/route-befe35f89de6b1ee.json
+```
+
+В исходной подложке SVG оставался эллипс с подписью о погрешности 25 км. Он появлялся на 13-м событии. Для веб-редакции из подложки удалён только этот элемент. При извлечении данных меняется ссылка на подложку. Описание южной версии остаётся доступным в досье Содома и в сравнении.
+
+```sh
+git show b63e1ae1a5868409aa8c7916795f01447f73daf9:public/karty/avraam/atlas-w13/base-b072eb98a7106298.svg | \
+  node scripts/export-avraam-w13-base.mjs > /tmp/avraam-base.svg
+cmp /tmp/avraam-base.svg public/karty/avraam/atlas-w13/base-316367859fe58e27.svg
 ```
 
 ## Листы и экспорт
