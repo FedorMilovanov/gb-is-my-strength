@@ -214,6 +214,7 @@ function tint() {
   b.title = theme === 'light' ? 'Тёмная тема' : 'Светлая тема';
   b.setAttribute('aria-label', b.title);
 }
+let fullFamily = null;
 function draw(changed = false) {
   if (page) {
     if (dispose) {
@@ -246,7 +247,8 @@ function draw(changed = false) {
   document.body.classList.toggle('kingsMode', showKings);
   document.body.classList.toggle('atlasMode', !space && !id && !ring && !!atlas);
   stage.setAttribute('aria-label', showKings ? 'Цари и пророки' : 'Родословное древо');
-  if (!id) $('main')?.classList.remove('readerExpanded');
+  if (!id || id !== reader.dataset.name) $('main')?.classList.remove('readerExpanded');
+  if (!id || id !== fullFamily) fullFamily = null;
   document
     .querySelectorAll('#modes button')
     .forEach((b) =>
@@ -256,7 +258,7 @@ function draw(changed = false) {
       ),
     );
   const readerKey = id || (showKingReader ? 'king:' + selectedKing : '');
-  reader.hidden = !readerKey;
+  reader.hidden = !readerKey || Boolean(fullFamily);
   if (!readerKey) reader.replaceChildren();
   if (readerKey && reader.dataset.name !== readerKey) {
     reader.innerHTML = id ? essay(id) : kingEssay(selectedKing);
@@ -300,6 +302,17 @@ function draw(changed = false) {
       ? '<button class="back" data-act="back" aria-label="Назад">' +
         icon('back') +
         '<span>Назад</span></button>'
+      : '') +
+    (id
+      ? '<button class="familyView" data-act="family-view" aria-controls="reader" aria-expanded="' +
+        !fullFamily +
+        '" title="' +
+        (fullFamily ? 'Вернуть описание' : 'Рассмотреть семью на всём поле') +
+        '">' +
+        icon(fullFamily ? 'book' : 'reset', 17) +
+        '<span>' +
+        (fullFamily ? 'Описание' : 'Вся семья') +
+        '</span></button>'
       : '') +
     '<div class="eyebrow">' +
     tag +
@@ -545,7 +558,8 @@ function draw(changed = false) {
   }
   if (changed) {
     $('#status').textContent = head;
-    if (id || showKingReader) reader.querySelector('h2').focus(focusOptions);
+    if (fullFamily) stage.focus(focusOptions);
+    else if (id || showKingReader) reader.querySelector('h2').focus(focusOptions);
     else stage.focus(focusOptions);
   }
   if (window.scrollX) window.scrollTo(0, window.scrollY);
@@ -1519,11 +1533,28 @@ function action(a) {
       return exportCurrentSVG();
     case 'export-png':
       return exportCurrentPNG();
+    case 'family-view': {
+      if (!view.id) return;
+      fullFamily = fullFamily ? null : view.id;
+      const expand = reader.querySelector('.expandBtn');
+      if (expand) {
+        expand.textContent = 'Развернуть ↕';
+        expand.setAttribute('aria-label', 'Развернуть панель');
+      }
+      $('main').classList.remove('readerExpanded');
+      draw();
+      document.querySelector('.familyView')?.focus(focusOptions);
+      return;
+    }
     case 'reader-expand': {
       const m = $('main');
       const exp = m.classList.toggle('readerExpanded');
       const btn = $('[data-act=reader-expand]');
-      if (btn) btn.textContent = exp ? 'Свернуть ↕' : 'Развернуть ↕';
+      if (btn) {
+        btn.textContent = exp ? 'Свернуть ↕' : 'Развернуть ↕';
+        btn.setAttribute('aria-label', exp ? 'Свернуть панель' : 'Развернуть панель');
+      }
+      draw();
       return;
     }
     case 'print':
@@ -1666,6 +1697,10 @@ document.addEventListener('click', (ev) => {
   if (d.person && known(d.person)) {
     if (view.id === d.person && dialog.open) return dialog.close();
     if (view.id === d.person && !dialog.open) {
+      if (fullFamily) {
+        fullFamily = null;
+        draw();
+      }
       reader.querySelector('h2').focus(focusOptions);
       reader.scrollTop = 0;
       return;
@@ -2000,7 +2035,8 @@ addEventListener('resize', () => {
   });
 });
 document.fonts.ready.then(() => {
-  if (!scene && !page) paint();
+  if (scene) scene.measureNames();
+  else if (!page) paint();
 });
 function openSpread(n = 0) {
   n = clamp(n, 0, sheets.length - 1);

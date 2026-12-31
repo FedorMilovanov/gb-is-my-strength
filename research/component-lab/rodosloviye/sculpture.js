@@ -438,7 +438,7 @@ function grove(id, chapter, layer) {
               (clusters.length > 1 ? Math.min(centered ? 2.5 : 2.99, 1.66 + children.length * 0.25) : 5.72),
           (centered ? 2.62 : 1.5) +
             Math.cos(dx * 3) * 0.46 +
-            (children.length > 3 ? (j % 2) * 0.55 - 0.17 : 0),
+            (children.length > 3 ? (j % 2) * (children.length > 4 ? 0.87 : 0.55) - 0.17 : 0),
           base[2] + Math.sin(dx * 3) * 0.62,
         ];
         const path = arch(base, q, mat, 0.065, children.length < 5 ? 0.56 : 0.39);
@@ -1136,6 +1136,12 @@ uniform int uAmCount;
 uniform vec3 uAmLight[16];
 uniform vec3 uPathPts[16];
 uniform highp sampler3D canopy;
+uniform vec4 orbit;
+// Shading normals, the leaf envelope and the key light share camera coordinates.
+vec3 viewDir(vec3 v){
+ float z=dot(v.xz,orbit.yx);
+ return vec3(v.x*orbit.x-v.z*orbit.y,v.y*orbit.z-z*orbit.w,z*orbit.z+v.y*orbit.w);
+}
 out vec4 outColor;
 void main(){
  vec3 n=normalize(N);
@@ -1143,7 +1149,7 @@ void main(){
  vec3 uvw=.5+local/12.;
  float shade=texture(canopy,uvw+vec3(-.004,.012,0.)).r;
  if((leafCoord.x>=0. || (metal>7.5 && metal<8.5)) && n.z<0.)n=-n;
- vec3 L=normalize(vec3(-.44,.80,.46));
+ vec3 L=normalize(vec3(-.62,.76,.53));
  vec3 Q=normalize(vec3(.84,.26,-.36));
  vec3 bronze=vec3(.56,.36,.16);
  vec3 paint=bronze;
@@ -1160,14 +1166,14 @@ void main(){
  // Procedural anisotropic bark furrows on wood/bronze limbs vs botanical midrib venation on leaves vs stone
  float surf=1.0;
  float specPower=28.;
- float specGain=.62;
+ float specGain=.48;
  float fresnelTint=.25;
  if(metal>6.5 && metal<7.5){
   float angle=atan(local.z,local.x);
   float flute=pow(.5+.5*cos(angle*96.),3.);
   float grain=sin(dot(local,vec3(44.,37.,-31.))+.4*sin(23.*local.z));
   float r=length(local.xz);
-  float rimBand=smoothstep(2.346,2.38,r);
+  float rimBand=smoothstep(2.355,2.39,r);
   float inset=1.-smoothstep(.006,.017,abs(r-2.24));
   float innerRing=1.-smoothstep(.005,.014,abs(r-2.02));
   paint=mix(vec3(.28,.19,.105),vec3(.06,.14,.16),night);
@@ -1196,7 +1202,7 @@ void main(){
   paint=mix(paint, leafTip, .16*patina + leafCoord.x*.22);
   paint=mix(paint, vec3(1.,.90,.55), midrib*.28);
   specPower=28.;
-  specGain=.54;
+  specGain=.24;
   fresnelTint=.34;
  } else if(metal<.5 || (metal>3.5 && metal<5.5)){
   // Aged olive/cedar bark: deep dark fissures + warm amber-bronze ridges + height-warmed crown transition
@@ -1207,7 +1213,7 @@ void main(){
   float ridge=smoothstep(-.40,.72,furrow);
   float micro=.94+.06*sin(dot(worldPos,vec3(54.,19.,-41.)));
   vec3 tang=normalize(vec3(-worldPos.z,.18,worldPos.x)+vec3(1e-4));
-  n=normalize(n + tang*(cos(phase)*.20));
+  n=normalize(n + viewDir(tang)*(cos(phase)*.16));
   surf=(.68 + .42*ridge)*micro;
   paint=mix(paint*.62, paint*1.18, ridge);
   specPower=20.;
@@ -1216,12 +1222,12 @@ void main(){
   // Antique & sovereign gold joints, veins & Messiah crown
   surf=.96+.06*sin(dot(worldPos,vec3(87.,15.,-12.)));
   specPower=(metal>5.5 && metal<6.5) ? 52. : 42.;
-  specGain=.86;
+  specGain=.69;
   fresnelTint=.68;
  }
 
  vec3 shapeN=normalize(local-vec3(0.,.78,0.)+vec3(0.,.18,0.));
- vec3 diffN=leafCoord.x>=0. ? normalize(mix(n,shapeN,.34)) : n;
+ vec3 diffN=leafCoord.x>=0. ? normalize(mix(n,viewDir(shapeN),.32)) : n;
  float d=max(0.,dot(diffN,L)*.86+.14);
  float rim=pow(1.-max(abs(n.z),0.),2.15);
  float spec=pow(max(0.,dot(n,normalize(vec3(0.,0.,1.)+L))),specPower);
@@ -1231,8 +1237,26 @@ void main(){
  vec3 dayRim=mix(vec3(1.,.93,.76), paint, fresnelTint);
  vec3 nightRim=mix(vec3(.44,.74,.90), vec3(1.,.86,.48), step(0.5, metal)*(1.-step(1.5, metal)) + step(5.5, metal)*(1.-step(6.5, metal)));
  vec3 fresnelCol=mix(dayRim, nightRim, night*.75);
+ if(metal>6.5 && metal<7.5)fresnelCol*=.32;
  vec3 color=paint*surf*(.26+.80*d+.24*max(0.,dot(n,Q))+sss)+sssTint+vec3(1.,.91,.7)*(spec*specGain+bounce*.30)+rim*fresnelCol*(metal>5.5&&metal<6.5?.72:mix(.44,.58,night));
  if(metal>5.5 && metal<6.5)color+=vec3(.30,.20,.06)*mix(.38,.92,night);
+ // Grazing light through foliage. Tarnished metal has a cooler low reflection
+ // and a narrow warm edge. Keep these separate from the lights of named people.
+ bool leaf=leafCoord.x>=0.;
+ float west=max(0.,dot(n,normalize(vec3(-.8,.4,-.4))));
+ float east=pow(max(0.,dot(n,normalize(vec3(.74,.52,-.36)))),2.);
+ vec3 sky=mix(vec3(.77,.85,.85),vec3(.32,.68,.94),night);
+ float open=1.-shade*.72;
+ if(leaf){
+   color*=vec3(.90,.94,.92)*(.84+.19*d);
+   color+=open*(vec3(.99,.74,.28)*west*west*.38+sky*east*.36);
+ } else if(metal<7.5) {
+   vec3 refl=reflect(vec3(0.,0.,-1.),n);
+   float shine=smoothstep(.72,.99,dot(refl,normalize(vec3(-.44,.47,.77))));
+   float polished=metal<.5?.24:metal>6.5?.39:.89;
+   color=color*(.85+.08*d)+open*(sky*(.18*east+.16*rim)+
+     polished*vec3(1.,.79,.45)*(shine*.47+west*rim*.53));
+ }
  // Interactive GPU golden lantern glow on focused / hovered node & adjacent collar
  if(uFocusOn>.5){
   float fDist=length(local-uFocusPos);
@@ -1267,8 +1291,8 @@ void main(){
    vec3 delta=local-uAmLight[j];
    falloff=max(falloff,1./(1.+18.*dot(delta,delta)));
   }
-  vec3 patina=vec3(.39,.66,.72)*dot(color,vec3(.24,.62,.14));
-  color=mix(mix(patina,color,.32)*.68,color,smoothstep(.04,.44,falloff));
+  vec3 patina=vec3(.52,.75,.80)*dot(color,vec3(.24,.62,.14));
+  color=mix(mix(patina,color,.42)*.74,color,smoothstep(.04,.44,falloff));
   color+=falloff*(vec3(1.,.53,.1)*1.25+vec3(.78,.7,.41)*rim);
  }
  // Soft occlusion under the canopy, warm indirect bounce, red ochre bole under gold leaf, and highlight shoulder.
@@ -1278,9 +1302,9 @@ void main(){
  color*=mix(.98,1.10,night);
  vec3 excess=max(color-.76,vec3(0.));
  color=min(color,vec3(.76))+.24*(1.-exp(-4.15*excess));
- float fog=smoothstep(.55,5.6,-depth);
+ float fog=smoothstep(.15,4.6,-depth);
  vec3 fogTone=mix(vec3(.96,.92,.82),vec3(.07,.19,.25),night);
- color=mix(color,fogTone,fog*.42);
+ color=mix(color,fogTone,fog*.55);
  float alpha=1.-fog*.20;
  outColor=vec4(color*alpha,alpha);
 }`;
@@ -2018,9 +2042,11 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         '<button data-act="layers" class="layerNote">' +
           (c.layer
             ? layerName(c.layer) + ' · ' + groups.get(c.layer).length
-            : h < 290
-              ? 'Ветви семьи'
-              : 'По второму родителю') +
+            : w < 360
+              ? 'Ветви'
+              : h < 290 || w < 730
+                ? 'Ветви семьи'
+                : 'По второму родителю') +
           ' ' +
           icon('info', 15) +
           '</button>',
@@ -2218,6 +2244,23 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   h = stage.clientHeight || h;
   const yScale = computeTinyStretch(tiny, h, id, c.chapter);
   const gl = renderer(stage, mesh, w, h, dark, yScale);
+  // Read actual shaped Cyrillic widths once per layout, never during an orbit.
+  let extents;
+  function measureNames() {
+    const initial = nodes.map((node) => node.hidden);
+    for (const node of nodes) node.hidden = false;
+    extents = nodes.map((node) => ({ bw: node.offsetWidth + 2, bh: node.offsetHeight + 1 }));
+    nodes.forEach((node, i) => {
+      node.hidden = initial[i];
+    });
+  }
+  measureNames();
+  const ground = model.mounds.map(() => {
+    const shadow = document.createElement('div');
+    shadow.className = 'ground';
+    stage.prepend(shadow);
+    return shadow;
+  });
   const compactCompare = counter && w <= 890 && h > 260;
   const reserved =
     counter && !compactCompare
@@ -2273,6 +2316,14 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     const u = -((a1.x - a2.x) * (a1.y - b1.y) - (a1.y - a2.y) * (a1.x - b1.x)) / den;
     return t > 0.04 && t < 0.96 && u > 0.04 && u < 0.96;
   }
+  // Extra leader positions are only needed for a compact cluster of selected people.
+  const spread = [];
+  for (const distance of [1.32, 1.76, 2.24, 2.8]) {
+    for (let i = 0; i < 20; i++) {
+      const a = (i * Math.PI) / 10;
+      spread.push([distance * Math.cos(a), distance * Math.sin(a) * 1.48]);
+    }
+  }
   function paintNow() {
     const ca = Math.cos(c.yaw),
       sa = Math.sin(c.yaw),
@@ -2306,6 +2357,25 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       }
       scale /= fit;
     }
+    model.mounds.forEach(([mx, my, mz], i) => {
+      const level = my - 0.327;
+      const foot = project([mx, level, mz]);
+      const radius = (scale * 2.41) / (1 - foot.z / 23);
+      const flatten = Math.abs(st - (level * yScale * ct) / (23 - foot.z));
+      const wid = radius * 1.39,
+        high = radius * (flatten * 1.19 + 0.062);
+      ground[i].style.transform =
+        'translate(' +
+        (foot.x + radius * 0.05) +
+        'px,' +
+        (foot.y + radius * 0.018) +
+        'px) scale(' +
+        wid +
+        ',' +
+        high +
+        ')';
+      ground[i].style.opacity = String(clamp((flatten + 0.05) * 4, 0.16, 1));
+    });
     const focusTarget = hoverName || id || null;
     const focusPt = focusTarget ? model.points.find((m) => m.name === focusTarget)?.p || null : null;
     const pathVec = new Float32Array(48);
@@ -2512,19 +2582,19 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         !highlights.includes(m.name) &&
         ((!m.rank && c.z < 1.38) ||
           count >= maxLabels ||
-          (tiny && id && !c.layer && c.z < 1.16 && model.points.length > 13 && m.rank < 9.5) ||
+          (tiny &&
+            usableH < 405 &&
+            id &&
+            !c.layer &&
+            c.z < 1.16 &&
+            model.points.length > 13 &&
+            m.rank < 9.5) ||
           (!id && !c.chapter && c.z < 1.2 && (usableH < 300 || tiny ? !big : !c.bare && m.rank < 6)))
       ) {
         el.hidden = true;
         continue;
       }
-      const charW = tiny ? (id ? 6.6 : 7.2) : big ? 10.6 : 8.8;
-      const bw = Math.max(
-        tiny ? 46 : 60,
-        book[m.name].name.ru.split(' (')[0].length * charW + (tiny ? 12 : 18),
-        m.sub.length * (tiny ? 5.2 : 6.4) + 12,
-      );
-      const bh = m.sub ? (tiny ? 34 : 40) : tiny ? 24 : 30;
+      const { bw, bh } = extents[i];
       const dir = p.x >= ox ? 1 : -1;
       let rect;
       const alongMargin = !id && !c.chapter && w >= 560 && usableH < 300 && c.z < 1.2;
@@ -2553,7 +2623,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         [-side, 1.5],
         [side * 1.45, -0.35],
         [side * 1.45, 0.35],
-        ...(id
+        ...(highlights.includes(m.name) || id ? spread : []),
+        ...(id || highlights.includes(m.name)
           ? [
               [0, -1.85],
               [0, 1.85],
@@ -2561,6 +2632,16 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
               [side * 1.35, -2.1],
               [0, -2.6],
               [0, 2.5],
+              [-side, 2.4],
+              [side, 2.4],
+              [-side, -2.4],
+              [side, -2.4],
+              [side * 2.25, 0],
+              [-side * 2.25, 0],
+              [side * 2.25, -1.4],
+              [-side * 2.25, 1.4],
+              [side * 2.25, 1.4],
+              [-side * 2.25, -1.4],
             ]
           : []),
       ];
@@ -2578,16 +2659,14 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
           joints.some(
             (q, k) =>
               k !== i &&
-              sorted[k].rank >= m.rank &&
-              Math.abs(q.x - x) < bw * 0.48 &&
-              Math.abs(q.y - y) < bh * 0.44,
+              (temporal ? highlights.includes(sorted[k].name) : sorted[k].rank >= m.rank) &&
+              Math.abs(q.x - x) < bw * 0.5 + 2 &&
+              Math.abs(q.y - y) < bh * 0.5 + 2,
           )
         )
           continue;
-        const end = {
-          x: Math.abs(d) > 0.1 ? x - Math.sign(d) * (bw * 0.48 - 2) : x,
-          y: Math.abs(d) > 0.1 ? y : y - Math.sign(y - p.y) * bh * 0.48,
-        };
+        const edgeRatio = 1 / Math.max(1, Math.abs(x - p.x) / (bw / 2 - 2), Math.abs(y - p.y) / (bh / 2 - 2));
+        const end = { x: x + (p.x - x) * edgeRatio, y: y + (p.y - y) * edgeRatio };
         const candidate = { x, y, bw, bh, from: p, end };
         if (
           blocked.some(
@@ -2659,7 +2738,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     } else {
       tip.hidden = true;
     }
-    if (!id && !c.chapter) {
+    if (!id && !c.chapter && !temporal && !pathIds?.length) {
       const threadIds = [
         'adam',
         'noah',
@@ -2755,6 +2834,10 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   paintNow();
   return {
     paint,
+    measureNames() {
+      measureNames();
+      paintNow();
+    },
     renderNow: paintNow,
     pick,
     setHover,

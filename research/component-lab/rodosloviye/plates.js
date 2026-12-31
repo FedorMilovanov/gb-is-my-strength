@@ -231,7 +231,14 @@ function overview(w, h) {
     }
     faces += seat(id, x, y, d, Math.min(w * 0.024, h * 0.071, 37) * (id === 'jesus' ? 0.83 : 1), !phone);
     if (!phone && h >= 420) {
-      const eraTags = ['I · Творение', 'II · Потоп', 'III · Завет', 'IV · 12 колен', 'V · Царство', 'VI · Воплощение'];
+      const eraTags = [
+        'I · Творение',
+        'II · Потоп',
+        'III · Завет',
+        'IV · 12 колен',
+        'V · Царство',
+        'VI · Воплощение',
+      ];
       s += textAt(x, y + r + (h >= 560 ? 114 : 94), eraTags[i], 'note', Math.min(12, w * 0.0095));
     }
     if (phone) {
@@ -279,6 +286,7 @@ function overview(w, h) {
       const hitH = Math.max(16, vStep - 3);
       const totalSlots = i === 3 ? 3 : branches.length;
       branches.forEach((b, j) => {
+        const c = [wine, blue, green, green, purple, b === 'mary' ? green : purple][i];
         let yy = y + (j - (totalSlots - 1) / 2) * vStep;
         s +=
           line(
@@ -376,7 +384,8 @@ function overview(w, h) {
         }
         s += '</g>';
       }
-      if (names.length > 1) s += line('M' + a + ' ' + (top + step * (names.length - 0.5)) + 'V' + (top + 12), c, 'twig');
+      if (names.length > 1)
+        s += line('M' + a + ' ' + (top + step * (names.length - 0.5)) + 'V' + (top + 12), c, 'twig');
       names.forEach((b, j) => {
         let yy = top + j * step,
           end = x - 0.017 * w;
@@ -410,7 +419,7 @@ function overview(w, h) {
       ]) {
         const center = (x + u) / 2,
           ty = y + sign * Math.min(h * 0.252, w * 0.109);
-        const shift = h < 310 ? 20 : 29;
+        const shift = h < 310 ? 20 : Math.min(37, h * 0.068);
         s += line(
           'M' +
             x +
@@ -451,11 +460,30 @@ function overview(w, h) {
         s += kid(name, center, ty + shift, w * 0.09, fs - 1, '', tone);
         const endKid = sign === -1 ? 'joseph_nt' : 'mary';
         if (w >= 1320 && h >= 580 && book[endKid]) {
-          const ex = u + w * 0.008;
-          const ey = sign === -1 ? Math.max(38, cy - r - 102) : Math.min(h - 32, cy + r + 144);
-          s += line('M' + (u - r * 0.35) + ' ' + (cy + sign * r) + 'Q' + ex + ' ' + (cy + sign * (r + 42)) + ' ' + ex + ' ' + (ey - sign * 14), tone, 'twig');
-          s += dot(ex, ey - sign * 14, tone, 2.8);
-          s += kid(endKid, ex, ey, w * 0.088, fs - 2, '', tone, 26);
+          // Keep the caption below Christ free of connectors. These links describe
+          // parents and must not extend either Gospel's sequence by another entry.
+          const side = sign === -1 ? -1 : 1;
+          const ex = u + side * w * 0.032;
+          const ey = Math.max(34, cy - r - 92);
+          const tone2 = sign === -1 ? purple : green;
+          s += line(
+            'M' +
+              (u + side * r * 0.35) +
+              ' ' +
+              (cy - r * 0.78) +
+              ' Q' +
+              ex +
+              ' ' +
+              (cy - r - 26) +
+              ' ' +
+              ex +
+              ' ' +
+              (ey + 17),
+            tone2,
+            connection('jesus', endKid) + ' twig',
+          );
+          s += dot(ex, ey + 17, tone2, 2.8);
+          s += kid(endKid, ex, ey, w * 0.062, fs - 1, '', tone2, 28);
         }
       }
     }
@@ -477,7 +505,9 @@ function family(w, h, id) {
   if (multiMother) {
     const rankOrder = (t) => {
       const op = otherParent(id, t);
-      return (op === 'leah' ? 0 : op === 'unknown' ? 1 : 2) * 100 + (sons.includes(t.id) ? sons.indexOf(t.id) : 50);
+      return (
+        (op === 'leah' ? 0 : op === 'unknown' ? 1 : 2) * 100 + (sons.includes(t.id) ? sons.indexOf(t.id) : 50)
+      );
     };
     children.sort((a, b) => rankOrder(a) - rankOrder(b));
   } else if (children.length > 1 && children.every((t) => sons.includes(t.id))) {
@@ -494,12 +524,46 @@ function family(w, h, id) {
     s += line(join, c, cl) + dot(ex, ey, c);
     if (t.e.kind === 'legal-parent') {
       const mx = (mid + ex) / 2;
-      s += '<rect x="' + (mx - 4) + '" y="' + (py - 4) + '" width="8" height="8" fill="var(--paper)" stroke="' + c + '" stroke-width="1.5"/>';
+      s +=
+        '<rect x="' +
+        (mx - 4) +
+        '" y="' +
+        (py - 4) +
+        '" width="8" height="8" fill="var(--paper)" stroke="' +
+        c +
+        '" stroke-width="1.5"/>';
     } else if (interpretation(t.e)) {
       const mx = (mid + ex) / 2;
-      s += '<circle cx="' + mx + '" cy="' + py + '" r="6" fill="var(--paper)" stroke="' + c + '" stroke-width="1.2"/>' + textAt(mx, py + 0.5, '†', 'note', 10);
+      s +=
+        '<circle cx="' +
+        mx +
+        '" cy="' +
+        py +
+        '" r="6" fill="var(--paper)" stroke="' +
+        c +
+        '" stroke-width="1.2"/>' +
+        textAt(mx, py + 0.5, '†', 'note', 10);
     } else if (t.e.role === 'mother' && from !== 'mate') {
-      s += '<polygon points="' + ex + ',' + (ey - 4) + ' ' + (ex + 4) + ',' + ey + ' ' + ex + ',' + (ey + 4) + ' ' + (ex - 4) + ',' + ey + '" fill="' + c + '"/>';
+      s +=
+        '<polygon points="' +
+        ex +
+        ',' +
+        (ey - 4) +
+        ' ' +
+        (ex + 4) +
+        ',' +
+        ey +
+        ' ' +
+        ex +
+        ',' +
+        (ey + 4) +
+        ' ' +
+        (ex - 4) +
+        ',' +
+        ey +
+        '" fill="' +
+        c +
+        '"/>';
     }
     let caption = interpretation(t.e) ? 'Толкование' : label(t.e, t.id);
     if (mobile && width < 170) caption = caption.replace(' в перечне', '');
@@ -531,30 +595,69 @@ function family(w, h, id) {
     twig(t, xx, y, xx - sign * Math.min(w * 0.122, 86), y, blue, Math.min(w * 0.24, 166), 'mate', sub);
   });
   const capacity = mobile ? (w < 350 ? 3 : 4) : clamp(Math.floor(w / 116), 1, 6);
-  const rows = Math.max(1, Math.ceil(children.length / capacity));
-  const columns = Math.max(1, Math.ceil(children.length / rows));
+  // Never run the stem for one mother through the children of another.
+  // A narrow full page can afford six rows. The short view splits Leah into two columns.
+  const sortedGroups = new Map();
+  for (const t of children) {
+    const key = multiMother ? otherParent(id, t) : 'all';
+    if (!sortedGroups.has(key)) sortedGroups.set(key, []);
+    sortedGroups.get(key).push(t);
+  }
+  const splitFamily = id === 'jacob' && multiMother;
+  const perColumn = splitFamily
+    ? capacity >= 6
+      ? 2
+      : h >= 500
+        ? 6
+        : 4
+    : Math.max(1, Math.ceil(children.length / capacity));
+  const stems = [];
+  for (const group of sortedGroups.values()) {
+    const n = Math.ceil(group.length / perColumn);
+    const count = Math.ceil(group.length / n);
+    for (let i = 0; i < group.length; i += count) stems.push(group.slice(i, i + count));
+  }
+  const columns = Math.max(1, stems.length);
+  const rows = Math.max(1, ...stems.map((group) => group.length));
   const slot = Math.min((w - 12) / columns, 196),
-    first = h * (rows > 3 ? 0.65 : 0.69),
-    gap = Math.min(48, rows > 3 ? (h * 0.95 - first) / (rows - 1) : (h * 0.325) / rows);
+    first = h * (rows > 3 ? 0.665 : 0.69),
+    gap = Math.min(48, rows > 3 ? (h * 0.96 - first) / (rows - 1) : (h * 0.325) / rows);
   if (rows > 1) {
-    const bus = y + d * 0.5 + (first - h * 0.02 - y - d * 0.5) * 0.49;
+    const bus = y + d * 0.5 + (first - h * 0.02 - y - d * 0.5) * 0.32;
     s += line('M' + mid + ' ' + y + 'V' + bus, gold);
-    let lastShownMother = null;
-    for (let col = 0; col < columns; col++) {
-      const x = mid + (col - (columns - 1) / 2) * slot;
-      const ax = x - slot * 0.44;
-      // End each stem at the last recorded child, including a partial final column.
-      const group = children.slice(col * rows, (col + 1) * rows);
-      s += line('M' + mid + ' ' + bus + ' H' + ax + ' V' + (first + gap * (group.length - 1)), gold, 'twig');
+    const axes = stems.map((_, col) => mid + (col - (columns - 1) / 2 - 0.44) * slot);
+    s += line('M' + Math.min(mid, ...axes) + ' ' + bus + 'H' + Math.max(mid, ...axes), gold);
+    for (const [col, group] of stems.entries()) {
+      const ax = axes[col],
+        x = ax + slot * 0.44;
+      const key = multiMother ? otherParent(id, group[0]) : null;
+      const tone = key === 'leah' ? blue : key === 'rachel' ? green : gold;
+      s += line('M' + ax + ' ' + bus + ' V' + (first + gap * (group.length - 1)), tone, 'twig');
+      if (multiMother && h > 255 && (col === 0 || key !== otherParent(id, stems[col - 1][0]))) {
+        let span = 1;
+        while (col + span < columns && otherParent(id, stems[col + span][0]) === key) span++;
+        const center = x + 4 + Math.floor((span - 1) / 2) * slot;
+        const caption =
+          key === 'unknown'
+            ? 'Нет записи'
+            : short(key) + (span > 1 ? ' · ' + sortedGroups.get(key).length : '');
+        const yy = first - Math.min(25, (first - bus) * 0.57);
+        const fsHead = Math.min(
+          13,
+          (slot * 0.88) / (caption.length * 0.63),
+          Math.max(9, (first - bus) * 0.4),
+        );
+        s +=
+          '<g style="color:' +
+          (key === 'unknown' ? 'var(--muted)' : tone) +
+          '">' +
+          textAt(center, yy, caption, 'lineage', fsHead) +
+          '</g>';
+      }
       for (const [row, t] of group.entries()) {
         const yy = first + gap * row;
         const motherKey = multiMother ? otherParent(id, t) : null;
         const wireTone = motherKey === 'leah' ? blue : motherKey === 'rachel' ? green : gold;
-        if (multiMother && row === 0 && motherKey !== lastShownMother && h > 290) {
-          lastShownMother = motherKey;
-          const mLabel = motherKey === 'unknown' ? 'мать не указ.' : short(motherKey);
-          s += textAt(x + 4, first - 22, mLabel, 'rubric', mobile ? 8.5 : 9.5);
-        }
         s +=
           line('M' + ax + ' ' + yy + 'h' + Math.max(7, slot * 0.102), wireTone, connection(id, t.id)) +
           dot(ax, yy, wireTone, 2.4);
@@ -565,7 +668,13 @@ function family(w, h, id) {
           slot * 0.92,
           Math.min(fs, slot * 0.13),
           '',
-          t.id === 'judah' ? wine : motherKey === 'leah' ? blue : green,
+          t.id === 'judah'
+            ? wine
+            : motherKey === 'leah'
+              ? blue
+              : motherKey === 'unknown'
+                ? 'var(--ink)'
+                : green,
           gap,
         );
       }
@@ -643,17 +752,14 @@ function fan(w, h) {
           ? Math.min(w * 0.215, 114)
           : Math.min(w * 0.24, 135);
     const hitH = flat ? 22 : ultraNarrow ? Math.min(22, Math.floor(ry * 0.13)) : small ? 28 : 49;
-    const fontSz = flat ? 12 : ultraNarrow ? Math.min(11.5, w * 0.035) : small ? Math.min(13.5, w * 0.036) : 18;
-    s += kid(
-      sons[i],
-      x,
-      y,
-      hitW,
-      fontSz,
-      small ? '' : book[sons[i]].first,
-      c,
-      hitH,
-    );
+    const fontSz = flat
+      ? 12
+      : ultraNarrow
+        ? Math.min(11.5, w * 0.035)
+        : small
+          ? Math.min(13.5, w * 0.036)
+          : 18;
+    s += kid(sons[i], x, y, hitW, fontSz, small ? '' : book[sons[i]].first, c, hitH);
   }
   return s + '</svg>' + seat('jacob', cx, cy, d, 26, false);
 }
@@ -788,14 +894,34 @@ function sheetGraphic(sheet) {
       const busY = my + 56;
       if (validKids.length === 1) {
         const k = validKids[0];
-        wires += line('M' + mx + ' ' + my + 'C' + mx + ' ' + (my + (k.y - my) * 0.5) + ' ' + k.x + ' ' + (my + (k.y - my) * 0.5) + ' ' + k.x + ' ' + k.y, gold);
+        wires += line(
+          'M' +
+            mx +
+            ' ' +
+            my +
+            'C' +
+            mx +
+            ' ' +
+            (my + (k.y - my) * 0.5) +
+            ' ' +
+            k.x +
+            ' ' +
+            (my + (k.y - my) * 0.5) +
+            ' ' +
+            k.x +
+            ' ' +
+            k.y,
+          gold,
+        );
       } else {
         const minX = Math.min(...validKids.map((k) => k.x));
         const maxX = Math.max(...validKids.map((k) => k.x));
         wires += line('M' + mx + ' ' + my + 'V' + busY, gold);
         wires += line('M' + minX + ' ' + busY + 'H' + maxX, gold);
         for (const k of validKids) {
-          const e = edges.find((ed) => ed.from === fId && ed.to === kids[validKids.indexOf(k)] && !conflict(ed));
+          const e = edges.find(
+            (ed) => ed.from === fId && ed.to === kids[validKids.indexOf(k)] && !conflict(ed),
+          );
           const shape = e ? connection(fId, e.to) : '';
           wires += line('M' + k.x + ' ' + busY + 'V' + k.y, gold, shape);
         }
@@ -850,13 +976,19 @@ function sheetGraphic(sheet) {
           wires += dot(leahMid, 46, blue, 3.2);
           wires += line('M' + leahMid + ' 46V84', gold);
           wires += line('M' + leahLanes[0] + ' 84H223', gold);
-          wires += '<path class="wire hopMask" d="M223 84A7 7 0 0 1 237 84" stroke="var(--paper)" stroke-width="5.5" fill="none"/>';
+          wires +=
+            '<path class="wire hopMask" d="M223 84A7 7 0 0 1 237 84" stroke="var(--paper)" stroke-width="5.5" fill="none"/>';
           wires += line('M223 84A7 7 0 0 1 237 84', gold);
           wires += line('M237 84H' + leahMid, gold);
           wires += line('M' + leahLanes[0] + ' 84V494', gold);
           // Second column drop with hop arc at y=104 over Leah green bus
           wires += line('M' + leahLanes[1] + ' 84V97', gold);
-          wires += '<path class="wire hopMask" d="M' + leahLanes[1] + ' 97A7 7 0 0 1 ' + leahLanes[1] + ' 111" stroke="var(--paper)" stroke-width="5.5" fill="none"/>';
+          wires +=
+            '<path class="wire hopMask" d="M' +
+            leahLanes[1] +
+            ' 97A7 7 0 0 1 ' +
+            leahLanes[1] +
+            ' 111" stroke="var(--paper)" stroke-width="5.5" fill="none"/>';
           wires += line('M' + leahLanes[1] + ' 97A7 7 0 0 1 ' + leahLanes[1] + ' 111', gold);
           wires += line('M' + leahLanes[1] + ' 111V494', gold);
           // Rachel+Jacob shared branch from marital midpoint x=680
@@ -915,28 +1047,75 @@ function sheetGraphic(sheet) {
     wires += line(d, tone, shape);
     // Monochrome-safe Bertin glyphs on non-standard genealogical edges
     if (kind === 'legal-parent') {
-      const gx = (a.x + b.x) / 2, gy = (a.y + b.y) / 2;
-      wires += '<rect x="' + (gx - 4.5) + '" y="' + (gy - 4.5) + '" width="9" height="9" fill="var(--header)" stroke="var(--purple)" stroke-width="1.6"/>';
+      const gx = (a.x + b.x) / 2,
+        gy = (a.y + b.y) / 2;
+      wires +=
+        '<rect x="' +
+        (gx - 4.5) +
+        '" y="' +
+        (gy - 4.5) +
+        '" width="9" height="9" fill="var(--header)" stroke="var(--purple)" stroke-width="1.6"/>';
       labels += textAt(gx + 92, gy - 20, 'законное отцовство', 'note', 13);
     } else if (interpretation(e)) {
-      const gx = (a.x + b.x) / 2, gy = (a.y + b.y) / 2;
-      wires += '<circle cx="' + gx + '" cy="' + gy + '" r="6.5" fill="var(--header)" stroke="var(--wine)" stroke-width="1.4"/>';
+      const gx = (a.x + b.x) / 2,
+        gy = (a.y + b.y) / 2;
+      wires +=
+        '<circle cx="' +
+        gx +
+        '" cy="' +
+        gy +
+        '" r="6.5" fill="var(--header)" stroke="var(--wine)" stroke-width="1.4"/>';
       wires += textAt(gx, gy + 0.5, '†', 'note', 11);
       labels += textAt(gx + 76, gy - 20, 'толкование', 'note', 13);
     } else if (kind === 'spouse') {
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const mx = (a.x + b.x) / 2,
+        my = (a.y + b.y) / 2;
       if (Math.abs(dx) > 90 && Math.abs(dy) < 5) {
-        wires += '<circle cx="' + (mx - 3) + '" cy="' + my + '" r="3.5" fill="var(--header)" stroke="var(--blue)" stroke-width="1.2"/>';
-        wires += '<circle cx="' + (mx + 3) + '" cy="' + my + '" r="3.5" fill="var(--header)" stroke="var(--blue)" stroke-width="1.2"/>';
+        wires +=
+          '<circle cx="' +
+          (mx - 3) +
+          '" cy="' +
+          my +
+          '" r="3.5" fill="var(--header)" stroke="var(--blue)" stroke-width="1.2"/>';
+        wires +=
+          '<circle cx="' +
+          (mx + 3) +
+          '" cy="' +
+          my +
+          '" r="3.5" fill="var(--header)" stroke="var(--blue)" stroke-width="1.2"/>';
       }
     } else if (other.role === 'mother' && sheet !== sheets[4]) {
-      const gx = b.x, gy = b.y - 31;
-      wires += '<polygon points="' + gx + ',' + (gy - 4) + ' ' + (gx + 4) + ',' + gy + ' ' + gx + ',' + (gy + 4) + ' ' + (gx - 4) + ',' + gy + '" fill="var(--green)"/>';
+      const gx = b.x,
+        gy = b.y - 31;
+      wires +=
+        '<polygon points="' +
+        gx +
+        ',' +
+        (gy - 4) +
+        ' ' +
+        (gx + 4) +
+        ',' +
+        gy +
+        ' ' +
+        gx +
+        ',' +
+        (gy + 4) +
+        ' ' +
+        (gx - 4) +
+        ',' +
+        gy +
+        '" fill="var(--green)"/>';
     }
     // Genealogical telescoping break marker (Matt 1:8 skips 3 kings after Joram)
     if (from === 'joram' && sheet === sheets[8]) {
-      const gx = (a.x + b.x) / 2, gy = (a.y + b.y) / 2;
-      wires += '<rect x="' + (gx - 28) + '" y="' + (gy - 10) + '" width="56" height="20" rx="4" fill="var(--header)" stroke="var(--wine)" stroke-dasharray="2 2"/>';
+      const gx = (a.x + b.x) / 2,
+        gy = (a.y + b.y) / 2;
+      wires +=
+        '<rect x="' +
+        (gx - 28) +
+        '" y="' +
+        (gy - 10) +
+        '" width="56" height="20" rx="4" fill="var(--header)" stroke="var(--wine)" stroke-dasharray="2 2"/>';
       labels += textAt(gx, gy + 0.5, '// −3 царя', 'rubric', 10);
     }
   }
@@ -1006,5 +1185,7 @@ function sheetGraphic(sheet) {
       nextName,
     );
   }
-  return '<svg class="sheet chart" viewBox="0 0 ' + width + ' ' + (height + 24) + '">' + wires + labels + '</svg>';
+  return (
+    '<svg class="sheet chart" viewBox="0 0 ' + width + ' ' + (height + 24) + '">' + wires + labels + '</svg>'
+  );
 }

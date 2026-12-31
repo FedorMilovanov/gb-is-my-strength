@@ -1,0 +1,291 @@
+/* Three speeds below the engraved foreground. Never use scenery behind a printed diagram. */
+.depth,
+.slope,
+.firmament,
+.air,
+.ground {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+.depth,
+.air {
+  inset: 0;
+}
+.depth {
+  z-index: -2;
+  overflow: hidden;
+  --ridge: #fff1ce;
+  color: #955631;
+  opacity: 0.42;
+  mask-image: linear-gradient(to right, #000, #0006 29%, #0003 52%, #0007 75%, #000);
+}
+.slope {
+  width: 110%;
+  left: -5%;
+  bottom: -1%;
+  height: min(38vh, 34vw);
+  transform: translate3d(calc(var(--land-x, 0px) * var(--pan)), calc(var(--land-y, 0px) * var(--pan)), 0);
+}
+.far {
+  --pan: 0.16;
+  opacity: 0.39;
+}
+.middle {
+  --pan: 0.4;
+  opacity: 0.42;
+  color: #8f6446;
+}
+.close {
+  --pan: 0.68;
+  opacity: 0.4;
+  color: #695c48;
+}
+.firmament {
+  display: none;
+  top: 0;
+  width: 100%;
+  height: 68%;
+  fill: #ffedbb;
+  opacity: 0.49;
+}
+.air {
+  background: linear-gradient(transparent 62%, #ffe8b744 78%, transparent 93%);
+}
+[data-theme='dark'] .depth {
+  color: #80c8d6;
+  --ridge: #fdcf8370;
+}
+[data-theme='dark'] .middle {
+  color: #326a7c;
+}
+[data-theme='dark'] .close {
+  color: #04141d;
+  opacity: 0.85;
+}
+[data-theme='dark'] .air {
+  background: linear-gradient(transparent 66%, #9ee3e711 78%, transparent 94%);
+}
+.space #field {
+  background:
+    radial-gradient(ellipse at 32% 38%, #fffdfa 1%, transparent 56%),
+    radial-gradient(ellipse at 62% 66%, #fff8df 10%, transparent 60%),
+    linear-gradient(#e7d4ae, #f5eac9 65%, #ddba86 85%, #f2e3c9);
+}
+[data-theme='dark'] .space #field {
+  background:
+    radial-gradient(ellipse at 48% 58%, #224a54 0%, transparent 57%),
+    radial-gradient(ellipse at 79% 70%, #1f516580 2%, transparent 55%),
+    linear-gradient(175deg, #050e19, #0e273b 59%, #254654 78%, #081925 95%);
+}
+.space .depth {
+  opacity: 0.93;
+  mask-image: linear-gradient(90deg, black, #0009 30%, #0004 54%, #000b 80%, black);
+}
+.space .slope {
+  height: 45%;
+}
+.space #field > .land {
+  opacity: 0.67;
+}
+[data-theme='dark'] .space .firmament {
+  display: block;
+}
+[data-theme='dark'] .space #field > .land {
+  opacity: 0.52;
+  filter: invert() sepia(0.75) hue-rotate(135deg);
+}
+.ground {
+  width: 2px;
+  height: 2px;
+  left: -1px;
+  top: -1px;
+  background: radial-gradient(closest-side, #321908dc 28%, #4a260bb5 57%, #76492244 78%, transparent);
+  transform-origin: center;
+}
+[data-theme='dark'] .ground {
+  background: radial-gradient(closest-side, #01070eef 32%, #03101bde 56%, #04203166 79%, transparent);
+}
+.space .joint {
+  background: color-mix(in srgb, var(--header) 97%, transparent);
+  color: var(--ink);
+  box-shadow: 0 1px 5px #34190638;
+  backdrop-filter: none;
+  font-size: 15px;
+  line-height: 1.16;
+  min-height: 27px;
+}
+.space .joint.primary {
+  font-size: 23px;
+  border-color: var(--line);
+}
+.space .joint small {
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+.space .joint:is(:hover, :focus-visible) {
+  background: var(--header);
+  box-shadow: 0 0 0 2px var(--gold);
+  z-index: 1;
+}
+[data-theme='dark'] .space .joint {
+  box-shadow: 0 2px 6px #0009;
+  border-color: #95b9b693;
+}
+[data-theme='dark'] .space .joint.primary {
+  border-color: #d4a654;
+}
+.space .callouts .chart .twig {
+  stroke-width: 1.4;
+  opacity: 1;
+  filter: drop-shadow(0 1px 1px #0005);
+}
+:not(.space) #field .world .chart .twig {
+  stroke-width: 1.28;
+  opacity: 0.95;
+}
+#field .world .chart text {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-opacity: 0.72;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+#field .world .chart .note {
+  font-weight: 500;
+}
+#field .caption {
+  text-shadow:
+    0 1px 3px var(--paper),
+    0 0 8px var(--paper);
+}
+.kingsMode .depth,
+.atlasMode .depth {
+  display: none;
+}
+@media (max-width: 780px) {
+  .slope {
+    height: 30%;
+  }
+  .space .slope {
+    height: 42%;
+  }
+  .space .joint {
+    font-size: 13px;
+    min-height: 26px;
+    padding: 2px 6px;
+  }
+  .space .joint.primary {
+    font-size: 18px;
+    padding: 2px 8px;
+  }
+  .space .joint small {
+    font-size: 10.5px;
+  }
+  .space #field > .land {
+    background-size: 120% auto;
+  }
+  .space .depth {
+    opacity: 0.79;
+  }
+  .detail .depth {
+    opacity: 0.36;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slope {
+    transform: none;
+  }
+}
+@media print {
+  .depth,
+  .ground {
+    display: none;
+  }
+}
+.space .depth {
+  mask-image: linear-gradient(90deg, #000a, black 27%, #0004 54%, #000b 80%, #000b);
+}
+.space .air {
+  background: linear-gradient(transparent 62%, #ffe8b766 77%, #ffebc588 85%, transparent);
+}
+[data-theme='dark'] .space .air {
+  background: linear-gradient(transparent 61%, #83c8d10d 75%, #18374577 84%, transparent);
+}
+.space .exhibit p {
+  text-shadow:
+    0 0 4px var(--paper),
+    0 0 10px var(--paper);
+}
+.space .exhibit .comparison {
+  text-shadow: 0 0 4px var(--paper);
+}
+.space #field::before {
+  content: '';
+  inset: 0;
+  position: absolute;
+  z-index: -3;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 60% 19%, #ffea9c7d, transparent 28%);
+}
+[data-theme='dark'] .space #field::before {
+  background: radial-gradient(ellipse at 60% 19%, #f3d87c24, transparent 28%);
+}
+@media (max-width: 780px) {
+  .space #field::before {
+    transform: translateX(-10%);
+  }
+  .space .slope {
+    height: 37%;
+    width: 145%;
+    left: -20%;
+  }
+  .space.detail .layerNote {
+    white-space: normal;
+    line-height: 1.08;
+    justify-content: center;
+    text-align: center;
+    padding: 2px 6px;
+  }
+  .space.detail .layerNote svg {
+    display: none;
+  }
+}
+.familyView {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  border-radius: 20px;
+  color: var(--green);
+  font: 600 12px var(--ui);
+  background: var(--header);
+  box-shadow: 0 0 0 1px var(--rule);
+  padding: 3px 12px;
+}
+.familyView:hover {
+  background: var(--paper);
+}
+@media (max-width: 780px) {
+  .familyView {
+    right: 10px;
+    top: 7px;
+    width: 36px;
+    padding: 0;
+  }
+  .familyView span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.chart .lineage {
+  font: 600 12px var(--ui);
+  letter-spacing: 0.025em;
+}

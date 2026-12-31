@@ -1,3 +1,4 @@
+import { valley } from './valley.mjs';
 // Build-only document template. No standalone public page is emitted in the checkout.
 export const template = `<!doctype html>
 <html lang="ru" data-theme="light">
@@ -28,6 +29,7 @@ export const template = `<!doctype html>
 </header>
 <main id="main-content" tabindex="-1" data-genealogy-app>
 <div id="field">
+${valley()}
 <div class="land"></div>
 <div id="mast"></div>
 <section id="stage" tabindex="0" aria-label="Родословное древо"></section>

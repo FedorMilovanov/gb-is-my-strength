@@ -214,6 +214,32 @@ async function check(browser, [label, width, height, colorScheme]) {
   await click('#results [data-person=jacob]');
   await see('#reader[data-name=jacob]');
   await capture('16-jacob');
+  for (const mode of ['3d', '2d']) {
+    if (mode === '2d') await click('header [data-mode="2d"]');
+    await click('.familyView');
+    assert(await l('#reader').isHidden());
+    await capture(mode === '3d' ? '18-spatial' : '19-family');
+    if (mode === '3d') {
+      const boxes = await page.locator('.joint:visible').evaluateAll((nodes) =>
+        nodes.map((el) => {
+          const { x, y, right, bottom } = el.getBoundingClientRect();
+          return [x, y, right, bottom, el.dataset.person];
+        }),
+      );
+      assert.equal(boxes.length, 17, JSON.stringify(boxes.map((r) => r[4])));
+      for (const [i, a] of boxes.entries())
+        for (const b of boxes.slice(i + 1))
+          assert(a[2] <= b[0] || a[0] >= b[2] || a[3] <= b[1] || a[1] >= b[3], a[4] + ' / ' + b[4]);
+    } else {
+      assert.deepEqual(
+        await page.locator('#stage .lineage').allTextContents(),
+        phone ? ['Лия', 'Нет записи', 'Рахиль'] : ['Лия · 6', 'Нет записи', 'Рахиль'],
+      );
+    }
+    await click('.familyView');
+    await see('#reader[data-name=jacob]');
+  }
+  await click('header [data-mode="3d"]');
   await click('.sourceStudy button');
   await see('.geneTabs');
   await click('[data-back]');

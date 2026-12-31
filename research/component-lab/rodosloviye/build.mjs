@@ -166,7 +166,15 @@ for (const p of Object.values(book)) assert(p.name.he || p.name.greek);
 assert.equal(sources.supplement.length, 47);
 const research = explorerData({ root, book, read, input, add });
 const source = { research, book, edges, sequences, timeline, register, sources };
-const css = (file('folio.css') + '\n' + file('guide.css') + '\n' + file('explore.css')).replace(
+const css = (
+  file('folio.css') +
+  '\n' +
+  file('guide.css') +
+  '\n' +
+  file('explore.css') +
+  '\n' +
+  file('valley.css')
+).replace(
   /url\((\w+\.webp)\)/g,
   (_, name) => 'url(data:image/webp;base64,' + readFileSync(join(dir, name)).toString('base64') + ')',
 );
