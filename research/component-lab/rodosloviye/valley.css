@@ -1382,3 +1382,69 @@ dialog.families {
 .families .branchPairs button:focus:before {
   left: 5px;
 }
+
+/* Named joints stay legible in a dense canopy and during a two-person reading. */
+.space .joint {
+  text-shadow: none;
+  background: var(--header);
+}
+#field:has(.passage) .joint:not(.primary) {
+  font-size: clamp(16px, 1.26vw, 20px);
+  padding: 4px 9px;
+}
+@media (max-width: 780px) {
+  .space .joint:not(.primary) {
+    font-size: 14.5px;
+    min-height: 28px;
+  }
+  .space .joint small {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 364px), (max-height: 480px) {
+  .space.detail .joint:not(.primary) {
+    font-size: 13.5px;
+    min-height: 25px;
+    padding: 2px 4px;
+  }
+}
+
+#mast:has(.parentPeek:not([hidden])) > :is(h1, .eyebrow) {
+  opacity: 0;
+}
+.parentPeek:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  align-items: baseline;
+  column-gap: 20px;
+  font: 600 clamp(17px, 1.65vw, 23px) / 1.14 var(--serif);
+  white-space: nowrap;
+}
+.parentPeek strong {
+  width: 100%;
+  color: var(--gold);
+  font: 600 12px/1.55 var(--ui);
+  letter-spacing: 0.06em;
+}
+.parentPeek small,
+.parentPeek em {
+  color: var(--muted);
+  font: 500 0.72em/1.24 var(--ui);
+  margin-right: 5px;
+}
+.parentPeek em {
+  color: var(--gold);
+  display: block;
+  font-size: 11px;
+  margin-right: 0;
+}
+@media (max-width: 364px) {
+  .parentPeek:not([hidden]) {
+    column-gap: 10px;
+    font-size: 16px;
+  }
+}

@@ -103,12 +103,13 @@ async function check(browser, [label, width, height, colorScheme]) {
   };
   assert((await checkMesh()).leaves > 0);
   assert(await joint('jesus').isVisible());
-  if (scope === 'fallback') await shoot('15-tree');
+  await shoot('15-tree');
   if (phone) {
     const session = await page.context().newCDPSession(page);
     for (const [id, file] of [
       ['jacob', '40-light'],
       ['jesus', '41-lists'],
+      ['noah', '70-pending'],
     ]) {
       const { x, y, width, height } = await joint(id).boundingBox();
       await session.send('Input.dispatchTouchEvent', {
@@ -116,10 +117,17 @@ async function check(browser, [label, width, height, colorScheme]) {
         touchPoints: [{ x: x + width / 2, y: y + height / 2 }],
       });
       await page.locator('.tracing[data-person="' + id + '"]').waitFor();
+      const preview = page.locator('#mast .parentPeek');
+      await preview.waitFor();
+      const names = await preview.innerText();
+      if (id === 'jesus') assert.match(names, /Законный отец\s*Иосиф/i);
+      if (id === 'jacob') assert.match(names, /Исаак[\s\S]*Ревекка/);
+      if (id === 'noah') assert.match(names, /На сверке/i);
       await shoot(file);
       await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await tick();
       assert.equal(await page.locator('.tracing').count(), 0);
+      assert(await preview.isHidden());
       assert.equal(new URL(page.url()).search, '?mode=3d');
     }
   } else {
@@ -129,6 +137,7 @@ async function check(browser, [label, width, height, colorScheme]) {
     await page.mouse.move(0, 0);
     await joint('jesus').focus();
     await page.locator('.tracing[data-person="jesus"]').waitFor();
+    assert.match(await page.locator('#mast .parentPeek').innerText(), /Иосиф[\s\S]*Мария/);
     await shoot('41-lists');
     await joint('jesus').blur();
   }

@@ -38,8 +38,40 @@ function groveCached(id, chapter, layer, portable = portableGrove.matches) {
   modelCache.set(key, entry);
   return entry;
 }
-// Long spatial links arch above the branches. Only a straight link may
-// receive a coincident stroke when the trunk occludes it.
+// The visible reading thread and its WebGL tube follow the same 3D spine.
+function sampleCord(pathVec, pathCount) {
+  const spine = [];
+  for (let i = 0; i < pathCount - 1; i++) {
+    const ax = pathVec[i * 3],
+      ay = pathVec[i * 3 + 1],
+      az = pathVec[i * 3 + 2];
+    const bx = pathVec[(i + 1) * 3],
+      by = pathVec[(i + 1) * 3 + 1],
+      bz = pathVec[(i + 1) * 3 + 2];
+    const dist = Math.hypot(bx - ax, by - ay, bz - az);
+    const mx = (ax + bx) * 0.5,
+      my = (ay + by) * 0.5,
+      mz = (az + bz) * 0.5;
+    const mr = Math.hypot(mx, mz) || 1;
+    const lift = dist > curvedCordThreshold ? Math.min(0.28, dist * 0.065) : 0;
+    const cx = mx + (mx / mr) * lift * 0.45,
+      cy = my + lift,
+      cz = mz + (mz / mr) * lift * 0.45;
+    const sub = 6;
+    for (let s = 0; s < sub; s++) {
+      const t = s / sub,
+        u = 1 - t;
+      spine.push([
+        u * u * ax + 2 * u * t * cx + t * t * bx,
+        u * u * ay + 2 * u * t * cy + t * t * by,
+        u * u * az + 2 * u * t * cz + t * t * bz,
+      ]);
+    }
+  }
+  const lastIdx = (pathCount - 1) * 3;
+  spine.push([pathVec[lastIdx], pathVec[lastIdx + 1], pathVec[lastIdx + 2]]);
+  return spine;
+}
 const curvedCordThreshold = 0.65;
 const pairLength = (v) => Math.hypot(v[0] - v[3], v[1] - v[4], v[2] - v[5]);
 function computeTinyStretch(tiny, h, id, chapter) {
@@ -86,6 +118,7 @@ function grove(id, chapter, layer, portable) {
   function bud(name, p, mat = 0, size = 0.06, rank = 0, sub = '') {
     if (!book[name]) return;
     points.push({ name, p, mat, size, rank, sub });
+    return points.at(-1);
   }
   function beads(ids, path, mat = 0, skip = 2, rank = 0) {
     ids.forEach((v, i) => {
@@ -94,38 +127,51 @@ function grove(id, chapter, layer, portable) {
     });
   }
   function foliage(pos, mat, volume = 0.66, number = 8) {
+    // A fan of olive shoots. Outside shoots arch under their own weight, while
+    // young growth in the middle rises towards the light. Leave the axis open.
+    const facing = Math.atan2(pos[2], pos[0]);
+    const outer = !id && Math.hypot(pos[0], pos[2]) > 1.65;
     for (let k = 0; k < number; k++) {
-      let angle = pi * 2 * (k / number + rand() * 0.1),
-        len = volume * (0.48 + 0.65 * rand());
+      const angle = facing + 2 * pi * (k / number + rand() * 0.085);
+      const side = Math.cos(angle - facing);
+      const len = volume * (0.46 + 0.51 * rand()) * (1 + side * 0.19);
+      const rise = rand();
       const dx = Math.cos(angle) * len,
         dz = Math.sin(angle) * len,
-        dy = (0.34 + rand() * 0.74) * volume;
+        dy = (0.16 + rise * 0.83 - side * 0.21) * volume;
       const tip = [pos[0] + dx, pos[1] + dy, pos[2] + dz];
+      const archHeight = volume * (0.28 + 0.19 * side);
       const twig = run(
         pos,
-        [pos[0] + dx * 0.12, pos[1] + dy * 0.73, pos[2] + dz * 0.13],
-        [pos[0] + dx * 0.82, pos[1] + dy * 0.6, pos[2] + dz * 0.88],
+        [pos[0] + dx * 0.26, pos[1] + dy * 0.55 + archHeight, pos[2] + dz * 0.16],
+        [pos[0] + dx * 0.72, tip[1] + archHeight * 0.43, pos[2] + dz * 0.87],
         tip,
         8,
       );
-      branch(twig, 0.015, 0.0025, 0, 5);
+      branch(twig, 0.016, 0.0025, 0, 5);
       for (let j = 1; j <= 9; j++) {
-        const idx = Math.min(8, j);
-        const a = angle + (j % 2 ? 1 : -1) * (0.3 + rand() * 0.94);
-        const l = volume * (0.25 + rand() * 0.25);
-        const pAt = j === 9 ? tip : twig[idx];
-        leaves.push({
-          p: pAt,
-          delta: [Math.cos(a) * l, l * (0.12 + rand() * 0.96), Math.sin(a) * l],
-          a,
-          mat: rand() < 0.105 ? 1 : mat,
-          scale: l,
-        });
+        const pAt = twig[Math.min(8, j)];
+        const turn = (j % 2 ? 1 : -1) * (0.42 + rand() * 0.89) * (j === 9 ? 0.24 : 1);
+        const l = volume * ((outer ? 0.35 : 0.31) + rand() * 0.21) * (j === 9 ? 0.81 : 1);
+        const lift = rand() * 0.72 + rise * 0.41 - 0.12 - (0.43 * j) / 9;
+        const tint = rand();
+        function blade(a, size, slope, tone) {
+          leaves.push({
+            p: pAt,
+            delta: [Math.cos(a) * size, size * slope, Math.sin(a) * size],
+            a,
+            mat: tone,
+            scale: size,
+          });
+        }
+        const a = angle + turn;
+        blade(a, l, lift, tint < 0.047 ? 1 : mat);
+        if (outer && j > 2 && j < 9 && j % 2 === 0) blade(angle - turn * 1.2, l * 0.81, lift + 0.25, mat);
         if (j >= 6 && rand() < 0.16) {
           blossoms.push({
-            p: [pAt[0] + Math.cos(a) * l * 0.45, pAt[1] + l * 0.3, pAt[2] + Math.sin(a) * l * 0.45],
+            p: pAt,
             a,
-            scale: Math.max(0.034, l * 0.3),
+            scale: Math.max(0.028, l * 0.22),
             mat: rand() < 0.28 ? 6 : 8,
           });
         }
@@ -152,7 +198,22 @@ function grove(id, chapter, layer, portable) {
       bulk,
       fol ? 0.018 : bulk * 0.64,
       mat,
+      bulk > 0.08 ? 14 : 8,
     );
+    // Bend in the plane normal to the reach. The endpoints stay welded to
+    // the parent and child. Modulate only the long limbs on the common tree.
+    const reach = Math.hypot(u - x, t - z);
+    if (!id && !chapter && reach > 1.22 && bulk > 0.03) {
+      const phase = u * 2.73 + t * 1.18 + y;
+      for (let i = 1; i < path.length - 1; i++) {
+        const q = i / (path.length - 1);
+        const bow = Math.sin(pi * q) ** 2;
+        const twist = 0.051 * Math.sin(6 * q + phase) * bow;
+        path[i][0] -= (t - z) * twist;
+        path[i][2] += (u - x) * twist;
+        path[i][1] += reach * bow * (0.021 * Math.sin(9 * q + phase) + 0.013 * Math.cos(5 * q + u));
+      }
+    }
     if (fol) foliage(to, mat === 0 ? 2 : mat, fol);
     return path;
   }
@@ -328,6 +389,8 @@ function grove(id, chapter, layer, portable) {
         const to = [dir * 1.35, 2.79, i ? 0.32 : -0.32];
         const flow = arch(path[135], to, mat, 0.029, 0.33, 0.23);
         foliage(flow[18], mat, 0.31, 4);
+        arch(flow[12], [dir * 1.94, 2.67, -dir * 0.44], mat, 0.025, 0.45, 0.12);
+        arch(path[103], [dir * 2.41, 2.61, dir * 0.78], mat, 0.032, 0.51, 0.26);
         seed = saved;
       }
     });
@@ -401,6 +464,10 @@ function grove(id, chapter, layer, portable) {
       const path = arch(start, tip, mat, width * 1.74, 0.72);
 
       foliage(path[18], mat, 0.48, 5);
+      if (key !== 'shem') {
+        const dir = Math.sign(tip[0]);
+        fan(path[22], [dir * 4.12, -0.07, tip[2] + 0.45], mat, 0.66, dir);
+      }
       bud(key, key === 'shem' ? start : path[23], mat, 0.102, rank);
       children.forEach((v, j) => {
         let a = (j / Math.max(1, children.length - 1) - 0.5) * span + Math.sign(tip[0]) * 0.63;
@@ -413,6 +480,16 @@ function grove(id, chapter, layer, portable) {
         arch(path[23], end, mat, 0.059, 0.56);
         bud(v, end, mat, 0.068, ['cush', 'gomer', 'aram'].includes(v) ? 3 : 0.5);
       });
+    }
+    // Lateral fans grow off the outer scaffold, never in the central
+    // opening under the crown. They have no named joints of their own.
+    function fan(base, end, mat, size, dir) {
+      const saved = seed;
+      const arm = arch(base, end, mat, 0.047, size, 0.21);
+      const [x, y, z] = end;
+      arch(arm[14], [x + dir * 0.37, y - 0.23, z + 0.46], mat, 0.025, size * 0.79, 0.14);
+      arch(arm[20], [x - dir * 0.38, y + 0.23, z - 0.25], mat, 0.022, size * 0.76, 0.21);
+      seed = saved;
     }
     // Two mature low boughs, one windward and the other closer to the reader.
     // Keep the decorative growth separate from the named family joints.
@@ -492,6 +569,16 @@ function grove(id, chapter, layer, portable) {
         0.09,
         v === 'levi' || v === 'joseph' ? 7 : v === 'reuben' || v === 'benjamin' ? 4 : 2.5,
       );
+      if (Math.abs(to[0]) > 2.45) {
+        const dir = Math.sign(to[0]);
+        fan(
+          branchPath[20],
+          [dir * (3.53 + 0.31 * Math.cos(a * 3)), to[1] + 0.64, to[2] * 0.83],
+          mat,
+          0.61,
+          dir,
+        );
+      }
       if (v === 'levi') {
         const end = [to[0] * 1.17, 2.12, to[2] * 1.05];
         const walk = arch(to, end, 4, 0.049, 0.54);
@@ -592,7 +679,30 @@ function grove(id, chapter, layer, portable) {
       const centered = clusters.length === 3 && other === 'unknown';
       const depth = centered ? -2.54 : clusters.length === 3 ? 0.94 : t * 5.5;
       const base = [t * 5.46, centered ? 1.58 : 0.77, depth];
+      // A large household needs separate levels. Grow pairs of laterals
+      // along a shared stem, retaining the depth of each maternal branch.
+      const tiers = clusters.length === 3 && upper.length > 8 && children.length >= 4;
+      if (tiers) {
+        base[0] = centered ? 1.76 : t * 4.47;
+        base[1] = centered ? 2.34 : 0.92;
+      }
       arch(P, base, mat, 0.114, 0);
+      if (id === 'jacob') children.sort((a, b) => sons.indexOf(a.id) - sons.indexOf(b.id));
+      const spine = tiers
+        ? branch(
+            run(
+              base,
+              [base[0] - 0.23, base[1] + 0.36, depth + 0.46],
+              [base[0] + 0.15, 2.26, depth - 0.47],
+              [base[0], centered ? 3.26 : 2.94, depth],
+              24,
+            ),
+            0.079,
+            0.035,
+            mat,
+            12,
+          )
+        : null;
       children.forEach(({ id: v, e }, j) => {
         const dx = children.length === 1 ? 0 : j / (children.length - 1) - 0.5;
         const q = [
@@ -604,9 +714,33 @@ function grove(id, chapter, layer, portable) {
             (children.length > 3 ? (j % 2) * (children.length > 4 ? 0.87 : 0.55) - 0.17 : 0),
           base[2] + Math.sin(dx * 3) * 0.62,
         ];
-        const path = arch(base, q, mat, 0.065, children.length < 5 ? 0.56 : 0.39);
+        let origin = base;
+        if (tiers) {
+          const side = j % 2 ? 1 : -1;
+          const level = Math.floor(j / 2) / Math.max(1, Math.ceil(children.length / 2) - 1);
+          origin = spine[Math.round(level * 24)];
+          q[0] = base[0] + side * (centered ? 0.24 : 0.26) + 0.08 * Math.cos(j);
+          if (centered) q[0] += 0.77 * level;
+          q[1] = origin[1] + 0.17 + side * 0.075;
+          q[2] = depth + 0.68 * Math.sin(j * 2.4 + 0.63);
+        } else if (clusters.length === 3 && children.length === 2) {
+          q[0] = base[0] + dx * 1.88;
+          q[1] = 0.95 + j * 0.64;
+        }
+        const path = arch(
+          origin,
+          q,
+          mat,
+          0.065,
+          tiers ? 0.35 : children.length < 5 ? 0.56 : 0.39,
+          tiers ? 0.08 : 0.38,
+        );
         if (clusters.length < 3 || j % 3 === 1) foliage(path[13], mat, 0.31, 4);
-        bud(
+        if (tiers && j % 2 === 0) {
+          const spray = [origin[0] - 0.44, origin[1] + 0.35, origin[2] - 0.63];
+          arch(origin, spray, mat, 0.024, 0.46, 0.18);
+        }
+        const joint = bud(
           v,
           q,
           mat,
@@ -614,6 +748,7 @@ function grove(id, chapter, layer, portable) {
           v === 'joseph' || v === 'judah' || v === 'levi' || v === 'dan' ? 9.5 : 9,
           upper.length > 5 ? '' : interpretation(e) ? 'Толкование' : label(e, v),
         );
+        if (tiers) joint.arm = j % 2 ? 1 : -1;
       });
     });
     if (!upper.length) {
@@ -836,7 +971,9 @@ function tessellate(model, bare = false) {
           const f = phase * 5 + Math.sin(7 * along + a * 2);
           const g = phase * 9 + 1.4 * Math.sin(19 * along);
           const lobe = 0.104 * Math.cos(f) + 0.043 * Math.sin(g) + 0.029 * Math.cos(phase * 14);
-          radius *= 1 + 0.46 * lobe;
+          const collar = 1 + 0.27 * Math.exp(-along * 13);
+          radius *= collar * (1 + 0.73 * lobe);
+          grainAngle = phase;
           slope = (0.48 * Math.sin(f) - 0.38 * Math.cos(g) + 0.2 * Math.sin(phase * 14)) * 0.43;
           if (mat === 0) kind = -1.5 - lobe * 2.85;
         }
@@ -857,7 +994,7 @@ function tessellate(model, bare = false) {
         }
       }
     }
-    if (k === 52 || k === 22) barkNormals(base, k, last);
+    if (k >= 14) barkNormals(base, k, last);
   }
   // A pickup is tied to the exact joint object. Screen proximity and branch
   // crossings cannot turn a neighbour into part of the trace.
@@ -1139,80 +1276,31 @@ function getUnitSphere() {
 }
 function getUnitLeaf() {
   if (_unitLeaf) return _unitLeaf;
-  // Curved botanical olive/laurel leaf with 5 lengthwise stations, central midrib ridge, and tapered tip.
-  // Encoded as (tAlong, wingAmp, normalLift, sideSign)
-  const verts = new Float32Array([
-    // Left half (-1): base + 3 stations (wing, ridge) + tip = 8 verts
-    0.0,
-    0.0,
-    0.0,
-    -1, // 0 base
-    0.24,
-    0.145,
-    -0.036,
-    -1, // 1 wing1
-    0.24,
-    0.0,
-    0.032,
-    -1, // 2 ridge1
-    0.52,
-    0.195,
-    -0.072,
-    -1, // 3 wing2
-    0.52,
-    0.0,
-    0.044,
-    -1, // 4 ridge2
-    0.8,
-    0.105,
-    -0.052,
-    -1, // 5 wing3
-    0.8,
-    0.0,
-    0.022,
-    -1, // 6 ridge3
-    1.0,
-    0.0,
-    -0.038,
-    -1, // 7 tapered drooping tip
-    // Right half (+1): mirror
-    0.0,
-    0.0,
-    0.0,
-    1, // 8 base
-    0.24,
-    0.145,
-    -0.036,
-    1, // 9 wing1
-    0.24,
-    0.0,
-    0.032,
-    1, // 10 ridge1
-    0.52,
-    0.195,
-    -0.072,
-    1, // 11 wing2
-    0.52,
-    0.0,
-    0.044,
-    1, // 12 ridge2
-    0.8,
-    0.105,
-    -0.052,
-    1, // 13 wing3
-    0.8,
-    0.0,
-    0.022,
-    1, // 14 ridge3
-    1.0,
-    0.0,
-    -0.038,
-    1, // 15 tip
-  ]);
-  const tris = new Uint16Array([
-    0, 1, 2, 1, 3, 2, 3, 4, 2, 3, 5, 4, 5, 6, 4, 5, 7, 6, 8, 10, 9, 9, 10, 11, 11, 10, 12, 11, 12, 13, 13, 12,
-    14, 13, 14, 15,
-  ]);
+  // Pairs of half blades meet along a folded rib. A short petiole opens
+  // into a rounded shoulder before the recurved point.
+  const stations = [
+    [0, 0, 0, 0],
+    [0.09, 0.038, 0.017, 0.026],
+    [0.28, 0.153, 0.038, 0.085],
+    [0.54, 0.192, 0.042, 0.116],
+    [0.77, 0.158, 0.012, 0.064],
+    [0.92, 0.084, -0.037, -0.012],
+    [1, 0, -0.073, -0.073],
+  ];
+  const spec = [],
+    faces = [];
+  for (const sign of [-1, 1]) {
+    const start = spec.length / 4;
+    for (const [t, width, edge, rib] of stations) {
+      const i = spec.length / 4;
+      spec.push(t, width, edge, sign, t, 0, rib, sign);
+      if (i === start) continue;
+      if (i > start + 2) faces.push(i - 2, i, i - 1);
+      if (t < 1) faces.push(i - 1, i, i + 1);
+    }
+  }
+  const verts = new Float32Array(spec);
+  const tris = new Uint16Array(faces);
   _unitLeaf = { verts, tris };
   return _unitLeaf;
 }
@@ -1337,17 +1425,17 @@ void main(){
  vec3 n0=normalize(cross(ax, d)+vec3(1e-5));
  vec3 p0=vec3(instPos.x, instPos.y*yScale, instPos.z);
  // Grow the silver face at an individual angle rather than displaying all edges at once.
- float roll=.54*sin(a*8.+instPos.y*13.)+.39*(localSpec.x-.48);
+ float roll=.82*sin(a*5.+instPos.y*8.)+.54*(localSpec.x-.48);
  vec3 wing=ax*cos(roll)+n0*sin(roll);
  n0=n0*cos(roll)-ax*sin(roll);
- vec3 wp=p0 + d*localSpec.x + wing*(localSpec.w*sc*localSpec.y*1.14) + n0*(sc*localSpec.z*.75);
- float flutter=.20*sin(a*7.+localSpec.x*2.7);
- vec3 wn=normalize(n0+wing*(localSpec.w*(.08+localSpec.y*1.5)+flutter)+normalize(d)*(localSpec.x-.36)*.76);
+ vec3 wp=p0 + d*localSpec.x + wing*(localSpec.w*sc*localSpec.y*1.16) + n0*(sc*localSpec.z);
+ float flutter=.10*sin(a*7.+localSpec.x*2.7);
+ vec3 wn=normalize(n0+wing*(localSpec.w*(.04+localSpec.y*1.9)+flutter)+normalize(d)*(localSpec.x-.42)*.95);
  vec3 q=camera(wp);
  depth=q.z; onBough=0.;
  float persp=1.-q.z/23.;
  gl_Position=vec4(q.xy*frame.xy+frame.zw*persp,-q.z*.088,persp);
- N=camera(wn); worldPos=wp; metal=instMeta.y; leafCoord=vec2(localSpec.x, abs(localSpec.y)*4.8);
+ N=camera(wn); worldPos=wp; metal=instMeta.y; leafCoord=vec2(localSpec.x, localSpec.y*5.2);
 }`;
 
 const sphereInstVert = `#version 300 es
@@ -1503,7 +1591,21 @@ void main(){
  vec3 uvw=.5+local/12.;
  float shade=texture(canopy,uvw+vec3(-.004,.012,0.)).r;
  if((leafCoord.x>=0. || (metal>7.5 && metal<8.5)) && n.z<0.)n=-n;
- vec3 L=normalize(vec3(-.62,.76,.53));
+ // The sun grazes the upper left. Moonlight comes over the opposite
+ // shoulder. Transform the ray back into the density volume as we orbit.
+ vec3 L=normalize(mix(vec3(-.62,.82,.39),vec3(.58,.87,.31),night));
+ float zLight=L.z*orbit.z-L.y*orbit.w;
+ vec3 ray=vec3(L.x*orbit.x+zLight*orbit.y,(L.y*orbit.z+L.z*orbit.w)/yScale,
+                zLight*orbit.x-L.x*orbit.y)/12.;
+ bool leaf=leafCoord.x>=0.;
+ bool limb=!leaf && metal<5.5 && (metal<.5 || metal>1.5);
+ float sun=1.;
+ if(leaf || limb){
+   float occlusion=texture(canopy,uvw+ray*.29).r*.52+
+                   texture(canopy,uvw+ray*.64).r*.32+
+                   texture(canopy,uvw+ray*1.17).r*.16;
+   sun=exp(-1.72*occlusion);
+ }
  vec3 Q=normalize(vec3(.84,.26,-.36));
  vec3 bronze=vec3(.47,.279,.128);
  vec3 paint=bronze;
@@ -1574,18 +1676,26 @@ void main(){
   specGain=.88;
   fresnelTint=.55;
  } else if(leafCoord.x>=0.){
-  // Botanical olive/laurel leaf: warm central vein + lateral veins + silver-sage sheen & sunlit tip
-  float midrib=1.-smoothstep(.02,.15,leafCoord.y);
-  float latVein=sin((leafCoord.x*18.-leafCoord.y*7.)*3.14159)*.5+.5;
-  float patina=sin(8.*local.x+local.z*5.+sin(local.y*11.))*.5+.5;
-  surf=.84 + .12*midrib + .08*latVein + .12*patina;
-  vec3 leafTip=metal>2.5 && metal<3.5 ? vec3(.48,.80,.78) : metal>4.5 ? vec3(.94,.74,.36) : vec3(.62,.78,.45);
-  paint=mix(paint, leafTip, .16*patina + leafCoord.x*.22);
-  paint=mix(paint, vec3(1.,.90,.55), midrib*.21);
-  specPower=28.;
-  specGain=.135;
-  fresnelTint=.34;
- } else if(metal<.5 || (metal>3.5 && metal<5.5)){
+  // Filter the fine veins in screen space. At a distance each group reads
+  // as a single mass. The folded blade becomes visible at reading scale.
+  float rib=abs(leafCoord.y);
+  float aa=max(.02,fwidth(rib));
+  float midrib=1.-smoothstep(.015,.065+aa,rib);
+  float phase=leafCoord.x*43.-rib*4.9;
+  float vein=(1.-smoothstep(.7,3.8,fwidth(phase)))*smoothstep(.74,1.,cos(phase));
+  float patina=.5+.5*sin(local.x*4.+local.z*5.+sin(local.y*7.));
+  surf=.91+.085*patina+.07*vein+.068*midrib;
+  vec3 sage=vec3(.42,.59,.32);
+  if(metal>2.5)sage=vec3(.23,.52,.45);
+  if(metal>3.5)sage=vec3(.70,.38,.16);
+  if(metal>4.5)sage=vec3(.66,.49,.21);
+  if(metal<1.5)sage=vec3(.88,.68,.23);
+  paint=mix(paint,sage,.47+.35*patina);
+  paint=mix(paint, vec3(.99,.88,.55), midrib*.24*clamp(1.-aa,0.,1.));
+  specPower=19.;
+  specGain=.055;
+  fresnelTint=.48;
+ } else if(limb){
   // The ridges are modelled. Add fine cambium fibres and dark seams
   // along each ridge, attenuated below the pixel footprint.
   float groove=metal<-.5?clamp((-metal-1.10)*1.23,0.,1.):.64;
@@ -1636,14 +1746,37 @@ void main(){
  if(metal>5.5 && metal<6.5)color+=vec3(.30,.20,.06)*mix(.38,.92,night);
  // Grazing light through foliage. Tarnished metal has a cooler low reflection
  // and a narrow warm edge. Keep these separate from the lights of named people.
- bool leaf=leafCoord.x>=0.;
  float west=max(0.,dot(n,normalize(vec3(-.8,.4,-.4))));
  float east=pow(max(0.,dot(n,normalize(vec3(.74,.52,-.36)))),2.);
  vec3 sky=mix(vec3(.77,.85,.85),vec3(.32,.68,.94),night);
  float open=1.-shade*.72;
  if(leaf){
-   color*=vec3(.85,.94,.86)*(.85+.16*d);
-   color+=open*(vec3(.99,.74,.28)*west*west*.38+sky*east*.36);
+   float wrapped=clamp(.53+.47*dot(diffN,L),0.,1.);
+   float thin=pow(max(0.,dot(-n,L)),1.6);
+   float tips=smoothstep(.35,1.,leafCoord.x);
+   float high=smoothstep(-.55,.65,n.y);
+   vec3 incident=mix(vec3(1.,.92,.68),vec3(.72,.86,.98),night);
+   vec3 through=mix(vec3(1.,.77,.25),vec3(.80,.96,.58),night);
+   color=paint*surf*(mix(vec3(.39,.46,.49),vec3(.15,.32,.40),night)+
+                       incident*(.19+sun)*wrapped+.11*high);
+   color+=sun*(paint*through*(thin*.61+.21*tips)+
+               incident*(spec*.19+rim*.09)+sky*high*.095);
+   // A shadow travelling across an entire spray reads at phone scale.
+   float fleck=.5+.5*sin(local.z*3.4+local.x*2.7+sin(local.y*6.));
+   float exposed=clamp(sun*.69+high*.18+fleck*.25,0.,1.);
+   color*=mix(.67,.99,exposed)*mix(vec3(1.,.99,1.),vec3(.68,.64,.69),night);
+   color+=open*vec3(1.,.72,.28)*west*west*(.09+night*.36);
+   color+=night*vec3(.16,.05,.009)*smoothstep(4.5,5.,metal)*high;
+ } else if(limb) {
+   // Preserve the family colour inside a warm wooden surface, with a
+   // cool sky reflection in shadow and a narrow polished shoulder.
+   float glint=pow(max(0.,dot(n,normalize(vec3(-.67,.51,.51)))),8.);
+   vec3 key=mix(vec3(1.,.89,.72),vec3(.87,.86,1.),night);
+   vec3 fill=mix(vec3(.43,.45,.5),vec3(.37,.33,.41),night);
+   color=paint*surf*(fill+(.35+.73*sun)*key*d+.17*max(0.,dot(n,Q)));
+   color+=open*(sky*(.08*east+.135*rim)+vec3(1.,.76,.39)*(.115*glint+.16*west));
+   color+=key*spec*sun*.14;
+   color*=mix(vec3(.94,.94,.96),vec3(.98,.9,.82),night);
  } else if(metal<7.5) {
    vec3 refl=reflect(vec3(0.,0.,-1.),n);
    float shine=smoothstep(.72,.99,dot(refl,normalize(vec3(-.44,.47,.77))));
@@ -1704,7 +1837,7 @@ void main(){
   color+=falloff*(vec3(1.,.53,.1)*1.25+vec3(.78,.7,.41)*rim);
  }
  // Soft occlusion under the canopy, warm indirect bounce, red ochre bole under gold leaf, and highlight shoulder.
- float cavity=shade*(metal<0.5?.37:metal>8.5?.14:(metal>5.5 && metal<6.5?.22:.60));
+ float cavity=shade*(leaf?.29:limb?.33:metal>8.5?.14:(metal>5.5 && metal<6.5?.22:.60));
  vec3 boleTint=(metal>.5 && metal<1.5) || (metal>5.5 && metal<6.5) ? vec3(.34,.11,.05) : vec3(.14,.09,.055);
  color=color*(1.-cavity)+paint*boleTint*cavity;
  color*=mix(.98,1.10,night);
@@ -1783,7 +1916,9 @@ function canopyDensity(mesh) {
   for (const branch of mesh.model.limbs) {
     for (let j = 0; j < branch.arr.length; j += 2) put(branch.arr[j], Math.min(55, 6 + branch.width * 270));
   }
-  if (mesh.leafCount) for (const leaf of mesh.model.leaves) put(leaf.p, 24);
+  if (mesh.leafCount)
+    for (const { p, delta } of mesh.model.leaves)
+      put([p[0] + delta[0] * 0.54, p[1] + delta[1] * 0.54, p[2] + delta[2] * 0.54], 21);
   const density = new Uint8Array(data.length);
   for (let i = 0; i < data.length; i++) {
     density[i] = Math.round(data[i] * 0.42 + (data[i + 48] || 0) * 0.36 + (data[i + 95] || 0) * 0.22);
@@ -1866,22 +2001,24 @@ function renderer(el, mesh, w, h, dark, yScale) {
           }
         }
         if (leafCount)
-          for (const { p, delta, mat } of model.leaves) {
+          for (const { p, delta, mat, scale: length } of model.leaves) {
             const a = project(p),
               b = project(p.map((q, i) => q + delta[i]));
             ctx.fillStyle = palette[mat];
+            ctx.globalAlpha = clamp(0.72 + a.z * 0.065 + delta[1] * 0.68, 0.35, 1);
             ctx.beginPath();
             ctx.ellipse(
-              a.x,
-              a.y,
-              Math.abs(b.x - a.x) * 0.54,
-              scale * 0.025,
+              (a.x + b.x) * 0.5,
+              (a.y + b.y) * 0.5,
+              Math.hypot(b.x - a.x, b.y - a.y) * 0.5,
+              scale * length * 0.16,
               Math.atan2(b.y - a.y, b.x - a.x),
               0,
               Math.PI * 2,
             );
             ctx.fill();
           }
+        ctx.globalAlpha = 1;
         for (const { p, size, name } of model.points) {
           const a = project(p);
           if (model.summit && name === 'jesus') {
@@ -2146,37 +2283,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
     if (key === gpu.lastPathKey) return;
     gpu.lastPathKey = key;
 
-    const spine = [];
-    for (let i = 0; i < pathCount - 1; i++) {
-      const ax = pathVec[i * 3],
-        ay = pathVec[i * 3 + 1],
-        az = pathVec[i * 3 + 2];
-      const bx = pathVec[(i + 1) * 3],
-        by = pathVec[(i + 1) * 3 + 1],
-        bz = pathVec[(i + 1) * 3 + 2];
-      const dist = Math.hypot(bx - ax, by - ay, bz - az);
-      const mx = (ax + bx) * 0.5,
-        my = (ay + by) * 0.5,
-        mz = (az + bz) * 0.5;
-      const mr = Math.hypot(mx, mz) || 1;
-      const lift = dist > curvedCordThreshold ? Math.min(0.28, dist * 0.065) : 0;
-      const cx = mx + (mx / mr) * lift * 0.45,
-        cy = my + lift,
-        cz = mz + (mz / mr) * lift * 0.45;
-      const sub = 6;
-      for (let s = 0; s < sub; s++) {
-        const t = s / sub,
-          u = 1 - t;
-        spine.push([
-          u * u * ax + 2 * u * t * cx + t * t * bx,
-          u * u * ay + 2 * u * t * cy + t * t * by,
-          u * u * az + 2 * u * t * cz + t * t * bz,
-        ]);
-      }
-    }
-    const lastIdx = (pathCount - 1) * 3;
-    spine.push([pathVec[lastIdx], pathVec[lastIdx + 1], pathVec[lastIdx + 2]]);
-
+    const spine = sampleCord(pathVec, pathCount);
     const k = 6,
       r = pathCount === 2 ? Math.min(0.045, 0.15 * pairLength(pathVec)) : 0.045,
       tau = Math.PI * 2;
@@ -2563,6 +2670,42 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   const ribbon =
     !pathIds && !temporal && !c.chapter && !id && !help ? document.querySelector('#mast .eyebrow') : null;
   const ribbonDefault = ribbon?.textContent;
+  // A press, keyboard focus or hover can answer "whose child?" without
+  // opening a sheet. The permanent heading still determines the stage size.
+  const mast = document.querySelector('#mast');
+  const peek = document.createElement('div');
+  peek.className = 'parentPeek';
+  peek.hidden = true;
+  peek.setAttribute('role', 'status');
+  if (!id && !temporal && !pathIds && !c.chapter && mast.clientHeight >= 54) mast.append(peek);
+  function showParents(name) {
+    if (!peek.isConnected) return;
+    peek.hidden = true;
+    peek.replaceChildren();
+    if (!name) return;
+    const parents = index.get(name).filter(({ e }) => e.to === name && e.kind !== 'spouse' && !conflict(e));
+    if (!parents.length) return;
+    const heading = document.createElement('strong');
+    const hint = homonymHint(name);
+    heading.textContent = short(name) + (hint ? ' · ' + hint : '');
+    peek.append(heading);
+    for (const { id: parent, e } of parents) {
+      const row = document.createElement('span');
+      const role = document.createElement('small');
+      role.textContent = label(e, parent);
+      row.append(role, short(parent));
+      if (!verified(e)) {
+        const note = document.createElement('em');
+        note.textContent = 'На сверке';
+        row.append(note);
+      }
+      peek.append(row);
+    }
+    peek.hidden = false;
+    // In a short landscape header or with enlarged type, keep the normal
+    // name and reference instead of clipping the status of an assertion.
+    if (peek.scrollWidth > peek.clientWidth || peek.scrollHeight > mast.clientHeight) peek.hidden = true;
+  }
   if (help) help.classList.add('traceHelp');
   const instructions = help?.textContent;
   // The year selects a set of independent lights. No path is inferred between contemporaries.
@@ -2710,7 +2853,13 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   // Establish the drawing buffer after both new bars and the heading have taken their places.
   w = stage.clientWidth || w;
   h = stage.clientHeight || h;
-  const yScale = computeTinyStretch(tiny, h, id, c.chapter);
+  const household = id && !c.layer && model.points.length > 13 && fullFamily === id;
+  const wideFamily = household && w > h * 1.85;
+  const yScale = wideFamily
+    ? clamp((h / w) * 1.85, 0.59, 1)
+    : household && tiny
+      ? clamp((h / w) * 1.24, 1, 2.42)
+      : computeTinyStretch(tiny, h, id, c.chapter);
   const gl = renderer(stage, mesh, w, h, dark, yScale);
   // Read actual shaped Cyrillic widths once per layout, never during an orbit.
   let extents;
@@ -2756,6 +2905,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     }
     return key;
   }
+  const mobileNames = new Set(['shem', 'ham', 'japheth', 'isaac', 'moses']);
   const stageWidth = w - reserved;
   const oX = reserved + stageWidth / 2;
   function throughLabel({ x, y, bw, bh }, from, to) {
@@ -2797,7 +2947,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     let scale =
       Math.min(
         stageWidth / (id ? 10.95 : c.chapter ? 7.55 : 11.15),
-        usableH / (tiny && counter ? 11.2 : 8.31),
+        usableH / (tiny && counter ? 11.2 : wideFamily ? 8.31 * yScale : 8.31),
       ) * c.z;
     let ox = oX + c.x,
       oy = usableH * 0.495 + c.y;
@@ -2880,6 +3030,10 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       count = 0;
     const studying = !id && !temporal && !c.chapter && c.z > 1.16;
     stage.classList.toggle('treeStudy', studying && reserved > 0);
+    // Keep an airy opening on a small phone. Removing the leaves also
+    // opens a denser reading scale, without having to zoom the camera.
+    const extraNames = tiny && w >= 355 && usableH >= 426;
+
     const maxLabels = id
       ? Math.max(model.points.length, 24)
       : usableH < 300 && w >= 540
@@ -2910,6 +3064,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
           y +
           '" r="14" fill="url(#halo)" stroke="var(--gold)" stroke-width="2"/>';
       }
+    let thread = null;
     let pairDistance = Infinity,
       midY = 0;
     if (!counter && pathIds?.length >= 2) {
@@ -2926,15 +3081,15 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
           pairDistance = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
           midY = (pts[0].y + pts[1].y) / 2;
         }
-        const straight = pathCount === 2 && pairLength(pathVec) <= curvedCordThreshold;
-        // Keep the short segment legible even when the wood hides it.
-        // Never paint a second token or a connector over the summit.
-        if (gl.isFallback || (straight && pairDistance < 120)) {
-          const dPath = pts
+        // A foreground limb can hide the cord. Keep a fine, continuous
+        // highlight on its projected centreline, never across the diadem.
+        if (pathCount >= 2 && !crowned) {
+          thread = sampleCord(pathVec, pathCount).map(project);
+          const dPath = thread
             .map((pt, i) => (i ? 'L' : 'M') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1))
             .join(' ');
-          const fade = gl.isFallback ? 1 : clamp((120 - pairDistance) / 40, 0, 1);
-          marks += `<g opacity="${fade}" fill="none" stroke-linecap="round"><path d="${dPath}" stroke="#512d16" stroke-width="4"/><path d="${dPath}" stroke="#ffe296" stroke-width="2"/></g>`;
+          const fade = gl.isFallback ? 1 : clamp(1.11 - pairDistance / 460, 0.74, 1);
+          marks += `<g class="readingCord" opacity="${fade}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${dPath}" stroke="#512d16" stroke-width="3.7"/><path d="${dPath}" stroke="#ffe296" stroke-width="1.85"/></g>`;
         }
       }
     }
@@ -2975,6 +3130,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         const ha = highlights.includes(ma.name) ? 1 : 0;
         const hb = highlights.includes(mb.name) ? 1 : 0;
         if (hb !== ha) return hb - ha;
+        // Place the widest names on a shared fork before the short ones.
+        if (household && ma.rank < 10 && mb.rank < 10) return extents[ib].bw - extents[ia].bw;
         const dr = mb.rank - ma.rank;
         if (Math.abs(dr) > 0.75) return dr;
         return joints[ib].z - joints[ia].z;
@@ -3024,31 +3181,59 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
           count >= maxLabels ||
           (tiny &&
             usableH < 405 &&
+            !fullFamily &&
             id &&
             !c.layer &&
             c.z < 1.16 &&
             model.points.length > 13 &&
             m.rank < 9.5) ||
-          (!id && !c.chapter && c.z < 1.2 && (usableH < 300 || tiny ? !big : !c.bare && m.rank < 6)))
+          (!id &&
+            !c.chapter &&
+            c.z < 1.2 &&
+            !big &&
+            (usableH < 300 || (!c.bare && (tiny ? !extraNames || !mobileNames.has(m.name) : m.rank < 6)))))
       ) {
         el.hidden = true;
         continue;
       }
       const { bw, bh } = extents[i];
       const dir = p.x >= ox ? 1 : -1;
-      let rect;
+      let rect, reserve;
       const alongMargin = !pathIds && !id && !c.chapter && w >= 560 && usableH < 300 && c.z < 1.2;
       const spreadPair = clamp((64 - pairDistance) / 43, 0, 1);
       const gap = summit
         ? (w < 365 ? 10 : 15) + (scale * m.size) / (1 - p.z / 23)
         : alongMargin
           ? 4.65 * scale
-          : (big ? (tiny ? 12 : 26) : tiny ? 8 : 15) + scale * m.size + spreadPair * (tiny ? 22 : 47);
+          : (big ? (tiny ? 12 : 26) : household ? (w < 365 ? 3 : 6) : id && tiny ? 5 : tiny ? 8 : 15) +
+            scale * m.size +
+            spreadPair * (tiny ? 22 : 47);
       const left = reserved ? reserved - 10 : 2;
       const rightBound = !pathIds && studying && !tiny && h >= 380 ? w - 124 : w - 3;
       const side = pathIds ? (p.x < oX ? -1 : 1) : Math.abs(p.x - ox) < scale * 0.45 ? (i % 2 ? 1 : -1) : dir;
       const center = id === m.name && model.points.length > 4;
+      const tier = m.arm && Math.cos(c.yaw) > 0.94;
       const offsets = [
+        ...(tier
+          ? [
+              [m.arm, 0],
+              [m.arm, -0.52],
+              [m.arm, 0.52],
+              [m.arm, -1.16],
+              [m.arm, 1.16],
+              [0, -1.12],
+              [0, 1.12],
+            ]
+          : []),
+        ...(!c.bare &&
+        !id &&
+        !pathIds &&
+        !temporal &&
+        tiny &&
+        c.z < 1.2 &&
+        ['japheth', 'ham'].includes(m.name)
+          ? [[side, -0.83]]
+          : []),
         ...(spreadPair > 0 ? [[side, (p.y < midY ? -1 : 1) * spreadPair * 0.96]] : []),
         ...(center
           ? [
@@ -3113,7 +3298,9 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
           joints.some(
             (q, k) =>
               k !== i &&
-              (temporal || pathIds ? highlights.includes(sorted[k].name) : sorted[k].rank >= m.rank) &&
+              (temporal || pathIds
+                ? highlights.includes(sorted[k].name)
+                : sorted[k].rank >= m.rank || (tier && sorted[k].arm)) &&
               Math.abs(q.x - x) < bw * 0.5 + 2 &&
               Math.abs(q.y - y) < bh * 0.5 + 2,
           )
@@ -3131,9 +3318,14 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
           )
         )
           continue;
+        if (thread && thread.some((q, k) => k && throughLabel(candidate, thread[k - 1], q))) {
+          reserve ??= candidate;
+          continue;
+        }
         rect = candidate;
         break;
       }
+      rect ??= reserve;
       if (!rect) {
         el.hidden = true;
         continue;
@@ -3155,11 +3347,14 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
           <circle cx="${p.x}" cy="${p.y}" r="${radius}" fill="#ffeaab" stroke="#764416" stroke-width="${Math.min(radius * 0.45, 1.6)}"/></g>`;
         continue;
       }
-      marks += line(
-        'M' + p.x + ' ' + p.y + 'L' + end.x + ' ' + end.y,
-        big ? 'var(--gold)' : 'var(--muted)',
-        'twig',
-      );
+      const leader = 'M' + p.x + ' ' + p.y + 'L' + end.x + ' ' + end.y;
+      marks +=
+        '<path d="' +
+        leader +
+        '" stroke="' +
+        (dark ? '#09151c' : '#fff8e4') +
+        '" stroke-width="3.3" opacity=".8"/>';
+      marks += line(leader, big ? 'var(--gold)' : dark ? '#f6de9e' : '#704015', 'twig');
       marks +=
         '<circle cx="' +
         p.x +
@@ -3179,7 +3374,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         const hint = homonymHint(hoverName);
         const title = short(hoverName) + (hint ? ' (' + hint + ')' : '');
         const stamp = hoverName === 'jesus' ? 'Мф 1:16' : book[hoverName].first;
-        if (ribbon) ribbon.textContent = title.length + stamp.length < 29 ? title + ' · ' + stamp : stamp;
+        if (ribbon && peek.hidden)
+          ribbon.textContent = title.length + stamp.length < 29 ? title + ' · ' + stamp : stamp;
         if (help) help.textContent = title + ' · ' + stamp;
         if (nodes[at].hidden || (!help && !ribbon?.offsetWidth)) {
           tip.innerHTML =
@@ -3267,6 +3463,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     if (hoverName === name) return;
     overlay.querySelector('.joint.tracing')?.classList.remove('tracing');
     hoverName = name || null;
+    showParents(hoverName);
     const i = sorted.findIndex((m) => m.name === hoverName);
     if (i >= 0) nodes[i].classList.add('tracing');
     paintNow();
@@ -3310,6 +3507,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     setHover,
     dispose() {
       cancelAnimationFrame(drawId);
+      peek.remove();
       stage.classList.remove('treeStudy');
       const fieldEl = document.getElementById('field');
       if (fieldEl) {

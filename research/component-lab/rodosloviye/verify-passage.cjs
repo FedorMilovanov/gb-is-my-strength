@@ -128,6 +128,45 @@ assert(file, 'node verify-passage.cjs <html>');
     await tap('.branchOpen');
     await p.locator('#reader').waitFor({ state: 'hidden' });
     assert.equal(await p.evaluate(() => fullFamily), 'jacob');
+    // Count actual readable names in the first view, including the two
+    // columns of sons where long names used to hide a neighbouring child.
+    for (const [width, height] of [
+      [320, 568],
+      [360, 740],
+      [390, 844],
+      [412, 915],
+      [844, 390],
+      [320, 568],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await p.waitForFunction(([w, h]) => innerWidth === w && innerHeight === h, [width, height]);
+      await p.evaluate(() =>
+        document.fonts.ready.then(
+          () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        ),
+      );
+      const issues = await p.evaluate(() => {
+        const area = stage.getBoundingClientRect();
+        const occupied = [];
+        return sons.filter((name) => {
+          const btn = stage.querySelector('.joint[data-person="' + name + '"]');
+          if (!btn || btn.hidden) return true;
+          const r = btn.getBoundingClientRect();
+          const overlap = occupied.some(
+            (b) => b.left < r.right && r.left < b.right && b.top < r.bottom && r.top < b.bottom,
+          );
+          occupied.push(r);
+          return (
+            overlap ||
+            r.left < area.left ||
+            r.right > area.right ||
+            r.top < area.top ||
+            r.bottom > area.bottom
+          );
+        });
+      });
+      assert.deepEqual(issues, [], width + '×' + height + ' ' + issues);
+    }
     await p.goBack();
     await p.locator('dialog.families[open]').waitFor();
     await tap('[data-family="noah"]');
@@ -149,6 +188,8 @@ assert(file, 'node verify-passage.cjs <html>');
         const pins = [...stage.querySelectorAll('.pairPin')];
         const wrong = labels.length !== 2 || labels.some((el) => !ids.includes(el.dataset.person));
         const count = ids.includes('jesus') ? 1 : 2;
+        const cord = stage.querySelector('.readingCord');
+        if (Boolean(cord) !== (count === 2)) broken.push(ids);
         if (wrong || pins.length !== count || pins.some((el) => el.dataset.pin === 'jesus')) {
           broken.push(ids);
           continue;
