@@ -299,6 +299,32 @@ try {
     await context.close();
   }
 
+  // The host adds two search controls beside the edition. Exercise the
+  // widths either side of the compact and single-row navigation layouts.
+  {
+    const context = await createContext(browser, base, { viewport: { width: 360, height: 640 } });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    for (const [width, height] of [
+      [360,640], [320,320], [340,320], [390,375], [480,375], [481,375],
+      [568,320], [707,844], [708,844], [768,1024], [960,844], [961,844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const facts = await page.evaluate(() => {
+        const nav = [...document.querySelectorAll('#atlasNav button,#atlasNav select')];
+        const blocked = nav.filter(node => {
+          const box = node.getBoundingClientRect();
+          return box.width < 44 || box.height < 44 ||
+            !node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        });
+        return { count: nav.length, blocked: blocked.map(n => n.id), overflow: document.documentElement.scrollWidth - innerWidth };
+      });
+      check(width + 'x' + height + ' has usable navigation targets',
+        facts.count === 7 && !facts.blocked.length && facts.overflow <= 0, JSON.stringify(facts));
+    }
+    check('Navigation resize has no page errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
   // On narrow screens the journey ribbon reduces the canvas height during
   // an animated flight. Check the actual projected dot, not just the caption.
   for (const [width, height, reducedMotion] of [

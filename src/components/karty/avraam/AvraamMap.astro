@@ -121,6 +121,31 @@ import MapRuntimeFallback from '@/components/karty/_shared/MapRuntimeFallback.as
 />
 <!-- Atlas release · #759 -->
 <link rel="stylesheet" href="/karty/avraam/atlas-w13/atlas-fea1400ffb661820.css" />
+<style is:inline>
+/* The site search rail shares the atlas header. Preserve its reserved
+   column and use two rows for short, narrow landscape windows. */
+@media screen and (min-width: 708px) and (max-width: 960px) and (min-height: 481px) {
+  body nav#atlasNav button#museum { min-width: 44px; }
+}
+@media screen and (max-width: 480px) and (max-height: 480px) {
+  body nav#atlasNav {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    padding-block: 4px;
+  }
+  body nav#atlasNav :is(#artwork, #sequence, #museum, #begin) {
+    grid-row: 1;
+    grid-column: span 3;
+    padding-inline: 1px;
+    width: 100%;
+  }
+  body nav#atlasNav :is(#profile, #area, #sites) {
+    grid-row: 2;
+    grid-column: span 4;
+    width: 100%;
+  }
+}
+</style>
 <noscript><style is:inline>#atlasNav,#rail,#journey,#stage,#recovery,.map-document>footer{display:none}</style></noscript>
 <section id="recovery" role="status">Открываем карту…</section><nav id="atlasNav" aria-label="Управление атласом"><strong>Путь Авраама</strong>
 <select id="artwork" aria-label="Оформление"><option>A · Рельеф</option><option>B · Атлас</option><option>C · Гравюра</option><option >D · Лазурь</option><option>E · Медь</option><option>F · Кедр</option><option>G · Ночь</option><option selected>H · Графит</option></select>
