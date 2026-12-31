@@ -66,6 +66,7 @@ const witnessFiles = [
   ...['G3HistoricalPanorama.astro','G3ExpenseWaterfall.astro','G3EcosystemSpread.astro','finance-model.mjs','graphics.css'].map(name => 'src/components/journal/g3-graphics/'+name),
   'src/components/journal/journalDocumentMetadata.ts', 'src/pages/journal/index.astro', 'src/pages/journal/dossiers/g3/index.astro', 'src/pages/journal/dossiers/g3/history/index.astro',
   'src/components/journal/editorial/JournalCompactDocumentIndex.astro',
+  'src/components/journal/newsLanding.css', 'src/components/journal/editorial/NewsStoryCard.astro',
   'src/styles/editorial-edition.css',
   'src/components/article-pilots/_shared/MobileChromePage.astro',
   'src/components/reader-platform/ReaderPreferencesHead.astro',
@@ -220,6 +221,42 @@ const assertPublishedHistory = async (page, response) => {
   assert.equal(await page.locator('.g3g-history').count(),1);
   assert.equal(await page.locator('.g3g-history [data-journal-citation]').count(),18);
 };
+// A named side column can still collapse underneath the lead without overflowing.
+async function assertEditorialSpread(page, kind) {
+  const shape = await page.evaluate(kind => {
+    const box = s => document.querySelector(s).getBoundingClientRect().toJSON();
+    if (kind === 'journal') return {
+      split: matchMedia('(min-width: 851px)').matches,
+      lead: box('.journal-featured > .news-story-card'), aside: box('.news-side-column'),
+      links: [...document.querySelectorAll('.news-reading-paths a')].map(a => a.getBoundingClientRect().height),
+    };
+    if (!matchMedia('(min-width: 1440px)').matches) return null;
+    const rail = box('.je-editorial-rail');
+    return kind === 'history' ? { rail, prose: box('#g3-meaning'), figure: box('.g3-matrix') } : {
+      rail, prose: box('#finance .prose'), figure: box('.g3g-finance'),
+      chart: box('.g3g-chart'), table: box('.g3g-finance-table'),
+      years: [...document.querySelectorAll('.g3g-institution-rail > li > time')].map(el => el.getBoundingClientRect().top),
+    };
+  }, kind);
+  if (!shape) return;
+  if (kind === 'journal') {
+    const { lead, aside, split, links } = shape;
+    assert.ok(split ? lead.right < aside.left && Math.abs(lead.top - aside.top) < 2 : lead.bottom <= aside.top,
+      'the analysis belongs beside the lead on desktop and below it on mobile');
+    assert.ok(links.length === 3 && links.every(height => height >= 44), 'three visible direct reading paths');
+  } else {
+    const { rail, prose, figure } = shape;
+    assert.ok(prose.width <= 741 && figure.width > prose.width * 1.25 && figure.right <= rail.left - 16,
+      'the visual must expand without widening prose or overlapping the sticky contents');
+    if (kind === 'dossier') {
+      assert.ok(shape.chart.width > 0 && shape.chart.right < shape.table.left && shape.table.right <= figure.right + 1);
+      assert.equal(shape.years.length, 4);
+      assert.ok(Math.max(...shape.years) - Math.min(...shape.years) < 2, 'four stops on one horizontal timeline');
+    }
+  }
+  return shape;
+}
+
 const assertAdoptedFinance = async (page) => {
   const annual=page.locator('.g3-annual-finance[data-publication-claims="G3-PUB-017"]');
   assert.equal(await annual.count(),1);
@@ -1383,6 +1420,7 @@ try {
       if (route.kind === 'history') await assertPublishedHistory(page, response);
       else if (route.kind === 'dossier') await assertAdoptedFinance(page);
       item.layout = await inspect(page);
+      item.spread = await assertEditorialSpread(page, route.kind);
       await shot(page, `${route.kind}-${width}-${theme}`);
       assert.equal(item.layout.documentOverflow, 0);
       assert.deepEqual(item.layout.overflow, [], 'visible elements must fit; root overflow:clip alone is not a pass');
@@ -1746,6 +1784,7 @@ try {
           paper: getComputedStyle(el).getPropertyValue('--je-paper').trim() }));
         try {
           await ready(page, route.url);
+          item.spread = await assertEditorialSpread(page, route.kind);
           // Reuse one existing short-desktop case per engine. Measure the
           // 540px finance table at normal and doubled root text before keyboard QA.
           if (route.kind === 'dossier' && javaScriptEnabled && theme === 'light' &&

@@ -25,6 +25,6 @@ const model = financeModel(Astro.props);
     <tbody>{model.rows.map((row,index) => <tr><th scope="row">{row.label}{index<3 && <small class="g3g-percent">{row.percent} от чистого изменения</small>}<span class="g3g-table-track" aria-hidden="true"><i class={`g3g-${row.kind}`} style={`left:${row.left}%;width:${row.width}%`}></i></span></th><td>{row.display}</td></tr>)}</tbody>
   </table>
   <figcaption>{model.residual < 0 && <>Почему две статьи вместе дают больше 100% прироста?
-    Расходы по остальным статьям в сумме сократились на {Math.abs(model.residual).toLocaleString('ru-RU')} доллара.{' '}</>}
-    * «Прочие категории» — разность между общим изменением и суммой двух выделенных статей. <a class="g3g-source" id="cite-finance-G3-S002-2" data-journal-citation href="#src-G3-S002">IRS Form 990, часть IX · FY2022–2023</a></figcaption>
+    По остальным статьям расходы в сумме снизились. Строка «Прочие категории» показывает величину снижения.{' '}</>}
+    * Для расчёта мы вычли из общего изменения расходов прирост затрат на конференции и рекламу. <a class="g3g-source" id="cite-finance-G3-S002-2" data-journal-citation href="#src-G3-S002">IRS Form 990, часть IX · FY2022–2023</a></figcaption>
 </figure>
