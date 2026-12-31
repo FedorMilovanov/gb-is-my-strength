@@ -216,13 +216,12 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       filterStrip.dataset.edgeStart = filterStrip.scrollLeft > 2 ? '1' : '0';
       filterStrip.dataset.edgeEnd = hidden > 2 && filterStrip.scrollLeft < hidden - 2 ? '1' : '0';
     };
-    // A half-visible chip must become fully readable once it is the selected
-    // filter: centre it without moving the page.
+    // Keep the entire label and focus ring clear of the 20px edge fade.
     const revealFilter = (button) => {
       if (!filterStrip) return;
       const strip = filterStrip.getBoundingClientRect();
       const chip = button.getBoundingClientRect();
-      const inset = 10;
+      const inset = 26;
       if (chip.left >= strip.left + inset && chip.right <= strip.right - inset) return;
       filterStrip.scrollLeft += chip.left - strip.left - (strip.width - chip.width) / 2;
       paintFilterEdges();
@@ -395,6 +394,9 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       paint();
     };
     filters.forEach(filter => {
+      filter.addEventListener('focus', () => {
+        if (filter.matches(':focus-visible')) revealFilter(filter);
+      });
       filter.addEventListener('click', () => selectFilter(filter));
       let down = null;
       filter.addEventListener('pointerdown', event => {
