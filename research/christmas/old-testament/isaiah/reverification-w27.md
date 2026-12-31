@@ -1,0 +1,10 @@
+# W27 — Luther
+2026-12-20. Relevant excerpts retrieved directly; original-language collation pending.
+
+1. Luther, Exposition of Isaiah 9 (1543–44), section Abiad: https://nicene.app/martin-luther/exposition-of-isaiah-9/ . English text explicitly accepts eternal/everlasting father but prefers Always a Father to avoid confusion with God the Father; title concerns office toward believers. Modernized rendering https://updatedworks.com/books/luther-exposition-of-isaiah-9-modern-english/ is same work, not independent. Christ must live forever to care forever. Translation edition provenance pending.
+2. Luther's Works 16, Lectures on Isaiah, publisher excerpt https://blog.cph.org/study/unto-us-a-child-is-born-luthers-interpretations-on-isaiah-96-8?hs_amp=true : title describes royal work rather than person; enduring paternal care. Separate lecture work; exact page pending.
+3. Luther's Works 63 introduction pp157–158 https://s3.amazonaws.com/cph-org-assets/media/pdf/155163.pdf#page=10 and #page=11: lectures Dec 17 1543–mid Jan 1544; WA 40/3:595 is chronology locator, not certified exact Abiad locus. Lectures delivered and published in Latin with occasional German words. Correct W26 German-original assumption. Publisher introduction not another Luther work.
+4. Christmas sermon Dec 25 1531, WA 34/2:508–514, Frederick J Gaiser translation, Word & World XVI/4 (1996) p397 onward https://www.oxrccg.org.uk/articles/sermons/16-4_Luther_Sermon.pdf#page=1 . Opening and metadata retrieved only; title interpretation pending. Separate work; cross-link candidate for Christmas preaching history.
+5. NET https://classic.net.bible.org/passage.php?passage=Isa+9%3A5%2C6 retrieved again; note 6 in this presentation. W26 note 5 in single-verse presentation not universal.
+
+Conclusion: Luther explicitly distinguishes paternal office from Trinitarian personal identity. Does not reject Everlasting Father as grammatically invalid. Do not generalize to all Reformation interpreters. Original Latin, precise WA locus, full sermon, deduplicated bibliography and visual originals remain open. No blanket certification or new PR.

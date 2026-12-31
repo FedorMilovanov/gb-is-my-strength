@@ -1,0 +1,10 @@
+# W22 — Paternal authority parallels
+2026-12-20. Retrieved web excerpts, not full printed editions.
+
+- TWOT entry אָב, https://azahari.blog/wp-content/uploads/2024/08/theological-wordbook-of-old-testament-hebrew-dictionary.pdf#page=25 — directly retrieved excerpt distinguishes literal paternity, authority, protector Job 29:16, governor Isa 22:21, advisor Gen 45:8, master 2 Kgs 2:12, prophet 2 Kgs 6:21, priest Judg 18:19. New candidate work; official edition and author/page metadata pending. Unofficial mirror; do not reproduce page.
+- https://www.sefaria.org/Isaiah.22.23-24.22?lang=bi — retrieved actual Isa 22:21 despite URL range: והיה לאב ליושב ירושלם ולבית יהודה; transfer of authority in same verse. Direct Hebrew text. Semantic parallel, not construct syntax parallel.
+- https://classic.net.bible.org/passage.php?passage=Isa+22%3A20-24 — NET note 3 explicitly interprets father as protector/supporter; crossref Job 29:16. Same NET work as previous waves, deduplicate. Note 5 cites Oswalt NICOT 1:422 about key, not fatherhood; do not misattribute.
+- https://www.biblegateway.com/passage/?search=Isaiah+22%3A21%2CGenesis+45%3A8%2CIsaiah+9%3A6-7%2CEsther+8%3A15%2CEsther+8%3A2%2C1+Samuel+18%3A4%2CGenesis+41%3A42-43&version=NRSVUE%3BNIV — retrieved Gen 45:8 and Isa 22:21 in English. 
+- https://biblehub.com/crossref/isaiah/22-21.htm — retrieved Job 29:16 and Gen 45:8 in English, crossrefs; not independent lexicographic authority.
+
+W05 partially corroborated: Isa 22:21 direct Hebrew; Job 29:16 and Gen 45:8 English plus TWOT; 2 Kgs 2:12 TWOT only in this wave. Gen 4:20–21, Judg 17:10, Isa 63:16 and 64:8 English/64:7 MT remain pending direct text verification. Judg 18:19 and 2 Kgs 6:21 additional candidates from TWOT. No inference that fatherhood metaphor excludes deity or establishes exact meaning of Isa 9:5. No blanket certification of previous waves. No image originals or certified 50+ source register. One PR #2581.

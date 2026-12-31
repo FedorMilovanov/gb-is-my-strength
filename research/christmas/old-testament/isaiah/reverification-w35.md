@@ -1,0 +1,12 @@
+# W35 — Ugaritic titulary KTU 7.63
+2026-12-20. Web excerpts retrieved.
+
+- Robert Stieglitz, The Ideology of Divine Kingship at Ugarit, p228 https://www.academia.edu/29958896/The_Ideology_of_DIvIne_KingshIp_at_Ugarit (canonical returned URL https://www.academia.edu/29958896/The_Ideology_of_Divine_KingshIp_at_Ugarit ; use stable https://www.academia.edu/29958896): identifies KTU 7.63 / UT 1007 as broken epistle to crown prince Niqmepa son of Niqmaddu. Four functions judicial, administrative, military, political. Fourth title damaged; interpretation tentative. Del Olmo Lete 1986 p87 cited, not read. Compare Kitchen https://www.gospelstudies.org.uk/biblicalstudies/pdf/aoot/aoot_kitchen_chapter5.pdf#page=16, whose translation differs and calls the text a formal royal titulary. Neither proves dependence of Isaiah. No exact Abiad phrase.
+- Stieglitz pp224–225 separately discusses Niqmaddu KTU 1.6 VI 54–58 / UT62 and posthumous royal divinization; do not confuse with Niqmepa KTU7.63 or infer biblical royal divinization.
+- Itamar Singer, political history of Ugarit, p49 https://www.sbl-site.org/wp-content/uploads/2024/11/Singer_CalmStorm_SBL.pdf#page=61 dates Niqmepa ca1313–1260 BCE, circumstances of accession uncertain. Do not equate reign dates with tablet date.
+- https://www.mission-ougarit.fr/wp-content/pdf/OP/mission_ougarit_orient_des_palais_article_15.pdf#page=8 confirms succession after brother Ar-Halba and uncertain exact chronology.
+- Virolleaud 1940 https://doi.org/10.3406/crai.1940.77341 concerns Niqmad, not target tablet edition. Virolleaud 1952 https://www.persee.fr/doc/crai_0065-0536_1952_num_96_2_9902?pageId=T1_182 concerns syllabic texts and royal genealogy, not target edition. Do not count as primary verification of KTU7.63.
+- A Manual of Ugaritic p257 https://dokumen.pub/a-manual-of-ugaritic-9781575066523.html contains RS16.382 / KTU3.5 land grant with enduring tenure; distinct document, not titular evidence.
+- Adrian Curtis, God as Judge in Ugaritic and Hebrew Thought https://www.jamesclarke.co/storage/extracts/law-religion-part1.pdf#page=3 provides judicial kingship context, not target tablet transcription.
+
+Next: original KTU7.63 edition, RS inventory number, photo and rights, Kitchen note92, Del Olmo Lete. Ockinga and Stieglitz both propose heir context for distinct monuments; comparison only. No original tablet image or edition inspected. No new PR or MAIN changes. W31 uncommitted; consolidated bibliography pending.

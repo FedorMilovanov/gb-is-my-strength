@@ -1,0 +1,8 @@
+# W42 — Facsimile locator and edition provenance
+2026-12-20.
+- https://theosislibrary.com/library/verified-lxx-alexandrinus-isaiah-9 identifies fol.306r, archive leaf636, full-size 1879–83 facsimile and reduced 1936 plate range Isa8:19–9:17. Site explicitly states its Greek column is Swete's Vaticanus-based text, not Alexandrinus transcription. Target image not inspected; locator is secondary, rights pending.
+- https://biblehub.com/sepd/isaiah/9.htm displays short reading and identifies Swete vol III fourth ed 1912 reprinted 1930, modernized numbering. Digital transcription, not printed apparatus.
+- https://github.com/Sollupulo/Swete-1909-LXX identifies scan https://archive.org/details/oldtestgreek00unknuoft and explicitly omits critical apparatus from transcription; proofreading ongoing. https://github.com/eliranwong/LXX-Swete-1930 identifies same scan and separate digital provenance. Do not count as separate ancient witnesses.
+- https://openlxx.org/review/isaiah/9/6/ rechecked: reports expansion in A and Sinaiticus corrector c.a; Q and Gamma not listed. Secondary reconstruction only; printed apparatus and manuscript images remain pending.
+- https://arc.dbs.org/data/scripture/GRCSWET/index.html labels Swete text public domain; does not establish rights for specific Alexandrinus facsimile images.
+No original image downloaded or certified. No new PR or MAIN changes. W31 uncommitted; consolidated bibliography pending.

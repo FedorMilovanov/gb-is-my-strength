@@ -1,0 +1,13 @@
+# W13 — Greek witnesses and reception
+2026-12-20. Evidence level: directly retrieved relevant excerpts, not full books or manuscript facsimiles.
+- MT Isa 9:5, https://www.sefaria.org/Isaiah.9?lang2=en : אֲבִי־עַד. JPS rendering here is Eternal Father within a sentence-name reading.
+- R. R. Ottley, The Book of Isaiah according to the Septuagint (Codex Alexandrinus), textual apparatus p.25, https://juchre.org/septuagint/ottleyisaiah.pdf#page=37 : A contains πατηρ του μελλοντος αιωνος in an expanded titulary. Other witnesses vary; do not generalize A to all witnesses. Facsimile not inspected.
+- Isaiah in the Greek Bible of Symmachus and Second Century Judaism in Palestine, https://www.academia.edu/172399272/Isaiah_in_the_Greek_Bible_of_Symmachus_and_Second_Century_Judaism_in_Palestine : excerpt prints Sym πατὴρ αἰῶνος. Verify bibliographic metadata and critical edition before final publication.
+- Arie van der Kooij, WUNT 325, p.334, https://www.arievanderkooij.org/downloads/Arie_van_der_Kooij-0134.pdf#page=12 : Old Greek Μεγάλης βουλῆς ἄγγελος. Distinguish from expanded Greek witnesses.
+- Alison Salvesen, The Role of Aquila, Symmachus and Theodotion in Modern Commentaries on the Hebrew Bible, https://brill.com/previewpdf/book/edcoll/9789004226586/B9789004226586-s009.xml#page=1 : methodological introduction retrieved; no specific Isa 9:5 reading established by this excerpt.
+- John Skinner, Isaiah vol.1, p.71, https://biblicalstudies.org.uk/pdf/e-books/skinner_john/isaiah-vol-1.pdf#page=168 : considers booty lexically possible but rejects the combination as unnatural; understands enduring paternal kingship, not possession of eternity. Do not attribute this to Kimchi.
+- NET https://classic.net.bible.org/verse.php?book=isa&chapter=9&verse=6 : notes 2 and 5 explicitly discuss two-plus-two syntax and paternal protection, royal hyperbole and ultimate eternal reign. Existing source, not a new unique work.
+- Adam Clarke, https://en.wikisource.org/wiki/Commentary_and_critical_notes_on_the_Bible%2FIsaiah : reports a De Rossi variant Abezer; original manuscript and apparatus not inspected. Clarke's polemical attribution of motive is not established evidence.
+- Albert Barnes https://www.bibliaplus.org/en/commentaries/4/albert-barnes-bible-commentary/isaiah/9/6 : both enduring paternal rule and possession interpretation discussed. Existing author, not new independent source.
+## Open
+Obtain critical apparatus for Aquila and Theodotion, exact manuscript folios, rights-cleared images, full bibliographic metadata, deduplicated source registry. No image originals downloaded. No claim of 50+ verified unique sources yet.

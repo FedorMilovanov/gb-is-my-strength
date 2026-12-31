@@ -1,0 +1,10 @@
+# W38 — Mesopotamian royal ideology
+2026-12-20. Retrieved excerpts, not full works.
+
+- Al Wolters, Cross-Gender Imagery in the Bible, p227 https://tukampendatastore.blob.core.windows.net/neocalvinism/allofliferedeemed/Wolters/AMW1998CrossGender.pdf#page=11 : royal parental imagery, Kilamuwa orphan/mother comparison; describes language as Samalian Old Aramaic, conflicting with specialist Phoenician classification in W32–33. Verify original edition and language before publication. Azitawadda ninth-century dating also disputed. Sumerian counseling mother translation explicitly disputed.
+- Nagid: a re-examination in the light of royal ideology in the ancient near east https://scielo.org.za/scielo.php?pid=S0259-94222008000300018&script=sci_arttext : discusses dynastic continuity in Assyrian/Babylonian inscriptions, cites Laato 1997 pp244–269. Laato and original inscriptions not inspected. Distinguish dynasty from personal eternity.
+- RINAP5 https://oracc.museum.upenn.edu/rinap/rinap5/Q009298/ : editorial commentary on damaged Shakaft-i Gulgul inscription, proposed restoration Ashur father of gods and determination of royal destiny before birth; attribution uncertain. Parallel Asb220 L4 i5 cited but not independently opened. Divine fatherhood of gods is not human king fatherhood of subjects. No exact Abiad equivalent established.
+- Knoppers, Ancient Near Eastern Royal Grants and the Davidic Covenant: A Parallel?, p687 https://wisdomintorah.s3.amazonaws.com/medialibrary/Ancient-Near-Eastern-Royal-Grants-and-the-Davidic-Covenant-A-Parallel.pdf#page=19 : Ugaritic grants, royal oversight and dynastic seal; contextual evidence only, not title semantics. Full argument pending.
+- NET https://classic.net.bible.org/passage.php?passage=Isa+9%3A6 note5 and https://classic.net.bible.org/passage.php?passage=Isa+9%3A5%2C6 note6 rechecked, same work; distinguishes protective kingship, possible deity, dynasty/hyperbole and ultimate eternal reign of Jesus. Not new source count.
+
+No exact Assyrian equivalent established. No original image or rights inspected. W31 uncommitted; consolidated deduplicated bibliography pending. No new PR or MAIN changes.

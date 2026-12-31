@@ -1,0 +1,11 @@
+# W37 — RS 15.117 legal interpretation and collation
+2026-12-20. Actual retrieved web excerpts.
+
+1. Göttingen university bibliography https://dev5b1.www2.uni-goettingen.de/de/650461.html lists Dietrich and Loretz, Bestallungsurkunde KTU 3.11 (RS 15.117) für Bˤlṣdq als „obersten Verwaltungsbeamten (skn) des Palastes“, UF42 (2010), 125–139. Title indicates appointment of palace administrator; full argument not read. Bibliographic evidence only, not primary verification.
+2. French mission official bibliography https://www.mission-ougarit.fr/parutions/publications-des-membres-de-la-mission/ confirms Dennis Pardee, RS 15.117 et l’origine de l’alphabet cunéiforme d’Ougarit : rapport de collation, Orientalia79 (2010), 55–73. Original collation not retrieved.
+3. Hawley, Pardee, Sauvage, The Scribe Thab'ilu, UF44 (2013/2014), 384–411, excerpt pp385–386 https://www.academia.edu/8101704/ : RS15.117 among potentially thirteenth-century documents mentioning earlier figures; distinguish copy date from historical event. Note9 directs to Márquez Rowe 2006 pp53–54 and Pardee 2010a. Direct excerpt, not entire article.
+4. Diachrony in Ugaritic https://www.academia.edu/2223123/Diachrony_in_Ugaritic_with_Dennis_Pardee_ excerpt p418–419 discusses paleographic G and possible Niqmepa reign, not secure dating. Existing source.
+5. L'image du pouvoir égyptien dans les documents d'Ougarit (2013), pp269–296 https://www.academia.edu/14619953/ excerpt explicitly reports competing crown-prince Ammistamru interpretation and b‘l ṣdq as just master. Author and precise page pending. Demonstrates continuing disagreement; not proof of legal interpretation consensus.
+6. ORACC https://oracc.museum.upenn.edu/aemw/ugarit/P503538 provides transliteration and English translation of distinct document RS17.62+17.237, Mursili adjudicating land dispute involving Niqmepa. Not RS15.117 and not evidence for its reading.
+
+Decision: keep RS15.117 as disputed historical parallel only; no use as decisive evidence for Isaiah titulary. No full Dietrich/Loretz or Pardee collation, original image or rights verified. W31 uncommitted; consolidated bibliography pending. No new PR or MAIN changes.

@@ -1,0 +1,11 @@
+# W24 — Gill, Henry, Barnes and NET
+2026-12-20. Relevant original-work digital excerpts retrieved; no printed edition collation.
+
+| Work | Locator | Finding | Source |
+|---|---|---|---|
+| John Gill, Exposition | Isa 9:6 | Both renderings; eternal existence, eternal life, covenantal paternal care, explicit personal distinction of Son and Father. | https://johngill.thekingsbible.com/CommentaryVerse/23/9/6 |
+| Matthew Henry, Commentary | Isa 9:1–7 | Explicitly juxtaposes both renderings; deity, eternal life, redemption. | https://soakbible.com/commentary/matthew-henry/isaiah/9 |
+| Albert Barnes, Notes | Isa 9:6 | Two readings: perpetual paternal reign (attributed to Hengstenberg) or possession of eternity; poetic emphasis on eternity, not personal identity with Father. | https://biblehub.com/commentaries/barnes/isaiah/9.htm |
+| NET | Isa 9:6 note 6 | Paternal protection, ancient Near Eastern analogues, royal hyperbole possibility, ultimate fulfillment in Jesus. | https://classic.net.bible.org/passage.php?passage=Isa+9%3A5%2C6 |
+
+Cross-check URLs (not independent works): Gill https://www.grace-ebooks.com/library/John%20Gill/JG_Old%20Testament%20Commentary/JG_23%20-%20Isaiah.PDF#page=149 printed p150; Barnes https://www.bibliaplus.org/en/commentaries/4/albert-barnes-bible-commentary/isaiah/9/6 and https://www.bibleportal.com/commentary/section/albert-barnes-notes-on-the-whole-bible/24312 ; NET https://www.biblegateway.com/passage/?search=is+9%3A6&version=NET note 6/f. W21 note-number uncertainty resolved for these two presentations. NET classic has Extraordinary Strategist; BibleGateway Wonderful Adviser, do not assume identical edition. Gill and Henry generic LXX attribution requires distinction between Old Greek and expanded witnesses. Barnes's Hebrew/Arabic idiom examples and Hengstenberg attribution not independently checked. Alexander not retrieved directly; Delitzsch excerpt in Christianity Today 1956 is candidate only, not primary edition. No blanket certification, no image originals, no certified 50+ bibliography. No new PR or main changes.
