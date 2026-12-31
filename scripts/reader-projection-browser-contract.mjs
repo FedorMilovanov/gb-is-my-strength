@@ -444,6 +444,129 @@ async function runPrintPolicyCase(browser, origin, checks) {
   }
 }
 
+async function runSummaryPublicationCase(browser, origin, checks) {
+  for (const [id, route] of [
+    ['nagornaya', '/nagornaya/chast-1/'],
+    ['herm', '/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/'],
+  ]) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    try {
+      const page = await context.newPage();
+      await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
+      const toggle = page.locator('.summary-card[data-gb-summary-owner="1"] .gb-summary-toggle').first();
+      await toggle.waitFor();
+      await page.waitForFunction(() => window.GBReaderProjection && document.querySelector(
+        '.summary-card[data-reader-summary="include"][data-gb-summary-open="false"] .gb-summary-motion[inert]'));
+      const snapshot = () => page.evaluate(() => {
+        const api = GBReaderProjection;
+        const card = document.querySelector('.summary-card[data-gb-summary-owner="1"]');
+        const list = card.querySelector('.summary-card__body');
+        const panel = list.parentElement;
+        const theses = [...list.querySelectorAll(':scope > li')].map(e => e.textContent.replace(/\s+/g,' ').trim());
+        return { open: card.dataset.gbSummaryOpen, hidden: panel.getAttribute('aria-hidden'), inert: panel.inert,
+          print: api.getPrintNodes().filter(e => list.contains(e)).map(e => e.textContent.replace(/\s+/g,' ').trim()),
+          search: api.getSearchText(), tts: api.getTtsSegments().filter(s => list.contains(s.element)).map(s => s.text),
+          theses, speakable: api.getEffectiveSpeakableSelectors() };
+      });
+      const closed = await snapshot();
+      await toggle.focus(); await page.keyboard.press('Enter');
+      const open = await snapshot();
+      record(checks, 'summary-publication-' + id, 'print-search', 'canonical summary paper/search independent of fold; speech and screen disclosure unchanged',
+        closed.open === 'false' && closed.hidden === 'true' && closed.inert && open.open === 'true' && open.hidden === 'false' && !open.inert &&
+        closed.theses.length === 5 && JSON.stringify(closed.theses) === JSON.stringify(open.theses) &&
+        JSON.stringify(closed.print) === JSON.stringify(open.print) && JSON.stringify(closed.print) === JSON.stringify(closed.theses) &&
+        closed.search === open.search && closed.theses.every(t => closed.search.includes(t)) &&
+        closed.tts.length === 0 && open.tts.length === 5 &&
+        JSON.stringify(closed.speakable) === JSON.stringify(open.speakable), { closed, open });
+      await page.keyboard.press('Space');
+      const reclosed = await snapshot();
+      record(checks, 'summary-publication-reclosed-' + id, 'print-search', 'keyboard reclosure restores all projections',
+        JSON.stringify(reclosed) === JSON.stringify(closed), { route, print: reclosed.print, tts: reclosed.tts });
+      const negative = await page.evaluate(() => {
+        const api = GBReaderProjection;
+        const card = document.querySelector('.summary-card[data-gb-summary-owner="1"]');
+        const list = card.querySelector('.summary-card__body');
+        const panel = list.parentElement;
+        const root = api.getRoot();
+        const button = card.querySelector('.gb-summary-toggle');
+        const attrs = ['hidden', 'data-reader-exclude', 'data-search-policy', 'data-print-policy', 'data-no-speech'];
+        const previous = attrs.map(name => [name, panel.getAttribute(name)]);
+        const screen = () => [card.dataset.gbSummaryOpen, panel.getAttribute('aria-hidden'), panel.inert, button.getAttribute('aria-expanded')];
+        const closedScreen = JSON.stringify(['false', 'true', true, 'false']);
+        const beforeScreen = screen();
+        const fixture = document.createElement('li');
+        fixture.innerHTML = '<p id="summary-projection-positive">SUMMARY_POSITIVE <span hidden>SUMMARY_INLINE_HIDDEN</span><span data-search-policy="exclude">SUMMARY_INLINE_SEARCH</span></p>' +
+          '<p id="summary-projection-hidden" hidden>SUMMARY_HIDDEN</p><p id="summary-projection-aria" aria-hidden="true" data-print-policy="include">SUMMARY_ARIA</p>' +
+          '<p id="summary-projection-reader" data-reader-exclude>SUMMARY_READER</p><p id="summary-projection-search" data-search-policy="exclude">SUMMARY_SEARCH_ONLY_EXCLUDE</p>' +
+          '<p id="summary-projection-print" data-print-policy="exclude">SUMMARY_PRINT_ONLY_EXCLUDE</p><div class="quiz-wrapper"><p id="summary-projection-quiz">SUMMARY_QUIZ</p></div>';
+        const fake = document.createElement('section');
+        fake.innerHTML = '<div class="gb-summary-motion" aria-hidden="true" inert><p id="summary-projection-fake">SUMMARY_FAKE</p></div>';
+        const restore = () => previous.forEach(([name, value]) => value === null ? panel.removeAttribute(name) : panel.setAttribute(name, value));
+        const capture = () => {
+          api.refresh();
+          const print = api.getPrintNodes().filter(e => fixture.contains(e) || fake.contains(e)).map(e => e.id);
+          const search = api.getSearchText();
+          const tts = api.getTtsSegments().some(s => fixture.contains(s.element) || fake.contains(s.element));
+          return { print, searchPositive: search.includes('SUMMARY_POSITIVE'),
+            searchPrintOnly: search.includes('SUMMARY_PRINT_ONLY_EXCLUDE'),
+            searchLeak: /SUMMARY_(?:INLINE_HIDDEN|INLINE_SEARCH|HIDDEN|ARIA|READER|SEARCH_ONLY_EXCLUDE|QUIZ|FAKE)/.test(search),
+            tts, noSpeech: panel.hasAttribute('data-no-speech'), closed: JSON.stringify(screen()) === closedScreen };
+        };
+        const states = {};
+        // Each override is tested on the same closed, genuinely owned panel;
+        // refresh() materializes data-no-speech from data-reader-exclude.
+        // Restore authored AND derived attributes between independent fixtures.
+        try {
+          list.append(fixture); root.append(fake);
+          for (const [name, attr, value] of [
+            ['normal', null, null], ['hidden', 'hidden', ''],
+            ['reader-exclude', 'data-reader-exclude', ''],
+            ['search-exclude', 'data-search-policy', 'exclude'],
+            ['print-exclude', 'data-print-policy', 'exclude'],
+            ['no-speech', 'data-no-speech', ''],
+          ]) {
+            restore();
+            if (attr) panel.setAttribute(attr, value);
+            states[name] = capture();
+          }
+          restore();
+          const target = button.getAttribute('aria-controls');
+          try {
+            button.setAttribute('aria-controls', target + '-unrelated');
+            states.mismatched = capture();
+          } finally {
+            button.setAttribute('aria-controls', target);
+          }
+          states.restored = capture();
+        } finally {
+          restore(); fixture.remove(); fake.remove(); api.refresh();
+        }
+        return { states, unmodified: previous.every(([, value]) => value === null),
+          closedBefore: JSON.stringify(beforeScreen) === closedScreen,
+          closedAfter: JSON.stringify(screen()) === closedScreen,
+          attrsRestored: previous.every(([name, value]) => panel.getAttribute(name) === value),
+          noFixtureLeak: !/SUMMARY_(?:POSITIVE|INLINE_HIDDEN|INLINE_SEARCH|HIDDEN|ARIA|READER|SEARCH_ONLY_EXCLUDE|PRINT_ONLY_EXCLUDE|QUIZ|FAKE)/.test(api.getSearchText()) };
+      });
+      const permittedPrint = ['summary-projection-positive','summary-projection-search'];
+      const statePass = (state, print, search) => state?.closed === true &&
+        JSON.stringify(state.print) === JSON.stringify(print ? permittedPrint : []) &&
+        state.searchPositive === search && state.searchPrintOnly === search && !state.searchLeak && !state.tts;
+      for (const [name, print, search] of [
+        ['normal', true, true], ['hidden', false, false], ['reader-exclude', false, false],
+        ['search-exclude', true, false], ['print-exclude', false, true], ['no-speech', false, false], ['mismatched', false, false],
+      ]) {
+        record(checks, 'summary-publication-' + (name === 'normal' ? 'negative-' : 'precedence-' + name + '-') + id,
+          'print-search', 'owned fold respects nested/fake exclusions and explicit panel policy: ' + name,
+          negative.unmodified && negative.closedBefore && statePass(negative.states[name], print, search) &&
+          negative.states[name].noSpeech === (name === 'reader-exclude' || name === 'no-speech'), negative.states[name]);
+      }
+      record(checks, 'summary-publication-precedence-restored-' + id, 'print-search', 'restore exact panel policy; remove diagnostic fixtures; preserve closed disclosure',
+        negative.attrsRestored && negative.closedAfter && negative.noFixtureLeak && statePass(negative.states.restored, true, true) &&
+        !negative.states.restored.noSpeech, negative);
+    } finally { await context.close(); }
+  }
+}
+
 async function runSpeakableAuthorityCase(browser, origin, checks) {
   // 1. No-runtime positive control: /articles/lot-i-sodom/ ships all 4 canonical
   // selectors and every selector resolves to allowed in-scope nodes even without JS.
@@ -677,6 +800,7 @@ try {
   }
   await runBridgeCase(browser, origin, checks);
   await runPrintPolicyCase(browser, origin, checks);
+  await runSummaryPublicationCase(browser, origin, checks);
   await runSpeakableAuthorityCase(browser, origin, checks);
 } finally {
   await browser.close();

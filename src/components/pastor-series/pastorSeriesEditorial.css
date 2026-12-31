@@ -1,4 +1,4 @@
-/* Visual Loop W01: route-owned editorial layout. Shared site controls and print remain unchanged. */
+/* Visual Loop W01: route-owned editorial layout. Shared site controls remain unchanged. */
 @media screen {
   .pastor-series-landing .home-content .h-hero { padding-block-end: 8px; }
   .pastor-series-landing .h-hero-title { margin-bottom: 8px; }
@@ -47,4 +47,36 @@
 .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-title {grid-area:title;margin:0;}
 .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-meta {grid-area:meta;margin:5px 0 0;}
 .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-abstract {grid-area:abstract;margin:3px 0 0;}
+}
+
+/* Keep the series title with its first card. Printed copy has no way to expand a teaser. */
+@media print {
+  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] {
+    break-before: page;
+    padding-top: 0;
+  }
+  .pastor-series-landing #main-content .h-section-label {
+    break-after: avoid;
+  }
+  .pastor-series-landing #main-content .h-article-list > li {
+    break-inside: avoid;
+  }
+  .pastor-series-landing #main-content .h-article-card {
+    margin-inline: 0;
+    padding: 10pt 0;
+    gap: 12pt;
+    align-items: flex-start;
+  }
+  .pastor-series-landing #main-content .h-article-title,
+  .pastor-series-landing #main-content .h-article-abstract {
+    display: block;
+    overflow: visible;
+    white-space: normal;
+    -webkit-line-clamp: unset;
+    max-height: none;
+  }
+  .pastor-series-landing #main-content .h-article-abstract {
+    font-size: 10pt;
+    line-height: 1.4;
+  }
 }

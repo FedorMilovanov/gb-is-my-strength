@@ -18,6 +18,13 @@ export function initReaderAnalyticsStudy() {
     const screen=root.querySelector('#gbAnalyticsQuiz');
     const count=root.querySelector('#gbAnalyticsStudyCount');
     const modeButtons=[...root.querySelectorAll('[data-study-mode]')];
+    const questionWord=value=>{
+      const n=Math.abs(Number(value)||0),last100=n%100,last10=n%10;
+      if(last100>=11&&last100<=14)return 'вопросов';
+      if(last10===1)return 'вопрос';
+      if(last10>=2&&last10<=4)return 'вопроса';
+      return 'вопросов';
+    };
     if(!series.length&&!editor.length){root.remove();return;}
     root.hidden=false;
     const sessionKey='gb-reader-study-v1:'+location.pathname;
@@ -49,8 +56,13 @@ export function initReaderAnalyticsStudy() {
         b.hidden=!readyMode(kind)||(kind==='series'&&editor.length&&!current.finished&&current.mode!=='series');
         b.setAttribute('aria-pressed',String(kind===current.mode));
       });
-      // Match the numerical suffix of every native Analytics accordion.
-      count.textContent=String(current.mode==='article'?editor.length:series.length);
+      const questionCount=current.mode==='article'?editor.length:series.length;
+      const countWord=document.createElement('span');
+      countWord.className='gb-analytics-study__count-word';
+      countWord.textContent=questionWord(questionCount);
+      count.replaceChildren(document.createTextNode('· '+questionCount+' '),countWord);
+      count.setAttribute('aria-label',questionCount+' '+questionWord(questionCount)+
+        (current.mode==='article'?' по статье':' по серии'));
       // A one-option mode switch is redundant; show choices only if both
       // article and whole-series training are currently available.
       const modeRow=root.querySelector('.gb-analytics-study__modes');
@@ -241,7 +253,7 @@ export function initReaderAnalyticsStudy() {
       const v=researchVisible();
       if(v.native){ // native Analytics rebuilds via replaceChildren; attach after render.
         if(mobileContent)moveTo(mobileContent);
-      }else if(v.w57){const host=v.research.querySelector('.np-u-right-scroll');if(host)moveTo(host);}
+      }else if(v.w57){moveTo(v.research);}
       else if(inline)moveTo(inline);
       else if(article)moveTo(article);
       if(inlineLaunch)inlineLaunch.hidden=root.parentElement===inline;

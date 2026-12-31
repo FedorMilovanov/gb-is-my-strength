@@ -448,6 +448,45 @@
     }
   }
 
+  /* The legacy mobile guard clips the brand when a narrow flex row gives its
+     children less than their intrinsic width. Keep every word visible without
+     shrinking the three 44px controls: let a wider fallback font wrap the brand
+     onto a second line, and keep that line inside the existing navbar. */
+  @media (max-width: 760px) {
+    body.home-page .h-nav-logo {
+      flex: 1 1 auto;
+      min-width: 0;
+      flex-wrap: wrap;
+      line-height: 1.35;
+    }
+
+    body.home-page .h-nav-logo-main,
+    body.home-page .h-nav-logo-dash,
+    body.home-page .h-nav-logo-accent {
+      flex-shrink: 0;
+      letter-spacing: 0;
+    }
+
+    body.home-page .h-nav-logo:hover .h-nav-logo-main,
+    body.home-page .h-nav-logo:hover .h-nav-logo-dash,
+    body.home-page .h-nav-logo:hover .h-nav-logo-accent {
+      letter-spacing: 0;
+    }
+  }
+
+  /* At the smallest phones, reclaim outer padding rather than touch-target
+     width. The logo may wrap, but the controls keep their full 44px targets. */
+  @media (max-width: 380px) {
+    body.home-page .h-navbar__inner {
+      padding-inline: 12px;
+    }
+
+    body.home-page .h-nav-logo {
+      max-width: none;
+      gap: 0;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     body.home-page .h-navbar .mobile-controls > button,
     body.home-page .cp-home-close {

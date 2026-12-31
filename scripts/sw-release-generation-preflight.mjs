@@ -52,7 +52,7 @@ function readManifest(bytes, p) {
 
 // The root worker has an existing governed canonical header. Reject comments,
 // strings, duplicate declarations and malformed JS rather than guessing a version.
-function workerGeneration(bytes, record) {
+export function workerGeneration(bytes, record) {
   assert.ok(Buffer.isBuffer(bytes), 'worker bytes missing');
   assert.ok(record?.path === SW && positive(record.bytes) && digest(record.sha256), 'invalid worker record');
   assert.equal(bytes.length, record.bytes, 'worker length mismatch');
@@ -67,11 +67,9 @@ function workerGeneration(bytes, record) {
   return { version: match[1], ordinal };
 }
 
-// Exported for deterministic negative controls; the CLI always uses fixed live origin.
-export async function inspectTransition({ read, candidateBytes, candidateManifest }) {
-  assert.equal(candidateManifest.repository, REPOSITORY, 'candidate repository');
-  assert.ok(sha(candidateManifest.releaseSha) && sha(candidateManifest.controlPlaneSha), 'candidate SHA');
-  const next = workerGeneration(candidateBytes, candidateManifest.criticalAssets?.serviceWorker);
+// Read and re-read the live pointer so a publication cannot change underneath
+// the worker comparison. Exported for the source audit and deterministic tests.
+export async function readLiveWorker({ read }) {
   const first = await read(POINTER);
   const pointer = readPointer(first);
   const manifest = readManifest(await read(pointer.immutablePath), pointer);
@@ -80,18 +78,36 @@ export async function inspectTransition({ read, candidateBytes, candidateManifes
   const second = await read(POINTER);
   assert.deepEqual(first, second, 'live pointer changed during preflight');
   readPointer(second);
+  return { pointer, manifest, previousBytes, previous };
+}
+
+// This is the single generation rule shared by source and immutable-release
+// gates. Byte identity is the only exception to a forward generation.
+export function assertGenerationTransition({ next, previous, unchanged }) {
+  if (!unchanged) {
+    assert.notEqual(next.version, previous.version, 'changed worker reuses live generation');
+    assert.ok(next.ordinal > previous.ordinal, 'changed worker requires increasing generation ordinal');
+  }
+  return unchanged ? 'unchanged' : 'forward';
+}
+
+// Exported for deterministic negative controls; the CLI always uses fixed live origin.
+export async function inspectTransition({ read, candidateBytes, candidateManifest }) {
+  assert.equal(candidateManifest.repository, REPOSITORY, 'candidate repository');
+  assert.ok(sha(candidateManifest.releaseSha) && sha(candidateManifest.controlPlaneSha), 'candidate SHA');
+  const next = workerGeneration(candidateBytes, candidateManifest.criticalAssets?.serviceWorker);
+  const { pointer, previousBytes, previous } = await readLiveWorker({ read });
 
   const unchanged = previousBytes.equals(candidateBytes);
   if (!unchanged) {
     // Historical releases are deliberately fail-closed when their worker differs.
     // A forward ordinal is necessary, not proof of all historic dormant caches.
     assert.equal(candidateManifest.releaseSha, candidateManifest.controlPlaneSha, 'changed-worker historical recovery requires separate reviewed policy');
-    assert.notEqual(next.version, previous.version, 'changed worker reuses live generation');
-    assert.ok(next.ordinal > previous.ordinal, 'changed worker requires increasing generation ordinal');
   }
+  const transition = assertGenerationTransition({ next, previous, unchanged });
   return {
     result: 'PASS',
-    transition: unchanged ? 'unchanged' : 'forward',
+    transition,
     liveRelease: pointer.releaseSha,
     liveCandidate: pointer.artifact.candidateId,
     liveGeneration: previous.version,

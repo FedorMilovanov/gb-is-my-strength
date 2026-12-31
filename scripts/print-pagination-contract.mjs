@@ -20,6 +20,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
+import { PNG } from 'pngjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -1418,6 +1419,77 @@ try {
   }
   if(report.privateLibrary.length!==2)report.failures.push('W42 required private-library routes missing');
 
+  // Print can re-enter native highlighting when the paper viewport is narrow.
+  // Keep all private paint registered throughout a real PDF export, regardless
+  // of whether the asynchronous range painter happens to run during the test.
+  report.privateInk=[];
+  for(const dark of [false,true]){
+    const page=await browser.newPage({viewport:{width:900,height:900}});
+    try{
+      const names=['gb-hl-','np-w57-marker-','np-w57-underline-'].flatMap(prefix=>
+        ['amber','sage','blue','lime','rose'].map(color=>prefix+color));
+      await page.setContent('<!doctype html><html'+(dark?' class="dark"':'')+'><body style="font:16px/24px monospace">'+
+        // On Linux the first glyph Л overhangs its run by one pixel. Keep it
+        // inside a numbered run so print reflow cannot clip its left edge.
+        names.map((name,i)=>'<p>'+String(i+1).padStart(2,'0')+'. Личная помета '+name+'</p>').join('')+'</body></html>');
+      for(const path of ['css/highlights-runtime.css','reader-desktop/reader_w57.css'])
+        await page.addStyleTag({path:join(DIST,path)});
+      const id='ink-'+(dark?'dark':'light');
+      // The registry can update before the compositor paints it. Compare decoded
+      // pixels from settled screen frames, never PNG encoder output or print media.
+      const screen=async phase=>{
+        await page.waitForFunction(()=>matchMedia('screen').matches&&!matchMedia('print').matches);
+        await page.evaluate(async()=>{
+          await document.fonts.ready;
+          await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())));
+        });
+        let previous;
+        for(let i=0;i<6;i++){
+          const bytes=await page.screenshot({animations:'disabled'});
+          const {width,height,data}=PNG.sync.read(bytes);
+          if(width!==900||height!==900)throw Error(id+' unexpected screen dimensions');
+          if(previous?.equals(data)){
+            await writeFile(join(privacyDir,id+'-'+phase+'.png'),bytes);
+            return data;
+          }
+          previous=data;
+        }
+        throw Error(id+' unstable screen: '+phase);
+      };
+      const plain=await screen('plain');
+      const baseline=await privacyPdf(page,id+'-clean');
+      await page.evaluate(keys=>{
+        const lines=document.querySelectorAll('p');
+        keys.forEach((name,i)=>{
+          const range=document.createRange();
+          range.selectNodeContents(lines[i]);
+          CSS.highlights.set(name,new Highlight(range));
+        });
+      },names);
+      const marked=await screen('marked');
+      const printed=await privacyPdf(page,id+'-registered');
+      const restored=await screen('restored');
+      // A single painted line must not mask a missing color or underline.
+      const rows=await page.locator('p').evaluateAll(lines=>lines.map(line=>{
+        const {top,bottom}=line.getBoundingClientRect();
+        return [Math.floor(top),Math.ceil(bottom)];
+      }));
+      const missingPaint=names.filter((name,i)=>{
+        const [top,bottom]=rows[i]||[];
+        if(!(top>=0&&bottom>top&&bottom<=900))return true;
+        const line=image=>image.subarray(top*900*4,bottom*900*4);
+        return line(plain).equals(line(marked));
+      });
+      const row={id,missingPaint,screenPaint:missingPaint.length===0,screenRestored:marked.equals(restored),
+        registered:await page.evaluate(keys=>keys.every(k=>CSS.highlights.get(k)?.size===1),names),
+        textEqual:baseline.text===printed.text&&names.every(k=>printed.text.includes(k)),
+        rasterEqual:JSON.stringify(baseline.raster)===JSON.stringify(printed.raster)};
+      report.privateInk.push(row);
+      if(!row.screenPaint||!row.screenRestored||!row.registered||!row.textEqual||!row.rasterEqual)
+        report.failures.push(id+': private highlight print isolation failed '+JSON.stringify(row));
+    }finally{await page.close();}
+  }
+
   // W43: the same physical privacy witness for opt-in W57 with real
   // Analytics and linked-note editor. Keep native and pilot receipts separate.
   report.privateW57={scope:'synthetic opt-in W57 QA only',checks:[],failures:[]};
@@ -1511,11 +1583,29 @@ try {
       if(!reloaded?.ok()||privacyHash(await reloaded.body())!==row.sourceHash)throw Error('W57 reload source drift');
       await ready();
       const card=page.locator('#npW57NotesList li[data-id="'+qid+'"]');
-      const savedPreview=card.locator('.np-w57-note-preview-text');
-      await savedPreview.waitFor({state:'visible'});
-      if(await savedPreview.innerText()!==saved)throw Error('W57 saved private note not rendered');
-      await card.locator('[data-action="edit"]').click();
+      await card.waitFor({state:'visible'});
+      const actions=await card.locator('[data-action]').evaluateAll(nodes=>nodes.map(n=>n.dataset.action).sort());
+      if(JSON.stringify(actions)!==JSON.stringify(['delete','goto'])||await card.locator('.np-w57-note-preview-text').count())throw Error('W57 annotation card contract mismatch');
+      // Open the existing private note via its canonical source and real selection toolbar.
+      await page.evaluate(async qid=>{
+        await GBHighlights.ensureRanges();
+        const q=JSON.parse(localStorage.getItem('gb-highlights-v1')).find(x=>x.id===qid);
+        const r=GBReaderAnchors.resolve(GBReaderContract.articleRoot(document),q.annotation.anchor);
+        if(!r)throw Error('W57 saved source unresolved');
+        r.startContainer.parentElement.scrollIntoView({block:'center',behavior:'instant'});
+      },qid);
+      await page.waitForTimeout(300);
+      await page.evaluate(qid=>{
+        const q=JSON.parse(localStorage.getItem('gb-highlights-v1')).find(x=>x.id===qid);
+        const r=GBReaderAnchors.resolve(GBReaderContract.articleRoot(document),q.annotation.anchor);
+        if(!r)throw Error('W57 saved source unresolved after scroll');
+        const selection=getSelection();selection.removeAllRanges();selection.addRange(r);
+        document.dispatchEvent(new Event('selectionchange'));
+      },qid);
+      await page.locator('#npW57SelectionToolbar [data-w57-action="note"]').click();
       const area=page.locator('#npW57NoteText');
+      await area.waitFor({state:'visible'});
+      if(await area.inputValue()!==saved)throw Error('W57 saved private note not restored in editor');
       await area.fill(draft);
       await area.evaluate(el=>{el.focus({preventScroll:true});el.setSelectionRange(2,8,'forward');});
       const state=async()=>{

@@ -27,16 +27,37 @@ function formatBytes(value) {
 }
 
 async function paginate(github, method, parameters) {
+  // Octokit's paginate helper returns only rows. Observe the wrapped REST
+  // response as well so a partial page set cannot be mistaken for complete
+  // evidence when total_count is available (as it is for Actions endpoints).
+  let expectedTotal = null;
+  const observe = async (params) => {
+    const response = await method(params);
+    const data = response && response.data;
+    if (data && !Array.isArray(data) && Number.isSafeInteger(data.total_count)) {
+      if (expectedTotal !== null && expectedTotal !== data.total_count) {
+        throw new Error('Conflicting paginated total_count');
+      }
+      expectedTotal = data.total_count;
+    }
+    return response;
+  };
+
   if (typeof github.paginate === 'function') {
-    const rows = await github.paginate(method, parameters);
+    const rows = await github.paginate(observe, parameters);
     if (!Array.isArray(rows)) throw new Error('Unrecognized paginated response');
+    if (expectedTotal !== null && rows.length !== expectedTotal) {
+      throw new Error('Incomplete paginated evidence');
+    }
     return rows;
   }
-  const response = await method(parameters);
+  const response = await observe(parameters);
   const data = response && response.data;
   const rows = Array.isArray(data) ? data : data?.jobs ?? data?.artifacts;
   if (!Array.isArray(rows)) throw new Error('Unrecognized API response');
-  if (data?.total_count > rows.length) throw new Error('Incomplete unpaginated evidence');
+  if (expectedTotal !== null && rows.length !== expectedTotal) {
+    throw new Error('Incomplete unpaginated evidence');
+  }
   return rows;
 }
 
@@ -74,21 +95,54 @@ async function collectEvidence({ github, context, workflowRun }) {
     errors.push(`Artifacts API: ${safeText(error && error.message, 'request failed')}`);
   }
 
-  const failedJobs = jobs
+  const seenJobIds = new Set();
+  const duplicateJobIds = new Set();
+  for (const job of jobs) {
+    if (!job || !Number.isSafeInteger(job.id) || job.id <= 0) continue;
+    if (seenJobIds.has(job.id)) duplicateJobIds.add(job.id);
+    seenJobIds.add(job.id);
+  }
+  if (duplicateJobIds.size) {
+    errors.push(`Jobs API: duplicate job IDs ${[...duplicateJobIds].sort((a, b) => a - b).join(', ')}`);
+  }
+
+  // The attempt-scoped Jobs API is evidence only when every identity field
+  // agrees with the triggering workflow run. Missing identity is not proof
+  // that a job belongs to this SHA/attempt. If any entry is ambiguous, reject
+  // the whole jobs response rather than emitting a partial root-cause diagnosis.
+  let invalidJobIdentity = false;
+  jobs = jobs.filter((job) => {
+    if (!job || !Number.isSafeInteger(job.id) || job.id <= 0 ||
+        job.run_id !== workflowRun.id ||
+        job.run_attempt !== workflowRun.run_attempt ||
+        job.head_sha !== workflowRun.head_sha) {
+      errors.push('Jobs API: conflicting or invalid exact job identity');
+      invalidJobIdentity = true;
+      return false;
+    }
+    return true;
+  });
+  if (invalidJobIdentity || duplicateJobIds.size) jobs = [];
+
+  let contradictoryJob = false;
+  let failedJobs = jobs
     .filter((job) => {
-      if (!job || !Number.isSafeInteger(job.id) || job.id <= 0 ||
-          (job.run_id != null && job.run_id !== workflowRun.id) ||
-          (job.run_attempt != null && job.run_attempt !== workflowRun.run_attempt) ||
-          (job.head_sha != null && job.head_sha !== workflowRun.head_sha)) {
-        errors.push('Jobs API: conflicting or invalid job identity');
+      // GitHub Actions outcome is before continue-on-error; conclusion is the
+      // final step result. outcome=failure/conclusion=success is valid and must
+      // not be turned into a false failed-step diagnostic.
+      const hasFailedStep = Array.isArray(job.steps)
+        && job.steps.some((step) => FAILED_STEP_CONCLUSIONS.has(step && step.conclusion));
+      // success/skipped/neutral cannot coherently contain a failed step.
+      // Cancellation is different: a run can be cancelled after a step has
+      // already failed, so retain that step as mixed evidence instead of
+      // discarding the only root-cause signal as a contradiction.
+      const contradictsFailedStep = hasFailedStep && ['success', 'skipped', 'neutral'].includes(job.conclusion);
+      if (contradictsFailedStep) {
+        errors.push(`Jobs API: job ${job.id} conclusion ${safeText(job.conclusion)} contradicts failed step evidence`);
+        contradictoryJob = true;
         return false;
       }
-      return true;
-    })
-    .filter((job) => {
-      if (FAILED_STEP_CONCLUSIONS.has(job && job.conclusion)) return true;
-      return Array.isArray(job && job.steps)
-        && job.steps.some((step) => FAILED_STEP_CONCLUSIONS.has(step && step.conclusion));
+      return FAILED_STEP_CONCLUSIONS.has(job.conclusion) || hasFailedStep;
     })
     .map((job) => ({
       id: asPositiveInteger(job && job.id),
@@ -103,18 +157,46 @@ async function collectEvidence({ github, context, workflowRun }) {
           conclusion: safeText(step && step.conclusion, 'unknown'),
         })),
     }));
+  if (contradictoryJob) failedJobs = [];
+
+  const seenArtifactIds = new Set();
+  const duplicateArtifactIds = new Set();
+  for (const artifact of artifacts) {
+    if (!artifact || !Number.isSafeInteger(artifact.id) || artifact.id <= 0) continue;
+    if (seenArtifactIds.has(artifact.id)) duplicateArtifactIds.add(artifact.id);
+    seenArtifactIds.add(artifact.id);
+  }
+  if (duplicateArtifactIds.size) {
+    errors.push(`Artifacts API: duplicate artifact IDs ${[...duplicateArtifactIds].sort((a, b) => a - b).join(', ')}`);
+  }
+
+  // workflow_run is nullable in the artifact API. If it is supplied, both its
+  // run ID and SHA must be present and exact; otherwise provenance remains
+  // explicitly run-level and attempt-unverified. Never emit a partial artifact
+  // list when an entry is malformed or belongs to another run/SHA.
+  let invalidArtifactIdentity = false;
+  const identifiedArtifacts = [];
+  for (const artifact of artifacts) {
+    const artifactRun = artifact && artifact.workflow_run;
+    const invalidArtifactRun = artifactRun != null && (
+      typeof artifactRun !== 'object' || Array.isArray(artifactRun) ||
+      !Number.isSafeInteger(artifactRun.id) || artifactRun.id <= 0 ||
+      typeof artifactRun.head_sha !== 'string' ||
+      !/^[a-f0-9]{40}$/.test(artifactRun.head_sha) ||
+      artifactRun.id !== workflowRun.id ||
+      artifactRun.head_sha !== workflowRun.head_sha
+    );
+    if (!artifact || !Number.isSafeInteger(artifact.id) || artifact.id <= 0 || invalidArtifactRun) {
+      errors.push('Artifacts API: conflicting or invalid artifact identity');
+      invalidArtifactIdentity = true;
+      continue;
+    }
+    if (!artifact.expired) identifiedArtifacts.push(artifact);
+  }
+  if (invalidArtifactIdentity || duplicateArtifactIds.size) artifacts = [];
+  else artifacts = identifiedArtifacts;
 
   const visibleArtifacts = artifacts
-    .filter((artifact) => {
-      if (!artifact || artifact.expired) return false;
-      if (!Number.isSafeInteger(artifact.id) || artifact.id <= 0 ||
-          (artifact.workflow_run?.id != null && artifact.workflow_run.id !== workflowRun.id) ||
-          (artifact.workflow_run?.head_sha != null && artifact.workflow_run.head_sha !== workflowRun.head_sha)) {
-        errors.push('Artifacts API: conflicting or invalid artifact identity');
-        return false;
-      }
-      return true;
-    })
     .map((artifact) => ({
       id: asPositiveInteger(artifact.id),
       name: safeText(artifact.name, 'unnamed artifact'),
@@ -146,7 +228,8 @@ function emitEvidence({ core, workflowRun, evidence }) {
     core.warning('Workflow failed, but the Jobs API returned no failed job/step; inspect the exact run before assigning root cause.');
   } else {
     for (const job of evidence.failedJobs) {
-      core.warning(`Failed job: ${job.name} [${job.conclusion}] ${job.htmlUrl}`);
+      const label = FAILED_STEP_CONCLUSIONS.has(job.conclusion) ? 'Failed job' : 'Job with failed step';
+      core.warning(`${label}: ${job.name} [${job.conclusion}] ${job.htmlUrl}`);
       for (const step of job.failedSteps) {
         core.warning(`Failed step ${step.number || '?'}: ${step.name} [${step.conclusion}]`);
       }

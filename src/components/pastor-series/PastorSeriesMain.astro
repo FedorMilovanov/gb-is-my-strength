@@ -1,6 +1,6 @@
 ---
 /**
- * PastorSeriesMain.astro — <main id="main-content"> of /pastor-series/.
+ * PastorSeriesMain.astro — main landmark of /pastor-series/.
  *
  * Refactoring 6.0 parallel pilot: the route no longer proxies one monolithic
  * `_legacy/main.html?raw` block. Instead, the semantic main shell is composed
@@ -14,7 +14,7 @@ import PastorSeriesCardsSection from './PastorSeriesCardsSection.astro';
 import PastorSeriesStatsSection from './PastorSeriesStatsSection.astro';
 import PastorSeriesArticleEndBlock from './PastorSeriesArticleEndBlock.astro';
 ---
-<main id="main-content" data-pagefind-body>
+<main id="main-content" tabindex="-1" data-pagefind-body>
   <PastorSeriesCardsSection />
   <PastorSeriesStatsSection />
   <PastorSeriesArticleEndBlock />

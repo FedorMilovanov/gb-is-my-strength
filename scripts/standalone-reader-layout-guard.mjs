@@ -68,7 +68,7 @@ function sourceContracts() {
     ['SRL-S12', 'ReaderSettings explicitly owns summary inline centring', summaryOwner.includes('margin-left: auto') && summaryOwner.includes('margin-right: auto')],
     ['SRL-S13', 'summary centring uses normal cascade ownership, not important compensation', summaryOwner.length > 0 && !summaryOwner.includes('!important')],
     ['SRL-S14', 'Kod Da Vinci route declares one outer page-wrap as both reader root and rail shell', /<div[^>]*class="page-wrap"[^>]*data-reader-root[^>]*data-reader-rail-main[^>]*>/.test(kdvRoute)],
-    ['SRL-S15', 'Kod Da Vinci semantic main stays classless and owns no reader geometry', /<main\s+id="main-content"\s*>/.test(kdvMain) && !/<main[^>]*(?:class=|data-reader-root|data-reader-rail-main)/.test(kdvMain)],
+    ['SRL-S15', 'Kod Da Vinci semantic main stays classless and owns no reader geometry', /<main\s+id="main-content"(?:\s[^>]*)?>/.test(kdvMain) && !/<main[^>]*(?:class=|data-reader-root|data-reader-rail-main)/.test(kdvMain)],
     ['SRL-S16', 'Kod Da Vinci has no nested rail geometry owner', !kdvMain.includes('data-reader-rail-main') && !kdvMain.includes('data-reader-root')],
     ['SRL-S17', 'Kod Da Vinci route-local page-wrap hrail adapter is fully retired', !kdvChrome.includes('page-wrap--hrail') && !kdvChrome.includes('--hrail-canvas-inset-left') && !kdvRoute.includes('page-wrap--hrail')],
     ['SRL-S18', 'ReaderSettings contains a dedicated padded page-wrap shell contract', kdvShell.length > 0],

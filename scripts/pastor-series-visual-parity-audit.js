@@ -135,7 +135,23 @@ must(chrome, '<slot />', 'native chrome has slot for PastorSeriesMain');
 must(chrome, '<footer class="h-footer"', 'native chrome keeps footer');
 must(chrome, "assetUrl('js/site.js')", 'native chrome keeps site runtime');
 
-must(main, '<main id="main-content">', 'PastorSeriesMain preserves semantic main wrapper');
+// Check the markup itself: the old literal could match the component's header comment.
+const markup = main.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+const landmarks = require('parse5').parseFragment(markup).childNodes.filter(node => node.tagName === 'main');
+equal(landmarks.length, 1, 'one top-level main landmark');
+const attrs = new Map(landmarks[0]?.attrs.map(({ name, value }) => [name, value]));
+equal(attrs.get('id'), 'main-content', 'skip-link destination');
+equal(attrs.get('tabindex'), '-1', 'skip link can move focus without a new tab stop');
+equal(attrs.has('data-pagefind-body'), true, 'pastor collection remains searchable');
+must(chrome, "import './pastorSeriesEditorial.css'", 'route-owned editorial styles');
+const editorial = read('src/components/pastor-series/pastorSeriesEditorial.css').replace(/\/\*[\s\S]*?\*\//g, '');
+const print = editorial.match(/@media\s+print\s*\{((?:[^{}]|\{[^{}]*\})*)\}/)?.[1] || '';
+const printItems = print.match(/\.h-article-list\s*>\s*li\s*\{([^}]*)\}/)?.[1] || '';
+const printAbstract = print.match(/\.h-article-abstract\s*\{([^}]*)\}/)?.[1] || '';
+must(printItems, 'break-inside: avoid;', 'printed cards stay on one page');
+must(printAbstract, 'display: block;', 'printed abstracts leave the screen clamp box');
+must(printAbstract, '-webkit-line-clamp: unset;', 'printed abstracts are complete');
+must(printAbstract, 'overflow: visible;', 'print does not clip the final lines');
 must(main, 'PastorSeriesCardsSection', 'PastorSeriesMain uses cards component');
 must(main, 'PastorSeriesStatsSection', 'PastorSeriesMain uses stats component');
 must(main, 'PastorSeriesArticleEndBlock', 'PastorSeriesMain uses terminal SDG block component');
