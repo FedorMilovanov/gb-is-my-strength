@@ -3248,6 +3248,20 @@ container.appendChild(panel);
         return `<button class="me-tab${selected?' me-tab--active':''}" id="me-tab-${mapInstanceToken}-${k}" data-tab="${k}" role="tab" aria-selected="${selected?'true':'false'}" aria-controls="${content.id}" tabindex="${selected?'0':'-1'}">${TAB_LABELS[k]||k}</button>`;
       }).join('');
       const tabButtons=[...tabsEl.querySelectorAll('.me-tab')];
+      // The drawer can still be below the viewport while it slides in.
+      // scrollIntoView on a tab would also scroll the map and its ancestors.
+      // Keep navigation local to the horizontal strip, including its fade.
+      const revealTab=btn=>{
+        if(!btn || !tabsEl.contains(btn))return;
+        if(btn===tabsEl.firstElementChild){tabsEl.scrollLeft=0;return;}
+        if(btn===tabsEl.lastElementChild){tabsEl.scrollLeft=tabsEl.scrollWidth;return;}
+        const strip=tabsEl.getBoundingClientRect();
+        const tab=btn.getBoundingClientRect();
+        const fade=parseFloat(getComputedStyle(tabsEl).paddingRight)||0;
+        const right=strip.right-fade;
+        if(tab.left<strip.left)tabsEl.scrollLeft+=tab.left-strip.left;
+        else if(tab.right>right)tabsEl.scrollLeft+=tab.right-right;
+      };
       const activateTabButton=(btn,{focus=false}={})=>{
         tabButtons.forEach(candidate=>{
           const selected=candidate===btn;
@@ -3256,9 +3270,9 @@ container.appendChild(panel);
           candidate.tabIndex=selected?0:-1;
         });
         content.setAttribute('aria-labelledby',btn.id);
-        btn.scrollIntoView({behavior:'auto',block:'nearest',inline:'nearest'});
+        revealTab(btn);
         renderTabContent(btn.dataset.tab||'story',place);
-        if(focus)btn.focus();
+        if(focus)focusSpecialTarget(btn);
       };
       tabButtons.forEach((btn,index)=>{
         btn.addEventListener('click',()=>activateTabButton(btn));
@@ -3283,7 +3297,7 @@ container.appendChild(panel);
       const initialTab=tabButtons.find(btn=>btn.classList.contains('me-tab--active'))||tabButtons[0];
       if(initialTab)content.setAttribute('aria-labelledby',initialTab.id);
 
-      requestAnimationFrame(()=>initialTab?.scrollIntoView({behavior:'auto',block:'nearest',inline:'start'}));
+      requestAnimationFrame(()=>revealTab(initialTab));
 
       // Content
       renderTabContent(activeTab,place);

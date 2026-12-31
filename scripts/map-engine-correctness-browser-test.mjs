@@ -68,6 +68,8 @@ async function createContext(browser, base, options = {}) {
   const context = await browser.newContext({
     viewport: options.viewport || { width: 1200, height: 820 },
     reducedMotion: options.reducedMotion || 'no-preference',
+    isMobile: !!options.touch,
+    hasTouch: !!options.touch,
     serviceWorkers: 'block',
   });
   if (options.trackBlockingLoading) {
@@ -296,6 +298,69 @@ try {
     check('Lot tour caption uses authored stage 3 content', tourFacts.captionTitle === (expectedStage?.t || '') && tourFacts.captionStage.includes(expectedStage?.n || ''), JSON.stringify({ tourFacts, expectedStage }));
     check('Lot tour animates the stage-3 dot, not sequence index 0', tourFacts.stage3Transform === 'scale(1.4)' && tourFacts.stage0Transform !== 'scale(1.4)', JSON.stringify(tourFacts));
     check('Tour scenario has no page errors', pageErrors.length === 0, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // A tab scrolled into view during the drawer transition used to move the
+  // entire map inside its clipped stage. Checking the marker alone misses it.
+  {
+    const context = await createContext(browser, base, {
+      viewport: { width: 384, height: 824 }, touch: true, reducedMotion: 'no-preference',
+    });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    await page.tap('#begin');
+    await page.waitForTimeout(720);
+    const frame = () => page.evaluate(() => {
+      const stage = document.querySelector('#stage');
+      const box = stage.getBoundingClientRect();
+      const canvas = stage.querySelector('.me-canvas').getBoundingClientRect();
+      const search = stage.querySelector('.me-search').getBoundingClientRect();
+      const tab = stage.querySelector('.me-panel--open .me-tab--active');
+      const bounds = tab?.parentElement.getBoundingClientRect();
+      const rect = tab?.getBoundingClientRect();
+      return {
+        aligned: stage.scrollTop === 0 && stage.scrollLeft === 0 &&
+          Math.abs(canvas.top - box.top) < 1 && Math.abs(canvas.bottom - box.bottom) < 1 && search.top >= box.top,
+        focused: !!tab && document.activeElement === tab &&
+          rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1,
+        offset: [stage.scrollLeft, stage.scrollTop],
+        searchTop: search.top - box.top, tab: tab?.dataset.tab,
+      };
+    });
+    const initial = await frame();
+    const point = await page.evaluate(() => {
+      const stage = document.querySelector('#stage');
+      stage.addEventListener('scroll', () => {
+        if (stage.scrollTop || stage.scrollLeft) stage.dataset.testDrift = [stage.scrollLeft, stage.scrollTop].join(',');
+      });
+      const dot = stage.querySelector('[data-stop] .me-marker-dot').getBoundingClientRect();
+      return { x: dot.x + dot.width / 2, y: dot.y + dot.height / 2 };
+    });
+    await page.touchscreen.tap(point.x, point.y);
+    await page.waitForSelector('.me-panel--open .me-tab--active');
+    await page.waitForTimeout(500);
+    const opened = await frame();
+    check('Animated touch drawer leaves the stage anchored on open',
+      opened.aligned && opened.focused && opened.searchTop === initial.searchTop, JSON.stringify(opened));
+    for (const key of ['End', 'ArrowLeft', 'Home']) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(250);
+      const facts = await frame();
+      const expected = await page.evaluate(key => {
+        const tabs = [...document.querySelectorAll('.me-panel--open .me-tab')];
+        return tabs.at(key === 'End' ? -1 : key === 'Home' ? 0 : -2)?.dataset.tab;
+      }, key);
+      check('Drawer ' + key + ' moves only the tab strip',
+        facts.aligned && facts.focused && facts.tab === expected, JSON.stringify({ facts, expected }));
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    const closed = await frame();
+    check('Animated touch drawer preserves search and canvas on close',
+      closed.aligned && !closed.tab && closed.searchTop === initial.searchTop, JSON.stringify(closed));
+    const drift = await page.locator('#stage').getAttribute('data-test-drift');
+    check('Touch drawer never scrolls an ancestor during transition', !drift, drift || '');
+    check('Touch drawer produces no errors', !pageErrors.length, pageErrors.join(' | '));
     await context.close();
   }
 
