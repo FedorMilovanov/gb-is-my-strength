@@ -30,13 +30,7 @@ Inspect environment capabilities only when the planned commands depend on them. 
 
 ## 1. Authority before mutation
 
-Use this order:
-
-1. current owner instruction;
-2. open issues and PRs relevant to the intended surface;
-3. current `main`, exact branch heads and exact-head CI;
-4. current source-of-truth files;
-5. verified historical evidence only when current sources do not answer the question.
+Follow [the owner's precedence order](OWNER-INVARIANTS.md) and [the operational pre-flight](../AGENTS.md). Read later decisions on the same question alongside the original issue. Use the current source, exact branch heads and CI to establish what is implemented. An open proposal cannot amend an owner constraint.
 
 For route work, primary sources are `migration/page-ownership.json` and `data/route-profiles/*.json`. The lane index and historical reports are navigation or evidence, not independent authority.
 
