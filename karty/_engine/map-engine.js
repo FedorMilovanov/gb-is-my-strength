@@ -2549,26 +2549,33 @@ container.appendChild(panel);
           const matrix=item.g.getScreenCTM();
           if(matrix?.a&&matrix.d&&x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom){
             let found=false;
-            for(const dy of [-20,20,-40,40,-60,60]){
-              for(const side of [1,-1]){
-                const left=side===1?x+14:x-14-box.width;
-                const top=y+dy-box.height/2;
-                const trial={left,top,right:left+box.width,bottom:top+box.height};
-                if(!fits(trial)||collides(trial))continue;
-                const origin={x,y},tip={x:x+14*side,y:y+dy};
-                if(leaders.some(([a,b])=>intersect(a,b,origin,tip)))continue;
-                leaders.push([origin,tip]);
-                const shift='translate('+((left-box.left)/matrix.a)+' '+((top-box.top)/matrix.d)+')';
-                item.label.setAttribute('transform',shift);
-                item.bg?.setAttribute('transform',shift);
-                const line=document.createElementNS('http://www.w3.org/2000/svg','line');
-                line.setAttribute('class','me-place-label-part study-callout');
-                line.setAttribute('x2',14*side/matrix.a);
-                line.setAttribute('y2',dy/matrix.d);
-                line.setAttribute('stroke','#614832');line.setAttribute('stroke-width','1.15');
-                line.setAttribute('pointer-events','none');
-                item.g.prepend(line);
-                accepted.push(trial);found=true;break;
+            // Near a vertical edge a cluster can exhaust all six rows.
+            // Retain the compact offsets for places. A waypoint may need
+            // to reach across a second column to clear a longer caption.
+            const columns=item.g.dataset.screenAnchor==='waypoint'?[14,34,54]:[14];
+            for(const dx of columns){
+              for(const dy of [-20,20,-40,40,-60,60]){
+                for(const side of [1,-1]){
+                  const left=side===1?x+dx:x-dx-box.width;
+                  const top=y+dy-box.height/2;
+                  const trial={left,top,right:left+box.width,bottom:top+box.height};
+                  if(!fits(trial)||collides(trial))continue;
+                  const origin={x,y},tip={x:x+dx*side,y:y+dy};
+                  if(leaders.some(([a,b])=>intersect(a,b,origin,tip)))continue;
+                  leaders.push([origin,tip]);
+                  const shift='translate('+((left-box.left)/matrix.a)+' '+((top-box.top)/matrix.d)+')';
+                  item.label.setAttribute('transform',shift);
+                  item.bg?.setAttribute('transform',shift);
+                  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+                  line.setAttribute('class','me-place-label-part study-callout');
+                  line.setAttribute('x2',dx*side/matrix.a);
+                  line.setAttribute('y2',dy/matrix.d);
+                  line.setAttribute('stroke','#614832');line.setAttribute('stroke-width','1.15');
+                  line.setAttribute('pointer-events','none');
+                  item.g.prepend(line);
+                  accepted.push(trial);found=true;break;
+                }
+                if(found)break;
               }
               if(found)break;
             }
