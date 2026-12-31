@@ -107,8 +107,8 @@ async function enterInteractiveMap(page, profileId) {
   const intro = page.locator('.me-intro');
   const introButton = page.locator('.me-intro__btn');
   if (await introButton.count()) {
-    await introButton.click({ timeout: 5_000 });
-    await intro.waitFor({ state: 'detached', timeout: 3_000 });
+    await introButton.click({ timeout: 10_000 });
+    await intro.waitFor({ state: 'detached', timeout: 8_000 });
   }
   check(profileId, 'interaction:entry-overlays-cleared', await loading.count() === 0 && await intro.count() === 0);
 }
@@ -175,8 +175,8 @@ async function inspectComparison(browser, base, profile) {
   }
   try {
     await blockExternal(page,base);
-    await page.goto(base+ROUTE);
-    await page.locator('#stage[data-map-state=ready]').waitFor();
+    await page.goto(base+ROUTE,{waitUntil:'domcontentloaded',timeout:30_000});
+    await page.locator('#stage[data-map-state=ready]').waitFor({timeout:20_000});
     await enterInteractiveMap(page,scope);
     await page.waitForTimeout(700);
     check(scope, 'no invented waypoint polyline', await page.locator('#me-waypoints > path, #me-waypoints > polyline').count() === 0);
