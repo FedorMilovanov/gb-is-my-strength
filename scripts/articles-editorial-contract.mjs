@@ -167,6 +167,10 @@ export function inspectCatalogHtml(html, { manifest, ownership, baselineHtml, ed
     assert.equal(count((n) => attribute(n, 'data-gb-search-bootstrap') !== undefined), 1, 'Exactly one search bootstrap');
     assert.equal(count((n) => attribute(n, 'data-articles-theme') !== undefined), 1, 'Exactly one catalog theme adapter');
     assert.equal(count((n) => ['hNavbar', 'hMobileNav', 'themeToggle', 'hScrollTop'].includes(attribute(n, 'id'))), 0, 'Competing legacy chrome');
+    // Focused links in individual articles carry a query string blocked by the default robots rule.
+    const atlas = nodes.filter((n) => n.tagName === 'a' && attribute(n, 'href') === '/map/' && hasClass(n.parentNode, 'articles-hero-links'));
+    assert.equal(atlas.length, 1, 'Expected one canonical Atlas link in catalog navigation');
+    assert.ok(normalize(text(atlas[0])), 'Atlas link needs a visible label');
     const active = nodes.filter((n) => n.tagName === 'a' && attribute(n, 'aria-current') !== undefined);
     assert.equal(active.length, 1, 'Exactly one active edition section');
     assert.equal(attribute(active[0], 'href'), '/articles/', 'Active section is not articles');
