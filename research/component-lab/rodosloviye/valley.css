@@ -1041,3 +1041,51 @@
     bottom: -6px;
   }
 }
+.passHead h1 button {
+  gap: 8px;
+}
+.passHead h1 button svg {
+  flex: none;
+}
+.passPair {
+  min-height: 62px;
+}
+.passPair [data-person] {
+  justify-content: flex-start;
+}
+.passHead h1 button:hover,
+.passKey button:hover,
+.passPair [data-person]:hover b {
+  text-decoration: underline;
+}
+@media (max-width: 365px) {
+  #field:has(.passage) #legend button[data-act='atlas-fit'] {
+    display: none;
+  }
+  .passPair {
+    min-height: 68px;
+  }
+  .passPair small {
+    font-size: 10.75px;
+  }
+  .passPair b {
+    font-size: 18px;
+  }
+  .pathExamples span {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .passPair {
+    min-height: 64px;
+  }
+  .passKey button {
+    font-size: 10px;
+  }
+  #field:has(.passage) .passHead h1 button {
+    font-size: 12px;
+  }
+  .passHead h1 button svg {
+    display: none;
+  }
+}

@@ -56,15 +56,13 @@ function readState() {
     cam.position = clamp(parseInt(q.get('step') || '1', 10) || 0, 0, 42);
   }
   if (person && mode === '3d' && layersFor(person).has(q.get('layer'))) cam.layer = q.get('layer');
-  const rawPath = (q.get('atlasPath') || '')
-    .split(',')
-    .map((s) => known(s.trim()))
-    .filter(Boolean);
+  const rawPath = (q.get('atlasPath') || '').split(',').map((s) => known(s.trim()));
   const atlasPath =
     !person &&
     !cam.chapter &&
     (atlas || mode === '3d') &&
     rawPath.length === 2 &&
+    rawPath.every(Boolean) &&
     rawPath[0] !== rawPath[1] &&
     route(...rawPath)
       ? rawPath
@@ -244,11 +242,19 @@ function tint() {
   b.setAttribute('aria-label', b.title);
 }
 let fullFamily = null;
+// Two equally short routes can go through different parents. Choose once
+// for an unordered pair so reversing a reading retraces the very same edges.
+function readingRoute(a, b) {
+  if (a <= b) return route(a, b);
+  const forward = route(b, a);
+  if (!forward) return null;
+  return forward.map(({ e }, i) => ({ e, id: i ? forward[i - 1].id : b })).reverse();
+}
 // The same indexed edge drives the names, the citation and both renderers.
 function pathReading() {
   if (!view.atlasPath || view.id || view.cam.chapter || (!view.atlas && view.mode !== '3d')) return null;
   const [a, b] = view.atlasPath;
-  const steps = route(a, b);
+  const steps = readingRoute(a, b);
   if (!steps?.length) return null;
   const i = clamp(view.pathStep || 0, 0, steps.length - 1);
   const x = i ? steps[i - 1].id : a;
@@ -263,15 +269,15 @@ function passageHeader(r) {
     `<button data-person="${id}" aria-label="${title(id)} · ${label(e, id)}"><b>${short(id)}</b><small>${label(e, id)}</small></button>`;
   return `<div class="passage">
  <div class="passHead">
- <button data-walk="reverse" aria-label="Обратить путь" title="Обратить путь">⇄</button>
- <h1><button data-from="${a}" data-to="${b}" title="Открыть все связи">${short(a)} → ${short(b)}</button></h1>
+ <button data-walk="reverse" aria-label="Поменять направление" title="Поменять направление">⇄</button>
+ <h1><button data-from="${a}" data-to="${b}" title="Открыть все связи">${short(a)} → ${short(b)} ${icon('list', 14)}</button></h1>
  <button data-act="clear-atlas-path" aria-label="Закрыть путь">${icon('close', 17)}</button></div>
  <div class="passPair"><button data-walk="prev" aria-label="Предыдущая связь" ${i === 0 ? 'disabled' : ''}>${icon('prev', 19)}</button>
  ${link(x)}<span aria-hidden="true">${e.kind === 'spouse' ? '∞' : '→'}</span>${link(y)}
  <button data-walk="next" aria-label="Следующая связь" ${i === nr - 1 ? 'disabled' : ''}>${icon('next', 19)}</button></div>
  <div class="passKey"><span>${i + 1} из ${nr}</span>
  ${nr > 1 ? `<input type="range" min="1" max="${nr}" value="${i + 1}" aria-label="Шаг пути родства" aria-valuetext="${i + 1} из ${nr}, ${short(x)} — ${short(y)}">` : '<i></i>'}
- <button data-walk="proof">${witness ? escapeHTML(witness) + ' · ' : ''}${status(e)} ${icon('book', 14)}</button></div></div>`;
+ <button data-walk="proof" title="Основание связи">${witness ? escapeHTML(witness) + ' · ' : ''}${status(e)} ${icon('book', 14)}</button></div></div>`;
 }
 function passageLine(r) {
   const row = (id) =>
@@ -281,7 +287,7 @@ function passageLine(r) {
       const source = e.evidence.refs[0] || e.textualAssertions.find((t) => t.fromRef)?.fromRef;
       const verb = e.kind === 'spouse' ? 'Супружество' : interpretation(e) ? 'Толкование' : label(e, id);
       return (
-        `<button class="lineEdge ${verified(e) ? '' : 'pending'}" data-segment="${i}" aria-label="Шаг ${i + 1} · ${verb} · ${short(id)} · ${status(e)}"><span>${verb}${source ? ' · ' + escapeHTML(source) : ''}</span>${!verified(e) ? '<small>На сверке</small>' : ''}</button>` +
+        `<button class="lineEdge ${verified(e) ? '' : 'pending'}" data-segment="${i}" aria-label="${verb}${source ? ' · ' + escapeHTML(source) : ''}${!verified(e) ? ' · На сверке' : ''} · ${short(id)} · Шаг ${i + 1}"><span>${verb}${source ? ' · ' + escapeHTML(source) : ''}</span>${!verified(e) ? '<small>На сверке</small>' : ''}</button>` +
         row(id)
       );
     })
@@ -306,7 +312,11 @@ function revealSegment(r) {
 function centerPair(r) {
   revealSegment(r);
   const ids = [r.x, r.y];
-  if (scene) return scene.followPair(ids);
+  if (scene) {
+    stopInertia();
+    cancelAnimationFrame(camAnim);
+    return scene.followPair(ids);
+  }
   if (!lastAtlasOut) return;
   const [a, b] = ids.map((id) => lastAtlasOut.minimapNodes.find((n) => n.id === id));
   if (!a || !b) return;
@@ -389,9 +399,7 @@ function walkAction(action) {
       'journey',
     );
   if (action === 'reverse') {
-    const rev = route(r.b, r.a);
-    const k = rev.findIndex((s, i) => s.id === r.x && (i ? rev[i - 1].id : r.b) === r.y);
-    move({ atlasPath: [r.b, r.a], pathStep: Math.max(0, k) }, false);
+    move({ atlasPath: [r.b, r.a], pathStep: r.steps.length - 1 - r.i }, false);
     $('.passHead [data-walk]')?.focus(focusOptions);
     return;
   }
@@ -1328,7 +1336,7 @@ function describeKinship(a, b, path) {
   return [summary, ...notes].join(' · ');
 }
 function pathway(a, b) {
-  const path = route(a, b);
+  const path = readingRoute(a, b);
   if (!path) {
     modalOpen('Разрыв в данных', '<p>Подтверждённый переход между семьями отсутствует.</p>', 'journey');
     return;
@@ -1866,7 +1874,12 @@ function action(a) {
     case 'layers':
       return chooseLayer();
     case 'reset':
-      if (pathReading()) return centerPair(pathReading());
+      if (pathReading()) {
+        if (scene) Object.assign(view.cam, originalCam());
+        centerPair(pathReading());
+        writeState();
+        return;
+      }
       if (scene) return easeCam({ ...originalCam(), chapter: c.chapter });
       if (view.atlas && !view.id && view.mode === '2d') return move({ cam: originalCam() }, false);
       return move({ cam: { ...originalCam(), chapter: c.chapter } }, false);
