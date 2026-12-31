@@ -27,36 +27,32 @@ function formatBytes(value) {
 }
 
 async function paginate(github, method, parameters) {
-  // Octokit's paginate helper returns only rows. Observe the wrapped REST
-  // response as well so a partial page set cannot be mistaken for complete
-  // evidence when total_count is available (as it is for Actions endpoints).
+  // Octokit needs the original REST method's .endpoint. Inspect page metadata
+  // in the map callback, before concatenation drops the array's total_count.
   let expectedTotal = null;
-  const observe = async (params) => {
-    const response = await method(params);
-    const data = response && response.data;
-    if (data && !Array.isArray(data) && Number.isSafeInteger(data.total_count)) {
+  const readPage = (response) => {
+    const data = response?.data;
+    const rows = Array.isArray(data) ? data : data?.jobs ?? data?.artifacts;
+    if (!Array.isArray(rows)) throw new Error('Unrecognized API response');
+    if (data.total_count !== undefined) {
+      if (!Number.isSafeInteger(data.total_count) || data.total_count < 0) {
+        throw new Error('Invalid total_count');
+      }
       if (expectedTotal !== null && expectedTotal !== data.total_count) {
         throw new Error('Conflicting paginated total_count');
       }
       expectedTotal = data.total_count;
     }
-    return response;
+    return rows;
   };
 
-  if (typeof github.paginate === 'function') {
-    const rows = await github.paginate(observe, parameters);
-    if (!Array.isArray(rows)) throw new Error('Unrecognized paginated response');
-    if (expectedTotal !== null && rows.length !== expectedTotal) {
-      throw new Error('Incomplete paginated evidence');
-    }
-    return rows;
-  }
-  const response = await observe(parameters);
-  const data = response && response.data;
-  const rows = Array.isArray(data) ? data : data?.jobs ?? data?.artifacts;
-  if (!Array.isArray(rows)) throw new Error('Unrecognized API response');
+  const paginated = typeof github.paginate === 'function';
+  const rows = paginated
+    ? await github.paginate(method, parameters, readPage)
+    : readPage(await method(parameters));
+  if (!Array.isArray(rows)) throw new Error('Unrecognized paginated response');
   if (expectedTotal !== null && rows.length !== expectedTotal) {
-    throw new Error('Incomplete unpaginated evidence');
+    throw new Error(paginated ? 'Incomplete paginated evidence' : 'Incomplete unpaginated evidence');
   }
   return rows;
 }
@@ -240,7 +236,7 @@ function emitEvidence({ core, workflowRun, evidence }) {
     for (const artifact of evidence.artifacts) {
       core.info(`Run-level artifact (attempt unverified): ${artifact.name} — ID ${artifact.id}, ${formatBytes(artifact.sizeInBytes)}, created ${safeText(artifact.createdAt)}`);
     }
-  } else {
+  } else if (!evidence.errors.some((error) => error.startsWith('Artifacts API:'))) {
     core.info('No unexpired diagnostic artifacts were returned for this run.');
   }
 
