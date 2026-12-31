@@ -301,7 +301,12 @@ function main() {
   mustMatch('shared engine marks successful stage ready', engine, /container\.setAttribute\('data-map-state','ready'\)/);
 
   mustContain('fallback includes no-JS surface', fallback, 'map-runtime-noscript');
-  mustMatch('fallback hides only the stage without JS', fallback, /<noscript>[\s\S]*?\[data-map-stage\][\s\S]*?display:\s*none\s*!important/);
+  // Match a single head-owned noscript. A later print rule cannot prove no-JS behaviour.
+  const noJsBlocks = [...astro.split('</head>')[0].matchAll(/<noscript\b[^>]*>([\s\S]*?)<\/noscript>/gi)];
+  if (noJsBlocks.some(([, css]) => /\[data-map-stage\]\s*\{[^}]*display:\s*none\s*!important/.test(css)
+      && /\.map-text-fallback\.sr-only\s*\{[^}]*position:\s*static\s*!important/.test(css))) {
+    ok('no-JS head hides the stage and reveals the readable projection');
+  } else bad('no-JS head missing stage or readable projection CSS');
   mustMatch('fallback creates visible alert card', fallback, /card\.className = 'me-error'[\s\S]*?role', 'alert'/);
   mustContain('fallback has reload recovery', fallback, 'Повторить загрузку');
   mustContain('fallback has maps back-link', fallback, "back.href = '/karty/'");

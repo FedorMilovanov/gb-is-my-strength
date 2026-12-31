@@ -449,7 +449,13 @@ const MapEngine = (function() {
   function hasRenderablePoint(place){return place?.renderSinglePoint!==false&&Number.isFinite(place?.x)&&Number.isFinite(place?.y)}
   function getPlaceIndex(route,placeId){return (route.places||[]).findIndex(p=>p.id===placeId)}
   function getPlaceById(route,placeId){return (route.places||[]).find(p=>p.id===placeId)}
-  function getStageForPlace(route,place){const st=route.stages||[];return place&&typeof place.stage==='number'?st[place.stage]||null:null}
+  // A non-point dossier can belong to a narrative stage without supplying
+  // a coordinate for route drawing, framing or measurement.
+  function narrativeStage(place){
+    return place?.renderSinglePoint===false && Number.isInteger(place.narrativeStage)
+      ? place.narrativeStage : place?.stage;
+  }
+  function getStageForPlace(route,place){return route.stages?.[narrativeStage(place)]||null}
   function getRelatedPlaceIds(route,placeId){
     const related=[];
     for(const p of(route.places||[])){if(p.related&&p.related.includes(placeId))related.push(p.id)}
@@ -1749,6 +1755,7 @@ _on(searchInput,'input',()=>{
     const q = searchInput.value.toLowerCase().trim();
     const allG = markersG.querySelectorAll('g[transform]');
     const visibleIds = new Set(visiblePlaces().map(p => p.id));
+    container.querySelectorAll('[data-map-match]').forEach(el=>el.removeAttribute('data-map-match'));
     if (!q) {
       allG.forEach(g => {
         const placeId = g.getAttribute('data-place-id');
@@ -1798,19 +1805,16 @@ _on(searchInput,'input',()=>{
         _tm(() => { if(dot) { dot.setAttribute('r','4.5'); dot.style.transition = 'r .2s ease, fill .2s ease, filter .2s ease'; } }, 400);
       }
     });
-    // Show match count (was: at handler entry; crashed: q not in scope here)
-    if (q) {
-      const mc = markersG.querySelectorAll('g[transform]').length;
-      let visibleCount = 0;
-      markersG.querySelectorAll('g[transform]').forEach(g => {
-        if (g.style.opacity !== '0.08' && g.style.opacity !== '.08') visibleCount++;
-      });
-      if (visibleCount === 0) {
-        showToast('Ничего не найдено в активном сюжете', 1800);
-      } else if (visibleCount < mc) {
-        showToast('Найдено: ' + visibleCount, 1500);
+    // A filtered-out marker has zero opacity, which is not evidence of
+    // a match. Editions can expose a named dossier without a point.
+    for(const action of container.querySelectorAll('[data-map-search-id]')){
+      if(!visibleIds.has(action.dataset.mapSearchId))continue;
+      if(action.dataset.mapSearchTerms?.toLowerCase().includes(q)){
+        matchCount++;
+        action.setAttribute('data-map-match','');
       }
     }
+    showToast(matchCount ? 'Найдено: ' + matchCount : 'Ничего не найдено в активном сюжете', 1500);
     applyLayerVisibility();
   }, 200);
 });
@@ -1895,7 +1899,7 @@ header.appendChild(shareBtn);
         item.className = 'me-timeline__item';
         item.innerHTML = `<span class="me-timeline__dot" style="background:${getStageColor(i)}"></span><span class="me-timeline__era">${esc(st.n)}</span><span class="me-timeline__label">${esc(st.age||st.t||'')}</span>`;
         item.addEventListener('click', () => {
-          const place = (route.places||[]).find(p => p.stage === i && visiblePlaces().some(v => v.id === p.id));
+          const place = firstPlaceForStage(i);
           if (place) open(place.id);
           // Highlight clicked
           timelineTrack.querySelectorAll('.me-timeline__item').forEach(el => el.classList.remove('me-timeline__item--active'));
@@ -1923,7 +1927,7 @@ header.appendChild(shareBtn);
         div.style.setProperty('--me-life-clr', clr);
         div.innerHTML = `<span class="me-life__dot" style="background:${clr}"></span><span class="me-life__era">${esc(item.era||'')}</span><span class="me-life__label">${esc(item.label||'')}</span>`;
         div.addEventListener('click', () => {
-          const place = (route.places||[]).find(p => p.stage === item.stage && visiblePlaces().some(v => v.id === p.id));
+          const place = firstPlaceForStage(item.stage);
           if (place) open(place.id);
           lifeTrack.querySelectorAll('.me-life__item').forEach(el => el.classList.remove('me-life__item--active'));
           div.classList.add('me-life__item--active');
@@ -2272,6 +2276,10 @@ container.appendChild(panel);
       if(!story||!(story.places||story.place_ids))return route.places||[];
       const ids=new Set(story.places||story.place_ids||[]);
       return (route.places||[]).filter(p=>ids.has(p.id));
+    }
+    function firstPlaceForStage(index){
+      if(!Number.isInteger(index))return;
+      return visiblePlaces().find(place=>narrativeStage(place)===index);
     }
     function getActivePlace(){return activePlaceId?(route.places||[]).find(p=>p.id===activePlaceId)||null:null}
     function placeIndexInStory(){
@@ -3224,7 +3232,8 @@ container.appendChild(panel);
       content.setAttribute('tabindex','0');
       const vis=visiblePlaces();
       const idx=placeIndexInStory();
-      const stage=route.stages&&place.stage>=0?route.stages[place.stage]:null;
+      const stageIndex=narrativeStage(place);
+      const stage=getStageForPlace(route,place);
 
       // Check available tabs
       const availTabs=TAB_KEYS.filter(k=>{
@@ -3241,14 +3250,14 @@ container.appendChild(panel);
 
       // Head
       head.innerHTML=`
-        ${hasCapability('stages')?`<div class="me-panel__stage"><span class="me-panel__stage-dot" style="background:${getStageColor(place.stage)}"></span>${stage?'Этап '+(place.stage+1):'Контекст'} · ${esc(place.id2||'')}</div>`:''}
+        ${hasCapability('stages')?`<div class="me-panel__stage"><span class="me-panel__stage-dot" style="background:${getStageColor(stageIndex)}"></span>${stage?'Этап '+(stageIndex+1):'Контекст'} · ${esc(place.id2||'')}</div>`:''}
         <div class="me-panel__name">${esc(place.name)}</div>
         ${place.he?`<div class="me-panel__he" lang="he" dir="rtl">${esc(place.he)}</div>`:''}
         ${place.kick?`<div class="me-panel__kick">${esc(place.kick)}</div>`:''}
         <div class="me-panel__meta">
           ${place.id1?`<span>${esc(place.id1)}</span>`:''}
           ${place.ep1?`<span>${esc(place.ep1)}</span>`:''}
-          ${stage?`<span style="border-color:${getStageColor(place.stage)};color:${getStageColor(place.stage)}">${esc(stage.n||'')}</span>`:''}
+          ${stage?`<span style="border-color:${getStageColor(stageIndex)};color:${getStageColor(stageIndex)}">${esc(stage.n||'')}</span>`:''}
           ${place.dispute?`<span style="border-color:rgba(207,128,112,.5);color:#cf8070">⚡ дискуссия</span>`:''}
           ${place.photos&&place.photos.length?`<span>📷 ${place.photos.length}</span>`:''}
         </div>`;
@@ -3315,11 +3324,11 @@ container.appendChild(panel);
 
       // Nav
       const totalInStory=vis.length;
-    const counterText=idx>=0?`${idx+1} / ${totalInStory}`:'';
+    const counterText=idx>=0?`${idx+1} / ${totalInStory}`:'Вне сюжета';
     const progressPct=vis.length>1?Math.round((Math.max(0,idx)/(vis.length-1))*100):100;
     nav.innerHTML=`
         <button ${idx<=0?'disabled':''} id="me-prev" title="${idx>0?esc(vis[idx-1].name):''}">←</button>
-        <div class="me-nav__info"><span class="me-nav__counter">${idx+1} / ${vis.length}</span><div class="me-nav__progress" aria-hidden="true"><span class="me-nav__progress-fill" style="width:${progressPct}%"></span></div></div>
+        <div class="me-nav__info"><span class="me-nav__counter">${counterText}</span><div class="me-nav__progress" aria-hidden="true"><span class="me-nav__progress-fill" style="width:${progressPct}%"></span></div></div>
         <button ${idx>=vis.length-1?'disabled':''} id="me-next" title="${idx<vis.length-1?esc(vis[idx+1].name):''}">→</button>
       `;
       // Related places
@@ -3592,24 +3601,25 @@ container.appendChild(panel);
       }
       if(hasRenderablePoint(place))flyTo(place.x,place.y,Math.min(view.w,800));
       // Auto-scroll timeline to active stage
-      const timelineTrack = document.querySelector('.me-timeline__track');
-      if (timelineTrack && typeof place.stage === 'number') {
+      const stageIndex=narrativeStage(place);
+      const timelineTrack = container.querySelector('.me-timeline__track');
+      if (timelineTrack && typeof stageIndex === 'number') {
         const items = timelineTrack.querySelectorAll('.me-timeline__item');
-        items.forEach((el,i) => el.classList.toggle('me-timeline__item--active', i === place.stage));
-        const activeItem = items[place.stage];
+        items.forEach((el,i) => el.classList.toggle('me-timeline__item--active', i === stageIndex));
+        const activeItem = items[stageIndex];
         if (activeItem) {
           activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         }
       }
 
-      const lifeTrack = document.querySelector('.me-life__track');
-      if (lifeTrack && typeof place.stage === 'number') {
+      const lifeTrack = container.querySelector('.me-life__track');
+      if (lifeTrack && typeof stageIndex === 'number') {
         const items = lifeTrack.querySelectorAll('.me-life__item');
         // Simple heuristic: activate first life item matching stage
         let found = false;
         items.forEach((el,i) => {
           const itemData = route.timeline[i];
-          const match = itemData && itemData.stage === place.stage;
+          const match = itemData && itemData.stage === stageIndex;
           el.classList.toggle('me-life__item--active', match);
           if (match && !found) {
             found = true;
@@ -3681,6 +3691,7 @@ container.appendChild(panel);
       const allMarkers = markersG.querySelectorAll('g[transform]');
       allMarkers.forEach(g => { g.style.opacity = '0'; g.style.transition = 'opacity .2s ease'; });
       activeStoryId=storyId;
+      container.querySelectorAll('[data-map-match]').forEach(el=>el.removeAttribute('data-map-match'));
       container.setAttribute('data-active-story',activeStoryId);
       close();
       updateUrl();
@@ -3746,7 +3757,7 @@ container.appendChild(panel);
       stagesBar.querySelectorAll('.me-stage-dot').forEach(dot => {
         dot.addEventListener('click', () => {
           const si = parseInt(dot.dataset.stage);
-          const place = (route.places||[]).find(p => p.stage === si && visiblePlaces().some(v => v.id === p.id));
+          const place = firstPlaceForStage(si);
           if (place) open(place.id);
         });
       });
@@ -4000,7 +4011,7 @@ container.appendChild(panel);
       const stageIds=story?.stages||story?.stage_ids||Array.from({length:(route.stages||[]).length},(_,i)=>i);
       if(tourStepIdx>=stageIds.length){stopTour();return;}
       const sid=stageIds[tourStepIdx];
-      const place=(route.places||[]).find(p=>p.stage===sid&&visiblePlaces().some(v=>v.id===p.id));
+      const place=firstPlaceForStage(sid);
       if(place)open(place.id);
       showCaption(route.stages?.[sid], tourStepIdx, stageIds);
       // Elastic animation follows authored stage identity, not sequence index.
@@ -4017,8 +4028,8 @@ container.appendChild(panel);
       tourTimer=_tm(runTourStep,cfg.tourDelay);
       // Pre-fly to next stage's first place for smoother transition
       const nextSid=stageIds[tourStepIdx];
-      const nextPlace=(route.places||[]).find(p=>p.stage===nextSid&&visiblePlaces().some(v=>v.id===p.id));
-      if(hasRenderablePoint(nextPlace))flyTo(nextPlace.x,nextPlace.y,Math.min(view.w,800),1200);
+      const nextPlace=firstPlaceForStage(nextSid);
+      if(place?.renderSinglePoint!==false&&hasRenderablePoint(nextPlace))flyTo(nextPlace.x,nextPlace.y,Math.min(view.w,800),1200);
     }
 
     
@@ -4482,7 +4493,7 @@ container.appendChild(panel);
     const nestedBaseGeoCache=new Map();
     function fetchBaseGeoSvg(url){
       if(!nestedBaseGeoCache.has(url)){
-        nestedBaseGeoCache.set(url,fetch(url).then(r=>(r&&r.ok)?r.text():null).catch(()=>null));
+        nestedBaseGeoCache.set(url,fetch(url,{signal:baseController.signal}).then(r=>(r&&r.ok)?r.text():null).catch(()=>null));
       }
       return nestedBaseGeoCache.get(url);
     }
@@ -4518,9 +4529,9 @@ container.appendChild(panel);
         const geoDoc = parser.parseFromString(svgText, 'image/svg+xml');
         const geoRoot = geoDoc.querySelector('svg');
         if(!geoRoot||geoDoc.querySelector('parsererror'))throw Error('Invalid map SVG');
-        if(opts.requiredBaseSelector&&!geoRoot.querySelector(opts.requiredBaseSelector))throw Error('Incomplete map SVG');
         if (geoRoot) {
           await inlineNestedBaseGeo(geoRoot,opts.baseGeoUrl);
+          if(opts.requiredBaseSelector&&!geoRoot.querySelector(opts.requiredBaseSelector))throw Error('Incomplete map SVG');
           if(cleanupComplete)return false;
           // Insert base-geo as first child of SVG (behind paths/markers)
           const baseGeoG = document.createElementNS('http://www.w3.org/2000/svg','g');
@@ -4553,7 +4564,10 @@ container.appendChild(panel);
     const origOpen = open;
     open = function(id) { origOpen(id); saveState(); return (route.places||[]).find(p => p.id === id); };
     if(initialPlaceId){
-      _tm(()=>open(initialPlaceId),200);
+      // A shared link must not open a stale panel above a failed base.
+      const showInitial=()=>_tm(()=>open(initialPlaceId),200);
+      if(opts.requiredBaseSelector)baseReady.then(ready=>{if(ready&&!cleanupComplete)showInitial()});
+      else showInitial();
     }else if(initialState.source!=='default'){
       updateUrl();
       saveState();
@@ -4563,6 +4577,7 @@ container.appendChild(panel);
     const instance={
       open,close,setStory,startTour,stopTour,flyTo,resetView,setLayerEnabled,applyMapTheme,
       baseReady,refreshLabels:scheduleLabelDeclutter,
+      onTab(listener){_on(container,'atlas:tab',listener)},
       get routeData(){return route},
       get archetype(){return routeArchetype},
       get capabilities(){return [...routeCapabilities]},

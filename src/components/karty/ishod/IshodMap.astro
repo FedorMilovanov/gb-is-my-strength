@@ -49,7 +49,7 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
 
 <MapRuntimeFallback
   title="Карта Исхода доступна в текстовом режиме"
-  description="Для интерактивного маршрута нужен JavaScript. Основные сведения о карте доступны в заголовке страницы; можно вернуться к разделу карт и выбрать другой материал."
+  description="Для интерактивного маршрута нужен JavaScript. Ниже приведены этапы пути, библейские ссылки и три версии перехода через море."
   mapId="ishod"
   archaeologyMapId="ishod"
 />
@@ -59,7 +59,7 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
   data-map-state="loading"
   aria-busy="true"
   aria-label="Интерактивная карта Исхода"
-  style="position:fixed;inset:0;background:#070a10"
+  style="inset:0;background:#070a10"
 ></section>
 </main>
 <style is:global>
@@ -104,6 +104,76 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
   .pihahiroth-noscript h2{margin:0 0 .6rem;color:#e8c879}
   .pihahiroth-noscript__actions{margin:1rem 0 0}
   .pihahiroth-noscript__actions a{display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center;padding:10px 16px;border:1px solid rgba(232,200,121,.6);border-radius:12px;color:#111820;background:#e8c879;font:750 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none}
+  #stage{position:fixed}
+  /* The three regions overlap. A full-size selector in the dossier is
+     usable even when a path has only a few exposed pixels on the map. */
+  #stage .ph-open{
+    position:absolute;top:100%;left:12px;pointer-events:auto;
+    padding:9px 14px;min-height:44px;display:flex;align-items:center;gap:10px;
+    background:var(--me-panel-bg);color:var(--me-text);border:1px solid var(--me-border);
+    border-radius:12px;font:600 14px/1.2 system-ui;cursor:pointer;box-shadow:0 3px 14px #0002
+  }
+  #stage .ph-open small{color:var(--me-accent);font-size:12px}
+  #stage [data-pihahiroth-corridor][aria-pressed=true]{fill-opacity:.38;stroke-width:3.2}
+  #stage .ph-open[data-map-match],#stage .ph-open:focus-visible,
+  #stage .ph-choices button:focus-visible,#stage .ph-sources summary:focus-visible{
+    outline:3px solid var(--me-accent);outline-offset:2px
+  }
+  #stage .ph-panel .me-panel__head{padding:14px 52px 10px 16px}
+  #stage .ph-panel .me-panel__name{font:600 18px/1.18 Georgia,serif;color:var(--me-text);padding:0}
+  #stage .ph-panel .me-panel__kick{color:var(--me-muted);font-size:12px;line-height:1.4;margin-top:4px}
+  #stage .ph-panel :is(.me-panel__he,.me-panel__meta,.me-panel__stage){display:none}
+  #stage .ph-panel .me-content{color:var(--me-text);line-height:1.52;font-size:14px}
+  #stage .ph-panel .me-content p{color:inherit}
+  #stage .ph-panel .me-sci-detail{font-size:14px;color:var(--me-text)}
+  #stage .ph-comparison{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--me-border)}
+  #stage .ph-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:2px 0 14px}
+  #stage .ph-choices button{
+    display:grid;place-items:center;align-content:center;gap:3px;min-height:64px;
+    border-radius:9px;border:1px solid var(--me-border);background:transparent;
+    padding:6px 2px;color:var(--me-text);font:600 12px/1.2 system-ui;cursor:pointer
+  }
+  #stage .ph-choices button[aria-pressed=true]{
+    color:var(--me-accent);border-color:currentColor;background:color-mix(in srgb,currentColor 9%,transparent);
+    box-shadow:inset 0 -3px currentColor
+  }
+  #stage .ph-choices svg{width:38px;height:32px}
+  #stage .ph-choices path{stroke:currentColor;fill:currentColor;fill-opacity:.06;stroke-width:5}
+  #stage .ph-choices path.ph-band{fill-opacity:.82;stroke-width:8}
+  #stage .ph-copy h3{margin:0 0 3px;color:var(--me-text);font:600 19px/1.24 Georgia,serif}
+  #stage .ph-copy .ph-confidence{font-size:13px;font-weight:600;color:var(--me-accent)}
+  #stage .ph-copy .ph-limit{padding-left:12px;border-left:2px solid var(--me-accent)}
+  #stage .ph-sources{font-size:13px;overflow-wrap:anywhere}
+  #stage .ph-sources summary{cursor:pointer;min-height:44px;line-height:1.4;padding:12px 0;color:var(--me-accent)}
+  #stage .ph-sources ol{margin:0 0 8px;padding-left:22px}
+  #stage .ph-sources li{margin:0 0 6px}
+  #stage .ph-panel .ph-note{color:var(--me-muted);font-size:13px}
+  @media(max-width:600px){
+    #stage .ph-open{left:8px}
+    #stage .ph-panel .me-content{padding:10px 12px}
+  }
+  @media(max-height:500px){
+    #stage .ph-open{padding:6px 9px;font-size:12px}
+    #stage .ph-open small,#stage .ph-choices svg{display:none}
+    #stage .ph-choices button{min-height:44px}
+    #stage .ph-panel .me-panel__head{padding-block:7px}
+    #stage .ph-panel .me-panel__name{font-size:16px}
+    #stage .ph-panel .me-nav{padding-block:2px}
+  }
+  @media screen {
+    html:has(#stage[data-map-state=error]),body:has(#stage[data-map-state=error]){
+      height:auto;overflow:auto
+    }
+    #stage[data-map-state=error]{position:relative;min-height:0;height:auto;padding:16px}
+    .map-document:has(#stage[data-map-state=error]){display:flex;flex-direction:column}
+    .map-document:has(#stage[data-map-state=error]) #ishod-text-version{
+      order:1;position:static;width:min(720px,92%);height:auto;overflow:visible;
+      margin:18px auto 40px;white-space:normal;clip:auto;font:16px/1.6 system-ui
+    }
+    #ishod-text-version :is(h2,h3){margin-block:1em .45em}
+    #ishod-text-version :is(ul,ol){padding-left:1.5em}
+    #ishod-text-version p{margin-block:0 .7em}
+  }
 </style>
 <script is:inline src="../_engine/map-engine.js"></script>
 <script is:inline>
@@ -127,11 +197,21 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
     requireValue(JSON.stringify(authority.corridors.map(function(item){ return item.featureId; })) === JSON.stringify(EXPECTED_CORRIDORS), 'corridor order or IDs drift');
     requireValue(authority.counts && authority.counts.authoritativePoints === 0, 'authoritative point count must be zero');
     requireValue(authority.counts && authority.counts.directQuotesApproved === 0, 'direct quote count must be zero');
-    authority.corridors.forEach(function(corridor){
+    requireValue(authority.defaultCorridor === 'PH-CAND-BALLAH', 'opening corridor missing');
+    requireValue(authority.placeId === 'pihahiroth' && authority.panel && authority.panel.name, 'dossier missing');
+    authority.corridors.forEach(function(corridor, index){
+      requireValue(corridor.status === (index === 0 ? 'ALTERNATIVE' : 'CANDIDATE'), 'status mismatch');
+      requireValue(corridor.confidence === (index === 0 ? 'LOW' : 'MODERATE_LOW'), 'confidence mismatch');
+      requireValue([corridor.support, corridor.limit, corridor.label, corridor.shortLabel].every(function(value){
+        return typeof value === 'string' && value.trim();
+      }), 'incomplete comparison');
       requireValue(corridor.geometryType === 'SCHEMATIC_UNCERTAINTY_CORRIDOR', corridor.featureId + ' geometry type drift');
       requireValue(corridor.rights === 'ORIGINAL_SCHEMATIC_GEOMETRY', corridor.featureId + ' rights drift');
       requireValue(typeof corridor.d === 'string' && /^M/.test(corridor.d), corridor.featureId + ' SVG geometry missing');
       requireValue(Array.isArray(corridor.sourceIds) && corridor.sourceIds.length >= 5, corridor.featureId + ' source bindings missing');
+      requireValue(corridor.sourceIds.every(function(id){
+        return /^PH-S0[1-7]$/.test(id) && authority.sourceTitles && authority.sourceTitles[id];
+      }), 'unknown source');
     });
     return authority;
   }
@@ -152,6 +232,12 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
     place.story = panel.story;
     place.arch = panel.arch;
     place.dispute = panel.dispute;
+    requireValue(place.stage === 1 && route.stages && route.stages[1], 'crossing stage missing');
+    place.narrativeStage = place.stage;
+    delete route.stages[place.stage].km;
+    // Archaeological waypoints belong to several periods. Connecting them
+    // would draw a continuous crossing after the old waypoint was removed.
+    route.meta.connectWaypoints = false;
     place.stage = null;
     place.renderSinglePoint = false;
     delete place.x;
@@ -167,7 +253,7 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
       route.scientific_variants.pihahiroth = authority.corridors.map(function(corridor){
         return {
           title: corridor.label,
-          detail: authority.readerLabel + ' ' + authority.palaeowaterDisclaimer,
+          detail: corridor.support + ' ' + corridor.limit + ' Уверенность в локализации — ' + confidence(corridor) + '.',
           status: corridor.status === 'ALTERNATIVE' ? 'alternative' : 'candidate',
           confidence: corridor.confidence,
           sourceIds: corridor.sourceIds
@@ -192,6 +278,129 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
       corridors: authority.corridors.map(function(item){ return item.featureId; })
     };
     return route;
+  }
+
+  function element(tag, className, value) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value) node.textContent = value;
+    return node;
+  }
+
+  function confidence(item) {
+    return item.confidence === 'LOW' ? 'низкая' : 'умеренно низкая';
+  }
+
+  function sources(authority, item) {
+    var details = element('details', 'ph-sources');
+    var list = element('ol');
+    details.append(element('summary', '', 'Тексты и исследования · ' + item.sourceIds.length), list);
+    item.sourceIds.forEach(function(id){
+      var entry = element('li', '', authority.sourceTitles[id]);
+      entry.dataset.sourceId = id;
+      entry.lang = 'en';
+      list.append(entry);
+    });
+    return details;
+  }
+
+  // The paths stay in the published comparison order. The small diagrams reuse their
+  // outlines and never project a centroid or move the camera to a point.
+  function diagram(authority, item) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '278 826 220 222');
+    svg.setAttribute('aria-hidden', 'true');
+    authority.corridors.forEach(function(band){
+      var path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', band.d);
+      if (band === item) path.setAttribute('class', 'ph-band');
+      svg.append(path);
+    });
+    return svg;
+  }
+
+  function connectComparison(container, authority, mapInstance, group) {
+    var bands = Array.from(group.querySelectorAll('[data-pihahiroth-corridor]'));
+    var selected = authority.defaultCorridor;
+    function select(id) {
+      selected = id;
+      bands.forEach(function(path){
+        path.setAttribute('aria-pressed', String(path.dataset.featureId === id));
+      });
+    }
+    function open(id, opener) {
+      select(id);
+      opener.focus({preventScroll:true});
+      mapInstance.open('pihahiroth');
+    }
+    // A native control keeps access to the dossier when the contours are
+    // hidden by the layer switch or too close for a finger to distinguish.
+    var trigger = element('button', 'ph-open', 'Переход через море');
+    trigger.type = 'button';
+    trigger.append(element('small', '', 'Три версии'));
+    trigger.dataset.mapReserve = '';
+    trigger.dataset.mapSearchId = authority.placeId;
+    trigger.dataset.mapSearchTerms = [authority.panel.name, 'Переход через море'].concat(
+      authority.corridors.map(function(item){ return item.label; })
+    ).join(' ');
+    trigger.addEventListener('click', function(){ open(selected, trigger); });
+    container.querySelector('.me-header').append(trigger);
+    mapInstance.refreshLabels();
+
+    function render(event) {
+      var detail = event.detail;
+      var content = detail.content;
+      var active = detail.id === authority.placeId;
+      content.closest('.me-panel').classList.toggle('ph-panel', active);
+      if (!active) return;
+      if (detail.tab === 'sci') {
+        content.querySelectorAll('.me-sci-item').forEach(function(row, i){
+          var item = authority.corridors[i];
+          row.dataset.featureId = item.featureId;
+          row.append(sources(authority, item));
+        });
+        return;
+      }
+      if (detail.tab !== 'story') return;
+      var section = element('section', 'ph-comparison');
+      var choices = element('div', 'ph-choices');
+      choices.setAttribute('role','group');
+      choices.setAttribute('aria-label','Сравнение трёх версий перехода');
+      var copy = element('div', 'ph-copy');
+      copy.setAttribute('aria-live', 'polite');
+      copy.setAttribute('aria-atomic', 'true');
+      function show(item) {
+        select(item.featureId);
+        choices.querySelectorAll('button').forEach(function(btn){
+          btn.setAttribute('aria-pressed', String(btn.dataset.featureId === selected));
+        });
+        copy.dataset.featureId = selected;
+        copy.replaceChildren(
+          element('h3', '', item.label),
+          element('p', 'ph-confidence', 'Уверенность в локализации — ' + confidence(item)),
+          element('p', '', item.support),
+          element('p', 'ph-limit', item.limit)
+        );
+        section.querySelector('.ph-sources')?.remove();
+        copy.after(sources(authority, item));
+      }
+      authority.corridors.forEach(function(item){
+        var button = element('button', '', item.shortLabel);
+        button.type = 'button';
+        button.dataset.featureId = item.featureId;
+        button.setAttribute('aria-label', item.label);
+        button.prepend(diagram(authority, item));
+        button.addEventListener('click', function(){ show(item); });
+        choices.append(button);
+      });
+      section.append(choices, copy, element('p', 'ph-note', authority.readerLabel),
+        element('p', 'ph-note', authority.palaeowaterDisclaimer));
+      show(authority.corridors.find(function(c){ return c.featureId === selected; }));
+      content.prepend(section);
+    }
+    mapInstance.onTab(render);
+    return open;
   }
 
   function renderCorridors(container, authority, mapInstance) {
@@ -226,7 +435,7 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
       path.setAttribute('role', 'button');
       path.setAttribute('aria-label', corridor.label + '. ' + authority.readerLabel);
       var title = document.createElementNS(ns, 'title');
-      title.textContent = corridor.label + ' · ' + corridor.confidence;
+      title.textContent = corridor.label + ' · уверенность ' + confidence(corridor);
       path.appendChild(title);
       function openPanel(event) {
         if (event && event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return;
@@ -234,7 +443,7 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
           event.preventDefault();
           event.stopPropagation();
         }
-        mapInstance.open('pihahiroth');
+        openCorridor(corridor.featureId, path);
       }
       // The shared canvas captures pointerdown for panning. Keep the pointer
       // sequence owned by the interactive corridor so its physical click is not
@@ -265,6 +474,7 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
     var markers = svg.querySelector('#me-markers');
     if (markers) svg.insertBefore(group, markers);
     else svg.appendChild(group);
+    var openCorridor = connectComparison(container, authority, mapInstance, group);
     container.setAttribute('data-pihahiroth-authority', authority.authorityId);
     container.setAttribute('data-pihahiroth-coordinate-status', authority.exactCoordinateStatus);
     container.setAttribute('data-pihahiroth-corridor-count', String(authority.corridors.length));
@@ -275,17 +485,15 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
       container: '#stage',
       routeUrl: 'route.json',
       baseGeoUrl: 'base.svg',
+      mapOptions: {notifyTab: true, requiredBaseSelector: '[data-inlined-base] #terrain path'},
       resources: {
         authority: 'pihahiroth-authority.json'
       },
-      errorTitle: 'Карта Исхода временно недоступна',
+      errorTitle: 'Интерактивная карта не загрузилась. Ниже доступна текстовая версия.',
       logLabel: 'ishod',
       transformRoute: function(route, resources) {
         requireValue(window.MapEngine && typeof window.MapEngine.hasRouteCapability === 'function', 'MapEngine capability contract missing');
-        if (!window.MapEngine.hasRouteCapability(route, 'uncertainty')) {
-          resources.authority = null;
-          return route;
-        }
+        requireValue(window.MapEngine.hasRouteCapability(route, 'uncertainty'), 'uncertainty capability missing');
         resources.authority = validateAuthority(resources.authority);
         return adaptRoute(route, resources.authority);
       },
