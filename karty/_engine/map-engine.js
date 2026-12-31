@@ -718,7 +718,7 @@ const MapEngine = (function() {
         element.setAttribute('aria-hidden', 'false');
       }
       fallbackOverlayStates.set(ownerId, {element, targetStates});
-      setTimeout(() => focusSpecialTarget(options.focusTarget), 0);
+      _tm(() => focusSpecialTarget(options.focusTarget), 0);
       return {ownerId, element};
     }
 
@@ -739,7 +739,7 @@ const MapEngine = (function() {
       });
       const opener = fallbackOverlayOpeners.get(ownerId);
       fallbackOverlayOpeners.delete(ownerId);
-      if (options.restoreFocus !== false && opener) setTimeout(() => focusSpecialTarget(opener), 0);
+      if (options.restoreFocus !== false && opener) _tm(() => focusSpecialTarget(opener), 0);
       return true;
     }
 
@@ -792,6 +792,7 @@ const MapEngine = (function() {
     // Cleanup tracking
     const _listeners = [];
     const _timers = [];
+    const _intervals = new Set();
     let scaleResizeObserver = null;
     let baseCssLeaseActive = false;
     let cleanupComplete = false;
@@ -799,8 +800,11 @@ const MapEngine = (function() {
     // before the label-declutter section below is evaluated, and that early call
     // must not hit the temporal dead zone.
     let labelDeclutterFrame = 0;
+    let legendObserver = null;
     function _on(el, ev, fn, opts) { el.addEventListener(ev, fn, opts); _listeners.push({el, ev, fn, opts}); }
     function _tm(fn, ms) { const t = setTimeout(fn, ms); _timers.push(t); return t; }
+    function _ti(fn, ms) { const t = setInterval(fn, ms); _intervals.add(t); return t; }
+    function _stopInterval(t) { if (_intervals.delete(t)) clearInterval(t); }
     
     // Haptic feedback
     function haptic(ms = 15) {
@@ -814,10 +818,14 @@ const MapEngine = (function() {
       _listeners.length = 0;
       _timers.forEach(t => clearTimeout(t));
       _timers.length = 0;
+      _intervals.forEach(_stopInterval);
       cancelAnimationFrame(rafId);
+      cancelAnimationFrame(labelDeclutterFrame);
       if (tourTimer) clearTimeout(tourTimer);
       scaleResizeObserver?.disconnect();
       scaleResizeObserver = null;
+      legendObserver?.disconnect();
+      legendObserver = null;
       if(baseCssLeaseActive){
         baseCssLeaseActive=false;
         baseCssLeaseCount=Math.max(0,baseCssLeaseCount-1);
@@ -1605,7 +1613,7 @@ const searchInput=document.createElement('input');searchInput.className='me-sear
 let searchTimer = null;
 _on(searchInput,'input',()=>{
   if (searchTimer) clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => {
+  searchTimer = _tm(() => {
     const q = searchInput.value.toLowerCase().trim();
     const allG = markersG.querySelectorAll('g[transform]');
     const visibleIds = new Set(visiblePlaces().map(p => p.id));
@@ -1655,7 +1663,7 @@ _on(searchInput,'input',()=>{
       if (dot && match) {
         dot.style.transition = 'r .15s cubic-bezier(.34,1.56,.64,1)';
         dot.setAttribute('r', '7');
-        setTimeout(() => { if(dot) { dot.setAttribute('r','4.5'); dot.style.transition = 'r .2s ease, fill .2s ease, filter .2s ease'; } }, 400);
+        _tm(() => { if(dot) { dot.setAttribute('r','4.5'); dot.style.transition = 'r .2s ease, fill .2s ease, filter .2s ease'; } }, 400);
       }
     });
     // Show match count (was: at handler entry; crashed: q not in scope here)
@@ -1717,7 +1725,7 @@ _on(shareBtn,'click',()=>{
   const url=buildMapStateUrl(location,st);
   if(navigator.share)navigator.share({title:document.title,url}).catch(()=>navigator.clipboard?.writeText(url));
   else navigator.clipboard?.writeText(url).then(()=>{
-    showToast('Ссылка скопирована');shareBtn.textContent='✓';setTimeout(()=>shareBtn.textContent='↗',1500);
+    showToast('Ссылка скопирована');shareBtn.textContent='✓';_tm(()=>shareBtn.textContent='↗',1500);
   });
 });
 header.appendChild(shareBtn);
@@ -1733,7 +1741,7 @@ header.appendChild(shareBtn);
       toastEl.textContent = msg;
       toastEl.classList.add('me-toast--visible');
       clearTimeout(toastEl._timeout);
-      toastEl._timeout = setTimeout(() => toastEl.classList.remove('me-toast--visible'), duration);
+      toastEl._timeout = _tm(() => toastEl.classList.remove('me-toast--visible'), duration);
     }
     applyMapTheme(activeTheme,false,false);
 
@@ -1806,16 +1814,25 @@ header.appendChild(shareBtn);
       flyTo(cx,cy,nw,150);
     }
     function startZoomRepeat(dir) {
+      // Another finger may start a hold before the first one ends.
+      stopZoomRepeat();
       zoomOnce(dir);
-      zoomRepeatTimer = setInterval(() => zoomOnce(dir), 120);
+      zoomRepeatTimer = _ti(() => zoomOnce(dir), 120);
     }
-    function stopZoomRepeat() { if (zoomRepeatTimer) { clearInterval(zoomRepeatTimer); zoomRepeatTimer = null; } }
+    function stopZoomRepeat() {
+      _stopInterval(zoomRepeatTimer);
+      zoomRepeatTimer = null;
+    }
+    _on(window, 'blur', stopZoomRepeat);
+    _on(window, 'pagehide', stopZoomRepeat);
     ['in','out'].forEach(dir => {
       const btn = zoomControls.querySelector('[data-zoom='+dir+']');
       if (!btn) return;
       _on(btn, 'mousedown', (e) => { e.preventDefault(); suppressZoomClickUntil=Date.now()+800; startZoomRepeat(dir); });
       _on(btn, 'mouseup', stopZoomRepeat);
       _on(btn, 'mouseleave', stopZoomRepeat);
+      _on(btn, 'pointercancel', stopZoomRepeat);
+      _on(btn, 'touchcancel', stopZoomRepeat);
       _on(btn, 'touchstart', (e) => { e.preventDefault(); suppressZoomClickUntil=Date.now()+800; startZoomRepeat(dir); });
       _on(btn, 'touchend', stopZoomRepeat);
       _on(btn, 'click', (e) => {
@@ -1958,7 +1975,7 @@ const sigLegend=route.signature?`<div class="me-legend__item me-legend__item--si
 legend.innerHTML=`<div class="me-legend__title">Этапы <span class="me-legend__arrow">▾</span></div>${legendItems}${sigLegend}`;
 // Legend arrow rotation on expand
 const legendArrow = legend.querySelector('.me-legend__arrow');
-const legendObserver = new MutationObserver(() => {
+legendObserver = new MutationObserver(() => {
   if (legendArrow) {
     legendArrow.style.transform = legend.classList.contains('me-legend--expanded') ? 'rotate(180deg)' : 'rotate(0deg)';
     legendArrow.style.transition = 'transform .25s ease';
@@ -3375,7 +3392,7 @@ container.appendChild(panel);
       saveState();
       renderMarkers();
       if(closeOptions.restoreFocus!==false&&restoreMarkerOnClose&&closingPlaceId){
-        setTimeout(()=>focusSpecialTarget(markersG.querySelector(`[data-place-id="${CSS.escape(closingPlaceId)}"]`)),0);
+        _tm(()=>focusSpecialTarget(markersG.querySelector(`[data-place-id="${CSS.escape(closingPlaceId)}"]`)),0);
       }
     }
 
@@ -4041,17 +4058,18 @@ container.appendChild(panel);
     progressBar.innerHTML = '<div class="me-progress__fill"></div>';
     container.appendChild(progressBar);
     let loadProgress = 0;
-    const progressInterval = setInterval(() => {
+    const progressInterval = _ti(() => {
       const remaining = 95 - loadProgress;
       loadProgress += remaining * (0.1 + Math.random() * 0.15);
       if (loadProgress > 95) loadProgress = 95;
       progressBar.querySelector('.me-progress__fill').style.width = loadProgress + '%';
     }, 150);
     // Complete on markers rendered
-    setTimeout(() => {
-      clearInterval(progressInterval);
-      progressBar.querySelector('.me-progress__fill').style.width = '100%';
-      setTimeout(() => { progressBar.style.opacity = '0'; setTimeout(() => progressBar.remove(), 400); }, 300);
+    _tm(() => {
+      _stopInterval(progressInterval);
+      const fill = progressBar.querySelector('.me-progress__fill');
+      if (fill) fill.style.width = '100%';
+      _tm(() => { progressBar.style.opacity = '0'; _tm(() => progressBar.remove(), 400); }, 300);
     }, 800);
 
     // ── Loading state ──

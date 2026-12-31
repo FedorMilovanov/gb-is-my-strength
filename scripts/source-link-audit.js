@@ -10,6 +10,13 @@
  *
  * Bot blocks, rate limits, timeouts and 5xx remain warnings because they do not
  * prove that a reader-facing source is permanently invalid.
+ *
+ * Incomplete TLS chains (UNABLE_TO_VERIFY_LEAF_SIGNATURE and friends) are a
+ * transport-tooling limit, not link rot: browsers fetch the missing intermediate
+ * through the certificate AIA extension, Node does not. After such a failure the
+ * probe is repeated once with verification disabled strictly to confirm the
+ * resource is reachable, and the presented certificate must still be unexpired,
+ * host-matching and not self-signed before the entry is downgraded to a warning.
  */
 'use strict';
 
@@ -20,6 +27,7 @@ const http = require('node:http');
 const https = require('node:https');
 const net = require('node:net');
 const path = require('node:path');
+const tls = require('node:tls');
 
 function readPositiveIntegerEnv(name, fallback) {
   const raw = process.env[name];
@@ -218,9 +226,14 @@ function requestOnce(url, method, {
   timeoutMs = TIMEOUT_MS,
   maxProbeBytes = MAX_PROBE_BYTES,
   useRange = true,
+  tolerateInsecureTls = false,
 } = {}) {
   return new Promise((resolve, reject) => {
     const client = url.protocol === 'http:' ? http : https;
+    const agent = tolerateInsecureTls && url.protocol === 'https:'
+      ? new https.Agent({ rejectUnauthorized: false, keepAlive: false })
+      : undefined;
+    let peerCertificate = null;
     let settled = false;
     const finish = (error, value) => {
       if (settled) return;
@@ -232,6 +245,7 @@ function requestOnce(url, method, {
     const request = client.request(url, {
       method,
       timeout: timeoutMs,
+      ...(agent ? { agent } : {}),
       lookup: createPinnedLookup(address),
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; GBSourceAudit/2.0; +https://gospod-bog.ru)',
@@ -242,7 +256,7 @@ function requestOnce(url, method, {
       const headers = Object.fromEntries(Object.entries(response.headers).map(([key, value]) => [key.toLowerCase(), Array.isArray(value) ? value.join(', ') : String(value || '')]));
       if (method === 'HEAD') {
         response.resume();
-        finish(null, { status: response.statusCode, location: headers.location || '', headers, method, bodyPrefix: Buffer.alloc(0), bytesRead: 0 });
+        finish(null, { status: response.statusCode, location: headers.location || '', headers, method, bodyPrefix: Buffer.alloc(0), bytesRead: 0, peerCertificate });
         return;
       }
       const chunks = [];
@@ -256,6 +270,7 @@ function requestOnce(url, method, {
         bodyPrefix: Buffer.concat(chunks),
         bytesRead,
         truncated,
+        peerCertificate,
       });
       response.on('data', (chunk) => {
         bytesRead += chunk.length;
@@ -271,6 +286,16 @@ function requestOnce(url, method, {
         }
       });
       response.on('end', () => finish(null, snapshot(false)));
+    });
+    request.on('socket', (socket) => {
+      if (!socket || typeof socket.on !== 'function') return;
+      socket.on('secureConnect', () => {
+        try {
+          peerCertificate = socket.getPeerCertificate(false);
+        } catch {
+          peerCertificate = null;
+        }
+      });
     });
     request.on('timeout', () => request.destroy(Object.assign(new Error('timeout'), { code: 'TIMEOUT' })));
     request.on('error', (error) => finish(error));
@@ -309,6 +334,96 @@ function usableContentType(contentType) {
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ].includes(contentType)
   );
+}
+
+/**
+ * Errors that mean "this server does not send the whole chain", not "this
+ * server is untrustworthy": browsers complete such chains through the
+ * certificate AIA extension, Node does not. They are therefore re-probed
+ * below instead of being treated as link rot.
+ */
+const INCOMPLETE_CHAIN_CODES = new Set([
+  'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+  'UNABLE_TO_GET_ISSUER_CERT',
+  'UNABLE_TO_GET_ISSUER_CERT_LOCALLY',
+]);
+
+function isIncompleteChainError(error) {
+  const code = String((error && (error.code || error.name || error.message)) || '');
+  return INCOMPLETE_CHAIN_CODES.has(code);
+}
+
+/**
+ * Judge the certificate presented over an unverified handshake. The handshake is
+ * unverified only because the chain is incomplete; the leaf itself must still be
+ * unexpired, host-matching and not self-signed, otherwise the failure stays hard.
+ */
+function evaluatePeerCertificate(hostname, certificate) {
+  if (!certificate || typeof certificate !== 'object' || Object.keys(certificate).length === 0) {
+    return { ok: false, reason: 'no peer certificate presented' };
+  }
+  const validFrom = Date.parse(certificate.valid_from);
+  const validTo = Date.parse(certificate.valid_to);
+  if (!Number.isFinite(validTo)) return { ok: false, reason: 'peer certificate validity is unreadable' };
+  const now = Date.now();
+  if (Number.isFinite(validFrom) && now < validFrom) return { ok: false, reason: 'peer certificate is not yet valid' };
+  if (now > validTo) return { ok: false, reason: `peer certificate expired ${certificate.valid_to}` };
+  const subject = JSON.stringify(certificate.subject || {});
+  const issuer = JSON.stringify(certificate.issuer || {});
+  if (subject === issuer) return { ok: false, reason: 'peer certificate is self-signed' };
+  let identityError = null;
+  try {
+    identityError = tls.checkServerIdentity(hostname, certificate);
+  } catch (error) {
+    identityError = error;
+  }
+  if (identityError) {
+    return { ok: false, reason: `peer certificate does not match ${hostname}: ${identityError.code || identityError.message}` };
+  }
+  return {
+    ok: true,
+    validTo: certificate.valid_to || '',
+    issuer: (certificate.issuer && (certificate.issuer.CN || certificate.issuer.O)) || '',
+  };
+}
+
+/**
+ * Confirm that an incomplete-chain origin actually serves the page. Returns a
+ * warning-shaped evidence record when it does, or null when it does not (the
+ * caller then keeps the original hard failure).
+ */
+async function probeIncompleteChain(policy, { requestImpl = requestOnce, code = '' } = {}) {
+  const attempts = [['HEAD', {}], ['GET', { useRange: false }]];
+  for (const [method, extra] of attempts) {
+    let response;
+    try {
+      response = await requestImpl(policy.url, method, {
+        address: policy.addresses[0],
+        tolerateInsecureTls: true,
+        ...extra,
+      });
+    } catch {
+      continue;
+    }
+    const status = Number(response.status || 0);
+    const certificate = response.peerCertificate || null;
+    if (status === 404 || status === 410) {
+      return { result: 'hard', status, reason: `HTTP ${status}`, code: '' };
+    }
+    if (status < 200 || status >= 400) continue;
+    const verdict = evaluatePeerCertificate(policy.url.hostname, certificate);
+    if (!verdict.ok) {
+      return { result: 'hard', status, reason: `tls chain incomplete (${code}) and ${verdict.reason}`, code: '' };
+    }
+    return {
+      result: 'warn',
+      status,
+      method,
+      reason: `tls chain incomplete (${code}); leaf valid until ${verdict.validTo}`,
+      code: 'incomplete-chain',
+    };
+  }
+  return null;
 }
 
 function classifyTransportError(error) {
@@ -394,6 +509,20 @@ async function auditUrl(source, {
       try {
         response = await requestImpl(policy.url, 'GET', { address: policy.addresses[0] });
       } catch (getError) {
+        if (isIncompleteChainError(headError) || isIncompleteChainError(getError)) {
+          const code = String(getError.code || headError.code || '');
+          const probed = await probeIncompleteChain(policy, { requestImpl, code });
+          if (probed) {
+            return {
+              ...evidence,
+              result: probed.result,
+              final: sanitizeUrlForEvidence(policy.url),
+              ...(Number.isInteger(probed.status) ? { status: probed.status } : {}),
+              reason: probed.reason,
+              ...(probed.code ? { code: probed.code } : {}),
+            };
+          }
+        }
         return { ...evidence, result: classifyTransportError(getError), reason: String(getError.code || getError.message || getError).slice(0, 180) };
       }
     }
@@ -580,7 +709,10 @@ module.exports = {
   LinkPolicyError,
   auditUrl,
   createPinnedLookup,
+  evaluatePeerCertificate,
   isForbiddenAddress,
+  isIncompleteChainError,
+  probeIncompleteChain,
   requestOnce,
   isSystemicTransportFailure,
   sanitizeUrlForEvidence,
