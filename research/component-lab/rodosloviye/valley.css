@@ -383,15 +383,24 @@
 }
 
 /* Keep magnified boughs out of the typeset index and its controls. */
-.space #stage.treeStudy canvas,
-.space #stage.treeStudy .callouts > .chart {
-  mask-image: linear-gradient(
+.space #stage.treeCrop canvas {
+  mask-image: linear-gradient(transparent, black 7%, black 93%, transparent);
+}
+.space #stage.treeStudy {
+  --side-shade: linear-gradient(
     to right,
     transparent calc(4% + 206px),
     #000 calc(4% + 286px),
     #000 calc(100% - 135px),
     transparent calc(100% - 63px)
   );
+}
+.space #stage.treeStudy .callouts > .chart {
+  mask-image: var(--side-shade);
+}
+.space #stage.treeStudy canvas {
+  mask-image: var(--side-shade), linear-gradient(transparent, black 7%, black 93%, transparent);
+  mask-composite: intersect;
 }
 .space .joint.tracing:focus-visible {
   border-radius: 24px;
@@ -1716,4 +1725,13 @@ main.readerExpanded:has(.kinHeader) .land {
   .kinHeader [data-act='back'] {
     display: none;
   }
+}
+
+/* One reference person per family, even if a parent is a landmark on the whole tree. */
+.space .joint.primary.chosen,
+[data-theme='dark'] .space .joint.primary.chosen {
+  background: var(--green);
+  color: var(--paper);
+  border: 1.5px solid var(--header);
+  box-shadow: 0 1px 5px #1a1b1844;
 }

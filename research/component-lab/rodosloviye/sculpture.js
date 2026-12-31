@@ -130,35 +130,59 @@ function grove(id, chapter, layer, portable) {
     // A fan of olive shoots. Outside shoots arch under their own weight, while
     // young growth in the middle rises towards the light. Leave the axis open.
     const facing = Math.atan2(pos[2], pos[0]);
-    const outer = !id && Math.hypot(pos[0], pos[2]) > 1.65;
+    const radial = Math.hypot(pos[0], pos[2]);
+    const outer = !id && radial > 1.65;
+    // A longer windward shoot carries lateral buds in pairs at different
+    // heights. Coordinate-based variation keeps the genealogy's seed intact.
+    const wind = Math.sin(2.4 * pos[0] + 4.9 * pos[1] + 1.8 * pos[2]);
+    const spread = Math.sin(1.7 * pos[2] - 6.2 * pos[1] - pos[0]);
+    const weight = outer ? 0.5 + 0.5 * spread : 0.16;
+    const axis = facing + 0.78 * wind;
+    const size = volume * (outer ? 0.95 + 0.17 * spread : id ? 1.2 : 0.98);
+    // Keep daylight above the high sprays when seen side-on. The crown
+    // stays at its real depth. Only new foliage follows this soft profile.
+    const cap = 3.06 - 0.039 * radial + 0.055 * wind;
+    const high = !id && !chapter && pos[1] > 1.65;
+    const bendTip = (y) => {
+      if (!high || y <= cap - 0.44) return y;
+      return cap - 0.44 + 0.44 * Math.tanh((y - cap + 0.44) / 0.44);
+    };
+    let leader;
     for (let k = 0; k < number; k++) {
-      const angle = facing + 2 * pi * (k / number + rand() * 0.085);
+      const angle = axis + (k === 0 ? 0 : (k % 2 ? 1 : -1) * (0.44 + 0.27 * k)) + (rand() - 0.5) * 0.49;
       const side = Math.cos(angle - facing);
-      const len = volume * (0.46 + 0.51 * rand()) * (1 + side * 0.19);
+      const len = size * (0.5 + 0.45 * rand()) * (k === 0 ? 1.32 : 1 + side * 0.11);
       const rise = rand();
-      const dx = Math.cos(angle) * len,
+      const base = k === 0 || k % 4 === 0 ? pos : leader[1 + ((k * 3) % 5)];
+      const dx = Math.cos(angle) * len + size * (0.14 + 0.1 * wind),
         dz = Math.sin(angle) * len,
-        dy = (0.16 + rise * 0.83 - side * 0.21) * volume;
-      const tip = [pos[0] + dx, pos[1] + dy, pos[2] + dz];
-      const archHeight = volume * (0.28 + 0.19 * side);
+        dy = (0.11 + rise * 0.76 - (side + 0.39) * weight * 0.55 + (k === 0 ? 0.19 : 0)) * size;
+      const tip = [base[0] + dx, base[1] + dy, base[2] + dz];
+      const archHeight = size * (0.2 + 0.22 * weight + 0.08 * wind);
       const twig = run(
-        pos,
-        [pos[0] + dx * 0.26, pos[1] + dy * 0.55 + archHeight, pos[2] + dz * 0.16],
-        [pos[0] + dx * 0.72, tip[1] + archHeight * 0.43, pos[2] + dz * 0.87],
+        base,
+        [base[0] + dx * 0.26, base[1] + dy * 0.49 + archHeight, base[2] + dz * 0.16],
+        [base[0] + dx * 0.72, tip[1] + archHeight * 0.55, base[2] + dz * 0.87],
         tip,
         8,
       );
-      branch(twig, 0.016, 0.0025, 0, 5);
+      if (high) for (let i = 1; i < twig.length; i++) twig[i][1] = bendTip(twig[i][1]);
+      if (!k) leader = twig;
+      branch(twig, k === 0 ? 0.024 : 0.013, 0.0025, 0, 5);
       for (let j = 1; j <= 9; j++) {
         const pAt = twig[Math.min(8, j)];
         const turn = (j % 2 ? 1 : -1) * (0.42 + rand() * 0.89) * (j === 9 ? 0.24 : 1);
-        const l = volume * ((outer ? 0.35 : 0.31) + rand() * 0.21) * (j === 9 ? 0.81 : 1);
-        const lift = rand() * 0.72 + rise * 0.41 - 0.12 - (0.43 * j) / 9;
+        const l = size * (0.32 + rand() * 0.235) * (j > 7 ? 0.81 : 1);
+        const lift = rand() * 0.74 + rise * 0.41 - 0.07 - ((0.39 + weight * 0.29) * j) / 9;
         const tint = rand();
         function blade(a, size, slope, tone) {
           leaves.push({
             p: pAt,
-            delta: [Math.cos(a) * size, size * slope, Math.sin(a) * size],
+            delta: [
+              Math.cos(a) * size,
+              Math.min(size * slope, high ? cap - pAt[1] : Infinity),
+              Math.sin(a) * size,
+            ],
             a,
             mat: tone,
             scale: size,
@@ -166,7 +190,8 @@ function grove(id, chapter, layer, portable) {
         }
         const a = angle + turn;
         blade(a, l, lift, tint < 0.047 ? 1 : mat);
-        if (outer && j > 2 && j < 9 && j % 2 === 0) blade(angle - turn * 1.2, l * 0.81, lift + 0.25, mat);
+        if ((outer || id) && j > 2 && j < 9 && j % 2 === 0)
+          blade(angle - turn * 1.2, l * 0.81, lift + 0.25, mat);
         if (j >= 6 && rand() < 0.16) {
           blossoms.push({
             p: pAt,
@@ -200,18 +225,21 @@ function grove(id, chapter, layer, portable) {
       mat,
       bulk > 0.08 ? 14 : 8,
     );
-    // Bend in the plane normal to the reach. The endpoints stay welded to
-    // the parent and child. Modulate only the long limbs on the common tree.
+    // A changing heading and two changes of grade break the tube silhouette.
+    // The branch carries all its grafts with it. Endpoints remain welded.
     const reach = Math.hypot(u - x, t - z);
-    if (!id && !chapter && reach > 1.22 && bulk > 0.03) {
-      const phase = u * 2.73 + t * 1.18 + y;
+    if (!chapter && reach > 0.85 && bulk > 0.025) {
+      const phase = u * 2.73 + t * 1.18 + y,
+        elbow = 0.4 + 0.13 * Math.cos(phase);
+      const amp = (id ? 0.047 : 0.067) * Math.min(3.2, reach);
       for (let i = 1; i < path.length - 1; i++) {
-        const q = i / (path.length - 1);
-        const bow = Math.sin(pi * q) ** 2;
-        const twist = 0.051 * Math.sin(6 * q + phase) * bow;
+        const q = i / (path.length - 1),
+          bow = Math.sin(pi * q) ** 2;
+        const twist = 0.074 * Math.sin(6 * q + phase) * bow;
+        const crook = Math.exp(-((q - elbow) ** 2) * 47) * Math.cos(phase);
         path[i][0] -= (t - z) * twist;
         path[i][2] += (u - x) * twist;
-        path[i][1] += reach * bow * (0.021 * Math.sin(9 * q + phase) + 0.013 * Math.cos(5 * q + u));
+        path[i][1] += amp * bow * (crook + 0.28 * Math.sin(8 * q + phase) + 0.082 * Math.cos(15 * q + u));
       }
     }
     if (fol) foliage(to, mat === 0 ? 2 : mat, fol);
@@ -459,9 +487,9 @@ function grove(id, chapter, layer, portable) {
         }
       });
     });
-    trunk(spine, 0.481, 0.1);
+    trunk(spine, 0.515, 0.125);
     function spray(key, start, tip, mat, width, span, children, rank) {
-      const path = arch(start, tip, mat, width * 1.74, 0.72);
+      const path = arch(start, tip, mat, width * 1.88, 0.69);
 
       foliage(path[18], mat, 0.48, 5);
       if (key !== 'shem') {
@@ -511,6 +539,12 @@ function grove(id, chapter, layer, portable) {
         5,
         16,
       );
+      for (let j = 1; j < 36; j++) {
+        const q = j / 36,
+          tension = Math.sin(pi * q) ** 2;
+        bend[j][1] += tension * (0.113 * Math.sin(q * 7 + dir * 1.5) + 0.027 * Math.sin(16 * q + 0.7));
+        bend[j][2] += 0.19 * tension * Math.cos(8 * q + dir);
+      }
       bud(v, bend[36], 5, 0.078, 5);
       const saved = seed;
       foliage(bend[36], 5, 0.59);
@@ -518,11 +552,22 @@ function grove(id, chapter, layer, portable) {
         [15, -0.61, dir > 0 ? 0.15 : -0.59, -0.76],
         [24, 0.61, -0.26, -0.52],
         [29, 0.34, 0.11, 0.52],
-        [33, 0.88, 0.18, -0.21],
-        [27, 0.94, dir > 0 ? 0.38 : -0.39, -0.47],
+        [33, dir > 0 ? 1.33 : 0.94, dir > 0 ? -0.11 : 0.28, -0.21],
+        [27, dir > 0 ? 0.69 : 0.96, dir > 0 ? 0.43 : -0.54, -0.47],
       ]) {
         const off = arch(bend[i], [x + dx * dir, y + dy, z + dz], 5, 0.066, i === 27 ? 0.61 : 0.51, 0.31);
         foliage(off[19], 5, 0.34, 4);
+        if (i === 27 || i === 15) {
+          const [sx, sy, sz] = off[19];
+          arch(
+            off[19],
+            [sx + dir * 0.39, sy + (i === 15 ? 0.43 : dir > 0 ? -0.3 : 0.12), sz + 0.34],
+            5,
+            0.035,
+            0.43,
+            0.08,
+          );
+        }
       }
       seed = saved;
     }
@@ -554,7 +599,7 @@ function grove(id, chapter, layer, portable) {
       const to = [Math.cos(a) * 3.42, 0.84 + Math.cos(a * 2) * 0.38 + rand() * 0.42, Math.sin(a) * 3.23];
       const partner = book[v].mother;
       const mat = partner === 'leah' ? 3 : partner === 'rachel' ? 2 : 5;
-      const branchPath = arch(J, to, mat, 0.091, Math.abs(to[0]) < 1.6 ? 0.34 : 0.63);
+      const branchPath = arch(J, to, mat, 0.105, Math.abs(to[0]) < 1.6 ? 0.31 : 0.58);
       for (let j = 0; j < 2; j++) {
         const alt = branchPath[14 + 4 * j],
           r = 3.12 + rand() * 0.95,
@@ -575,7 +620,7 @@ function grove(id, chapter, layer, portable) {
           branchPath[20],
           [dir * (3.53 + 0.31 * Math.cos(a * 3)), to[1] + 0.64, to[2] * 0.83],
           mat,
-          0.61,
+          0.51,
           dir,
         );
       }
@@ -631,7 +676,13 @@ function grove(id, chapter, layer, portable) {
     twig('bethuel', book.nahor_haran ? 'nahor_haran' : 'rebekah', [-2.08, 0.17, -1.62]);
     twig('laban', 'bethuel', [-1.57, 0.23, -1.71]);
     twig('leah', 'laban', [-1.29, 0.43, -1.09], 3);
-    twig('rachel', 'laban', [-0.67, 0.51, -1.95], 2);
+    // The sons flank their mother in plan. Standing her behind them keeps
+    // both paths through the parents readable when viewed from above.
+    const [joseph, benjamin] = ['joseph', 'benjamin'].map((name) => positions.get(name));
+    const mx = (joseph[0] + benjamin[0]) / 2,
+      mz = (joseph[2] + benjamin[2]) / 2;
+    const outset = 1 + 1.02 / Math.hypot(mx, mz);
+    twig('rachel', 'laban', [mx * outset, 0.56, mz * outset], 2);
     twig('kohath', 'levi', [2.89, 1.36, 1.71], 4);
     twig('amram', 'kohath', [3.13, 1.61, 1.87], 4);
     twig('aaron', 'amram', [3.59, 1.84, 1.63], 4);
@@ -656,13 +707,16 @@ function grove(id, chapter, layer, portable) {
     bud(id, P, 1, 0.209, 20, '');
     lower.forEach(({ id: v, e }, i) => {
       const q = [(i ? 1 : -1) * (lower.length === 1 ? 1.98 : 2.66), -2.18, (i ? -1 : 1) * 1.25];
-      arch(P, q, e.kind === 'legal-parent' ? 4 : 3, 0.094, 0.61, -0.94);
+      const mat = e.kind === 'legal-parent' ? 4 : 3;
+      const descent = arch(P, q, mat, 0.107, 0.64, -0.94);
+      foliage(descent[20], mat, 0.37, 4);
       bud(v, q, e.kind === 'legal-parent' ? 4 : 3, 0.112, 10, interpretation(e) ? 'Толкование' : label(e, v));
     });
     wives.forEach(({ id: v, e }, i) => {
       const q = [(i ? 1 : -1) * 3.25, 0.04, 1.8];
       const tint = v === 'leah' ? 3 : v === 'rachel' ? 2 : 4;
-      arch(P, q, tint, 0.063, 0.52);
+      const marriage = arch(P, q, tint, 0.086, 0.56);
+      foliage(marriage[22], tint, 0.41, 4);
       bud(v, q, tint, 0.122, 10, label(e, v));
     });
     const groups = new Map();
@@ -686,7 +740,12 @@ function grove(id, chapter, layer, portable) {
         base[0] = centered ? 1.76 : t * 4.47;
         base[1] = centered ? 2.34 : 0.92;
       }
-      arch(P, base, mat, 0.114, 0);
+      const bearing = arch(P, base, mat, 0.152, 0);
+      // A shoot on the back of the main fork, leaving its front open for the name.
+      if (!tiers && upper.length < 6) {
+        const [x, y, z] = bearing[19];
+        arch(bearing[19], [x - 0.38, y + 0.41, z - 0.42], mat, 0.025, 0.42, 0.12);
+      }
       if (id === 'jacob') children.sort((a, b) => sons.indexOf(a.id) - sons.indexOf(b.id));
       const spine = tiers
         ? branch(
@@ -731,11 +790,16 @@ function grove(id, chapter, layer, portable) {
           origin,
           q,
           mat,
-          0.065,
-          tiers ? 0.35 : children.length < 5 ? 0.56 : 0.39,
+          0.073,
+          tiers ? 0.39 : children.length < 5 ? 0.68 : 0.46,
           tiers ? 0.08 : 0.38,
         );
         if (clusters.length < 3 || j % 3 === 1) foliage(path[13], mat, 0.31, 4);
+        if (!tiers && children.length < 5) {
+          const p = path[19],
+            sign = dx < 0 ? -1 : 1;
+          arch(p, [p[0] + sign * 0.47, p[1] + 0.56, p[2] - 0.63], mat, 0.024, 0.52, 0.06);
+        }
         if (tiers && j % 2 === 0) {
           const spray = [origin[0] - 0.44, origin[1] + 0.35, origin[2] - 0.63];
           arch(origin, spray, mat, 0.024, 0.46, 0.18);
@@ -752,9 +816,31 @@ function grove(id, chapter, layer, portable) {
       });
     });
     if (!upper.length) {
-      for (let k = -3; k <= 3; k++) {
-        const q = [k * 0.74, 1.1 + Math.cos(k * 0.47), Math.sin(k * 2) * 1.4];
-        arch(P, q, 1, 0.057, 0.69);
+      // No recorded child in this slice. Continue the wood into a single
+      // olive spray instead of drawing seven unlabelled gold family edges.
+      const leader = branch(
+        run(P, [0.42, 0.28, -0.45], [-0.65, 0.88, -0.73], [0.15, 1.64, -0.42]),
+        0.122,
+        0.023,
+        0,
+        14,
+      );
+      foliage(leader[36], 2, 0.83, 9);
+      for (const [j, x, y, z] of [
+        [15, -1.23, 0.86, -0.77],
+        [21, 1.32, 1.1, 0.12],
+        [24, -0.56, 1.52, 0.47],
+        [30, 0.92, 1.71, -0.92],
+      ]) {
+        const p = leader[j];
+        const sprig = branch(
+          run(p, [p[0] + x * 0.26, p[1] + 0.41, p[2]], [x * 0.86, y - 0.4, z], [x, y, z], 16),
+          0.026,
+          0.007,
+          0,
+        );
+        foliage(sprig[16], 2, 0.66, 8);
+        foliage(sprig[11], 2, 0.45, 5);
       }
     }
   }
@@ -971,8 +1057,13 @@ function tessellate(model, bare = false) {
           const f = phase * 5 + Math.sin(7 * along + a * 2);
           const g = phase * 9 + 1.4 * Math.sin(19 * along);
           const lobe = 0.104 * Math.cos(f) + 0.043 * Math.sin(g) + 0.029 * Math.cos(phase * 14);
-          const collar = 1 + 0.27 * Math.exp(-along * 13);
-          radius *= collar * (1 + 0.73 * lobe);
+          const shoulder = Math.exp(-((along - 0.18) ** 2) * 68);
+          const collar =
+            1 +
+            0.34 * Math.exp(-along * 11) +
+            shoulder * (0.15 + 0.09 * Math.sin(phase * 3)) +
+            0.054 * Math.sin(along * 13 + 2 * phase);
+          radius *= collar * (1 + 0.88 * lobe);
           grainAngle = phase;
           slope = (0.48 * Math.sin(f) - 0.38 * Math.cos(g) + 0.2 * Math.sin(phase * 14)) * 0.43;
           if (mat === 0) kind = -1.5 - lobe * 2.85;
@@ -1367,7 +1458,8 @@ function getUnitCrown() {
   return _unitCrown;
 }
 
-const forestVert = `#version 300 es
+const vertexView = `#version 300 es`;
+const forestVert = `
 layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in float kind;
@@ -1398,7 +1490,7 @@ void main(){
  N=camera(vec3(normal.x,normal.y/yScale,normal.z)); worldPos=sp; metal=kind; leafCoord=vec2(-2.,0.)+grain;
 }`;
 
-const leafInstVert = `#version 300 es
+const leafInstVert = `
 layout(location=0) in vec4 localSpec; // (tAlong, wingAmp, normalLift, sideSign)
 layout(location=1) in vec3 instPos;
 layout(location=2) in vec3 instDelta;
@@ -1545,6 +1637,42 @@ void main(){
  outColor=vec4(col*a, a);
 }`;
 
+// Build the light view from the very same folded blades and tube positions.
+// A turn of the camera never changes the contact point of a cast shadow.
+const shadowVertex = (vs) =>
+  vertexView +
+  `
+#define main grow
+${vs}
+#undef main
+uniform mat3 sunFrame;
+void main(){
+ grow();
+ gl_Position=vec4((sunFrame*worldPos)/6.,1.);
+}`;
+const depthOnly = `#version 300 es
+precision highp float;
+void main(){}`;
+function sunlightBasis(dark) {
+  const x = dark ? 0.79 : -0.81,
+    y = 1,
+    z = dark ? -0.31 : 0.24;
+  const r = Math.hypot(x, z),
+    d = Math.hypot(r, y);
+  // GLSL matrices are column-major. Rows are horizontal, up, away from source.
+  return new Float32Array([
+    z / r,
+    (-x * y) / (r * d),
+    -x / d,
+    0,
+    r / d,
+    -y / d,
+    -x / r,
+    (-z * y) / (r * d),
+    -z / d,
+  ]);
+}
+
 const forestFrag = `#version 300 es
 precision highp float;
 in vec3 N;
@@ -1565,6 +1693,20 @@ uniform int uAmCount;
 uniform vec3 uAmLight[16];
 uniform vec3 uPathPts[16];
 uniform highp sampler3D canopy;
+uniform highp sampler2DShadow lightDepth;
+uniform mat3 sunFrame;
+uniform float texel;
+// Four bilinear depth comparisons. A wider footprint on the hillside keeps
+// distant leaf silhouettes soft. Only geometry can cast onto a receiver.
+float daylight(vec3 local,float slope,float spread){
+ vec3 uvw=.5+sunFrame*local/12.;
+ if(texel<=0. || max(abs(uvw.x-.5),abs(uvw.y-.5))>.49)return 1.;
+ float bias=texel*(.86+(1.-slope)*2.2)*spread;
+ vec2 a=texel*spread*vec2(.88,.37), b=vec2(-a.y,a.x);
+ uvw.z-=bias;
+ return .25*(texture(lightDepth,uvw+vec3(a,0.))+texture(lightDepth,uvw-vec3(a,0.))+
+             texture(lightDepth,uvw+vec3(b,0.))+texture(lightDepth,uvw-vec3(b,0.)));
+}
 uniform vec4 frame;
 uniform vec4 orbit;
 // Shading normals, the leaf envelope and the key light share camera coordinates.
@@ -1591,20 +1733,17 @@ void main(){
  vec3 uvw=.5+local/12.;
  float shade=texture(canopy,uvw+vec3(-.004,.012,0.)).r;
  if((leafCoord.x>=0. || (metal>7.5 && metal<8.5)) && n.z<0.)n=-n;
- // The sun grazes the upper left. Moonlight comes over the opposite
- // shoulder. Transform the ray back into the density volume as we orbit.
- vec3 L=normalize(mix(vec3(-.62,.82,.39),vec3(.58,.87,.31),night));
- float zLight=L.z*orbit.z-L.y*orbit.w;
- vec3 ray=vec3(L.x*orbit.x+zLight*orbit.y,(L.y*orbit.z+L.z*orbit.w)/yScale,
-                zLight*orbit.x-L.x*orbit.y)/12.;
+ vec3 noon=-vec3(sunFrame[0].z,sunFrame[1].z,sunFrame[2].z);
+ vec3 L=normalize(viewDir(noon*vec3(1.,yScale,1.)));
  bool leaf=leafCoord.x>=0.;
  bool limb=!leaf && metal<5.5 && (metal<.5 || metal>1.5);
- float sun=1.;
- if(leaf || limb){
-   float occlusion=texture(canopy,uvw+ray*.29).r*.52+
-                   texture(canopy,uvw+ray*.64).r*.32+
-                   texture(canopy,uvw+ray*1.17).r*.16;
-   sun=exp(-1.72*occlusion);
+ bool ground=metal>10.5 || (metal>6.5 && metal<7.5);
+ float sun=1., litArea=1.;
+ if(ground || leaf || limb){
+   litArea=daylight(local,abs(dot(n,L)),ground?2.45:leaf?.73:1.);
+   // Broad penumbra survives minification. Transmitted sky fills the shadows.
+   float ambient=texture(canopy,uvw+noon*.049).r;
+   sun=mix(leaf?.22:.16,1.,litArea)*(1.-ambient*.34);
  }
  vec3 Q=normalize(vec3(.84,.26,-.36));
  vec3 bronze=vec3(.47,.279,.128);
@@ -1633,10 +1772,12 @@ void main(){
   vec3 lapis=mix(vec3(.016,.052,.073),vec3(.17,.335,.355),key);
   // Contact shade beneath the radiating wood and faint veins in the stone.
   float marble=sin(local.x*24.+local.z*19.+sin(local.z*12.)+3.*sin(4.*local.x+local.z));
-  lapis*=.26+.74*smoothstep(.54,1.69,r);
+  lapis*=(.26+.74*smoothstep(.54,1.69,r))*(.60+.40*litArea);
   lapis+=vec3(.034,.05,.05)*smoothstep(.85,1.,marble)*smoothstep(1.,1.62,r);
   vec3 gilt=mix(vec3(.5,.27,.078),vec3(1.,.876,.52),key);
   gilt+=.28*pow(max(0.,cos(a*11.)),6.);
+  // During a reading the inlay must not compete with the gold connection.
+  if(uPathCount>=2) band*=.12;
   outColor=vec4(mix(lapis,gilt,band)+.09*(1.-abs(n.z)),1.);return;
  }
  if(metal>10.5){
@@ -1646,7 +1787,7 @@ void main(){
   vec3 rock=mix(limestone,basalt,night)*(.93+.07*sin(87.*local.x+local.z*35.));
   float alpha=terrainEdge(worldPos)*
     (1.-smoothstep(1.46,4.2,length(local.xz)));
-  outColor=vec4(rock*(1.-shade*.56)*alpha,alpha);return;
+  outColor=vec4(rock*(1.-shade*.56)*(.61+.39*litArea)*alpha,alpha);return;
  }
  if(metal>6.5 && metal<7.5){
   // Gravel and eroded strata recede into the ink of the valley.
@@ -1660,6 +1801,7 @@ void main(){
   vec3 slate=mix(vec3(.03,.065,.09),vec3(.23,.36,.397),light);
   vec3 mineral=mix(clay,slate,night)*shadow;
   mineral+=vec3(.11,.087,.058)*smoothstep(.71,1.,light)*shadow;
+  mineral*=mix(mix(vec3(.66,.7,.76),vec3(.53,.65,.71),night),vec3(1.),litArea);
   float fade=terrainEdge(worldPos);
   float blend=(1.-smoothstep(1.86,8.35,r+.25*drift))*fade;
   if(blend<.012 && r>3.5)discard;
@@ -1764,19 +1906,34 @@ void main(){
    // A shadow travelling across an entire spray reads at phone scale.
    float fleck=.5+.5*sin(local.z*3.4+local.x*2.7+sin(local.y*6.));
    float exposed=clamp(sun*.69+high*.18+fleck*.25,0.,1.);
-   color*=mix(.67,.99,exposed)*mix(vec3(1.,.99,1.),vec3(.68,.64,.69),night);
+   color*=mix(.74,.97,exposed)*mix(vec3(1.,.99,1.),vec3(.75,.73,.79),night);
    color+=open*vec3(1.,.72,.28)*west*west*(.09+night*.36);
    color+=night*vec3(.16,.05,.009)*smoothstep(4.5,5.,metal)*high;
+   // Silver undersides and transmitted light on the outside of each spray.
+   // Orient the warm reflection toward the crown, away from the sky fill.
+   float outer=clamp(.53+.45*dot(diffN,viewDir(shapeN)),0.,1.);
+   float skyLight=(.38+.62*high)*(.43+.57*open);
+   float radiance=pow(max(0.,dot(diffN,normalize(vec3(-.57,.8,.31)))),2.);
+   color+=night*skyLight*(paint*vec3(.21,.23,.27)+vec3(.055,.105,.15)*outer);
+   color+=vec3(1.,.74,.34)*radiance*skyLight*(.068+night*.128);
+   color+=vec3(.53,.83,.94)*night*sun*(.12*tips+.16*rim)*outer;
+   color+=paint*through*(1.-sun)*(.17+.08*night)*high;
  } else if(limb) {
    // Preserve the family colour inside a warm wooden surface, with a
    // cool sky reflection in shadow and a narrow polished shoulder.
    float glint=pow(max(0.,dot(n,normalize(vec3(-.67,.51,.51)))),8.);
    vec3 key=mix(vec3(1.,.89,.72),vec3(.87,.86,1.),night);
-   vec3 fill=mix(vec3(.43,.45,.5),vec3(.37,.33,.41),night);
+   vec3 fill=mix(vec3(.51,.52,.57),vec3(.55,.53,.58),night);
    color=paint*surf*(fill+(.35+.73*sun)*key*d+.17*max(0.,dot(n,Q)));
    color+=open*(sky*(.08*east+.135*rim)+vec3(1.,.76,.39)*(.115*glint+.16*west));
    color+=key*spec*sun*.14;
-   color*=mix(vec3(.94,.94,.96),vec3(.98,.9,.82),night);
+   color*=mix(vec3(.94,.94,.96),vec3(.98,.95,.93),night);
+   float skyward=smoothstep(-.2,.92,n.y);
+   float crest=pow(max(dot(n,normalize(vec3(-.59,.52,.64))),0.),4.);
+   color+=open*vec3(.28,.62,.85)*night*(.17*skyward+.12*rim);
+   color+=vec3(1.,.68,.37)*(.07+night*.12)*crest*(.42+.58*open);
+   if(metal<.5) color+=vec3(.15,.077,.034)*skyward*(1.-sun);
+   else color=mix(color,vec3(.34,.17,.073)*surf,.19*(1.-skyward));
  } else if(metal<7.5) {
    vec3 refl=reflect(vec3(0.,0.,-1.),n);
    float shine=smoothstep(.72,.99,dot(refl,normalize(vec3(-.44,.47,.77))));
@@ -1837,15 +1994,15 @@ void main(){
   color+=falloff*(vec3(1.,.53,.1)*1.25+vec3(.78,.7,.41)*rim);
  }
  // Soft occlusion under the canopy, warm indirect bounce, red ochre bole under gold leaf, and highlight shoulder.
- float cavity=shade*(leaf?.29:limb?.33:metal>8.5?.14:(metal>5.5 && metal<6.5?.22:.60));
+ float cavity=shade*(leaf?.245:limb?.29:metal>8.5?.14:(metal>5.5 && metal<6.5?.22:.60));
  vec3 boleTint=(metal>.5 && metal<1.5) || (metal>5.5 && metal<6.5) ? vec3(.34,.11,.05) : vec3(.14,.09,.055);
  color=color*(1.-cavity)+paint*boleTint*cavity;
  color*=mix(.98,1.10,night);
  vec3 excess=max(color-.76,vec3(0.));
  color=min(color,vec3(.76))+.24*(1.-exp(-4.15*excess));
- float fog=smoothstep(.15,4.6,-depth);
+ float fog=smoothstep(.02,4.35,-depth);
  vec3 fogTone=mix(vec3(.96,.92,.82),vec3(.07,.19,.25),night);
- color=mix(color,fogTone,fog*.55);
+ color=mix(color,fogTone,fog*mix(.54,.42,night));
  if(metal<.5 && local.y< -2.6){
     float above=smoothstep(-3.43,-2.58,local.y);
     color=mix(color*.56,color,above);
@@ -1902,29 +2059,48 @@ function canopyDensity(mesh) {
   if (mesh.density) return mesh.density;
   const size = 48,
     data = new Uint8Array(size ** 3);
-  function put([x, y, z], amount) {
-    x = Math.floor(x * 4 + 24);
-    y = Math.floor(y * 4 + 24);
-    z = Math.floor(z * 4 + 24);
-    if (Math.min(x, y, z) < 1 || Math.max(x, y, z) > 46) return;
-    const k = x + size * (y + size * z);
-    data[k] = Math.min(255, data[k] + amount);
-    for (const step of [1, -1, 48, -48, 2304, -2304]) {
-      data[k + step] = Math.min(255, data[k + step] + amount * 0.25);
-    }
+  // Deposit into the eight neighbours of the sample point. Never smear
+  // along flat array offsets across a row, or count stripped sprays in winter.
+  function put(x, y, z, amount) {
+    x = x * 4 + 23.5;
+    y = y * 4 + 23.5;
+    z = z * 4 + 23.5;
+    if (Math.min(x, y, z) < 0 || Math.max(x, y, z) >= size - 1) return;
+    const i = Math.floor(x),
+      j = Math.floor(y),
+      k = Math.floor(z);
+    const base = i + size * (j + size * k);
+    x -= i;
+    y -= j;
+    z -= k;
+    for (let dz = 0; dz < 2; dz++)
+      for (let dy = 0; dy < 2; dy++) {
+        const index = base + size * (dy + size * dz);
+        const w = amount * (dz ? z : 1 - z) * (dy ? y : 1 - y);
+        data[index] = Math.min(255, data[index] + Math.round(w * (1 - x)));
+        data[index + 1] = Math.min(255, data[index + 1] + Math.round(w * x));
+      }
   }
   for (const branch of mesh.model.limbs) {
-    for (let j = 0; j < branch.arr.length; j += 2) put(branch.arr[j], Math.min(55, 6 + branch.width * 270));
+    if (!mesh.leafCount && branch.width <= 0.026 && branch.detail !== 6) continue;
+    const { arr, width, end } = branch;
+    for (let j = 0; j < arr.length; j += 2) {
+      const p = arr[j],
+        r = width + ((end - width) * j) / (arr.length - 1);
+      put(p[0], p[1], p[2], Math.min(120, 4 + 580 * r));
+    }
   }
   if (mesh.leafCount)
-    for (const { p, delta } of mesh.model.leaves)
-      put([p[0] + delta[0] * 0.54, p[1] + delta[1] * 0.54, p[2] + delta[2] * 0.54], 21);
-  const density = new Uint8Array(data.length);
-  for (let i = 0; i < data.length; i++) {
-    density[i] = Math.round(data[i] * 0.42 + (data[i + 48] || 0) * 0.36 + (data[i + 95] || 0) * 0.22);
-  }
-  mesh.density = density;
-  return density;
+    for (const { p, delta, scale } of mesh.model.leaves) {
+      put(
+        p[0] + delta[0] * 0.54,
+        p[1] + delta[1] * 0.54,
+        p[2] + delta[2] * 0.54,
+        Math.min(78, 720 * scale * scale),
+      );
+    }
+  mesh.density = data;
+  return data;
 }
 
 function renderer(el, mesh, w, h, dark, yScale) {
@@ -2076,6 +2252,68 @@ function renderer(el, mesh, w, h, dark, yScale) {
     return prog;
   }
 
+  // One depth pass on creation and on context restore. Do not retain the
+  // framebuffer or the depth programs, and never redraw the map during orbit.
+  function bakeLight(tubes, blades, leafElements) {
+    const basis = sunlightBasis(dark);
+    const size = phoneGrove.matches ? 768 : 1280;
+    const texture = gl.createTexture();
+    const fbo = gl.createFramebuffer();
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    const param = (key, value) => gl.texParameteri(gl.TEXTURE_2D, key, value);
+    param(gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    param(gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    param(gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    param(gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    param(gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+    param(gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.DEPTH_COMPONENT16,
+      size,
+      size,
+      0,
+      gl.DEPTH_COMPONENT,
+      gl.UNSIGNED_SHORT,
+      null,
+    );
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, texture, 0);
+    gl.drawBuffers([gl.NONE]);
+    gl.readBuffer(gl.NONE);
+    const ready = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    function project(vertex, vao, draw) {
+      const program = buildProgram(shadowVertex(vertex), depthOnly);
+      gl.useProgram(program);
+      gl.uniformMatrix3fv(gl.getUniformLocation(program, 'sunFrame'), false, basis);
+      gl.uniform1f(gl.getUniformLocation(program, 'yScale'), 1);
+      gl.bindVertexArray(vao);
+      draw();
+      gl.deleteProgram(program);
+    }
+    try {
+      if (ready) {
+        gl.viewport(0, 0, size, size);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        project(forestVert, tubes, () => gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_INT, 0));
+        if (leafCount)
+          project(leafInstVert, blades, () =>
+            gl.drawElementsInstanced(gl.TRIANGLES, leafElements, gl.UNSIGNED_SHORT, 0, leafCount),
+          );
+      }
+    } finally {
+      gl.useProgram(null);
+      gl.bindVertexArray(null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteFramebuffer(fbo);
+      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    return { texture, basis, texel: ready ? 1 / size : 0 };
+  }
+
   function initGPU() {
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
@@ -2099,7 +2337,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
     gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 48, 48, 48, 0, gl.RED, gl.UNSIGNED_BYTE, canopyDensity(mesh));
 
     // 1. Tubes VAO
-    const tubeProg = buildProgram(forestVert, forestFrag);
+    const tubeProg = buildProgram(vertexView + forestVert, forestFrag);
     const tubeVao = gl.createVertexArray();
     gl.bindVertexArray(tubeVao);
     const tubeVBO = makeBuf(gl.ARRAY_BUFFER, verts);
@@ -2110,7 +2348,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
     });
 
     // 2. Instanced Leaves VAO
-    const leafProg = buildProgram(leafInstVert, forestFrag);
+    const leafProg = buildProgram(vertexView + leafInstVert, forestFrag);
     const leafVao = gl.createVertexArray();
     gl.bindVertexArray(leafVao);
     const uLeaf = getUnitLeaf();
@@ -2232,9 +2470,13 @@ function renderer(el, mesh, w, h, dark, yScale) {
       uPathCount: gl.getUniformLocation(p, 'uPathCount'),
       uPathPts: gl.getUniformLocation(p, 'uPathPts[0]') || gl.getUniformLocation(p, 'uPathPts'),
       canopy: gl.getUniformLocation(p, 'canopy'),
+      lightDepth: gl.getUniformLocation(p, 'lightDepth'),
+      sunFrame: gl.getUniformLocation(p, 'sunFrame'),
+      texel: gl.getUniformLocation(p, 'texel'),
     });
 
     gpu = {
+      light: bakeLight(tubeVao, leafVao, uLeaf.tris.length),
       shadeVolume,
       progs: [tubeProg, leafProg, sphProg, blProg, mProg],
       vaos: [tubeVao, leafVao, sphVao, crVao, blVao, mVao, pathVao],
@@ -2367,6 +2609,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
   function releaseGPU() {
     if (!gpu) return;
     gl.deleteTexture(gpu.shadeVolume);
+    gl.deleteTexture(gpu.light.texture);
     gpu.bufs.forEach((b) => gl.deleteBuffer(b));
     gpu.vaos.forEach((v) => gl.deleteVertexArray(v));
     gpu.progs.forEach((p) => gl.deleteProgram(p));
@@ -2426,6 +2669,11 @@ function renderer(el, mesh, w, h, dark, yScale) {
       gl.uniform1f(u.night, Number(dark));
       if (u.uTime) gl.uniform1f(u.uTime, reducedMotion ? 0 : tSec);
       if (u.canopy) gl.uniform1i(u.canopy, 0);
+      if (u.lightDepth) {
+        gl.uniform1i(u.lightDepth, 1);
+        gl.uniformMatrix3fv(u.sunFrame, false, gpu.light.basis);
+        gl.uniform1f(u.texel, gpu.light.texel);
+      }
       if (u.uWood) gl.uniform4i(u.uWood, trace?.[0] || 0, trace?.[1] || 0, trace?.[2] || 0, trace?.[3] || 0);
       if (u.uFocusOn) gl.uniform1f(u.uFocusOn, focus ? 1 : 0);
       if (u.uFocusPos && focus) gl.uniform3f(u.uFocusPos, focus[0], focus[1], focus[2]);
@@ -2537,21 +2785,32 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
 
   const sorted = model.points.slice().sort((a, b) => b.rank - a.rank);
   const html = sorted.map((m) => {
-    const main = m.name === id || anchors.includes(m.name);
-    const rev = index.get(m.name).some((t) => verified(t.e));
+    const main = id ? m.name === id : anchors.includes(m.name);
+    // A marker in the family view describes only this specific relationship.
+    const relation =
+      id && m.name !== id ? index.get(id).find((t) => t.id === m.name && !conflict(t.e))?.e : null;
+    const rev = relation
+      ? verified(relation) && !interpretation(relation)
+      : index.get(m.name).some((t) => verified(t.e));
+    const role = relation ? label(relation, m.name) : m.sub;
+    // The short family panel has room for a role below the few featured
+    // names. The full view on a narrow phone needs all twelve names first.
+    const showRole =
+      m.sub || (relation && ((w >= 680 && h >= 508) || (tiny && fullFamily !== id && w >= 355 && h >= 266)));
     const nm = short(m.name);
     return (
       '<button data-person="' +
       m.name +
       '" class="joint ' +
       (main ? 'primary ' : '') +
-      (rev ? 'reviewed' : 'unreviewed') +
+      (id && main ? 'chosen ' : '') +
+      (id && main ? '' : rev ? 'reviewed' : 'unreviewed') +
       '" aria-label="' +
-      escapeHTML(nm + (m.sub ? ' ' + m.sub : '')) +
+      escapeHTML(nm + (role ? ' · ' + role : '') + (relation ? ' · ' + status(relation) : '')) +
       '" hidden><span>' +
       nm +
       '</span>' +
-      (m.sub ? ' <small>' + escapeHTML(m.sub) + '</small>' : '') +
+      (showRole ? ' <small>' + escapeHTML(m.sub || role) + '</small>' : '') +
       '</button>'
     );
   });
@@ -3225,6 +3484,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
       count = 0;
     const studying = !id && !temporal && !c.chapter && c.z > 1.16;
     stage.classList.toggle('treeStudy', studying && reserved > 0);
+    stage.classList.toggle('treeCrop', !pathIds && (c.z > 1.16 || Math.abs(c.y) > 8));
     // Keep an airy opening on a small phone. Removing the leaves also
     // opens a denser reading scale, without having to zoom the camera.
     const extraNames = tiny && w >= 355 && usableH >= 426;
@@ -3518,7 +3778,13 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
           )
         )
           continue;
-        if (thread && thread.some((q, k) => k && throughLabel(candidate, thread[k - 1], q))) {
+        // Reserve both paths, including the unselected route. Otherwise the
+        // second parent's name can cover the very curve used to select them.
+        const crosses = (points) => points.some((q, k) => k && throughLabel(candidate, points[k - 1], q));
+        if (
+          (thread && crosses(thread)) ||
+          (onTree && alternate && onScreen.some(({ pts }) => crosses(pts)))
+        ) {
           reserve ??= candidate;
           continue;
         }
@@ -3748,7 +4014,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
       if (pivot) for (const ev of ['pointerdown', 'wheel', 'keydown']) stage.removeEventListener(ev, settle);
       cancelAnimationFrame(drawId);
       peek.remove();
-      stage.classList.remove('treeStudy');
+      stage.classList.remove('treeStudy', 'treeCrop');
       const fieldEl = document.getElementById('field');
       if (fieldEl) {
         fieldEl.style.setProperty('--land-x', '0px');
@@ -3768,19 +4034,35 @@ function weaveCamera(start, paths) {
   const segments = paths.flatMap((path) =>
     path.steps.map((s, i) => [ids.indexOf(i ? path.steps[i - 1].id : start), ids.indexOf(s.id)]),
   );
+  const shortLoop = ids.length === 4 && paths.every((p) => p.steps.length === 2);
+  const portrait = innerWidth < 620 && innerWidth < innerHeight;
+  // The target scene is not mounted yet when following an address. Estimate
+  // its portrait height for scoring only. Drawing and picking use the measured stage.
+  const stretch = computeTinyStretch(portrait, innerHeight * 0.52, null, 0);
   let pose,
     best = -Infinity;
   for (let k = 0; k < 32; k++) {
     const yaw = (k * Math.PI) / 16,
       ca = Math.cos(yaw),
       sa = Math.sin(yaw);
-    for (const tilt of [0.18, 0.36, 0.56, 0.74]) {
+    for (const tilt of [0.18, 0.36, 0.56, 0.71, 0.83]) {
+      const ct = Math.cos(tilt),
+        st = Math.sin(tilt);
       const near = coords.map(([x, y, z]) => z * ca + x * sa);
-      const screen = coords.map(([x, y, z], i) => [
-        x * ca - z * sa,
-        y * Math.cos(tilt) - near[i] * Math.sin(tilt),
-      ]);
-      let score = (near.reduce((a, b) => a + b, 0) / near.length) * 0.15 - tilt * 0.55;
+      const screen = coords.map(([x, y, z], i) => {
+        const d = 1 - (near[i] * ct + y * stretch * st) / 23;
+        return [(x * ca - z * sa) / d, (y * stretch * ct - near[i] * st) / d];
+      });
+      let score = (near.reduce((a, b) => a + b, 0) / near.length) * 0.15 - tilt * 0.78;
+      // On a two-step loop, open up the gap between the two intermediaries
+      // and reserve the longer screen dimension for the longer diagonal.
+      if (shortLoop) {
+        const [start, a, end, b] = screen;
+        const spanX = Math.abs(a[0] - b[0]),
+          spanY = Math.abs(a[1] - b[1]);
+        score += 0.73 * (portrait ? spanY : spanX);
+        score += 0.38 * (portrait ? start[0] - end[0] : start[1] - end[1]);
+      }
       for (let j = 0; j < screen.length; j++) {
         const [x, y] = screen[j];
         for (let l = 0; l < j; l++)
