@@ -145,6 +145,23 @@ function writeState(push = false) {
   }
 }
 function move(data, push = true) {
+  const current = page ? null : view.id;
+  const target = 'id' in data ? data.id : view.id;
+  const same = current && target === current;
+  if (current) rememberPanel();
+  // Within a family, stay in the chosen workspace. An explicit search starts a fresh card.
+  const changeMode = same && data.mode && data.mode !== view.mode;
+  const cameras = same ? { ...view.cameras, [view.mode]: view.cam } : {};
+  const from = same ? view.from : current && target && push && !dialog.open ? current : null;
+  const panel =
+    changeMode && view.panel?.place === 'read'
+      ? { ...view.panel, place: 'split' }
+      : same
+        ? view.panel
+        : target && (data.familyOnly || (from && fullFamily))
+          ? { place: 'chart' }
+          : null;
+
   if (page) {
     savePlace();
     resetGuide();
@@ -196,7 +213,16 @@ function move(data, push = true) {
     );
   }
   if (dialog.open) dialog.close();
-  view = { ...view, ...data, cam: data.cam || originalCam(), depth: view.depth + Number(push) };
+  view = {
+    ...view,
+    ...data,
+    panel,
+    from,
+    cameras,
+    cam: data.cam || (changeMode && cameras[data.mode]) || originalCam(),
+    depth: view.depth + Number(push),
+  };
+  delete view.familyOnly;
   if (view.id || view.ring || view.mode === '3d') view.kings = view.atlas = false;
   if (view.atlas) view.kings = false;
   if (!view.kings) {
@@ -276,6 +302,127 @@ function tint() {
   b.setAttribute('aria-label', b.title);
 }
 let fullFamily = null;
+const compactPanel = matchMedia('screen and (max-width: 780px)');
+const sheetLayout = matchMedia('screen and (max-width: 780px) and (orientation: portrait)');
+
+function returnButton(id) {
+  const origin = id && known(view.from);
+  const link = origin && index.get(id).find(({ id: v, e }) => origin === v && !conflict(e));
+  const role = link ? label(link.e, origin) : '';
+  const name = origin ? short(origin) : 'Назад';
+  const hint = origin
+    ? 'Назад · ' + title(origin) + (role ? ' · ' + role + ' · ' + status(link.e) : '')
+    : name;
+  return (
+    '<button class="back" data-act="back" aria-label="' +
+    hint +
+    '" title="' +
+    hint +
+    '">' +
+    icon('back') +
+    '<span>' +
+    name +
+    (role && role.length <= 6
+      ? '<small' + (!verified(link.e) ? ' class="needsReview"' : '') + '>' + role + '</small>'
+      : '') +
+    '</span></button>'
+  );
+}
+
+// Store only article UI in the history entry. Shared links still open at the first line.
+function rememberPanel() {
+  if (pull || page || !view.id || reader.hidden || reader.dataset.name !== view.id) return;
+  const open = Array.from(reader.querySelectorAll('details'), (node, i) => (node.open ? i : -1)).filter(
+    (i) => i >= 0,
+  );
+  view.panel = { place: view.panel?.place || 'split', top: reader.scrollTop, open };
+  if (history.state?.folio?.id === view.id) history.replaceState({ ...history.state, folio: view }, '');
+}
+let panelTimer;
+function queuePanelSave() {
+  clearTimeout(panelTimer);
+  const entry = view;
+  panelTimer = setTimeout(() => {
+    if (entry === view) rememberPanel();
+  }, 120);
+}
+reader.addEventListener('scroll', queuePanelSave);
+reader.addEventListener('toggle', queuePanelSave, true);
+
+// The sticky header owns vertical sheet gestures. The article keeps native scrolling
+// and the canvas keeps its own orbit/pinch pointer stream. Rebuild only on release.
+let pull = null;
+function stopPull() {
+  const prior = pull;
+  pull = null;
+  if (prior) {
+    $('main').classList.remove('movingSheet');
+    reader.style.removeProperty('--pull-height');
+    if (prior.dragging) reader.scrollTop = prior.top;
+    if (prior.bar.hasPointerCapture(prior.pointer)) prior.bar.releasePointerCapture(prior.pointer);
+  }
+  return prior;
+}
+reader.addEventListener('pointerdown', (event) => {
+  const bar = event.target.closest('.kinHeader');
+  if (pull) stopPull();
+  if (!bar || !event.isPrimary || event.button || !sheetLayout.matches) return;
+  const rect = reader.getBoundingClientRect();
+  pull = {
+    pointer: event.pointerId,
+    bar,
+    start: event.clientY,
+    height: rect.height,
+    limit: rect.bottom - $('#mast').getBoundingClientRect().bottom,
+    top: reader.scrollTop,
+    at: event.timeStamp,
+    expanded: $('main').classList.contains('readerExpanded'),
+  };
+});
+reader.addEventListener('pointermove', (event) => {
+  if (!pull || pull.pointer !== event.pointerId) return;
+  const dy = event.clientY - pull.start;
+  if (!pull.dragging && Math.abs(dy) < 7) return;
+  if (!pull.dragging) {
+    pull.dragging = true;
+    pull.bar.setPointerCapture(event.pointerId);
+    $('main').classList.add('movingSheet');
+  }
+  reader.style.setProperty('--pull-height', clamp(pull.height - dy, 52, pull.limit) + 'px');
+});
+reader.addEventListener('pointerup', (event) => {
+  if (!pull || pull.pointer !== event.pointerId) return;
+  const drag = stopPull();
+  if (!drag.dragging) {
+    if (event.target === drag.bar && Math.abs(event.clientY - drag.start) < 7)
+      setPanel(drag.expanded ? 'split' : 'read');
+    return;
+  }
+  // Pointer capture retargets the ensuing click to the bar, never a button.
+  const dy = event.clientY - drag.start;
+  const threshold = event.timeStamp - drag.at < 240 ? 26 : Math.min(64, drag.height * 0.2);
+  if (dy > threshold) setPanel(drag.expanded ? 'split' : 'chart');
+  else if (!drag.expanded && dy < -threshold) setPanel('read');
+});
+for (const name of ['pointercancel', 'lostpointercapture'])
+  reader.addEventListener(name, (event) => {
+    if (pull?.pointer === event.pointerId && (name === 'pointercancel' || event.target === pull.bar))
+      stopPull();
+  });
+window.addEventListener('blur', stopPull);
+
+function setPanel(place, focusSwitch = false) {
+  if (!view.id) return;
+  rememberPanel();
+  view.panel = { ...view.panel, place };
+  writeState();
+  draw();
+  if (place === 'chart' || focusSwitch) $('.familyView')?.focus(focusOptions);
+  $('#status').textContent =
+    place === 'chart' ? 'Вся семья' : place === 'read' ? 'Подробности' : 'Семья и карточка';
+  if (!reader.hidden) reader.scrollTop = view.panel.top || 0;
+}
+
 // Two equally short routes can go through different parents. Choose once
 // for an unordered pair so reversing a reading retraces the very same edges.
 function readingRoute(a, b) {
@@ -441,6 +588,7 @@ function walkAction(action) {
 }
 
 function draw(changed = false) {
+  stopPull();
   if (page) {
     $('#lineage')?.remove();
     if (dispose) {
@@ -476,8 +624,9 @@ function draw(changed = false) {
   document.body.classList.toggle('kingsMode', showKings);
   document.body.classList.toggle('atlasMode', !space && !id && !ring && !!atlas);
   stage.setAttribute('aria-label', showKings ? 'Цари и пророки' : 'Родословное древо');
-  if (!id || id !== reader.dataset.name) $('main')?.classList.remove('readerExpanded');
-  if (!id || id !== fullFamily) fullFamily = null;
+  fullFamily = id && view.panel?.place === 'chart' ? id : null;
+  const expanded = !!id && view.panel?.place === 'read' && compactPanel.matches;
+  $('main').classList.toggle('readerExpanded', expanded);
   document
     .querySelectorAll('#modes button')
     .forEach((b) =>
@@ -487,18 +636,30 @@ function draw(changed = false) {
       ),
     );
   const readerKey = id || (showKingReader ? 'king:' + selectedKing : '');
+  const wasHidden = reader.hidden;
   reader.hidden = !readerKey || Boolean(fullFamily);
   if (!readerKey) reader.replaceChildren();
   if (readerKey && (reader.dataset.name !== readerKey || (id && reader.dataset.mode !== mode))) {
     reader.dataset.mode = mode;
     reader.innerHTML = id ? essay(id) : kingEssay(selectedKing);
-    reader.scrollTop = 0;
+    if (id) {
+      const blocks = reader.querySelectorAll('details');
+      for (const i of view.panel?.open || []) {
+        const node = blocks[i];
+        if (!node) continue;
+        node.dataset.restoring = 'true';
+        node.open = true;
+      }
+    }
+    reader.scrollTop = view.panel?.top || 0;
   }
   reader.dataset.name = readerKey;
+  if (wasHidden && !reader.hidden && id) reader.scrollTop = view.panel?.top || 0;
+  if (id && !reader.hidden) alignBirthLine();
   const expandButton = reader.querySelector('.kinHeader .expandBtn');
-  const expanded = $('main').classList.contains('readerExpanded');
+
   if (expandButton && expandButton.getAttribute('aria-expanded') !== String(expanded)) {
-    expandButton.textContent = expanded ? 'Свернуть ↕' : 'Развернуть ↕';
+    expandButton.innerHTML = (expanded ? 'Свернуть' : 'Подробнее') + icon('right', 14);
     expandButton.setAttribute('aria-expanded', String(expanded));
     expandButton.setAttribute('aria-label', expanded ? 'Свернуть панель' : 'Развернуть панель');
   }
@@ -535,11 +696,7 @@ function draw(changed = false) {
               : 'От Адама до Христа'
             : 'Библейская родословная';
   $('#mast').innerHTML =
-    (id || ring || (!space && atlas) || showKings
-      ? '<button class="back" data-act="back" aria-label="Назад">' +
-        icon('back') +
-        '<span>Назад</span></button>'
-      : '') +
+    (id || ring || (!space && atlas) || showKings ? returnButton(id) : '') +
     (id
       ? '<button class="familyView" data-act="family-view" aria-controls="reader" aria-expanded="' +
         !fullFamily +
@@ -548,7 +705,7 @@ function draw(changed = false) {
         '">' +
         icon(fullFamily ? 'book' : 'reset', 17) +
         '<span>' +
-        (fullFamily ? 'Описание' : 'Вся семья') +
+        (fullFamily ? 'Карточка' : 'Вся семья') +
         '</span></button>'
       : '') +
     '<div class="eyebrow">' +
@@ -576,6 +733,18 @@ function draw(changed = false) {
   }
   const w = stage.clientWidth,
     h = stage.clientHeight;
+  // A zoomed portrait plate can clip both outer columns when the phone turns.
+  // Remember each pose separately, including on Back from a different person.
+  if (id && !space && w && h) {
+    const cam = view.cam,
+      layout = innerWidth > innerHeight ? 'wide' : 'tall';
+    if (cam.layout && cam.layout !== layout) {
+      const { x, y, z } = cam;
+      Object.assign(cam, cam.otherLayout || { x: 0, y: 0, z: 1 });
+      cam.otherLayout = { x, y, z };
+    }
+    cam.layout = layout;
+  }
   if (!space && !id && !ring && atlas && typeof renderFullAtlas === 'function') {
     atlasOut = renderFullAtlas(w || 1200, h || 700, id, view.atlasScroll ? 'scroll' : 'vertical', {
       thread: Boolean(view.atlasThread),
@@ -675,9 +844,15 @@ function draw(changed = false) {
         '</span></button>',
     )
     .join('');
-  if (id && space) familyKey(id, view.cam);
+  if (id && space && !expanded) familyKey(id, view.cam);
   if (passage && !space) revealSegment(passage);
-  if ((!w || !h) && !showKings) return;
+  if ((!w || !h) && !showKings) {
+    if (id && changed && expanded) {
+      $('#status').textContent = head;
+      reader.querySelector('h2').focus(focusOptions);
+    }
+    return;
+  }
   if (showKings) {
     world = null;
     showChronicle(changed);
@@ -976,9 +1151,13 @@ function restoreKin(kin) {
   );
   if (!link || !link.closest('.familyLinks').offsetWidth) return;
   const expand = reader.querySelector('.expandBtn');
-  if (kin.expanded && expand.offsetWidth && !$('main').classList.contains('readerExpanded')) {
-    $('main').classList.add('readerExpanded');
-    draw();
+  if (
+    kin.expanded &&
+    compactPanel.matches &&
+    expand.offsetWidth &&
+    !$('main').classList.contains('readerExpanded')
+  ) {
+    setPanel('read');
   }
   const panel = reader.querySelector('.familyLinks details');
   if (panel && kin.open && !panel.open) {
@@ -989,6 +1168,7 @@ function restoreKin(kin) {
   const box = link.getBoundingClientRect();
   const limit = reader.getBoundingClientRect().bottom - start - box.height - 4;
   reader.scrollTop += box.top - start - clamp(kin.offset, 0, Math.max(0, limit));
+  centerBrother(link);
   link.focus(focusOptions);
   link.classList.add('returnKin');
   link.addEventListener('blur', () => link.classList.remove('returnKin'), { once: true });
@@ -1009,6 +1189,69 @@ reader.addEventListener(
   },
   true,
 );
+// The birth order here is the same curated sequence as in the circular plate.
+// A horizontal list leaves vertical swipes to the article, even at its two ends.
+function brothers(id) {
+  if (!sons.includes(id)) return '';
+  const family = index.get('jacob');
+  const stops = sons
+    .map((v, i) => {
+      const step = family.find((s) => s.id === v && s.e.from === 'jacob' && !conflict(s.e));
+      if (!step) return '';
+      const n = i + 1,
+        current = id === v;
+      return (
+        '<button data-person="' +
+        v +
+        '" ' +
+        (current ? 'aria-current="true"' : '') +
+        ' class="' +
+        (verified(step.e) ? '' : 'waiting') +
+        '" aria-label="' +
+        n +
+        '. ' +
+        title(v) +
+        ' · ' +
+        status(step.e) +
+        '"><span>' +
+        n +
+        '</span>' +
+        short(v) +
+        '</button>'
+      );
+    })
+    .join('');
+  return (
+    '<div class="birthLine"><div>Сыновья Иакова <span>по порядку рождения</span></div><div class="brothers" role="group" aria-label="Сыновья Иакова по порядку рождения">' +
+    stops +
+    '</div></div>'
+  );
+}
+function alignBirthLine() {
+  const track = reader.querySelector('.brothers');
+  if (!track?.clientWidth) return;
+  centerBrother(track.querySelector('.returnKin') || track.querySelector('[aria-current]'));
+  fadeEnds(track);
+}
+function fadeEnds(track) {
+  track.classList.toggle('moreLeft', track.scrollLeft > 2);
+  track.classList.toggle('moreRight', track.scrollLeft + track.clientWidth < track.scrollWidth - 2);
+}
+reader.addEventListener(
+  'scroll',
+  (event) => {
+    if (event.target.matches('.brothers')) fadeEnds(event.target);
+  },
+  true,
+);
+function centerBrother(node) {
+  const track = node?.closest('.brothers');
+  if (track?.clientWidth)
+    track.scrollLeft +=
+      node.getBoundingClientRect().left -
+      track.getBoundingClientRect().left +
+      (node.offsetWidth - track.clientWidth) / 2;
+}
 function familyLinks(id, links) {
   const family = links.filter(({ e }) => !conflict(e));
   const parents = family.filter(({ e }) => e.kind !== 'spouse' && e.to === id);
@@ -1035,7 +1278,7 @@ function familyLinks(id, links) {
           ? 'Дети'
           : 'Следующие в родословии';
   return `<nav class="familyLinks" aria-label="Близкие связи · ${short(id)}">
-  ${pair(parents)}${pair(partners)}
+  ${pair(parents)}${brothers(id)}${pair(partners)}
   ${next.length > 2 ? `<details><summary>${heading} · ${next.length}${birthOrder ? ' по порядку рождения' : ''}</summary>${pair(next)}</details>` : pair(next)}
   ${family.some(({ e }) => !verified(e)) ? '<small class="kinKey">Пунктиром отмечены связи, ожидающие сверки</small>' : ''}
   </nav>`;
@@ -1071,8 +1314,10 @@ function essay(id) {
   return (
     '<div class="capline kinHeader"><span class="caps">О человеке</span><button class="kinHome" data-act="home">' +
     icon('branch', 17) +
-    ' Всё древо</button><button class="expandBtn" data-act="reader-expand" aria-label="Развернуть панель" aria-expanded="false">Развернуть ↕</button><button class="iconbtn" data-act="back" aria-label="Вернуться">' +
-    icon('close') +
+    ' Всё древо</button><button class="expandBtn" data-act="reader-expand" aria-label="Развернуть панель" aria-expanded="false">Подробнее' +
+    icon('right', 14) +
+    '</button><button class="iconbtn" data-act="back" aria-label="Вернуться">' +
+    icon('back') +
     '</button></div>' +
     familyLinks(id, links) +
     '<h2 tabindex="-1">' +
@@ -1936,16 +2181,10 @@ function action(a) {
       return exportCurrentPNG();
     case 'family-view': {
       if (!view.id) return;
-      fullFamily = fullFamily ? null : view.id;
-      $('main').classList.remove('readerExpanded');
-      draw();
-      document.querySelector('.familyView')?.focus(focusOptions);
-      return;
+      return setPanel(fullFamily ? 'split' : 'chart', true);
     }
     case 'reader-expand': {
-      $('main').classList.toggle('readerExpanded');
-      draw();
-      return;
+      return setPanel($('main').classList.contains('readerExpanded') ? 'split' : 'read');
     }
     case 'print':
       return printSheet(false);
@@ -2025,6 +2264,7 @@ document.addEventListener('click', (ev) => {
   if (!el && scene && ev.target === stage && !clickOff) {
     const rect = stage.getBoundingClientRect();
     const person = scene.pick(ev.clientX - rect.left, ev.clientY - rect.top);
+    if (person && person === fullFamily) return setPanel('split', true);
     if (person && person !== view.id) return move({ id: person, ring: false });
   }
   if (!el || (clickOff && stage.contains(el))) return;
@@ -2115,10 +2355,7 @@ document.addEventListener('click', (ev) => {
   if (d.person && known(d.person)) {
     if (view.id === d.person && dialog.open) return dialog.close();
     if (view.id === d.person && !dialog.open) {
-      if (fullFamily) {
-        fullFamily = null;
-        draw();
-      }
+      if (fullFamily) setPanel('split');
       reader.querySelector('h2').focus(focusOptions);
       reader.scrollTop = 0;
       return;
@@ -2140,8 +2377,14 @@ document.addEventListener('click', (ev) => {
         '',
       );
     }
-    if (el.classList.contains('branchOpen')) fullFamily = d.person;
-    return move({ id: d.person, ring: false, atlas: false, kings: false, selectedKing: null });
+    return move({
+      familyOnly: el.classList.contains('branchOpen'),
+      id: d.person,
+      ring: false,
+      atlas: false,
+      kings: false,
+      selectedKing: null,
+    });
   }
   if (d.atlasPath) {
     const [pa, pb] = d.atlasPath.split(',');
@@ -2236,7 +2479,8 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape' && !dialog.open && (view.id || view.ring || view.atlas || view.kings)) {
     e.preventDefault();
-    back();
+    if (view.id && (fullFamily || $('main').classList.contains('readerExpanded'))) setPanel('split', true);
+    else back();
     return;
   }
   if (view.kings || !stage.contains(e.target) || e.target.closest('.stepper,#atlasTour')) return;
@@ -2503,6 +2747,7 @@ addEventListener('resize', () => {
   });
 });
 document.fonts.ready.then(() => {
+  alignBirthLine();
   if (scene) scene.measureNames();
   else if (!page) paint();
 });

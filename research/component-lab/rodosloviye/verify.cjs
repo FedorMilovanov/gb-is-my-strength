@@ -71,7 +71,7 @@ async function check(browser, mobile, colorScheme) {
     });
   };
   const back = async (id) => {
-    await press('#reader [data-act="back"]');
+    await press(mobile ? '#mast [data-act="back"]' : '#reader [data-act="back"]');
     await page.waitForFunction((value) => view.id === value, id);
     await stamp(page);
   };

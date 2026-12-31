@@ -197,7 +197,7 @@ async function check(browser, [label, width, height, colorScheme]) {
     await shoot('49-sons');
     await goKin('benjamin');
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.locator('.kinHeader [data-act="back"]').tap();
+    await page.locator('#mast [data-act="back"]').tap();
     await page.locator('#reader[data-name=jacob] .returnKin').waitFor();
     await tick();
     assert.equal(await page.evaluate(() => document.activeElement.dataset.person), 'benjamin');

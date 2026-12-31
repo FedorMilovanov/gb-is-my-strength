@@ -75,6 +75,7 @@ function savePlace() {
 function begin(name, add = true, from = null, chapterQuery = {}) {
   if (!allowed.includes(name)) return;
   if (page) savePlace();
+  else if (add) rememberPanel();
   if (scene) {
     stopInertia();
     dispose?.();
@@ -416,6 +417,10 @@ function startBook() {
 document.getElementById('reader').addEventListener(
   'toggle',
   (e) => {
+    if (e.target.dataset.restoring && e.target.closest('.sourceStudy')) {
+      delete e.target.dataset.restoring;
+      return;
+    }
     if (e.target.open && e.target.closest('.sourceStudy')) {
       const r = e.currentTarget.getBoundingClientRect(),
         box = e.target.getBoundingClientRect();

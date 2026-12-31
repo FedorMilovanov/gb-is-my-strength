@@ -1448,3 +1448,277 @@ dialog.families {
     font-size: 16px;
   }
 }
+
+/* The return address belongs to the current person, even with the card closed. */
+.detail:not(.kingsMode) #mast .back {
+  min-height: 40px;
+  max-width: 24%;
+  text-align: left;
+  font: 600 13px/1.2 var(--ui);
+  color: var(--green);
+}
+.detail:not(.kingsMode) .back span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detail .back small {
+  display: block;
+  color: var(--muted);
+  font-weight: 500;
+}
+.detail .back svg {
+  flex: none;
+}
+.kinHeader .expandBtn {
+  gap: 4px;
+  font-size: 12px;
+}
+.kinHeader .expandBtn svg {
+  transform: rotate(-90deg);
+}
+.kinHeader .expandBtn[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+@media screen and (max-width: 780px) and (orientation: portrait) {
+  .detail:not(.kingsMode) #mast {
+    padding-top: 0;
+  }
+  .detail:not(.kingsMode) #mast h1 {
+    min-height: 46px;
+    display: grid;
+    place-items: center;
+    font-size: clamp(20px, 6.1vw, 27px);
+    line-height: 1.04;
+    margin: 0 23%;
+    overflow-wrap: anywhere;
+  }
+  .detail:not(.kingsMode) #mast .back {
+    top: 3px;
+    left: 3px;
+    gap: 2px;
+    padding: 3px 1px 3px 5px;
+    font-size: 12px;
+  }
+  .detail:not(.kingsMode) #mast .back span {
+    display: block;
+  }
+  .detail .familyView {
+    top: 4px;
+    right: 6px;
+    padding: 0 6px;
+    width: auto;
+    min-height: 38px;
+    font-size: clamp(11px, 3vw, 13px);
+  }
+  .detail .familyView span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .detail .familyView svg {
+    display: none;
+  }
+  .detail .kinHeader [data-act='back'] {
+    display: none;
+  }
+  .detail #reader:has(.kinHeader) {
+    z-index: 2;
+    border-radius: 17px 17px 0 0;
+    box-shadow: 0 -4px 16px #2b1d0c12;
+    overflow-anchor: none;
+  }
+  .detail:not(.kingsMode) main:has(.kinHeader) {
+    background: var(--shade);
+  }
+  .kinHeader {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: ns-resize;
+    padding-block: 8px 3px;
+  }
+  .kinHeader:before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    width: 39px;
+    height: 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--muted) 55%, transparent);
+    left: calc(50% - 19.5px);
+  }
+  .kinHeader :is(.kinHome, .expandBtn) {
+    min-height: 38px;
+  }
+  .movingSheet .kinHeader:before {
+    background: var(--green);
+  }
+  body.detail:not(.kingsMode) main.movingSheet #reader:has(.kinHeader) {
+    flex: none;
+    height: var(--pull-height);
+    max-height: none;
+  }
+  body.detail:not(.kingsMode) main.movingSheet #field {
+    flex: 1;
+    min-height: 0;
+  }
+  main.readerExpanded:has(.kinHeader) #mast {
+    padding-bottom: 0;
+  }
+}
+@media screen and (max-width: 365px) and (orientation: portrait) {
+  .kinHeader {
+    padding-block: 5px 1px;
+  }
+  .detail .kinHeader :is(.kinHome, .expandBtn) {
+    min-height: 36px;
+  }
+}
+.detail .back small.needsReview {
+  text-decoration: underline dashed;
+  text-underline-offset: 2px;
+  padding-bottom: 2px;
+}
+.birthLine {
+  min-width: 0;
+  padding: 4px 0;
+}
+.familyLinks {
+  grid-template-columns: minmax(0, 1fr);
+}
+.birthLine > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--green);
+  font: 600 13px/1.35 var(--ui);
+  margin: 0 1px 5px;
+}
+.birthLine > div:first-child span {
+  font: 500 11px var(--ui);
+  color: var(--muted);
+}
+.brothers {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.brothers button {
+  display: flex;
+  gap: 6px;
+  flex: none;
+  min-height: 44px;
+  align-items: center;
+  scroll-snap-align: center;
+  border-radius: 12px;
+  background: transparent;
+  font: 600 17px var(--serif);
+}
+.brothers button span {
+  color: var(--green);
+  font: 600 12px var(--ui);
+}
+.brothers button[aria-current] {
+  color: var(--header);
+  background: var(--green);
+  border-color: var(--header);
+}
+.brothers button[aria-current] span {
+  color: inherit;
+}
+.brothers button:focus-visible {
+  outline-offset: -4px;
+}
+@media screen and (orientation: landscape) and (max-height: 540px) {
+  body.detail:not(.kingsMode) #mast:has(.familyView) {
+    padding: 0;
+    top: 0;
+    min-height: 42px;
+  }
+  body.detail:not(.kingsMode) #mast:has(.familyView) h1 {
+    margin: 0 24%;
+    display: grid;
+    place-items: center;
+    min-height: 42px;
+    font-size: clamp(17px, 2.4vw, 23px);
+    line-height: 1.04;
+    overflow-wrap: anywhere;
+  }
+  body.detail:not(.kingsMode) #mast .familyView {
+    right: 6px;
+    top: 3px;
+    padding: 0 6px;
+  }
+  body.detail:not(.kingsMode) #mast .back {
+    left: 4px;
+    top: 1px;
+    gap: 3px;
+    padding: 2px;
+  }
+  body.detail:not(.kingsMode) #mast .back span {
+    display: block;
+  }
+}
+@media screen and (max-width: 365px) and (orientation: portrait) {
+  .detail:not(.kingsMode) #mast h1 {
+    min-height: 40px;
+  }
+  .detail:not(.kingsMode) #mast .back {
+    top: 0;
+  }
+  .detail .familyView {
+    top: 2px;
+    min-height: 36px;
+  }
+}
+.brothers {
+  --left-gap: 0px;
+  --right-gap: 0px;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black var(--left-gap),
+    black calc(100% - var(--right-gap)),
+    transparent
+  );
+}
+.brothers.moreLeft {
+  --left-gap: 26px;
+}
+.brothers.moreRight {
+  --right-gap: 26px;
+}
+.brothers button.waiting {
+  border: 1px solid var(--rule);
+}
+.brothers button.waiting span {
+  border-bottom: 1px dashed currentColor;
+}
+.brothers button[aria-current] {
+  border-color: transparent;
+}
+main.readerExpanded:has(.kinHeader) .land {
+  opacity: 0.18;
+}
+@media screen and (orientation: landscape) and (max-height: 540px) {
+  body.detail:not(.space) #legend {
+    padding: 0 115px 0 8px;
+    justify-content: flex-start;
+    gap: 2px 9px;
+  }
+  body.detail:not(.space) #legend .key {
+    display: inline-flex;
+    font-size: 10.5px;
+  }
+  body.detail:not(.space) #legend .key:before {
+    width: 13px;
+  }
+  .kinHeader [data-act='back'] {
+    display: none;
+  }
+}

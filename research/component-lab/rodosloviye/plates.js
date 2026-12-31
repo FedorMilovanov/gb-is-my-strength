@@ -642,7 +642,9 @@ function family(w, h, id) {
   }
   parents.forEach((t, i) => {
     let xx = mid + (i - (parents.length - 1) / 2) * Math.min(w * 0.46, 260),
-      yy = Math.max(32, h * 0.112);
+      yy = h < 218 ? 21 : Math.max(32, h * 0.112);
+    // A centred, single forebear collides with the central portrait on short screens.
+    if (h < 218 && parents.length === 1) xx -= Math.min(w * .21, 100);
     const show = pictured(t.id) && h > 294 && w >= 356;
     const diameter = Math.min(w * 0.087, h * 0.109, 72);
     if (show && h > 445 && w > 630) {
