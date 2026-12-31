@@ -1585,7 +1585,7 @@ void main(){
   if(metal>8.5){
    color=mix(vec3(.84,.22,.22),vec3(1.,.88,.44),.38+.62*wave)+rim*vec3(1.,.90,.55)*.55;
   } else {
-   color=mix(color*.62,color,onPath);
+   color=mix(color*.46,color,onPath);
    color+=mix(vec3(.88,.24,.24),vec3(1.,.86,.40),.35+.45*wave+.20*rim)*onPath*.56;
   }
  }
@@ -2450,25 +2450,13 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         '<button data-guide="sons"><span>IV</span>Четыре матери</button><p>Наведите на имя, чтобы увидеть его ветвь.</p><button class="branches" data-space="1"><small>От Давида ко Христу</small><span class="copper">Матфей</span><span class="turquoise">Лука</span></button></div>',
     );
   }
-  if (!id && pathIds?.length >= 2) {
-    $('#legend').insertAdjacentHTML(
-      'beforeend',
-      '<button data-act="clear-atlas-path" class="layerNote" title="Снять подсветку пути родства"><span>' +
-        escapeHTML(short(pathIds[0])) +
-        ' → ' +
-        escapeHTML(short(pathIds.at(-1))) +
-        '</span> ✕</button>' +
-        '<button data-atlas-path="' +
-        escapeHTML(pathIds[0] + ',' + pathIds.at(-1)) +
-        '" class="layerNote" title="Открыть этот путь в 2D-атласе">В атласе</button>',
-    );
-  }
   const countBadge = document.createElement('span');
   countBadge.className = 'labelMeter';
   $('#legend').append(countBadge);
   const panel = stage.querySelector('.exhibit');
   const help = !temporal && !c.chapter && !id && panel?.offsetWidth ? panel.querySelector('p') : null;
-  const ribbon = !temporal && !c.chapter && !id && !help ? document.querySelector('#mast .eyebrow') : null;
+  const ribbon =
+    !pathIds && !temporal && !c.chapter && !id && !help ? document.querySelector('#mast .eyebrow') : null;
   const ribbonDefault = ribbon?.textContent;
   if (help) help.classList.add('traceHelp');
   const instructions = help?.textContent;
@@ -2706,7 +2694,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         stageWidth / (id ? 10.95 : c.chapter ? 7.55 : 11.15),
         usableH / (tiny && counter ? 11.2 : 8.31),
       ) * c.z;
-    const ox = oX + c.x,
+    let ox = oX + c.x,
       oy = usableH * 0.495 + c.y;
     function project([x, y, z]) {
       const sy = y * yScale;
@@ -2714,6 +2702,20 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         qz = depth * ct + sy * st;
       const k = scale / (1 - qz / 23);
       return { x: ox + (x * ca - z * sa) * k, y: oy - (sy * ct - depth * st) * k, z: qz };
+    }
+    if (pathIds?.length === 2) {
+      const pair = pathIds.map((id) => model.points.find((m) => m.name === id));
+      if (pair.every(Boolean)) {
+        const [a, b] = pair.map((m) => project(m.p));
+        const framing = Math.min(
+          tiny ? 2.16 : 1.9,
+          (Math.max(130, stageWidth - 154) * c.z) / (Math.abs(b.x - a.x) || 1),
+          (Math.max(88, usableH - 140) * c.z) / (Math.abs(b.y - a.y) || 1),
+        );
+        scale *= framing;
+        ox -= ((a.x + b.x) * 0.5 - ox) * framing;
+        oy -= ((a.y + b.y) * 0.5 - oy) * framing;
+      }
     }
     if (id) {
       let fit = 1;
@@ -2892,6 +2894,14 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         el = nodes[i],
         p = joints[i],
         big = el.classList.contains('primary');
+      if (pathIds) {
+        const pos = pathIds.indexOf(m.name);
+        el.classList.toggle('pathName', pos >= 0);
+        if (pos < 0) {
+          el.hidden = true;
+          continue;
+        }
+      }
       if (p.x < 0 || p.x > w || p.y < 0 || p.y > h) {
         el.hidden = true;
         continue;
@@ -2931,15 +2941,15 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       const { bw, bh } = extents[i];
       const dir = p.x >= ox ? 1 : -1;
       let rect;
-      const alongMargin = !id && !c.chapter && w >= 560 && usableH < 300 && c.z < 1.2;
+      const alongMargin = !pathIds && !id && !c.chapter && w >= 560 && usableH < 300 && c.z < 1.2;
       const gap = summit
         ? (w < 365 ? 10 : 15) + (scale * m.size) / (1 - p.z / 23)
         : alongMargin
           ? 4.65 * scale
           : (big ? (tiny ? 12 : 26) : tiny ? 8 : 15) + scale * m.size;
       const left = reserved ? reserved - 10 : 2;
-      const rightBound = studying && !tiny && h >= 380 ? w - 124 : w - 3;
-      const side = Math.abs(p.x - ox) < scale * 0.45 ? (i % 2 ? 1 : -1) : dir;
+      const rightBound = !pathIds && studying && !tiny && h >= 380 ? w - 124 : w - 3;
+      const side = pathIds ? (p.x < oX ? -1 : 1) : Math.abs(p.x - ox) < scale * 0.45 ? (i % 2 ? 1 : -1) : dir;
       const center = id === m.name && model.points.length > 4;
       const offsets = [
         ...(center
@@ -3005,7 +3015,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
           joints.some(
             (q, k) =>
               k !== i &&
-              (temporal ? highlights.includes(sorted[k].name) : sorted[k].rank >= m.rank) &&
+              (temporal || pathIds ? highlights.includes(sorted[k].name) : sorted[k].rank >= m.rank) &&
               Math.abs(q.x - x) < bw * 0.5 + 2 &&
               Math.abs(q.y - y) < bh * 0.5 + 2,
           )
@@ -3181,6 +3191,11 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     measureNames() {
       measureNames();
       paintNow();
+    },
+    followPair(ids) {
+      pathIds = ids;
+      Object.assign(c, { x: 0, y: 0, z: 1 });
+      paint();
     },
     renderNow: paintNow,
     pick,

@@ -61,7 +61,14 @@ function readState() {
     .map((s) => known(s.trim()))
     .filter(Boolean);
   const atlasPath =
-    (atlas || mode === '3d') && rawPath.length === 2 && rawPath[0] !== rawPath[1] ? rawPath : null;
+    !person &&
+    !cam.chapter &&
+    (atlas || mode === '3d') &&
+    rawPath.length === 2 &&
+    rawPath[0] !== rawPath[1] &&
+    route(...rawPath)
+      ? rawPath
+      : null;
   if (mode === '3d' && !person && !cam.chapter && !atlasPath && /^\d+$/.test(q.get('am') || ''))
     cam.am = clamp(Number(q.get('am')), 0, 4000);
   if (
@@ -73,7 +80,22 @@ function readState() {
     q.get('highlight') === 'women'
   )
     cam.women = true;
-  return { id: person, mode, ring, atlas, kings, selectedKing, kingsFilter, cam, atlasPath, depth: 0 };
+  const pathStep = atlasPath
+    ? clamp((Number.parseInt(q.get('pathStep'), 10) || 1) - 1, 0, people.length - 1)
+    : 0;
+  return {
+    id: person,
+    mode,
+    ring,
+    atlas,
+    kings,
+    selectedKing,
+    kingsFilter,
+    cam,
+    atlasPath,
+    pathStep,
+    depth: 0,
+  };
 }
 function writeState(push = false) {
   if (page) return writePlace(push);
@@ -113,6 +135,7 @@ function writeState(push = false) {
     'atlasPath',
     (view.atlas || view.mode === '3d') && view.atlasPath?.length === 2 ? view.atlasPath.join(',') : null,
   );
+  set('pathStep', view.atlasPath && view.pathStep ? String(view.pathStep + 1) : null);
   set('story', null);
   set('compare', view.cam.chapter ? 'gospels' : null);
   set('step', view.cam.chapter ? String(view.cam.position ?? 1) : null);
@@ -170,7 +193,11 @@ function move(data, push = true) {
     view.royalQuery = '';
     view.royalTop = 0;
   }
-  if (!view.atlas && view.mode !== '3d') view.atlasPath = null;
+  if (view.id || view.cam.chapter || (!view.atlas && view.mode !== '3d')) view.atlasPath = null;
+  if (!view.atlasPath || (data.atlasPath && data.pathStep == null)) {
+    view.pathStep = 0;
+    view.pathMap = false;
+  }
   if (!view.atlas) view.atlasThread = false;
   writeState(push);
   draw(true);
@@ -217,8 +244,163 @@ function tint() {
   b.setAttribute('aria-label', b.title);
 }
 let fullFamily = null;
+// The same indexed edge drives the names, the citation and both renderers.
+function pathReading() {
+  if (!view.atlasPath || view.id || view.cam.chapter || (!view.atlas && view.mode !== '3d')) return null;
+  const [a, b] = view.atlasPath;
+  const steps = route(a, b);
+  if (!steps?.length) return null;
+  const i = clamp(view.pathStep || 0, 0, steps.length - 1);
+  const x = i ? steps[i - 1].id : a;
+  const { id: y, e } = steps[i];
+  return { a, b, steps, i, x, y, e };
+}
+function passageHeader(r) {
+  const { a, b, steps, i, x, y, e } = r;
+  const nr = steps.length;
+  const witness = e.evidence.refs[0] || e.textualAssertions.find((t) => t.fromRef)?.fromRef;
+  const link = (id) =>
+    `<button data-person="${id}" aria-label="${title(id)} · ${label(e, id)}"><b>${short(id)}</b><small>${label(e, id)}</small></button>`;
+  return `<div class="passage">
+ <div class="passHead">
+ <button data-walk="reverse" aria-label="Обратить путь" title="Обратить путь">⇄</button>
+ <h1><button data-from="${a}" data-to="${b}" title="Открыть все связи">${short(a)} → ${short(b)}</button></h1>
+ <button data-act="clear-atlas-path" aria-label="Закрыть путь">${icon('close', 17)}</button></div>
+ <div class="passPair"><button data-walk="prev" aria-label="Предыдущая связь" ${i === 0 ? 'disabled' : ''}>${icon('prev', 19)}</button>
+ ${link(x)}<span aria-hidden="true">${e.kind === 'spouse' ? '∞' : '→'}</span>${link(y)}
+ <button data-walk="next" aria-label="Следующая связь" ${i === nr - 1 ? 'disabled' : ''}>${icon('next', 19)}</button></div>
+ <div class="passKey"><span>${i + 1} из ${nr}</span>
+ ${nr > 1 ? `<input type="range" min="1" max="${nr}" value="${i + 1}" aria-label="Шаг пути родства" aria-valuetext="${i + 1} из ${nr}, ${short(x)} — ${short(y)}">` : '<i></i>'}
+ <button data-walk="proof">${witness ? escapeHTML(witness) + ' · ' : ''}${status(e)} ${icon('book', 14)}</button></div></div>`;
+}
+function passageLine(r) {
+  const row = (id) =>
+    `<button data-person="${id}" class="linePerson">${portrait(id, 46)}<span><b>${short(id)}</b><small>${homonymHint(id) ? escapeHTML(homonymHint(id)) + ' · ' : ''}${reference(id)}</small></span><i lang="he" dir="rtl">${escapeHTML(book[id].name.he || '')}</i></button>`;
+  const edges = r.steps
+    .map(({ id, e }, i) => {
+      const source = e.evidence.refs[0] || e.textualAssertions.find((t) => t.fromRef)?.fromRef;
+      const verb = e.kind === 'spouse' ? 'Супружество' : interpretation(e) ? 'Толкование' : label(e, id);
+      return (
+        `<button class="lineEdge ${verified(e) ? '' : 'pending'}" data-segment="${i}" aria-label="Шаг ${i + 1} · ${verb} · ${short(id)} · ${status(e)}"><span>${verb}${source ? ' · ' + escapeHTML(source) : ''}</span>${!verified(e) ? '<small>На сверке</small>' : ''}</button>` +
+        row(id)
+      );
+    })
+    .join('');
+  return (
+    '<div class="lineFlow ' + (r.steps.length <= 3 ? 'shortFlow' : '') + '">' + row(r.a) + edges + '</div>'
+  );
+}
+function revealSegment(r) {
+  const line = $('#lineage');
+  if (!line || !line.offsetWidth) return;
+  const edge = line.querySelector('[data-segment="' + r.i + '"]');
+  if (!edge) return;
+  for (const node of line.querySelectorAll('[aria-current]')) node.removeAttribute('aria-current');
+  edge.setAttribute('aria-current', 'step');
+  for (const n of [edge.previousElementSibling, edge.nextElementSibling])
+    n.setAttribute('aria-current', 'true');
+  const center = edge.getBoundingClientRect().top - line.getBoundingClientRect().top + edge.offsetHeight / 2;
+  line.scrollTop += center - line.clientHeight / 2;
+}
+
+function centerPair(r) {
+  revealSegment(r);
+  const ids = [r.x, r.y];
+  if (scene) return scene.followPair(ids);
+  if (!lastAtlasOut) return;
+  const [a, b] = ids.map((id) => lastAtlasOut.minimapNodes.find((n) => n.id === id));
+  if (!a || !b) return;
+  const { sw, sh } = atlasMetrics();
+  const fit = Math.min((sw - 24) / (Math.abs(a.x - b.x) + 132), (sh - 24) / (Math.abs(a.y - b.y) + 64), 1.5);
+  const together = fit >= 0.88;
+  const destination = together ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : b;
+  stage.querySelectorAll('svg.atlas g[data-person]').forEach((node) => {
+    const active = ids.includes(node.dataset.person);
+    node.parentNode.classList.toggle('onPassage', active);
+    node.setAttribute('tabindex', node.dataset.person === r.y ? '0' : '-1');
+  });
+  view.cam = originalCam();
+  jumpToAtlasPoint(destination.x, destination.y, together ? fit : 1.24);
+}
+function advancePath(position, focus) {
+  const old = pathReading();
+  if (!old) return;
+  view.pathStep = clamp(position, 0, old.steps.length - 1);
+  const r = pathReading();
+  const range = $('.passKey input');
+  const fresh = document.createElement('div');
+  fresh.innerHTML = passageHeader(r);
+  // Keep the live range during a drag, including native keyboard interaction.
+  $('.passPair').replaceWith(fresh.querySelector('.passPair'));
+  $('.passKey button').replaceWith(fresh.querySelector('.passKey button'));
+  $('.passKey span').textContent = fresh.querySelector('.passKey span').textContent;
+  if (range) {
+    range.value = r.i + 1;
+    range.setAttribute('aria-valuetext', fresh.querySelector('input').getAttribute('aria-valuetext'));
+  }
+  centerPair(r);
+  writeState();
+  $('#status').textContent = [
+    r.i + 1 + ' из ' + r.steps.length,
+    short(r.x),
+    label(r.e, r.x),
+    short(r.y),
+    label(r.e, r.y),
+    status(r.e),
+  ].join(' · ');
+  if (focus)
+    ($('.passPair [data-walk="' + focus + '"]:enabled') || $('.passPair [data-walk]:enabled'))?.focus(
+      focusOptions,
+    );
+}
+$('#mast').addEventListener('input', (event) => {
+  if (event.target.matches('.passKey input')) advancePath(Number(event.target.value) - 1);
+});
+function walkAction(action) {
+  const r = pathReading();
+  if (!r) return;
+  if (action === 'map') {
+    move({ pathMap: !view.pathMap }, false);
+    $('.toggleLine')?.focus(focusOptions);
+    return;
+  }
+  if (action === 'proof')
+    return modalOpen(
+      'Основание связи',
+      personButton(r.x) +
+        '<div class="step ' +
+        (!verified(r.e) ? 'dashed' : '') +
+        '"><b>' +
+        label(r.e, r.y) +
+        '</b> · ' +
+        evidence(r.e) +
+        proof(r.e) +
+        '</div>' +
+        personButton(r.y) +
+        '<button class="action" data-from="' +
+        r.a +
+        '" data-to="' +
+        r.b +
+        '">Весь путь · ' +
+        short(r.a) +
+        ' → ' +
+        short(r.b) +
+        '</button>',
+      'journey',
+    );
+  if (action === 'reverse') {
+    const rev = route(r.b, r.a);
+    const k = rev.findIndex((s, i) => s.id === r.x && (i ? rev[i - 1].id : r.b) === r.y);
+    move({ atlasPath: [r.b, r.a], pathStep: Math.max(0, k) }, false);
+    $('.passHead [data-walk]')?.focus(focusOptions);
+    return;
+  }
+  advancePath(r.i + (action === 'next' ? 1 : -1), action);
+}
+
 function draw(changed = false) {
   if (page) {
+    $('#lineage')?.remove();
     if (dispose) {
       stopInertia();
       dispose();
@@ -332,9 +514,20 @@ function draw(changed = false) {
   document.title = head + ' · Родословие';
   let atlasOut = null;
   let activePathIds = null;
-  if (view.atlasPath?.length === 2) {
-    const r = route(view.atlasPath[0], view.atlasPath[1]);
-    if (r) activePathIds = [view.atlasPath[0], ...r.map((x) => x.id)];
+  const passage = pathReading();
+  if (passage) {
+    view.pathStep = passage.i;
+    activePathIds = [passage.a, ...passage.steps.map((s) => s.id)];
+    $('#mast').innerHTML = passageHeader(passage);
+    document.title = short(passage.a) + ' → ' + short(passage.b) + ' · Родословие';
+  }
+  $('#lineage')?.remove();
+  if (passage && !space) {
+    stage.insertAdjacentHTML(
+      'afterend',
+      '<section id="lineage" aria-label="Линия родства">' + passageLine(passage) + '</section>',
+    );
+    $('#field').classList.toggle('mapOpen', !!view.pathMap);
   }
   const w = stage.clientWidth,
     h = stage.clientHeight;
@@ -391,6 +584,14 @@ function draw(changed = false) {
               '</button><button data-act="info">Условные знаки ' +
               icon('info', 15) +
               '</button>';
+  if (passage && !space)
+    $('#legend').insertAdjacentHTML(
+      'afterbegin',
+      '<button class="toggleLine" data-walk="map">' +
+        icon('branch', 16) +
+        (view.pathMap ? 'Линия родства' : 'Все ветви') +
+        '</button>',
+    );
   $('#lens').innerHTML =
     '<div class="lensbar">' +
     (space ? button('left', 'prev', 'Повернуть влево') + button('right', 'next', 'Повернуть вправо') : '') +
@@ -423,12 +624,13 @@ function draw(changed = false) {
     )
     .join('');
   if (id && space) familyKey(id, view.cam);
+  if (passage && !space) revealSegment(passage);
   if ((!w || !h) && !showKings) return;
   if (showKings) {
     world = null;
     showChronicle(changed);
   } else if (space) {
-    scene = sculpture(stage, w, h, id, view.cam, theme, !id ? activePathIds : null);
+    scene = sculpture(stage, w, h, id, view.cam, theme, passage ? [passage.x, passage.y] : null);
     dispose = scene.dispose;
     world = null;
   } else {
@@ -487,35 +689,7 @@ function draw(changed = false) {
         mmLine +
         dots +
         '</svg><div class="mmViewport"></div></div>';
-      if (activePathIds?.length >= 2) {
-        const [pa, pb] = view.atlasPath;
-        const rp = route(pa, pb);
-        extras +=
-          '<aside id="atlasTour" aria-label="Путь родства в Атласе">' +
-          '<div class="tourTop"><b>' +
-          escapeHTML(short(pa) + ' → ' + short(pb)) +
-          '</b><span>' +
-          (rp ? rp.length + ' пер.' : '') +
-          '</span><button class="iconbtn" data-act="clear-atlas-path" aria-label="Снять подсветку пути">✕</button></div>' +
-          '<small>' +
-          escapeHTML(rp ? describeKinship(pa, pb, rp) : '') +
-          '</small>' +
-          '<div class="tourNav">' +
-          '<button data-person="' +
-          pa +
-          '">' +
-          escapeHTML(short(pa)) +
-          '</button>' +
-          '<button data-person="' +
-          pb +
-          '">' +
-          escapeHTML(short(pb)) +
-          '</button>' +
-          '<button data-tree-path="' +
-          escapeHTML(pa + ',' + pb) +
-          '">В 3D-древе</button>' +
-          '</div></aside>';
-      } else if (view.atlasThread && atlasOut.tour?.length) {
+      if (!passage && view.atlasThread && atlasOut.tour?.length) {
         const ti = clamp(view.atlasTourIdx || 0, 0, atlasOut.tour.length - 1);
         const step = atlasOut.tour[ti];
         extras +=
@@ -556,7 +730,9 @@ function draw(changed = false) {
       const target = view.atlasThread || activePathIds ? first : 'abram';
       const nodes = stage.querySelectorAll('svg.atlas g[data-person]');
       nodes.forEach((g) => g.setAttribute('tabindex', g.dataset.person === target ? '0' : '-1'));
-      if (!view.cam.atlasCenter) {
+      if (passage && (!view.cam.atlasCenter || view.cam.atlasCenter.fit !== atlasMetrics().fit))
+        centerPair(passage);
+      else if (!view.cam.atlasCenter) {
         const center = atlasOut.minimapNodes.find((n) => n.id === target);
         jumpToAtlasPoint(center.x, center.y, 1.07);
       } else {
@@ -567,9 +743,10 @@ function draw(changed = false) {
     }
   }
   if (changed) {
-    $('#status').textContent = head;
+    $('#status').textContent = passage ? document.title : head;
     if (fullFamily) stage.focus(focusOptions);
     else if (id || showKingReader) reader.querySelector('h2').focus(focusOptions);
+    else if (passage) $('.passHead h1 button').focus(focusOptions);
     else stage.focus(focusOptions);
   }
   if (window.scrollX) window.scrollTo(0, window.scrollY);
@@ -946,7 +1123,10 @@ function search(path = false, all = false, from = view.id || 'abram') {
         from +
         '">' +
         title(from) +
-        ' ↕</button></div>'
+        ' ↕</button></div>' +
+        (from === 'abram'
+          ? '<div class="pathExamples"><span>Проследить путь</span><button data-tree-path="abram,jacob">До Иакова</button><button data-tree-path="abram,david">До Давида</button></div>'
+          : '')
       : '<div class="filterPills" role="group" aria-label="Фильтр имён">' +
         '<button data-filter="all" aria-pressed="' +
         (activeFilter === 'all') +
@@ -1686,6 +1866,7 @@ function action(a) {
     case 'layers':
       return chooseLayer();
     case 'reset':
+      if (pathReading()) return centerPair(pathReading());
       if (scene) return easeCam({ ...originalCam(), chapter: c.chapter });
       if (view.atlas && !view.id && view.mode === '2d') return move({ cam: originalCam() }, false);
       return move({ cam: { ...originalCam(), chapter: c.chapter } }, false);
@@ -1710,6 +1891,12 @@ document.addEventListener('click', (ev) => {
   }
   if (!el || (clickOff && stage.contains(el))) return;
   const d = el.dataset;
+  if (d.segment !== undefined) {
+    const r = pathReading();
+    if (r?.i === Number(d.segment)) return walkAction('proof');
+    if (r) return advancePath(Number(d.segment));
+  }
+  if (d.walk) return walkAction(d.walk);
   if (d.matron) return begin('explore', true, null, { d: 'mothers', person: d.from });
   if (d.guide || el === brand) {
     if (d.guide || page?.name !== 'book') begin(d.guide || 'book', true, d.from);
@@ -1766,6 +1953,10 @@ document.addEventListener('click', (ev) => {
         ? undefined
         : filterChronicle('all');
     }
+    if (pathReading()) {
+      if (d.mode !== view.mode) move({ mode: d.mode, atlas: d.mode === '2d', atlasThread: false }, false);
+      return;
+    }
     if (d.mode !== view.mode || view.kings || view.atlas)
       return move(
         {
@@ -1814,17 +2005,15 @@ document.addEventListener('click', (ev) => {
   }
   if (d.atlasPath) {
     const [pa, pb] = d.atlasPath.split(',');
-    if (known(pa) && known(pb)) {
+    if (known(pa) && known(pb) && pa !== pb && route(pa, pb)) {
       dialog.close();
       move({ mode: '2d', id: null, ring: false, atlas: true, atlasThread: false, atlasPath: [pa, pb] });
-      const pt = lastAtlasOut?.minimapNodes?.find((n) => n.id === pa);
-      if (pt) jumpToAtlasPoint(pt.x, pt.y, 1.07);
     }
     return;
   }
   if (d.treePath) {
     const [pa, pb] = d.treePath.split(',');
-    if (known(pa) && known(pb)) {
+    if (known(pa) && known(pb) && pa !== pb && route(pa, pb)) {
       dialog.close();
       move({
         mode: '3d',
@@ -1883,6 +2072,10 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     search();
     return;
+  }
+  if (!page && !dialog.open && view.atlasPath && e.key === 'Escape') {
+    e.preventDefault();
+    return move({ atlasPath: null }, false);
   }
   if (e.key === 'Escape' && page && !dialog.open) {
     e.preventDefault();

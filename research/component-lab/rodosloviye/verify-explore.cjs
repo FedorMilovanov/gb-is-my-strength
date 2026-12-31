@@ -197,8 +197,32 @@ async function run(b, label, w, h, scheme) {
     await p.goBack();
     await l('.xDuet').waitFor();
     await click('path2', 'abram,jacob');
+    await l('#lineage').waitFor();
+    assert.equal(await p.locator('.linePerson').count(), 3);
+    await tap('[data-walk=next]');
+    assert.equal(new URL(p.url()).searchParams.get('pathStep'), '2');
+    assert.deepEqual(
+      await p.locator('.linePerson[aria-current]').evaluateAll((xs) => xs.map((el) => el.dataset.person)),
+      ['isaac', 'jacob'],
+    );
+    await shot('38-line');
+    if (w <= 920) await tap('[data-walk=map]');
     await l('#stage .atlas').waitFor();
     await shot('31-route2');
+    await tap('header [data-mode="3d"]');
+    await l('#stage canvas').waitFor();
+    assert.equal(new URL(p.url()).searchParams.get('pathStep'), '2');
+    await tap('[data-walk=reverse]');
+    assert.deepEqual(
+      await p.locator('.passPair [data-person]').evaluateAll((xs) => xs.map((el) => el.dataset.person)),
+      ['jacob', 'isaac'],
+    );
+    await tap('[data-walk=proof]');
+    await l('dialog .relBasis').waitFor();
+    await tap('dialog [data-act="close"]');
+    await tap('[data-act=clear-atlas-path]');
+    assert(!new URL(p.url()).searchParams.has('atlasPath'));
+    assert(!new URL(p.url()).searchParams.has('pathStep'));
   }
   if (label === 'day' && subset !== 'smoke') {
     await goto('');
