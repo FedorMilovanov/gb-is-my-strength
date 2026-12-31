@@ -1,0 +1,2 @@
+FAIL 768px /__overflow_test__/ | 200 80ms | overflow 1232 | controls 0 | small 0 (AA fail 0) | errors 0
+FAIL 1024px /__overflow_test__/ | 200 77ms | overflow 976 | controls 0 | small 0 (AA fail 0) | errors 0

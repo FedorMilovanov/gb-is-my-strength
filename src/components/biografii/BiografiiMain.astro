@@ -1,6 +1,6 @@
 ---
 /**
- * BiografiiMain.astro — <main id="main-content"> of /biografii/.
+ * BiografiiMain.astro — main landmark of /biografii/.
  *
  * Refactoring 6.0 parallel pilot: the route no longer depends on raw legacy
  * fragment imports for the landing sections. The premium biography landing is
@@ -18,7 +18,7 @@ import BiografiiAwakeningSection from './BiografiiAwakeningSection.astro';
 import BiografiiEpigraphSection from './BiografiiEpigraphSection.astro';
 import BiografiiArticleEndBlock from './BiografiiArticleEndBlock.astro';
 ---
-<main id="main-content" data-pagefind-body>
+<main id="main-content" tabindex="-1" data-pagefind-body>
   <BiografiiRecentSection />
   <BiografiiFocusSection />
   <header class="bio-archive-intro" data-pagefind-ignore>
@@ -137,5 +137,9 @@ main :global(.bio-study-list .h-article-card:focus-visible){
   main :global(.bio-era-entry__shelf .bio-study-list .h-article-thumb){grid-column:1;}
   main :global(.bio-era-entry__shelf .bio-study-list .h-article-kicker){grid-column:2;align-self:center;overflow-wrap:anywhere;}
   main :global(.bio-era-entry__shelf .bio-study-list .h-article-title),main :global(.bio-era-entry__shelf .bio-study-list .h-article-meta),main :global(.bio-era-entry__shelf .bio-study-list .h-article-abstract){grid-column:1/-1;margin:0;min-width:0;}
+}
+@media print {
+  main :global(.bio-era-entry__shelf .h-article-card) { padding: 6pt; gap: 9pt; }
+  main :global(.bio-era-entry__shelf .h-article-abstract) { font-size: 10pt; line-height: 1.4; }
 }
 </style>

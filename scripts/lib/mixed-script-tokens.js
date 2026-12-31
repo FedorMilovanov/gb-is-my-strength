@@ -29,7 +29,9 @@ function mixedScriptHtml(html) {
     if (PROTECTED.has(node.tagName)) return;
     if (node.nodeName === '#text') add(node.value, 'text');
     for (const attr of node.attrs || []) {
-      if (READABLE_ATTRS.has(attr.name)) add(attr.value, attr.name);
+      const buttonValue = node.tagName === 'input' && attr.name === 'value' && /^(button|submit|reset)$/i.test(node.attrs.find(a => a.name === 'type')?.value || '');
+      const optionLabel = ['option', 'optgroup'].includes(node.tagName) && attr.name === 'label';
+      if (READABLE_ATTRS.has(attr.name) || buttonValue || optionLabel) add(attr.value, attr.name);
     }
     if (node.tagName === 'meta') {
       const key = node.attrs.find(a => a.name === 'name' || a.name === 'property')?.value || '';
@@ -38,7 +40,7 @@ function mixedScriptHtml(html) {
     }
     for (const child of node.childNodes || []) visit(child);
   }
-  visit(parse(String(html || '')));
+  visit(parse(String(html || ''), { scriptingEnabled: false }));
   return [...results.values()];
 }
 
@@ -62,6 +64,25 @@ function assertMixedScriptContract({ html = false } = {}) {
     { surface: 'aria-label', token: 'hе' },
   ]);
   assert.deepEqual(mixedScriptHtml('<p>Чеку; he; PDF-архив</p><img src="/Чекy.png"><code>Чекy</code>'), []);
+  const mixedEntity = 'h&#1077;';
+  for (const [markup, surface] of [
+    ['<body><noscript>' + mixedEntity + '</noscript>', 'text'],
+    ['<input type=submit value=' + mixedEntity + '>', 'value'],
+    ['<input type=BUTTON value=' + mixedEntity + '>', 'value'],
+    ['<input type=reset value=' + mixedEntity + '>', 'value'],
+    ['<option label=' + mixedEntity + '>OK</option>', 'label'],
+    ['<optgroup label=' + mixedEntity + '></optgroup>', 'label'],
+  ]) {
+    assert.deepEqual(mixedScriptHtml(markup), [{ surface, token: 'h\u0435' }]);
+  }
+  for (const markup of [
+    '<body><noscript><code>' + mixedEntity + '</code></noscript>',
+    '<input type=hidden value=' + mixedEntity + '>',
+    '<input type=text value=' + mixedEntity + '>',
+    '<div label=' + mixedEntity + '></div>',
+  ]) {
+    assert.deepEqual(mixedScriptHtml(markup), []);
+  }
 }
 
 module.exports = { mixedScriptTokens, mixedScriptHtml, assertMixedScriptContract };

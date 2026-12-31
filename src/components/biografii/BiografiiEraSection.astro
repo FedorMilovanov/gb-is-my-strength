@@ -89,6 +89,8 @@ const published = Astro.slots.has('default');
 }
   @media print{
     .bio-era-entry[data-era-state="pending"]{break-inside:avoid}
+    /* A heading kept with a tall grid can force its first linked card across sheets. */
+    .bio-era-entry[data-era-state="published"]{break-before:page}
     .bio-era-entry__header{break-inside:avoid;break-after:avoid}
     .bio-era-entry__status{grid-column:2;margin-top:.25rem;color:#444;font-size:10pt}
   }

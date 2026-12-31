@@ -11,7 +11,7 @@ const KEYS = Object.freeze({
 });
 const cap = (v, n) => String(v == null ? '' : v).slice(0, n);
 const cleanPath = (value) => {
-  if (!value) return '';
+  if (typeof value !== 'string' || !value.trim()) return '';
   try {
     const u = new URL(value || '', location.origin);
     if (u.origin !== location.origin || !/^https?:$/.test(u.protocol)) return '';

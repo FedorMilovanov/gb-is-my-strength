@@ -193,7 +193,7 @@ export function installArticleHeadingAnchors() {
   if (!enabled()) return Object.freeze({ enabled: false, headings: 0 });
 
   const headings = [...document.querySelectorAll('h2[id], h3[id], h4[id]')]
-    .filter((heading) => !heading.closest('.summary-card, .author-card, [data-gb-no-heading-anchor]'));
+    .filter((heading) => !heading.closest('.summary-card, .author-card, .gb-consent, [data-gb-no-heading-anchor]'));
   if (!headings.length) return Object.freeze({ enabled: true, headings: 0, anchors: 0 });
 
   ensureToast();

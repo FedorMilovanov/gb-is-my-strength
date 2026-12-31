@@ -15,7 +15,7 @@ import Baptizm3DStaticProjection from '@/components/konfessii/russkij-baptizm/Ba
   <h1 class="sr-only">Карта Русского Баптизма — интерактивная 3D-история движения от истоков к современности</h1>
   <div id="loader"><div class="lring" aria-hidden="true"></div><div class="lt">Загрузка интерактивной 3D-карты…</div></div>
   <iframe id="appframe" src="./_app/index.html" title="Интерактивная 3D-карта истории русского баптизма: узлы-планеты с орбитами над картой Российской империи, режимы «граф» и «карта», маршруты, инспектор узлов" allow="fullscreen" loading="eager" referrerpolicy="no-referrer"></iframe>
-  <div id="nowebgl-fallback" class="nowebgl-fallback" hidden data-pagefind-ignore>
+  <div id="nowebgl-fallback" class="nowebgl-fallback" hidden tabindex="-1" data-pagefind-ignore>
     <div class="nowebgl-notice">
       <h2>WebGL недоступен — показана текстовая версия карты</h2>
       <p>Интерактивная 3D-карта требует WebGL; этот браузер его не поддерживает (или аппаратное ускорение отключено). Ниже — полная текстовая проекция экспозиции. Можно также <a href="./_app/index.html" rel="noopener">попробовать открыть 3D-версию в новой вкладке</a>.</p>
@@ -55,6 +55,11 @@ import Baptizm3DStaticProjection from '@/components/konfessii/russkij-baptizm/Ba
     if(f){f.src='about:blank';}
     var nw=document.getElementById('nowebgl-fallback');
     if(nw){nw.hidden=false;}
+    /* Ссылка «Перейти к карте» ведёт на iframe; в режиме без WebGL iframe
+       скрыт (display:none), и переход в никуда не фокусирует. Переводим
+       ссылку на видимую текстовую проекцию. */
+    var sk=document.querySelector('a.skip');
+    if(sk){sk.setAttribute('href','#nowebgl-fallback');sk.textContent='Перейти к текстовой версии карты';}
     hide();
     return;
   }

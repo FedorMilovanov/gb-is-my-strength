@@ -36,7 +36,16 @@ for (const rel of sectionFiles) {
   if (exists(component)) mustNot(read(component), 'h-reveal', `${rel} cannot delegate SSR visibility to reveal runtime`);
 }
 
-must(main, '<main id="main-content">', 'BiografiiMain preserves semantic main wrapper');
+// A matching tag in Astro frontmatter or a comment is not a keyboard destination.
+const markup = main.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+const landmarks = require('parse5').parseFragment(markup).childNodes.filter(node => node.tagName === 'main');
+const attrs = new Map(landmarks[0]?.attrs.map(({ name, value }) => [name, value]));
+if (landmarks.length === 1 && attrs.get('id') === 'main-content' &&
+    attrs.get('tabindex') === '-1' && attrs.has('data-pagefind-body')) {
+  ok('one searchable main landmark receives skip-link focus');
+} else {
+  bad('expected one main#main-content with tabindex="-1" and data-pagefind-body');
+}
 must(legacy, 'Последние добавленные материалы', 'legacy evidence retains the biography shelf reference');
 must(recent, 'aria-labelledby="biografiiRecentTitle"', 'recent biography shelf is labelled by its semantic heading');
 must(recent, '<h2 id="biografiiRecentTitle"', 'recent biography shelf exposes an H2 owner');
@@ -67,6 +76,8 @@ must(era, '<slot />', 'published content uses the same era component');
 must(awakening, '<BiografiiEraSection badge="XVIII в." id="era-awakening"', 'published eighteenth century uses common era bookplate');
 mustNot(awakening, 'class="bio-era__head"', 'no second incompatible era header');
 must(era, '.bio-era-entry[data-era-state="pending"]{break-inside:avoid}', 'only pending entries are indivisible in print');
+const eraPrint = era.replace(/\/\*[\s\S]*?\*\//g, '').match(/@media\s+print\s*\{((?:[^{}]|\{[^{}]*\})*)\}/)?.[1] || '';
+must(eraPrint, '.bio-era-entry[data-era-state="published"]{break-before:page}', 'published era starts on a fresh sheet');
 mustNot(era, 'class="bio-stub"', 'no retired decorative placeholder');
 const eraIds = [...main.matchAll(/<BiografiiEraSection\b[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
 const expectedEraIds = ['era-ancient','era-medieval','era-reformation','era-modern','era-contemporary'];
