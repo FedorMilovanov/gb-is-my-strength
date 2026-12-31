@@ -377,6 +377,17 @@ try {
         return issues;
       });
       check(width + 'x' + height + ' has a readable scale and separate controls', !issues.length, JSON.stringify(issues));
+      if (width === 708) {
+        // The implicit auto grid track grew to 741px with wider metrics.
+        // overflow:hidden makes scrollWidth alone pass on this layout.
+        const larger = await page.addStyleTag({ content: 'body nav#atlasNav :is(select,button) { font-size: 15px !important; }' });
+        const overflow = await page.evaluate(() => ['#atlasNav', '#stage', '.map-document > footer'].filter(selector => {
+          const box = document.querySelector(selector).getBoundingClientRect();
+          return box.left < -0.5 || box.right > innerWidth + 0.5;
+        }));
+        check('Single-column layout accommodates wider font metrics', !overflow.length, JSON.stringify(overflow));
+        await larger.evaluate(el => el.remove());
+      }
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.selectOption('#area', { index: 0 });
