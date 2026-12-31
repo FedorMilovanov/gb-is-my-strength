@@ -1403,3 +1403,10 @@ html[data-reader-theme="sepia"] .d-bar { background: color-mix(in srgb,var(--pap
 
 #authors, #archive-geneva-1562, #archive-walter-1524 { scroll-margin-block-start: calc(var(--nav-h) + 22px); }
 .intro-grid a, .russian-note a { text-decoration: underline; text-underline-offset: .18em; }
+
+/* The edition bar stays in view while the department header scrolls away.
+   The project disclosure is a child of this bar, even far down the page. */
+.d-bar { position: static; }
+@media (max-width: 720px) {
+  html:not([data-psalm-nav-ready]) .m-nav { position: static; }
+}
