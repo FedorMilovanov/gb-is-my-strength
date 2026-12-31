@@ -422,7 +422,7 @@ const explore = (() => {
           ];
           return order.indexOf(a.to) - order.indexOf(b.to);
         });
-    const left = `<div class="xMatrons">${women.map((p) => nav('person', p.id, portrait(p.id, 43) + '<span>' + short(p.id) + '</span>', id === p.id)).join('')}</div>
+    const left = `<div class="xLadies">${nav('women', '', 'Все женщины в 3D ' + icon('cube', 16), null, 'xInk')}</div><div class="xMatrons">${women.map((p) => nav('person', p.id, portrait(p.id, 43) + '<span>' + short(p.id) + '</span>', id === p.id)).join('')}</div>
  <div class="xKin"><div class="xSeal">${portrait(id, 82)}<h2>${short(id)}</h2></div>
  <div class="xChildren">${lines.map((e) => `<button data-x="compare" data-val="${e.to}" class="${verified(e) ? '' : 'xPending'}">${short(e.to)}<small>${status(e)}</small></button>`).join('') || '<p>Связи с детьми в этом срезе отсутствуют.</p>'}</div></div>
  <p class="xFine">Сплошная линия означает проверенную связь, пунктир — ожидающую сверки. Женщин в книге — ${women.length}, материнских связей — ${maternal.length}. У ${children.filter((k) => !maternal.some((e) => e.to === k)).length} из ${children.length} детей указан родитель, но в схеме нет материнской связи.</p>`;
@@ -646,6 +646,8 @@ const explore = (() => {
         if (t.year != null) delete next.year;
         else next.year = dated(t.person)?.[1] ?? 2108;
         break;
+      case 'women':
+        return enter(null, '3d', { cam: { ...originalCam(), women: true } });
       case 'coeval':
         return enter(null, '3d', { cam: { ...originalCam(), am: t.year } });
       case 'inYear':

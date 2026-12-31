@@ -156,7 +156,20 @@ async function run(b, label, w, h, scheme) {
   assert.match(p.url(), /node=sidon/);
   await goto('d=geo&map=__proto__&place=bad&stage=garbage&person=constructor');
   assert.match(p.url(), /map=avraam/);
+  assert.deepEqual(
+    await p.evaluate(() => {
+      const ids = groveCached(null, 0, '').model.points.map((x) => x.name);
+      return [ids.length, new Set(ids).size, people.filter((x) => !ids.includes(x.id)).length];
+    }),
+    [model[0], model[0], 0],
+  );
   if (subset !== 'smoke') {
+    await goto('d=mothers');
+    await click('women');
+    await l('.toMothers').waitFor();
+    await shot('37-women');
+    await tap('.toMothers');
+    assert.match(p.url(), /d=mothers/);
     await goto('d=time');
     await click('path', 'abram,jacob');
     await l('#stage canvas').waitFor();

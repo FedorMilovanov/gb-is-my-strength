@@ -347,6 +347,54 @@ function grove(id, chapter, layer) {
       if (Math.abs(to[0]) > 1.4) foliage(branchPath[15], mat, 0.42, 5);
     });
     gospels(D, H, false);
+    // Keep an explicit joint for each person. A twig always terminates at a real
+    // adjacent person, never at the nearest node by Euclidean distance.
+    const positions = new Map(points.map((pt) => [pt.name, pt.p]));
+    function twig(person, relative, pos, mat = 2, rank = 3) {
+      const start = positions.get(relative);
+      const edge = index
+        .get(person)
+        ?.find((r) => r.id === relative && !conflict(r.e) && !interpretation(r.e));
+      if (!start || !edge || positions.has(person))
+        throw Error('Unresolved branch: ' + person + ' / ' + relative);
+      const [x, y, z] = pos;
+      const path = run(
+        start,
+        [start[0], start[1] + (y - start[1]) * 0.6, start[2] + (z - start[2]) * 0.44],
+        [x * 0.86 + start[0] * 0.14, y - 0.07, z],
+        pos,
+        20,
+      );
+      branch(path, 0.029, 0.012, mat, 7);
+      bud(person, pos, mat, 0.082, rank);
+      positions.set(person, pos);
+      if (book[person].gender === 'f') {
+        blossoms.push({ p: [x, y + 0.038, z], a: x + z, scale: 0.091, mat: 8 });
+        foliage(pos, mat, 0.24, 3);
+      }
+    }
+    twig('eve', 'seth', [-0.88, -2.62, 0.41], 3);
+    twig('cainan_2', 'arphaxad', [-1.28, -0.85, 0.85], 3);
+    twig('nimrod', 'cush', [4.07, 0.91, -0.52], 5);
+    twig('sarah', 'isaac', [1.18, -0.56, 0.84], 3, 6.1);
+    twig('rebekah', 'jacob', [-1.11, -0.18, 0.88], 3);
+    twig('bethuel', book.nahor_haran ? 'nahor_haran' : 'rebekah', [-2.08, 0.17, -1.62]);
+    twig('laban', 'bethuel', [-1.57, 0.23, -1.71]);
+    twig('leah', 'laban', [-1.29, 0.43, -1.09], 3);
+    twig('rachel', 'laban', [-0.67, 0.51, -1.95], 2);
+    twig('kohath', 'levi', [2.89, 1.36, 1.71], 4);
+    twig('amram', 'kohath', [3.13, 1.61, 1.87], 4);
+    twig('aaron', 'amram', [3.59, 1.84, 1.63], 4);
+    twig('miriam', 'jochebed', [2.28, 2.1, 2.69], 3);
+    twig('eleazar', 'aaron', [3.75, 2.15, 1.21], 4);
+    twig('phinehas', 'eleazar', [3.51, 2.39, 0.94], 4);
+    twig('tamar', 'perez', [0.87, 0.35, 1.61], 3);
+    twig('rahab', 'boaz', [-1.43, 0.95, 0.81], 3);
+    twig('ruth', 'obed', [1.45, 1.02, 0.92], 3, 5);
+    twig('bathsheba', 'solomon', [-1.04, 1.42, 1.57], 3);
+    twig('mary', 'jesus', [0.74, 2.99, 0.39], 3, 5);
+    if (positions.size !== people.length || points.length !== positions.size)
+      throw Error('Incomplete 3D index');
   } else {
     const P = [0, -0.52, 0];
     const rel = index.get(id).filter((t) => !conflict(t.e));
@@ -1873,7 +1921,9 @@ function familyKey(id, c) {
 function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   const dark = theme === 'dark',
     tiny = w < 620;
-  const temporal = !id && !c.chapter && Number.isInteger(c.am);
+  const timelineActive = !id && !c.chapter && Number.isInteger(c.am);
+  const femaleLayer = !id && !c.chapter && c.women;
+  const temporal = timelineActive || femaleLayer;
   const mesh = getTessellatedCached(id, c);
   const model = mesh.model;
   stage.replaceChildren();
@@ -1952,7 +2002,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         '">Всё древо</button><button data-space="1" aria-pressed="' +
         (c.chapter === 1) +
         '">Два перечня</button><button data-co="on" aria-pressed="' +
-        temporal +
+        Boolean(timelineActive) +
         '">Годы</button></div>'
       : '') +
     '<button data-act="above" aria-label="Вид сверху" class="viewAbove">' +
@@ -2024,7 +2074,25 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   // The year selects a set of independent lights. No path is inferred between contemporaries.
   const amLights = new Float32Array(16 * 3);
   let amIds = [];
-  if (temporal) {
+  if (femaleLayer) {
+    amIds = people.filter((x) => x.gender === 'f').map((x) => x.id);
+    panel.innerHTML =
+      '<h2>Ветви семьи</h2>' +
+      ['eve', 'sarah', 'jochebed', 'ruth', 'bathsheba', 'mary']
+        .map(
+          (id) =>
+            '<button data-guide="explore" data-from="' + id + '" data-matron="1">' + short(id) + '</button>',
+        )
+        .join('') +
+      '<p>Подсвечены все женщины книги. Откройте имя, чтобы различить проверенные и ожидающие сверки связи.</p>';
+    $('#mast').insertAdjacentHTML(
+      'beforeend',
+      '<button class="toMothers" data-guide="explore" data-matron="1" data-from="leah">Материнские линии ' +
+        icon('next', 16) +
+        '</button>',
+    );
+  }
+  if (timelineActive) {
     const mast = $('#mast');
     mast.innerHTML =
       '<h1>Современники</h1><div class="amDial"><output></output><input type="range" min="0" max="4000" step="1" aria-label="Год от Адама"><span>4000</span><button aria-label="Годы и места" title="Годы и места" class="amBook">' +
@@ -2628,7 +2696,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     }
     countBadge.textContent =
       model.points.length > count && !tiny ? 'Подписано ' + count + ' из ' + model.points.length : '';
-    if (temporal) countBadge.textContent = 'Возраст в годах · ' + c.am + ' AM';
+    if (femaleLayer) countBadge.textContent = 'Женщин в книге · ' + amIds.length;
+    if (timelineActive) countBadge.textContent = 'Возраст в годах · ' + c.am + ' AM';
     countBadge.title = 'Число подписей и узлов в текущем виде. В книге всего имён — ' + people.length;
     guides.innerHTML =
       '<defs><radialGradient id="halo"><stop stop-color="#fff5a8" stop-opacity=".85"/><stop offset="1" stop-color="#ffab31" stop-opacity="0"/></radialGradient></defs>' +

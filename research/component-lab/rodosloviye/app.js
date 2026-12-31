@@ -64,6 +64,15 @@ function readState() {
     (atlas || mode === '3d') && rawPath.length === 2 && rawPath[0] !== rawPath[1] ? rawPath : null;
   if (mode === '3d' && !person && !cam.chapter && !atlasPath && /^\d+$/.test(q.get('am') || ''))
     cam.am = clamp(Number(q.get('am')), 0, 4000);
+  if (
+    mode === '3d' &&
+    !person &&
+    !cam.chapter &&
+    !atlasPath &&
+    cam.am == null &&
+    q.get('highlight') === 'women'
+  )
+    cam.women = true;
   return { id: person, mode, ring, atlas, kings, selectedKing, kingsFilter, cam, atlasPath, depth: 0 };
 }
 function writeState(push = false) {
@@ -98,6 +107,7 @@ function writeState(push = false) {
   set('king', view.kings ? view.selectedKing : null);
   set('kfilter', view.kings && view.kingsFilter && view.kingsFilter !== 'all' ? view.kingsFilter : null);
   set('layer', view.cam.layer);
+  set('highlight', view.mode === '3d' && !view.id && view.cam.women ? 'women' : null);
   set('am', view.mode === '3d' && !view.id && Number.isInteger(view.cam.am) ? String(view.cam.am) : null);
   set(
     'atlasPath',
@@ -266,7 +276,9 @@ function draw(changed = false) {
               ? 'Матфей и Лука'
               : Number.isInteger(view.cam.am)
                 ? 'Современники'
-                : 'Древо поколений'
+                : view.cam.women
+                  ? 'Женщины родословия'
+                  : 'Древо поколений'
             : 'От Адама до Христа';
   const tag = id
     ? space
@@ -1579,6 +1591,7 @@ document.addEventListener('click', (ev) => {
   }
   if (!el || (clickOff && stage.contains(el))) return;
   const d = el.dataset;
+  if (d.matron) return begin('explore', true, null, { d: 'mothers', person: d.from });
   if (d.guide || el === brand) {
     if (d.guide || page?.name !== 'book') begin(d.guide || 'book', true, d.from);
     else guide.scrollTop = 0;

@@ -1110,3 +1110,14 @@ i.xm-area {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.xLadies {
+  margin: 0 0 15px;
+}
+.toMothers {
+  font: 600 13px var(--ui);
+  color: var(--green);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
