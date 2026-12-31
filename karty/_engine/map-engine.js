@@ -1,5 +1,5 @@
 /**
- * map-engine.js v0.61.0 — reusable biblical map rendering engine. Provenance projection + authored route geometry + viewport-bound panels.
+ * map-engine.js v0.62.0 — reusable biblical map rendering engine. Provenance projection + authored route geometry + viewport-bound panels.
  * v0.53 (§11 P-8/P-9): label-модель v2 — 8 якорей place.labelAnchor + выноски place.leader{dx,dy};
  * labelBg следует за сдвигом текста (фикс разорванных плашек). Legacy side 'l'/'r' полностью совместим.
  *
@@ -126,7 +126,7 @@ const MapEngine = (function() {
   }
   const TAB_LABELS = {story:'Сюжет',bible:'Писание',arch:'Археология',he:'Иврит',dispute:'Дискуссия',sci:'Наука',photos:'Фото',extra:'Библ.контекст'};
   const TAB_KEYS = ['story','bible','arch','he','dispute','sci','photos','extra'];
-  const ROUTE_CAPABILITY_VALUES = Object.freeze(['stages','stories','layers','timeline','signature','interpretations','uncertainty']);
+  const ROUTE_CAPABILITY_VALUES = Object.freeze(['stages','stories','layers','timeline','signature','interpretations','uncertainty','regions']);
   const ROUTE_CAPABILITY_SET = new Set(ROUTE_CAPABILITY_VALUES);
   const ROUTE_ARCHETYPE_VALUES = Object.freeze(['route','political','thematic','territorial','overview']);
   const ROUTE_ARCHETYPE_SET = new Set(ROUTE_ARCHETYPE_VALUES);
@@ -137,6 +137,7 @@ const MapEngine = (function() {
     if(Array.isArray(data?.stories)&&data.stories.length>0)inferred.add('stories');
     if(Array.isArray(data?.layers)&&data.layers.length>0)inferred.add('layers');
     if(Array.isArray(data?.timeline)&&data.timeline.length>0)inferred.add('timeline');
+    if(Array.isArray(data?.regions)&&data.regions.length>0)inferred.add('regions');
     if(data?.signature&&typeof data.signature==='object')inferred.add('signature');
     const places=Array.isArray(data?.places)?data.places:(Array.isArray(data?.places_index)?data.places_index:[]);
     const hasInterpretations=Boolean(
@@ -163,6 +164,49 @@ const MapEngine = (function() {
     return ROUTE_CAPABILITY_SET.has(capability)&&normalizeRouteCapabilities(data).includes(capability);
   }
 
+  // ═══ Regions (v0.62, capability `regions`) — территория ниже маршрутов.
+  // Палитра обязана совпадать с scripts/lib/regions-grammar.js (зеркало, не источник:
+  // браузер не может require(); источник решений — regions-grammar + route.schema.json).
+  const REGION_TINTS = Object.freeze({
+    judah: '#c0603f', benjamin: '#d9a441', ephraim: '#6f9a52', manasseh: '#4fa39a',
+    dan: '#d98b6a', simeon: '#9a6fa8', gad: '#d98a45', reuben: '#6a86b8',
+    asher: '#8f9a52', naphtali: '#d7c24a', zebulun: '#a86fa0', issachar: '#c9b877',
+    levi: '#9a7fb0',
+    israel: '#6a86b8', judah_k: '#d9a441', other: '#b0a486', edom: '#b07a55',
+  });
+  // Валидатор для runtime — мягче, чем regions-grammar.js: движок обязан пережить
+  // любой ввод; некорректные регионы выкидываются с предупреждением, не броском.
+  // Полная грамматика (площадь, знаковое ветвление) — build-time/CI, не здесь.
+  const REGION_NUMBER = String.raw`-?(?:\d+(?:\.\d*)?|\.\d+)`;
+  const REGION_PAIR = `${REGION_NUMBER},${REGION_NUMBER}`;
+  const REGION_RUNTIME_PATH = new RegExp(`^M\\s*${REGION_PAIR}(?:\\s+L\\s*${REGION_PAIR}){2,}\\s+Z\\s*$`);
+  function sanitizeRouteRegions(list){
+    if(!Array.isArray(list))return [];
+    const out=[];const ids=new Set();
+    for(const [index,region] of list.entries()){
+      if(!region||typeof region!=='object'||Array.isArray(region)){console.warn(`MapEngine regions: regions[${index}] is not an object — skipped`);continue}
+      const id=typeof region.id==='string'?region.id:'';
+      if(!/^[a-z0-9_-]+$/.test(id)||ids.has(id)){console.warn(`MapEngine regions: regions[${index}] has an invalid or duplicate id — skipped`);continue}
+      const d=region.d;
+      if(typeof d!=='string'||d.length>65536||!REGION_RUNTIME_PATH.test(d)){console.warn(`MapEngine regions: regions[${index}].d is not a closed M/L polygon — skipped`);continue}
+      if(!d.match(new RegExp(REGION_NUMBER,'g')).every(n=>Number.isFinite(Number(n)))){console.warn(`MapEngine regions: regions[${index}].d has a non-finite coordinate — skipped`);continue}
+      ids.add(id);
+      const tintKey=(typeof region.tint==='string'&&Object.prototype.hasOwnProperty.call(REGION_TINTS,region.tint))?region.tint:undefined;
+      if(region.tint!==undefined&&tintKey===undefined){console.warn(`MapEngine regions: regions[${index}].tint is not a palette entry — falling back to 'other'`);}
+      const tint=tintKey!==undefined?REGION_TINTS[tintKey]:REGION_TINTS.other;
+      const labelPos=Array.isArray(region.labelPos)&&region.labelPos.length===2&&
+        Number.isFinite(region.labelPos[0])&&Number.isFinite(region.labelPos[1])?[region.labelPos[0],region.labelPos[1]]:undefined;
+      const labelSize=Number.isFinite(region.labelSize)&&region.labelSize>0&&region.labelSize<=64?region.labelSize:6;
+      const badge=Number.isInteger(region.badge)&&region.badge>=1&&region.badge<=12?region.badge:undefined;
+      out.push({
+        id,name:typeof region.name==='string'?region.name:'',d,tint,labelPos,labelSize,badge,
+        border:region.border==='kingdom'?'kingdom':'tribe',
+        era:region.era==='united'||region.era==='divided'?region.era:undefined,
+      });
+    }
+    return out;
+  }
+
   function normalizeRouteArchetype(data={}){
     const value=typeof data?.archetype==='string'?data.archetype.trim():'';
     return ROUTE_ARCHETYPE_SET.has(value)?value:null;
@@ -186,6 +230,7 @@ const MapEngine = (function() {
     if(!active.has('stories'))projected.stories=[];
     if(!active.has('layers'))projected.layers=[];
     if(!active.has('timeline'))projected.timeline=[];
+    if(!active.has('regions'))delete projected.regions;
     if(!active.has('signature'))delete projected.signature;
     if(!withInterpretations){delete projected.scientific_variants;delete projected.variants}
     return projected;
@@ -860,6 +905,14 @@ const MapEngine = (function() {
 .me-map *{box-sizing:border-box}
 .me-canvas{position:absolute;inset:0;cursor:grab;will-change:transform;touch-action:none}.me-canvas svg{will-change:transform;filter:var(--me-svg-filter,none);transition:filter .35s ease}
 .me-canvas:active{cursor:grabbing}
+/* Regions layer (v0.62, capability regions) - regions sit under the routes; non-interactive */
+.me-regions path.region-fill{fill-opacity:.62;transition:fill-opacity .25s ease}
+.me-regions path.region-border{fill:none;stroke-opacity:.75;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.me-regions path.region-border-k{stroke-width:1.8px;stroke-opacity:.9}
+.me-regions path.region-border-t{stroke-dasharray:5 3.5;stroke-width:1.3px}
+.me-regions .region-name{fill:#e9dfc0;font-family:Georgia,serif;letter-spacing:.13em;opacity:.92;paint-order:stroke;stroke:rgba(13,24,38,.72);stroke-width:3.2px;stroke-linejoin:round;pointer-events:none}
+.me-regions .region-badge{fill-opacity:.92;stroke:#ecdcb4;stroke-opacity:.8;stroke-width:1px;vector-effect:non-scaling-stroke;pointer-events:none}
+.me-regions .region-badge-t{fill:#fffdf4;font-family:Georgia,serif;font-weight:700;pointer-events:none}
 .me-canvas svg{width:100%;height:100%;display:block;touch-action:none}
 
 /* Header */
@@ -1544,6 +1597,67 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
     });
     svg.appendChild(defs);
 
+    // ═══ Regions layer (v0.62) — capability `regions`. Территории под маршрутами
+    // и маркерами: пользователь видит уделы/царства сразу, до любой интеракции.
+    // v0.62 piggybacks на существующий слой-контракт: hasCapability('regions')
+    // выключает слой целиком; тени, гало и подписи — атрибутами, без CSS-хаков.
+    const REGION_LABEL_SCALE = 1.4; // labelSize авторится в печатной шкале листа; в рантайме 1900×1430 применяем ×1.4 — при boot-viewport карт (w≈400) даёт ≈23px, при полном обзоре ≈6px
+    const regionsG=document.createElementNS('http://www.w3.org/2000/svg','g');
+    regionsG.id='me-regions';
+    regionsG.setAttribute('data-layer','regions');
+    regionsG.setAttribute('role','group');
+    regionsG.setAttribute('aria-label','Территории карты: уделы, царства и их названия');
+    regionsG.setAttribute('pointer-events','none');
+    if(hasCapability('regions')){
+      const CLEAN=sanitizeRouteRegions(route.regions);
+      for(const region of CLEAN){
+        const group=document.createElementNS('http://www.w3.org/2000/svg','g');
+        group.setAttribute('class','region');
+        group.setAttribute('data-rid',region.id);
+        if(region.era)group.setAttribute('data-era',region.era);
+        const fill=document.createElementNS('http://www.w3.org/2000/svg','path');
+        fill.setAttribute('d',region.d);
+        fill.setAttribute('class','region-fill');
+        fill.setAttribute('fill',region.tint);
+        fill.setAttribute('stroke','none');
+        group.appendChild(fill);
+        const border=document.createElementNS('http://www.w3.org/2000/svg','path');
+        border.setAttribute('d',region.d);
+        border.setAttribute('class',region.border==='kingdom'?'region-border region-border-k':'region-border region-border-t');
+        border.setAttribute('stroke',region.tint);
+        group.appendChild(border);
+        const lp=region.labelPos;
+        const fs=region.labelSize*REGION_LABEL_SCALE;
+        if(lp){
+          if(region.badge!==undefined){
+            const badgeY=lp[1]-fs*1.25;
+            const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+            circle.setAttribute('cx',String(lp[0]));circle.setAttribute('cy',String(badgeY.toFixed(2)));
+            circle.setAttribute('r',String((fs*0.62).toFixed(2)));
+            circle.setAttribute('class','region-badge');circle.setAttribute('fill',region.tint);
+            group.appendChild(circle);
+            const badgeText=document.createElementNS('http://www.w3.org/2000/svg','text');
+            badgeText.setAttribute('x',String(lp[0]));badgeText.setAttribute('y',String((badgeY+fs*0.22).toFixed(2)));
+            badgeText.setAttribute('text-anchor','middle');
+            badgeText.setAttribute('class','region-badge-t');
+            badgeText.setAttribute('font-size',String((fs*0.72).toFixed(2)));
+            badgeText.textContent=String(region.badge);
+            group.appendChild(badgeText);
+          }
+          const name=document.createElementNS('http://www.w3.org/2000/svg','text');
+          name.setAttribute('x',String(lp[0]));name.setAttribute('y',String(lp[1]));
+          name.setAttribute('text-anchor','middle');
+          name.setAttribute('class','region-name');
+          name.setAttribute('font-size',String(fs.toFixed(2)));
+          name.setAttribute('stroke-width',String((fs*0.2).toFixed(2)));
+          name.setAttribute('letter-spacing',String((fs*0.09).toFixed(2)));
+          name.textContent=(region.name||'').toUpperCase();
+          group.appendChild(name);
+        }
+        regionsG.appendChild(group);
+      }
+    }
+
     const pathsG=document.createElementNS('http://www.w3.org/2000/svg','g');pathsG.id='me-paths';
     // Базовая карта — отдельный именованный слой, чтобы AT отличала её от
     // интерактивных мест. Не aria-hidden: подписи путей авторские (IshodMap.astro
@@ -1553,6 +1667,7 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
     // Пи-Гахирота на Исходе («Географическая основа карты Исхода»): две группы с
     // почти одинаковым доступным именем на одной поверхности путают AT.
     pathsG.setAttribute('aria-label','Линии маршрута и географическая подложка');
+    svg.appendChild(regionsG);
     svg.appendChild(pathsG);
     const waypointsG=document.createElementNS('http://www.w3.org/2000/svg','g');waypointsG.id='me-waypoints';svg.appendChild(waypointsG);
     let signatureG=document.createElementNS('http://www.w3.org/2000/svg','g');signatureG.id='me-signature';signatureG.setAttribute('data-layer','signature');signatureG.setAttribute('data-layer-all','signature');svg.appendChild(signatureG);
@@ -4208,7 +4323,7 @@ container.appendChild(panel);
     getStageColor,getViewScale,clampViewAxis,clientPointToView,hasDistanceScale,distanceKm,formatApproximateDistance,normalizeCoordinateSpace,resolveCoordinateSpace,readCoordinateSpacePayload,
     // v0.3 rendering
     createMap,
-    version:'0.61.0',buildDate:'2026-12-05'
+    version:'0.62.0',buildDate:'2026-12-31'
   };
 })();
 

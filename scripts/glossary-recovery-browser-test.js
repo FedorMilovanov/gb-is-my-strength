@@ -262,6 +262,59 @@ async function inFlightRecovery(browser,origin,{online=false,slowSuccess=false}=
   } finally { gate.release(); await context.close(); }
 }
 
+async function outageBackoff(browser,origin) {
+  const name="persistent 503 during scrolling";
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const page=await context.newPage();
+  const queue=routeQueue(page,[{type:"http"},{type:"http"},{type:"ok"}]);
+  try {
+    // Use the page clock for deadlines and count fetch calls synchronously, before
+    // request interception. A frozen clock must not hide another network attempt.
+    await page.clock.install({time:new Date("2026-01-01T00:00:00Z")});
+    await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
+    await page.addInitScript(()=>{
+      const fetch=window.fetch.bind(window);
+      window.__glossaryRequests=[0,0];
+      window.fetch=(url,options)=>{
+        const i=["/data/glossary.json","/data/glossary-policy.json"].indexOf(url);
+        if(i>=0)window.__glossaryRequests[i]++;
+        return fetch(url,options);
+      };
+    });
+    const counts=()=>page.evaluate(()=>window.__glossaryRequests);
+    const burst=()=>page.evaluate(()=>{
+      for(let i=0;i<60;i++)window.dispatchEvent(new Event("scroll"));
+      document.querySelector("#first").dispatchEvent(new Event("pointerover",{bubbles:true}));
+    });
+    const failed=async n=>{
+      await queue.waitFor(n);
+      const deadline=Date.now()+8000;
+      while(await page.evaluate(()=>Boolean(window.__gbGlossaryRuntime.promise))){
+        assert.ok(Date.now()<deadline,"failed request did not settle");
+        await new Promise(resolve=>setTimeout(resolve,20));
+      }
+    };
+    await page.goto(origin+"/fixture/",{waitUntil:"domcontentloaded"});
+    await failed(1);
+    await burst();
+    await page.clock.runFor(499);
+    assert.deepEqual(await counts(),[1,1],"scroll and pointer activity must respect the first cooldown");
+    await page.clock.runFor(1);
+    await failed(2);
+    await burst();
+    await page.clock.runFor(999);
+    assert.deepEqual(await counts(),[2,2],"next failure must double the cooldown");
+    await context.setOffline(true);
+    await context.setOffline(false);
+    await queue.waitFor(3);
+    await page.clock.resume();
+    await assertHydrated(page,name);
+    await burst();
+    assert.deepEqual(await counts(),[3,3],"online recovers once and cancels pending retries");
+    console.log(browserName+" glossary recovery: "+name+" passed");
+  } finally { await context.close(); }
+}
+
 async function repeatedFailure(browser,origin) {
   const {context,page,queue,navigationCount}=await newScenario(browser,origin,"repeated transient failures",{
     responses:[{type:"abort"},{type:"http"},{type:"ok"}]
@@ -278,7 +331,7 @@ async function repeatedFailure(browser,origin) {
     await assertHydrated(page,"repeated transient failures");
     assert.equal(queue.count,3,"success follows two distinct failures without reload or API call");
     await assertAutomaticRecovery(page,navigationCount,"repeated transient failures");
-    console.log(`${browserName} glossary recovery: repeated failures and backoff override passed`);
+    console.log(`${browserName} glossary recovery: repeated failures with delayed recovery passed`);
   } finally { await context.close(); }
 }
 
@@ -435,6 +488,7 @@ async function idempotence(browser,origin) {
     await inFlightRecovery(browser,origin,{online:true});
     await inFlightRecovery(browser,origin,{slowSuccess:true});
     await repeatedFailure(browser,origin);
+    await outageBackoff(browser,origin);
     await recoveryWhileSlow(browser,origin);
     await lateResponseAfterTimeout(browser,origin);
     await policyFallback(browser,origin);

@@ -10,8 +10,34 @@ function norm(v){return String(v||"").toLowerCase().replace(/ё/g,"е").replace(
 function num(v){v=Number(v);return Number.isFinite(v)?v:null}
 function meta(d,k){var e=d&&d[k]||{},n=e.definition&&typeof e.definition==="object"?e.definition:{};return{conceptId:e.conceptId||n.conceptId||"",category:e.category||n.category||"",categorySlug:e.categorySlug||e.category_slug||n.categorySlug||n.category_slug||"",autoHydrate:e.autoHydrate!==false&&n.autoHydrate!==false,minWordGap:num(e.minWordGap)??num(n.minWordGap),minBlockGap:num(e.minBlockGap)??num(n.minBlockGap),maxPerArticle:num(e.maxPerArticle)??num(n.maxPerArticle)}}
 var retryDelay=500,retryAt=0,retryAfterFlight=false,retryTimer;
-function retry(){if(R.dict)return;if(R.promise){retryAfterFlight=true;return}clearTimeout(retryTimer);retryAt=0;hydrateGlossaryTerms(root).catch(()=>{})}
-function failed(){var queued=retryAfterFlight;retryAfterFlight=false;retryAt=Date.now()+retryDelay;retryDelay=Math.min(30000,retryDelay*2);R.promise=null;if(queued)retryTimer=setTimeout(retry,0);return null}
+// Keep one pending intent. Only a restored connection may bypass the cooldown.
+function retry(event){
+  if(R.dict)return;
+  var online=event?.type==="online";
+  if(R.promise){
+    if(online||!retryAfterFlight)retryAfterFlight=online?"online":"activity";
+    return;
+  }
+  var wait=retryAt-Date.now();
+  if(!online&&wait>0){
+    if(retryTimer==null)retryTimer=setTimeout(()=>{retryTimer=null;retry()},wait);
+    return;
+  }
+  clearTimeout(retryTimer);
+  retryTimer=null;
+  retryAt=0;
+  hydrateGlossaryTerms(root).catch(()=>{});
+}
+function failed(){
+  var queued=retryAfterFlight;
+  retryAfterFlight=false;
+  retryAt=Date.now()+retryDelay;
+  retryDelay=Math.min(30000,retryDelay*2);
+  R.promise=null;
+  // Wait for the failed hydration to release its entry in the WeakMap.
+  if(queued)retryTimer=setTimeout(()=>{retryTimer=null;retry({type:queued})},0);
+  return null;
+}
 function validDictionary(d){if(!d||typeof d!=="object"||Array.isArray(d)||!Object.keys(d).length)return false;return Object.keys(d).every((k)=>{var e=d[k],n=e&&e.definition&&typeof e.definition==="object"&&!Array.isArray(e.definition)?e.definition:null,b=e&&typeof e.definition==="string"?e.definition:n&&n.definition;return k.trim()&&e&&typeof e==="object"&&!Array.isArray(e)&&typeof b==="string"&&b.trim()&&validAliases(e.aliases)&&(!n||validAliases(n.aliases))})}
 function validAliases(aliases){return aliases==null||Array.isArray(aliases)&&aliases.every((x)=>{return typeof x==="string"&&x.trim()})}
 function load(){if(R.dict&&R.policy&&R.aliasToCanonical&&R.regex)return Promise.resolve(R);if(R.promise)return R.promise;if(Date.now()<retryAt)return Promise.resolve(null);var controller=window.AbortController?new AbortController():null,options=controller?{signal:controller.signal}:undefined,timeout,expired=false,requests=Promise.all([fetch("/data/glossary.json",options).then(r=>r.ok?r.json():null),fetch("/data/glossary-policy.json",options).then(r=>r.ok?r.json():null).catch(()=>null)]).then((x)=>{if(expired)return null;var d=x[0];if(!validDictionary(d))return null;var c=compile(d);R.dict=d;R.policy=policy(x[1]);R.aliasToCanonical=c.auto;R.aliasAll=c.all;R.regex=c.regex;return R}),stalled=new Promise((_,reject)=>{timeout=setTimeout(()=>{expired=true;if(controller)controller.abort();reject(new Error("glossary timeout"))},15000)});R.promise=Promise.race([requests,stalled]).then((s)=>{clearTimeout(timeout);if(!s)return failed();retryAfterFlight=false;return s},()=>{clearTimeout(timeout);return failed()});return R.promise}
