@@ -81,7 +81,7 @@ check('Story viewport geometry uses the selected coordinate family aspect ratio'
   'Story framing must not retain the default Levant aspect ratio.');
 
 const stateBlock = section('function createMap(container, routeData, opts={})', '// Cleanup tracking');
-const searchBlock = section("_on(searchInput,'input',()=>{", 'header.appendChild(searchInput);');
+const searchBlock = section('function applySearch(announce) {', 'header.appendChild(searchInput);');
 const zoomBlock = section('// Zoom with hold-to-repeat', '// Scale bar');
 const scaleBlock = section('// Scale bar', '// Panel backdrop');
 const stageBlock = section('// Stage paths', 'stagePaths.forEach');
@@ -112,9 +112,12 @@ check(
 check(
   'Clearing search restores exact story opacity contract',
   searchBlock.includes('const visibleIds = new Set(visiblePlaces().map(p => p.id));') &&
-    searchBlock.includes("g.style.opacity = !placeId || visibleIds.has(placeId) ? '1' : '.15';") &&
+    searchBlock.includes('g.style.opacity = markerStoryOpacity(!placeId || visibleIds.has(placeId));') &&
+    source.includes("return inStory ? '1' : (activeStoryId === 'main' ? '.15' : '0');") &&
+    source.includes('g.style.opacity=markerStoryOpacity(inStory);') &&
+    searchBlock.includes('applySearch(true)') &&
     !searchBlock.includes("g.style.opacity = ''"),
-  'Markers outside the active story must remain dimmed after search is cleared.'
+  'Clearing a search must use the same opacity as rendering: main context dimmed, other stories hidden.'
 );
 
 check(

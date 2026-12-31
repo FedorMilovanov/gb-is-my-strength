@@ -1754,6 +1754,9 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
     if(hasCapability('stories'))header.appendChild(storiesBar);
     // Search input
 const searchInput=document.createElement('input');searchInput.className='me-search';searchInput.type='text';searchInput.placeholder='Поиск места…';searchInput.setAttribute('aria-label','Поиск места на карте');searchInput.setAttribute('role','searchbox');
+function markerStoryOpacity(inStory) {
+  return inStory ? '1' : (activeStoryId === 'main' ? '.15' : '0');
+}
 function applySearch(announce) {
     const q = searchInput.value.toLowerCase().trim();
     const allG = markersG.querySelectorAll('g[transform]');
@@ -1762,7 +1765,7 @@ function applySearch(announce) {
     if (!q) {
       allG.forEach(g => {
         const placeId = g.getAttribute('data-place-id');
-        g.style.opacity = !placeId || visibleIds.has(placeId) ? '1' : '0';
+        g.style.opacity = markerStoryOpacity(!placeId || visibleIds.has(placeId));
       });
       return;
     }
@@ -3072,7 +3075,7 @@ container.appendChild(panel);
         }
         g.addEventListener('mouseenter',()=>{if(markerInteractive){const d=g.querySelector('.me-marker-dot');if(d){d.setAttribute('r',String(Math.max(5.4,baseMarkerR+1.2)));d.setAttribute('filter','url(#me-gold-glow)');}const r2=g.querySelector('circle:nth-child(2)');if(r2){r2.setAttribute('opacity','0.6');r2.setAttribute('r','14');}}});
         g.addEventListener('mouseleave',()=>{const d=g.querySelector('.me-marker-dot');if(d){d.setAttribute('r',(place.id===activePlaceId)?'7':String(baseMarkerR));d.setAttribute('filter',(place.id===activePlaceId)?'url(#me-glow-strong)':'url(#me-shadow)');}const r2=g.querySelector('circle:nth-child(2)');if(r2){r2.setAttribute('opacity',(place.id===activePlaceId)?'0.5':'0');r2.setAttribute('r','12');}});
-        g.style.opacity=inStory?'1':(activeStoryId==='main'?'.15':'0');
+        g.style.opacity=markerStoryOpacity(inStory);
         if(markerInteractive){
               // Long-press detection for quick info tooltip
       let longPressTimer = null;
