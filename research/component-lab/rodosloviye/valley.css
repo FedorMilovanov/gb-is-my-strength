@@ -1089,3 +1089,51 @@
     display: none;
   }
 }
+.edgeReading {
+  border-block-start: 1px solid var(--rule);
+  margin-top: 5px;
+}
+.edgeReading summary {
+  font: 600 14px/1.35 var(--ui);
+  color: var(--green);
+  padding: 12px 0;
+}
+.edgeReading blockquote {
+  margin: 0 0 12px;
+  padding: 11px 15px;
+  border-radius: 4px;
+  background: var(--shade);
+}
+.edgeReading blockquote p {
+  margin: 0;
+  padding: 3px 0;
+  font: 400 16px/1.65 var(--serif);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.edgeReading sup {
+  font: 600 11px var(--ui);
+  color: var(--green);
+}
+.edgeReading cite,
+.orderContext {
+  display: block;
+  font: 500 12px/1.5 var(--ui);
+  color: var(--muted);
+  margin: 9px 0 3px;
+}
+@media (max-width: 400px) {
+  .journey:has(.edgeReading) {
+    padding-inline: 16px;
+  }
+  .journey .step:has(.edgeReading) {
+    margin-inline-start: 2px;
+    padding: 8px 0 8px 12px;
+  }
+  .edgeReading blockquote {
+    padding: 8px 11px;
+  }
+  .edgeReading blockquote p {
+    font-size: 15px;
+  }
+}

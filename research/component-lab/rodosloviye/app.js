@@ -384,7 +384,7 @@ function walkAction(action) {
         label(r.e, r.y) +
         '</b> · ' +
         evidence(r.e) +
-        proof(r.e) +
+        proof(r.e, true) +
         '</div>' +
         personButton(r.y) +
         '<button class="action" data-from="' +
@@ -863,21 +863,44 @@ function relationNature(e) {
     return 'Порядок имён в родословии. Возможны пропуски поколений.';
   return verified(e) ? 'Семейная связь по тексту Писания' : 'Основание связи ожидает сверки';
 }
-function proof(e) {
-  const witnesses = [...new Set(e.textualAssertions.flatMap((t) => [t.fromRef, t.toRef]))];
-  const refs = escapeHTML(
-    e.evidence.refs.join(' · ') || (witnesses.length ? 'Порядок в тексте · ' + witnesses.join(' · ') : ''),
+function edgeReadings(e, openFirst) {
+  const refs = e.evidence.refs;
+  const order = [...new Set(e.textualAssertions.flatMap((t) => [t.fromRef, t.toRef]))].filter(
+    (ref) => !refs.includes(ref),
   );
+  function reading(ref, i) {
+    const keys = sources.citations[ref];
+    const verses = keys
+      .map((key) => {
+        const [, words] = sources.passages[key];
+        return `<p><sup>${key.split('.')[2]}</sup> ${escapeHTML(words)}</p>`;
+      })
+      .join('');
+    return `<details class="edgeReading"${openFirst && i === 0 ? ' open' : ''}><summary>${escapeHTML(ref)}</summary><blockquote>${verses}<cite>Синодальный перевод</cite></blockquote></details>`;
+  }
+  return (
+    refs.map(reading).join('') +
+    (order.length
+      ? '<div class="orderContext">Порядок имён в перечне</div>' +
+        order.map((ref, i) => reading(ref, refs.length + i)).join('')
+      : '')
+  );
+}
+function proof(e, openFirst = false) {
   const detail = conflict(e)
     ? 'В этом срезе смешаны два Нахора. В Быт 22:20–23 назван брат Авраама. Связь исключена из путей.'
-    : e.note || (!verified(e) ? 'Редакторы ещё не сверили основание этой связи.' : '');
+    : e.note || '';
+  const nature = relationNature(e);
+  const readings = edgeReadings(e, openFirst);
   return (
-    '<div class="proof">' +
-    '<div class="relBasis">' +
-    relationNature(e) +
+    '<div class="proof"><div class="relBasis">' +
+    (!verified(e) && !readings && !detail
+      ? 'Для этой связи в книге пока не указан стих. Ссылки у имён ведут к первым упоминаниям.'
+      : nature) +
     '</div>' +
-    (refs ? '<b>' + refs + '</b>' : '') +
-    (detail ? '<p>' + escapeHTML(detail) + '</p>' : '') +
+    (detail && interpretation(e) ? '<p>' + escapeHTML(detail) + '</p>' : '') +
+    readings +
+    (detail && !interpretation(e) ? '<p>' + escapeHTML(detail) + '</p>' : '') +
     '</div>'
   );
 }

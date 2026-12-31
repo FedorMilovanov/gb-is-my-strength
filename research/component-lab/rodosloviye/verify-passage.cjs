@@ -59,6 +59,9 @@ assert(file, 'node verify-passage.cjs <html>');
     await p.locator('.passKey input').press('End');
     assert.deepEqual(await ids(), ['joseph_nt', 'jesus']);
     assert.match(await p.locator('.passPair').innerText(), /Законный отец/);
+    await tap('[data-walk=proof]');
+    assert.match(await p.locator('dialog .edgeReading[open] summary').innerText(), /Мф 1:16/);
+    await tap('dialog [data-act="close"]');
     const last = new URL(p.url()).searchParams.get('pathStep');
     await p.reload();
     assert.deepEqual(await ids(), ['joseph_nt', 'jesus']);
@@ -81,6 +84,13 @@ assert(file, 'node verify-passage.cjs <html>');
       await p.goto(url + '?cluster=atlas&atlasPath=' + pair);
       await tap('[data-walk=proof]');
       assert.match(await p.locator('dialog').innerText(), check);
+      const quotes = p.locator('dialog .edgeReading[open] blockquote');
+      if (pair === 'jacob,rachel') {
+        assert.equal(await quotes.locator('p').count(), 3);
+        assert.deepEqual(await quotes.locator('sup').allTextContents(), ['28', '29', '30']);
+      }
+      if (pair === 'jacob,asher') assert.equal(await p.locator('dialog .edgeReading').count(), 0);
+      if (pair === 'heli_lk,mary') assert.match(await quotes.innerText(), /Илиев/);
     }
     for (const bad of ['jacob,jacob', 'jacob,missing,asher', 'bad,isaac']) {
       await p.goto(url + '?cluster=atlas&atlasPath=' + bad);

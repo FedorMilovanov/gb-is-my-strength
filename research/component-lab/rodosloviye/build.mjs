@@ -153,7 +153,27 @@ for (const uid of ['bilhah--gen-29-29', 'zilpah--gen-29-24']) {
   assert(rawPeople.some((r) => r.id === uid));
   assert(!input.persons.some((r) => r.id === uid), 'A text-only mother was admitted. Reconcile the chapter.');
 }
-const sources = { passages, anchors, supplement: [], translation: bible._meta.translation };
+// Resolve only references already attached to an edge. A person's first
+// appearance is not evidence that the two people are related.
+const codesByName = new Map(Object.entries(names).map(([code, ru]) => [ru.replaceAll(' ', ''), code]));
+codesByName.set('Руф', 'RUT');
+codesByName.set('Числ', 'NUM');
+const citations = {};
+for (const e of edges) {
+  const refs = [...e.evidence.refs, ...e.textualAssertions.flatMap((t) => [t.fromRef, t.toRef])];
+  for (const ref of refs) {
+    if (Object.hasOwn(citations, ref)) continue;
+    const match = /^(.+?)\s+(\d+):(\d+)(?:[–-](\d+))?$/u.exec(ref);
+    assert(match, 'Unsupported edge citation ' + ref);
+    const [, abbr, chapter, start, end = start] = match;
+    const code = codesByName.get(abbr.replaceAll(' ', ''));
+    assert(code && Number(start) <= Number(end), 'Unknown book or range ' + ref);
+    citations[ref] = [];
+    for (let n = Number(start); n <= Number(end); n++)
+      citations[ref].push(add(code + '.' + chapter + '.' + n));
+  }
+}
+const sources = { passages, citations, anchors, supplement: [], translation: bible._meta.translation };
 for (const [k, [uid, term]] of Object.entries(greek)) {
   const p = book[k];
   assert(p && p.uid === uid && /[\u0370-\u03ff\u1f00-\u1fff]/u.test(term));
