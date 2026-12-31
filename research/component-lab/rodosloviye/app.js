@@ -601,30 +601,8 @@ function proof(e) {
     '</div>'
   );
 }
-const LIVE_MAP_BRIDGES = {
-  terah: ['/karty/avraam/', 'Карта странствия Авраама'],
-  abram: ['/karty/avraam/', 'Карта странствия Авраама'],
-  sarah: ['/karty/avraam/', 'Карта странствия Авраама'],
-  lot: ['/karty/avraam/', 'Карта странствия Авраама'],
-  isaac: ['/karty/avraam/', 'Карта странствия Авраама'],
-  jacob: ['/karty/avraam/', 'Карта земли обетованной'],
-  moses: ['/karty/ishod/', 'Карта Исхода'],
-  aaron: ['/karty/ishod/', 'Карта Исхода'],
-  miriam: ['/karty/ishod/', 'Карта Исхода'],
-  joshua: ['/karty/ishod/', 'Карта Исхода'],
-};
 function mapBridgeLink(id) {
-  const m = LIVE_MAP_BRIDGES[id];
-  if (!m) return '';
-  return (
-    '<a class="action mapBridge" href="' +
-    m[0] +
-    '" target="_blank" rel="noopener">' +
-    escapeHTML(m[1]) +
-    ' ' +
-    icon('right', 16) +
-    '</a>'
-  );
+  return '<button class="action mapBridge" data-guide="explore" data-from="'+id+'">'+(explore.loc(id).length?'Места и годы':'Сопоставить годы')+' '+icon('right',16)+'</button>';
 }
 function essay(id) {
   const p = book[id],
@@ -1101,14 +1079,15 @@ function printSheet(one = false) {
 addEventListener('beforeprint', () => {
   if(page&&page.name!=='book'&&!dialog.open){
     $('#paper').className='guidePrint '+page.name;
-    $('#paper').innerHTML=handout();
+    $('#paper').innerHTML=page.name==='explore'?explore.handout():handout();
     return;
   }
   if (view.kings && !allPrint && singlePrintSheet < 0 && !(dialog.open && modal === 'spread')) {
     $('#paper').innerHTML = royalPrint();
     return;
   }
-  if (allPrint || singlePrintSheet >= 0 || (dialog.open && modal === 'spread')) {
+  const wholeBook = page?.name === 'book' || (!page && !view.id && !view.ring && !view.kings && view.mode==='2d');
+  if (wholeBook || allPrint || singlePrintSheet >= 0 || (dialog.open && modal === 'spread')) {
     const list =
       singlePrintSheet >= 0 ? [[sheets[singlePrintSheet], singlePrintSheet]] : sheets.map((s, i) => [s, i]);
     $('#paper').className = 'fullPrint';

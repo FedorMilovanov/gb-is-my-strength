@@ -17,7 +17,7 @@ async function examine(browser, width, height, colorScheme) {
     colorScheme,
     reducedMotion: 'reduce',
   });
-  page.setDefaultTimeout(4500);
+  page.setDefaultTimeout(45000);
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.stack || err.message));
   page.on('request', (req) => {

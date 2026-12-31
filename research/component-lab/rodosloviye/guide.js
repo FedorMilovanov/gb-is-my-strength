@@ -8,13 +8,16 @@ host.insertBefore(guide, host.querySelector('main'));
 const brand = host.querySelector('.brand');
 brand.title = 'Родословие — Книга родов · к началу';
 brand.setAttribute('aria-label', brand.title);
-const allowed = ['book', ...readingsIndex.map((r) => r[0])];
+explore.connect();
+const allowed = ['book', 'explore', ...readingsIndex.map((r) => r[0])];
 const initial = new URL(location.href);
 let page = null,
   orbit = null;
 function resetGuide() {
+  explore.disconnect();
   orbit?.destroy();
   orbit = null;
+  host.querySelector('[data-act=print]').title = 'Печать схемы';
   page = null;
   guide.hidden = true;
   guide.replaceChildren();
@@ -40,7 +43,8 @@ function writePlace(push = false) {
   const url = new URL(location.href);
   url.search = '';
   url.hash = '';
-  if (page.name !== 'book') {
+  if (page.name === 'explore') url.search = explore.url(page.ex);
+  else if (page.name !== 'book') {
     url.searchParams.set('guide', page.name);
     if (page.name === 'sons') {
       url.searchParams.set('mother', ['leah', 'rachel', 'bilhah', 'zilpah'][page.group]);
@@ -112,6 +116,7 @@ function begin(name, add = true, from = null) {
     if (name === 'ruth') page.step = Math.max(0, ruthTrail.indexOf(from));
     if (name === 'gap') page.reveal = true;
   }
+  if (name === 'explore') page.ex = explore.parse(add ? new URLSearchParams() : initial.searchParams, from);
   page.previous = add;
   view = {
     mode: '2d',
@@ -205,7 +210,11 @@ function displayGuide(focus = false) {
         String(page.name === 'sons' && b.dataset.mode === (page.flat ? '2d' : '3d')),
       ),
     );
-  guide.innerHTML = page.name === 'book' ? cover() : lesson();
+  explore.disconnect();
+  guide.innerHTML = page.name === 'book' ? cover() : page.name === 'explore' ? explore.render() : lesson();
+  if (page.name === 'explore') explore.mount();
+  host.querySelector('[data-act=print]').title =
+    page.name === 'book' ? 'Печать всех 13 листов' : 'Печать главы';
   document.title = guide.querySelector('h1').innerText.replace(/\s+/g, ' ') + ' · Родословие';
   const box = guide.querySelector('.orbit');
   if (box) orbit = orbitMount(box, page.name, page);
@@ -297,7 +306,8 @@ guide.addEventListener('click', (e) => {
   if (!b) return;
   e.stopPropagation();
   const d = b.dataset;
-  if (d.guide) return begin(d.guide);
+  if (d.guide) return begin(d.guide, true, d.from);
+  if (d.x) return explore.change(d.x, d.val, b);
   if ('back' in d) return returnFromChapter();
   if (d.enter) return enter(d.enter, d.dimension || (page.name === 'book' ? '3d' : '2d'));
   if (d.regal) return enter(null, '2d', { kings: true, selectedKing: d.regal, kingsFilter: 'all' });
@@ -362,7 +372,8 @@ function startBook() {
   if (allowed.includes(history.state?.study?.name)) {
     page = history.state.study;
     displayGuide();
-  } else if (allowed.includes(requested)) begin(requested, false);
+  } else if (initial.searchParams.has('d')) begin('explore', false);
+  else if (allowed.includes(requested)) begin(requested, false);
   else if (
     !initial.hash &&
     ![...initial.searchParams.keys()].some((k) =>

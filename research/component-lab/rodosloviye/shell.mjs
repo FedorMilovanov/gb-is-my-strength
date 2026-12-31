@@ -18,6 +18,7 @@ export const template = `<!doctype html>
 <button data-mode="kings"><i data-icon="crown"></i><span>Цари</span></button>
 </nav>
 <div class="tools">
+<button data-guide="explore" aria-label="Исследовать. Места, годы, матери, народы и границы древа" title="Пять измерений"><i data-icon="compass"></i><span>Исследовать</span></button>
 <button data-act="stories" aria-label="Истории в лицах" title="Истории в лицах"><i data-icon="book"></i><span>Истории</span></button>
 <button data-act="search" aria-label="Найти имя (клавиша /)"><i data-icon="search"></i><span>Найти имя</span><kbd aria-hidden="true">/</kbd></button>
 <button data-act="print" aria-label="Печать схемы" title="Печать схемы"><i data-icon="print"></i></button>

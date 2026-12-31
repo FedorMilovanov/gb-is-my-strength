@@ -1,4 +1,5 @@
 /** Assemble a portable proof using the route's actual adapters, never a hand-written tree. */
+import { explorerData } from './explore-data.mjs';
 import { template } from './shell.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -106,6 +107,9 @@ const greek = JSON.parse(file('greek.json'));
 const passages = {};
 const anchors = {};
 const names = {
+  NUM: 'Чис',
+  JHN: 'Ин',
+  '1SA': '1 Цар',
   GEN: 'Быт',
   MAT: 'Мф',
   LUK: 'Лк',
@@ -136,7 +140,7 @@ for (const [prefix, list] of Object.entries({
   'RUT.1': [16, 22],
   'RUT.2': [2, 3, 12],
   'RUT.4': [13, 17, 21, 22],
-  'MAT.1': [5, 6, 8, 16],
+  'MAT.1': [3, 5, 6, 8, 16],
   '1CH.3': [11, 12],
   '2KI.11': [1, 2, 3, 21],
   '2KI.14': [21],
@@ -160,8 +164,9 @@ for (const [k, [uid, term]] of Object.entries(greek)) {
 }
 for (const p of Object.values(book)) assert(p.name.he || p.name.greek);
 assert.equal(sources.supplement.length, 47);
-const source = { book, edges, sequences, timeline, register, sources };
-const css = (file('folio.css') + '\n' + file('guide.css')).replace(
+const research = explorerData({ root, book, read, input, add });
+const source = { research, book, edges, sequences, timeline, register, sources };
+const css = (file('folio.css') + '\n' + file('guide.css') + '\n' + file('explore.css')).replace(
   /url\((\w+\.webp)\)/g,
   (_, name) => 'url(data:image/webp;base64,' + readFileSync(join(dir, name)).toString('base64') + ')',
 );
@@ -174,6 +179,7 @@ const js = [
   'sculpture',
   'readings',
   'garden',
+  'explore',
   'guide',
   'app',
 ]

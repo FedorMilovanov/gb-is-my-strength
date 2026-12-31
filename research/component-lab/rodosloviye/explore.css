@@ -1,0 +1,931 @@
+/* Chapters share the book's type, paper and margin rules. */
+#bookGuide[data-chapter='explore'] {
+  display: block;
+  --pad: clamp(20px, 4vw, 85px);
+  background: radial-gradient(ellipse at 30% 20%, var(--glow), var(--sky) 77%, var(--paperEnd));
+}
+#bookGuide[hidden][data-chapter] {
+  display: none;
+}
+.tools [data-guide] {
+  color: var(--green);
+  font: 600 16px var(--display);
+  gap: 8px;
+}
+@media (min-width: 981px) {
+  #folio header {
+    grid-template-columns: minmax(0, 1fr) auto minmax(min-content, 1fr);
+    column-gap: 22px;
+  }
+}
+@media (max-width: 1260px) {
+  .tools [data-guide] span {
+    display: none;
+  }
+}
+@media (max-width: 1080px) {
+  .tools [data-act='search'] kbd,
+  .tools [data-act='print'] {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  #folio header {
+    padding: 0 6px;
+  }
+  #folio .tools button {
+    min-width: 31px;
+    padding: 4px;
+  }
+  #folio #modes button {
+    padding: 0 7px;
+  }
+}
+.xTop,
+.xTop nav,
+.xTop button,
+.xTitle,
+.xTitle > div,
+.xTitle button,
+.xBar,
+.xKey,
+.xKey span,
+.xBar button,
+.xFilter,
+.xPair,
+.xRange,
+.xLinks,
+.xPair button,
+.xStages,
+.xPlaces,
+.xPlaces button,
+.xRelation,
+.xInk,
+.xRange > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.xTop {
+  padding: 0 var(--pad);
+  border-bottom: 1px solid var(--rule);
+  background: var(--shade);
+  justify-content: space-between;
+}
+.xTop nav {
+  gap: clamp(10px, 2.4vw, 56px);
+}
+.xTop button,
+.xTitle button,
+.xLinks button,
+.xBar button,
+.xPair button,
+.xRange button,
+.xRelation button,
+.xInk {
+  font: 600 13px var(--ui);
+  min-height: 40px;
+  color: var(--green);
+}
+.xTop nav button {
+  min-height: 55px;
+  font: 600 21px var(--display);
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.xTop button[aria-pressed='true'] {
+  color: var(--green);
+  border-color: currentColor;
+}
+.xTop button:hover,
+.xBody button:hover {
+  color: var(--wine);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.xBody {
+  width: min(1750px, 100%);
+  margin: auto;
+  padding: 0 var(--pad) 4rem;
+}
+.xTitle {
+  justify-content: space-between;
+  padding: clamp(18px, 3.8vh, 48px) 0;
+}
+.xTitle h1,
+.xBody h2,
+.xBody h3,
+.xPrint h1,
+.xPrint h2 {
+  font: 600 clamp(32px, 3.55vw, 68px) / 1 var(--display);
+  letter-spacing: -0.032em;
+  color: var(--ink);
+}
+.xTitle > div {
+  gap: 21px;
+}
+.xBody h2,
+.xPrint h2 {
+  font-size: clamp(30px, 3.1vw, 54px);
+  margin: 8px 0 15px;
+}
+.xBody h3 {
+  font-size: clamp(22px, 1.9vw, 35px);
+  margin: 12px 0;
+}
+.xSpread {
+  display: grid;
+  grid-template-columns: minmax(0, 2.18fr) minmax(325px, 1fr);
+  gap: clamp(18px, 3.4vw, 80px);
+  align-items: start;
+}
+.xNotes {
+  padding-left: clamp(20px, 2.7vw, 58px);
+  border-left: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+  position: sticky;
+  top: 15px;
+  max-height: calc(100dvh - 105px);
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+}
+.xBody p,
+.xBody blockquote,
+.xPrint p,
+.xPrint blockquote {
+  font: 400 clamp(15px, 1.12vw, 22px) / 1.62 var(--serif);
+  margin: 12px 0 19px;
+  text-wrap: pretty;
+}
+.xBody .xFine,
+.xBody small,
+.xBody cite,
+.xPrint cite,
+.xBody summary,
+.xKey,
+.xRange small {
+  font: 400 12.5px/1.53 var(--ui);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.xBody cite {
+  display: block;
+  margin-top: 12px;
+  color: var(--green);
+}
+.xBody blockquote,
+.xPrint blockquote {
+  border-left: 2px solid var(--line);
+  padding-left: 17px;
+}
+.xTag,
+.xSelect span {
+  font: 600 11px/1.55 var(--ui);
+  text-transform: uppercase;
+  letter-spacing: 0.135em;
+  color: var(--gold);
+}
+.xRule {
+  margin-top: 20px;
+  padding-top: 21px;
+  border-top: 1px solid var(--rule);
+}
+.xBody summary {
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 38px;
+  padding-top: 9px;
+  color: var(--green);
+}
+.xBody details {
+  margin-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.xBar {
+  gap: 23px;
+  margin-bottom: 17px;
+  flex-wrap: wrap;
+}
+.xSelect {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  flex: 1;
+}
+.xSelect select {
+  font: 600 clamp(17px, 1.65vw, 31px) / 1.15 var(--display);
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  height: 40px;
+  min-width: 0;
+  border-radius: 0;
+  text-overflow: ellipsis;
+}
+.xSelect option {
+  color: var(--ink);
+  background: var(--paper);
+  font: 15px var(--ui);
+}
+.xBar button,
+.xPair button,
+.xInk {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  justify-content: center;
+  padding: 0 13px;
+}
+.xInk,
+.xBar button[aria-pressed='true'],
+.xPair button:first-child,
+.xLinks button.xInk {
+  background: var(--green);
+  color: var(--header);
+}
+.xBody .xInk:hover,
+.xBar button[aria-pressed='true']:hover,
+.xPair button:first-child:hover {
+  color: var(--header);
+}
+.xLinks,
+.xPair,
+.xPlaces,
+.xFilter,
+.xKey,
+.xStages {
+  flex-wrap: wrap;
+}
+.xLinks {
+  gap: 3px 14px;
+  padding-top: 6px;
+}
+.xLink button,
+.xPair button {
+  min-height: 42px;
+}
+.xPlate {
+  height: clamp(340px, 56dvh, 780px);
+  width: 100%;
+  border: 1px solid var(--gold);
+  box-shadow: 0 5px 16px var(--lift);
+  background: var(--paperEnd);
+  overflow: hidden;
+}
+.xPlate [data-place] {
+  cursor: pointer;
+}
+.xPlate [data-place]:hover {
+  filter: brightness(1.25);
+}
+.xKey {
+  gap: 4px 19px;
+  margin-top: 16px;
+}
+.xKey i,
+.xPlaces i,
+.xNations i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border: 1.55px solid currentColor;
+  border-radius: 50%;
+}
+.xKey .xm-hero {
+  background: #ffcb64;
+  color: #765120;
+}
+.xKey .xm-kin {
+  background: #6cffe0;
+  color: #265344;
+}
+i.xm-debate {
+  transform: rotate(45deg);
+  border-radius: 0;
+  color: var(--wine);
+}
+i.xm-hold {
+  border-radius: 0;
+}
+i.xm-cand {
+  border-style: dashed;
+}
+i.xm-area {
+  border-width: 0 0 2px;
+  border-radius: 0;
+}
+.xStages {
+  gap: 3px;
+  border-block: 1px solid var(--rule);
+  padding: 4px 0;
+  margin-bottom: 22px;
+}
+.xStages button,
+.xFilter button,
+.xPlaces button,
+.xBoundary button {
+  font: 500 13px var(--ui);
+  padding: 0 8px;
+  min-height: 36px;
+  color: var(--green);
+  border-radius: 3px;
+}
+.xPlaces button {
+  font-size: 12px;
+  min-height: 32px;
+}
+.xPlaces {
+  gap: 3px;
+  margin: 9px 0 20px;
+}
+.xStages button[aria-pressed='true'],
+.xPlaces button[aria-pressed='true'],
+.xBoundary button[aria-pressed='true'],
+.xFilter button[aria-pressed='true'],
+.xNations button[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--header);
+  text-decoration: none;
+}
+.xPlaces button[aria-pressed='true'] i {
+  color: inherit;
+}
+.xRelation {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+}
+.xRelation small {
+  text-align: right;
+}
+.xRange {
+  justify-content: space-between;
+  margin: 10px 0 15px;
+  flex-wrap: wrap;
+}
+.xRange input {
+  min-width: 85px;
+  flex: 1;
+  accent-color: var(--green);
+  cursor: pointer;
+  height: 34px;
+}
+.xRange output {
+  font: 600 30px var(--display);
+  color: var(--green);
+}
+.xRange button {
+  padding: 4px;
+  font-size: 12px;
+  min-height: 32px;
+}
+.xRange button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.xLifes {
+  border-block: 1px solid var(--rule);
+}
+.xLifes button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(95px, 17%) 1fr 90px;
+  align-items: center;
+  min-height: clamp(25px, 3vh, 44px);
+  text-align: left;
+  gap: 8px;
+  font: 500 14px var(--serif);
+  padding-inline: 6px;
+}
+.xLifes small {
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.xLifes button:nth-child(odd) {
+  background: var(--shade);
+}
+.xLifes i {
+  height: 100%;
+  position: relative;
+  background: repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 12.5%);
+}
+.xLifes em {
+  position: absolute;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--line);
+  top: calc(50% - 3px);
+  min-width: 3px;
+}
+.xLifes i:after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--at);
+  width: 1px;
+  background: var(--wine);
+}
+.xLifes .xAlive em {
+  background: var(--green);
+}
+.xLifes .xAlive i:after {
+  background:
+    radial-gradient(circle, var(--header) 2px, var(--wine) 2px 4px, transparent 4px),
+    linear-gradient(90deg, transparent 4px, var(--wine) 4px 5px, transparent 5px);
+  width: 9px;
+  transform: translateX(-4px);
+}
+.xLifes button.xChosen {
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+  color: var(--green);
+}
+.xLifes .xChosen em {
+  height: 10px;
+  top: calc(50% - 5px);
+}
+.xDuet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: linear-gradient(transparent 33px, var(--rule) 33px 34px, transparent 34px);
+  margin: 10px auto 23px;
+}
+.xDuet button,
+.xMatrons button,
+.xSeal,
+.xChildren button,
+.xThreshold button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 600 23px var(--display);
+}
+.xDuet button b {
+  font-weight: 600;
+}
+.xMatrons {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  border-block: 1px solid var(--rule);
+  padding: 10px 0;
+}
+.xMatrons button {
+  font-size: 19px;
+  padding: 7px;
+  min-width: 0;
+}
+.xMatrons button[aria-pressed='true'] {
+  background: var(--shade);
+  box-shadow: inset 0 -2px var(--green);
+}
+.xKin,
+.xThreshold {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  align-items: center;
+  padding: 30px 0;
+  border-bottom: 1px solid var(--rule);
+  background: radial-gradient(ellipse at 30% 50%, var(--glow), transparent 66%);
+}
+.xSeal h2 {
+  font-size: 38px;
+}
+.xSeal {
+  position: relative;
+}
+.xSeal:after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 50px);
+  right: 0;
+  border-top: 1px solid var(--line);
+}
+.xChildren button {
+  position: relative;
+  width: 100%;
+  height: 64px;
+  gap: 0;
+}
+.xChildren button:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 75%;
+  border-top: 1px solid var(--green);
+}
+.xChildren button.xPending:before {
+  border-top: 1px dashed var(--line);
+}
+.xChildren button:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--line);
+}
+.xChildren button:first-child:after {
+  top: 50%;
+}
+.xChildren button:last-child:after {
+  bottom: 50%;
+}
+.xFilter {
+  margin-bottom: 20px;
+  border-block: 1px solid var(--rule);
+  padding: 5px 0;
+}
+.xNations {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.xNations section > div {
+  height: 158px;
+  text-align: center;
+  padding: 6px;
+  border-bottom: 1px solid var(--rule);
+}
+.xNations h3 {
+  margin: 5px 0;
+}
+.xNations button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+  min-height: 36px;
+  font: 500 15px var(--serif);
+  padding: 2px 4px 2px calc(var(--level) * 11px + 6px);
+}
+.xNations .xinside i {
+  background: currentColor;
+}
+.xNations .xoutside i {
+  border-style: dashed;
+}
+.xNations .xonly i {
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+.xThreshold {
+  grid-template-columns: 39% 20% 1fr;
+  padding: 48px 0;
+}
+.xThreshold > div {
+  text-align: center;
+}
+.xThreshold svg {
+  width: 100%;
+  height: 200px;
+  overflow: visible;
+}
+.xThreshold button {
+  width: 100%;
+  min-height: 105px;
+}
+.xBoundary {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+.xBoundary button {
+  border-left: 1px dashed var(--line);
+  text-align: left;
+  min-height: 43px;
+  padding: 5px 10px;
+}
+#xLive:not(:empty) {
+  padding: 12px;
+  border: 1px solid var(--rule);
+  margin-bottom: 14px;
+}
+@media (max-width: 980px) {
+  .xSpread {
+    gap: 18px;
+    grid-template-columns: minmax(0, 1.75fr) minmax(285px, 1fr);
+  }
+  .xNotes {
+    padding-left: 16px;
+  }
+  .xMatrons {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .xNations {
+    gap: 7px;
+  }
+  .xNations button {
+    font-size: 13px;
+    padding-left: 4px;
+  }
+  .xNations small {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 850px), (max-aspect-ratio: 9/11) {
+  #bookGuide[data-chapter='explore'] {
+    --pad: 4vw;
+  }
+  .xTop {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 6px;
+    padding: 0 6px;
+  }
+  .xTop button {
+    min-width: 30px;
+    justify-content: center;
+  }
+  .xTop > button:last-child {
+    font-size: 0;
+    gap: 0;
+  }
+  .xTop nav {
+    gap: 3px;
+    justify-content: space-evenly;
+  }
+  .xTop nav button {
+    font: 600 clamp(11px, 3vw, 16px) var(--ui);
+    min-height: 45px;
+    padding: 0 2px;
+  }
+  .xSpread {
+    display: block;
+  }
+  .xNotes {
+    position: relative;
+    top: 0;
+    border: 0;
+    max-height: none;
+    overflow: visible;
+    padding: 20px 0 4px;
+    border-top: 1px solid var(--rule);
+    margin-top: 14px;
+  }
+  .xTitle {
+    padding: 13px 0;
+  }
+  .xTitle h1 {
+    font-size: clamp(24px, 6.6vw, 35px);
+    max-width: 64%;
+  }
+  .xTitle > div {
+    gap: 10px;
+  }
+  .xTitle button {
+    min-height: 32px;
+    font-size: 12px;
+  }
+  .xTitle button:last-child {
+    font-size: 0;
+    gap: 0;
+  }
+  .xBar {
+    gap: 5px 12px;
+    margin-bottom: 12px;
+  }
+  .xBar button {
+    font-size: 12px;
+    min-height: 32px;
+    padding: 0 7px;
+  }
+  .xSelect select {
+    height: 33px;
+    font-size: 18px;
+  }
+  .xPlate {
+    height: clamp(250px, 40dvh, 520px);
+  }
+  .xKey {
+    gap: 3px 10px;
+    margin-top: 9px;
+  }
+  .xKey span {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .xBody p {
+    font-size: 15px;
+  }
+  .xBody .xFine {
+    font-size: 12px;
+    margin: 8px 0;
+  }
+  .xBody details {
+    margin-top: 5px;
+  }
+  .xStages {
+    margin-bottom: 10px;
+    justify-content: space-around;
+    gap: 0;
+  }
+  .xStages button {
+    padding: 0 6px;
+  }
+  .xRange > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .xRange {
+    gap: 0 10px;
+    margin: 0 0 6px;
+  }
+  .xRange output {
+    font-size: 23px;
+  }
+  .xLifes button {
+    grid-template-columns: 84px 1fr 64px;
+    gap: 4px;
+    font-size: 12px;
+    min-height: 32px;
+  }
+  .xLifes small {
+    font-size: 11px;
+  }
+  .xMatrons button {
+    font-size: 16px;
+    padding: 3px 0;
+  }
+  .xChildren button:before {
+    right: 86%;
+  }
+  .xChildren button {
+    padding-left: 14%;
+    font-size: 19px;
+    height: 57px;
+  }
+  .xChildren small {
+    font-size: 11px;
+  }
+  .xBoundary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .xThreshold {
+    padding: 12px 0;
+  }
+  .xThreshold h2 {
+    font-size: 23px;
+  }
+  .xFilter {
+    gap: 0 3px;
+    margin-bottom: 10px;
+  }
+  .xFilter button {
+    font-size: 12px;
+  }
+  .xNations {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .xNations section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .xNations section > div {
+    height: auto;
+    grid-column: 1/-1;
+    display: grid;
+    align-items: center;
+    grid-template-columns: auto 1fr;
+    gap: 0 12px;
+    text-align: left;
+  }
+  .xNations .portrait {
+    grid-row: span 2;
+  }
+  .xNations h3 {
+    margin: 0;
+  }
+  .xNations button {
+    font-size: 14px;
+    min-height: 38px;
+  }
+}
+@media (max-width: 560px) {
+  .xBar button {
+    width: 100%;
+  }
+  .xSelect {
+    flex-basis: 42%;
+  }
+  .xTop {
+    gap: 0;
+  }
+  .xTop nav {
+    gap: 1px;
+  }
+}
+@media print {
+  #paper.guidePrint.explore {
+    display: block;
+    padding: 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+  }
+  #paper.guidePrint .xPage svg {
+    max-width: 100%;
+    height: auto;
+  }
+  #paper.guidePrint .xPage svg svg {
+    height: 634px;
+    width: 1160px;
+  }
+  #paper.guidePrint .xPage ol {
+    columns: 2;
+    font: 11pt/1.6 var(--serif);
+  }
+  .xPrint {
+    max-width: 17cm;
+    margin: 15mm auto;
+  }
+}
+
+@media (min-width: 981px) {
+  #folio header {
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    column-gap: clamp(22px, 5vw, 120px);
+  }
+  #folio header .tools {
+    gap: 10px;
+    white-space: nowrap;
+  }
+  #folio header .tools [data-guide] {
+    border-radius: 4px;
+    padding: 0 6px;
+  }
+}
+@media (min-width: 1500px) {
+  #folio header {
+    grid-template-columns: 1fr max-content 1fr;
+    column-gap: 18px;
+  }
+}
+@media (max-width: 850px), (max-aspect-ratio: 9/11) {
+  .xSpread:has(.x-geo),
+  .xSpread:has(.x-time) {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .x-geo,
+  .x-time {
+    display: contents;
+  }
+  .xAfter,
+  .xLifes,
+  .x-time > .xFine {
+    order: 2;
+    width: 100%;
+  }
+  .xSpread > *:not(.xLeaf),
+  .xBar,
+  .xRange {
+    width: 100%;
+  }
+  .x-geo + .xNotes,
+  .x-time + .xNotes {
+    margin-top: 10px;
+    padding-top: 0;
+    border-top: none;
+  }
+  .x-geo + .xNotes .xStages {
+    border-top: none;
+  }
+  .xStages button {
+    min-height: 39px;
+  }
+  .xTop button {
+    white-space: nowrap;
+  }
+}
+.xPage > svg {
+  display: block;
+  margin: auto;
+}
+@media print {
+  #paper.guidePrint .xPage > svg {
+    width: 210mm;
+    height: 154mm;
+  }
+  #paper.guidePrint .xPage ol {
+    font-size: 9pt;
+    line-height: 1.28;
+    margin: 3mm 0 0;
+  }
+  .xPrint .xDuet button {
+    display: flex !important;
+  }
+  .xPrint {
+    margin: 2mm auto;
+  }
+  .xPrint h1 {
+    font-size: 26pt;
+  }
+}
