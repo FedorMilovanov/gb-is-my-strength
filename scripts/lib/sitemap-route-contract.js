@@ -48,6 +48,52 @@ function parseSitemapLocations(xml) {
     .filter(Boolean);
 }
 
+// Compare the emitted files. Registry projection may leave equivalent dates in
+// different time zones on routes without a registry override.
+function auditSitemapLastmodParity(mainXml, namedXml) {
+  const problems = [];
+  function entries(xml, label) {
+    const rows = new Map();
+    for (const [block] of xml.matchAll(/<url\b[^>]*>[\s\S]*?<\/url>/gi)) {
+      const locations = parseSitemapLocations(block);
+      if (locations.length !== 1) {
+        problems.push(label + ': expected one loc per url');
+        continue;
+      }
+      const [url] = locations;
+      if (rows.has(url)) problems.push(label + ': duplicate URL ' + url);
+      const dates = [...block.matchAll(/<lastmod>([^<]*)<\/lastmod>/gi)];
+      rows.set(url, dates.length === 1 ? dates[0][1].trim() : '');
+    }
+    return rows;
+  }
+  function instant(date, label, url) {
+    const time = Date.parse(date);
+    const day = date.slice(0, 10);
+    const iso = /^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))?$/;
+    if (!iso.test(date) || !Number.isFinite(time) || new Date(day).toISOString().slice(0, 10) !== day) {
+      problems.push(label + ': invalid lastmod for ' + url + ' (' + (date || 'missing or repeated') + ')');
+      return null;
+    }
+    return time;
+  }
+  const main = entries(mainXml, 'sitemap.xml');
+  const named = entries(namedXml, 'sitemap-pastor-series.xml');
+  if (!named.size) problems.push('empty pastor sitemap');
+  for (const [url, date] of named) {
+    if (!main.has(url)) {
+      problems.push('missing from sitemap.xml: ' + url);
+      continue;
+    }
+    const a = instant(main.get(url), 'sitemap.xml', url);
+    const b = instant(date, 'sitemap-pastor-series.xml', url);
+    if (a !== null && b !== null && a !== b) {
+      problems.push('lastmod mismatch for ' + url + ': ' + main.get(url) + ' vs ' + date);
+    }
+  }
+  return { checked: named.size, problems };
+}
+
 function duplicateValues(values) {
   const seen = new Set();
   const duplicates = new Set();
@@ -124,6 +170,7 @@ module.exports = {
   isIndexableProductionRoute,
   expectedSitemapRoutes,
   parseSitemapLocations,
+  auditSitemapLastmodParity,
   auditSitemapCoverage,
   contractProblems,
 };
