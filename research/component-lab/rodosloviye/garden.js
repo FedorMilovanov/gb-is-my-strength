@@ -33,20 +33,28 @@ function familyGrove() {
       [0, -2.44, 0],
       polar(a - 0.35, 0.42, -2.7),
       polar(a, 0.56, -2.63),
-      polar(a + 0.05, 0.90 + rand() * 0.42, -2.72),
+      polar(a + 0.05, 0.9 + rand() * 0.42, -2.72),
       k % 4 === 0 ? 1 : 0,
       0.112,
     );
   }
   for (let k = 0; k < 9; k++) {
     const a = (k * 2 * Math.PI) / 9;
-    bough(foot, polar(a, 0.25, -2.48), polar(a + 1.62, 0.20, -2.35), center, k % 3 === 0 ? 1 : 0, 0.142, 0.068);
+    bough(
+      foot,
+      polar(a, 0.25, -2.48),
+      polar(a + 1.62, 0.2, -2.35),
+      center,
+      k % 3 === 0 ? 1 : 0,
+      0.142,
+      0.068,
+    );
   }
   bud('jacob', center, 1, 0.21, 10);
   families.forEach(({ name, ids, mat }, g) => {
     const a = (g * Math.PI) / 2,
       neck = polar(a, 1.55, -1.87);
-    bough(center, polar(a - 0.33, 0.78, -2.23), polar(a + 0.16, 1.23, -2.15), neck, mat, 0.175, 0.10);
+    bough(center, polar(a - 0.33, 0.78, -2.23), polar(a + 0.16, 1.23, -2.15), neck, mat, 0.175, 0.1);
     bud(name, neck, mat, 0.143, 8);
     ids.forEach((v, i) => {
       const dx = i / (ids.length - 1) - 0.5,
@@ -69,7 +77,7 @@ function familyGrove() {
         const side = j % 2 ? -1 : 1,
           base = stem[7 + j * 2],
           angle = b + side * (0.66 + rand() * 0.49),
-          size = 0.50 + rand() * 0.29;
+          size = 0.5 + rand() * 0.29;
         const add = (p, r, dy, t) => [p[0] + Math.sin(t) * r, p[1] + dy, p[2] + Math.cos(t) * r];
         const end = add(base, size, 0.32 + rand() * 0.35, angle);
         const twig = bough(
@@ -239,6 +247,8 @@ function orbitMount(node, kind, position) {
   beam.className = 'beacon';
   node.append(beam);
   const openingHost = intro ? node.closest('.opening') : null;
+  const contact = intro ? mountGround(node, mesh.model) : null;
+  // A rebuilt canvas is prepended on resize. Keep the shadow behind it by stacking order.
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
   let ptrTargetX = 0,
     ptrTargetY = 0,
@@ -335,6 +345,7 @@ function orbitMount(node, kind, position) {
     if (!labelsOnly) {
       gl.draw({ ca, sa, ct, st, scale, ox, oy, project, focus: focusPt });
       syncBackdrop();
+      contact?.(project, scale, 1, st, ct);
     }
     if (!intro) {
       node.classList.toggle('lateral', lateral);
@@ -343,7 +354,11 @@ function orbitMount(node, kind, position) {
     }
     const focus = lateral
       ? markBirth(project)
-      : project(hoverName && focusPt ? focusPt : mesh.model.points.find((x) => x.name === (intro ? 'jesus' : 'jacob')).p);
+      : project(
+          hoverName && focusPt
+            ? focusPt
+            : mesh.model.points.find((x) => x.name === (intro ? 'jesus' : 'jacob')).p,
+        );
     beam.style.left = focus.x + 'px';
     beam.style.top = focus.y + 'px';
     if (lateral) return;

@@ -289,3 +289,86 @@
   font: 600 12px var(--ui);
   letter-spacing: 0.025em;
 }
+/* Opening spread. Keep the text column and the clickable names above the atmospheric planes. */
+.opening .depth {
+  z-index: -1;
+  opacity: 0.81;
+  mask-image: linear-gradient(90deg, #0003, #0005 35%, #000b 54%, #0005 72%, black);
+}
+.opening .slope {
+  height: 48%;
+}
+.opening .air {
+  background: linear-gradient(transparent 62%, #ffe4a653 82%, #c9914720);
+}
+[data-theme='dark'] .opening .firmament {
+  display: block;
+}
+[data-theme='dark'] #bookGuide .opening {
+  background:
+    radial-gradient(ellipse at 68% 17%, #ffe1a01a, transparent 24%),
+    radial-gradient(ellipse at 69% 63%, #265365, transparent 64%),
+    linear-gradient(#071524, #0e2736 73%, #112c39);
+}
+[data-theme='dark'] #bookGuide .opening .land {
+  filter: invert() sepia(0.75) hue-rotate(135deg);
+}
+#bookGuide .opening .land {
+  background-size: max(100%, 560px) min(33vw, 55%);
+}
+.opening .orbit canvas {
+  filter: none;
+}
+.opening .ground {
+  z-index: -1;
+}
+.opening .orbitNode {
+  background: color-mix(in srgb, var(--header) 97%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 2px 6px #24180338;
+  letter-spacing: -0.01em;
+  line-height: 1.04;
+}
+.opening .orbitNode:is(:focus-visible, :hover) {
+  background: var(--header);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+@media (max-width: 780px) {
+  .opening .depth {
+    mask-image: linear-gradient(90deg, #000a, #0005 54%, #000a);
+  }
+  .opening .slope {
+    height: 53%;
+  }
+  #bookGuide .opening .land {
+    background-size: 120% auto;
+  }
+  .opening .orbitNode {
+    min-height: 28px;
+    padding: 2px 9px;
+  }
+}
+/* Feather the upper edge relative to the painted panorama, not the height of the phone. */
+#bookGuide .opening .landDepth {
+  mask-image: linear-gradient(
+    transparent calc(100% - min(31vw, 49%)),
+    #0009 calc(100% - min(13vw, 20%)),
+    black 99%
+  );
+}
+@media (max-width: 780px) {
+  #bookGuide .opening .landDepth {
+    mask-image: linear-gradient(transparent calc(100% - 37vw), #0009 calc(100% - 14vw), black);
+  }
+  .opening .coverActions .textAction {
+    background: var(--header);
+    padding-inline: 13px;
+    border-radius: 6px;
+  }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  #bookGuide[data-chapter='book'] {
+    grid-template-rows: minmax(430px, calc(100dvh - 78px)) auto;
+  }
+}

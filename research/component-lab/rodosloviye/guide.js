@@ -136,11 +136,12 @@ function enter(id, mode = '2d', extras = {}) {
   move({ id, mode, ring: false, atlas: false, kings: false, selectedKing: null, atlasPath: null, ...extras });
 }
 function cover() {
-  return `<div class="opening"><div class="landDepth" aria-hidden="true"><div class="land land-far"></div><div class="land land-mid"></div><div class="land land-near"></div><div class="landMist"></div></div>
+  const horizon = document.querySelector('#field > .depth').outerHTML.replaceAll('haze', 'bookHaze');
+  return `<div class="opening">${horizon}<div class="landDepth" aria-hidden="true"><div class="land land-far"></div><div class="land land-mid"></div><div class="land land-near"></div><div class="landMist"></div></div>
  <div class="overture"><div class="smallCaps"><i></i> Библейская родословная</div>
  <h1 tabindex="-1">От Адама <br>до Христа</h1>
  <p>Проследите путь от одной семьи к другой. Откройте имя, чтобы увидеть его место в родословии и прочитать стих.</p>
- <div class="coverActions"><button class="studyPrimary" data-go="tree">Открыть атлас ${glyph('next', 20)}</button>
+ <div class="coverActions"><button class="studyPrimary" data-go="tree">Древо 3D ${glyph('next', 20)}</button>
  <button class="textAction" data-go="line">${glyph('branch')} Схема 2D</button></div>
  </div>
  <div class="sky"><div class="skyAura" aria-hidden="true"></div><div class="orbit" tabindex="0" role="group" aria-label="Древо. Поверните его стрелками или проведите по кроне. Выберите имя для чтения."></div>

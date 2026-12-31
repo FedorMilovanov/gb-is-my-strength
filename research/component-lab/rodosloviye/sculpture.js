@@ -1942,6 +1942,36 @@ function familyKey(id, c) {
   );
 }
 
+// The same plinth and projected footprint are used on the opening spread and the tree.
+function mountGround(stage, model) {
+  const ground = model.mounds.map(() => {
+    const shadow = document.createElement('div');
+    shadow.className = 'ground';
+    stage.prepend(shadow);
+    return shadow;
+  });
+  return (project, scale, yScale, st, ct) => {
+    model.mounds.forEach(([mx, my, mz], i) => {
+      const level = my - 0.327;
+      const foot = project([mx, level, mz]);
+      const radius = (scale * 2.41) / (1 - foot.z / 23);
+      const flatten = Math.abs(st - (level * yScale * ct) / (23 - foot.z));
+      const wid = radius * 1.39,
+        high = radius * (flatten * 1.19 + 0.062);
+      ground[i].style.transform =
+        'translate(' +
+        (foot.x + radius * 0.05) +
+        'px,' +
+        (foot.y + radius * 0.018) +
+        'px) scale(' +
+        wid +
+        ',' +
+        high +
+        ')';
+      ground[i].style.opacity = String(clamp((flatten + 0.05) * 4, 0.16, 1));
+    });
+  };
+}
 function sculpture(stage, w, h, id, c, theme, pathIds = null) {
   const dark = theme === 'dark',
     tiny = w < 620;
@@ -2255,12 +2285,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     });
   }
   measureNames();
-  const ground = model.mounds.map(() => {
-    const shadow = document.createElement('div');
-    shadow.className = 'ground';
-    stage.prepend(shadow);
-    return shadow;
-  });
+  const contact = mountGround(stage, model);
   const compactCompare = counter && w <= 890 && h > 260;
   const reserved =
     counter && !compactCompare
@@ -2357,25 +2382,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       }
       scale /= fit;
     }
-    model.mounds.forEach(([mx, my, mz], i) => {
-      const level = my - 0.327;
-      const foot = project([mx, level, mz]);
-      const radius = (scale * 2.41) / (1 - foot.z / 23);
-      const flatten = Math.abs(st - (level * yScale * ct) / (23 - foot.z));
-      const wid = radius * 1.39,
-        high = radius * (flatten * 1.19 + 0.062);
-      ground[i].style.transform =
-        'translate(' +
-        (foot.x + radius * 0.05) +
-        'px,' +
-        (foot.y + radius * 0.018) +
-        'px) scale(' +
-        wid +
-        ',' +
-        high +
-        ')';
-      ground[i].style.opacity = String(clamp((flatten + 0.05) * 4, 0.16, 1));
-    });
+    contact(project, scale, yScale, st, ct);
     const focusTarget = hoverName || id || null;
     const focusPt = focusTarget ? model.points.find((m) => m.name === focusTarget)?.p || null : null;
     const pathVec = new Float32Array(48);
