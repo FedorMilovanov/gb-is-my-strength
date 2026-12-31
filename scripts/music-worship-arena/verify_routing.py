@@ -220,5 +220,66 @@ class RoutingContract(unittest.TestCase):
             self.assertFalse((Path(tmp) / 'public').exists())
 
 
+class MusicEdition(unittest.TestCase):
+    repo = Path(__file__).resolve().parents[2]
+    base = repo / 'music-worship-arena/music'
+    components = repo / 'src/components/music-native-preview'
+
+    def test_collections_and_local_navigation(self):
+        hub = (self.base / 'index.html').read_text(encoding="utf-8")
+        psalms = (self.base / 'psalms/index.html').read_text(encoding="utf-8")
+        self.assertEqual(hub.count('<a class="h-row__link"'), 7)
+        self.assertEqual(hub.count('aria-disabled="true"'), 4)
+        self.assertEqual(psalms.count('class="toc-row"'), 10)
+        for anchor in ('gimny', 'authors', 'russian-hymnody'):
+            self.assertIn(f'href="psalms/index.html#{anchor}"', hub)
+            self.assertIn(f'class="toc-row" href="#{anchor}"', psalms)
+        for rel in OVERVIEWS:
+            source = (self.base / rel).read_text(encoding="utf-8")
+            self.assertEqual(preview_html(source, rel)[0], source)
+            bind_canonical_theme_html(source, rel)
+            ids = re.findall(r'\sid="([^"]+)"', source)
+            self.assertEqual(len(ids), len(set(ids)), rel)
+            for anchor in re.findall(r'href="#([^"]+)"', source):
+                self.assertIn(anchor, ids, rel)
+        self.assertEqual(re.findall(r'Книга [IV]+ · Пс\. (\d+–\d+)', psalms),
+                         ["1–40", "41–71", "72–88", "89–105", "106–150"])
+        for wrong in ("Госполя", "антифональный параллелизм", "Октослов"):
+            self.assertNotIn(wrong, psalms)
+
+    def test_both_native_routes_excluded(self):
+        hub = (self.base / 'index.html').read_text(encoding="utf-8")
+        own = json.loads((self.repo / 'migration/page-ownership.json').read_text(encoding="utf-8"))["routes"]
+        frame = (self.components / 'MusicArticle.astro').read_text(encoding="utf-8")
+        self.assertIn('data-pagefind-ignore="all"', frame)
+        self.assertIn('name="robots" content="noindex, nofollow, noarchive"', frame)
+        self.assertEqual(frame.count("<SeriesReaderChrome "), 1)
+        for slug in ('iustin', 'veni-emmanuel'):
+            route = f'/music-native-preview/{slug}/'
+            source = f'src/pages/music-native-preview/{slug}/index.astro'
+            self.assertIn(f'href="{route}"', hub)
+            self.assertIn("<MusicArticle", (self.repo / source).read_text(encoding="utf-8"))
+            self.assertEqual(own[route], dict(owner='astro-noindex', source=source, status='build-only', risk=2))
+            profile = json.loads((self.repo / f'data/route-profiles/music-native-preview-{slug}.json').read_text(encoding='utf-8'))
+            self.assertEqual((profile['route'], profile['source'], profile['currentStatus']), (route, source, 'build-only'))
+            self.assertEqual(profile['publicationContract']['participatesIn'], [])
+
+    def test_veni_citations_toc_and_duration(self):
+        text = (self.components / "VeniArticleBody.astro").read_text(encoding="utf-8")
+        cfg = (self.components / "series/musicSeriesConfig.ts").read_text(encoding="utf-8")
+        anchors = re.findall(r'<h2 id="([^"]+)"', text)
+        self.assertEqual(len(anchors), 8)
+        self.assertEqual(anchors, re.findall(r"href:'#([^']+)'", cfg.split('[veniId]:')[1]))
+        self.assertEqual(text.count('class="demo-note"'), 1)
+        body = re.sub(r'<p class="demo-note">.*?</p>', '', text, flags=re.S)
+        count = len(re.findall(r'[^\W\d_]+', re.sub(r'<[^>]+>', ' ', body)))
+        self.assertEqual(count, 1247)
+        self.assertIn(f"export const veniMinutes = {(count + 179) // 180};", cfg)
+        self.assertNotRegex(text, r'<(audio|video|iframe|embed|object|img)\b')
+        for locator in ("bsb10261880?page=276", "bsb11374120?page=92", "Latin 10581", "Latin 17436",
+                        "thesaurushymnol02danigoog", "mediaevalhymnsse00neal", "baptist-volga.ru"):
+            self.assertIn(locator, text)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

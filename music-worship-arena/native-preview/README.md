@@ -1,3 +1,18 @@
+# MAX MUSIC · две статьи · 1 января 2027
+
+Ветка #2573 остаётся площадкой предпросмотра. Две статьи используют один компонент MusicArticle и штатный SeriesReaderChrome. Обзорные страницы, обе статьи и внутренняя галерея исключены из публичного выпуска. Проверка не даёт разрешения публиковать.
+
+- Файлы архива перенесены по [манифесту CANTUS](https://github.com/FedorMilovanov/gb-is-my-strength/blob/a295edb4e33f374dd933ebeef770031246c06b1a/music-worship-arena/native-preview/evidence/w26-integration/manifest.json) в `046037cde3c5bb638251c347e8545022d6f34bc0`. После переноса в обзорах исправлены подписи и ссылки. Контрольная версия статических файлов `4d1d23b038653eff56a958443e3186d004c00457`.
+- Иустин сохраняет текст и редакционную проверку W37. Второй материал, `/music-native-preview/veni-emmanuel/`, подготовлен по [передаче VCM](https://github.com/FedorMilovanov/video-channel-manager/blob/e91aa0e84ed88193680422be4333f0d1ee93178f/gb-handoff/veni-emmanuel-gb-article.mdx). [Исследовательское досье](https://github.com/FedorMilovanov/Research/blob/main/HYMNS_RESEARCH/RESEARCH/DOSSIER_PHOS-009_VENI_EMMANUEL.md) использовано для проверки спорных утверждений и указателей. Редакционная приёмка и разрешение на выпуск ещё не получены. Текст перевода Ясько, ноты и аудио не переносились. Изображение к статье уже было в отделе. Дата на странице относится к черновику.
+- Печать 1693 года указана по описанию Феннера и чтению страницы в досье, без заявления о первенстве. Перед выпуском нужна независимая сверка разворотов 1693, 1844 и 1878 годов, атрибуции русского перевода и прав на обложки. Путь напева к Хелмору остаётся неизвестным. Проверка статьи не снимает ограничений Research.
+- Запустите `python scripts/music-worship-arena/verify_routing.py` из дерева PR. Для браузерной проверки подготовьте отдельную чистую копию `e86fac109c7d6888d60c0e4c47925e387daf42ca` с установленными зависимостями из lock-файла. В этой версии запускайте `stage.py --disposable-checkout PATH` из дерева PR. Сценарий копирует только две статьи, их конфигурацию, профили и локальные ресурсы.
+- `verify.py PATH OUT NODE` проверяет 16 сочетаний статьи, браузера и ширины, в каждом три темы. `verify-navigation.py PATH OUT NODE PAGEFIND_CLI` отдельно проверяет переходы и контрольный поиск. Тесты архива запускаются с PATH и отдельными новыми каталогами. Для `verify-production-isolation.py` нужен полный каталог dist с Pagefind из дерева PR, без запуска stage в этом дереве.
+- Эти процедуры относятся к исторической основе PR. Проверка на актуальном main, общая интеграция Reader, редакторская и визуальная приёмка, источники иллюстраций и условия использования материалов остаются самостоятельными задачами.
+
+---
+
+## История предыдущих проверок (до двух статей)
+
 # W06 — Native Music Reader proof
 
 A **disposable local native Astro experiment**, not a production route. The checked-in files do not register or publish a route and do not alter any canonical Reader component. The earlier Arena preview remains intact.

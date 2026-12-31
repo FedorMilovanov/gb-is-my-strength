@@ -34,48 +34,55 @@ with log.open("w",encoding="utf-8") as f:
             for engine in ["chromium","webkit"]:
                 browser=getattr(pw,engine).launch(headless=True)
                 for w in [320,390,834,1440]:
-                    c=browser.new_context(viewport={"width":w,"height":900},reduced_motion="reduce")
-                    p=c.new_page();err=[];bad=[]
-                    p.on("pageerror",lambda e:err.append(str(e)))
-                    p.on("response",lambda r:bad.append([r.status,r.url.split(str(port))[-1]]) if r.status>=400 else None)
-                    p.goto(url,wait_until="load",timeout=30000)
-                    p.evaluate("document.fonts.ready")
-                    p.wait_for_timeout(600)
-                    state=p.evaluate("""() => ({
-                      width:innerWidth, scrollWidth:document.documentElement.scrollWidth,
-                      readingMinutes:document.body.dataset.gbs2PartMin,
-                      totalMinutes:document.body.dataset.gbs2TotalMin,
-                      readingCaption:document.querySelector('.article-byline')?.textContent.includes('6 мин чтения'),
-                      h1:document.querySelectorAll('h1').length, engine:document.querySelector('[data-reader-engine]')?.getAttribute('data-reader-engine'),
-                      theme:document.documentElement.getAttribute('data-reader-theme'),
-                      prefs:!!window.GBReaderPreferences,state:!!window.GBReaderState,favorite:!!window.GBFavoriteStore,
-                      preview:!!window.GBMusicPreview,
-                      heads:[...document.querySelectorAll('#article-content h2[id],#article-content h3[id]')].map(e=>e.id),
-                      railPaint:getComputedStyle(document.querySelector(".gbs-rail")).backgroundImage, rail:!!document.querySelector('[data-reader-integrated-rail="series"]'),
-                      toc:[...document.querySelectorAll('#gbs2Toc a[href^="#"]')].map(e=>[e.getAttribute('href'),!!document.getElementById(e.getAttribute('href').slice(1))]),
-                      brokenImages:[...document.images].filter(e=>e.src&&e.complete&&e.naturalWidth===0).map(e=>e.src),
-                      controls:[...document.querySelectorAll('[data-fc-action],#railSettingsBtn')].map(e=>e.getAttribute('aria-label')).filter(Boolean).slice(0,20),
-                    })""")
-                    p.screenshot(path=str(OUT/f"{engine}-{w}-light.png"),animations="disabled")
-                    item={"engine":engine,"width":w,"state":state,"errors":err[:],"bad":bad[:]}
-                    item["pass"]=state["engine"]=="series" and state["h1"]==1 and state["scrollWidth"]<=w+1 and state["prefs"] and state["state"] and state["favorite"] and not state["preview"] and len(state["heads"])==8 and state["rail"] and "rgb(19, 27, 46)" in state["railPaint"] and all(x[1] for x in state["toc"]) and not err and not bad and not state["brokenImages"] and state["readingMinutes"]=="6" and state["totalMinutes"]=="6" and state["readingCaption"]
-                    print(json.dumps(item,ensure_ascii=True),flush=True);results.append(item)
-                    if state["prefs"]:
-                        p.evaluate("window.GBReaderPreferences.setTheme('dark',{source:'native-music-qa'})")
-                        p.wait_for_timeout(250)
-                        p.screenshot(path=str(OUT/f"{engine}-{w}-dark.png"),animations="disabled")
-                        theme=p.evaluate("document.documentElement.getAttribute('data-reader-theme')")
-                        paint=p.locator(".gbs-rail").evaluate("(el)=>getComputedStyle(el).backgroundImage")
-                        item["darkTheme"]=theme
-                        item["darkRailPaint"]=paint
-                        item["pass"]=item["pass"] and theme=="dark" and "rgb(10, 16, 29)" in paint
-                        p.evaluate("window.GBReaderPreferences.setTheme('sepia',{source:'native-music-qa'})")
-                        p.wait_for_timeout(200)
-                        sepia=p.evaluate("document.documentElement.getAttribute('data-reader-theme')")
-                        item["sepiaTheme"]=sepia
-                        item["pass"]=item["pass"] and sepia=="sepia"
-                        print("THEMES",engine,w,theme,paint,sepia,"PASS",item["pass"],flush=True)
-                    c.close()
+                    for slug, minutes, done, headline in (
+                        ("iustin", "6", "0", "Иустин Мученик: богослужение и гимны II века"),
+                        ("veni-emmanuel", "7", "6", "Приди, приди, Эммануил"),
+                    ):
+                        c=browser.new_context(viewport={"width":w,"height":900},reduced_motion="reduce")
+                        p=c.new_page();err=[];bad=[]
+                        p.on("pageerror",lambda e:err.append(str(e)))
+                        p.on("response",lambda r:bad.append([r.status,r.url.split(str(port))[-1]]) if r.status>=400 else None)
+                        p.goto(url.replace("/iustin/", f"/{slug}/"),wait_until="load",timeout=30000)
+                        p.evaluate("document.fonts.ready")
+                        p.wait_for_timeout(600)
+                        state=p.evaluate("""() => ({
+                          width:innerWidth, scrollWidth:document.documentElement.scrollWidth,
+                          readingMinutes:document.body.dataset.gbs2PartMin,
+                          totalMinutes:document.body.dataset.gbs2TotalMin,
+                          readingCaption:document.querySelector('.article-byline')?.textContent.includes(document.body.dataset.gbs2PartMin+' мин чтения'),
+                          headline:document.querySelector("h1")?.textContent.trim(),
+                          private:document.querySelector('meta[name=robots]')?.content.includes("noindex") && document.body.dataset.pagefindIgnore==="all",
+                          done:document.body.dataset.gbs2DoneMin,
+                          h1:document.querySelectorAll('h1').length, engine:document.querySelector('[data-reader-engine]')?.getAttribute('data-reader-engine'),
+                          theme:document.documentElement.getAttribute('data-reader-theme'),
+                          prefs:!!window.GBReaderPreferences,state:!!window.GBReaderState,favorite:!!window.GBFavoriteStore,
+                          preview:!!window.GBMusicPreview,
+                          heads:[...document.querySelectorAll('#article-content h2[id],#article-content h3[id]')].map(e=>e.id),
+                          railPaint:getComputedStyle(document.querySelector(".gbs-rail")).backgroundImage, rail:!!document.querySelector('[data-reader-integrated-rail="series"]'),
+                          toc:[...document.querySelectorAll('#gbs2Toc a[href^="#"]')].map(e=>[e.getAttribute('href'),!!document.getElementById(e.getAttribute('href').slice(1))]),
+                          brokenImages:[...document.images].filter(e=>e.src&&e.complete&&e.naturalWidth===0).map(e=>e.src),
+                          controls:[...document.querySelectorAll('[data-fc-action],#railSettingsBtn')].map(e=>e.getAttribute('aria-label')).filter(Boolean).slice(0,20),
+                        })""")
+                        p.screenshot(path=str(OUT/f"{slug}-{engine}-{w}-light.png"),animations="disabled")
+                        item={"slug":slug,"engine":engine,"width":w,"state":state,"errors":err[:],"bad":bad[:]}
+                        item["pass"]=state["engine"]=="series" and state["h1"]==1 and state["scrollWidth"]<=w+1 and state["prefs"] and state["state"] and state["favorite"] and not state["preview"] and len(state["heads"])==8 and state["rail"] and "rgb(19, 27, 46)" in state["railPaint"] and all(x[1] for x in state["toc"]) and not err and not bad and not state["brokenImages"] and state["readingMinutes"]==minutes and state["totalMinutes"]=="13" and state["done"]==done and state["private"] and state["headline"]==headline and len(state["toc"])==8 and state["readingCaption"]
+                        print(json.dumps(item,ensure_ascii=True),flush=True);results.append(item)
+                        if state["prefs"]:
+                            p.evaluate("window.GBReaderPreferences.setTheme('dark',{source:'native-music-qa'})")
+                            p.wait_for_timeout(250)
+                            p.screenshot(path=str(OUT/f"{slug}-{engine}-{w}-dark.png"),animations="disabled")
+                            theme=p.evaluate("document.documentElement.getAttribute('data-reader-theme')")
+                            paint=p.locator(".gbs-rail").evaluate("(el)=>getComputedStyle(el).backgroundImage")
+                            item["darkTheme"]=theme
+                            item["darkRailPaint"]=paint
+                            item["pass"]=item["pass"] and theme=="dark" and "rgb(10, 16, 29)" in paint
+                            p.evaluate("window.GBReaderPreferences.setTheme('sepia',{source:'native-music-qa'})")
+                            p.wait_for_timeout(200)
+                            sepia=p.evaluate("document.documentElement.getAttribute('data-reader-theme')")
+                            item["sepiaTheme"]=sepia
+                            item["pass"]=item["pass"] and sepia=="sepia"
+                            print("THEMES",engine,w,theme,paint,sepia,"PASS",item["pass"],flush=True)
+                        c.close()
                 browser.close()
         (OUT/"report.json").write_text(json.dumps(results,indent=2,ensure_ascii=False),encoding="utf-8")
         print("REPORT",sum(x["pass"] for x in results),len(results),str(OUT),flush=True)

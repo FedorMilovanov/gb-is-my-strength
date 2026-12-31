@@ -14,7 +14,7 @@ if len(sys.argv) != 5:
 R, OUT, NODE, CLI = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
 MAIN = "e86fac109c7d6888d60c0e4c47925e387daf42ca"
-CANTUS_SOURCE = "f7fc730fad5bcc09cb655f5fcb380b9a5e807a9c"
+CANTUS_SOURCE = "4d1d23b038653eff56a958443e3186d004c00457"
 HUB = "/music-worship-arena/music/"
 ARTICLE = "/music-native-preview/iustin/"
 OLD_KEY = "gb:arena:music:preferences:v1"
@@ -43,6 +43,10 @@ def record(check, ok, **kw):
 assert subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=R, text=True).strip() == MAIN
 for path in [
     "src/pages/music-native-preview/iustin/index.astro",
+    "src/pages/music-native-preview/veni-emmanuel/index.astro",
+    "src/components/music-native-preview/MusicArticle.astro",
+    "src/components/music-native-preview/VeniArticleBody.astro",
+    "data/route-profiles/music-native-preview-veni-emmanuel.json",
     "src/pages/music-native-preview/iustin/series-cantus.css",
     "src/components/music-native-preview/IustinArticleBody.astro",
     "src/components/music-native-preview/series/musicSeriesConfig.ts",
@@ -112,7 +116,7 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
             raise RuntimeError("No HTTP 200")
         print("HTTP 200", flush=True)
 
-        for route in paths + [ARTICLE]:
+        for route in paths + [ARTICLE, "/music-native-preview/veni-emmanuel/"]:
             target = snapshot / (route.lstrip("/") + ("index.html" if route.endswith("/") else ""))
             target.parent.mkdir(parents=True, exist_ok=True)
             with urllib.request.urlopen(base + route, timeout=15) as res:
@@ -302,7 +306,7 @@ if proc.returncode == 0:
                 found = page.evaluate("""async()=> {
                   const pf=await import('/pagefind/pagefind.js');
                   let out={};
-                  for(const q of ['квазипсалмоконтроль','Иустин','Псалтирь','богослужение']) {
+                  for(const q of ['квазипсалмоконтроль','Иустин','Эммануил','Псалтирь','богослужение']) {
                     const r=await pf.search(q);
                     out[q]=await Promise.all(r.results.map(async x=>(await x.data()).url));
                   }

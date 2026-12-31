@@ -7,7 +7,11 @@
 
 ---
 
-## Current operating instructions (W25, 2026-12-17)
+## MAX MUSIC · 1 января 2027
+
+Действуют [порядок проверки двух статей и границы предпросмотра](native-preview/README.md) и [реестр иллюстраций](ASSET-PROVENANCE.md). Для читателя открыты семь направлений в предпросмотре, включая три подборки. Ещё четыре готовятся. У отдела два нативных материала, три обзорные страницы и техническая галерея. Все шесть маршрутов имеют статус build-only. Карточка «Приди, приди, Эммануил» ведёт на `/music-native-preview/veni-emmanuel/` из общего указателя и Псалтири. Общий Reader и публикация в этой работе не меняются.
+
+## Historical operating instructions (W25, 2026-12-17)
 
 This section supersedes older routing, storage, Preview-port, and publication instructions below. The numbered sections are preserved as historical development records; they must not be used as current execution instructions.
 

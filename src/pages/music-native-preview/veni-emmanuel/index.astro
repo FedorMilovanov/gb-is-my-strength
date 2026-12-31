@@ -1,0 +1,17 @@
+---
+import MusicArticle from '@/components/music-native-preview/MusicArticle.astro';
+import VeniArticleBody from '@/components/music-native-preview/VeniArticleBody.astro';
+import { veniId as pageId } from '@/components/music-native-preview/series/musicSeriesConfig';
+import '../iustin/series-cantus.css';
+---
+<MusicArticle
+  pageId={pageId}
+  section="История гимна · Адвент"
+  description="Почему в рождественском гимне звучит имя Израиля, что изменилось в припеве и как в историю напева вошла книга для погребальных процессий."
+  coverAlt="Художественная иллюстрация к истории гимна"
+  width={1408}
+  date="2027-01-01"
+  dateLabel="1 января 2027"
+>
+  <VeniArticleBody/>
+</MusicArticle>

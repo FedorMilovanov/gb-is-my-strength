@@ -705,6 +705,12 @@
       "risk": 2,
       "status": "build-only"
     },
+    "/music-native-preview/veni-emmanuel/": {
+      "owner": "astro-noindex",
+      "source": "src/pages/music-native-preview/veni-emmanuel/index.astro",
+      "risk": 2,
+      "status": "build-only"
+    },
     "/music-worship-arena/": {
       "owner": "legacy",
       "source": "music-worship-arena/index.html",
