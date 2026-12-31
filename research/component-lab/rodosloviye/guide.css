@@ -989,6 +989,11 @@
 .missingKings:before {
   height: 0;
 }
+.missingKings:after,
+.missingKings:before,
+.regalWire:before {
+  pointer-events: none;
+}
 .missingKings:after {
   content: '';
   border-inline: 1px solid var(--line);

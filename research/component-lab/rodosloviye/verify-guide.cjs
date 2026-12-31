@@ -174,8 +174,23 @@ async function check(browser, [label, width, height, colorScheme]) {
   await click('[data-answer="1"]');
   await see('.response .verse');
   await click('[data-answer="0"]');
+  await capture('12c-recall');
   assert.match(await l('.response').innerText(), /Верно/);
   await click('[data-reigns]');
+  await l('.missingKings').scrollIntoViewIfNeeded();
+  assert(
+    await page.locator('.missingKings .regal').evaluateAll(
+      (nodes) =>
+        nodes.length === 3 &&
+        nodes.every((el) => {
+          const { x, y, width, height } = el.getBoundingClientRect();
+          return [0.25, 0.5, 0.75].every((f) =>
+            el.contains(document.elementFromPoint(x + width / 2, y + f * height)),
+          );
+        }),
+    ),
+    'ornamental wires must not block any king',
+  );
   await click('[data-regal=joash-judah]');
   await see('#reader[data-name="king:joash-judah"]');
   await capture('13-joash');
