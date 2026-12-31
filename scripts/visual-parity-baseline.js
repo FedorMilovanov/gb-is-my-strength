@@ -11,6 +11,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { resolveRoutePolicy, validateAuthority } = require('./lib/visual-parity-authority.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const ROOT_PREFIX = `${ROOT}${path.sep}`;
@@ -99,11 +100,6 @@ function flatten(summary, requestedRoutes = null) {
   return out;
 }
 
-function routeMode(baseline, route) {
-  const policy = baseline.routeModes?.[route];
-  return policy?.mode || 'legacy-diff';
-}
-
 function validateGuardPath(route, guard) {
   if (typeof guard !== 'string' || !guard.trim()) return `${route}: native-contract guard must be a non-empty repository path`;
   if (path.isAbsolute(guard)) return `${route}: native-contract guard must be repository-relative: ${guard}`;
@@ -187,16 +183,29 @@ if (!existing) {
   process.exit(2);
 }
 
-const problems = validateRouteModes(existing);
+// Share the production authority resolver, including its guard validation.
+// A historical pixel entry alone must never reassign ownership to legacy HTML.
+const policyInput = {
+  root: ROOT,
+  ownership: loadJson(path.join(ROOT, 'migration/page-ownership.json'), null),
+  authority: loadJson(path.join(ROOT, 'data/visual-parity-authority.json'), null),
+  baseline: existing,
+};
+if (!Object.keys(policyInput.ownership?.routes || {}).length || !policyInput.authority) {
+  console.error('❌ missing visual parity authority or route inventory');
+  process.exit(2);
+}
+const problems = [...validateRouteModes(existing), ...validateAuthority(policyInput).problems];
+if (problems.length) {
+  problems.forEach(problem => console.error(`❌ ${problem}`));
+  process.exit(1);
+}
 const tol = Number.isFinite(existing.tolerancePct) ? existing.tolerancePct : TOLERANCE_PCT;
 
 for (const [route, viewports] of Object.entries(current)) {
-  const mode = routeMode(existing, route);
-  if (!ALLOWED_MODES.has(mode)) continue;
-
-  if (mode === 'native-contract') {
-    const policy = existing.routeModes[route];
-    console.log(`✅ ${route}: native-contract; legacy diff is diagnostic only (${policy.requiredGuards.join(', ')})`);
+  const { mode, requiredGuards } = resolveRoutePolicy({ ...policyInput, route });
+  if (mode === 'native-contract' || mode === 'built-app-contract') {
+    console.log(`ℹ️ ${route}: ${mode}; legacy diff is diagnostic only (${requiredGuards.join(', ')})`);
     continue;
   }
 

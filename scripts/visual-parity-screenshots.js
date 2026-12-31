@@ -2,11 +2,8 @@
 /**
  * visual-parity-screenshots.js — pixel-level Astro→legacy visual parity gate.
  *
- * Why this exists (РЕФАКТОРИНГ 5.0 Phase 5, AGENTS-r248):
- *   r244 (2026-06-19) emergency rollback proved that DOM marker / H1 / word-count
- *   parity is NOT visual parity. Owner doctrine: «H1/H2 одинаковые + визуал
- *   сломан = 0% visual parity». Before any shadow-wrap → native Astro promotion
- *   the route MUST pass real screenshot diff at desktop + mobile.
+ * The ownership registry determines whether legacy pixels are authoritative.
+ * --warn-only records the first valid comparison. Capture errors always block.
  *
  * What it does:
  *  1. Spawns two static HTTP servers — one for the legacy artifact (default `.`)
@@ -22,12 +19,7 @@
  *   node scripts/visual-parity-screenshots.js                  # all baseline routes
  *   node scripts/visual-parity-screenshots.js --routes /about/ # pilot subset
  *   node scripts/visual-parity-screenshots.js --threshold 0.5  # stricter (0.5%)
- *   node scripts/visual-parity-screenshots.js --warn-only      # don't fail CI
- *
- * Production rule: this gate is REQUIRED for any `status: shadow-wrap →
- * production-native` promotion of an Astro route. See
- * docs/refactor-2026/REFACTORING_5_0_PLAN.md §Phase 5 and
- * docs/refactor-2026/REFACTORING_5_0_PIXEL_DIFF_GUARD_2026-06-20.md.
+ *   node scripts/visual-parity-screenshots.js --warn-only      # diagnostic pixels
  */
 'use strict';
 
@@ -59,8 +51,8 @@ const DIST_DIR = path.resolve(ROOT, arg('--dist', 'dist'));
 const OUT_DIR = path.resolve(ROOT, arg('--out', 'reports/visual-parity'));
 // Ensure report dir exists before any async work so writeSummary() never fails.
 if (require.main === module) fs.mkdirSync(OUT_DIR, { recursive: true });
-const THRESHOLD_PCT = parseFloat(arg('--threshold', '1.0'));
-const PIXEL_THRESHOLD = parseFloat(arg('--pixel-threshold', '0.1'));
+const THRESHOLD_PCT = Number(arg('--threshold', '1.0'));
+const PIXEL_THRESHOLD = Number(arg('--pixel-threshold', '0.1'));
 const WARN_ONLY = flag('--warn-only');
 const FULL_PAGE = !flag('--first-fold-only');
 const ROUTES_ARG = arg('--routes', '');
@@ -370,9 +362,12 @@ async function validateMediaCaptureState(page, route, before, fullPage = FULL_PA
 async function screenshot(page, baseUrl, route, viewport, outFile) {
   await page.setViewportSize({ width: viewport.width, height: viewport.height });
   const url = baseUrl.replace(/\/$/, '') + route;
-  await page.goto(url, { waitUntil: 'networkidle', timeout: 30_000 }).catch((e) => {
+  const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 30_000 }).catch((e) => {
     throw new Error(`goto ${url} failed: ${e.message}`);
   });
+  if (response?.status() !== 200) {
+    throw new Error(`${path.basename(outFile)}: HTTP ${response?.status() ?? 'no response'} at ${url}`);
+  }
   // Eager scheduling is capture setup, not a repair of missing product URLs.
   // Never synthesize src/srcset from data attributes: the real runtime owns them.
   await page.evaluate(() => {
@@ -415,7 +410,7 @@ async function screenshot(page, baseUrl, route, viewport, outFile) {
 }
 
 // Select first; publish once. A failed publication must never retain a best verdict.
-async function captureBestPair(files, maxAttempts, threshold, captureAttempt, io = fs) {
+async function captureBestPair(files, maxAttempts, threshold, captureAttempt, io = fs, diagnostic = false) {
   let scratch;
   try {
     for (const file of files) io.rmSync(file, { force: true });
@@ -423,7 +418,9 @@ async function captureBestPair(files, maxAttempts, threshold, captureAttempt, io
     let best = null;
     let chosenFiles = null;
     let lastError = null;
+    let attempts = 0;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      attempts++;
       const attemptDir = path.join(scratch, String(attempt));
       io.mkdirSync(attemptDir);
       const candidateFiles = files.map(file => path.join(attemptDir, path.basename(file)));
@@ -433,16 +430,16 @@ async function captureBestPair(files, maxAttempts, threshold, captureAttempt, io
           throw new Error('invalid capture diff percentage');
         }
         if (!best || d.diffPct < best.diffPct) {
-          best = { ...d, attempts: attempt };
+          best = { ...d, selectedAttempt: attempt };
           chosenFiles = candidateFiles;
         }
-        if (d.diffPct <= threshold) break;
+        if (diagnostic || d.diffPct <= threshold) break;
       } catch (error) { lastError = error; }
     }
     if (!best) throw lastError || new Error('screenshot failed');
     for (const [index, file] of files.entries()) io.copyFileSync(chosenFiles[index], file);
     io.rmSync(scratch, { recursive: true, force: true });
-    return best;
+    return { ...best, attempts };
   } catch (error) {
     const cleanupErrors = [];
     for (const file of files) {
@@ -484,6 +481,7 @@ function diffPng(aFile, bFile, diffFile) {
     width, height,
     legacyWidth: a.width, legacyHeight: a.height,
     distWidth: b.width, distHeight: b.height,
+    distCoveragePct: 100 * width * height / (b.width * b.height),
     mismatchedPixels: mismatched,
     diffPct: pct,
   };
@@ -492,7 +490,7 @@ function diffPng(aFile, bFile, diffFile) {
 
 /**
  * Read-only production home snapshots for visual review.
- * Runs only on the dedicated audit PR or manual Visual Parity workflow dispatch.
+ * Runs on manual Visual Parity workflow dispatch from main.
  * Does not change local baseline, production, or the owner's interactive browser.
  */
 async function captureLiveHomeMatrix(browser) {
@@ -587,16 +585,20 @@ async function captureLiveHomeMatrix(browser) {
 
 // ---------- ensure summary written even on fatal ----------
 function writeSummary(OUT_DIR, summary) {
-  try {
-    fs.mkdirSync(OUT_DIR, { recursive: true });
-    fs.writeFileSync(path.join(OUT_DIR, 'summary.json'), JSON.stringify(summary, null, 2));
-  } catch (_) {}
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  fs.writeFileSync(path.join(OUT_DIR, 'summary.json'), JSON.stringify(summary, null, 2));
 }
 
 module.exports = { captureBestPair, primeRevealObservers, settleRevealState, validateRevealCaptureState, settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState, settleMediaCaptureState, validateMediaCaptureState };
 
 // ---------- main ----------
 if (require.main === module) (async () => {
+  if (!(THRESHOLD_PCT >= 0 && THRESHOLD_PCT <= 100 && PIXEL_THRESHOLD >= 0 && PIXEL_THRESHOLD <= 1)) {
+    throw new Error('Invalid diff threshold (0–100%) or pixel threshold (0–1)');
+  }
+  if (!ROUTES.length || new Set(ROUTES.map(routeSlug)).size !== ROUTES.length) {
+    throw new Error('Expected non-empty routes with unique screenshot directories');
+  }
   ({ default: pixelmatch } = await import('pixelmatch'));
   console.log(`[visual-parity] Starting at ${new Date().toISOString()}`);
   console.log(`[visual-parity] Node ${process.version}, cwd ${process.cwd()}`);
@@ -647,7 +649,7 @@ if (require.main === module) (async () => {
   }
 
   const summary = { startedAt: new Date().toISOString(), threshold: THRESHOLD_PCT, requestedRoutes: ROUTES, routes: [] };
-  let failed = 0;
+  let aboveThreshold = 0;
   let captureFailed = 0;
 
   if (chromiumFailed) {
@@ -664,19 +666,6 @@ if (require.main === module) (async () => {
   const distServer2 = distServer;
   const legacyUrl = `http://127.0.0.1:${port(legacyServer2)}`;
   const distUrl = `http://127.0.0.1:${port(distServer2)}`;
-
-  // Audit PR: capture current live Home only; skip unrelated legacy/dist comparisons.
-  if (process.env.GITHUB_HEAD_REF === 'audit/live-home-visual-20261109') {
-    await captureLiveHomeMatrix(browser);
-    await context.close();
-    await browser.close();
-    legacyServer2.close(); distServer2.close();
-    summary.finishedAt = new Date().toISOString();
-    summary.failed = 0;
-    summary.liveHomeOnly = true;
-    writeSummary(OUT_DIR, summary);
-    return;
-  }
 
   for (const route of ROUTES) {
     const slug = routeSlug(route);
@@ -701,30 +690,28 @@ if (require.main === module) (async () => {
             if (legacyPage) await legacyPage.close().catch(() => {});
             if (distPage) await distPage.close().catch(() => {});
           }
-        });
+        }, fs, WARN_ONLY);
       } catch (error) {
-        failed++;
         captureFailed++;
         const errMsg = `ERROR: ${error.message}`;
         if (!QUIET) console.log(`❌ ${route} ${vp.name}: ${errMsg}`);
         routeResult.viewports[vp.name] = { pass: false, error: errMsg };
         continue;
       }
-      const pass = best.diffPct <= THRESHOLD_PCT;
-      if (!pass) failed++;
+      const withinThreshold = best.diffPct <= THRESHOLD_PCT;
+      if (!withinThreshold) aboveThreshold++;
       if (!QUIET) {
-        const icon = pass ? '✅' : '❌';
-        const att = best.attempts && best.attempts > 1 ? ` (best of ${best.attempts} attempts)` : '';
+        const icon = WARN_ONLY ? 'ℹ️' : withinThreshold ? '✅' : '❌';
+        const att = best.attempts > 1 ? ` (selected ${best.selectedAttempt} of ${best.attempts} attempts)` : '';
         console.log(`${icon} ${route} ${vp.name}: diff=${best.diffPct.toFixed(3)}% (legacy ${best.legacyWidth}x${best.legacyHeight} vs dist ${best.distWidth}x${best.distHeight})${att}`);
       }
-      routeResult.viewports[vp.name] = { pass, ...best };
+      routeResult.viewports[vp.name] = { pass: WARN_ONLY || withinThreshold, withinThreshold, ...best };
     }
     summary.routes.push(routeResult);
   }
 
   // GitHub-hosted CI only. Manual dispatch remains opt-in; regular PRs do no live capture.
-  if (process.env.GITHUB_HEAD_REF === 'audit/live-home-visual-20261109' ||
-      (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' && process.env.GITHUB_REF === 'refs/heads/main')) {
+  if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' && process.env.GITHUB_REF === 'refs/heads/main') {
     await captureLiveHomeMatrix(browser);
   }
 
@@ -732,19 +719,20 @@ if (require.main === module) (async () => {
   legacyServer2.close(); distServer2.close();
 
   summary.finishedAt = new Date().toISOString();
-  summary.failed = failed;
+  summary.diagnostic = WARN_ONLY;
+  summary.aboveThreshold = aboveThreshold;
+  summary.failed = captureFailed + (WARN_ONLY ? 0 : aboveThreshold);
   summary.captureFailed = captureFailed;
   writeSummary(OUT_DIR, summary);
 
   if (!QUIET) {
     console.log('');
-    if (failed === 0) console.log(`✅ visual parity OK: ${ROUTES.length} route(s) × ${VIEWPORTS.length} viewport(s) at ≤${THRESHOLD_PCT}%`);
-    else console.log(`❌ visual parity FAILED for ${failed} pair(s) (legacy vs dist). See ${path.relative(ROOT, OUT_DIR)}/`);
+    console.log(`Legacy vs dist (${WARN_ONLY ? 'diagnostic' : 'strict'}): ${aboveThreshold} pair(s) above ${THRESHOLD_PCT}%, ${captureFailed} capture error(s). See ${path.relative(ROOT, OUT_DIR)}/`);
   }
 
   // Diagnostic pixel differences may warn; missing/invalid capture evidence may not.
   if (captureFailed > 0) process.exit(2);
-  if (failed > 0 && !WARN_ONLY) process.exit(1);
+  if (aboveThreshold > 0 && !WARN_ONLY) process.exit(1);
 })().catch((e) => {
   console.error('FATAL', e);
   try { writeSummary(OUT_DIR, { error: String(e), startedAt: new Date().toISOString(), routes: [] }); } catch (_) {}
