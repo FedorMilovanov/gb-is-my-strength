@@ -68,6 +68,8 @@ function savePlace() {
   if (page) {
     page.scroll = guide.scrollTop;
     page.column = guide.querySelector('.studyRead')?.scrollTop || 0;
+    page.balanceOpen = !!guide.querySelector('.familyBalance details[open]');
+    page.balanceIndex = [...guide.querySelectorAll('.balanceDetails button')].indexOf(document.activeElement);
     page.checkOpen = !!guide.querySelector('.selfCheck')?.open;
     writePlace();
   }
@@ -157,11 +159,11 @@ function cover() {
      'Правления от Саула и Давида до плена',
    ],
    [
-     'data-guide="explore"',
-     '<span class="folioArt" aria-hidden="true" style="--column:0%"></span>',
-     'Пять измерений',
-     'Карта и эпохи',
-     'Пути патриархов, годы, матери и народы',
+     'data-guide="explore" data-compare',
+     portrait('abram', 77),
+     'Люди и время',
+     'Сравнить семьи',
+     'Годы жизни, родство и современники',
    ],
    [
      'data-go="gospelTree"',
@@ -243,6 +245,11 @@ function displayGuide(focus = false) {
   const box = guide.querySelector('.orbit');
   if (box) orbit = orbitMount(box, page.name, page);
   if (focus) guide.querySelector('h1').focus(focusOptions);
+  const details = guide.querySelector('.familyBalance details');
+  if (details && page.balanceOpen) {
+    details.open = true;
+    details.querySelectorAll('.balanceDetails button')[page.balanceIndex]?.focus(focusOptions);
+  }
   guide.scrollTop = page.scroll || 0;
   const read = guide.querySelector('.studyRead');
   if (read) read.scrollTop = page.column || 0;
@@ -330,7 +337,7 @@ guide.addEventListener('click', (e) => {
   if (!b) return;
   e.stopPropagation();
   const d = b.dataset;
-  if (d.guide) return begin(d.guide, true, d.from);
+  if (d.guide) return begin(d.guide, true, d.from, 'compare' in d ? { d: 'time' } : {});
   if (d.x) return explore.change(d.x, d.val, b);
   if ('back' in d) return returnFromChapter();
   if (d.enter) return enter(d.enter, d.dimension || (page.name === 'book' ? '3d' : '2d'));

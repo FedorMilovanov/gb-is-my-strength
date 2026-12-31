@@ -1122,3 +1122,908 @@ i.xm-area {
   gap: 8px;
   min-height: 32px;
 }
+/* Two names on a shared scale. Labels always remain outside the ink. */
+.xSpread.timeSpread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 86px);
+}
+.timeSpread .xNotes {
+  position: relative;
+  top: 0;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.timeSpread .x-time {
+  display: block;
+  padding-left: clamp(16px, 3vw, 58px);
+  border-left: 1px solid var(--rule);
+}
+.xBody:has(.timeSpread) .xTitle h1 {
+  max-width: none;
+}
+.timeSpread .xBar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.timeSpread select {
+  width: 100%;
+  height: 44px;
+}
+.timeSpread .xDuet,
+.xPrint .xDuet {
+  margin: 16px 0;
+  background: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.timeSpread .xDuet button,
+.xPrint .xDuet button {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+}
+.xDuet small,
+.eraNames small,
+.eraHead span,
+.pairRoles small {
+  display: block;
+  font: 500 12px/1.48 var(--ui);
+  color: var(--muted);
+}
+.xDuet button span {
+  min-width: 0;
+}
+.xDuet button span b {
+  font: 600 clamp(18px, 1.65vw, 28px) / 1.1 var(--display);
+}
+.xDuet button:hover b {
+  text-decoration: underline;
+}
+.lifeFact,
+.lifeYear,
+.lifeDates,
+.lifeRow > div:first-child,
+.eraHead,
+.familyHeads,
+.eraActions {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.lifeFact {
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--green);
+  font: 600 14px var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.lifeFact strong {
+  font: 600 clamp(24px, 2.4vw, 38px) / 1.12 var(--display);
+}
+.lifeScale {
+  position: relative;
+  margin: 0 10px;
+  padding-bottom: 30px;
+  isolation: isolate;
+}
+.lifeBand {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0 45px;
+  min-width: 1px;
+  border-inline: 1px solid var(--line);
+  background: repeating-linear-gradient(120deg, transparent 0 4px, var(--rule) 4px 5px);
+  opacity: 0.64;
+}
+.lifeBand.lifeGap {
+  background: var(--shade);
+  border-inline-style: dotted;
+}
+.lifeRow > div:first-child {
+  font: 500 13px var(--ui);
+  padding: 6px 0 7px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.lifeRow b {
+  font: 600 16px var(--serif);
+  color: var(--ink);
+}
+.lifeTrack {
+  height: 13px;
+  border-block: 1px solid var(--rule);
+  position: relative;
+  background: var(--shade);
+  margin-bottom: 6px;
+}
+.lifeTrack i {
+  position: absolute;
+  inset-block: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--green) 61%,
+    color-mix(in srgb, var(--green), var(--header) 28%)
+  );
+  border-inline: 2px solid var(--green);
+}
+.lifeRow + .lifeRow i {
+  background: linear-gradient(to bottom, var(--line) 61%, color-mix(in srgb, var(--line), var(--header) 32%));
+  border-color: var(--gold);
+}
+.lifeTicks {
+  height: 10px;
+  position: relative;
+  margin-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.lifeTicks i {
+  height: 4px;
+  width: 1px;
+  background: var(--rule);
+  position: absolute;
+}
+.lifeTicks i:nth-child(5n + 1) {
+  height: 8px;
+  background: var(--muted);
+}
+.lifeDates {
+  color: var(--muted);
+  font: 500 12px var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.lifeNeedle {
+  position: absolute;
+  inset: 0 auto 49px var(--cursor);
+  z-index: -1;
+  border-left: 1px dashed var(--wine);
+}
+.lifeNeedle:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: var(--wine);
+}
+.lifeScale input {
+  position: absolute;
+  bottom: -5px;
+  height: 40px;
+  width: calc(100% + 16px);
+  left: -8px;
+  margin: 0;
+  accent-color: var(--green);
+  cursor: ew-resize;
+}
+.lifeYear {
+  justify-content: flex-start;
+  align-items: center;
+  font: 500 13px var(--ui);
+  color: var(--muted);
+}
+.lifeYear output {
+  font: 600 25px var(--display);
+  color: var(--green);
+}
+.lifeYear button {
+  margin-left: auto;
+  color: var(--green);
+  font: 600 12px var(--ui);
+  min-height: 40px;
+}
+.timeSpread .xNotes p.xFine,
+.xPrint p.xFine {
+  font: 400 12px/1.5 var(--ui);
+  margin: 7px 0 13px;
+  color: var(--muted);
+}
+.pairRoles {
+  font: 500 15px/1.5 var(--serif);
+  margin-bottom: 10px;
+}
+.pairRoles small {
+  display: inline;
+  margin-left: 6px;
+}
+.timeSpread .xPair {
+  margin: 10px 0 18px;
+}
+.familyBalance {
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+.familyBalance h2,
+.eraHead h2,
+.xBody .familyBalance h2,
+.xBody .eraHead h2 {
+  font: 600 27px/1.2 var(--display);
+  margin: 0 0 9px;
+}
+.familyHeads {
+  font: 600 16px/1.3 var(--serif);
+  color: var(--green);
+}
+.familyHeads span {
+  max-width: 48%;
+}
+.familyLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
+  align-items: center;
+  min-height: 33px;
+  text-align: center;
+  font: 500 12px var(--ui);
+}
+.arm,
+.arm span {
+  display: flex;
+  align-items: center;
+}
+.arm > span {
+  flex: 1;
+  background: var(--shade);
+  height: 12px;
+}
+.arm b {
+  width: 26px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.arm i {
+  height: 100%;
+  background: var(--green);
+  border-right: 1px solid var(--paper);
+}
+.arm:first-child > span {
+  transform: scaleX(-1);
+}
+.arm:last-child {
+  flex-direction: row-reverse;
+}
+.arm:last-child i {
+  background: var(--gold);
+}
+.arm i.waiting {
+  background: repeating-linear-gradient(120deg, var(--green) 0 2px, transparent 2px 4px);
+}
+.arm:last-child i.waiting {
+  background: repeating-linear-gradient(120deg, var(--gold) 0 2px, transparent 2px 4px);
+}
+.arm i.interpreted {
+  background: radial-gradient(var(--wine) 1.4px, transparent 1.5px) 0 0/5px 5px;
+}
+.familyBalance summary {
+  font: 600 14px var(--ui);
+  padding: 12px 0;
+  color: var(--green);
+  cursor: pointer;
+}
+.balanceDetails {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.balanceDetails button {
+  width: 100%;
+  display: block;
+  min-height: 48px;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+  font: 600 17px var(--serif);
+  padding: 6px 0;
+}
+.balanceDetails small {
+  display: block;
+  color: var(--muted);
+  font: 500 11px/1.4 var(--ui);
+}
+.eraActions {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 6px;
+}
+.eraNames small {
+  margin: 8px 0 14px;
+}
+.timeSpread .xRange > div {
+  width: 100%;
+  justify-content: space-between;
+  gap: 3px;
+}
+.timeSpread .xRange {
+  margin: 4px 0 0;
+  gap: 3px 12px;
+}
+.timeSpread .xRange output {
+  font-size: 22px;
+}
+.timeSpread .xLinks {
+  margin: 0 0 6px;
+}
+.timeSpread .xLifes button {
+  min-height: 34px;
+}
+.timeSpread .xLifes button:hover,
+.balanceDetails button:hover {
+  background: var(--rule);
+}
+@media (max-width: 940px), (max-aspect-ratio: 9/11) {
+  .xSpread.timeSpread {
+    display: block;
+  }
+  .timeSpread .x-time {
+    margin-top: 22px;
+    padding: 18px 0 0;
+    border: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .timeSpread .xLifes button {
+    min-height: 42px;
+  }
+  .timeSpread .xDuet button {
+    gap: 8px;
+  }
+  .timeSpread .xDuet .portrait {
+    --diameter: 44px !important;
+  }
+  .timeSpread .xDuet,
+  .timeSpread .xBar {
+    gap: 14px;
+    margin: 10px 0;
+  }
+  .timeSpread .xBar {
+    margin-top: 0;
+  }
+  .timeSpread .xDuet small {
+    font-size: 11px;
+  }
+  .timeSpread .xDuet button span b {
+    font-size: 20px;
+  }
+  .lifeRow > div:first-child {
+    font-size: 12px;
+  }
+}
+@media (max-width: 375px) {
+  .timeSpread .xDuet .portrait {
+    --diameter: 36px !important;
+  }
+  .lifeFact strong {
+    font-size: 22px;
+  }
+  .lifeYear {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .lifeYear button {
+    font-size: 11px;
+  }
+}
+@media print {
+  .xPrint .lifeScale {
+    padding-bottom: 0;
+  }
+  .xPrint .lifeBand,
+  .xPrint .lifeNeedle {
+    bottom: 20px;
+  }
+  .xPrint .familyBalance {
+    break-inside: avoid;
+  }
+  .xPrint {
+    print-color-adjust: exact;
+  }
+}
+.timeSpread .xDuet > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 13px;
+  align-items: center;
+}
+.timeSpread .xDuet button {
+  grid-row: span 2;
+  min-height: 44px;
+}
+.timeSpread .xDuet .paperName {
+  display: none;
+}
+.timeSpread .xDuet .xSelect span {
+  font: 600 10px var(--ui);
+}
+.timeSpread .xDuet small {
+  margin-top: 5px;
+}
+.timeSpread .xDuet {
+  margin: 0 0 16px;
+}
+.lifeDates b {
+  font-weight: 500;
+}
+.lifeTrack i {
+  border-radius: 1px;
+}
+.lifeTrack i:after,
+.lifeTrack i:before {
+  content: '';
+  position: absolute;
+  inset-block: -3px;
+  width: 2px;
+  background: inherit;
+}
+.lifeTrack i:after {
+  right: -2px;
+}
+.lifeTrack i:before {
+  left: -2px;
+}
+.lifeNeedle {
+  bottom: 50px;
+}
+.timeSpread .xNotes {
+  overflow-wrap: anywhere;
+}
+.xPrint .xDuet > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.xPrint .xDuet .paperName {
+  font: 600 17px var(--serif);
+}
+.xMatrons {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 14px;
+  padding-block: 9px;
+}
+.xMatrons button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 6px;
+  min-height: 51px;
+  text-align: left;
+  padding: 6px 9px;
+  font: 500 16px var(--serif);
+  border-radius: 6px;
+}
+.xMatrons button:hover,
+.nationPlot button:hover {
+  background: var(--shade);
+}
+.xMatrons button[aria-pressed='true'] {
+  color: var(--green);
+  box-shadow: none;
+  background: color-mix(in srgb, var(--green) 11%, transparent);
+}
+.xMatrons button b,
+.motherTitle span,
+.dataKey {
+  font: 600 12px var(--ui);
+  color: var(--muted);
+}
+.xMatrons button i {
+  grid-column: span 2;
+  display: flex;
+  background: var(--shade);
+  height: 7px;
+  gap: 0;
+}
+.xMatrons em {
+  border-right: 2px solid var(--header);
+}
+.xMatrons .read,
+.dataKey span:first-child:before {
+  background: var(--green);
+}
+.xMatrons .pendingLine,
+.dataKey span + span:before {
+  background: repeating-linear-gradient(120deg, var(--gold) 0 2px, transparent 2px 4px);
+}
+.dataKey,
+.motherTitle {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 10px 0;
+}
+.motherTitle {
+  font: 600 20px var(--display);
+  justify-content: space-between;
+}
+.dataKey span:before,
+.x-nations .xFilter button:not(:first-child):before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 7px;
+  margin-right: 6px;
+}
+.xKin,
+.xNations section,
+.xNotes,
+.xThreshold {
+  scroll-margin-top: 58px;
+}
+.nationPlot button {
+  display: grid;
+  grid-template-columns: 58px 1fr 24px 16px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  min-height: 44px;
+  width: 100%;
+  text-align: left;
+  color: var(--green);
+  font: 500 16px var(--serif);
+}
+.nationPlot b {
+  font: 600 14px var(--ui);
+  text-align: right;
+}
+.rootPlot {
+  display: flex;
+  height: 22px;
+  background: var(--shade);
+}
+.rootPlot i {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  font: 600 11px var(--ui);
+  color: var(--header);
+  box-shadow: inset -1px 0 var(--header);
+}
+.rootPlot .inside,
+.x-nations .xFilter [data-val='inside']:before {
+  background: var(--green);
+}
+.rootPlot .outside,
+.x-nations .xFilter [data-val='outside']:before {
+  background: var(--gold);
+}
+.rootPlot .only,
+.x-nations .xFilter [data-val='only']:before {
+  background: var(--blue);
+}
+.x-nations .xFilter button[aria-pressed='true']:before {
+  outline: 1px solid currentColor;
+}
+.xNations section > div {
+  height: auto;
+  min-height: 96px;
+  text-align: left;
+  padding: 10px 0;
+}
+.xNations section:not(:has(button)) {
+  display: none;
+}
+.xNations h2 {
+  margin: 0 0 3px;
+}
+.xNations section > div small {
+  font: 500 12px/1.35 var(--ui);
+  color: var(--muted);
+}
+.xNations button {
+  min-height: 40px;
+}
+.xNations button.xoutside i {
+  color: var(--gold);
+}
+.xNations button.xonly i {
+  color: var(--blue);
+}
+.xNations button[aria-pressed='true'] i {
+  color: inherit;
+}
+.xTop {
+  position: sticky;
+  top: 0;
+  background: var(--header);
+  z-index: 5;
+}
+@media (max-width: 850px), (max-aspect-ratio: 9/11) {
+  .xNations section > div {
+    display: block;
+    min-height: 0;
+  }
+  .xMatrons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 9px;
+  }
+  .xMatrons button {
+    min-height: 46px;
+    font-size: 15px;
+  }
+  .timeSpread .xDuet > div {
+    column-gap: 7px;
+  }
+  .timeSpread .xDuet .xSelect span {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+  }
+  .timeSpread .xDuet select {
+    font-size: 17px;
+    height: 37px;
+  }
+  .timeSpread .xDuet {
+    margin-bottom: 13px;
+  }
+  .x-nations .xFilter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 0 8px;
+  }
+  .x-nations .xFilter button {
+    padding: 4px 2px;
+    min-height: 39px;
+  }
+}
+@media (max-width: 365px) {
+  .timeSpread .xDuet > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+  }
+  .timeSpread .xDuet button {
+    justify-content: center;
+    min-height: 40px;
+  }
+  .timeSpread .xDuet .xSelect span {
+    display: none;
+  }
+  .timeSpread .xDuet small {
+    text-align: center;
+  }
+}
+
+.witnessGraphic {
+  padding: 12px 0;
+  border-block: 1px solid var(--rule);
+}
+.witnessGraphic .caps {
+  text-align: center;
+}
+.witnessFigure > svg {
+  width: 100%;
+  display: block;
+  max-height: 140px;
+  margin: 0 auto;
+}
+.witnessGraphic .strand0,
+.witnessNames button:first-child {
+  color: var(--purple);
+}
+.witnessGraphic .strand1,
+.witnessNames button:last-child {
+  color: var(--blue);
+}
+.witnessNames,
+.sourceCounts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.witnessNames button {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  text-align: left;
+  gap: 4px;
+  padding: 4px 9px;
+  border-left: 3px solid currentColor;
+}
+.witnessNames button:hover {
+  background: var(--shade);
+}
+.witnessNames small,
+.witnessNames span,
+.sourceCounts span,
+.witnessFoot span {
+  font: 500 12px/1.35 var(--ui);
+}
+.witnessNames b {
+  font: 600 clamp(21px, 4.7vw, 27px) / 1.1 var(--display);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.witnessNames span,
+.witnessFoot span {
+  color: var(--muted);
+}
+.witnessGraphic input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  cursor: ew-resize;
+  accent-color: var(--green);
+}
+.witnessFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.witnessFoot button {
+  background: var(--green);
+  color: var(--header);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font: 600 13px var(--ui);
+}
+.sourceCounts {
+  padding: 10px 0;
+  border-block: 1px solid var(--rule);
+  font: 600 23px var(--display);
+}
+.sourceCounts span {
+  grid-column: span 2;
+  color: var(--muted);
+}
+.gospel .twins button {
+  overflow-wrap: anywhere;
+}
+.gospel .scroll > p {
+  font: 400 14px/1.55 var(--serif);
+}
+
+.compareRead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.compareRead button {
+  font: 600 13px var(--ui);
+  color: var(--green);
+  min-height: 40px;
+}
+.compareRead button:hover {
+  text-decoration: underline;
+}
+@media (max-width: 350px) {
+  .compareRead button {
+    font-size: 12px;
+  }
+  .compareRead span {
+    max-width: 124px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .compareRead {
+    justify-content: center;
+  }
+}
+
+.lifeRow b,
+.lifeRow [data-age],
+.lifeDates span {
+  text-shadow:
+    0 0 2px var(--header),
+    0 0 4px var(--header);
+}
+.nationPlot button:disabled {
+  opacity: 0.55;
+}
+.nationPlot button:disabled svg {
+  visibility: hidden;
+}
+@media print {
+  :root:has(#paper .diagramPrint) {
+    color-scheme: light;
+  }
+  #paper.guidePrint:has(.diagramPrint) {
+    display: block;
+    height: auto;
+  }
+  #paper .diagramPrint {
+    max-width: none;
+    display: block;
+    text-align: left;
+    margin: 0;
+  }
+  #paper .diagramPrint * {
+    --shade: #f7f3eb;
+  }
+  .diagramPrint h1 {
+    margin: 7mm 0 10mm;
+  }
+  .diagramColumns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15mm;
+    min-height: 124mm;
+  }
+  .diagramColumns > div {
+    display: block;
+  }
+  #paper .diagramColumns section {
+    break-before: auto;
+    padding: 0;
+    border: 0;
+  }
+  #paper .diagramColumns p {
+    font: 400 12pt/1.35 var(--serif);
+    margin: 3mm 0;
+  }
+  #paper .diagramColumns .xFine,
+  .diagramPrint small {
+    font: 400 9pt/1.5 var(--ui);
+    color: var(--muted);
+  }
+  #paper .diagramPrint > small {
+    display: block;
+    border-top: 1px solid var(--rule);
+    padding-top: 2mm;
+  }
+  .diagramPrint .lifeYear {
+    margin-top: 4mm;
+  }
+  .diagramPrint .lifeNeedle {
+    bottom: 20px;
+  }
+  .diagramPrint .xMatrons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .diagramPrint .xMatrons button,
+  .diagramPrint .nationPlot button {
+    display: grid !important;
+  }
+  .diagramPrint .xChildren button,
+  .diagramPrint .xFilter button {
+    display: block !important;
+  }
+  .diagramPrint .xFilter {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .diagramPrint .xFilter button[aria-pressed='true'] {
+    border: 1px solid var(--green);
+    background: white;
+    color: var(--green);
+  }
+  .diagramPrint .nationPlot svg {
+    display: none;
+  }
+  .diagramPrint .xChildren {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 6mm;
+  }
+  .diagramPrint .xChildren button {
+    display: flex !important;
+    justify-content: space-between;
+    height: auto;
+    min-height: 8mm;
+    border-bottom: 1px solid var(--rule);
+    padding: 0;
+  }
+  .diagramPrint .xChildren button:before,
+  .diagramPrint .xChildren button:after {
+    content: none;
+  }
+  .diagramPrint .xChildren small {
+    font-size: 8pt;
+  }
+  .diagramPrint .xChildren p {
+    grid-column: span 2;
+  }
+}

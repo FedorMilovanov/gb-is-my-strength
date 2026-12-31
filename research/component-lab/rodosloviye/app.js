@@ -144,10 +144,17 @@ function writeState(push = false) {
     history[push ? 'pushState' : 'replaceState']({ folio: view }, '');
   }
 }
+// The outgoing and incoming trees have different geometry. Carry only the selected
+// fork's viewport point across the change. Camera offsets never enter the URL or history.
+function departingFork(id) {
+  if (!id || dialog.open || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  return page?.name === 'book' ? orbit?.point(id) : !page && scene?.point(id);
+}
 function move(data, push = true) {
   const current = page ? null : view.id;
   const target = 'id' in data ? data.id : view.id;
   const same = current && target === current;
+  const landing = !same && push && (data.mode || view.mode) === '3d' ? departingFork(target) : null;
   if (current) rememberPanel();
   // Within a family, stay in the chosen workspace. An explicit search starts a fresh card.
   const changeMode = same && data.mode && data.mode !== view.mode;
@@ -196,6 +203,20 @@ function move(data, push = true) {
       '',
     );
   }
+  if (dialog.open && modal === 'gospel' && push && !page) {
+    history.replaceState(
+      {
+        folio: view,
+        witness: {
+          source: dialog.dataset.order === 'source',
+          top: dialog.scrollTop,
+          step: Number(dialog.dataset.step),
+          target: data.id,
+        },
+      },
+      '',
+    );
+  }
   if (dialog.open && modal === 'thread') {
     history.replaceState(
       { folio: view, thread: Number(dialog.dataset.thread), scroll: dialog.scrollTop },
@@ -238,7 +259,7 @@ function move(data, push = true) {
   }
   if (!view.atlas) view.atlasThread = false;
   writeState(push);
-  draw(true);
+  draw(true, landing);
 }
 function back() {
   if (dialog.open) return dialog.close();
@@ -247,12 +268,23 @@ function back() {
   else move({ id: null, ring: false, atlas: false, kings: false, selectedKing: null }, false);
 }
 addEventListener('popstate', () => {
+  const destination = history.state?.folio;
+  const landing =
+    destination?.mode === '3d' &&
+    !history.state?.study &&
+    !history.state?.familyIndex &&
+    !destination.cam?.chapter &&
+    !destination.atlasPath &&
+    !destination.cam?.women &&
+    destination.cam?.am == null
+      ? departingFork(destination.id || view.id)
+      : null;
   if (page) resetGuide();
   if (allowed.includes(history.state?.study?.name)) page = history.state.study;
   if (dialog.open) dialog.close();
   const previous = view.selectedKing;
   view = history.state?.folio || readState();
-  draw(true);
+  draw(true, landing);
   const kin = history.state?.kin;
   if (kin && view.id === kin.owner && !reader.hidden && !page) restoreKin(kin);
   if (previous && view.kings && !view.selectedKing) {
@@ -277,6 +309,13 @@ addEventListener('popstate', () => {
     ) {
       target.scrollIntoView({ block: 'center', behavior: 'instant' });
     }
+  }
+  if (history.state?.witness && !page) {
+    const { source, top, step, target } = history.state.witness;
+    gospel(source, step);
+    dialog.scrollTop = top;
+    const link = [...dialog.querySelectorAll('[data-person]')].find((el) => el.dataset.person === target);
+    (link || dialog.querySelector('[data-act=witness-tree]'))?.focus(focusOptions);
   }
   if (history.state?.story) {
     storybook(history.state.story, history.state.episode);
@@ -587,7 +626,7 @@ function walkAction(action) {
   advancePath(r.i + (action === 'next' ? 1 : -1), action);
 }
 
-function draw(changed = false) {
+function draw(changed = false, landing = null) {
   stopPull();
   if (page) {
     $('#lineage')?.remove();
@@ -610,6 +649,8 @@ function draw(changed = false) {
     (has.some((t) => t.e.kind === 'spouse') ? '<span class="key married">Супруги</span>' : '');
 
   if (dispose) {
+    stopInertia();
+    cancelAnimationFrame(camAnim);
     dispose();
     dispose = scene = null;
     // The retired canvas still has its intrinsic pixel width. It must leave
@@ -857,7 +898,7 @@ function draw(changed = false) {
     world = null;
     showChronicle(changed);
   } else if (space) {
-    scene = sculpture(stage, w, h, id, view.cam, theme, passage ? [passage.x, passage.y] : null);
+    scene = sculpture(stage, w, h, id, view.cam, theme, passage ? [passage.x, passage.y] : null, landing);
     dispose = scene.dispose;
     world = null;
   } else {
@@ -1134,11 +1175,12 @@ function proof(e, openFirst = false) {
   );
 }
 function mapBridgeLink(id) {
+  if (!explore.loc(id).length) return '';
   return (
     '<button class="action mapBridge" data-guide="explore" data-from="' +
     id +
     '">' +
-    (explore.loc(id).length ? 'Места и годы' : 'Сопоставить годы') +
+    'Места семьи' +
     ' ' +
     icon('right', 16) +
     '</button>'
@@ -1343,6 +1385,15 @@ function essay(id) {
     '</b></span>' +
     (sequence.length ? '<span>Евангелия: <b>' + sequence.length + '</b></span>' : '') +
     '</div>' +
+    '<button class="pairLink" data-guide="explore" data-from="' +
+    id +
+    '" data-compare="' +
+    (view.from !== id && Object.hasOwn(book, view.from) ? view.from : '') +
+    '">' +
+    icon('path', 17) +
+    ' Сравнить с другим человеком ' +
+    icon('right', 14) +
+    '</button>' +
     sourceStudy(id) +
     '<p class="story">' +
     escapeHTML(body) +
@@ -1755,19 +1806,99 @@ function pathway(a, b) {
     'journey',
   );
 }
-function gospel(source = false) {
+// Both visual readings use the same textual positions as the spatial comparison.
+function recordsFromDavid() {
+  return sequences.map((line, i) => {
+    const entries = [...line.occurrences];
+    if (i) entries.reverse();
+    return entries.slice(entries.findIndex((x) => x.sourcePersonId === 'david'));
+  });
+}
+function witnessFigure(lines, step) {
+  const sources = ['Матфей', 'Лука'];
+  const names = [];
+  const strokes = lines
+    .map((items, i) => {
+      const k = Math.round((step * (items.length - 1)) / (lines[1].length - 1));
+      const selected = items[k];
+      names.push(
+        `<button data-person="${selected.sourcePersonId}"><small>${sources[i]} · ${k + 1} из ${items.length}</small><b>${escapeHTML(selected.name)}</b><span>${escapeHTML(selected.ref)}</span></button>`,
+      );
+      // Separate the two branches between the recorded common IDs. A mark denotes an entry.
+      const joseph = items.findIndex((o) => o.sourcePersonId === 'joseph_nt');
+      const points = items.map((_, j) => {
+        const u = Math.min(j / joseph, 1);
+        const x = j > joseph ? 382 : 18 + 322 * u;
+        const y = 57 + (i ? 1 : -1) * 36 * Math.sin(Math.PI * u) ** 0.61;
+        return [x, y].map((n) => n.toFixed(2));
+      });
+      const path = 'M' + points.map((p) => p.join(' ')).join('L');
+      return `<g class="strand${i}"><path d="${path}" stroke="currentColor" stroke-width="2.6" fill="none"/>${points
+        .map(([x, y], j) => {
+          const shared = j === 0 || j >= joseph;
+          if (shared && i === 1 && j !== k) return '';
+          return `<circle cx="${x}" cy="${y}" r="${shared ? 5.4 : 2.55}" fill="${shared ? 'var(--gold)' : 'var(--header)'}" stroke="${shared ? 'var(--gold)' : 'currentColor'}" stroke-width="1.7"/>`;
+        })
+        .join(
+          '',
+        )}<circle cx="${points[k][0]}" cy="${points[k][1]}" r="7.5" stroke="var(--header)" stroke-width="2" fill="${k === 0 || k >= joseph ? 'var(--gold)' : 'currentColor'}"/></g>`;
+    })
+    .join('');
+  return `<svg viewBox="0 0 400 112" aria-hidden="true">${strokes}
+    <g fill="var(--ink)" font-size="15" font-weight="600"><text x="5" y="34">Давид</text><text x="317" y="34">Иосиф</text><text x="398" text-anchor="end" y="88">Христос</text></g></svg>
+    <div class="witnessNames">${names.join('')}</div>`;
+}
+function parallelReading(position) {
+  const lines = recordsFromDavid();
+  const step = position ?? (view.cam.chapter ? (view.cam.position ?? 1) : 1);
+  return `<div class="witnessGraphic">
+    <div class="caps">От Давида до Христа</div>
+    <div class="witnessFigure" aria-live="polite">${witnessFigure(lines, step)}</div>
+    <input type="range" min="0" max="${lines[1].length - 1}" value="${step}" aria-label="Доля прочитанного перечня">
+    <div class="witnessFoot"><span>Позиция в тексте, не дата. У Луки порядок развёрнут.</span><button data-act="witness-tree">${icon('cube', 16)} В 3D</button></div>
+    </div>`;
+}
+function syncWitness(step) {
+  const figure = dialog.querySelector('.witnessFigure');
+  if (!figure) return;
+  dialog.dataset.step = step;
+  figure.innerHTML = witnessFigure(recordsFromDavid(), step);
+  const input = dialog.querySelector('.witnessGraphic input');
+  input.value = step;
+  input.setAttribute(
+    'aria-valuetext',
+    Array.from(figure.querySelectorAll('button'), (el) => el.innerText).join(' · '),
+  );
+}
+dialog.addEventListener('input', (event) => {
+  if (event.target.matches('.witnessGraphic input')) syncWitness(+event.target.value);
+});
+
+function gospel(source = false, position) {
+  const offset = position ?? (dialog.open && modal === 'gospel' ? Number(dialog.dataset.step) : undefined);
   const matIds = new Set(sequenceIds(sequences[0]));
   const lukeIds = new Set(sequenceIds(sequences[1]));
   const shared = new Set([...matIds].filter((id) => lukeIds.has(id)));
-  const sharedBar = ['david', 'shealtiel', 'zerubbabel', 'joseph_nt', 'jesus']
+  const sharedBar = ['abram', 'david', 'joseph_nt', 'jesus']
     .filter((id) => shared.has(id) && book[id])
     .map((id) => '<button data-person="' + id + '">' + short(id) + '</button>')
     .join('');
   modalOpen(
     'Матфей и Лука',
-    '<p>После Давида Матфей называет Соломона, а Лука — Нафана. В Лк 3:23 стоят имена Иосифа и Илия. Связь через Марию относится к толкованию.</p>' +
+    (source
+      ? '<div class="sourceCounts"><b>Мф 1 · ' +
+        sequences[0].occurrences.length +
+        '</b><b>Лк 3 · ' +
+        sequences[1].occurrences.length +
+        '</b><span>Общих лиц в обоих перечнях · ' +
+        shared.size +
+        '</span></div>'
+      : parallelReading(offset)) +
+      '<p>После Давида Матфей называет Соломона, а Лука — Нафана. В Лк 3:23 стоят имена Иосифа и Илия. Связь через Марию относится к толкованию.</p>' +
       '<button class="action" data-guide="gap">Мф 1:8 · Почему пропущены три царя Иудеи? →</button>' +
-      (sharedBar ? '<div class="sharedStrip"><span>Общие звенья:</span>' + sharedBar + '</div>' : '') +
+      (source && sharedBar
+        ? '<div class="sharedStrip"><span>Среди общих имён</span>' + sharedBar + '</div>'
+        : '') +
       '<button class="action" data-act="' +
       (source ? 'parallel' : 'source') +
       '">' +
@@ -1817,6 +1948,10 @@ function gospel(source = false) {
       '</p>',
     'gospel',
   );
+  dialog.dataset.step = offset ?? (view.cam.chapter ? (view.cam.position ?? 1) : 1);
+  dialog.dataset.order = source ? 'source' : 'parallel';
+  const knob = dialog.querySelector('.witnessGraphic input');
+  if (knob) syncWitness(+knob.value);
 }
 function explain() {
   modalOpen(
@@ -2198,6 +2333,17 @@ function action(a) {
       return move({ mode: '2d', id: null, ring: true, atlas: false, kings: false, selectedKing: null });
     case 'close':
       return dialog.close();
+    case 'witness-tree': {
+      const position = Number(dialog.querySelector('.witnessGraphic input').value);
+      return move({
+        mode: '3d',
+        id: null,
+        ring: false,
+        kings: false,
+        atlas: false,
+        cam: { ...originalCam(), chapter: 1, position },
+      });
+    }
     case 'gospel':
     case 'parallel':
       return gospel();
@@ -2277,7 +2423,8 @@ document.addEventListener('click', (ev) => {
   if (d.walk) return walkAction(d.walk);
   if (d.matron) return begin('explore', true, null, { d: 'mothers', person: d.from });
   if (d.guide || el === brand) {
-    if (d.guide || page?.name !== 'book') begin(d.guide || 'book', true, d.from);
+    if (d.guide || page?.name !== 'book')
+      begin(d.guide || 'book', true, d.from, 'compare' in d ? { d: 'time', pair: d.compare } : {});
     else guide.scrollTop = 0;
     return;
   }
@@ -2435,7 +2582,11 @@ dialog.addEventListener('close', () => {
   }
   if (
     !dialog.open &&
-    (prior?.familyIndex || prior?.story || Number.isInteger(prior?.thread) || Number.isInteger(prior?.sheet))
+    (prior?.familyIndex ||
+      prior?.witness ||
+      prior?.story ||
+      Number.isInteger(prior?.thread) ||
+      Number.isInteger(prior?.sheet))
   ) {
     writeState();
   }

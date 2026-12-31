@@ -139,7 +139,7 @@ async function check(browser, [label, width, height, colorScheme]) {
   await see('#reader[data-name=dan] .sourceStudy');
   await click('.sourceStudy summary');
   await capture('07-source');
-  await click('#reader [data-act=back]');
+  await click('#mast [data-act=back]');
   await see('.weave');
   assert.equal(await l('[data-sort]').getAttribute('aria-pressed'), 'true');
   await click('[data-back]');
@@ -159,7 +159,7 @@ async function check(browser, [label, width, height, colorScheme]) {
   await click('article [data-enter=david]');
   await see('#reader[data-name=david]');
   await capture('10-david');
-  await click('#reader [data-act=back]');
+  await click('#mast [data-act=back]');
   await see('.trail [data-step="3"][aria-pressed=true]');
   await click('.continueReading');
   await see('.regalWire');

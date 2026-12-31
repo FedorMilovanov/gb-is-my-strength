@@ -4,8 +4,8 @@ const explore = (() => {
   const tabs = { geo: 'Места', time: 'Годы', mothers: 'Матери', nations: 'Народы', threshold: 'За порогом' };
   const captions = {
     geo: 'Где проходит путь семьи?',
-    time: 'Кто мог застать друг друга?',
-    mothers: 'Чьи имена сохранились?',
+    time: 'Сравнить два имени',
+    mothers: 'Матери и дети',
     nations: 'От трёх сыновей Ноя',
     threshold: 'Где кончается схема?',
   };
@@ -48,7 +48,7 @@ const explore = (() => {
     debate: 'Спорное место',
     open: 'Точность не указана',
   };
-  const now = () => page.ex;
+  const now = () => page?.ex;
   const pointOf = (x) => by(mapOf(x.map).places, x.place);
   const numbered = (value, fallback, min, max) =>
     value == null || !/^\d+$/.test(value) ? fallback : clamp(+value, min, max);
@@ -84,7 +84,7 @@ const explore = (() => {
           ? q.get('pair')
           : t.person === 'abram'
             ? 'jacob'
-            : 'abram';
+            : related(t.person).find((r) => dated(r.id))?.id || related(t.person)[0]?.id || 'abram';
       t.year = numbered(q.get('year'), Math.max(dated(t.person)?.[1] || 0, dated(t.pair)?.[1] || 0), 0, 4000);
     }
     if (d === 'mothers')
@@ -362,44 +362,241 @@ const explore = (() => {
     const active = lives(t.year);
     return `<p>${active.length ? 'На шкале — ' + active.map(short).join(', ') + '.' : 'В книге нет датированных имён для этого года.'} ${list.length ? 'Отмечены места их рассказов.' : 'У этих имён нет привязки на листе.'} Где человек находился в этот год, по шкале определить нельзя.</p>`;
   }
-  function compare(t) {
-    const a = dated(t.person),
-      b = dated(t.pair);
-    const out = (id) =>
-      dated(id)
-        ? dated(id)
-            .slice(1)
-            .filter((v) => v != null)
-            .join('–') + ' AM'
-        : 'даты не указаны';
-    let result = 'Для расчёта нужны обе границы жизни каждого человека.';
-    if (a?.[2] != null && b?.[2] != null) {
-      const lo = Math.max(a[1], b[1]),
-        hi = Math.min(a[2], b[2]);
-      result =
-        hi < lo
-          ? 'Интервалы жизни не пересекаются.'
-          : hi === lo
-            ? 'Совпадает только пограничный год.'
-            : `<strong>${lo}–${hi} AM</strong> <br>Возраст в начале периода по шкале проекта (в годах) — ${short(t.person)} · ${lo - a[1]}, ${short(t.pair)} · ${lo - b[1]}. Совпадение лет само по себе не свидетельствует о встрече.`;
+  const yearsWord = (n) =>
+    n % 10 === 1 && n % 100 !== 11
+      ? 'год'
+      : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)
+        ? 'года'
+        : 'лет';
+  function atYear(id, y) {
+    const row = dated(id);
+    if (!row) return 'даты не указаны';
+    const [, a, b] = row;
+    if (b == null) return y === a ? 'начало отсчёта' : 'известна одна дата';
+    if (y < a) return 'до рождения · ' + (a - y) + ' ' + yearsWord(a - y);
+    if (y > b) return 'за пределами жизни';
+    return y === a ? 'год рождения' : y - a + ' ' + yearsWord(y - a);
+  }
+  function lifePlate(t) {
+    const ab = [t.person, t.pair],
+      rows = ab.map(dated);
+    const complete = rows.every((r) => r?.[2] != null);
+    if (!complete) {
+      const absent = ab.filter((id) => !dated(id));
+      const note = absent.length
+        ? absent.map(short).join(' и ') + ' · даты не указаны на шкале проекта.'
+        : '';
+      const point = ab
+        .filter((id) => dated(id)?.[2] === null)
+        .map((id) => short(id) + ' · известна только начальная отметка.')
+        .join(' ');
+      return '<p class="xFine">' + note + ' ' + point + ' Можно сравнить семейные связи.</p>';
     }
-    const rel = index.get(t.person).find((r) => r.id === t.pair);
-    return `<div class="xDuet">${[t.person, t.pair].map((id) => `<button data-enter="${id}">${portrait(id, 68)}<b>${short(id)}</b><small>${out(id)}</small></button>`).join('')}</div><p>${result}</p>${rel ? tag('Связь в книге · ' + status(rel.e)) : ''}${pathBtn(t.person, t.pair)}`;
+    const first = Math.min(...rows.map((r) => r[1])),
+      last = Math.max(...rows.map((r) => r[2]));
+    const lo = Math.max(...rows.map((r) => r[1])),
+      hi = Math.min(...rows.map((r) => r[2]));
+    const duration = Math.abs(hi - lo);
+    const unit = (y) => (100 * (y - first)) / (last - first);
+    const windowStart = unit(Math.min(lo, hi)),
+      width = unit(Math.max(lo, hi)) - windowStart;
+    const headline =
+      hi === lo
+        ? 'Один пограничный год'
+        : (hi > lo ? 'В одно время · ' : 'Разрыв · ') + duration + ' ' + yearsWord(duration);
+    const ticks = Array.from({ length: 21 }, (_, i) => '<i style="left:' + i * 5 + '%"></i>').join('');
+    const age = (id, i) =>
+      `<div class="lifeRow"><div><b>${short(id)}</b><span data-age="${id}">${atYear(id, t.year)}</span></div><div class="lifeTrack"><i style="left:${unit(rows[i][1])}%;right:${100 - unit(rows[i][2])}%"></i></div></div>`;
+
+    return `
+    <div class="lifeFact"><strong>${headline}</strong><span>${Math.min(lo, hi)}–${Math.max(lo, hi)} AM</span></div>
+    <div class="lifeScale" style="--cursor:${unit(t.year)}%">
+      <div class="lifeBand ${hi < lo ? 'lifeGap' : ''}" style="left:${windowStart}%;width:${width}%" aria-hidden="true"></div>
+      ${ab.map(age).join('')}
+      <div class="lifeTicks" aria-hidden="true">${ticks}</div>
+      <div class="lifeDates"><span>${first}</span><b>Год от Адама</b><span>${last}</span></div>
+      <div class="lifeNeedle" aria-hidden="true" ${t.year < first || t.year > last ? 'hidden' : ''}></div>
+      <input type="range" min="${first}" max="${last}" value="${clamp(t.year, first, last)}" data-x="probe" aria-label="Год для сравнения возрастов" aria-valuetext="${t.year} год от Адама${t.year < first || t.year > last ? ', вне шкалы пары' : ''}">
+    </div>
+    <div class="lifeYear"><span>${t.year < first || t.year > last ? 'Вне шкалы пары' : 'Выбран год'}</span><output>${t.year}</output>${nav('year', lo, hi >= lo ? 'К началу периода' : 'К поздней дате рождения')}</div>
+    <p class="xFine">По шкале проекта (AM). ${ab.includes('enoch') ? 'Для Еноха отмечен год взятия. ' : ''}${hi >= lo ? 'Совпадение лет само по себе не свидетельствует о встрече.' : 'Периоды жизни не пересекаются.'}</p>`;
+  }
+  function familyBalance(t) {
+    const ids = [t.person, t.pair];
+    const sides = ids.map((id) => {
+      const all = index.get(id).filter((r) => !conflict(r.e));
+      return [
+        all.filter((r) => r.e.kind !== 'spouse' && r.e.to === id),
+        all.filter((r) => r.e.kind === 'spouse'),
+        all.filter((r) => r.e.kind !== 'spouse' && r.e.from === id),
+      ];
+    });
+    const maximum = Math.max(1, ...sides.flat().map((g) => g.length));
+    const arm = (group) =>
+      `<span class="arm"><b>${group.length}</b><span>${group.map(({ e }) => '<i class="' + (interpretation(e) ? 'interpreted' : verified(e) ? 'checked' : 'waiting') + '" style="width:' + 100 / maximum + '%"></i>').join('')}</span></span>`;
+    const labels = ['Предки', 'Супруги', 'Потомки'];
+    const rows = labels
+      .map(
+        (role, i) =>
+          `<div class="familyLine">${arm(sides[0][i])}<span>${role}</span>${arm(sides[1][i])}</div>`,
+      )
+      .join('');
+    const total = sides.map((groups) => groups.flat().length);
+    const listed = sides
+      .map(
+        (groups, i) =>
+          '<div>' +
+          groups
+            .flat()
+            .map(
+              ({ id, e }) =>
+                '<button data-enter="' +
+                id +
+                '"><small>' +
+                label(e, id) +
+                ' · ' +
+                status(e) +
+                '</small>' +
+                short(id) +
+                '</button>',
+            )
+            .join('') +
+          '</div>',
+      )
+      .join('');
+    return `<section class="familyBalance"><h2>Семьи в записях</h2>
+      <div class="familyHeads">${ids.map((id, i) => '<span>' + short(id) + ' · ' + total[i] + '</span>').join('')}</div>
+      ${rows}<p class="xFine">Одно деление соответствует одной связи. Сплошная заливка — сверено, штриховка — на сверке, точки — толкование. Учтены только прямые связи в схеме, включая записи в перечнях.</p>
+      <details><summary>Имена и статусы связей</summary><div class="balanceDetails">${listed}</div></details></section>`;
+  }
+  // Only infer a family term when both steps themselves describe parenthood.
+  // An entry in a list may span generations. Keep the actual route in that case.
+  function pairReading(a, b) {
+    const steps = readingRoute(a, b);
+    if (!steps?.length) return '<div class="pairRoles">В этой схеме путь между именами не найден.</div>';
+    const roles = (x, y, note) =>
+      '<div class="pairRoles">' +
+      short(a) +
+      ' · ' +
+      x +
+      ' — ' +
+      short(b) +
+      ' · ' +
+      y +
+      ' <small>' +
+      note +
+      '</small></div>';
+    const first = steps[0].e;
+    if (steps.length === 1)
+      return roles(label(first, a).toLowerCase(), label(first, b).toLowerCase(), status(first));
+    const note = steps.some((s) => interpretation(s.e))
+      ? 'Есть толкование'
+      : steps.every((s) => verified(s.e))
+        ? 'Все связи сверены'
+        : 'Есть связи на сверке';
+    if (
+      steps.length === 2 &&
+      steps.every(({ e }) => e.kind === 'parent' && ['Отец', 'Мать'].includes(label(e, e.from)))
+    ) {
+      const middle = steps[0].id,
+        second = steps[1].e;
+      const kin = (id, m, f) => (book[id].gender === 'f' ? f : m);
+      const elder = (id) => kin(id, 'дед', 'бабушка'),
+        younger = (id) => kin(id, 'внук', 'внучка');
+      if (first.from === a && second.to === b) return roles(elder(a), younger(b), note);
+      if (first.to === a && second.from === b) return roles(younger(a), elder(b), note);
+      if (first.from === middle && second.from === middle)
+        return roles(kin(a, 'брат', 'сестра'), kin(b, 'брат', 'сестра'), note);
+    }
+    const names = [a, ...steps.map((x) => x.id)];
+    const path =
+      names.length <= 5 ? names.map(short) : [short(a), short(names[1]), '…', short(names.at(-2)), short(b)];
+    return '<div class="pairRoles">' + path.join(' → ') + ' <small>' + note + '</small></div>';
   }
   function years() {
-    const t = now();
-    const order = people.map((p) => [p.id, name(p.id)]).sort((a, b) => a[1].localeCompare(b[1], 'ru'));
-    const active = lives(t.year),
-      pair = [t.person, t.pair];
-    const left = `<div class="xBar">${choose('person', 'Первое имя', order, t.person)}${choose('pair', 'Второе имя', order, t.pair)}</div>
- ${yearSlider(t)}
- <div class="xLifes" style="--at:${t.year / 40}%">${dates.map(([id, a, b]) => `<button data-x="pair" data-val="${id}" class="${pair.includes(id) ? 'xChosen' : ''} ${active.includes(id) ? 'xAlive' : ''}"><span>${short(id)}</span><i aria-hidden="true"><em style="left:${a / 40}%;width:${(b - a > 0 ? b - a : 0) / 40}%"></em></i><small>${a}${b ? '–' + b : ''}</small></button>`).join('')}</div>
- <p class="xFine">Шкала проекта по масоретскому тексту. AM — год от Адама. Для Еноха отмечен год взятия. Для Христа указана только начальная отметка. Без шкалы — ${people.length - dates.length}.</p>`;
-    const right = `${compare(t)}<div class="xRule">${nav('coeval', '', 'Современники в 3D ' + icon('cube', 16), null, 'xInk')}<br><br>${tag('На шкале в ' + t.year + ' году')}
- <div class="xLinks">${active.map((id) => nav('pair', id, short(id))).join('') || 'Датированных имён нет'}</div>
- ${[...new Set(links.filter((l) => active.includes(l.person)).map((l) => l.map))].map((id) => nav('inYear', id, mapOf(id).title + ' · на карте ' + icon('right', 15), null, 'xInk')).join('') || '<p class="xFine">Для этого года в указателе нет мест.</p>'}
- <p class="xFine">На карте будут видны места из рассказов обо всей жизни этих людей.</p></div>`;
-    return spread(left, right);
+    const t = now(),
+      pair = [t.person, t.pair],
+      active = lives(t.year);
+    const optionName = (id) => {
+      const n = book[id].name.ru;
+      const hint = homonymHint(id) || (people.some((p) => p.id !== id && p.name.ru === n) && book[id].first);
+      return hint ? n + ' — ' + hint : n;
+    };
+    const options = (key, titleText) => {
+      const current = t[key];
+      const datedIds = dates.map((d) => d[0]);
+      const others = people
+        .filter((p) => !datedIds.includes(p.id))
+        .sort((a, b) => a.name.ru.localeCompare(b.name.ru, 'ru'))
+        .map((p) => p.id);
+      const group = (txt, ids) =>
+        '<optgroup label="' +
+        txt +
+        '">' +
+        opt(
+          ids.map((id) => [id, id === current ? name(id) : optionName(id)]),
+          current,
+        ) +
+        '</optgroup>';
+      return (
+        '<label class="xSelect"><span>' +
+        titleText +
+        '</span><select data-x="' +
+        key +
+        '" aria-label="' +
+        titleText +
+        '">' +
+        group('Есть отметки на шкале', datedIds) +
+        group('Без дат · сравнить семьи', others) +
+        '</select></label>'
+      );
+    };
+    const direct = pairReading(...pair);
+    const left = `<div class="eraHead"><h2>Современники</h2><span>${dates.length} из ${people.length} имён на шкале</span></div>
+      ${yearSlider(t)}
+      <div class="eraNames" aria-label="Имена на шкале">${activeNames(t.year)}</div>
+      <div class="xLifes" style="--at:${t.year / 40}%">${dates.map(([id, a, b]) => `<button data-x="pair" data-val="${id}" aria-pressed="${pair.includes(id)}" class="${pair.includes(id) ? 'xChosen' : ''} ${active.includes(id) ? 'xAlive' : ''}"><span>${short(id)}</span><i aria-hidden="true"><em style="left:${a / 40}%;width:${b == null ? 0 : (b - a) / 40}%"></em></i><small>${a}${b != null ? '–' + b : ''}</small></button>`).join('')}</div>
+      <p class="xFine">Шкала проекта по масоретскому тексту. Границы включены. Для Еноха отмечен год взятия. Для Христа указана только начальная отметка. Без шкалы — ${people.length - dates.length}.</p>`;
+    const pick = (key, caption) => {
+      const id = t[key],
+        r = dated(id);
+      const interval = r
+        ? r[1] + (r[2] === null ? ' · начало' : '–' + r[2])
+        : H(homonymHint(id) || book[id].first || 'даты не указаны');
+      return (
+        '<div><button data-enter="' +
+        id +
+        '" aria-label="Открыть · ' +
+        title(id) +
+        '">' +
+        portrait(id, 54) +
+        '</button>' +
+        options(key, caption) +
+        '<small>' +
+        interval +
+        '</small><b class="paperName">' +
+        title(id) +
+        ' · ' +
+        interval +
+        '</b></div>'
+      );
+    };
+    const right = `<div class="xDuet">${pick('person', 'Первое имя')}${pick('pair', 'Второе имя')}</div>
+      ${lifePlate(t)}${direct}
+      ${pathBtn(t.person, t.pair)}
+      ${familyBalance(t)}`;
+    return (
+      '<div class="timeSpread xSpread"><section class="xNotes" aria-label="Сравнить два имени">' +
+      right +
+      '</section><section class="xLeaf x-time">' +
+      left +
+      '</section></div>'
+    );
+  }
+  function activeNames(y) {
+    const active = lives(y);
+    const places = [...new Set(links.filter((l) => active.includes(l.person)).map((l) => l.map))];
+    return `<div class="xLinks">${active.map((id) => nav('pair', id, short(id))).join('') || 'Датированных имён нет'}</div><div class="eraActions">${nav('coeval', '', 'В 3D ' + icon('cube', 16), null, 'xInk')}${places.map((id) => nav('inYear', id, mapOf(id).title + ' · на карте ' + icon('right', 15), null, 'xInk')).join('')}</div><small>${places.length ? 'Показаны места рассказов за всю жизнь. ' : ''}${active.length ? 'Нажмите имя для сравнения.' : 'Измените год на шкале.'}</small>`;
   }
 
   function familiesPage() {
@@ -422,7 +619,34 @@ const explore = (() => {
           ];
           return order.indexOf(a.to) - order.indexOf(b.to);
         });
-    const left = `<div class="xLadies">${nav('women', '', 'Все женщины в 3D ' + icon('cube', 16), null, 'xInk')}</div><div class="xMatrons">${women.map((p) => nav('person', p.id, portrait(p.id, 43) + '<span>' + short(p.id) + '</span>', id === p.id)).join('')}</div>
+    const matrix = women.map((p) => ({ p, records: maternal.filter((e) => e.from === p.id) }));
+    const max = Math.max(...matrix.map((x) => x.records.length), 1);
+    const motherBars = matrix
+      .map(({ p, records }) =>
+        nav(
+          'person',
+          p.id,
+          '<span>' +
+            short(p.id) +
+            '</span><b>' +
+            records.length +
+            '</b><i aria-hidden="true">' +
+            records
+              .map(
+                (e) =>
+                  '<em style="width:' +
+                  100 / max +
+                  '%" class="' +
+                  (verified(e) ? 'read' : 'pendingLine') +
+                  '"></em>',
+              )
+              .join('') +
+            '</i>',
+          id === p.id,
+        ),
+      )
+      .join('');
+    const left = `<div class="xLadies">${nav('women', '', 'Все женщины в 3D ' + icon('cube', 16), null, 'xInk')}</div><div class="motherTitle">Связи с детьми <span>Всего · ${maternal.length}</span></div><div class="xMatrons">${motherBars}</div><div class="dataKey"><span>Сверено</span>${maternal.some((e) => !verified(e)) ? '<span>На сверке</span>' : ''}</div>
  <div class="xKin"><div class="xSeal">${portrait(id, 82)}<h2>${short(id)}</h2></div>
  <div class="xChildren">${lines.map((e) => `<button data-x="compare" data-val="${e.to}" class="${verified(e) ? '' : 'xPending'}">${short(e.to)}<small>${status(e)}</small></button>`).join('') || '<p>Связи с детьми в этом срезе отсутствуют.</p>'}</div></div>
  <p class="xFine">Сплошная линия означает проверенную связь, пунктир — ожидающую сверки. Женщин в книге — ${women.length}, материнских связей — ${maternal.length}. У ${children.filter((k) => !maternal.some((e) => e.to === k)).length} из ${children.length} детей указан родитель, но в схеме нет материнской связи.</p>`;
@@ -451,6 +675,46 @@ const explore = (() => {
       chain.unshift(v);
       v = entry(v.parent);
     }
+    const roots = nations.filter((r) => !r.parent);
+    const extent = Math.max(...roots.map((r) => nations.filter((n) => n.root === r.id).length));
+    const bars = roots
+      .map((r) => {
+        const rows = selected.filter((n) => n.root === r.id);
+        const pieces = Object.keys(groups)
+          .map((k) => {
+            const count = rows.filter((n) => shelf(n.id) === k).length;
+            return count
+              ? '<i class="' +
+                  k +
+                  '" style="width:' +
+                  (100 * count) / extent +
+                  '%" aria-label="' +
+                  groups[k] +
+                  ' · ' +
+                  count +
+                  '">' +
+                  (count >= 2 ? count : '') +
+                  '</i>'
+              : '';
+          })
+          .join('');
+        return (
+          '<button data-x="root" data-val="' +
+          r.id +
+          '" ' +
+          (rows.length ? '' : 'disabled') +
+          '><span>' +
+          H(r.ru) +
+          '</span><span class="rootPlot">' +
+          pieces +
+          '</span><b>' +
+          rows.length +
+          '</b>' +
+          icon('right', 14) +
+          '</button>'
+        );
+      })
+      .join('');
     const left = `<div class="xFilter">${Object.entries({ all: 'Все', ...groups })
       .map(([k, label]) =>
         nav(
@@ -461,10 +725,10 @@ const explore = (() => {
         ),
       )
       .join('')}</div>
- <div class="xNations">${nations
+ <div class="nationPlot" aria-label="Число записей по ветвям">${bars}</div><div class="xNations">${nations
    .filter((r) => !r.parent)
    .map(
-     (r) => `<section><div>${portrait(r.id, 51)}<h2>${H(r.ru)}</h2><small>${H(r.region)}</small></div>
+     (r) => `<section data-root="${r.id}"><div><h2>${H(r.ru)}</h2><small>${H(r.region)}</small></div>
  ${selected
    .filter((x) => x.root === r.id)
    .map(
@@ -544,7 +808,64 @@ const explore = (() => {
       return `<div class="xPage">${exportSVG(t)}<ol>${m.stages.map((s) => `<li>${H(s[0])} · ${H(s[1] || '')}</li>`).join('')}</ol></div>`;
     }
     const source = guide.querySelector('.xNotes').cloneNode(true);
-    source.querySelectorAll('button:not(.xDuet button),.xLinks,.xPair').forEach((b) => b.remove());
+    source
+      .querySelectorAll('button:not(.xDuet button),.xLinks,.xPair,.xBar,input,details,.xSelect,.xDuet small')
+      .forEach((b) => b.remove());
+    if (['time', 'mothers', 'nations'].includes(t.d)) {
+      let chart = '';
+      if (t.d === 'time') {
+        const family = source.querySelector('.familyBalance');
+        chart = source.innerHTML.replace(family.outerHTML, '');
+        source.replaceChildren(family);
+        const names = [t.person, t.pair].map((id) => {
+          const records = index.get(id).filter((x) => !conflict(x.e));
+          const refs = unique(records.filter((x) => verified(x.e)).flatMap((x) => x.e.evidence.refs)).slice(
+            0,
+            4,
+          );
+          return (
+            '<p><b>' +
+            short(id) +
+            '</b> · ' +
+            records
+              .map((x) => short(x.id) + (interpretation(x.e) ? ' (толк.)' : verified(x.e) ? '' : '*'))
+              .join(', ') +
+            (refs.length ? '<br><small>' + refs.map(H).join(' · ') + '</small>' : '') +
+            '</p>'
+          );
+        });
+        source.insertAdjacentHTML(
+          'beforeend',
+          names.join('') +
+            '<small>* Связь на сверке. Ссылки приведены выборочно для сверенных связей.</small>',
+        );
+      } else {
+        const selectors =
+          t.d === 'mothers' ? '.motherTitle,.xMatrons,.dataKey,.xChildren' : '.xFilter,.nationPlot';
+        chart = Array.from(guide.querySelectorAll(selectors), (el) =>
+          el.matches('.xChildren')
+            ? '<p><b>' + short(t.person) + ' · дети в схеме</b></p>' + el.outerHTML
+            : el.outerHTML,
+        ).join('');
+      }
+      return (
+        '<div class="xPrint diagramPrint"><div class="printBand"><span>Книга родов</span><span>' +
+        people.length +
+        ' имён · ' +
+        edges.length +
+        ' связей</span></div><h1>' +
+        captions[t.d] +
+        '</h1><div class="diagramColumns"><div class="x-' +
+        t.d +
+        '">' +
+        chart +
+        '</div><div>' +
+        source.innerHTML +
+        '</div></div><small>' +
+        H('?' + url(t)) +
+        '</small></div>'
+      );
+    }
     return `<div class="xPrint"><h1>${captions[t.d]}</h1>${source.innerHTML}<small>Книга родов · ${H('?' + url(t))}</small></div>`;
   }
   async function download(kind) {
@@ -609,6 +930,7 @@ const explore = (() => {
           atlas: key === 'path2',
         });
       case 'tab':
+        if (value === t.d) return;
         jump(value);
         break;
       case 'geo':
@@ -629,6 +951,12 @@ const explore = (() => {
       case 'filter':
         next.filter = value;
         break;
+      case 'root': {
+        const block = guide.querySelector('[data-root="' + value + '"]');
+        block.querySelector('button')?.focus(focusOptions);
+        block.scrollIntoView({ block: 'start' });
+        return;
+      }
       case 'relative':
         next.filter = 'all';
         next.node = value;
@@ -670,21 +998,26 @@ const explore = (() => {
           delete next.stage;
         }
         if (t.d === 'time') {
-          if (t.person === value && key === 'pair') {
-            if (el?.tagName === 'SELECT') el.value = t.pair;
-            return;
-          }
+          if (t.person === value && key === 'pair') next.person = t.pair;
           if (t.pair === value && key === 'person') next.pair = t.person;
           delete next.year;
         }
         next[key] = value;
         break;
+      case 'probe':
       case 'year':
+        if (t.d === 'time') {
+          t.year = +value;
+          updateYear(t.year);
+          writePlace();
+          return;
+        }
         next.year = +value;
         break;
       default:
         return;
     }
+    if (top && next.d !== t.d && key !== 'tab') return begin('explore', true, null, next);
     const scroll = guide.scrollTop;
     const old = el?.tagName;
     page.ex = parse(url(next));
@@ -697,12 +1030,58 @@ const explore = (() => {
     );
     if (b) b.focus(focusOptions);
     else guide.querySelector('h1').focus(focusOptions);
-    if (innerWidth <= 850 && ['place', 'node', 'stage', 'relative', 'pair'].includes(key)) {
+    if (
+      (innerWidth <= 850 &&
+        ['place', 'node', 'stage', 'relative', 'person'].includes(key) &&
+        old !== 'SELECT') ||
+      (key === 'pair' && old !== 'SELECT')
+    ) {
       guide
         .querySelector(
-          key === 'place' || key === 'stage' ? '.xPlate' : t.d === 'threshold' ? '.xThreshold' : '.xNotes',
+          key === 'person' && t.d === 'mothers'
+            ? '.xKin'
+            : key === 'place' || key === 'stage'
+              ? '.xPlate'
+              : t.d === 'threshold'
+                ? '.xThreshold'
+                : '.xNotes',
         )
         ?.scrollIntoView({ block: 'start' });
+    }
+  }
+  function updateYear(y) {
+    const plate = guide.querySelector('.lifeScale');
+    if (plate) {
+      const input = plate.querySelector('input'),
+        first = +input.min,
+        last = +input.max;
+      input.value = clamp(y, first, last);
+      const outside = y < first || y > last;
+      guide.querySelector('.lifeYear span').textContent = outside ? 'Вне шкалы пары' : 'Выбран год';
+      input.setAttribute('aria-valuetext', y + ' год от Адама' + (outside ? ', вне шкалы пары' : ''));
+      plate.querySelector('.lifeNeedle').hidden = y < first || y > last;
+      plate.style.setProperty('--cursor', (100 * (y - first)) / (last - first) + '%');
+      plate.querySelectorAll('[data-age]').forEach((el) => {
+        el.textContent = atYear(el.dataset.age, y);
+      });
+      guide.querySelector('.lifeYear output').textContent = y;
+    }
+    const global = guide.querySelector('.xRange');
+    global.querySelector('output').innerHTML = y + ' <small>от Адама</small>';
+    global.querySelector('input').value = y;
+    global
+      .querySelectorAll('button')
+      .forEach((el) => el.setAttribute('aria-pressed', String(+el.dataset.val === y)));
+    const chart = guide.querySelector('.xLifes'),
+      active = lives(y);
+    chart.style.setProperty('--at', y / 40 + '%');
+    chart
+      .querySelectorAll('button')
+      .forEach((b) => b.classList.toggle('xAlive', active.includes(b.dataset.val)));
+    const names = guide.querySelector('.eraNames');
+    if (names.dataset.active !== active.join(',')) {
+      names.innerHTML = activeNames(y);
+      names.dataset.active = active.join(',');
     }
   }
   function connect() {
@@ -711,6 +1090,7 @@ const explore = (() => {
         change(e.target.dataset.x, e.target.value, e.target);
     });
     guide.addEventListener('input', (e) => {
+      if (e.target.matches('input[data-x]') && now()?.d === 'time') return updateYear(+e.target.value);
       if (!e.target.matches('input[data-x="year"]')) return;
       const y = +e.target.value;
       guide.querySelector('output').innerHTML = y + ' <small>от Адама</small>';

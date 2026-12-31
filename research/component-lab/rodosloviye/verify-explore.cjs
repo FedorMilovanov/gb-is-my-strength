@@ -151,7 +151,7 @@ async function run(b, label, w, h, scheme) {
   await click('threshold', 'sidon');
   await tap('.xThreshold [data-enter="canaan"]');
   await l('#reader[data-name=canaan]').waitFor();
-  await tap('#reader [data-act=back]');
+  await tap('#mast [data-act=back]');
   await l('.xThreshold').waitFor();
   assert.match(p.url(), /node=sidon/);
   await goto('d=geo&map=__proto__&place=bad&stage=garbage&person=constructor');

@@ -149,6 +149,7 @@ function orbitMount(node, kind, position) {
   const intro = kind === 'book';
   let mesh = intro ? getTessellatedCached(null, { chapter: 0 }) : asMesh(familyGrove());
   const labels = intro ? anchors : families.map((f) => f.name);
+  const pinsOnCover = new Map();
   const controls = labels.map((v, i) => {
     const b = document.createElement('button');
     b.className = 'orbitNode';
@@ -374,6 +375,7 @@ function orbitMount(node, kind, position) {
     const boxes = [];
     for (const [b, p, i] of controls) {
       const v = project(p);
+      if (intro) pinsOnCover.set(labels[i], v);
       const sign = intro ? [-1, 1, -1, 1, -1, 1][i] : v.x >= ox ? 1 : -1;
       const tw = b.offsetWidth,
         th = b.offsetHeight;
@@ -499,6 +501,11 @@ function orbitMount(node, kind, position) {
   });
   return {
     fly,
+    point(name) {
+      const pin = pinsOnCover.get(name);
+      const rect = node.getBoundingClientRect();
+      return pin && { name, x: rect.left + pin.x, y: rect.top + pin.y };
+    },
     destroy() {
       stopped = true;
       observe.disconnect();

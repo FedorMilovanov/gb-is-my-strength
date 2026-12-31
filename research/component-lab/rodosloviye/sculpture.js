@@ -2521,7 +2521,7 @@ function familyKey(id, c) {
   );
 }
 
-function sculpture(stage, w, h, id, c, theme, pathIds = null) {
+function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
   const dark = theme === 'dark',
     tiny = w < 620;
   const timelineActive = !id && !c.chapter && Number.isInteger(c.am);
@@ -2805,11 +2805,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         }),
     );
   }
-  const steps = sequences.map((l, i) => {
-    const ids = sequenceIds(l);
-    if (i) ids.reverse();
-    return ids.slice(ids.indexOf('david'));
-  });
+  const steps = recordsFromDavid().map((entries) => entries.map((o) => o.sourcePersonId));
   let counter;
   if (c.chapter && !id) {
     counter = document.createElement('div');
@@ -2840,7 +2836,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       markup() +
       '</div><input type="range" min="0" max="42" aria-label="Доля пройденного текста" value="' +
       (c.position ?? 1) +
-      '"><p>Сопоставление по доле прочитанного текста. У Луки порядок развёрнут. Высота не означает дату.</p><div class="mobileNote">Доля текста · у Луки обратный порядок</div>';
+      '"><p>Сопоставление по доле прочитанного текста. У Луки порядок развёрнут. Высота не означает дату.</p><div class="compareRead"><span class="mobileNote">У Луки обратный порядок</span><button data-act="gospel">Сравнить списки →</button></div>';
     stage.append(counter);
     counter.querySelector('input').addEventListener('input', (e) => {
       c.position = +e.target.value;
@@ -2937,9 +2933,24 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       spread.push([distance * Math.cos(a), distance * Math.sin(a) * 1.48]);
     }
   }
+  // The fork stays under the eye while perspective, scale and orientation settle.
+  // Interpolate the projection itself so the wood, joints and hit targets move together.
+  const pivot = landing && model.points.find((m) => m.name === landing.name)?.p;
+  const origin = pivot && stage.getBoundingClientRect();
+  let approach = pivot ? 1 : 0,
+    flight = 0;
+  function settle() {
+    cancelAnimationFrame(flight);
+    stage.removeAttribute('data-arriving');
+    if (approach) {
+      approach = 0;
+      paintNow();
+    }
+  }
   function paintNow() {
-    const ca = Math.cos(c.yaw),
-      sa = Math.sin(c.yaw),
+    const yaw = c.yaw + approach * (id ? -0.21 : 0.16);
+    const ca = Math.cos(yaw),
+      sa = Math.sin(yaw),
       ct = Math.cos(c.tilt),
       st = Math.sin(c.tilt);
 
@@ -2988,7 +2999,14 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       scale /= fit;
     }
 
-    const focusTarget = hoverName || id || null;
+    if (pivot) overlay.style.opacity = String(1 - 0.8 * approach);
+    if (approach) {
+      scale *= 1 + (id ? -0.28 : 0.23) * approach;
+      const at = project(pivot);
+      ox += (clamp(landing.x - origin.left, w * 0.2, w * 0.8) - at.x) * approach;
+      oy += (clamp(landing.y - origin.top, h * 0.21, h * 0.72) - at.y) * approach;
+    }
+    const focusTarget = hoverName || (approach && landing.name) || id || null;
     const focusPt = focusTarget ? model.points.find((m) => m.name === focusTarget)?.p || null : null;
     const pathVec = new Float32Array(48);
     let pathCount = 0;
@@ -3491,8 +3509,28 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     });
   }
   paintNow();
+  if (approach) {
+    const begin = performance.now();
+    stage.dataset.arriving = landing.name;
+    const advance = (time) => {
+      const u = clamp((time - begin) / 390, 0, 1);
+      if (u >= 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return settle();
+      approach = (1 - u) ** 3;
+      paintNow();
+      flight = requestAnimationFrame(advance);
+    };
+    flight = requestAnimationFrame(advance);
+    for (const ev of ['pointerdown', 'wheel', 'keydown'])
+      stage.addEventListener(ev, settle, { passive: true });
+  }
   return {
     paint,
+    point(name) {
+      const point = visible.find((p) => p.name === name);
+      if (!point || point.x < 0 || point.x > w || point.y < 0 || point.y > h) return null;
+      const rect = stage.getBoundingClientRect();
+      return { name, x: rect.left + point.x, y: rect.top + point.y };
+    },
     measureNames() {
       measureNames();
       paintNow();
@@ -3506,6 +3544,9 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     pick,
     setHover,
     dispose() {
+      cancelAnimationFrame(flight);
+      stage.removeAttribute('data-arriving');
+      if (pivot) for (const ev of ['pointerdown', 'wheel', 'keydown']) stage.removeEventListener(ev, settle);
       cancelAnimationFrame(drawId);
       peek.remove();
       stage.classList.remove('treeStudy');
