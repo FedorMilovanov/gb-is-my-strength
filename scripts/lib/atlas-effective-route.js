@@ -16,6 +16,8 @@ const CONTRACTS = Object.freeze({
   })
 });
 
+const { PATH_PAIR, REGION_TINTS, regionTint, validRegionOutline, assertRegions } = require('./regions-grammar');
+
 const authorityFileForMap = slug => CONTRACTS[slug]?.file || null;
 const requireValue = (ok, message) => {
   if (!ok) throw new Error(`Atlas effective route: ${message}`);
@@ -25,8 +27,6 @@ const text = value => typeof value === 'string' && value.trim().length > 0;
 // passed a `every(Number.isFinite)` check and later printed NaN into the SVG.
 const point = value => Array.isArray(value) && value.length === 2 &&
   Number.isFinite(value[0]) && Number.isFinite(value[1]);
-const PATH_NUMBER = String.raw`-?(?:\d+(?:\.\d*)?|\.\d+)`;
-const PATH_PAIR = `(${PATH_NUMBER}),(${PATH_NUMBER})`;
 
 /** Bounded signed area of one explicitly authored closed M/L/C/Z corridor.
  * Returns null outside the supported grammar, for an unclosed or zero-extent
@@ -81,19 +81,6 @@ function corridorArea(d) {
   return Number.isFinite(area) && area > 0 ? area : null;
 }
 
-// ═══ E1: палитра территорий (уделы колен + царства), пастель по эталону 05/07.
-// Заливка идёт на opacity ~.4 (см. CSS .region-fill), потому тона насыщенные.
-const REGION_TINTS = Object.freeze({
-  judah: '#c0603f', benjamin: '#d9a441', ephraim: '#6f9a52', manasseh: '#4fa39a',
-  dan: '#d98b6a', simeon: '#9a6fa8', gad: '#d98a45', reuben: '#6a86b8',
-  asher: '#8f9a52', naphtali: '#d7c24a', zebulun: '#a86fa0', issachar: '#c9b877',
-  levi: '#9a7fb0',
-  // царства (M4/M3)
-  israel: '#6a86b8', judah_k: '#d9a441', other: '#b0a486', edom: '#b07a55',
-});
-
-const regionTint = value => value === undefined ? '#b0a486' :
-  typeof value === 'string' && Object.hasOwn(REGION_TINTS, value) ? REGION_TINTS[value] : null;
 const plainRecord = value => value !== null && typeof value === 'object' &&
   (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 
@@ -111,42 +98,6 @@ function assertRouteCollections(route) {
   }
 }
 
-// The public sheet accepts authored polygon commands only. This is distinct
-// from the separately governed uncertainty corridor grammar (which allows C).
-const regionPath = new RegExp(`^M\\s*${PATH_PAIR}(?:\\s+L\\s*${PATH_PAIR}){2,}\\s+Z\\s*$`);
-const regionVertex = new RegExp(`[ML]\\s*${PATH_PAIR}`, 'g');
-function validRegionOutline(d) {
-  if (typeof d !== 'string' || d.length > 65536 || !regionPath.test(d)) return false;
-  const vertices = Array.from(d.matchAll(regionVertex), match => [Number(match[1]), Number(match[2])]);
-  if (!vertices.every(point)) return false;
-  const [ox, oy] = vertices[0];
-  const extent = vertices.reduce((max, [x, y]) => Math.max(max, Math.abs(x - ox), Math.abs(y - oy)), 0);
-  if (!Number.isFinite(extent) || extent === 0) return false;
-  const scaled = vertices.map(([x, y]) => [(x - ox) / extent, (y - oy) / extent]);
-  const twice = scaled.reduce((area, [x, y], i) => {
-    const [nx, ny] = scaled[(i + 1) % scaled.length];
-    return area + x * ny - y * nx;
-  }, 0);
-  return Number.isFinite(twice) && Math.abs(twice) > 1e-10;
-}
-
-function assertRegions(regions) {
-  const ids = new Set();
-  for (const [index, region] of regions.entries()) {
-    const label = `regions[${index}]`;
-    requireValue(text(region.id) && !ids.has(region.id), `${label} must have a unique non-empty id`);
-    ids.add(region.id);
-    requireValue(validRegionOutline(region.d), `${label}.d must be a non-degenerate closed M/L polygon`);
-    requireValue(regionTint(region.tint) !== null, `${label}.tint must name an own palette entry`);
-    requireValue(!Object.hasOwn(region, 'labelPos') || point(region.labelPos), `${label}.labelPos must be a finite [x, y]`);
-    requireValue(!Object.hasOwn(region, 'labelSize') ||
-      (Number.isFinite(region.labelSize) && region.labelSize > 0 && region.labelSize <= 64), `${label}.labelSize must be in (0, 64]`);
-    requireValue(!Object.hasOwn(region, 'badge') ||
-      (Number.isInteger(region.badge) && region.badge >= 1 && region.badge <= 12), `${label}.badge must be in [1, 12]`);
-    requireValue(!Object.hasOwn(region, 'border') || ['kingdom', 'tribe'].includes(region.border), `${label}.border is unsupported`);
-    requireValue(!Object.hasOwn(region, 'era') || ['united', 'divided'].includes(region.era), `${label}.era is unsupported`);
-  }
-}
 
 const projections = new WeakMap();
 

@@ -14,6 +14,10 @@ const baseRoute = {
   timeline: [{ era: '1', label: 'One', stage: 0 }],
   signature: { type: 'lampstands', label: 'Signature', place_ids: ['p1'] },
   scientific_variants: { p1: [{ status: 'candidate', title: 'Variant', detail: 'Variant detail' }] },
+  regions: [
+    { id: 'fixture-land', name: 'Fixture land', d: 'M470,320 L800,320 L800,390 L470,390 Z', tint: 'judah', labelPos: [560, 355], labelSize: 6, badge: 1, border: 'tribe' },
+    { id: 'fixture-kingdom', name: 'Fixture kingdom', d: 'M240,240 L420,240 L420,305 L240,305 Z', tint: 'israel', labelPos: [330, 272], labelSize: 6, border: 'kingdom' },
+  ],
   places: [{
     id: 'p1', name: 'Place', x: 500, y: 350, stage: 0,
     story: '<p>Story</p>', bible: '<p>Bible</p>', arch: '<p>Arch</p>', dispute: '<p>Dispute</p>',
@@ -67,6 +71,12 @@ async function snapshot(page) {
         arch: window.__capMap.routeData.places[0]?.arch,
         dispute: window.__capMap.routeData.places[0]?.dispute,
         scientific: Boolean(window.__capMap.routeData.scientific_variants),
+        regions: (window.__capMap.routeData.regions || []).length,
+        regionNodes: container.querySelectorAll('#me-regions .region').length,
+        regionFills: container.querySelectorAll('#me-regions path.region-fill').length,
+        regionNames: [...container.querySelectorAll('#me-regions .region-name')].map(node => node.textContent),
+        regionBadges: container.querySelectorAll('#me-regions .region-badge').length,
+        borderKingdoms: container.querySelectorAll('#me-regions path.region-border-k').length,
       },
     };
   });
@@ -105,8 +115,10 @@ async function snapshot(page) {
     assert.equal(stageOnly.routeData.arch, undefined);
     assert.equal(stageOnly.routeData.dispute, undefined);
     assert.equal(stageOnly.routeData.scientific, false);
+    assert.equal(stageOnly.routeData.regions, 0, 'undeclared regions must not reach route data');
+    assert.equal(stageOnly.routeData.regionNodes, 0, 'undeclared regions layer must stay empty');
 
-    const fullCaps = ['stages','stories','layers','timeline','signature','interpretations'];
+    const fullCaps = ['stages','stories','layers','timeline','signature','interpretations','regions'];
     await mount(page, fullCaps);
     const full = await snapshot(page);
     assert.equal(full.capabilitiesAttr, fullCaps.join(' '));
@@ -124,6 +136,12 @@ async function snapshot(page) {
     assert.equal(typeof full.routeData.arch, 'string');
     assert.equal(typeof full.routeData.dispute, 'string');
     assert.equal(full.routeData.scientific, true);
+    assert.equal(full.routeData.regions, 2, 'declared regions must reach route data');
+    assert.equal(full.routeData.regionNodes, 2, 'declared regions must render two territory groups');
+    assert.equal(full.routeData.regionFills, 2, 'declared regions must render filled polygons');
+    assert.deepEqual(full.routeData.regionNames, ['FIXTURE LAND','FIXTURE KINGDOM'], 'declared regions must render their labels');
+    assert.equal(full.routeData.regionBadges, 1, 'only the region with a badge renders the badge');
+    assert.equal(full.routeData.borderKingdoms, 1, 'kingdom-border region must use the kingdom border class');
 
     await mount(page, [], { omitCapabilities: true });
     const legacy = await snapshot(page);
@@ -143,9 +161,11 @@ async function snapshot(page) {
     assert.equal(typeof legacy.routeData.arch, 'string');
     assert.equal(typeof legacy.routeData.dispute, 'string');
     assert.equal(legacy.routeData.scientific, true);
+    assert.equal(legacy.routeData.regions, 2, 'legacy inference must recover regions from data');
+    assert.equal(legacy.routeData.regionFills, 2, 'legacy regions must render filled polygons');
 
     assert.deepEqual(runtimeErrors, [], `runtime console/page errors: ${runtimeErrors.join(' | ')}`);
-    console.log('MAP CAPABILITIES BROWSER CONTRACT: PASS — fail-closed and declared DOM surfaces');
+    console.log('MAP CAPABILITIES BROWSER CONTRACT: PASS — fail-closed and declared DOM surfaces (+ regions)');
   } finally {
     await browser.close();
   }
