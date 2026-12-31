@@ -88,7 +88,7 @@ const stageBlock = section('// Stage paths', 'stagePaths.forEach');
 const waypointBlock = section('// Waypoints', '// Dashed connection lines between waypoints');
 const photoRenderBlock = section("}else if(tab==='photos'&&place.photos){", '}else if(map[tab]){');
 const photoOwnerBlock = section('// One gallery owner:', '// Stage caption bar');
-const flyBlock = section('function flyTo(cx,cy,w,duration=700){', '// ── Pan/Zoom ──');
+const flyBlock = section('function flyTo(cx,cy,w,duration=700,{avoidControls=false}={}){', '// ── Pan/Zoom ──');
 const tourBlock = section('function runTourStep(){', '// Photo modal');
 const toastBlock = section('// Toast notification', '// Stage dots');
 const storyToastBlock = section('// Story notifications share the canonical polite status owner.', 'function setStory(storyId){');
