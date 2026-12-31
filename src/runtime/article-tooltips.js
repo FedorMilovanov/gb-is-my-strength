@@ -261,6 +261,13 @@ function tipFocusables(tip) {
 
 function setTipInert(tip, inert) {
   if (!tip) return;
+  // A collapsed note is already described by its endnote. Its inline
+  // payload (including narration boundaries) is not part of the button name.
+  // Expose the complete popup again when it moves to the document body.
+  if (tip.hasAttribute('data-note-registry-tooltip')) {
+    if (inert) tip.setAttribute('aria-hidden', 'true');
+    else tip.removeAttribute('aria-hidden');
+  }
   if (inert) tip.setAttribute('inert', '');
   else tip.removeAttribute('inert');
 }

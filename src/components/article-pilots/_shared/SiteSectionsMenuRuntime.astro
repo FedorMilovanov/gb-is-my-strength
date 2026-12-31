@@ -232,6 +232,11 @@
         // first real action on the next frame, after the open state is painted.
         requestAnimationFrame(() => {
           if (!layer.isOpen() || panel.hidden || panel.hasAttribute('inert')) return;
+          // The first Tab or a pointer may already have moved to a link
+          // while WebKit waited to paint. Never rewind that deliberate move.
+          const active = document.activeElement;
+          if (active && active !== trigger && active !== panel &&
+              active !== document.body && active !== document.documentElement) return;
           const target = firstAction(panel);
           if (target instanceof HTMLElement) target.focus({ preventScroll: true });
         });

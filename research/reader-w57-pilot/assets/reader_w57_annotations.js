@@ -376,12 +376,40 @@
     }
     function showToolbar(data){
       if(!data){toolbar.hidden=true;return}
+      // Native browser/extension popups have no DOM bounds. Prefer the area
+      // below the selected lines. Constrain actions to the visible text column.
+      const vv=window.visualViewport;
+      const x=vv?.offsetLeft||0,y=vv?.offsetTop||0;
+      const right=x+(vv?.width||innerWidth)-9,bottom=y+(vv?.height||innerHeight)-9;
+      const top=y+9,left=x+9;
+      const lines=Array.from(data.range.getClientRects()).filter(r=>
+        r.width>0&&r.height>0&&r.right>left&&r.left<right&&r.bottom>top&&r.top<bottom);
+      if(!lines.length){toolbar.hidden=true;return}
+      const first=Math.min(...lines.map(r=>r.top)),last=Math.max(...lines.map(r=>r.bottom));
+      const column=article.getBoundingClientRect();
+      const start=Math.max(left,column.left),end=Math.min(right,column.right);
+      const width=Math.max(0,right-left);
+      toolbar.style.maxWidth=Math.min(width,Math.max(260,end-start))+'px';
       toolbar.hidden=false;
-      const r=data.rect;
       const w=toolbar.offsetWidth,h=toolbar.offsetHeight;
-      const left=Math.max(9,Math.min(innerWidth-w-9,r.left+r.width/2-w/2));
-      const top=r.top-h-12>=8?r.top-h-12:Math.min(innerHeight-h-9,r.bottom+9);
-      toolbar.style.left=left+'px';toolbar.style.top=Math.max(8,top)+'px';
+      const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+      const center=(Math.min(...lines.map(r=>r.left))+Math.max(...lines.map(r=>r.right)))/2;
+      const mid=end-start>=w?clamp(center-w/2,start,end-w):center-w/2;
+      const below=last+12,above=first-h-12;
+      // Leave room above for a two-row native menu where possible. If the
+      // selection spans the viewport, dock against the less occupied edge.
+      const pos=below+h<=bottom?below:above>=top?Math.max(top,above-76):
+        first-top>bottom-last?top:bottom-h;
+      toolbar.style.left=clamp(mid,left,right-w)+'px';
+      toolbar.style.top=clamp(pos,top,bottom-h)+'px';
+    }
+    let positionFrame=0;
+    function repositionSelection(){
+      if(toolbar.hidden||positionFrame)return;
+      positionFrame=requestAnimationFrame(()=>{
+        positionFrame=0;
+        if(!toolbar.hidden)showToolbar(capture(article));
+      });
     }
     let selectFrame=0, selectionEpoch=0, selectionTimer=0;
     function dismissSelection(){
@@ -433,7 +461,9 @@
     document.addEventListener('pointerdown',e=>{
       if(!toolbar.contains(e.target)&&!article.contains(e.target))dismissSelection();
     },true);
-    document.addEventListener('scroll',dismissSelection,{passive:true});
+    document.addEventListener('scroll',repositionSelection,{passive:true});
+    window.visualViewport?.addEventListener('scroll',repositionSelection,{passive:true});
+    window.visualViewport?.addEventListener('resize',repositionSelection,{passive:true});
     // Preserve native mouse selection on toolbar activation, not touch gestures.
     toolbar.addEventListener('mousedown',e=>{
       if(e.button===0&&e.target.closest('[data-w57-action]'))e.preventDefault();
@@ -554,7 +584,7 @@
     }
     window.addEventListener('storage',onExternalLibraryStorage);
     window.addEventListener('gb:library-committed',e=>onLibraryCommit(e.detail?.key));
-    window.addEventListener('resize',dismissSelection,{passive:true});
+    window.addEventListener('resize',repositionSelection,{passive:true});
     section.addEventListener('toggle',()=>{if(section.open&&!window.GBReaderAnchors)repaint()});
     repaint();
     window.__NP_W57_ANNOTATIONS__={

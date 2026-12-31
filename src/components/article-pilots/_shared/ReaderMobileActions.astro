@@ -4,6 +4,7 @@
  * No second theme button and no redundant scroll-to-top arrow.
  * Settings sliders icon comes from the historical ReaderRail settings button.
  */
+import ReaderShareIcon from './ReaderShareIcon.astro';
 import ReaderPdfIcon from './ReaderPdfIcon.astro';
 import ReaderMobileSettingsButton from './ReaderMobileSettingsButton.astro';
 import '@/styles/reader-paper-and-rail.css';
@@ -32,11 +33,6 @@ const isSeries=engine==='series';
     data-action="share"
     aria-label="Поделиться материалом"
   >
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="18" cy="5" r="2.6" />
-      <circle cx="6" cy="12" r="2.6" />
-      <circle cx="18" cy="19" r="2.6" />
-      <path d="M8.3 10.7l7.4-4.2M8.3 13.3l7.4 4.2" />
-    </svg>
+    <ReaderShareIcon />
   </button>
 </div>

@@ -1,3 +1,7 @@
+/* Project the same sequence in print and keyboard navigation. The list
+   includes explanations, so a native ol counter cannot number references. */
+.gb-note-endnotes ol { list-style: none; }
+
 .gb-note-endnotes {
   position: absolute !important;
   width: 1px !important;
@@ -17,6 +21,86 @@
   margin: 2rem 0 !important;
   overflow: visible !important;
   clip: auto !important;
+}
+
+/* Shared by pages with editorial notes. Map triggers have their own
+   interaction, and must not consume a note number or inherit this lift. */
+@media screen {
+  /* The inline owner positions a separate popup. An open number must
+     keep its hit box on the text, even when the legacy sheet CSS matches. */
+  html[data-gb-article-tooltips-owner="article-inline-tooltip"]
+  .fn-marker[data-note-id]:not(.fn-marker--dove) {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    transform:none;
+  }
+  html[data-gb-article-tooltips-owner="article-inline-tooltip"]
+  .fn-marker[data-note-id]:not(.fn-marker--dove).is-open::before {
+    position:absolute;
+    inset:50% auto auto 50%;
+    transform:translate(-50%,-50%);
+    width:44px;
+    height:44px;
+    background:none;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+    cursor:pointer;
+  }
+  .fn-marker.fn-marker--dove[data-note-id] {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    white-space:nowrap;
+    margin:0 .09em;
+    line-height:0;
+    vertical-align:.235em;
+    font-style:normal;
+    text-decoration:none;
+    background:none;
+    border:0;
+    box-shadow:none;
+  }
+  .fn-marker.fn-marker--dove[data-note-id]:focus-visible {
+    outline:2px solid currentColor;
+    outline-offset:3px;
+  }
+  .fn-marker.fn-marker--dove[data-note-id]::before {
+    position:static;
+    transform:none;
+    width:1em;
+    height:1em;
+  }
+  .fn-marker.fn-marker--dove[data-note-id] > .fn-dove-icon {
+    width:1em;
+    height:1em;
+    filter:none!important;
+  }
+  .fn-marker--dove[data-note-id] .fn-dove-wing { transform-box:view-box; }
+  .fn-marker.fn-marker--dove[data-note-id]:is(:hover,:focus-visible,.is-open) { transform:none; }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  /* Native Reader uses the CSS silhouette. Classic pages can have the
+     existing split SVG. Animate only the glyph, never the text or hit area. */
+  .fn-marker.fn-marker--dove[data-note-id]:not([data-gb-dove-ready]):is(:hover,:focus-visible,.is-open)::before {
+    transform-origin:55% 65%;
+    animation:gb-note-lift .58s cubic-bezier(.27,.75,.32,1) 1;
+  }
+  .fn-marker--dove[data-note-id]:is(:hover,:focus-visible,.is-open) .fn-dove-wing {
+    animation:fn-dove-flap .62s cubic-bezier(.36,0,.24,1) 1;
+  }
+}
+@keyframes gb-note-lift {
+  0%,100% { transform:none; }
+  35% { transform:translateY(-.14em) rotate(-8deg) scale(1.09); }
+  73% { transform:translateY(-.035em) rotate(2deg); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .fn-marker.fn-marker--dove[data-note-id]::before,
+  .fn-marker.fn-marker--dove[data-note-id]:is(:hover,:focus-visible,.is-open) > .fn-dove-icon {
+    transition:none!important;
+    transform:none!important;
+  }
 }
 
 @media print {

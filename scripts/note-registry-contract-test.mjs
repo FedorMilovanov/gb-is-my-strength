@@ -189,6 +189,28 @@ assert.deepEqual(
   'registry must keep the manuscript number on record while publishing the canonical ordinal'
 );
 
+// Real articles interleave translator notes, author references and non-note map triggers.
+const mixed = collectAndProjectHtml(`<html><head></head><body><main>
+<p><span class="fn-marker fn-trans fn-marker--dove"><span class="tooltip">Определение</span></span>
+<span class="fn-marker">1<span class="tooltip">Источник</span></span>
+<span class="fn-marker fn-marker--dove map-trigger" data-tip="Место"></span>
+<span class="fn-marker fn-marker--dove"><span class="tooltip">Термин</span></span>
+<span class="fn-marker">9<span class="tooltip">Другая книга</span></span></p>
+</main></body></html>`, route);
+assert.deepEqual(mixed.errors, []);
+assert.deepEqual(mixed.notes.map(n => [n.ordinal, n.visibleOrdinal]), [[1, null], [2, 1], [3, null], [4, 2]]);
+assert.match(mixed.html, /aria-label="Пояснение переводчика"/);
+assert.match(mixed.html, /aria-label="Показать сноску 2"[^>]*>2</);
+assert.match(mixed.html, /Вернуться к отметке 2/);
+assert.match(mixed.html, /gb-note-endnotes__ordinal">Пояснение\.</);
+assert.equal(collectAndProjectHtml(mixed.html, route).html, mixed.html);
+const ambiguous = collectAndProjectHtml(mixed.html.replace('Пояснение переводчика', 'Источник даты'), route);
+assert.match(ambiguous.errors.join(), /mixes explanation/);
+const repeated = mixed.html.replace('Пояснение к тексту', 'Пояснение переводчика');
+assert.match(collectAndProjectHtml(repeated, route).errors.join(), /repeated explanation label/);
+const specific = mixed.html.replace('Пояснение переводчика', 'Пояснение переводчика к слову «Мир»');
+assert.equal(collectAndProjectHtml(specific, route).html, specific);
+
 const schema = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'note-registry.schema.json'), 'utf8'));assert.equal(schema.properties.schemaVersion.const, 2);
 assert.equal(schema.properties.interactionOwner.const, 'article-inline-tooltip');
 assert.equal(schema.properties.previousInteractionOwner.const, 'SiteUtils.makeTooltipController');
