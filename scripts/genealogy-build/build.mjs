@@ -34,6 +34,7 @@ import { renderMorphFramesSvg } from './lib/render-morph-frames.mjs';
 import { renderTimelineSvg } from './lib/render-timeline.mjs';
 import { matchSkeleton, v1PrimaryRefScope } from './lib/skeleton-matcher.mjs';
 import { resolveGospelSequences } from './lib/gospel-sequences.mjs';
+import { runEtymologyImportTests } from './test-etymology-import.mjs';
 
 const log = (...a) => console.log('[genealogy-build]', ...a);
 
@@ -964,6 +965,7 @@ async function runTests() {
   assert(founderParsed.persons.get('Salma@1Ch.2.51').offspring[0].resolvedEntity === 'founder-external',
     'unparsed (f) target сохраняется как typed founder-external relation');
 
+  runEtymologyImportTests();
   log('tests done');
 }
 

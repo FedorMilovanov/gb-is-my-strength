@@ -15,6 +15,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { iconSymbolDefs } from './lib/icons.mjs';
+import { indexNameLexicon } from './lib/name-lexicon.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(HERE, '..', '..', 'data', 'genealogy', 'v2');
@@ -76,7 +77,10 @@ async function coverageStats() {
   const ety = await j('name-etymology.json');
   const nat = await j('table-of-nations.json');
   const c = meta?.counts || {};
-  const etyN = ety?.entries?.length ?? 0;
+  const people = await j('persons.json');
+  const lexicon = indexNameLexicon(ety ?? {}, people ?? []);
+  const etyN = lexicon.exact.size;
+  const lexicalN = (people ?? []).filter(person => lexicon.resolve(person)?.scope === 'lexeme').length;
   // confidence народов
   const conf = { certain: 0, probable: 0, disputed: 0, obscure: 0 };
   (function walk(node) {
@@ -90,10 +94,10 @@ async function coverageStats() {
   return {
     persons, ruPct: c.ruCoveragePct ?? 100, isolated: c.isolatedPersons ?? null,
     edges: c.parentEdges ?? null, clusters: c.clusters ?? null, nations: nat?._meta?.counts?.nationsProper ?? 70,
-    etyDone: etyN, etyRemain: Math.max(0, persons - etyN), conf,
+    etyDone: etyN, etyRemain: Math.max(0, persons - etyN), lexicalN, conf,
     // «что предстоит» — честный список открытых фронтов
     todo: [
-      { done: false, ru: `Объяснения имён: ${etyN} готово, ещё ~${persons - etyN} без иврита/значения` },
+      { done: false, ru: `Именные исследовательские записи: ${etyN}; ещё ${lexicalN} персон имеют общее лексическое значение. Публикационная проверка отдельно.` },
       { done: false, ru: `Изолированные персоны (без связей в графе): ${c.isolatedPersons ?? '—'} — предстоит связать` },
       { done: false, ru: 'Трассировка народов до сынов Ноя (Сим/Хам/Иафет) через (d)-маркеры TIPNR' },
       { done: true,  ru: 'Раскрытие кластеров по клику — реальные имена со стихами' },
@@ -113,52 +117,44 @@ const C = {
   relatives: '#a8683f', exile: '#7a5e46', returned: '#4f7a4a', after: '#6e5c3d',
 };
 
-// ── обогащение именами (иврит, транслит, значение, этимология) ──
-// Источники: genealogy-graph.json (выверенный хребет) + name-etymology.json (ядро 70 имён).
-// Читаем детерминированно.
+// Exact person identity or separately sourced lexical root; never inherit stale graph biography.
 async function nameLexicon() {
-  try {
-    const g = JSON.parse(await readFile(path.join(OUT, 'build', 'genealogy-graph.json'), 'utf8'));
-    const m = new Map();
-    // сначала этимологический слой (ядро 70) — по key
-    try {
-      const ety = JSON.parse(await readFile(path.join(OUT, 'name-etymology.json'), 'utf8'));
-      for (const e of ety.entries || []) {
-        if (!e.key) continue;
-        m.set(e.key, { heb: e.heb ?? null, translit: e.translit ?? null, meaning: e.meaningRu ?? null, note: e.note ?? null, am: null, bc: null });
-      }
-    } catch {}
-    // затем graph-узлы (перекрывают/дополняют am/bc и т.п.)
-    for (const nd of g.nodes) {
-      if (!nd.key) continue;
-      const prev = m.get(nd.key) || {};
-      m.set(nd.key, { heb: nd.heb ?? prev.heb ?? null, translit: nd.translit ?? prev.translit ?? null,
-        meaning: nd.meaning ?? prev.meaning ?? null, note: nd.note ?? prev.note ?? null,
-        am: nd.am ?? prev.am ?? null, bc: nd.bc ?? prev.bc ?? null });
-    }
-    return m;
-  } catch { return new Map(); }
+  const g = JSON.parse(await readFile(path.join(OUT, 'build', 'genealogy-graph.json'), 'utf8'));
+  const ety = JSON.parse(await readFile(path.join(OUT, 'name-etymology.json'), 'utf8'));
+  const persons = JSON.parse(await readFile(path.join(OUT, 'persons.json'), 'utf8'));
+  const lexicon = indexNameLexicon(ety, persons);
+  const m = new Map();
+  for (const person of persons) {
+    const e = lexicon.resolve(person)?.entry;
+    if (!e) continue;
+    m.set(person.key, { heb: e.heb ?? null, translit: e.translit ?? null,
+      meaning: e.meaningRu ?? null, note: e.note ?? null, am: null, bc: null });
+  }
+  for (const nd of g.nodes) {
+    if (!nd.key) continue;
+    m.set(nd.key, { ...(m.get(nd.key) || {}), am: nd.am ?? null, bc: nd.bc ?? null });
+  }
+  return m;
 }
 
-// ── полный лексикон этимологий для поиска (все записи с key; ru — из persons) ──
+// Distinguish persons, common name meanings and non-person entities in search.
 async function etymologyList() {
-  try {
-    const ety = JSON.parse(await readFile(path.join(OUT, 'name-etymology.json'), 'utf8'));
-    const persons = JSON.parse(await readFile(path.join(OUT, 'persons.json'), 'utf8'));
-    const parr = Array.isArray(persons) ? persons : (persons.persons || Object.values(persons));
-    const byKey = new Map(parr.map(p => [p.key, p]));
-    const out = [];
-    for (const e of ety.entries || []) {
-      if (!e.key) continue;
-      const p = byKey.get(e.key);
-      const ru = e.ru || (p && p.ru && p.ru.name) || e.key.split('@')[0];
-      out.push({ ru, heb: e.heb || null, tr: e.translit || null, mean: e.meaningRu || null,
-        note: e.note || null, ref: (p && p.firstRef && p.firstRef.ru) || null,
-        conf: e.confidence || null, src: Array.isArray(e.sources) ? e.sources : [] });
-    }
-    out.sort((a, b) => a.ru.localeCompare(b.ru, 'ru'));
-    return out;
-  } catch { return []; }
+  const ety = JSON.parse(await readFile(path.join(OUT, 'name-etymology.json'), 'utf8'));
+  const persons = JSON.parse(await readFile(path.join(OUT, 'persons.json'), 'utf8'));
+  const byKey = new Map(persons.map(person => [person.key, person]));
+  const lexicon = indexNameLexicon(ety, persons);
+  const out = [];
+  function add(e, scope, p) {
+    out.push({ scope, ru: e.ru || p?.ru?.name || e.key?.split('@')[0] || e.id,
+      heb: e.heb || null, tr: e.translit || null, mean: e.meaningRu || null,
+      note: e.note || null, ref: p?.firstRef?.ru || null,
+      conf: e.confidence || null, src: Array.isArray(e.sources) ? e.sources : [] });
+  }
+  for (const [key, e] of lexicon.exact) add(e, 'person', byKey.get(key));
+  for (const e of lexicon.lexemes.values()) add(e, 'lexeme');
+  for (const e of lexicon.nonPersons.values()) add(e, 'non-person');
+  out.sort((a, b) => a.ru.localeCompare(b.ru, 'ru'));
+  return out;
 }
 
 async function main() {
