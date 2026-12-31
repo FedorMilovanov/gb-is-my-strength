@@ -18,6 +18,8 @@ permissions:
 jobs:
   guard:
     if: github.event_name != 'pull_request' || github.event.pull_request.state != 'closed'
+    # Only the PR runs collision checks. Keep branch pushes out of its required check context.
+    name: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' && 'guard (branch push)' || 'guard' }}
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
@@ -52,6 +54,7 @@ jobs:
           node scripts/lane-collision-guard-contract-test.mjs
 
       - name: Guard active lane collisions
+        id: collision
         if: github.event_name == 'pull_request'
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -283,12 +286,26 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Report shared files touched
+      - name: Summarise guard scope
         if: always()
         env:
-          REF_NAME: ${{ github.ref_name }}
           EVENT_NAME: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ steps.pr-authority.outputs.live_base }}
+          AUTHORITY: ${{ steps.pr-authority.outcome }}
+          COLLISION: ${{ steps.collision.outcome }}
         run: |
-          echo "Branch: $REF_NAME"
-          echo "Event: $EVENT_NAME"
-          echo "Shared files guard completed"
+          {
+            echo "## Shared Files Guard"
+            echo "Event: $EVENT_NAME · source: $HEAD_SHA"
+            echo ""
+            if [[ "$EVENT_NAME" == "pull_request" ]]; then
+              echo "- Merge reference proof: $AUTHORITY"
+              echo "- Verified target: ${BASE_SHA:-unverified}"
+              echo "- Active PR collisions check: $COLLISION"
+            elif [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+              echo "Branch preflight only. The required PR guard checks the merge reference and active PR collisions."
+            else
+              echo "Post-merge verification on main."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
