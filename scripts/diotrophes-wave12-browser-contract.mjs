@@ -75,7 +75,9 @@ async function stabilizeVisualState(page) {
 async function pinMobileChromeForScreenshotEvidence(page) {
   const pin = await page.evaluate((pinId) => {
     const topBar = document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
-    if (!topBar || getComputedStyle(topBar).display === 'none') {
+    // On desktop .mobile-chrome hides the subtree. Its child still reports
+    // display:block, but has no layout box and cannot contain focus.
+    if (!topBar || topBar.getClientRects().length === 0) {
       return { applicable:false, active:true, owner:'none' };
     }
 
@@ -438,6 +440,7 @@ async function captureSegmentedScreenshot(page, engine, profile) {
   );
   const terminalScreenshotReachable = terminalViewportCoversBottom || terminalClipCoversBottom;
   const complete =
+    mobileChromePin.applicable === profile.mobile &&
     mobileChromePin.active &&
     preconditioning.complete &&
     metrics.pageHeight > 0 &&
@@ -707,6 +710,19 @@ async function inspect(browserType, engine, profile) {
         const screenshotCoverage = await captureSegmentedScreenshot(page, engine, profile);
         record(engine, `${profile.id}-${mode}`, 'screenshot-coverage', screenshotCoverage.complete, JSON.stringify(screenshotCoverage));
       }
+      // Exercise the real skip link after capture so focus and scroll cannot
+      // change the screenshot evidence. Native navigation must work without JS.
+      const skip = page.locator('a[href="#main-content"]').first();
+      await skip.focus();
+      await page.keyboard.press('Enter');
+      const focusReachedMain = await page.evaluate(() =>
+        location.hash === '#main-content' && document.activeElement?.matches('main#main-content'));
+      await page.keyboard.press('Tab');
+      const tabInsideMain = await page.evaluate(() =>
+        document.activeElement !== document.querySelector('main') &&
+        document.querySelector('main')?.contains(document.activeElement));
+      record(engine, `${profile.id}-${mode}`, 'skip-to-main', focusReachedMain && tabInsideMain,
+        JSON.stringify({ focusReachedMain, tabInsideMain }));
       await context.close();
     }
   } finally {
