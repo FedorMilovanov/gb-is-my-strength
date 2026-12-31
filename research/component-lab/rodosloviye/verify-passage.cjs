@@ -135,6 +135,48 @@ assert(file, 'node verify-passage.cjs <html>');
     assert.deepEqual(await ids(), ['noah', 'shem']);
     await tap('header [data-mode="2d"]');
     assert.deepEqual(await ids(), ['noah', 'shem']);
+    // Two entries on a Gospel bough can project just a few pixels apart.
+    // Keep distinct labels, and never let a hidden neighbour steal their taps.
+    await p.goto(url + '?mode=3d&atlasPath=neri,shealtiel_lk');
+    await p.evaluate(() => document.fonts.ready);
+    const pairs = await p.evaluate(() => {
+      const broken = [];
+      for (const { from, to } of edges) {
+        const ids = [from, to];
+        scene.followPair(ids);
+        scene.renderNow();
+        const labels = [...stage.querySelectorAll('.pathName:not([hidden])')];
+        const pins = [...stage.querySelectorAll('.pairPin')];
+        const wrong = labels.length !== 2 || labels.some((el) => !ids.includes(el.dataset.person));
+        const count = ids.includes('jesus') ? 1 : 2;
+        if (wrong || pins.length !== count || pins.some((el) => el.dataset.pin === 'jesus')) {
+          broken.push(ids);
+          continue;
+        }
+        const [a, b] = labels.map((el) => el.getBoundingClientRect());
+        if (
+          Math.min(a.right, b.right) > Math.max(a.left, b.left) &&
+          Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top)
+        )
+          broken.push(ids);
+        if (pins.length === 2) {
+          const [a, b] = pins.map((el) => el.lastElementChild);
+          const span = Math.hypot(
+            a.cx.baseVal.value - b.cx.baseVal.value,
+            a.cy.baseVal.value - b.cy.baseVal.value,
+          );
+          if (a.r.baseVal.value + b.r.baseVal.value > span + 0.01) broken.push(ids);
+        }
+        // All other joints are scenery in this view.
+        for (let x = 10; x < stage.clientWidth; x += 28)
+          for (let y = 10; y < stage.clientHeight; y += 28) {
+            const hit = scene.pick(x, y);
+            if (hit && !ids.includes(hit)) broken.push(ids);
+          }
+      }
+      return broken;
+    });
+    assert.deepEqual(pairs, []);
     await p.goto(url + '?mode=2d');
     for (const [width, height] of [
       [320, 568],

@@ -38,6 +38,10 @@ function groveCached(id, chapter, layer, portable = portableGrove.matches) {
   modelCache.set(key, entry);
   return entry;
 }
+// Long spatial links arch above the branches. Only a straight link may
+// receive a coincident stroke when the trunk occludes it.
+const curvedCordThreshold = 0.65;
+const pairLength = (v) => Math.hypot(v[0] - v[3], v[1] - v[4], v[2] - v[5]);
 function computeTinyStretch(tiny, h, id, chapter) {
   if (!tiny) return 1;
   return Math.min(
@@ -2155,7 +2159,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
         my = (ay + by) * 0.5,
         mz = (az + bz) * 0.5;
       const mr = Math.hypot(mx, mz) || 1;
-      const lift = dist > 0.65 ? Math.min(0.28, dist * 0.065) : 0;
+      const lift = dist > curvedCordThreshold ? Math.min(0.28, dist * 0.065) : 0;
       const cx = mx + (mx / mr) * lift * 0.45,
         cy = my + lift,
         cz = mz + (mz / mr) * lift * 0.45;
@@ -2174,7 +2178,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
     spine.push([pathVec[lastIdx], pathVec[lastIdx + 1], pathVec[lastIdx + 2]]);
 
     const k = 6,
-      r = 0.045,
+      r = pathCount === 2 ? Math.min(0.045, 0.15 * pairLength(pathVec)) : 0.045,
       tau = Math.PI * 2;
     const len = spine.length;
     const pv = new Float32Array(len * k * 7);
@@ -2808,8 +2812,11 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       const pair = pathIds.map((id) => model.points.find((m) => m.name === id));
       if (pair.every(Boolean)) {
         const [a, b] = pair.map((m) => project(m.p));
+        // The small engraved joints along a Gospel line may be only a few
+        // pixels apart. Bring their branch closer without moving the joints.
+        const span = Math.hypot(b.x - a.x, b.y - a.y) / c.z;
         const framing = Math.min(
-          tiny ? 2.16 : 1.9,
+          clamp(76 / Math.max(1, span), tiny ? 2.16 : 1.9, tiny ? 3.72 : 2.86),
           (Math.max(130, stageWidth - 154) * c.z) / (Math.abs(b.x - a.x) || 1),
           (Math.max(88, usableH - 140) * c.z) / (Math.abs(b.y - a.y) || 1),
         );
@@ -2903,6 +2910,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
           y +
           '" r="14" fill="url(#halo)" stroke="var(--gold)" stroke-width="2"/>';
       }
+    let pairDistance = Infinity,
+      midY = 0;
     if (!counter && pathIds?.length >= 2) {
       const idxMap = new Map(sorted.map((m, idx) => [m.name, idx]));
       const pts = pathIds
@@ -2912,36 +2921,20 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
         })
         .filter(Boolean);
       if (pts.length >= 2) {
-        if (gl.isFallback) {
+        const crowned = model.summit && pathIds.includes('jesus');
+        if (pts.length === 2 && !crowned) {
+          pairDistance = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          midY = (pts[0].y + pts[1].y) / 2;
+        }
+        const straight = pathCount === 2 && pairLength(pathVec) <= curvedCordThreshold;
+        // Keep the short segment legible even when the wood hides it.
+        // Never paint a second token or a connector over the summit.
+        if (gl.isFallback || (straight && pairDistance < 120)) {
           const dPath = pts
             .map((pt, i) => (i ? 'L' : 'M') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1))
             .join(' ');
-          marks +=
-            '<path d="' +
-            dPath +
-            '" fill="none" stroke="var(--wine)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>';
-        }
-        for (const [k, pt] of pts.entries()) {
-          if (model.summit && pathIds[k] === 'jesus') continue;
-          const endPt = k === 0 || k === pts.length - 1;
-          if (endPt) {
-            marks +=
-              '<circle cx="' +
-              pt.x.toFixed(1) +
-              '" cy="' +
-              pt.y.toFixed(1) +
-              '" r="11" fill="none" stroke="var(--wine)" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.82"/>';
-          }
-          marks +=
-            '<circle cx="' +
-            pt.x.toFixed(1) +
-            '" cy="' +
-            pt.y.toFixed(1) +
-            '" r="' +
-            (endPt ? '6.5' : '3.8') +
-            '" fill="' +
-            (endPt ? 'var(--wine)' : 'var(--gold)') +
-            '" stroke="var(--header)" stroke-width="1.4"/>';
+          const fade = gl.isFallback ? 1 : clamp((120 - pairDistance) / 40, 0, 1);
+          marks += `<g opacity="${fade}" fill="none" stroke-linecap="round"><path d="${dPath}" stroke="#512d16" stroke-width="4"/><path d="${dPath}" stroke="#ffe296" stroke-width="2"/></g>`;
         }
       }
     }
@@ -2950,6 +2943,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     visible = joints.map((p, i) => ({ ...p, name: sorted[i].name })).sort((a, b) => b.z - a.z);
     pickGrid = new Map();
     for (const item of visible) {
+      // The rest of the tree is context while a pair is being read.
+      if (pathIds && !highlights.includes(item.name)) continue;
       const gk = Math.floor(item.x / PICK_CELL) + ',' + Math.floor(item.y / PICK_CELL);
       let b = pickGrid.get(gk);
       if (!b) pickGrid.set(gk, (b = []));
@@ -3019,7 +3014,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
           p.y +
           '" r="13" stroke="var(--green)" stroke-width="1.5" fill="url(#halo)"/>';
       const summit = model.summit && m.name === 'jesus';
-      if (m.rank >= 4 && !temporal && !summit) {
+      if (m.rank >= 4 && !temporal && !summit && !pathIds) {
         const glow = (big ? 14 : 6) * Math.min(1, usableH / 340);
         marks += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + glow + '" fill="url(#halo)"/>';
       }
@@ -3043,16 +3038,18 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       const dir = p.x >= ox ? 1 : -1;
       let rect;
       const alongMargin = !pathIds && !id && !c.chapter && w >= 560 && usableH < 300 && c.z < 1.2;
+      const spreadPair = clamp((64 - pairDistance) / 43, 0, 1);
       const gap = summit
         ? (w < 365 ? 10 : 15) + (scale * m.size) / (1 - p.z / 23)
         : alongMargin
           ? 4.65 * scale
-          : (big ? (tiny ? 12 : 26) : tiny ? 8 : 15) + scale * m.size;
+          : (big ? (tiny ? 12 : 26) : tiny ? 8 : 15) + scale * m.size + spreadPair * (tiny ? 22 : 47);
       const left = reserved ? reserved - 10 : 2;
       const rightBound = !pathIds && studying && !tiny && h >= 380 ? w - 124 : w - 3;
       const side = pathIds ? (p.x < oX ? -1 : 1) : Math.abs(p.x - ox) < scale * 0.45 ? (i % 2 ? 1 : -1) : dir;
       const center = id === m.name && model.points.length > 4;
       const offsets = [
+        ...(spreadPair > 0 ? [[side, (p.y < midY ? -1 : 1) * spreadPair * 0.96]] : []),
         ...(center
           ? [
               [0, 0.85],
@@ -3148,6 +3145,16 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
       el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%)';
 
       if (summit) continue;
+      if (pathIds) {
+        const d = `M${p.x} ${p.y}L${end.x} ${end.y}`;
+        const radius = Math.min(5.3, pairDistance * 0.23);
+        const ring = Math.min(9.4, pairDistance * 0.39);
+        const alpha = clamp((pairDistance - 9) / 15, 0, 1);
+        marks += `<g class="pairPin" data-pin="${m.name}" fill="none"><path d="${d}" stroke="#442816" stroke-width="3"/><path d="${d}" stroke="#ffda86" stroke-width="1.5"/>
+          <circle cx="${p.x}" cy="${p.y}" r="${ring}" stroke="#ffda86" stroke-width="1.2" opacity="${alpha}"/>
+          <circle cx="${p.x}" cy="${p.y}" r="${radius}" fill="#ffeaab" stroke="#764416" stroke-width="${Math.min(radius * 0.45, 1.6)}"/></g>`;
+        continue;
+      }
       marks += line(
         'M' + p.x + ' ' + p.y + 'L' + end.x + ' ' + end.y,
         big ? 'var(--gold)' : 'var(--muted)',
