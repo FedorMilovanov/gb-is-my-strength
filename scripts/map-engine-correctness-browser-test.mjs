@@ -608,12 +608,16 @@ try {
 
   // Collect actual painted centers. The ruler has pointer-events:none,
   // so hit-testing alone cannot see a point hidden underneath its paint.
-  {
-    const viewport = { width: 384, height: 824 };
+  for (const viewport of [{ width: 384, height: 824 }, { width: 320, height: 568 }]) {
+    const size = viewport.width + '×' + viewport.height + ' ';
     const context = await createContext(browser, base, { viewport, reducedMotion: 'reduce', touch: true });
     const { page, pageErrors } = await openReadyPage(context, base);
     const covered = [], lost = [];
-    const expected = new Map([
+    // A short canvas traps Gerar and Beersheba between the scale and
+    // the zoom controls. Verify their presence as well as the empty overlap list.
+    const expected = viewport.width === 320 ? new Map([
+      [3, ['gerar', 'damascus']], [4, ['gerar', 'beersheba', 'damascus']], [13, ['sodom']],
+    ]) : new Map([
       [3, ['kadesh']], [4, ['kadesh']], [5, ['damascus']], [7, ['damascus']],
       [10, ['salem']], [11, ['hebron', 'salem']], [12, ['damascus']],
       [13, ['sodom']], [16, ['damascus']], [18, ['damascus']], [19, ['damascus']],
@@ -643,9 +647,9 @@ try {
       for (const id of expected.get(step) || []) if (!frame.visible.includes(id)) lost.push([step, id]);
       if (frame.obscured.length) covered.push([step, frame.obscured]);
     }
-    check('Journey keeps the formerly covered neighbors and the regional stop in frame', !lost.length, JSON.stringify(lost));
-    check('No journey centers under controls or the ruler across all 19 stops', !covered.length, JSON.stringify(covered));
-    check('Guided framing has no page errors', !pageErrors.length, pageErrors.join(' | '));
+    check(size + 'Journey keeps the formerly covered neighbors and the regional stop in frame', !lost.length, JSON.stringify(lost));
+    check(size + 'No journey centers under controls or the ruler across all 19 stops', !covered.length, JSON.stringify(covered));
+    check(size + 'Guided framing has no page errors', !pageErrors.length, pageErrors.join(' | '));
     await context.close();
   }
 

@@ -3778,11 +3778,16 @@ container.appendChild(panel);
       if(!remaining)return initial;
       let best=initial,cost=0;
       // Preserve the authored scale where possible. If the context spans
-      // both rows of controls, allow up to 40% more map width. A cheaper
-      // solution terminates the search before any larger adjustment.
+      // both rows of controls, try up to 40% more map width first. Only
+      // unresolved collisions warrant a wider field (retain at least 60%
+      // of the authored scale). Keep the original dots clear of the edges
+      // in that fallback, so a clipped dot cannot buy a better score.
       // Enumerate control boundaries, independent of pixel density. No DOM
       // reads or raster/label work inside the search or on animation ticks.
-      for(const factor of [1,1.04,1.08,1.12,1.16,1.2,1.24,1.28,1.32,1.36,1.4]){
+      for(let percent=100;percent<=164;percent+=4){
+        const wide=percent>140;
+        if(wide&&!remaining)break;
+        const factor=percent/100;
         const zoomCost=((factor-1)*Math.max(width,height))**2;
         if(!remaining&&zoomCost>=cost)break;
         const box=clampViewAround(cx,cy,w*factor),s=getViewScale(rect,box);
@@ -3805,6 +3810,7 @@ container.appendChild(panel);
           for(const pin of pins){
             const px=pin.x+dx,py=pin.y+dy;
             if(!inside(px,py)){if(pin.keep){count=Infinity;break;}continue;}
+            if(wide&&pin.keep&&Math.min(px,py,width-px,height-py)<gap){count=Infinity;break;}
             if(blocked(px,py)){
               if(!pin.covered){count=Infinity;break;}
               count++;
