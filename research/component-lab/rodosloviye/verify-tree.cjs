@@ -168,6 +168,30 @@ async function check(browser, [label, width, height, colorScheme]) {
     }
     await joint('jacob').tap();
     await page.locator('#reader[data-name=jacob]').waitFor();
+    await page.setViewportSize({ width: 320, height: 568 });
+    const family = page.locator('#reader .familyLinks');
+    const goKin = async (id) => {
+      await family.locator('[data-person="' + id + '"]').tap();
+      await page.locator('#reader[data-name="' + id + '"]').waitFor();
+      assert.equal(await page.locator('#reader').evaluate((el) => el.scrollTop), 0);
+    };
+    await goKin('isaac');
+    await goKin('jacob');
+    await family.locator('summary').tap();
+    await tick();
+    const children = family.locator('details button');
+    assert.equal(await children.count(), 12);
+    assert.equal(await children.first().getAttribute('data-person'), 'reuben');
+    const top = await children.first().boundingBox(),
+      area = await page.locator('#reader').boundingBox();
+    assert(top.y >= area.y && top.y + top.height <= area.y + area.height);
+    await shoot('49-sons');
+    await goKin('judah');
+    await goKin('jacob');
+    await page.locator('.expandBtn').tap();
+    await goKin('rachel');
+    await page.locator('.kinHome').tap();
+    await page.locator('#reader').waitFor({ state: 'hidden' });
   } else {
     await page.setViewportSize({ width: 390, height: 844 });
     await base('turntable');

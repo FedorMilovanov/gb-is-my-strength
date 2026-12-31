@@ -699,11 +699,25 @@ function mapBridgeLink(id) {
   );
 }
 // A short navigation view of the same edges as the evidence panel.
+reader.addEventListener(
+  'toggle',
+  (event) => {
+    const panel = event.target;
+    if (!panel.matches('.familyLinks details') || !panel.offsetHeight) return;
+    const header = reader.querySelector('.kinHeader');
+    if (panel.open)
+      reader.scrollTop += panel.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+    else reader.scrollTop = 0;
+  },
+  true,
+);
 function familyLinks(id, links) {
   const family = links.filter(({ e }) => !conflict(e));
   const parents = family.filter(({ e }) => e.kind !== 'spouse' && e.to === id);
   const partners = family.filter(({ e }) => e.kind === 'spouse');
   const next = family.filter(({ e }) => e.kind !== 'spouse' && e.from === id);
+  const birthOrder = id === 'jacob' && next.length > 0 && next.every(({ id: v }) => sons.includes(v));
+  if (birthOrder) next.sort((a, b) => sons.indexOf(a.id) - sons.indexOf(b.id));
   const chip = ({ e, id: v }) => {
     const kind = label(e, v),
       name = short(v);
@@ -724,7 +738,7 @@ function familyLinks(id, links) {
           : 'Следующие в родословии';
   return `<nav class="familyLinks" aria-label="Близкие связи · ${short(id)}">
   ${pair(parents)}${pair(partners)}
-  ${next.length > 2 ? `<details><summary>${heading} · ${next.length}</summary>${pair(next)}</details>` : pair(next)}
+  ${next.length > 2 ? `<details><summary>${heading} · ${next.length}${birthOrder ? ' по порядку рождения' : ''}</summary>${pair(next)}</details>` : pair(next)}
   ${family.some(({ e }) => !verified(e)) ? '<small class="kinKey">Пунктиром отмечены связи, ожидающие сверки</small>' : ''}
   </nav>`;
 }
