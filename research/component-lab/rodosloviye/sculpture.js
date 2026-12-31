@@ -2533,7 +2533,9 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null) {
     const names = ['Народы от Ноя', 'Двенадцать сыновей', 'Дом Давида'];
     stage.insertAdjacentHTML(
       'beforeend',
-      '<div class="exhibit"><h2>Выберите ветвь</h2>' +
+      '<div class="exhibit"><h2><button class="expandBranches" data-act="families" aria-haspopup="dialog">Выберите ветвь ' +
+        icon('list', 17) +
+        '</button></h2>' +
         ids
           .map(
             (k, i) =>

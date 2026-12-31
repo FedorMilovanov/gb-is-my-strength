@@ -165,6 +165,20 @@ function move(data, push = true) {
       '',
     );
   }
+  if (dialog.open && modal === 'families' && push) {
+    history.replaceState(
+      {
+        folio: view,
+        familyIndex: {
+          id: branchOwner,
+          expanded: !!dialog.querySelector('details[open]'),
+          offset: dialog.scrollTop,
+          target: data.atlasPath?.join(','),
+        },
+      },
+      '',
+    );
+  }
   if (dialog.open && modal === 'thread') {
     history.replaceState(
       { folio: view, thread: Number(dialog.dataset.thread), scroll: dialog.scrollTop },
@@ -217,6 +231,26 @@ addEventListener('popstate', () => {
   if (kin && view.id === kin.owner && !reader.hidden && !page) restoreKin(kin);
   if (previous && view.kings && !view.selectedKing) {
     stage.querySelector('[data-king="' + previous + '"]')?.focus();
+  }
+  const saved = history.state?.familyIndex;
+  if (saved && anchors.includes(saved.id) && !page && view.mode === '3d' && !view.id) {
+    showBranches(saved.id);
+    const group = dialog.querySelector('details');
+    if (saved.expanded && group) group.open = true;
+    dialog.scrollTop = saved.offset;
+    const link = [...dialog.querySelectorAll('[data-tree-path]')].find(
+      (el) => el.dataset.treePath === saved.target,
+    );
+    const target = link || dialog.querySelector('.branchOpen');
+    target.focus(focusOptions);
+    // A turn of the phone can leave the old scroll offset behind the sticky title.
+    const box = target.getBoundingClientRect();
+    if (
+      box.top < dialog.querySelector('.capline').getBoundingClientRect().bottom + 4 ||
+      box.bottom > dialog.getBoundingClientRect().bottom - 6
+    ) {
+      target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
   }
   if (history.state?.story) {
     storybook(history.state.story, history.state.episode);
@@ -583,11 +617,13 @@ function draw(changed = false) {
             ' 13 листов</button><button data-act="export-svg">SVG</button>'
           : id
             ? keys
-            : '<span class="key">Избранная линия</span><button data-act="sheets">' +
-              icon('book', 16) +
-              ' Все ' +
+            : '<span class="key">Избранная линия</span><button data-act="sheets" aria-label="Листы. Все ' +
               people.length +
-              ' имён на схеме</button><button data-act="atlas" class="atlasBtn">Атлас ' +
+              ' имён на схеме">' +
+              icon('book', 16) +
+              ' <span class="allSheets">Все ' +
+              people.length +
+              ' имён на схеме</span><span class="miniSheets">Листы</span></button><button data-act="atlas" class="atlasBtn">Атлас ' +
               people.length +
               '</button><button data-act="info">Условные знаки ' +
               icon('info', 15) +
@@ -601,6 +637,11 @@ function draw(changed = false) {
         '</button>',
     );
   $('#lens').innerHTML =
+    (space && !id && !passage && !view.cam.chapter && !Number.isInteger(view.cam.am) && !view.cam.women
+      ? '<button class="familyJump" data-act="families" aria-haspopup="dialog">' +
+        icon('branch', 17) +
+        'Ветви</button>'
+      : '') +
     '<div class="lensbar">' +
     (space ? button('left', 'prev', 'Повернуть влево') + button('right', 'next', 'Повернуть вправо') : '') +
     button('minus', 'minus', 'Отдалить') +
@@ -727,9 +768,12 @@ function draw(changed = false) {
           '</div></aside>';
       }
     }
+    // Measure again once the legend has its final height. A stale SVG viewBox
+    // would rescale the lines independently of the absolutely placed portraits.
+    const height = stage.clientHeight;
     stage.innerHTML =
       '<div class="world">' +
-      (id ? family(w, h, id) : ring ? fan(w, h) : atlasOut ? atlasOut.svg : overview(w, h)) +
+      (id ? family(w, height, id) : ring ? fan(w, height) : atlasOut ? atlasOut.svg : overview(w, height)) +
       '</div>' +
       extras;
     world = stage.firstElementChild;
@@ -1306,6 +1350,52 @@ function search(path = false, all = false, from = view.id || 'abram') {
   input.addEventListener('input', render);
   render();
   input.focus();
+}
+// The miniature index uses the very same edges and status labels as the paired reading.
+let branchOwner = 'noah';
+function showBranches(id = branchOwner) {
+  if (!anchors.includes(id)) return;
+  branchOwner = id;
+  const tabs = anchors
+    .map(
+      (k) =>
+        `<button data-family="${k}" aria-pressed="${id === k}">${portrait(k, 26)}<span>${k === 'jesus' ? 'Христос' : short(k)}</span></button>`,
+    )
+    .join('');
+  modalOpen(
+    'Ветви древа',
+    `<div class="branchTabs" role="group" aria-label="Выберите семью">${tabs}</div><div class="branchOutline" aria-live="polite"></div>`,
+    'families',
+  );
+  renderBranch(id);
+}
+function renderBranch(id) {
+  if (modal !== 'families' || !anchors.includes(id)) return;
+  branchOwner = id;
+  dialog
+    .querySelectorAll('[data-family]')
+    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.family === id)));
+  const list = index.get(id).filter(({ e }) => !conflict(e));
+  const relatives = list.filter(({ e }) => e.kind === 'spouse' || e.to === id);
+  const children = list.filter(({ e }) => e.kind !== 'spouse' && e.from === id);
+  const order = { jacob: sons, adam: ['cain', 'abel', 'seth'], noah: ['shem', 'ham', 'japheth'] }[id];
+  if (order) children.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const fold = id === 'jacob' && children.length > 4 && children.every(({ id: k }) => sons.includes(k));
+  const links = (items) =>
+    items
+      .map(({ id: k, e }) => {
+        const role = label(e, k);
+        const pair = e.kind === 'spouse' ? [id, k] : [e.from, e.to];
+        const hint = [role, book[k].name.ru, status(e), 'Показать связь'].join(' · ');
+        return `<button data-tree-path="${pair.join(',')}" aria-label="${escapeHTML(hint)}" class="${verified(e) ? '' : 'waiting'}"><span>${role}</span><b>${short(k)}</b>${icon('right', 13)}</button>`;
+      })
+      .join('');
+  dialog.querySelector('.branchOutline').innerHTML =
+    `<button class="branchOpen" data-person="${id}"><b>${short(id)}</b><span>Вся семья ${icon('right', 15)}</span></button>
+   <div class="branchPairs">${links(relatives)}${fold ? '' : links(children)}</div>
+   ${fold ? `<details><summary>Сыновья · ${children.length} по порядку рождения</summary><div class="branchPairs">${links(children)}</div></details>` : ''}
+   <p>Выберите имя, чтобы увидеть связь на древе.${list.some(({ e }) => !verified(e)) ? ' Пунктиром отмечены связи, ожидающие сверки.' : ''}</p>`;
+  dialog.scrollTop = 0;
 }
 function chooseLayer() {
   const groups = layersFor(view.id);
@@ -1894,6 +1984,8 @@ function action(a) {
       return;
     case 'above':
       return easeCam({ tilt: c.tilt > 0.75 ? 0.1 : 1.27 });
+    case 'families':
+      return showBranches();
     case 'layers':
       return chooseLayer();
     case 'reset':
@@ -1946,6 +2038,7 @@ document.addEventListener('click', (ev) => {
   if (page && d.mode)
     return enter(null, d.mode === 'kings' ? '2d' : d.mode, { kings: d.mode === 'kings', kingsFilter: 'all' });
   if (d.story) return storybook(d.story);
+  if (d.family) return renderBranch(d.family);
   if (d.branch) {
     move({ cam: { ...originalCam(), layer: view.cam.layer === d.branch ? '' : d.branch } }, false);
     document.querySelectorAll('.branchKey button').forEach((button) => {
@@ -2037,6 +2130,7 @@ document.addEventListener('click', (ev) => {
         '',
       );
     }
+    if (el.classList.contains('branchOpen')) fullFamily = d.person;
     return move({ id: d.person, ring: false, atlas: false, kings: false, selectedKing: null });
   }
   if (d.atlasPath) {
@@ -2050,7 +2144,7 @@ document.addEventListener('click', (ev) => {
   if (d.treePath) {
     const [pa, pb] = d.treePath.split(',');
     if (known(pa) && known(pb) && pa !== pb && route(pa, pb)) {
-      dialog.close();
+      if (modal !== 'families') dialog.close();
       move({
         mode: '3d',
         id: null,
@@ -2082,7 +2176,14 @@ document.addEventListener('click', (ev) => {
 // A restored chapter, branch or plate is a return target only while its dialog remains open.
 dialog.addEventListener('close', () => {
   const prior = history.state;
-  if (!dialog.open && (prior?.story || Number.isInteger(prior?.thread) || Number.isInteger(prior?.sheet))) {
+  if (!dialog.open && prior?.familyIndex) {
+    const trigger = [...document.querySelectorAll('[data-act=families]')].find((el) => el.offsetWidth);
+    trigger?.focus(focusOptions);
+  }
+  if (
+    !dialog.open &&
+    (prior?.familyIndex || prior?.story || Number.isInteger(prior?.thread) || Number.isInteger(prior?.sheet))
+  ) {
     writeState();
   }
 });

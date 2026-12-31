@@ -190,11 +190,16 @@ function connection(a, b) {
 }
 function overview(w, h) {
   const phone = h > w * 0.875;
+  const low = !phone && h < 310;
   const pos = [0.082, 0.241, 0.395, 0.557, 0.72, 0.911];
   const dy = phone ? h / 6 : 0;
-  const r = Math.min(phone ? Math.min(w * 0.085, dy * 0.292) : w * 0.037, h * 0.091, 61);
+  const r = Math.min(
+    phone ? Math.min(w * 0.085, dy * 0.292, Math.max(14, dy * 0.5 - 19)) : w * 0.037,
+    h * 0.091,
+    61,
+  );
   const d = r * 2,
-    cy = h * 0.465;
+    cy = h * (low ? 0.54 : 0.465);
   let s = svgOpen(w, h),
     faces = '';
   const loc = (i) => (phone ? [w * 0.412, dy * (i + 0.5)] : [pos[i] * w, cy]);
@@ -204,28 +209,30 @@ function overview(w, h) {
       [x, y] = loc(i),
       [u, v] = loc(i + 1);
     const c = [wine, blue, green, green, purple, gold][i];
-    const fs = phone ? Math.min(16, w * 0.038) : Math.max(10.5, Math.min(18, w * 0.0135));
+    const fs = phone ? Math.min(16, w * 0.038) : Math.max(11.5, Math.min(18, w * 0.0135));
     if (i < 4) {
       const mx = (x + u) / 2,
         my = (y + v) / 2;
       s += line('M' + x + ' ' + y + ' L' + u + ' ' + v, gold);
       const length = downward(id, anchors[i + 1]).length - 1;
-      let badge = phone ? 8 : Math.min(16, w * 0.012);
-      const badgeLabel = phone ? '⋯' : i === 2 ? 'Исаак' : '+' + length;
+      const badge = Math.min(16, w * 0.012);
+      const badgeLabel = i === 2 ? 'Исаак' : '+' + length;
       s += hit(
         'data-run="' + i + '"',
         mx,
         my,
-        phone ? 35 : i === 2 ? 62 : 50,
-        phone ? Math.max(24, dy - 2 * r - 6) : 42,
-        (i === 2 && !phone
-          ? '<rect x="' +
-            (mx - 27) +
-            '" y="' +
-            (my - 13) +
-            '" width="54" height="26" rx="13" fill="var(--surface)" stroke="var(--line)" stroke-width="1.35"/>'
-          : dot(mx, my, gold, badge)) +
-          textAt(mx, my + 0.6, badgeLabel, 'count', phone ? 11 : Math.min(12.5, w * 0.0095)),
+        phone ? 46 : Math.min(u - x - 2 * r - 4, i === 2 ? 62 : 50),
+        phone ? Math.max(24, dy - 2 * r - 6) : low ? Math.min(42, h * 0.17) : 42,
+        (phone || w < 840
+          ? `<rect x="${mx - (i === 2 ? 21 : 13)}" y="${my - 8.5}" width="${i === 2 ? 42 : 26}" height="17" rx="8.5" fill="var(--surface)" stroke="var(--line)"/>`
+          : i === 2
+            ? '<rect x="' +
+              (mx - 27) +
+              '" y="' +
+              (my - 13) +
+              '" width="54" height="26" rx="13" fill="var(--surface)" stroke="var(--line)" stroke-width="1.35"/>'
+            : dot(mx, my, gold, badge)) +
+          textAt(mx, my + 0.6, badgeLabel, 'count', phone ? 11 : Math.max(10, Math.min(12.5, w * 0.0095))),
         'Раскрыть пропущенные имена, ' + length,
       );
     }
@@ -275,19 +282,28 @@ function overview(w, h) {
           'data-act="gospel"',
           x,
           y + dy / 2,
-          36,
-          25,
-          dot(x, y + dy / 2, gold, 9) + textAt(x, y + dy / 2, '⋯', 'count', 11),
+          50,
+          24,
+          `<rect x="${x - 23}" y="${y + dy / 2 - 8.5}" width="46" height="17" rx="8.5" fill="var(--surface)" stroke="var(--line)"/>` +
+            textAt(x, y + dy / 2, 'Мф · Лк', 'count', 10),
           'Сопоставить Евангелия',
         );
       }
-      const tx2 = w * 0.789;
-      const vStep = Math.min(dy * 0.275, 31);
-      const hitH = Math.max(16, vStep - 3);
+      const mixed = i === 2 || i === 5;
+      const stacked = !mixed && dy >= 79;
+      const tx2 = w * (mixed || stacked ? 0.802 : 0.874);
+      const stop = w * (mixed || stacked ? 0.64 : 0.601);
+      const vStep = mixed
+        ? Math.min(dy * 0.46, 42)
+        : stacked
+          ? Math.min((dy - 23) / 3, 32)
+          : Math.min(dy * 0.304, 24);
+      const baseline = stacked ? y + 8 : y;
+
       const totalSlots = i === 3 ? 3 : branches.length;
       branches.forEach((b, j) => {
         const c = [wine, blue, green, green, purple, b === 'mary' ? green : purple][i];
-        let yy = y + (j - (totalSlots - 1) / 2) * vStep;
+        const yy = baseline + (j - (totalSlots - 1) / 2) * vStep;
         s +=
           line(
             'M' +
@@ -299,27 +315,54 @@ function overview(w, h) {
               ' ' +
               y +
               ' ' +
-              (tx2 - w * 0.18 - 10) +
+              (stop - w * 0.049) +
               ' ' +
               yy +
               ' ' +
-              (tx2 - w * 0.145) +
+              stop +
               ' ' +
               yy,
             c,
             connection(id, b) + ' twig',
-          ) + dot(tx2 - w * 0.145, yy, c, 2.4);
-        s += kid(b, tx2, yy, w * 0.26, Math.min(fs, vStep * 0.62), '', c, hitH);
+          ) + dot(stop, yy, c, 2.4);
+        const e = index.get(id).find((t) => t.id === b)?.e;
+        const role = e ? label(e, b) : '';
+        const textSize = Math.min(Math.max(13, fs), vStep * 0.73);
+        const description = [book[b].name.ru, role, e && status(e)].filter(Boolean).join(' · ');
+        const offset = mixed ? Math.min(7, vStep * 0.215) : 0;
+        s += hit(
+          'data-person="' + b + '"',
+          tx2,
+          yy,
+          w * (mixed || stacked ? 0.35 : 0.245),
+          vStep,
+          '<g style="color:' +
+            c +
+            '">' +
+            textAt(tx2, yy - offset, short(b), '', textSize) +
+            (mixed
+              ? textAt(tx2, yy + offset + 1, role, 'note', Math.min(11.5, w * 0.032, vStep * 0.36))
+              : '') +
+            '</g>',
+          description,
+        );
       });
+      if (!mixed) {
+        const xTag = stacked ? tx2 : w * 0.7;
+        const ry = stacked
+          ? baseline - (vStep * (totalSlots - 1)) / 2 - vStep / 2 - 6
+          : y + (i === 3 ? -vStep * 0.5 : 0);
+        s += textAt(xTag, ry, stacked ? 'Сыновья' : 'сыновья', 'note', Math.min(11.5, w * 0.031));
+      }
       if (i === 3) {
-        const ringY = y + (2 - (totalSlots - 1) / 2) * vStep;
+        const ringY = baseline + (2 - (totalSlots - 1) / 2) * vStep;
         s += hit(
           'data-act="ring"',
-          tx2,
+          w * 0.8,
           ringY,
-          w * 0.34,
-          hitH,
-          textAt(tx2, ringY, 'Все 12 сыновей ›', 'note', Math.min(13, w * 0.032, vStep * 0.55)),
+          w * 0.37,
+          vStep,
+          textAt(w * 0.8, ringY, 'Все 12 сыновей ›', 'note', Math.min(13, w * 0.032, vStep * 0.55)),
           'Все 12 сыновей',
         );
       }
@@ -333,10 +376,13 @@ function overview(w, h) {
         ['judah', 'levi', 'joseph'],
       ];
       const names = sets[i],
-        top = h * 0.113,
-        step = Math.min(39, h * 0.073),
-        hitH = Math.max(14, step - 2.5),
-        a = x - w * 0.047;
+        top = low ? Math.max(12, h * 0.08) : h * 0.113,
+        step = low ? Math.min(24, (cy - r - top - 11) / 3) : Math.min(39, h * 0.073),
+        hitH = low ? step : Math.max(14, step - 2.5),
+        a = x - w * 0.047,
+        elbow = Math.min(12, step * 0.42, w * 0.012);
+      const attach = top + step * (names.length - 0.5);
+      const rise = cy - r - attach;
       const stem =
         'M' +
         x +
@@ -345,15 +391,17 @@ function overview(w, h) {
         ' C' +
         x +
         ' ' +
-        (cy - r - 48) +
+        (cy - r - rise * 0.54) +
         ' ' +
         a +
         ' ' +
-        (cy - r - 28) +
+        (attach + rise * 0.56) +
         ' ' +
         a +
         ' ' +
         (top + step * (names.length - 0.5));
+      if (w >= 850 && h >= 390)
+        s += textAt(x + w * 0.023, top - 25, i === 2 ? 'Жена' : 'Сыновья', 'note', Math.min(13, w * 0.012));
       s += line(stem, i === 2 ? blue : c, (i === 2 ? 'spouse ' : '') + 'twig');
       // A small engraved olive sprig distinguishes a side branch from the central line.
       const ax = a + (x - a) * 0.32,
@@ -385,15 +433,27 @@ function overview(w, h) {
         s += '</g>';
       }
       if (names.length > 1)
-        s += line('M' + a + ' ' + (top + step * (names.length - 0.5)) + 'V' + (top + 12), c, 'twig');
+        s += line('M' + a + ' ' + (top + step * (names.length - 0.5)) + 'V' + (top + elbow), c, 'twig');
       names.forEach((b, j) => {
         let yy = top + j * step,
-          end = x - 0.017 * w;
+          end = x - (w < 850 ? 0.026 : 0.017) * w;
         const bc = b === 'sarah' ? blue : c;
         s +=
-          line('M' + a + ' ' + (yy + 12) + ' q0 -12 12 -12 H' + end, bc, connection(id, b) + ' twig') +
-          dot(end, yy, bc);
-        s += kid(b, x + w * 0.023, yy, w * 0.077, Math.min(fs, hitH * 0.78), '', bc, hitH);
+          line(
+            `M${a} ${yy + elbow} q0 ${-elbow} ${elbow} ${-elbow} H${end}`,
+            bc,
+            connection(id, b) + ' twig',
+          ) + dot(end, yy, bc);
+        s += kid(
+          b,
+          x + w * (w < 850 ? 0.03 : 0.023),
+          yy,
+          w * (w < 850 ? 0.1 : 0.077),
+          Math.min(fs, hitH * 0.78),
+          '',
+          bc,
+          hitH,
+        );
       });
       if (i === 3)
         s += hit(
@@ -418,19 +478,19 @@ function overview(w, h) {
         [1, 'nathan_prince', blue, 'Лука'],
       ]) {
         const center = (x + u) / 2,
-          ty = y + sign * Math.min(h * 0.252, w * 0.109);
-        const shift = h < 310 ? 20 : Math.min(37, h * 0.068);
+          ty = y + sign * Math.min(h * (low && sign === 1 ? 0.18 : 0.252), w * 0.109);
+        const shift = low ? Math.min(21, Math.round(h * 0.1)) : Math.min(37, h * 0.068);
         s += line(
           'M' +
             x +
             ' ' +
             y +
             ' C' +
-            (x + w * 0.069) +
+            (x + w * (low ? 0.051 : 0.069)) +
             ' ' +
             y +
             ' ' +
-            (x + w * 0.037) +
+            (x + w * (low ? 0.018 : 0.037)) +
             ' ' +
             ty +
             ' ' +
@@ -438,7 +498,7 @@ function overview(w, h) {
             ' ' +
             ty +
             ' S' +
-            (u - w * 0.087) +
+            (u - w * (low ? 0.051 : 0.087)) +
             ' ' +
             y +
             ' ' +
@@ -454,16 +514,25 @@ function overview(w, h) {
           ty - shift,
           w * 0.115,
           shift * 1.45,
-          textAt(center, ty - shift, k + ' · ' + (sign === 1 ? '3' : '1'), '', fs + 1),
+          textAt(center, ty - shift, k + ' · ' + (sign === 1 ? '3' : '1'), low ? 'compactBook' : '', fs + 1),
           'Сравнение родословий',
         );
-        s += kid(name, center, ty + shift, w * 0.09, fs - 1, '', tone);
+        s += kid(
+          name,
+          center,
+          ty + shift,
+          w * (w >= 1320 ? 0.066 : 0.091),
+          fs - 1,
+          '',
+          tone,
+          Math.min(32, shift),
+        );
         const endKid = sign === -1 ? 'joseph_nt' : 'mary';
         if (w >= 1320 && h >= 580 && book[endKid]) {
           // Keep the caption below Christ free of connectors. These links describe
           // parents and must not extend either Gospel's sequence by another entry.
           const side = sign === -1 ? -1 : 1;
-          const ex = u + side * w * 0.032;
+          const ex = u + side * w * 0.03;
           const ey = Math.max(34, cy - r - 92);
           const tone2 = sign === -1 ? purple : green;
           s += line(
@@ -483,7 +552,9 @@ function overview(w, h) {
             connection('jesus', endKid) + ' twig',
           );
           s += dot(ex, ey + 17, tone2, 2.8);
-          s += kid(endKid, ex, ey, w * 0.062, fs - 1, '', tone2, 28);
+          const link = index.get('jesus').find((t) => t.id === endKid);
+          if (link) s += textAt(ex, ey - 23, label(link.e, endKid), 'note', Math.min(12, w * 0.0082));
+          s += kid(endKid, ex, ey, w * 0.056, fs - 1, '', tone2, 28);
         }
       }
     }

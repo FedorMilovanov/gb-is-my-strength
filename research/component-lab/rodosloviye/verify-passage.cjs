@@ -96,6 +96,70 @@ assert(file, 'node verify-passage.cjs <html>');
       await p.goto(url + '?cluster=atlas&atlasPath=' + bad);
       assert.equal(await p.locator('.passage').count(), 0);
     }
+    await p.goto(url + '?mode=3d');
+    await tap('.familyJump');
+    await tap('[data-family="jesus"]');
+    assert.match(
+      await p.locator('.branchPairs [data-tree-path="joseph_nt,jesus"]').innerText(),
+      /Законный отец/,
+    );
+    await tap('[data-family="jacob"]');
+    await tap('.branchOutline summary');
+    const sons = p.locator('.branchOutline details [data-tree-path]');
+    assert.equal(await sons.count(), 12);
+    await sons.last().tap();
+    assert.deepEqual(await ids(), ['jacob', 'benjamin']);
+    await p.setViewportSize({ width: 667, height: 375 });
+    await p.goBack();
+    await p.locator('dialog.families[open] details[open]').waitFor();
+    assert.equal(await p.evaluate(() => document.activeElement.dataset.treePath), 'jacob,benjamin');
+    const restored = await p.evaluate(() => {
+      const focus = document.activeElement.getBoundingClientRect();
+      return (
+        focus.top >= dialog.querySelector('.capline').getBoundingClientRect().bottom &&
+        focus.bottom <= dialog.getBoundingClientRect().bottom
+      );
+    });
+    assert(restored);
+    await p.keyboard.press('Escape');
+    await p.locator('dialog').waitFor({ state: 'hidden' });
+    await p.setViewportSize({ width: 320, height: 568 });
+    await tap('.familyJump');
+    await tap('.branchOpen');
+    await p.locator('#reader').waitFor({ state: 'hidden' });
+    assert.equal(await p.evaluate(() => fullFamily), 'jacob');
+    await p.goBack();
+    await p.locator('dialog.families[open]').waitFor();
+    await tap('[data-family="noah"]');
+    await tap('[data-tree-path="noah,shem"]');
+    assert.deepEqual(await ids(), ['noah', 'shem']);
+    await tap('header [data-mode="2d"]');
+    assert.deepEqual(await ids(), ['noah', 'shem']);
+    await p.goto(url + '?mode=2d');
+    for (const [width, height] of [
+      [320, 568],
+      [375, 667],
+      [390, 844],
+      [412, 915],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await p.waitForFunction(
+        () => stage.querySelector('.chart')?.viewBox.baseVal.width === stage.clientWidth,
+      );
+      const chart = await p.evaluate(() => {
+        const svg = stage.querySelector('.chart'),
+          box = svg.viewBox.baseVal;
+        const bounds = stage.getBoundingClientRect();
+        const aligned = [...stage.querySelectorAll('.seat')].every((button, i) => {
+          const b = button.getBoundingClientRect();
+          return Math.abs(b.top + b.height / 2 - bounds.top - ((i + 0.5) * bounds.height) / 6) < 1;
+        });
+        return [box.height === stage.clientHeight, aligned, svg.querySelectorAll('[data-run]').length];
+      });
+      assert.deepEqual(chart, [true, true, 4]);
+    }
+    await tap('[data-run="2"]');
+    assert.match(await p.locator('dialog').innerText(), /Исаак/);
     assert.deepEqual(errors, []);
     console.log('Reading controls passed');
   } finally {

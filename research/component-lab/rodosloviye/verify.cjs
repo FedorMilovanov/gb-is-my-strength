@@ -291,7 +291,10 @@ async function check(browser, mobile, colorScheme) {
   assert.deepEqual(await columns(), [42, 76]);
   await close();
   await page.goto(url + '?person=jesus');
-  assert.ok(await el('#reader').getByText('Законный отец', { exact: true }).isVisible());
+  assert.ok(await el('#reader .kin').getByText('Законный отец', { exact: true }).isVisible());
+  if (mobile) {
+    assert.ok(await el('#reader .familyLinks').getByText('Законный отец', { exact: true }).isVisible());
+  }
   if (mobile && colorScheme === 'light') await snap('legal');
   await page.goto(url + '?person=mary');
   assert.equal(await el('#reader .interpret').count(), 1);

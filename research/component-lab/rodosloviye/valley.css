@@ -1137,3 +1137,248 @@
     font-size: 15px;
   }
 }
+
+/* A compact directory for the names hidden by the projection. */
+.exhibit h2 .expandBranches {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  font: inherit;
+}
+.expandBranches svg {
+  color: var(--green);
+}
+#lens .familyJump {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  border-radius: 8px;
+  padding: 0 12px;
+  font: 600 13px var(--ui);
+  background: var(--header);
+  color: var(--green);
+  box-shadow: 0 2px 10px var(--lift);
+  border: 1px solid var(--rule);
+}
+@media (max-width: 1110px), (max-height: 610px) {
+  #lens .familyJump {
+    display: flex;
+  }
+}
+dialog.families {
+  width: min(480px, 97vw);
+  padding: 0 16px 14px;
+  max-height: 80dvh;
+  scroll-padding-top: 62px;
+}
+.families .capline {
+  padding: 9px 0;
+}
+.branchTabs,
+.branchPairs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.branchTabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 16px var(--serif);
+  min-height: 48px;
+  gap: 10px;
+  padding: 5px 2px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.branchTabs .portrait:after {
+  display: none;
+}
+.branchTabs [aria-pressed='true'] {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 11%, var(--header));
+  color: var(--green);
+}
+.branchOpen {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin: 12px 0 6px;
+  padding: 2px 0;
+  min-height: 44px;
+}
+.branchOpen b {
+  font: 600 26px var(--display);
+}
+.branchOpen span {
+  display: flex;
+  align-items: center;
+  color: var(--green);
+  font: 600 13px var(--ui);
+}
+.branchPairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+.branchPairs button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14px;
+  text-align: left;
+  min-height: 54px;
+  border-top: 1px solid var(--rule);
+  padding: 7px 3px 6px 12px;
+  position: relative;
+  align-items: center;
+}
+.branchPairs button:before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  border-left: 2px solid var(--green);
+}
+.branchPairs .waiting:before {
+  border-left: 2px dashed var(--gold);
+}
+.branchPairs svg {
+  grid-column: 2;
+  grid-row: 1/3;
+  color: var(--muted);
+}
+.branchPairs b {
+  font: 600 18px var(--serif);
+}
+.branchPairs span,
+.branchOutline p {
+  color: var(--muted);
+  font: 12px/1.35 var(--ui);
+}
+.branchOutline p {
+  margin: 9px 0 0;
+}
+.families button:hover,
+.familyJump:hover,
+.expandBranches:hover {
+  color: var(--green);
+  background: var(--shade);
+}
+@media (max-width: 600px) {
+  dialog.families {
+    margin: auto auto 0;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    width: 100%;
+    max-width: 100%;
+  }
+}
+@media (max-width: 389px) {
+  .branchTabs button {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .branchTabs .portrait {
+    zoom: 0.79;
+  }
+  dialog.families {
+    padding-inline: 11px;
+  }
+  .branchPairs {
+    column-gap: 9px;
+  }
+}
+#legend .miniSheets {
+  display: none;
+}
+@media (max-width: 480px) {
+  #legend .miniSheets {
+    display: inline;
+  }
+  #legend .allSheets {
+    display: none;
+  }
+  #legend:has(.miniSheets) {
+    gap: 10px;
+    padding-left: 9px;
+  }
+  #legend:has(.miniSheets) button {
+    min-height: 36px;
+  }
+}
+@media (max-width: 760px) and (orientation: landscape) and (max-height: 540px) {
+  #lens .familyJump {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  #lens .familyJump svg {
+    display: none;
+  }
+  #lens:has(.familyJump) {
+    gap: 3px;
+  }
+  #lens:has(.familyJump) .lensbar button {
+    min-width: 31px;
+    width: 31px;
+  }
+}
+
+.branchOutline summary {
+  color: var(--green);
+  font: 600 13px/1.35 var(--ui);
+  cursor: pointer;
+  padding: 13px 0;
+  border-block: 1px solid var(--rule);
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .space #field:has(.familyJump) .viewAbove span {
+    display: none;
+  }
+}
+@media (min-width: 781px) and (max-width: 1110px) {
+  .space #field:has(.familyJump) #legend {
+    padding-inline: 58px 322px;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .space #field:has(.familyJump) .viewAbove span,
+  .space #field:has(.familyJump) .leaves span,
+  .space #field:has(.familyJump) .labelMeter {
+    display: none;
+  }
+}
+
+@media (max-width: 500px) {
+  header .brand {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  #stage .world:has([data-run]) .seat {
+    min-height: 28px;
+  }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #field:has(.miniSheets) #mast {
+    top: 0;
+  }
+}
+.chart .compactBook {
+  stroke: var(--surface);
+  paint-order: stroke;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.families :is(.branchPairs button, .branchOpen):focus {
+  background: color-mix(in srgb, var(--green) 14%, var(--header));
+  border-radius: 5px;
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+.families .branchPairs button:focus:before {
+  left: 5px;
+}
