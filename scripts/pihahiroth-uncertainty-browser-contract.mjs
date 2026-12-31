@@ -113,6 +113,163 @@ async function enterInteractiveMap(page, profileId) {
   check(profileId, 'interaction:entry-overlays-cleared', await loading.count() === 0 && await intro.count() === 0);
 }
 
+function findExposedPoint(targetCorridor) {
+  return targetCorridor.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      const matrix = node.getScreenCTM?.();
+      if (!matrix || rect.width <= 0 || rect.height <= 0) return null;
+      const inverse = matrix.inverse();
+      const steps = 24;
+      for (let row = 0; row < steps; row += 1) {
+        for (let column = 0; column < steps; column += 1) {
+          const x = rect.left + ((column + 0.5) / steps) * rect.width;
+          const y = rect.top + ((row + 0.5) / steps) * rect.height;
+          const local = new DOMPoint(x, y).matrixTransform(inverse);
+          const inFill = typeof node.isPointInFill === 'function' && node.isPointInFill(local);
+          const inStroke = typeof node.isPointInStroke === 'function' && node.isPointInStroke(local);
+          if (!inFill && !inStroke) continue;
+          const top = document.elementFromPoint(x, y);
+          if (top === node) return { x, y, row, column, topTag: top.tagName };
+        }
+      }
+      return null;
+    });
+}
+
+async function inspectComparison(browser, base, profile) {
+  const page = await browser.newPage({ viewport: profile.viewport, hasTouch: profile.mobile,
+    isMobile: profile.mobile, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.setDefaultTimeout(7500);
+  const scope = profile.id;
+  const authority = JSON.parse(await readFile(join(ROOT,'karty/ishod/pihahiroth-authority.json'),'utf8'));
+  const regions = page.locator('[data-pihahiroth-corridor]');
+  const choices = page.locator('.ph-choices button');
+  const activate = locator => profile.mobile ? locator.tap() : locator.click();
+  const close = async () => {
+    await page.keyboard.press('Escape');
+    await page.locator('.me-panel--open').waitFor({state:'detached'});
+    await page.waitForTimeout(410);
+  };
+  async function expectVersion(index, name) {
+    const expected = authority.corridors[index];
+    await page.locator('.me-panel--open .ph-copy').waitFor();
+    const details = await page.locator('.ph-comparison').evaluate(section => ({
+      pressed: [...section.querySelectorAll('button[aria-pressed=true]')].map(b=>b.dataset.featureId),
+      map: [...document.querySelectorAll('[data-pihahiroth-corridor][aria-pressed=true]')].map(p=>p.dataset.featureId),
+      ids: [...section.querySelectorAll('[data-source-id]')].map(li=>li.dataset.sourceId),
+      copy: section.textContent, width: section.scrollWidth-section.clientWidth,
+      targets: [...section.querySelectorAll('button')].map(b=>Math.min(b.offsetWidth,b.offsetHeight))
+    }));
+    check(scope, name+':selection', details.pressed.join() === expected.featureId && details.map.join() === expected.featureId);
+    check(scope, name+':evidence', details.copy.includes(expected.support) && details.copy.includes(expected.limit)
+      && details.copy.includes(authority.readerLabel) && details.copy.includes(authority.palaeowaterDisclaimer)
+      && details.ids.join() === expected.sourceIds.join() && expected.sourceIds.every(id=>details.copy.includes(authority.sourceTitles[id])));
+    check(scope, name+':fit', details.width <= 1 && details.targets.length === 3 && details.targets.every(t=>t>=44));
+  }
+  try {
+    await blockExternal(page,base);
+    await page.goto(base+ROUTE);
+    await page.locator('#stage[data-map-state=ready]').waitFor();
+    await enterInteractiveMap(page,scope);
+    await page.waitForTimeout(700);
+    check(scope, 'no invented waypoint polyline', await page.locator('#me-waypoints > path, #me-waypoints > polyline').count() === 0);
+    const trigger = page.locator('.ph-open');
+    const before = await page.locator('.me-canvas > svg').first().getAttribute('viewBox');
+    await activate(trigger);
+    await expectVersion(1,'default');
+    for (const index of [0,2,1]) {
+      await activate(choices.nth(index));
+      await expectVersion(index,'switch-'+index);
+    }
+    await activate(page.locator('.me-tab[data-tab=sci]'));
+    const rows = await page.locator('.me-sci-item').evaluateAll(nodes=>nodes.map(el=>({
+      copy:el.textContent, sources:el.querySelectorAll('[data-source-id]').length
+    })));
+    check(scope,'three different arguments',rows.length===3&&rows.every((r,i)=>
+      r.copy.includes(authority.corridors[i].support)&&r.copy.includes(authority.corridors[i].limit)
+      &&r.sources===authority.corridors[i].sourceIds.length));
+    await activate(page.locator('.me-tab[data-tab=story]'));
+    await expectVersion(1,'return');
+    await close();
+    check(scope,'return to trigger',await trigger.evaluate(n=>n===document.activeElement));
+    for (const i of [0,1,2]) {
+      const path=regions.nth(i);
+      await path.focus();
+      await page.keyboard.press(i===1?'Space':'Enter');
+      await expectVersion(i,'key-'+i);
+      await close();
+      check(scope,'focus-'+i,await path.evaluate(n=>n===document.activeElement));
+    }
+    check(scope,'no camera jump',before===await page.locator('.me-canvas > svg').first().getAttribute('viewBox'));
+    for (const i of [0,1,2]) {
+      const point = await findExposedPoint(regions.nth(i));
+      if (!point) throw Error('No exposed pixels on ' + EXPECTED_IDS[i]);
+      if (profile.mobile) await page.touchscreen.tap(point.x,point.y);
+      else await page.mouse.click(point.x,point.y);
+      await expectVersion(i, 'point-'+i);
+      await close();
+    }
+    await page.locator('.me-search').fill('Пи-Гахироф');
+    await page.locator('.ph-open[data-map-match]').waitFor();
+    await page.locator('.me-search').fill('');
+    await page.locator('.ph-open[data-map-match]').waitFor({state:'detached'});
+    await page.locator('.me-story-chip[data-story="sinai"]').click();
+    await page.locator('.me-search').fill('zzz-no-place');
+    await page.locator('.me-toast').filter({hasText:'Ничего не найдено'}).waitFor();
+    await page.locator('.me-search').fill('');
+    await activate(trigger);
+    check(scope,'outside story has no zero position',(await page.locator('.me-nav__counter').innerText())==='Вне сюжета');
+    await close();
+    await page.locator('.me-story-chip[data-story="main"]').click();
+    await page.evaluate(()=>document.activeElement.blur());
+    await page.keyboard.press('Space');
+    await page.waitForFunction(()=>new URL(location.href).searchParams.get('place')==='rameses');
+    await page.waitForFunction(()=>new URL(location.href).searchParams.get('place')==='pihahiroth');
+    check(scope,'tour opens the non-point dossier',await page.locator('.me-panel--open .ph-copy').count()===1);
+    check(scope,'no script errors',!errors.length,errors.join(' | '));
+  } catch (error) {
+    await page.screenshot({path:join(REPORTS,scope+'-failure.png')}).catch(()=>{});
+    throw error;
+  } finally {await page.close();}
+}
+
+async function inspectRecovery(browser, base) {
+  for (const fault of ['capability','authority','wrapper','geography','source']) {
+    const page = await browser.newPage({viewport:{width:360,height:800}});
+    const targets={capability:'ishod/route.json',authority:'ishod/pihahiroth-authority.json',
+      source:'ishod/pihahiroth-authority.json',wrapper:'ishod/base.svg',geography:'avraam/base.svg'};
+    try {
+      await blockExternal(page,base);
+      let intercepted=0;
+      await page.route(base+'/karty/'+targets[fault],async route=>{
+        intercepted++;
+        if(fault==='capability'||fault==='source'){
+          const response=await route.fetch();
+          const json=await response.json();
+          if(fault==='capability')json.capabilities=json.capabilities.filter(c=>c!=='uncertainty');
+          else json.corridors[1].sourceIds[0]='PH-S09';
+          return route.fulfill({response,json});
+        }
+        return route.fulfill({status:503,body:'Unavailable'});
+      });
+      await page.goto(base+ROUTE+'?place=pihahiroth');
+      await page.locator('#stage[data-map-state=error] [role=alert]').waitFor({timeout:8000});
+      const state=await page.evaluate(()=>{
+        const article=document.querySelector('#ishod-text-version');
+        const rect=article.getBoundingClientRect();
+        return {height:rect.height,width:rect.width,cases:article.querySelectorAll('[data-crossing-version]').length,
+          stale:document.querySelectorAll('.me-canvas,.me-panel,.me-intro').length,
+          overflow:document.documentElement.scrollWidth-innerWidth,locked:document.body.inert};
+      });
+      check('recovery',fault,intercepted>0&&state.height>500&&state.width>260&&state.cases===3&&
+        state.stale===0&&state.overflow<3&&!state.locked,JSON.stringify(state));
+    } catch (error) {check('recovery',fault,false,errorDetail(error));}
+    finally {await page.close();}
+  }
+}
+
 async function inspectInteractive(browser, base, profile) {
   const context = await browser.newContext({
     viewport: profile.viewport,
@@ -176,26 +333,7 @@ async function inspectInteractive(browser, base, profile) {
 
     await enterInteractiveMap(page, profile.id);
     const targetCorridor = corridors.nth(1);
-    const exposedPoint = await targetCorridor.evaluate((node) => {
-      const rect = node.getBoundingClientRect();
-      const matrix = node.getScreenCTM?.();
-      if (!matrix || rect.width <= 0 || rect.height <= 0) return null;
-      const inverse = matrix.inverse();
-      const steps = 24;
-      for (let row = 0; row < steps; row += 1) {
-        for (let column = 0; column < steps; column += 1) {
-          const x = rect.left + ((column + 0.5) / steps) * rect.width;
-          const y = rect.top + ((row + 0.5) / steps) * rect.height;
-          const local = new DOMPoint(x, y).matrixTransform(inverse);
-          const inFill = typeof node.isPointInFill === 'function' && node.isPointInFill(local);
-          const inStroke = typeof node.isPointInStroke === 'function' && node.isPointInStroke(local);
-          if (!inFill && !inStroke) continue;
-          const top = document.elementFromPoint(x, y);
-          if (top === node) return { x, y, row, column, topTag: top.tagName };
-        }
-      }
-      return null;
-    });
+    const exposedPoint = await findExposedPoint(targetCorridor);
     check(profile.id, 'corridors:pointer-exposed-point', Boolean(exposedPoint), JSON.stringify(exposedPoint));
     if (!exposedPoint) throw new Error('target corridor has no physically exposed pointer point');
     const viewBefore = await page.locator('.me-canvas svg').first().getAttribute('viewBox');
@@ -252,6 +390,10 @@ async function inspectNoJs(browser, base, profile) {
 
     // Concise authority fallback: present, visible, and in natural flow —
     // never a fixed duplicate layer over the full text projection.
+    const printed = page.locator('#ishod-text-version');
+    const printedText = await printed.innerText();
+    check(id, 'one list and no unverified distance', await printed.locator('[data-crossing-version]').count()===3 &&
+      !printedText.includes('20–40 км') && !printedText.includes('route.json') && printedText.split('Северный прибрежный / Сирбонисский коридор').length===2);
     const fallback = page.locator('[data-pihahiroth-noscript]');
     check(id, 'fallback:present', await fallback.count() === 1);
     check(id, 'fallback:visible', await fallback.isVisible());
@@ -372,6 +514,10 @@ try {
   ({ server, base } = await serve());
   browser = await chromium.launch();
   const profiles = [
+    {id:'comparison-desktop',run:()=>inspectComparison(browser,base,{id:'comparison-desktop',viewport:{width:1440,height:900},mobile:false})},
+    {id:'comparison-phone',run:()=>inspectComparison(browser,base,{id:'comparison-phone',viewport:{width:390,height:844},mobile:true})},
+    {id:'comparison-compact',run:()=>inspectComparison(browser,base,{id:'comparison-compact',viewport:{width:320,height:568},mobile:true})},
+    {id:'recovery',run:()=>inspectRecovery(browser,base)},
     {
       id: 'desktop-1440',
       run: () => inspectInteractive(browser, base, { id: 'desktop-1440', viewport: { width: 1440, height: 900 }, mobile: false }),
