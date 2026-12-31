@@ -1,0 +1,316 @@
+--- engine.js
++++ pilot.js
+@@ -1602,78 +1602,6 @@
+     if(hasCapability('stories'))header.appendChild(storiesBar);
+     // Search input
+ const searchInput=document.createElement('input');searchInput.className='me-search';searchInput.type='text';searchInput.placeholder='Поиск места…';searchInput.setAttribute('aria-label','Поиск места на карте');searchInput.setAttribute('role','searchbox');
+-let searchTimer = null;
+-_on(searchInput,'input',()=>{
+-  if (searchTimer) clearTimeout(searchTimer);
+-  searchTimer = _tm(() => {
+-    const q = searchInput.value.toLowerCase().trim();
+-    const allG = markersG.querySelectorAll('g[transform]');
+-    const visibleIds = new Set(visiblePlaces().map(p => p.id));
+-    if (!q) {
+-      allG.forEach(g => {
+-        const placeId = g.getAttribute('data-place-id');
+-        g.style.opacity = !placeId || visibleIds.has(placeId) ? '1' : '.15';
+-      });
+-      return;
+-    }
+-    let matchCount = 0;
+-    allG.forEach(g => {
+-      const placeId = g.getAttribute('data-place-id');
+-      if (placeId && !visibleIds.has(placeId)) {
+-        g.style.opacity = '0';
+-        return;
+-      }
+-      const text = g.querySelector('text');
+-      let match = false;
+-      if (text && text.textContent && text.textContent.toLowerCase().includes(q)) match = true;
+-      if (!match) {
+-        if (placeId) {
+-          const place = (route.places||[]).find(p => p.id === placeId);
+-          if (place) {
+-            const haystack = [place.story, place.bible, place.arch, place.kick, place.id1, place.id2].join(' ').toLowerCase();
+-            if (haystack.includes(q)) match = true;
+-          }
+-        }
+-      }
+-      g.style.opacity = match ? '1' : '.08';
+-      // Highlight matching text in label
+-      if (match && q.length >= 2) {
+-        const labelEl = g.querySelector('text');
+-        if (labelEl) {
+-          labelEl.setAttribute('fill', '#e8c879');
+-          labelEl.setAttribute('font-weight', '700');
+-          _tm(() => {
+-            const markerStillInStory = !placeId || visiblePlaces().some(p => p.id === placeId);
+-            labelEl.setAttribute('fill', markerStillInStory ? '#f4eedd' : '#555');
+-            labelEl.setAttribute('font-weight','');
+-          }, 3000);
+-        }
+-      }
+-      if (match) matchCount++;
+-      // Pulse the dot of matching marker
+-      const dot = g.querySelector('.me-marker-dot');
+-      if (dot && match) {
+-        dot.style.transition = 'r .15s cubic-bezier(.34,1.56,.64,1)';
+-        dot.setAttribute('r', '7');
+-        _tm(() => { if(dot) { dot.setAttribute('r','4.5'); dot.style.transition = 'r .2s ease, fill .2s ease, filter .2s ease'; } }, 400);
+-      }
+-    });
+-    // Show match count (was: at handler entry; crashed: q not in scope here)
+-    if (q) {
+-      const mc = markersG.querySelectorAll('g[transform]').length;
+-      let visibleCount = 0;
+-      markersG.querySelectorAll('g[transform]').forEach(g => {
+-        if (g.style.opacity !== '0.08' && g.style.opacity !== '.08') visibleCount++;
+-      });
+-      if (visibleCount === 0) {
+-        showToast('Ничего не найдено в активном сюжете', 1800);
+-      } else if (visibleCount < mc) {
+-        showToast('Найдено: ' + visibleCount, 1500);
+-      }
+-    }
+-    applyLayerVisibility();
+-  }, 200);
+-});
+ header.appendChild(searchInput);
+ container.appendChild(header);
+
+@@ -1873,6 +1801,7 @@
+       scaleResizeObserver = new ResizeObserver(() => {
+         const rect=canvas.getBoundingClientRect();
+         if(!(rect.width>1&&rect.height>1))return;
++        if(opts.fitWorldOnResize)cfg.maxW=Math.max(2600,cfg.H0*rect.width/rect.height);
+         const nextHeight=view.w*rect.height/rect.width;
+         if(Math.abs(nextHeight-view.h)>0.01){
+           // Keep the map centre and zoom on resize; an old animation target
+@@ -2277,6 +2206,8 @@
+         }
+       };
+       const items=[];
++      markersG.querySelectorAll('.study-callout').forEach(l=>l.remove());
++      markersG.querySelectorAll('.me-place-label,.me-place-label-bg').forEach(el=>el.removeAttribute('transform'));
+       markersG.querySelectorAll('g[data-place-id] .me-place-label').forEach(label=>{
+         const g=label.closest('g[data-place-id]');
+         if(!g)return;
+@@ -2351,10 +2282,15 @@
+       placeable.forEach(item=>{item.area=boxOf(item).width*boxOf(item).height});
+       placeable.sort((a,b)=>a.isActive-b.isActive||a.rank-b.rank||b.area-a.area);
+       const accepted=[];
++      const leaders=[];
++      function cross(a,b,c){return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)}
++      function intersect(a,b,c,d){return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0}
++      const pins=[...container.querySelectorAll('#me-markers .me-marker-dot,#me-waypoints circle')].filter(el=>!el.closest('[data-me-layer-hidden="1"]')).map(el=>el.getBoundingClientRect()).filter(b=>b.width>0);
++
+       let hidden=0;
+       let anchorKept=0;
+       for(const item of placeable){
+-        const collides=(box)=>accepted.some(o=>Math.min(o.right,box.right)-Math.max(o.left,box.left)>-GAP&&Math.min(o.bottom,box.bottom)-Math.max(o.top,box.top)>-GAP);
++        const collides=(box)=>pins.some(o=>box.right>o.left-1&&box.left<o.right+1&&box.bottom>o.top-1&&box.top<o.bottom+1)||accepted.some(o=>Math.min(o.right,box.right)-Math.max(o.left,box.left)>-GAP&&Math.min(o.bottom,box.bottom)-Math.max(o.top,box.top)>-GAP);
+         let box=boxOf(item);
+         if(fits(box)&&!collides(box)){
+           accepted.push(box);
+@@ -2378,7 +2314,43 @@
+         // none), because a nameless focus marker breaks the story-hierarchy
+         // contract of scripts/avraam-reference-baseline.mjs. The frame still takes
+         // its slot so that a lower tier cannot paint over the anchor.
+-        if(item.rank===0||item.isActive===0){
++        if(item.g.hasAttribute('data-place-id')&&!item.leader){
++          const pin=item.g.querySelector('.me-marker-dot').getBoundingClientRect();
++          const x=pin.left+pin.width/2,y=pin.top+pin.height/2;
++          const matrix=item.g.getScreenCTM();
++          if(matrix&&x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom){
++            let found=false;
++            for(const dy of [-20,20,-40,40,-60,60]){
++              for(const side of [1,-1]){
++                const left=side===1?x+14:x-14-box.width;
++                const top=y+dy-box.height/2;
++                const trial={left,top,right:left+box.width,bottom:top+box.height};
++                if(!fits(trial)||collides(trial))continue;
++                const origin={x,y},tip={x:x+14*side,y:y+dy};
++                if(leaders.some(([a,b])=>intersect(a,b,origin,tip)))continue;
++                leaders.push([origin,tip]);
++                const shift='translate('+((left-box.left)/matrix.a)+' '+((top-box.top)/matrix.d)+')';
++                item.label.setAttribute('transform',shift);
++                item.bg?.setAttribute('transform',shift);
++                const line=document.createElementNS('http://www.w3.org/2000/svg','line');
++                line.setAttribute('class','me-place-label-part study-callout');
++                line.setAttribute('x2',14*side/matrix.a);
++                line.setAttribute('y2',dy/matrix.d);
++                line.setAttribute('stroke','#614832');line.setAttribute('stroke-width','1.15');
++                line.setAttribute('pointer-events','none');
++                item.g.prepend(line);
++                accepted.push(trial);found=true;break;
++              }
++              if(found)break;
++            }
++            if(found)continue;
++          }
++        }
++        // Preserve focus priority for visible anchors only. A cropped neighbour
++        // cannot own a caption once its pin has left the map.
++        const anchor=item.g.querySelector('.me-marker-dot')?.getBoundingClientRect();
++        const onSheet=anchor&&anchor.right>=rect.left&&anchor.left<=rect.right&&anchor.top<=rect.bottom&&anchor.bottom>=rect.top;
++        if(onSheet&&(item.rank===0||item.isActive===0)){
+           accepted.push(box);
+           anchorKept+=1;
+           continue;
+@@ -2567,6 +2539,7 @@
+       });
+       stagePaths.forEach((places,i)=>{
+         const stage=route.stages?.[i]||{};
++        if(stage.geometryPending===true)return;
+         const authored=normalizeAuthoredStagePaths(stage);
+         const specs=authored.length
+           ?authored
+@@ -2623,7 +2596,7 @@
+       });
+       // Dashed connection lines between waypoints
+       const wps = route.verified_waypoints||[];
+-      if (wps.length >= 2) {
++      if (route.meta.connectWaypoints!==false && wps.length >= 2) {
+         const wpD = wps.map((wp,j) => `${j===0?'M':'L'}${wp.x},${wp.y}`).join(' ');
+         const wpLine = document.createElementNS('http://www.w3.org/2000/svg','path');
+         wpLine.setAttribute('d', wpD);
+@@ -2800,7 +2773,7 @@
+         if(!hasRenderablePoint(place))return;
+         const inStory=visIds.has(place.id);
+         const isRoutePlace=Number.isInteger(place.stage);
+-        const markerInteractive=inStory&&isRoutePlace;
++        const markerInteractive=inStory&&(isRoutePlace||place.type==="ctx");
+         const storyRole=resolveStoryRole(place,inStory);
+         const isFocusRole=storyRole==='focus'||storyRole==='overview';
+         const isSecondaryRole=storyRole==='context'||storyRole==='candidate';
+@@ -3017,7 +2990,7 @@
+
+       // Head
+       head.innerHTML=`
+-        ${hasCapability('stages')?`<div class="me-panel__stage"><span class="me-panel__stage-dot" style="background:${getStageColor(place.stage)}"></span>Этап ${(place.stage||0)+1} · ${esc(place.id2||'')}</div>`:''}
++        ${hasCapability('stages')?`<div class="me-panel__stage"><span class="me-panel__stage-dot" style="background:${getStageColor(place.stage)}"></span>${stage?'Этап '+(place.stage+1):'Контекст'} · ${esc(place.id2||'')}</div>`:''}
+         <div class="me-panel__name">${esc(place.name)}</div>
+         ${place.he?`<div class="me-panel__he" lang="he" dir="rtl">${esc(place.he)}</div>`:''}
+         ${place.kick?`<div class="me-panel__kick">${esc(place.kick)}</div>`:''}
+@@ -3154,7 +3127,26 @@
+         }
+       }else if(tab==='photos'&&place.photos){
+         const photos = place.photos;
+-        if (photos.length <= 1) {
++        if(opts.photoLoading==='on-demand'){
++          content.replaceChildren();
++          for(const ph of photos){
++            const card=document.createElement('article');
++            const title=document.createElement('b'),credit=document.createElement('p'),a=document.createElement('a'),btn=document.createElement('button');
++            title.textContent=ph.alt||ph.label;
++            credit.textContent=ph.credit||'';
++            a.textContent='Оригинал ↗';a.href=_archSafeUrl(ph.src);a.target='_blank';a.rel='noopener noreferrer';
++            btn.textContent='Загрузить фото';
++            btn.onclick=()=>{
++              const im=document.createElement('img');im.alt=ph.alt||ph.label;im.referrerPolicy='no-referrer';
++              im.className='me-clickable-photo';im.dataset.src=a.href;im.dataset.label=ph.label||'';im.dataset.credit=ph.credit||'';
++              im.style.width='100%';btn.disabled=true;btn.textContent='Загрузка…';
++              im.onload=()=>{credit.textContent=ph.credit||'';btn.replaceWith(im)};
++              im.onerror=()=>{btn.textContent='Повторить загрузку';btn.disabled=false;credit.textContent=(ph.credit||'')+' · Фото недоступно. Проверьте ссылку на оригинал.'};
++              im.src=_archSafeUrl(ph.thumb||ph.src);
++            };
++            card.append(title,credit,btn,a);content.append(card);
++          }
++        }else if (photos.length <= 1) {
+           content.innerHTML = photos.map(ph=>`
+             <div><img src="${esc(ph.thumb||ph.src)}" alt="${esc(ph.alt||ph.label||'')}" loading="lazy" class="me-clickable-photo" data-photo-index="0" data-src="${esc(ph.src||ph.thumb||'')}" data-label="${esc(ph.label||'')}" data-credit="${esc(ph.credit||'')}">
+             <div class="me-photo-label">${esc(ph.label||'')} · ${esc(ph.credit||'')}</div></div>
+@@ -3192,6 +3184,7 @@
+         token.setAttribute('dir','rtl');
+       });
+       _renderArchaeologyProjection(tab, place);
++      container.dispatchEvent(new CustomEvent('atlas:tab',{detail:{id:place.id,tab,content}}));
+     }
+
+     const ARCHAEOLOGY_LABELS = Object.freeze({
+@@ -3470,8 +3463,10 @@
+       // Treat small positive values as zoom factors to avoid collapsed 1px viewBoxes.
+       if (typeof w === 'number' && w > 0 && w <= 10) w = cfg.W0 / w;
+       w = clamp(w || cfg.W0, activeMinViewWidth(), cfg.maxW);
+-      const from={...view};
++      // Start both endpoints at the current aspect after a panel changes height.
++      const from=clampViewAround(view.x+view.w/2,view.y+view.h/2,view.w);
+       const to=clampViewAround(cx,cy,w);
++      view={...from};
+       cancelAnimationFrame(rafId);
+       const reduceMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+       if(reduceMotion||duration<=0){
+@@ -3502,6 +3497,7 @@
+     }
+     _on(canvas,'pointerdown',e=>{
+       if(e.target.closest('button,a,.me-story-chip'))return;
++      cancelAnimationFrame(rafId);
+       dragState={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,moved:false,pointerId:e.pointerId};
+     });
+     _on(canvas,'pointermove',e=>{
+@@ -3520,7 +3516,8 @@
+     });
+     // Pinch-to-zoom on mobile
+     let pinchDist0 = 0;
+-    let pinchView0 = null;
++    let pinchView0 = null, pinchAnchor = null;
++    const midpoint=e=>[(e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2];
+     canvas.addEventListener('touchstart', e => {
+       if (e.touches.length === 2) {
+         e.preventDefault();
+@@ -3528,7 +3525,9 @@
+           e.touches[0].clientX - e.touches[1].clientX,
+           e.touches[0].clientY - e.touches[1].clientY
+         );
++        cancelAnimationFrame(rafId);
+         pinchView0 = { ...view };
++        pinchAnchor=clientPointToView(canvas.getBoundingClientRect(),view,...midpoint(e));
+         dragState = null; // Cancel any ongoing drag
+       }
+     }, { passive: false });
+@@ -3541,14 +3540,15 @@
+         );
+         const scale = pinchDist0 / Math.max(1, dist);
+         const nw = clamp(pinchView0.w * scale, activeMinViewWidth(), cfg.maxW);
+-        const cx = pinchView0.x + pinchView0.w / 2;
+-        const cy = pinchView0.y + pinchView0.h / 2;
+-        view=clampViewAround(cx,cy,nw);
++        const r=canvas.getBoundingClientRect(),[mx,my]=midpoint(e);
++        const nh=viewHeightForWidth(nw);
++        view=clampViewAround(pinchAnchor.x+(.5-(mx-r.left)/r.width)*nw,
++                             pinchAnchor.y+(.5-(my-r.top)/r.height)*nh,nw);
+         applyViewBox();
+       }
+     }, { passive: false });
+-    canvas.addEventListener('touchend', e => {
+-      if (e.touches.length < 2) { pinchView0 = null; }
++    for(const ev of ['touchend','touchcancel'])_on(canvas,ev,e=>{
++      if(e.touches.length<2){pinchView0=null;pinchAnchor=null}
+     });
+     // The captured pointer is always released when the gesture ends, so the next
+     // tap is evaluated against the real element under the finger/cursor.
+@@ -3569,6 +3569,7 @@
+       close('outside');
+     });
+     canvas.addEventListener('wheel',e=>{
++      cancelAnimationFrame(rafId);
+       e.preventDefault();
+       const r=canvas.getBoundingClientRect();
+       const sc=getViewScale(r,view);
+@@ -3974,6 +3975,7 @@
+
+     // ── Canonical query-based deep linking (legacy hash remains readable) ──
+     function updateUrl() {
++      if (location.protocol==='about:' || location.protocol==='data:' || (location.protocol!=='file:' && self.origin==='null')) return;
+       const next=buildMapStateUrl(location,{story:activeStoryId,place:activePlaceId});
+       const current=location.origin+location.pathname+location.search+location.hash;
+       if(next!==current)history.replaceState(null,'',next);
+@@ -4156,6 +4158,7 @@
+     // ── Instance ──
+     const instance={
+       open,close,setStory,startTour,stopTour,flyTo,resetView,setLayerEnabled,applyMapTheme,
++      refreshLabels:scheduleLabelDeclutter,
+       get routeData(){return route},
+       get archetype(){return routeArchetype},
+       get capabilities(){return [...routeCapabilities]},
