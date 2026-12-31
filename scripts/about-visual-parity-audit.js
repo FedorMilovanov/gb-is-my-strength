@@ -64,7 +64,7 @@ mustNotExist('src/components/about/_legacy', 'about _legacy fragments retired');
 
 must(chrome, '<head>', 'AboutPageChrome owns <head>');
 must(chrome, '<body>', 'AboutPageChrome owns <body>');
-must(chrome, '<main id="main-content">', 'AboutPageChrome opens main in balanced component');
+must(chrome, '<main id="main-content"', 'AboutPageChrome opens main in balanced component');
 must(chrome, '</main>', 'AboutPageChrome closes main in same component');
 must(chrome, '<slot />', 'AboutPageChrome slots native content inside main');
 must(chrome, 'page-wrap', 'AboutPageChrome preserves page-wrap');
@@ -120,7 +120,7 @@ if (REQUIRE_DIST) {
       must(dist, marker, `dist /about/ marker: ${marker}`);
     }
     mustNot(dist, 'class="astro-shell"', 'dist /about/ no astro-shell fallback');
-    const mainOpen = dist.indexOf('<main id="main-content">');
+    const mainOpen = dist.indexOf('<main id="main-content"');
     const articleAt = dist.indexOf('<article class="about-page"');
     const mainClose = dist.indexOf('</main>', mainOpen);
     if (mainOpen !== -1 && articleAt !== -1 && mainClose !== -1 && mainOpen < articleAt && articleAt < mainClose) {

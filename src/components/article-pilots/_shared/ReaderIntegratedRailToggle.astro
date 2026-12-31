@@ -50,13 +50,16 @@ const { controls } = Astro.props;
       const slot = rail.querySelector<HTMLElement>('.reader-rail-compact-tools');
       const cornerParent = corner?.parentNode;
       const cornerNext = corner?.nextSibling;
-      const desktop = window.matchMedia('(min-width:1360px)');
+      const desktop = window.matchMedia('(min-width:1360px)'); // Other integrated reader families.
+      const readerDesktop = window.matchMedia('(min-width:1121px)'); // Owner-approved W57 series rail.
+      const canFold = () => desktop.matches || (isSeries && readerDesktop.matches &&
+        document.body.classList.contains('np-u-native-series-rail'));
       const storageKey = 'gb:reader-integrated-rail:compact';
       let compact = false;
       let changing = false;
       try { compact = sessionStorage.getItem(storageKey) === '1'; } catch {}
       const apply = () => {
-        const effective = compact && desktop.matches;
+        const effective = compact && canFold();
         if (effective && rail.contains(document.activeElement) && document.activeElement !== toggle) {
           toggle.focus({preventScroll: true});
         }
@@ -84,13 +87,17 @@ const { controls } = Astro.props;
         changing = false;
       };
       toggle.addEventListener('click',() => {
-        if(changing || !desktop.matches)return;
+        if(changing || !canFold())return;
         changing=true;
         compact=!compact;
         try { sessionStorage.setItem(storageKey,compact?'1':'0'); }catch{}
         apply();
       });
       desktop.addEventListener('change',apply);
+      if (isSeries) {
+        readerDesktop.addEventListener('change',apply);
+        rail.addEventListener('gb:reader-rail-ready',apply);
+      }
       apply();
     });
   };

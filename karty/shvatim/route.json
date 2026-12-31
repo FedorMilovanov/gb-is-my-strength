@@ -826,7 +826,7 @@
     "description": "Звёздная сеть соединяет уделы колен, подчёркивая, что это богословская схема наследия, а не современная политическая карта."
   },
   "archetype": "territorial",
-  "capabilities": ["stages","stories","layers","timeline","signature","interpretations"],
+  "capabilities": ["stages","stories","layers","timeline","signature","interpretations","regions"],
   "publication": {
     "status": "temporary-placeholder",
     "indexable": false,

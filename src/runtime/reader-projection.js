@@ -15,12 +15,13 @@
     'article',
   ].join(',');
   const BLOCK_SELECTOR = 'h1,h2,h3,h4,p,li,blockquote,figcaption,dt,dd';
-  const EXCLUDE_SELECTOR = [
-    'nav', 'aside', 'footer', '[hidden]', '[aria-hidden="true"]',
+  const NON_FOLD_EXCLUSIONS = [
+    'nav', 'aside', 'footer', '[hidden]',
     '[data-pagefind-ignore]', '[data-reader-exclude]', '[data-no-speech]',
     '.breadcrumb', '.article-byline', '.footnote', '.footnotes', '.sources-block',
     '.reading-list-section', '.series-navigation', '.gb-tts-download-notice', '.gb-fc-toast',
   ].join(',');
+  const EXCLUDE_SELECTOR = NON_FOLD_EXCLUSIONS + ',[aria-hidden="true"]';
   const INLINE_STRIP_SELECTOR = [
     'script', 'style', 'noscript', 'button', 'svg', 'audio', 'video',
     '[lang="en"]', '[lang^="en-"]', '.gtip', '.fn-marker', '.tooltip',
@@ -75,6 +76,29 @@
     return root?.closest('[data-reader-root],[data-gill-v16],main') || root;
   }
 
+  // Only the canonical disclosure's own motion panel represents a screen fold,
+  // not a publication exclusion. Never admit nested/other hidden ancestors.
+  function canonicalSummaryToggle(element, panel) {
+    const list = element.closest('.summary-card__body');
+    if (!list?.id || list.parentElement !== panel || !panel?.matches('div.gb-summary-motion')) return null;
+    const card = panel.parentElement;
+    if (!card?.matches('.summary-card[data-gb-summary-owner="1"][data-reader-summary="include"]')) return null;
+    const button = card.querySelector(':scope > .summary-card__head > button.gb-summary-toggle');
+    return button?.getAttribute('aria-controls') === list.id ? button : null;
+  }
+
+  function isFoldOnlyExclusion(ancestor, element, policy) {
+    if (policy !== 'print' && policy !== 'search') return false;
+    if (!ancestor.matches('.gb-summary-motion[aria-hidden="true"][inert]') ||
+        ancestor.matches(NON_FOLD_EXCLUSIONS) || ancestor.parentElement?.dataset.gbSummaryOpen !== 'false') return false;
+    return canonicalSummaryToggle(element, ancestor)?.getAttribute('aria-expanded') === 'false';
+  }
+
+  function inSummary(element) {
+    const panel = element.closest('.summary-card__body')?.parentElement;
+    return Boolean(panel && canonicalSummaryToggle(element, panel));
+  }
+
   function isExcluded(element, policy = 'reader') {
     if (!(element instanceof Element)) return true;
     if (policy === 'print') {
@@ -83,18 +107,24 @@
       // An authored nav/footer can be publication content (e.g. a reading
       // folio). Like other soft exclusions, each such landmark needs its own
       // explicit paper opt-in; its descendants cannot opt it in for themselves.
-      if (element.closest('[data-print-policy="exclude"],[hidden],[aria-hidden="true"],aside,.quiz-wrapper')) return true;
+      if (element.closest('[data-print-policy="exclude"],[hidden],aside,.quiz-wrapper')) return true;
       // Each excluded ancestor needs its own authored paper opt-in. The
       // generated article-root default cannot re-admit arbitrary descendants.
       const root = readerRoot(document);
       for (let excluded = element.closest(EXCLUDE_SELECTOR); excluded;
         excluded = excluded.parentElement?.closest(EXCLUDE_SELECTOR)) {
-        if (excluded === root || excluded.getAttribute('data-print-policy') !== 'include') return true;
+        if (isFoldOnlyExclusion(excluded, element, policy)) continue;
+        if (excluded.matches('[aria-hidden="true"]') ||
+            excluded === root || excluded.getAttribute('data-print-policy') !== 'include') return true;
       }
       return false;
     }
-    if (element.closest(EXCLUDE_SELECTOR)) return true;
-    if (policy === 'search' && element.closest('[data-search-policy="exclude"]')) return true;
+    for (let excluded = element.closest(EXCLUDE_SELECTOR); excluded;
+      excluded = excluded.parentElement?.closest(EXCLUDE_SELECTOR)) {
+      if (!isFoldOnlyExclusion(excluded, element, policy)) return true;
+    }
+    if (policy === 'search' && (element.closest('[data-search-policy="exclude"]') ||
+        (element.closest('.quiz-wrapper') && inSummary(element)))) return true;
     if (policy === 'speakable' && element.closest('[data-speakable-policy="exclude"]')) return true;
     return false;
   }
@@ -103,15 +133,23 @@
   // an opted-out imprint, citation or decorative mark is still read aloud.
   // A removed node leaves a space behind: removing it outright glues the words
   // on either side together («2013Евангелие и миссия»).
-  function stripText(clone, policy) {
-    clone.querySelectorAll(policy === 'reader'
+  function stripText(clone, policy, source) {
+    let selector = policy === 'reader'
       ? `${INLINE_STRIP_SELECTOR},${TTS_EXCLUDE_SELECTOR}`
-      : INLINE_STRIP_SELECTOR).forEach((node) => node.replaceWith(' '));
+      : INLINE_STRIP_SELECTOR;
+    // Keep nested inline publication exclusions inside the editorial list.
+    // Do not change text extraction on unrelated readers or for speech.
+    if ((policy === 'print' || policy === 'search') && inSummary(source)) {
+      selector += ',[hidden],.quiz-wrapper';
+      selector += policy === 'print' ? ',[data-print-policy="exclude"],aside'
+        : ',[data-search-policy="exclude"],[data-pagefind-ignore]';
+    }
+    clone.querySelectorAll(selector).forEach((node) => node.replaceWith(' '));
     return clone;
   }
 
   function readableText(element, policy = 'reader') {
-    return normalizeText(flattenText(stripText(element.cloneNode(true), policy)));
+    return normalizeText(flattenText(stripText(element.cloneNode(true), policy, element)));
   }
 
   // The text an element contributes on its own: everything it holds except the
@@ -119,7 +157,7 @@
   // and a card whose own label sits outside its nested prose keeps that label
   // exactly once — the nested blocks are separate blocks in their own right.
   function ownReadableText(element, policy = 'reader') {
-    const clone = stripText(element.cloneNode(true), policy);
+    const clone = stripText(element.cloneNode(true), policy, element);
     clone.querySelectorAll(BLOCK_SELECTOR).forEach((node) => node.replaceWith(' '));
     return normalizeText(flattenText(clone));
   }

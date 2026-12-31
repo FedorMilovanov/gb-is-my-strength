@@ -1,0 +1,13 @@
+  OK   chromium mobile-touch /rodosloviye/: route served
+  OK   chromium mobile-touch /rodosloviye/: pointer:coarse matches the touch profile
+  OK   chromium mobile-touch /rodosloviye/: touch target 44x44 >= 44x44
+  OK   chromium mobile-touch /rodosloviye/: no horizontal overflow with 4 buttons
+  OK   chromium mobile-touch /rodosloviye/: no page errors
+  OK   chromium desktop-fine /rodosloviye/: route served
+  OK   chromium desktop-fine /rodosloviye/: pointer:coarse matches the touch profile
+  OK   chromium desktop-fine /rodosloviye/: desktop geometry unchanged at 36x36 (expected 36)
+  OK   chromium desktop-fine /rodosloviye/: no horizontal overflow with 4 buttons
+  OK   chromium desktop-fine /rodosloviye/: no page errors
+SKIP webkit: cannot launch here (Error: browserType.launch: Failed to launch webkit because executable doesn't exist at /do)
+
+[share-touch-target] PASS
