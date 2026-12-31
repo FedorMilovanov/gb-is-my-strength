@@ -19,7 +19,7 @@
  *     .closePanel()            — close detail panel
  *     .setStory(storyId)       — filter places by story
  *     .startTour() / .stopTour() — auto-advance through stages
- *     .flyTo(cx, cy, zoom)     — animate viewport
+ *     .flyTo(cx, cy, width, ms, {avoidControls}) — animate viewport
  *     .destroy()               — cleanup
  *
  * DESIGN:
@@ -820,10 +820,12 @@ const MapEngine = (function() {
     let tourStepIdx = 0;
     let rafId = null;
     let activeFlight = null;
+    let guidedFrame = null;
     function cancelFlight(){
       cancelAnimationFrame(rafId);
       rafId = null;
       activeFlight = null;
+      guidedFrame = null;
     }
     let dragState = null;
     let tourTimer = null;
@@ -2028,7 +2030,8 @@ header.appendChild(shareBtn);
           // belongs to the map, but the interpolated box belongs to the old
           // viewport. Refit both endpoints without scheduling a second flight.
           if(activeFlight)activeFlight.refit();
-          view=clampViewAround(view.x+view.w/2,view.y+view.h/2,view.w);
+          if(guidedFrame&&!activeFlight)view=guidedFrame();
+          else view=clampViewAround(view.x+view.w/2,view.y+view.h/2,view.w);
         }
         applyViewBox();
       });
@@ -2329,10 +2332,14 @@ container.appendChild(panel);
       document.fonts.ready.then(()=>{scheduleLabelDeclutter();});
       _on(document.fonts,'loadingdone',()=>{scheduleLabelDeclutter();});
     }
-    function declutterPlaceLabels(){
-      if(!markersG)return;
-      const rect=(canvas.isConnected?canvas:container).getBoundingClientRect();
-      if(!(rect.width>1&&rect.height>1))return;
+    function visibleOnMap(el){
+      if(typeof el.checkVisibility==='function'){
+        return el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true,contentVisibilityAuto:true});
+      }
+      const cs=getComputedStyle(el);
+      return cs.visibility!=='hidden'&&Number(cs.opacity)>0.05&&el.getClientRects().length>0;
+    }
+    function mapReserves(forFlight=false){
       // Reserves: the canvas edge, the open dossier and every on-map control
       // (zoom column, chips, search, legend, scale bar). A caption must never sit
       // under a control, otherwise it reads as a torn-off fragment of text.
@@ -2352,18 +2359,22 @@ container.appendChild(panel);
           // A dismissed overlay (the intro card) keeps its box but paints
           // nothing, so ask the engine what is actually visible instead of
           // trusting a class list.
-          let visible=true;
-          if(typeof el.checkVisibility==='function'){
-            visible=el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true,contentVisibilityAuto:true});
-          }else{
-            const cs=getComputedStyle(el);
-            visible=cs.visibility!=='hidden'&&Number(cs.opacity)>0.05;
-          }
-          if(!visible)return;
+          if(!visibleOnMap(el))return;
           const b=el.getBoundingClientRect();
-          if(b.width>1&&b.height>1)reserves.push(b);
+          if(b.width<=1||b.height<=1)return;
+          // A scale bar can grow as the camera moves. An edition may reserve
+          // its full span for framing, while captions use its actual width.
+          const width=forFlight&&Number(el.dataset.mapReserveWidth);
+          reserves.push(width>b.width?{left:b.left,top:b.top,right:b.left+width,bottom:b.bottom}:b);
         });
       });
+      return reserves;
+    }
+    function declutterPlaceLabels(){
+      if(!markersG)return;
+      const rect=(canvas.isConnected?canvas:container).getBoundingClientRect();
+      if(!(rect.width>1&&rect.height>1))return;
+      const reserves=mapReserves();
       const GAP=3;
       // The canvas edge is a hard boundary: a plate that crosses it reads as a
       // torn-off fragment, so captions get no outward tolerance there.
@@ -3741,7 +3752,73 @@ container.appendChild(panel);
       });
     }
 
-    function flyTo(cx,cy,w,duration=700){
+    // Compose an authored stop once, in CSS pixels. Keep every previously
+    // visible marker in frame. A manual drag, pinch, wheel or ordinary flight
+    // takes over immediately and clears the guided frame.
+    function frameStop(cx,cy,w){
+      const initial=clampViewAround(cx,cy,w),rect=canvas.getBoundingClientRect();
+      const {width,height}=rect,scale=getViewScale(rect,initial);
+      if(!scale)return initial;
+      const gap=7;
+      const controls=mapReserves(true).map(b=>({
+        l:b.left-rect.left-gap,r:b.right-rect.left+gap,
+        t:b.top-rect.top-gap,b:b.bottom-rect.top+gap
+      }));
+      const inside=(x,y)=>x>=0&&y>=0&&x<width&&y<height;
+      const blocked=(x,y)=>controls.some(b=>x>b.l&&x<b.r&&y>b.t&&y<b.b);
+      const points=[];
+      for(const pin of markersG.querySelectorAll('[data-screen-anchor="place"]')){
+        const dot=pin.querySelector('.me-marker-dot');
+        if(!dot||!visibleOnMap(dot))continue;
+        const x=Number(pin.dataset.mapX),y=Number(pin.dataset.mapY);
+        const px=(x-initial.x)*scale,py=(y-initial.y)*scale;
+        points.push({x,y,keep:inside(px,py),covered:inside(px,py)&&blocked(px,py)});
+      }
+      let remaining=points.filter(p=>p.covered).length;
+      if(!remaining)return initial;
+      let best=initial,cost=0;
+      // Preserve the authored scale where possible. If the context spans
+      // both rows of controls, allow up to 40% more map width. A cheaper
+      // solution terminates the search before any larger adjustment.
+      // Enumerate control boundaries, independent of pixel density. No DOM
+      // reads or raster/label work inside the search or on animation ticks.
+      for(const factor of [1,1.04,1.08,1.12,1.16,1.2,1.24,1.28,1.32,1.36,1.4]){
+        const zoomCost=((factor-1)*Math.max(width,height))**2;
+        if(!remaining&&zoomCost>=cost)break;
+        const box=clampViewAround(cx,cy,w*factor),s=getViewScale(rect,box);
+        const pins=points.map(p=>({...p,x:(p.x-box.x)*s,y:(p.y-box.y)*s}));
+        const dxs=new Set([0]),dys=new Set([0]);
+        const limitX=Math.min(115,width*.29),limitY=Math.min(120,height*.21);
+        for(const pin of pins){
+          for(const b of controls){
+            if(pin.x<b.l-limitX||pin.x>b.r+limitX||pin.y<b.t-limitY||pin.y>b.b+limitY)continue;
+            dxs.add(Math.floor(b.l-pin.x));dxs.add(Math.ceil(b.r-pin.x));
+            dys.add(Math.floor(b.t-pin.y));dys.add(Math.ceil(b.b-pin.y));
+          }
+        }
+        for(const dx of dxs)for(const dy of dys){
+          const distance=zoomCost+dx*dx+dy*dy;
+          if(Math.abs(dx)>limitX||Math.abs(dy)>limitY||(!remaining&&distance>=cost))continue;
+          const x=box.x-dx/s,y=box.y-dy/s;
+          if(x!==clampViewAxis(x,box.w,cfg.W0,cfg.padX)||y!==clampViewAxis(y,box.h,cfg.H0,cfg.padY))continue;
+          let count=0;
+          for(const pin of pins){
+            const px=pin.x+dx,py=pin.y+dy;
+            if(!inside(px,py)){if(pin.keep){count=Infinity;break;}continue;}
+            if(blocked(px,py)){
+              if(!pin.covered){count=Infinity;break;}
+              count++;
+            }
+          }
+          if(count<remaining||(count===remaining&&distance<cost)){
+            best={...box,x,y};remaining=count;cost=distance;
+          }
+        }
+      }
+      return best;
+    }
+
+    function flyTo(cx,cy,w,duration=700,{avoidControls=false}={}){
       // Backward compatibility: older wrappers/modules passed a zoom factor
       // (e.g. 0.72 or 0.85) while newer engine internals pass a viewBox width.
       // Treat small positive values as zoom factors to avoid collapsed 1px viewBoxes.
@@ -3749,9 +3826,11 @@ container.appendChild(panel);
       w = clamp(w || cfg.W0, activeMinViewWidth(), cfg.maxW);
       // Start both endpoints at the current aspect after a panel changes height.
       const from=clampViewAround(view.x+view.w/2,view.y+view.h/2,view.w);
-      const to=clampViewAround(cx,cy,w);
-      view={...from};
       cancelFlight();
+      if(avoidControls)guidedFrame=()=>frameStop(cx,cy,w);
+      const destination=()=>guidedFrame?guidedFrame():clampViewAround(cx,cy,w);
+      const to=destination();
+      view={...from};
       const reduceMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(reduceMotion||duration<=0){
         view={...to};
@@ -3762,7 +3841,7 @@ container.appendChild(panel);
       const startX=from.x+from.w/2,startY=from.y+from.h/2;
       activeFlight={refit(){
         Object.assign(from,clampViewAround(startX,startY,from.w));
-        Object.assign(to,clampViewAround(cx,cy,w));
+        Object.assign(to,destination());
       }};
       function step(t){
         let p=clamp((t-t0)/Math.max(1,duration),0,1);p=EASE.outCubic(p);

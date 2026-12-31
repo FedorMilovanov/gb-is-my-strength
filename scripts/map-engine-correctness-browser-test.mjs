@@ -561,12 +561,13 @@ try {
     await page.locator('#next').click();
     await page.waitForTimeout(300);
     const stop = await page.evaluate(() => {
-      const r = document.querySelector('[data-stop] .me-marker-dot')?.getBoundingClientRect();
-      return {id: document.querySelector('#stage').dataset.travel, x:r?.x + r?.width / 2, y:r?.y + r?.height / 2,
+      const dot = document.querySelector('[data-stop] .me-marker-dot');
+      const r = dot?.getBoundingClientRect();
+      return {painted: dot?.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}), id: document.querySelector('#stage').dataset.travel, x:r?.x + r?.width / 2, y:r?.y + r?.height / 2,
         legacy: !!document.querySelector('#sodomRange'), caption: document.querySelector('#brief').textContent};
     });
     check('Sodom journey shows a qualified region without a numeric ellipse',
-      stop.id === 'sodom' && !stop.legacy && stop.caption.includes('южная версия'), JSON.stringify(stop));
+      stop.id === 'sodom' && stop.painted && !stop.legacy && stop.caption.includes('южная версия'), JSON.stringify(stop));
     if (Number.isFinite(stop.x) && Number.isFinite(stop.y)) {
       await page.mouse.click(stop.x, stop.y);
       await page.locator('.me-panel--open').waitFor();
@@ -602,6 +603,49 @@ try {
       a.box.top >= b.box.bottom || b.box.top >= a.box.bottom));
     check('320px overview retains three legible Euphrates captions', separate, JSON.stringify(captions));
     check('Compact overview has no page errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // Collect actual painted centers. The ruler has pointer-events:none,
+  // so hit-testing alone cannot see a point hidden underneath its paint.
+  {
+    const viewport = { width: 384, height: 824 };
+    const context = await createContext(browser, base, { viewport, reducedMotion: 'reduce', touch: true });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    const covered = [], lost = [];
+    const expected = new Map([
+      [3, ['kadesh']], [4, ['kadesh']], [5, ['damascus']], [7, ['damascus']],
+      [10, ['salem']], [11, ['hebron', 'salem']], [12, ['damascus']],
+      [13, ['sodom']], [16, ['damascus']], [18, ['damascus']], [19, ['damascus']],
+    ]);
+    for (let step = 1; step <= 19; step++) {
+      await page.tap(step === 1 ? '#begin' : '#next');
+      await page.waitForTimeout(220);
+      const frame = await page.evaluate(() => {
+        const stage = document.querySelector('#stage');
+        const rect = stage.querySelector('.me-canvas').getBoundingClientRect();
+        const painted = node => node.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
+        const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
+        const boxes = [...stage.querySelectorAll('.me-zoom,.me-layers,.me-search,.me-theme-btn,[data-map-reserve]')]
+          .filter(painted).map(el => el.getBoundingClientRect());
+        const visible = [], obscured = [];
+        for (const dot of stage.querySelectorAll('#me-markers [data-place-id] .me-marker-dot')) {
+          const r = dot.getBoundingClientRect();
+          const x = r.x + r.width / 2, y = r.y + r.height / 2;
+          if (!r.width || !painted(dot) || !contains(rect,x,y)) continue;
+          const id = dot.closest('[data-place-id]').dataset.placeId;
+          visible.push(id);
+          if (boxes.some(b => contains(b,x,y))) obscured.push(id);
+        }
+        return { visible, obscured, step: document.querySelector('#stepRef').textContent };
+      });
+      if (!frame.step.startsWith(step + ' / 19')) lost.push([step, frame.step]);
+      for (const id of expected.get(step) || []) if (!frame.visible.includes(id)) lost.push([step, id]);
+      if (frame.obscured.length) covered.push([step, frame.obscured]);
+    }
+    check('Journey keeps the formerly covered neighbors and the regional stop in frame', !lost.length, JSON.stringify(lost));
+    check('No journey centers under controls or the ruler across all 19 stops', !covered.length, JSON.stringify(covered));
+    check('Guided framing has no page errors', !pageErrors.length, pageErrors.join(' | '));
     await context.close();
   }
 

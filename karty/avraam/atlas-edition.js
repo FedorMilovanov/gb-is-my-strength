@@ -69,6 +69,8 @@ function attachEdition(map, data, study) {
   heading.id='overviewTitle';heading.textContent='Путь Авраама'
   reader.id='reader';reader.innerHTML='<button aria-label="Предыдущий этап">‹</button><button aria-live="polite" aria-haspopup="dialog"></button><button aria-label="Следующий этап">›</button>'
   for(const node of [reader,heading,document.querySelector('#ruler')])node.setAttribute('data-map-reserve','')
+  // The variable scale uses at most 122 px for the line plus text and padding.
+  document.querySelector('#ruler').dataset.mapReserveWidth='182'
   main.append(reader,heading)
   let index=0
   function go(delta){
@@ -142,8 +144,6 @@ function attachEdition(map, data, study) {
    collection.revealLayers(id)
    const place=data.places.find(p=>p.id===id)
    const [x,y,w]=regions[id]||[place.x,place.y,innerWidth<560?270:510]
-   const ratio=main.clientWidth/main.clientHeight
-   map.flyTo(x,y-(innerWidth<=560?32:0),Math.max(w,260*ratio),420)
    if(!regions[id])main.querySelector('[data-place-id="'+id+'"]')?.setAttribute('data-stop','1')
    document.querySelector('#previous').disabled=i===0
    document.querySelector('#next').disabled=i===sequence.length-1
@@ -151,6 +151,9 @@ function attachEdition(map, data, study) {
    if((activeControl?.disabled&&journey.contains(activeControl)) ||
       (activeControl===begin&&!begin.getClientRects().length))stepTitle.focus({preventScroll:true})
    document.querySelector('#stepRef').textContent=(i+1)+' / '+sequence.length+'   ·   Быт '+ref
+   // Measure after the new heading and reference have wrapped on narrow screens.
+   const ratio=main.clientWidth/main.clientHeight
+   map.flyTo(x,y-(innerWidth<=560?32:0),Math.max(w,260*ratio),420,{avoidControls:true})
    document.querySelector('#jump').onclick=()=>{if(place)map.open(place.id);else{dlg.showModal();document.querySelectorAll('#steps section')[chapter].scrollIntoView()}}
   }
   document.querySelector('#previous').onclick=()=>travel(current-1)

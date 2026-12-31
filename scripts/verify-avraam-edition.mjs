@@ -40,6 +40,9 @@ for (const [file, hash] of Object.entries(entries)) {
   const bytes = readFileSync(join(folder,registry.package,file));
   assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,file);
 }
+const sheet = readFileSync(join(folder, registry.package, styles[0].slice(base.length)), 'utf8');
+assert.doesNotMatch(sheet, /sodomRange|data-travel=sodom[^}]*opacity:\s*0\b/iu,
+  'The regional stop must remain visible after removing the obsolete uncertainty ellipse');
 const routeFiles = Object.keys(entries).filter(file => /^route-[a-f0-9]+\.json$/.test(file));
 assert.equal(routeFiles.length, 1, 'Expected one W13 route asset');
 const [routeFile] = routeFiles;
