@@ -36,6 +36,8 @@ on:
       - "scripts/reader-real-assets-visual-matrix.mjs"
       - "scripts/baptisty-archival-media-real-visual-contract.mjs"
       - "js/floating-cluster-controller.js"
+      - "js/site.js"
+      - "scripts/tts-speed-label-contract.cjs"
       - "css/floating-cluster.css"
       - "css/site.css"
       - ".github/workflows/reader-controls-a11y.yml"
@@ -120,6 +122,8 @@ on:
       - "scripts/reader-real-assets-visual-matrix.mjs"
       - "scripts/baptisty-archival-media-real-visual-contract.mjs"
       - "js/floating-cluster-controller.js"
+      - "js/site.js"
+      - "scripts/tts-speed-label-contract.cjs"
       - "css/floating-cluster.css"
       - "css/site.css"
       - ".github/workflows/reader-controls-a11y.yml"
@@ -251,7 +255,10 @@ jobs:
           node --check scripts/reader-real-assets-visual-matrix.mjs
           node --check scripts/baptisty-archival-media-real-visual-contract.mjs
           node scripts/reader-speed-preferences-contract.cjs
+          node scripts/tts-speed-label-contract.cjs
           node --check js/floating-cluster-controller.js
+          node --check js/site.js
+          node --check scripts/tts-speed-label-contract.cjs
           grep -F "import '../../runtime/reader-controls-a11y.js';" src/components/reader-platform/ReaderActionsRuntime.astro
           ! grep -q "GBReaderProjection\|FavoriteStore" src/runtime/reader-controls-a11y.js
 

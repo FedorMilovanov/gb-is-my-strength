@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_VERSION = 'gb-v265-production-recovery-20261227';
+const CACHE_VERSION = 'gb-v266-tts-speed-label-20261230';
 const CACHE_STATIC = `${CACHE_VERSION}-static`;
 const CACHE_CONTENT = `${CACHE_VERSION}-content`;
 const CACHE_DATA = `${CACHE_VERSION}-data`;
@@ -31,7 +31,7 @@ const PRECACHE_ASSETS = [
   '/fonts/fonts.css?v=14332eea',
   '/nagornaya/tw.min.css?v=bee34e73',
   '/js/nagornaya-bar-extras.js?v=0d09c638',
-  '/js/site.js?v=72a0db03',
+  '/js/site.js?v=c51e9dd4',
   '/js/site-consent.js?v=1e14c87f',
   '/js/site-utils.js?v=0d89f0ab',
   '/js/scroll-perf.js?v=454d6f7b',
