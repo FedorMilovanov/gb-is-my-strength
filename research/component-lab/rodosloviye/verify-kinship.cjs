@@ -37,7 +37,37 @@ async function model(browser) {
         if (choices.length !== (totals.get(b) || 0) || choices.length !== reverse.length) fail(a, b);
         if (!choices.length) continue;
         if (choices[0].steps.some((s, j) => s.e !== old[j].e)) fail(a, b);
-        if (choices.length > 1) alternatives++;
+        if (choices.length > 1) {
+          alternatives++;
+          // The product of independent decisions must describe exactly the real
+          // paths. No step outside the chosen interval may move.
+          for (const [from, plans] of [
+            [a, choices],
+            [b, reverse],
+          ]) {
+            for (const plan of plans) {
+              const spans = routeForks(from, plans, plan);
+              if (spans.reduce((n, r) => n * r.choices.length, 1) !== plans.length) fail(a, b);
+              for (const { left, right, choices: parts } of spans) {
+                if (
+                  !parts.some((p) => p.key === plan.key) ||
+                  new Set(parts.map((p) => p.ids.map(short).join(' → '))).size !== parts.length
+                )
+                  fail(a, b);
+                for (const part of parts) {
+                  const next = plans.find((p) => p.key === part.key);
+                  if (
+                    !next ||
+                    next.steps.some(
+                      (s, i) => s.e !== (i < left || i >= right ? plan.steps[i] : part.steps[i - left]).e,
+                    )
+                  )
+                    fail(a, b);
+                }
+              }
+            }
+          }
+        }
         largest = Math.max(largest, choices.length);
         pairs++;
         if (new Set(choices.map((c) => c.key)).size !== choices.length) fail(a, b);
@@ -124,9 +154,10 @@ async function run(browser, label) {
     assert.deepEqual(errors, []);
     assert(
       await p.evaluate(() =>
-        [document.documentElement, ...document.querySelectorAll('dialog[open],.nameFinder,.forkPlot')].every(
-          (el) => el.scrollWidth <= el.clientWidth + 1,
-        ),
+        [
+          document.documentElement,
+          ...document.querySelectorAll('dialog[open],.nameFinder,.forkPlot,.trailGraph,.trailFork,.passKey'),
+        ].every((el) => el.scrollWidth <= el.clientWidth + 1),
       ),
       name,
     );
@@ -201,10 +232,155 @@ async function run(browser, label) {
   await p.goto(url + '?cluster=atlas&atlasPath=abel,amram&via=unknown');
   assert.equal(new URL(p.url()).searchParams.has('via'), false);
   await act('.passHead h1 button');
-  await act('.forkChoice:last-child');
+  const jump = q('.trailIndex select'),
+    trace = q('.trailGraph input');
+  const current = () =>
+    p.locator('.trailCursor [data-person]').evaluateAll((list) => list.map((el) => el.dataset.person));
+  const selected = () => p.locator('.trailButtons [aria-pressed=true] b').allTextContents();
+  assert.equal(await p.locator('.trailFork').count(), 3);
+  assert.equal(await p.locator('.trailButtons button').count(), 6);
+  await shoot('01-eight');
+  await act('.trailFork:nth-child(1) button:last-child');
+  await act('.trailFork:nth-child(2) button:last-child');
+  assert.deepEqual(await selected(), ['Ева', 'Сарра', 'Иохаведа']);
+  assert.deepEqual(await current(), ['terah', 'sarah']);
+  assert.equal(await trace.inputValue(), '20');
   await shoot('10-many');
+  await act('.trailFork:nth-child(3) button:last-child');
+  assert.deepEqual(await current(), ['levi', 'kohath']);
+  assert.equal(await q('.forkGo [data-atlas-path]').getAttribute('data-choice'), 'eve,sarah,kohath');
+  await trace.press('End');
+  assert.deepEqual(await current(), ['kohath', 'amram']);
+  await act('.forkEnds button');
+  assert.deepEqual(await current(), ['amram', 'kohath']);
+  assert.deepEqual(await selected(), ['Кааф', 'Сарра', 'Ева']);
+  await shoot('11-reverse');
+  await act('.forkEnds button');
+  await jump.selectOption('19');
+  assert.deepEqual(await current(), ['terah', 'sarah']);
+  await act('.trailCursor [data-person=sarah]');
+  await q('#reader[data-name=sarah]').waitFor();
+  await p.goBack();
+  await jump.waitFor();
+  assert.equal(await trace.inputValue(), '20');
+  assert.deepEqual(await current(), ['terah', 'sarah']);
   await act('.forkGo [data-atlas-path]');
-  assert.equal(new URL(p.url()).searchParams.get('via').split(',').length, 3);
+  assert.equal(new URL(p.url()).searchParams.get('via'), 'eve,sarah,kohath');
+  assert.equal(new URL(p.url()).searchParams.get('pathStep'), '20');
+  assert.deepEqual(await ids(), ['terah', 'sarah']);
+  await shoot('12-twenty');
+  const passageMenu = q('.stepMenu select');
+  await passageMenu.selectOption('23');
+  assert.deepEqual(await ids(), ['levi', 'kohath']);
+  await act('[data-walk=next]');
+  assert.equal(await passageMenu.inputValue(), '24');
+  await act('header [data-mode="3d"]');
+  assert.deepEqual(await ids(), ['kohath', 'amram']);
+  await shoot('13-tree');
+  await act('.framePath');
+  assert.equal(new URL(p.url()).searchParams.get('pathView'), 'tree');
+  assert.equal(await p.locator('.routeTrace [data-link]').count(), 24);
+  await shoot('18-context');
+  // Select a connection by its projected curve, away from labels and crossings.
+  const link = await p.evaluate(() => {
+    const rect = stage.getBoundingClientRect();
+    for (const node of stage.querySelectorAll('.routeTrace [data-link]')) {
+      const path = node.firstElementChild;
+      const pos = path.getPointAtLength(path.getTotalLength() / 2);
+      const x = rect.left + pos.x,
+        y = rect.top + pos.y;
+      const k = +node.dataset.link;
+      if (k < 1 || k > 17 || path.getTotalLength() < 21 || document.elementFromPoint(x, y) !== stage)
+        continue;
+      if (
+        scene.pickLink(Math.floor(x) - rect.left, Math.floor(y) - rect.top) === k &&
+        scene.pickLink(Math.round(x) - rect.left, Math.round(y) - rect.top) === k
+      )
+        return { x, y, k };
+    }
+    return null;
+  });
+  assert(link, 'no exposed path segment');
+  if (touch) await p.touchscreen.tap(link.x, link.y);
+  else await p.mouse.click(link.x, link.y);
+  await tick();
+  assert.equal(await passageMenu.inputValue(), String(link.k));
+  await act('[data-act=right]');
+  await tick();
+  await shoot('19-orbit');
+  await passageMenu.selectOption('19');
+  await tick();
+  const download = p.waitForEvent('download');
+  await act('[data-act=export-png]');
+  const file = await download;
+  assert.equal(file.suggestedFilename(), 'abel-amram-20-3d.png');
+  await file.saveAs(join(out, label + '-20-export.png'));
+  await p.reload();
+  await tick();
+  assert.equal(await p.locator('.routeTrace [data-link]').count(), 24);
+  assert.deepEqual(await ids(), ['terah', 'sarah']);
+  await shoot('21-reload');
+  await act('.framePath');
+  assert.equal(await p.locator('.routeTrace').count(), 0);
+  assert.equal(new URL(p.url()).searchParams.has('pathView'), false);
+
+  await passageMenu.selectOption('19');
+  assert.deepEqual(await ids(), ['terah', 'sarah']);
+  await act('[data-walk=proof]');
+  await act('dialog .action[data-from]');
+  assert.equal(await jump.inputValue(), '19');
+  await act('.forkGo [data-tree-path]');
+  assert.deepEqual(await ids(), ['terah', 'sarah']);
+  await shoot('14-sarah');
+  await p.goBack();
+  await jump.waitFor();
+  assert.equal(await jump.inputValue(), '19');
+  assert.deepEqual(await selected(), ['Ева', 'Сарра', 'Кааф']);
+  async function visitTrail(pair, n = 1) {
+    await p.goto(url + '?cluster=atlas&atlasPath=' + pair + '&pathStep=' + n);
+    await act('.passHead h1 button');
+  }
+  await visitTrail('abram,jesus', 12);
+  await shoot('02-david');
+  assert.equal(await trace.getAttribute('max'), '41');
+  await trace.press('End');
+  assert.deepEqual(await current(), ['joseph_nt', 'jesus']);
+  assert.match(await q('.trailCursor').innerText(), /Законный отец/);
+  await act('.trailDetail .edgeReading summary');
+  await shoot('15-source');
+  await act('.trailAll summary');
+  assert.equal(await p.locator('.trailAll .step').count(), 41);
+  await act('.trailAll [data-person=david]');
+  await q('#reader[data-name=david]').waitFor();
+  await p.goBack();
+  await q('.trailAll[open] [data-person=david]').waitFor();
+  assert.equal(await trace.inputValue(), '41');
+  await visitTrail('abram,laban');
+  assert.equal(await p.locator('.trailFork').count(), 1);
+  assert.equal(await p.locator('.trailButtons button').count(), 4);
+  await shoot('03-laban');
+  await act('.trailButtons button:last-child');
+  assert.deepEqual(await current(), ['abram', 'terah']);
+  await act('[data-shift="1"]');
+  assert.deepEqual(await current(), ['terah', 'nahor_haran']);
+  await visitTrail('abel,amram', 20);
+  await shoot('04-journey');
+  if (touch) {
+    await p.setViewportSize({ width: 320, height: 568 });
+    await visitTrail('abel,amram', 20);
+    const smallGo = await q('.forkGo').boundingBox();
+    assert(smallGo.y + smallGo.height <= 568);
+    await shoot('16-mini');
+    await act('.trailChoices summary');
+    await act('.trailFork:nth-child(1) button:last-child');
+    await act('.trailDone');
+    assert.deepEqual(await current(), ['abel', 'eve']);
+    await p.setViewportSize({ width: 844, height: 390 });
+    await act('.trailChoices summary');
+    await shoot('17-rotated');
+    await p.setViewportSize({ width: 390, height: 844 });
+  }
+
   await p.goto(url + '?d=time&person=benjamin&pair=joseph');
   if (touch) {
     await p.setViewportSize({ width: 320, height: 568 });

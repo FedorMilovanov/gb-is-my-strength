@@ -2521,7 +2521,7 @@ function familyKey(id, c) {
   );
 }
 
-function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
+function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, reading = null) {
   const dark = theme === 'dark',
     tiny = w < 620;
   const timelineActive = !id && !c.chapter && Number.isInteger(c.am);
@@ -2614,6 +2614,104 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
     ' <span>Вид сверху</span></button>' +
     '<button data-act="export-png" aria-label="Сохранить PNG" title="Сохранить 3D-вид как PNG" class="exportPng">' +
     '<span>PNG</span></button>';
+
+  // Retain every real bend in the selected route. The context overlay follows
+  // the same 3D joints as the gold cord, without the shader's 16-point limit.
+  const pathPoints = reading?.names.map((name) => model.points.find((m) => m.name === name)?.p);
+  const links =
+    pathPoints?.length > 2 && pathPoints.every(Boolean)
+      ? reading.steps.map(({ e }, j) => sampleCord([...pathPoints[j], ...pathPoints[j + 1]], 2))
+      : null;
+  let wide = !!(links && reading.wide);
+  let frame = wide ? 1 : 0,
+    frameAnim = 0;
+  function switchFrame(value) {
+    cancelAnimationFrame(frameAnim);
+    wide = value;
+    showFrameAction();
+    Object.assign(c, { x: 0, y: 0, z: 1 });
+    const from = frame,
+      to = wide ? 1 : 0;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      frame = to;
+      paint();
+      return;
+    }
+    const start = performance.now();
+    function fly(now) {
+      const t = clamp((now - start) / 430, 0, 1);
+      frame = from + (to - from) * t * t * (3 - 2 * t);
+      paintNow();
+      if (t < 1) frameAnim = requestAnimationFrame(fly);
+    }
+    frameAnim = requestAnimationFrame(fly);
+  }
+  let frameButton;
+  function showFrameAction() {
+    frameButton.innerHTML = icon(wide ? 'search' : 'path', 17) + (wide ? 'К паре' : 'Весь путь');
+    frameButton.title = wide ? 'Приблизить выбранную пару' : 'Показать весь путь на древе';
+  }
+  if (links) {
+    frameButton = document.createElement('button');
+    frameButton.className = 'framePath';
+    frameButton.dataset.walk = 'wide';
+    showFrameAction();
+    $('#legend').prepend(frameButton);
+  }
+  // Pick against the actual projected curves, also after rotation and zoom.
+  let onScreen = [];
+  function pickLink(x, y) {
+    if (!wide) return -1;
+    let best = tiny ? 14 : 9,
+      index = -1;
+    onScreen.forEach((pts, j) => {
+      for (let k = 1; k < pts.length; k++) {
+        const a = pts[k - 1],
+          b = pts[k];
+        const dx = b.x - a.x,
+          dy = b.y - a.y;
+        const u = clamp(((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+        const dist = Math.hypot(x - a.x - u * dx, y - a.y - u * dy);
+        if (dist < best) {
+          best = dist;
+          index = j;
+        }
+      }
+    });
+    return index;
+  }
+  function contextInk(project, at) {
+    const routeColor = dark ? '#96f1de' : '#82eed8';
+    const ink = ['<g class="routeTrace" fill="none" stroke-linecap="round" stroke-linejoin="round">'];
+    const beads = [];
+    links.forEach((curve, j) => {
+      const points = curve.map(project);
+      const pt = points[0];
+      // The diadem already occupies the summit, including the last joint.
+      if (model.summit && reading.names[j] === 'jesus') points.splice(0, 2);
+      if (model.summit && reading.names[j + 1] === 'jesus') points.splice(-2);
+      onScreen[j] = points;
+      if (j === at) {
+        const center = points[Math.floor(points.length / 2)];
+        const r = tiny ? 19 : 27;
+        ink.push(`<circle class="activeGlow" cx="${center.x}" cy="${center.y}" r="${r}" fill="url(#halo)"/>`);
+      }
+      if (j !== at) {
+        const line = points
+          .map(({ x, y }, k) => (k ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1))
+          .join(' ');
+        const dash = verified(reading.steps[j].e) ? '' : ' stroke-dasharray="4.5 4"';
+        ink.push(
+          `<g data-link="${j}"${dash}><path d="${line}" stroke="#05272b" stroke-width="4" opacity=".8"/><path d="${line}" stroke="${routeColor}" stroke-width="1.95"/></g>`,
+        );
+      }
+      if (j === 0 || j === at || j === at + 1 || (model.summit && reading.names[j] === 'jesus')) return;
+      beads.push(
+        `<circle cx="${pt.x}" cy="${pt.y}" r="2.6" fill="${routeColor}" stroke="#103d39" stroke-width="1.2"/>`,
+      );
+    });
+    return ink.join('') + beads.join('') + '</g>';
+  }
   if (id) {
     const groups = layersFor(id);
     if (groups.size > 1) {
@@ -2969,7 +3067,44 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
       const k = scale / (1 - qz / 23);
       return { x: ox + (x * ca - z * sa) * k, y: oy - (sy * ct - depth * st) * k, z: qz };
     }
-    if (pathIds?.length === 2) {
+    const routeIndex = frame > 0 && reading ? reading.names.indexOf(pathIds[0]) : -1;
+    const onTree = routeIndex >= 0 && reading.names[routeIndex + 1] === pathIds[1];
+    const ends = onTree ? [reading.names[0], reading.names.at(-1)] : [];
+    const baseScale = scale,
+      baseX = ox,
+      baseY = oy;
+    if (onTree) {
+      const points = pathPoints.map(project);
+      // Include the summit even when the path ends on a lower bough.
+      const apex = model.points.find((m) => m.name === 'jesus');
+      if (apex && usableH > 280 && pathPoints.length > 4) {
+        points.push(project(apex.p));
+        for (const [, ground] of model.mounds) {
+          // Include the near edge of the rotating foot in the vertical fit.
+          const radius = model.portable ? 2.015 : 0;
+          points.push(project([sa * radius, ground - (model.portable ? 0.22 : 0), ca * radius]));
+        }
+      }
+      const xs = points.map((p) => p.x),
+        ys = points.map((p) => p.y);
+      const wPath = Math.max(...xs) - Math.min(...xs),
+        hPath = Math.max(...ys) - Math.min(...ys);
+      const fit = Math.min(
+        tiny ? 1.3 : 1.17,
+        (Math.max(100, stageWidth - (tiny ? 72 : 164)) * c.z) / Math.max(1, wPath),
+        (Math.max(78, usableH - (usableH < 280 ? 68 : tiny ? 85 : 123)) * c.z) / Math.max(1, hPath),
+      );
+      ox -= ((Math.min(...xs) + Math.max(...xs)) / 2 - ox) * fit;
+      oy -= ((Math.min(...ys) + Math.max(...ys)) / 2 - oy) * fit;
+      scale *= fit;
+    }
+    const allScale = scale,
+      allX = ox,
+      allY = oy;
+    if (pathIds?.length === 2 && (!onTree || frame < 1)) {
+      scale = baseScale;
+      ox = baseX;
+      oy = baseY;
       const pair = pathIds.map((id) => model.points.find((m) => m.name === id));
       if (pair.every(Boolean)) {
         const [a, b] = pair.map((m) => project(m.p));
@@ -2985,6 +3120,11 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
         ox -= ((a.x + b.x) * 0.5 - ox) * framing;
         oy -= ((a.y + b.y) * 0.5 - oy) * framing;
       }
+    }
+    if (onTree && frame < 1) {
+      scale += (allScale - scale) * frame;
+      ox += (allX - ox) * frame;
+      oy += (allY - oy) * frame;
     }
     if (id) {
       let fit = 1;
@@ -3044,7 +3184,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
       amCount,
       amLights,
     });
-    let marks = '',
+    onScreen = [];
+    let marks = onTree ? contextInk(project, routeIndex) : '',
       count = 0;
     const studying = !id && !temporal && !c.chapter && c.z > 1.16;
     stage.classList.toggle('treeStudy', studying && reserved > 0);
@@ -3106,8 +3247,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
           const dPath = thread
             .map((pt, i) => (i ? 'L' : 'M') + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1))
             .join(' ');
-          const fade = gl.isFallback ? 1 : clamp(1.11 - pairDistance / 460, 0.74, 1);
-          marks += `<g class="readingCord" opacity="${fade}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${dPath}" stroke="#512d16" stroke-width="3.7"/><path d="${dPath}" stroke="#ffe296" stroke-width="1.85"/></g>`;
+          const fade = onTree || gl.isFallback ? 1 : clamp(1.11 - pairDistance / 460, 0.74, 1);
+          marks += `<g class="readingCord" opacity="${fade}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${dPath}" stroke="#512d16" stroke-width="3.7"/><path d="${dPath}" stroke="#ffe296" stroke-width="${onTree ? 2.85 : 1.85}"/></g>`;
         }
       }
     }
@@ -3117,7 +3258,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
     pickGrid = new Map();
     for (const item of visible) {
       // The rest of the tree is context while a pair is being read.
-      if (pathIds && !highlights.includes(item.name)) continue;
+      if (pathIds && !highlights.includes(item.name) && !ends.includes(item.name)) continue;
       const gk = Math.floor(item.x / PICK_CELL) + ',' + Math.floor(item.y / PICK_CELL);
       let b = pickGrid.get(gk);
       if (!b) pickGrid.set(gk, (b = []));
@@ -3125,7 +3266,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
     }
 
     // Subtle spatial generation rings on overview tree
-    if (!id && !c.chapter && !tiny && Math.abs(c.tilt) < 0.7) {
+    if (!id && !c.chapter && !tiny && !onTree && Math.abs(c.tilt) < 0.7) {
       for (const anchorY of [-1.47, -0.55, 0.24, 1.36]) {
         const ringPts = [];
         for (let a = 0; a <= 24; a++) {
@@ -3145,8 +3286,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
       .sort((ia, ib) => {
         const ma = sorted[ia],
           mb = sorted[ib];
-        const ha = highlights.includes(ma.name) ? 1 : 0;
-        const hb = highlights.includes(mb.name) ? 1 : 0;
+        const ha = highlights.includes(ma.name) ? 2 : ends.includes(ma.name) ? 1 : 0;
+        const hb = highlights.includes(mb.name) ? 2 : ends.includes(mb.name) ? 1 : 0;
         if (hb !== ha) return hb - ha;
         // Place the widest names on a shared fork before the short ones.
         if (household && ma.rank < 10 && mb.rank < 10) return extents[ib].bw - extents[ia].bw;
@@ -3165,10 +3306,12 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
         el = nodes[i],
         p = joints[i],
         big = el.classList.contains('primary');
+      const endpoint = ends.includes(m.name) && !pathIds.includes(m.name);
       if (pathIds) {
+        el.classList.toggle('routeEnd', endpoint);
         const pos = pathIds.indexOf(m.name);
         el.classList.toggle('pathName', pos >= 0);
-        if (pos < 0) {
+        if (pos < 0 && !endpoint) {
           el.hidden = true;
           continue;
         }
@@ -3194,6 +3337,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
         marks += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + glow + '" fill="url(#halo)"/>';
       }
       if (
+        !endpoint &&
         !highlights.includes(m.name) &&
         ((!m.rank && c.z < 1.38) ||
           count >= maxLabels ||
@@ -3355,9 +3499,13 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
       el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%)';
 
       if (summit) continue;
+      if (endpoint) {
+        marks += `<path d="M${p.x} ${p.y}L${end.x} ${end.y}" stroke="#092e31" stroke-width="3"/><path d="M${p.x} ${p.y}L${end.x} ${end.y}" stroke="#91ead8" stroke-width="1.5"/><circle cx="${p.x}" cy="${p.y}" r="4" fill="#91ead8" stroke="#092e31" stroke-width="1.4"/>`;
+        continue;
+      }
       if (pathIds) {
         const d = `M${p.x} ${p.y}L${end.x} ${end.y}`;
-        const radius = Math.min(5.3, pairDistance * 0.23);
+        const radius = Math.min(5.3, pairDistance * (onTree ? 0.36 : 0.23));
         const ring = Math.min(9.4, pairDistance * 0.39);
         const alpha = clamp((pairDistance - 9) / 15, 0, 1);
         marks += `<g class="pairPin" data-pin="${m.name}" fill="none"><path d="${d}" stroke="#442816" stroke-width="3"/><path d="${d}" stroke="#ffda86" stroke-width="1.5"/>
@@ -3535,6 +3683,10 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
       measureNames();
       paintNow();
     },
+    pickLink,
+    setPathWide(value) {
+      if (links) switchFrame(value);
+    },
     followPair(ids) {
       pathIds = ids;
       Object.assign(c, { x: 0, y: 0, z: 1 });
@@ -3544,6 +3696,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null) {
     pick,
     setHover,
     dispose() {
+      cancelAnimationFrame(frameAnim);
       cancelAnimationFrame(flight);
       stage.removeAttribute('data-arriving');
       if (pivot) for (const ev of ['pointerdown', 'wheel', 'keydown']) stage.removeEventListener(ev, settle);

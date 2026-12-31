@@ -93,6 +93,7 @@ function readState() {
     atlasPath,
     pathVia: atlasPath ? selectedRoute(...atlasPath, q.get('via'))?.key || '' : '',
     pathStep,
+    pathWide: Boolean(atlasPath && q.get('pathView') === 'tree' && route(...atlasPath).length > 1),
     depth: 0,
   };
 }
@@ -135,6 +136,7 @@ function writeState(push = false) {
     (view.atlas || view.mode === '3d') && view.atlasPath?.length === 2 ? view.atlasPath.join(',') : null,
   );
   set('via', (view.atlasPath && view.pathVia) || null);
+  set('pathView', view.atlasPath && view.pathWide ? 'tree' : null);
   set('pathStep', view.atlasPath && view.pathStep ? String(view.pathStep + 1) : null);
   set('story', null);
   set('compare', view.cam.chapter ? 'gospels' : null);
@@ -213,6 +215,10 @@ function move(data, push = true) {
         fork: {
           pair: picked.atlasPath.split(','),
           key: picked.choice,
+          step: Number(picked.atStep) || 0,
+          expanded: !!dialog.querySelector('.trailAll[open]'),
+          choices: dialog.querySelector('.trailChoices')?.open,
+          fromPair: !!dialog.querySelector('.trailCursor :focus'),
           top: dialog.scrollTop,
           target: data.id,
           mode: data.mode,
@@ -276,6 +282,7 @@ function move(data, push = true) {
     view.pathStep = 0;
     view.pathMap = false;
   }
+  if (!view.atlasPath || (data.atlasPath && push && !data.pathWide)) view.pathWide = false;
   if (!view.atlas) view.atlasThread = false;
   writeState(push);
   draw(true, landing);
@@ -306,12 +313,20 @@ addEventListener('popstate', () => {
   draw(true, landing);
   const fork = history.state?.fork;
   if (fork) {
-    pathway(...fork.pair, fork.key);
+    pathway(...fork.pair, fork.key, false, fork.step);
+    const all = dialog.querySelector('.trailAll');
+    if (all) all.open = !!fork.expanded;
+    const choices = dialog.querySelector('.trailChoices');
+    if (choices && fork.choices !== undefined) choices.open = fork.choices;
     dialog.scrollTop = fork.top;
     const target = fork.target
-      ? [...dialog.querySelectorAll('.forkTrail [data-person]')].find(
-          (el) => el.dataset.person === fork.target,
-        )
+      ? [
+          ...dialog.querySelectorAll(
+            fork.fromPair || !fork.expanded
+              ? '.trailCursor [data-person], .forkReading:not(.trailReading) .forkTrail [data-person]'
+              : '.trailAll [data-person]',
+          ),
+        ].find((el) => el.dataset.person === fork.target)
       : dialog.querySelector(fork.mode === '3d' ? '.forkGo [data-tree-path]' : '.forkGo [data-atlas-path]');
     target?.focus(focusOptions);
     if (
@@ -514,7 +529,7 @@ function pathReading() {
   const { id: y, e } = steps[i];
   return { a, b, steps, i, x, y, e };
 }
-function passageHeader(r) {
+function passageHeader(r, updating = false) {
   const { a, b, steps, i, x, y, e } = r;
   const nr = steps.length;
   const witness = e.evidence.refs[0] || e.textualAssertions.find((t) => t.fromRef)?.fromRef;
@@ -528,7 +543,7 @@ function passageHeader(r) {
  <div class="passPair"><button data-walk="prev" aria-label="Предыдущая связь" ${i === 0 ? 'disabled' : ''}>${icon('prev', 19)}</button>
  ${link(x)}<span aria-hidden="true">${e.kind === 'spouse' ? '∞' : '→'}</span>${link(y)}
  <button data-walk="next" aria-label="Следующая связь" ${i === nr - 1 ? 'disabled' : ''}>${icon('next', 19)}</button></div>
- <div class="passKey"><span>${i + 1} из ${nr}</span>
+ <div class="passKey">${nr < 4 || updating ? `<span>${i + 1} из ${nr}</span>` : `<label class="stepMenu"><span>${i + 1} из ${nr}</span>${icon('list', 15)}${trailSelect(a, steps, i)}</label>`}
  ${nr > 1 ? `<input type="range" min="1" max="${nr}" value="${i + 1}" aria-label="Шаг пути родства" aria-valuetext="${i + 1} из ${nr}, ${short(x)} — ${short(y)}">` : '<i></i>'}
  <button data-walk="proof" title="Основание связи">${witness ? escapeHTML(witness) + ' · ' : ''}${status(e)} ${icon('book', 14)}</button></div></div>`;
 }
@@ -592,7 +607,9 @@ function advancePath(position, focus) {
   const r = pathReading();
   const range = $('.passKey input');
   const fresh = document.createElement('div');
-  fresh.innerHTML = passageHeader(r);
+  fresh.innerHTML = passageHeader(r, true);
+  const menu = $('.stepMenu select');
+  if (menu) menu.value = r.i;
   // Keep the live range during a drag, including native keyboard interaction.
   $('.passPair').replaceWith(fresh.querySelector('.passPair'));
   $('.passKey button').replaceWith(fresh.querySelector('.passKey button'));
@@ -616,12 +633,26 @@ function advancePath(position, focus) {
       focusOptions,
     );
 }
+$('#mast').addEventListener('change', (event) => {
+  if (event.target.matches('.stepMenu select')) advancePath(+event.target.value);
+});
 $('#mast').addEventListener('input', (event) => {
   if (event.target.matches('.passKey input')) advancePath(Number(event.target.value) - 1);
 });
 function walkAction(action) {
   const r = pathReading();
   if (!r) return;
+  if (action === 'wide' && scene && r.steps.length > 1) {
+    stopInertia();
+    cancelAnimationFrame(camAnim);
+    view.pathWide = !view.pathWide;
+    scene.setPathWide(view.pathWide);
+    writeState();
+    $('#status').textContent = view.pathWide
+      ? 'Весь путь на древе. Нажмите на линию, чтобы выбрать связь.'
+      : 'Текущая пара крупно';
+    return;
+  }
   if (action === 'map') {
     move({ pathMap: !view.pathMap }, false);
     $('.toggleLine')?.focus(focusOptions);
@@ -931,7 +962,17 @@ function draw(changed = false, landing = null) {
     world = null;
     showChronicle(changed);
   } else if (space) {
-    scene = sculpture(stage, w, h, id, view.cam, theme, passage ? [passage.x, passage.y] : null, landing);
+    scene = sculpture(
+      stage,
+      w,
+      h,
+      id,
+      view.cam,
+      theme,
+      passage ? [passage.x, passage.y] : null,
+      landing,
+      passage && { names: activePathIds, steps: passage.steps, wide: view.pathWide },
+    );
     dispose = scene.dispose;
     world = null;
   } else {
@@ -1162,7 +1203,11 @@ function relationNature(e) {
   if (interpretation(e)) return 'Редакционное согласование перечней';
   if (e.evidence.assertion === 'explicit-genealogical-text')
     return 'Порядок имён в родословии. Возможны пропуски поколений.';
-  return verified(e) ? 'Семейная связь по тексту Писания' : 'Основание связи ожидает сверки';
+  return verified(e)
+    ? 'Семейная связь по тексту Писания'
+    : e.textualAssertions.length
+      ? 'Порядок имён известен. Степень родства ещё проверяется.'
+      : 'Основание связи ожидает сверки';
 }
 function edgeReadings(e, openFirst) {
   const refs = e.evidence.refs;
@@ -2262,6 +2307,8 @@ function exportCurrentPNG() {
   if (!src || !src.width || !src.height) return;
   if (scene?.renderNow) scene.renderNow();
   else paint();
+  const reading = pathReading();
+  if (reading) return exportTrailPNG(src, reading);
   const out = document.createElement('canvas');
   out.width = src.width;
   out.height = src.height;
@@ -2282,11 +2329,14 @@ function exportCurrentPNG() {
   ctx.font = '600 ' + fs + 'px Georgia, serif';
   ctx.fillStyle = theme === 'dark' ? 'rgba(232,201,126,0.82)' : 'rgba(113,95,75,0.84)';
   ctx.fillText(label, Math.round(fs * 1.1), out.height - Math.round(fs * 1.0));
+  savePNG(out, (view.id || 'rodosloviye') + '-3d.png');
+}
+function savePNG(out, filename) {
   out.toBlob((blob) => {
     if (!blob) return;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = (view.id || 'rodosloviye') + '-3d.png';
+    a.download = filename;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }, 'image/png');
@@ -2455,6 +2505,8 @@ document.addEventListener('click', (ev) => {
   const el = ev.target.closest('button,[role=button]');
   if (!el && scene && ev.target === stage && !clickOff) {
     const rect = stage.getBoundingClientRect();
+    const link = scene.pickLink(ev.clientX - rect.left, ev.clientY - rect.top);
+    if (link >= 0) return advancePath(link);
     const person = scene.pick(ev.clientX - rect.left, ev.clientY - rect.top);
     if (person && person === fullFamily) return setPanel('split', true);
     if (person && person !== view.id) return move({ id: person, ring: false });
@@ -2590,6 +2642,7 @@ document.addEventListener('click', (ev) => {
         atlasThread: false,
         atlasPath: [pa, pb],
         pathVia: selectedRoute(pa, pb, d.choice)?.key || '',
+        ...(d.atStep !== undefined ? { pathStep: Number(d.atStep), pathMap: false } : {}),
       });
     }
     return;
@@ -2606,6 +2659,10 @@ document.addEventListener('click', (ev) => {
         selectedKing: null,
         atlasPath: [pa, pb],
         pathVia: selectedRoute(pa, pb, d.choice)?.key || '',
+        ...(d.atStep !== undefined ? { pathStep: Number(d.atStep), pathMap: false } : {}),
+        pathWide: Boolean(
+          view.pathWide && view.atlasPath?.join(',') === d.treePath && d.atStep !== undefined,
+        ),
         cam: { ...originalCam(), ...optimalPathCam(pa, pb) },
       });
     }
@@ -2617,6 +2674,8 @@ document.addEventListener('click', (ev) => {
       d.from,
       d.to,
       d.choice ?? (view.atlasPath?.join(',') === d.from + ',' + d.to ? view.pathVia : ''),
+      false,
+      Number(d.atStep ?? (view.atlasPath?.join(',') === d.from + ',' + d.to ? view.pathStep : 0)),
     );
   if (d.change)
     return search(false, true, null, {
@@ -2856,7 +2915,8 @@ stage.addEventListener('pointermove', (e) => {
       const hit = jointBtn
         ? jointBtn.dataset.person
         : scene.pick(e.clientX - rect.left, e.clientY - rect.top);
-      stage.style.cursor = hit ? 'pointer' : '';
+      stage.style.cursor =
+        hit || scene.pickLink(e.clientX - rect.left, e.clientY - rect.top) >= 0 ? 'pointer' : '';
       scene.setHover?.(hit);
     }
     return;
