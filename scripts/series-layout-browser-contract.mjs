@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
-import { chromium, webkit } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import readerDesktop from './lib/reader-desktop-contract.js';
 const desktopRoutes = new Set(readerDesktop.buildDesktopReaderContract().routes);
 
@@ -61,6 +61,10 @@ const routes = [
   ...[...readerBySeries].map(([series, route]) => ({ kind: 'reader', series, route })),
   ...landingRoutes.map((route) => ({ kind: 'landing', route })),
 ];
+const gillPart2Route = '/articles/dzhon-gill-chast-2-uchenyi/';
+if (!routes.some((item) => item.route === gillPart2Route)) {
+  routes.push({ kind: 'reader', series: 'gill-part2', route: gillPart2Route });
+}
 const server = http.createServer((req, res) => {
   try {
     const url = decodeURIComponent(new URL(req.url, 'http://local').pathname);
@@ -75,12 +79,12 @@ const server = http.createServer((req, res) => {
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
-const drivers = { chromium, webkit };
-const selectedEngines = (process.env.GB_LAYOUT_ENGINES || 'chromium,webkit').split(',').map((name) => name.trim());
+const drivers = { chromium, firefox, webkit };
+const selectedEngines = (process.env.GB_LAYOUT_ENGINES || 'chromium,firefox,webkit').split(',').map((name) => name.trim());
 assert.ok(selectedEngines.length > 0 && selectedEngines.every((name) => name in drivers),
-  'GB_LAYOUT_ENGINES must list chromium and/or webkit');
+  'GB_LAYOUT_ENGINES must list chromium, firefox and/or webkit');
 let passed = 0, covers = 0, defaultCases = 0;
-const widths = [320, 390, 480, 768, 1024, 1120, 1121, 1359, 1360, 1440];
+const widths = [320, 360, 375, 390, 414, 430, 768, 1024, 1120, 1121, 1199, 1200, 1280, 1359, 1360, 1440, 1600, 1920];
 const failures = [];
 try {
   for (const engine of selectedEngines) {
@@ -96,7 +100,7 @@ try {
     try {
       for (const width of widths) {
         const context = await browser.newContext({
-          viewport: { width, height: 880 }, isMobile: width <= 768,
+          viewport: { width, height: width <= 768 ? 844 : 900 }, isMobile: width <= 768,
           hasTouch: width <= 768, serviceWorkers: 'block', reducedMotion: 'reduce',
         });
         const page = await context.newPage();
@@ -119,7 +123,8 @@ try {
                 return {
                   explicit: new URLSearchParams(location.search).has('reader-pilot'),
                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                  rail: visible(document.querySelector('[data-gill-v16] .gbs-rail')),
+                  rails: [...document.querySelectorAll('[data-gill-v16] .gbs-rail')].filter(visible)
+                    .map(el => el.dataset.readerIntegratedRail),
                   outline: visible(document.querySelector('#npUOutline')),
                   top: visible(document.querySelector('.mobile-top-bar')),
                   bottom: visible(document.querySelector('.mobile-bottom-bar')),
@@ -127,8 +132,12 @@ try {
               });
               assert.equal(owner.explicit, false, 'default ARGON must not fall back');
               assert.ok(owner.overflow <= 2, 'default ARGON horizontal overflow');
-              assert.equal(owner.rail, width >= 1360, 'default native series rail owner');
-              assert.equal(owner.outline, width < 1360, 'default ARGON outline owner');
+              assert.deepEqual(owner.rails, width >= 1121 ? ['series'] : [],
+                'one integrated W57 series rail only from the owner-approved 1121px desktop breakpoint');
+              assert.equal(owner.outline, width < 1121,
+                'the outline remains only below the owner-approved 1121px W57 desktop breakpoint');
+               assert.equal(await page.locator('.np-u-narrow-series-actions').count(), 0,
+                 'W57 must never create a second midrange action slot');
               assert.deepEqual([owner.top, owner.bottom], [false, false], 'no duplicate native mobile bars in desktop ARGON');
               defaultCases++;
               // The established native breakpoint assertions below are a
@@ -204,8 +213,30 @@ try {
                 });
                 assert.ok(hit.play && hit.badge && hit.learning, 'missing shared speed/Play/Learning controls');
                 assert.ok(hit.play.w >= 43 && hit.play.h >= 43 && hit.play.hit, 'Play hit target lost');
-                assert.ok(hit.badge.w >= 43 && hit.badge.h >= 43 && hit.badge.hit, 'speed hit target too small');
+                const rateMin = 43.5;
+                assert.ok(hit.badge.w >= rateMin && hit.badge.h >= 43 && hit.badge.hit, 'speed hit target too small');
                 assert.ok(hit.learning.w >= 43.5 && hit.learning.h >= 43.5, 'Learning/Help touch target is below 44px');
+                if (candidate.route === gillPart2Route && width <= 430) {
+                  const shelf = page.locator('.gill-series-shelf');
+                  assert.equal(await shelf.count(), 1, 'Gill Part II must contain one canonical series shelf');
+                  assert.ok(await shelf.isVisible(), 'Gill series shelf must be visible at every mobile width');
+                  const shelfBox = await shelf.boundingBox();
+                  assert.ok(shelfBox && shelfBox.y < 844 && shelfBox.y + shelfBox.height > 0,
+                    'Gill series shelf must enter the initial 320–430px viewport');
+                  const cards = shelf.locator('.shelf-track > .gill-card');
+                  assert.equal(await cards.count(), 4, 'Gill shelf must retain all four authored parts');
+                  assert.deepEqual(await cards.locator('.gill-card__title').allTextContents(),
+                    ['Человек', 'Учёный', 'Экзегет', 'Наследие'], 'authored series order');
+                  assert.equal(await shelf.locator('.gill-card--active .gill-card__title').textContent(), 'Учёный');
+                  const controls = shelf.locator('.shelf-controls');
+                  await controls.waitFor({state:'visible',timeout:8000});
+                  assert.equal(await controls.locator('button').count(), 2, 'Gill mobile shelf must retain both navigation controls');
+                  const bottom = page.locator('.mobile-bottom-bar');
+                  assert.ok(await bottom.isVisible(), 'Gill Part II bottom bar must remain visible');
+                  const currentPart = bottom.locator('.mobile-btoc-section__main');
+                  assert.ok(await currentPart.isVisible(), 'Gill bottom bar must retain the current-part title');
+                  assert.match(await currentPart.innerText(), /Часть II/i, 'Gill bottom bar must identify Part II');
+                }
                 assert.ok(hit.overlap <= .5, 'speed target overlaps Play by ' + hit.overlap + 'px²');
                 await page.locator('#mobSpdBadge').tap();
                 await page.waitForTimeout(80);
@@ -278,6 +309,21 @@ try {
                 }));
                 assert.deepEqual(escaped, { expanded: 'false', ariaHidden: 'true', focus: 'mobSpdBadge' },
                   'Escape did not close speed chooser and restore trigger focus');
+                if (width === 320 || width === 390) {
+                  await page.locator('#mobSettingsBtn').tap({ timeout: 5000 });
+                  const settings = page.locator('#gillSettingsOverlay.is-open');
+                  for (const [selector, minHeight] of [
+                    ['.font-step--sm', 44], ['.font-step--lg', 44], ['.toc-sheet__handle', 28],
+                  ]) {
+                    const control = settings.locator(selector);
+                    await control.tap({ trial: true, timeout: 5000 });
+                    const box = await control.boundingBox();
+                    assert.ok(box && box.width >= 44 && box.height >= minHeight,
+                      `Settings ${selector} target ${box?.width}×${box?.height} must be at least 44×${minHeight}`);
+                  }
+                  await settings.locator('.toc-sheet__handle').tap({ timeout: 5000 });
+                  await settings.waitFor({ state: 'detached', timeout: 5000 });
+                }
               }
             } else {
               // Check the visual invariant first, before semantic metadata, so

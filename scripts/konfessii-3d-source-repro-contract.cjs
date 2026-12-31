@@ -6,6 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { compareByteParity } = require('./lib/konfessii-byte-parity.cjs');
 const root = path.resolve(__dirname, '..');
 const app = path.join(root, '_build-tools', 'konfessii-baptizm', 'reconciled-app');
 const generated = path.join(app, 'dist', 'index.html');
@@ -20,37 +21,7 @@ for (const f of [generated, checkedIn, source, styles, template]) {
 }
 const generatedBytes = fs.readFileSync(generated);
 const checkedInBytes = fs.readFileSync(checkedIn);
-const generatedHash = crypto.createHash('sha256').update(generatedBytes).digest('hex');
-const checkedInHash = crypto.createHash('sha256').update(checkedInBytes).digest('hex');
-function lineAt(buffer, offset) {
-  let line = 1;
-  for (let i = 0; i < Math.min(offset, buffer.length); i += 1) {
-    if (buffer[i] === 0x0a) line += 1;
-  }
-  return line;
-}
-function contextAt(buffer, offset) {
-  const start = Math.max(0, offset - 96);
-  const end = Math.min(buffer.length, offset + 160);
-  return buffer.subarray(start, end).toString('utf8')
-    .replaceAll(String.fromCharCode(13), '[CR]')
-    .replaceAll(String.fromCharCode(10), '[LF]');
-}
-let firstDifference = null;
-if (generatedHash !== checkedInHash) {
-  const limit = Math.min(generatedBytes.length, checkedInBytes.length);
-  let offset = 0;
-  while (offset < limit && generatedBytes[offset] === checkedInBytes[offset]) offset += 1;
-  firstDifference = {
-    offset,
-    generatedByte: offset < generatedBytes.length ? generatedBytes[offset] : null,
-    checkedInByte: offset < checkedInBytes.length ? checkedInBytes[offset] : null,
-    generatedLine: lineAt(generatedBytes, offset),
-    checkedInLine: lineAt(checkedInBytes, offset),
-    generatedContext: contextAt(generatedBytes, offset),
-    checkedInContext: contextAt(checkedInBytes, offset),
-  };
-}
+const { generatedHash, checkedInHash, firstDifference } = compareByteParity(generatedBytes, checkedInBytes);
 const parityReport = {
   schemaVersion: 1,
   status: firstDifference ? 'FAIL' : 'PASS',

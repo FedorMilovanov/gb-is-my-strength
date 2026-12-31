@@ -1,0 +1,32 @@
+{
+ "generatedAt": "2026-12-22T12:44:36.314Z",
+ "tokens": {
+  "dist": "/tmp/ck/dist",
+  "pages": 120,
+  "versionedPaths": 37,
+  "families": {
+   "md5_8": 30,
+   "sha256": 7
+  },
+  "okTokens": 37,
+  "skew": [],
+  "missing": [],
+  "unknownFamily": [],
+  "multiTokenPaths": [],
+  "clean": true
+ },
+ "manifest": {
+  "manifest": "/tmp/ck/research/reader-w57-pilot/MANIFEST.json",
+  "declared": 12,
+  "ok": 12,
+  "bad": [],
+  "clean": true
+ },
+ "selfTest": {
+  "ran": true,
+  "victim": "/js/reader-preferences-head.js",
+  "detected": true,
+  "skewAfterMutation": 1
+ },
+ "clean": true
+}

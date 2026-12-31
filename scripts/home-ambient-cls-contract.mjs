@@ -39,6 +39,11 @@ let base = explicitBase;
 if (!base) { own = await serve(); base = own.base; }
 
 const INIT = () => {
+  // This contract measures Home ambient-word first-paint CLS, not consent UX.
+  // Seed an explicit refusal before any page script so the first-visit
+  // consent banner never inserts — its own layout shift would otherwise land
+  // in the total CLS budget this contract guards.
+  try{ localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false })); }catch(_){}
   window.__cls={entries:[]};
   try{ new PerformanceObserver(l=>{for(const e of l.getEntries()){if(e.hadRecentInput)continue;window.__cls.entries.push({v:e.value,src:(e.sources||[]).map(s=>s.node?(s.node.tagName+'.'+String(s.node.className||'').split(' ')[0]):'?')});}}).observe({type:'layout-shift',buffered:true}); }catch(_){}
   window.__ambientSourceShifts=0;

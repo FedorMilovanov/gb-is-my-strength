@@ -335,7 +335,9 @@ if (!problems.length) {
     mustNotContain('dist does not contain forbidden Часть 1 из 5', distHtml, 'Часть 1 из 5');
     mustNotContain('dist does not contain forbidden Часть 0', distHtml, 'Часть 0');
   }
-  mustContain('main shell renders main-content', shell, '<main id="main-content">');
+  /<main\s+id="main-content"(?:\s[^>]*)?>/.test(shell)
+    ? ok('main shell renders main-content: <main id="main-content" …>')
+    : bad('main shell renders main-content: missing <main id="main-content">');
   mustContain('main shell uses header', shell, 'GillContextHeaderHero');
   mustContain('main shell uses article body', shell, 'GillContextArticleBody');
   mustContain('main shell uses post article', shell, 'GillContextPostArticle');

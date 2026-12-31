@@ -86,7 +86,22 @@ must(page, "page: { type: 'series', id: 'hard-texts'", 'page carries native SITE
 must(page, "import { assetUrl }", 'cache-busted assets use shared assetUrl contract');
 
 // ── Main composition contract ────────────────────────────────────────────────
-must(main, '<main id="main-content">', 'HardTextsMain preserves semantic main wrapper');
+// A matching tag in Astro frontmatter or a comment is not a keyboard destination.
+const paper = main.replace(/\/\*[\s\S]*?\*\//g, '').match(/@media\s+print\s*\{((?:[^{}]|\{[^{}]*\})*)\}/)?.[1] || '';
+for (const selector of ['.heart-directory__articles > li', '.heart-directory__endpaper', '.h-article-list > li']) {
+  must(paper, ':global(' + selector + ')', 'print protects ' + selector);
+}
+must(paper, 'break-inside: avoid;', 'printed links stay on a single page');
+must(paper, '-webkit-line-clamp: unset;', 'printed card descriptions are not truncated');
+const markup = main.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+const landmarks = require('parse5').parseFragment(markup).childNodes.filter(node => node.tagName === 'main');
+const attrs = new Map(landmarks[0]?.attrs.map(({ name, value }) => [name, value]));
+if (landmarks.length === 1 && attrs.get('id') === 'main-content' &&
+    attrs.get('tabindex') === '-1' && attrs.has('data-pagefind-body')) {
+  ok('one searchable main landmark receives skip-link focus');
+} else {
+  bad('expected one main#main-content with tabindex="-1" and data-pagefind-body');
+}
 must(main, 'HardTextsCardsSection', 'HardTextsMain uses cards component');
 must(main, 'HardTextsStatsSection', 'HardTextsMain uses stats component');
 must(main, 'HardTextsSeriesMapSection', 'HardTextsMain uses book timeline component');
