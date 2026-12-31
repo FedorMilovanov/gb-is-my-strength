@@ -325,6 +325,88 @@ try {
     await context.close();
   }
 
+  // W13 uses its own latitude-aware ruler, either on the map or inside
+  // the rail. Reuse a single page so crossing a breakpoint is tested too.
+  {
+    const context = await createContext(browser, base, { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [
+      [320,760], [390,844], [768,1024], [844,390], [568,320], [320,320],
+      [560,481], [561,481], [707,481], [708,481], [1160,730], [1366,768], [1440,900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.selectOption('#area', { index: 0 });
+      await page.waitForTimeout(300);
+      const issues = await page.evaluate(() => {
+        const issues = [], boxes = [];
+        const ruler = document.querySelector('#ruler');
+        const rail = document.querySelector('#rail');
+        const inRail = !!rail.getClientRects().length;
+        if (!ruler?.getClientRects().length || rail.contains(ruler) !== inRail || !ruler.querySelector('output').textContent) {
+          issues.push('missing or misplaced ruler');
+        }
+        for (const selector of ['#ruler', '#reader', '#overviewTitle', '.me-zoom', '.me-layers', '.me-theme-btn',
+          '.me-search', '.me-stories', '#chapters', '#versions', '#finder', 'footer']) {
+          const node = document.querySelector(selector);
+          if (!node?.getClientRects().length) continue;
+          const b = node.getBoundingClientRect();
+          if (b.left < -0.5 || b.top < -0.5 || b.right > innerWidth + 0.5 || b.bottom > innerHeight + 0.5) issues.push(selector + ' clipped');
+          for (const [other, a] of boxes) {
+            if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+                Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) issues.push(selector + ' over ' + other);
+          }
+          boxes.push([selector, b]);
+        }
+        if (!inRail) {
+          const scale = ruler.getBoundingClientRect();
+          for (const text of document.querySelectorAll('#me-markers text, #me-waypoints text')) {
+            if (text.closest('[data-label-declutter="hidden"]') || !text.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})) continue;
+            const b = text.getBoundingClientRect();
+            if (Math.min(scale.right, b.right) > Math.max(scale.left, b.left) &&
+                Math.min(scale.bottom, b.bottom) > Math.max(scale.top, b.top)) issues.push('scale covers ' + text.textContent);
+          }
+        }
+        if (inRail && (document.querySelectorAll('#chapters button').length !== 8 || rail.scrollHeight > rail.clientHeight + 1)) {
+          issues.push('incomplete chapter rail');
+        }
+        if (innerWidth <= 560 && innerHeight >= 760) {
+          const stories = document.querySelector('.me-stories');
+          if (stories.scrollWidth > stories.clientWidth + 1 || stories.querySelectorAll('button').length !== 5) issues.push('stories clipped');
+        }
+        return issues;
+      });
+      check(width + 'x' + height + ' has a readable scale and separate controls', !issues.length, JSON.stringify(issues));
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.selectOption('#area', { index: 0 });
+    await page.waitForTimeout(300);
+    for (const index of [0, 6, 7]) {
+      await page.selectOption('#artwork', { index });
+      const ratio = await page.evaluate(() => {
+        const title = document.querySelector('#overviewTitle');
+        if (!title?.getClientRects().length || !document.querySelector('#reader')?.getClientRects().length) return 0;
+        function luminance(rgb) {
+          return rgb.match(/[\d.]+/g).slice(0, 3).map(v => Number(v) / 255)
+            .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+            .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+        }
+        const ink = luminance(getComputedStyle(title).color);
+        const base = luminance(getComputedStyle(document.querySelector('.me-canvas')).backgroundColor);
+        return (Math.max(ink, base) + .05) / (Math.min(ink, base) + .05);
+      });
+      check('Overview title contrast at artwork ' + index, ratio >= 4.5, ratio.toFixed(2));
+    }
+    await page.locator('#begin').click();
+    await page.locator('#next').click();
+    await page.locator('#begin').click();
+    check('Top journey control returns to the map after moving forward', await page.evaluate(() =>
+      document.querySelector('#journey').hidden && !document.querySelector('#stage').dataset.travel &&
+      document.querySelector('#begin').textContent === 'Начать путь'));
+    check('Overview and rail transitions have no page errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
   // At the minimum supported width, a waypoint plate can miss the edge
   // by a few pixels. Check the real painted names after entering overview.
   {
@@ -380,13 +462,14 @@ try {
       await page.waitForTimeout(reducedMotion === 'reduce' ? 250 : 800);
       const state = await page.evaluate(() => {
         const rect = document.querySelector('#stage .me-canvas').getBoundingClientRect();
+        const jump = document.querySelector('#jump').getBoundingClientRect();
         const marker = document.querySelector('[data-stop]');
         const dot = marker?.querySelector('.me-marker-dot')?.getBoundingClientRect();
         const x = dot?.x + dot?.width / 2, y = dot?.y + dot?.height / 2;
-        return { id: marker?.dataset.placeId, x, y, travel: document.querySelector('#stage').dataset.travel,
+        return { id: marker?.dataset.placeId, x, y, targetHeight: jump.height, travel: document.querySelector('#stage').dataset.travel,
           visible: dot?.width > 0 && x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom };
       });
-      check(label + ' ' + control + ' shows ' + id, state.visible && state.id === id && state.travel === id, JSON.stringify(state));
+      check(label + ' ' + control + ' shows ' + id, state.visible && state.targetHeight >= 44 && state.id === id && state.travel === id, JSON.stringify(state));
     }
     await page.locator('#end').click();
     check(label + ' ends at journey control', await page.evaluate(() =>

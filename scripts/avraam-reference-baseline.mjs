@@ -248,10 +248,14 @@ async function runViewport(browser,viewport){
       if(!dot)return{ok:false,reason:'marker dot missing'};
       const b=dot.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
       const hit=document.elementFromPoint(x,y),owner=hit?.closest('[data-place-id]');
-      const zoom=document.querySelector('.me-zoom'),scale=document.querySelector('.me-scale');
-      const zr=zoom?.getBoundingClientRect(),sr=scale?.getBoundingClientRect();
-      const overlap=Boolean(zr&&sr&&Math.min(zr.right,sr.right)>Math.max(zr.left,sr.left)&&Math.min(zr.bottom,sr.bottom)>Math.max(zr.top,sr.top));
-      return{ok:owner?.getAttribute('data-place-id')===placeId&&!overlap,placeId,x,y,hit:hit?.outerHTML?.slice(0,240)||null,scaleZoomOverlap:overlap};
+      const scale=document.querySelector('#ruler'),sr=scale?.getBoundingClientRect();
+      const scaleVisible=!!sr&&sr.width>0&&sr.height>0&&sr.left>=0&&sr.top>=0&&sr.right<=innerWidth&&sr.bottom<=innerHeight;
+      const scaleOverlaps=['.me-zoom','.me-layers','#reader','footer'].filter(selector=>{
+        const r=document.querySelector(selector)?.getBoundingClientRect();
+        return r&&sr&&Math.min(r.right,sr.right)>Math.max(r.left,sr.left)&&Math.min(r.bottom,sr.bottom)>Math.max(r.top,sr.top);
+      });
+      return{ok:owner?.getAttribute('data-place-id')===placeId&&scaleVisible&&!scaleOverlaps.length,placeId,x,y,
+        hit:hit?.outerHTML?.slice(0,240)||null,scaleVisible,scaleZoomOverlap:scaleOverlaps.includes('.me-zoom'),scaleOverlaps};
     },firstStop?.id||'');
     result.surfaces.overviewAccess=overviewAccess;
     if(!overviewAccess.ok)result.verificationFailures.push('overview first route point not pointer reachable or footer overlap: '+JSON.stringify(overviewAccess));

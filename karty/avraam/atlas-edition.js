@@ -67,7 +67,8 @@ function attachEdition(map, data, study) {
 
   const reader=document.createElement('div'),heading=document.createElement('div')
   heading.id='overviewTitle';heading.textContent='Путь Авраама'
-  reader.id='reader';reader.innerHTML='<button aria-label="Предыдущий этап">‹</button><button></button><button aria-label="Следующий этап">›</button>'
+  reader.id='reader';reader.innerHTML='<button aria-label="Предыдущий этап">‹</button><button aria-live="polite" aria-haspopup="dialog"></button><button aria-label="Следующий этап">›</button>'
+  for(const node of [reader,heading,document.querySelector('#ruler')])node.setAttribute('data-map-reserve','')
   main.append(reader,heading)
   let index=0
   function go(delta){
@@ -83,8 +84,12 @@ function attachEdition(map, data, study) {
   function room(){
    const v=camera.viewBox.baseVal
    const padTop=-v.y*main.clientHeight/v.height,padBottom=(v.y+v.height-1430)*main.clientHeight/v.height
-   const state=innerWidth<=560&&padTop>156&&padBottom>156?'yes':'no'
+   // Leave the geography of the tablet edition intact. The original
+   // mobile room flag also suppresses map annotations.
+   const hasMargins=padTop>156&&padBottom>156
+   const state=innerWidth<=560&&hasMargins?'yes':'no'
    if(main.dataset.room!==state)main.dataset.room=state
+   main.toggleAttribute('data-folio-margin',innerWidth<=960&&hasMargins)
   }
   new MutationObserver(room).observe(camera,{attributes:true,attributeFilter:['viewBox']})
   room()
@@ -114,10 +119,16 @@ function attachEdition(map, data, study) {
   const regions={negev:[635,1033,340],egypt:[350,1095,630],hovah:[828,693,430]}
   const journey=document.getElementById('journey')
   const stepTitle=document.querySelector('#jump')
+  const begin=document.querySelector('#begin')
+  const beginLabel=begin.textContent
   let current=-1
+  function clearStop(){
+   main.querySelectorAll('[data-stop]').forEach(n=>n.removeAttribute('data-stop'))
+  }
   function endJourney(){
    journey.hidden=true;current=-1;delete main.dataset.travel
-   main.querySelectorAll('[data-stop]').forEach(n=>n.removeAttribute('data-stop'))
+   if(begin.textContent!==beginLabel)begin.textContent=beginLabel
+   clearStop()
   }
   function travel(i){
    const activeControl=document.activeElement
@@ -125,7 +136,9 @@ function attachEdition(map, data, study) {
    const [id,label,ref,chapter]=sequence[i]
    illustrate(i)
    closeDossier();if(current<0){if(main.dataset.activeStory!=='main')map.setStory('main')}
-   endJourney();current=i;journey.hidden=false;area.selectedIndex=i<2?1:id==="egypt"?3:2;main.dataset.travel=id
+   clearStop()
+   if(current<0)begin.textContent='К карте'
+   current=i;journey.hidden=false;area.selectedIndex=i<2?1:id==="egypt"?3:2;main.dataset.travel=id
    collection.revealLayers(id)
    const place=data.places.find(p=>p.id===id)
    const [x,y,w]=regions[id]||[place.x,place.y,innerWidth<560?270:510]
@@ -134,8 +147,9 @@ function attachEdition(map, data, study) {
    if(!regions[id])main.querySelector('[data-place-id="'+id+'"]')?.setAttribute('data-stop','1')
    document.querySelector('#previous').disabled=i===0
    document.querySelector('#next').disabled=i===sequence.length-1
-   if(activeControl?.disabled&&journey.contains(activeControl))stepTitle.focus({preventScroll:true})
    stepTitle.textContent=label
+   if((activeControl?.disabled&&journey.contains(activeControl)) ||
+      (activeControl===begin&&!begin.getClientRects().length))stepTitle.focus({preventScroll:true})
    document.querySelector('#stepRef').textContent=(i+1)+' / '+sequence.length+'   ·   Быт '+ref
    document.querySelector('#jump').onclick=()=>{if(place)map.open(place.id);else{dlg.showModal();document.querySelectorAll('#steps section')[chapter].scrollIntoView()}}
   }
@@ -210,7 +224,10 @@ function attachEdition(map, data, study) {
    b.onclick=()=>travel(sequence.findIndex(q=>q[3]===i))
    chapters.append(b)
   })
-  document.querySelector('#begin').onclick=()=>travel(0)
+  begin.onclick=()=>{
+   if(current<0)travel(0)
+   else document.querySelector('#end').click()
+  }
   function reflect(){
    for(const [i,b] of [...chapters.children].entries())b.setAttribute('aria-current',String(sequence[current]?.[3]===i))
   }
@@ -244,7 +261,7 @@ function attachEdition(map, data, study) {
    bar.dataset.latitude=latitude.toFixed(5)
   }
   new MutationObserver(ruler).observe(camera,{attributes:true,attributeFilter:['viewBox']})
-  new ResizeObserver(ruler).observe(main)
+  new ResizeObserver(()=>{room();ruler()}).observe(main)
   ruler()
   // Locator uses the same projection, art and live camera as the main SVG.
   const finder=document.querySelector('#finder')
@@ -804,6 +821,7 @@ function attachEdition(map, data, study) {
    let illustrations=true,clean=false,selected=null,frame,settle
    const restore=document.createElement('button')
    restore.id='restoreFrame';restore.textContent='‹ Прежний вид';restore.hidden=true
+   restore.setAttribute('data-map-reserve','')
    main.append(restore)
    function remember(i){
     const {x,y,width,height}=camera.viewBox.baseVal

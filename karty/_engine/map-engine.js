@@ -2344,7 +2344,9 @@ container.appendChild(panel);
       // The intro card is a full-screen scrim, not a control: while it is up the
       // reader is looking at the card, and treating it as a reserve would
       // suppress every caption at once.
-      const controlSelectors=['.me-zoom-btn','.me-zoom','.me-share-btn','.me-theme-btn','.me-search','.me-stories','.me-story-chip','.me-stages','.me-layers','.me-legend','.me-minimap','.me-scale','.me-shortcuts','.me-back'];
+      // Editions can reserve their own controls without teaching MapEngine
+      // their layout or IDs. Ignore hidden controls just like built-in ones.
+      const controlSelectors=['[data-map-reserve]','.me-zoom-btn','.me-zoom','.me-share-btn','.me-theme-btn','.me-search','.me-stories','.me-story-chip','.me-stages','.me-layers','.me-legend','.me-minimap','.me-scale','.me-shortcuts','.me-back'];
       controlSelectors.forEach(selector=>{
         container.querySelectorAll(selector).forEach(el=>{
           // A dismissed overlay (the intro card) keeps its box but paints

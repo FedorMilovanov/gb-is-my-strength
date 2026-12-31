@@ -127,7 +127,9 @@ import MapRuntimeFallback from '@/components/karty/_shared/MapRuntimeFallback.as
 @media screen and (min-width: 708px) and (max-width: 960px) and (min-height: 481px) {
   body nav#atlasNav button#museum { min-width: 44px; }
 }
-@media screen and (max-width: 480px) and (max-height: 480px) {
+@media screen and (max-width: 707px) and (max-height: 480px) {
+  body.has-app-search-map #atlasNav { padding-inline-end: 54px; }
+  body.has-app-search-map .map-search-rail { flex-direction: column; gap: 4px; }
   body nav#atlasNav {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -144,6 +146,133 @@ import MapRuntimeFallback from '@/components/karty/_shared/MapRuntimeFallback.as
     grid-column: span 4;
     width: 100%;
   }
+}
+/* The W13 ruler changes parent when the chapter rail opens. Reserve real
+   space for it in each layout, including the horizontal zoom controls. */
+@media screen {
+  body:is([data-art=G], [data-art=H]) #atlasNav #begin {
+    background: #f7e3bb;
+    border-color: #f7e3bb;
+    color: #112338;
+    font-weight: 700;
+  }
+  body:is([data-art=G], [data-art=H]) #atlasNav #museum:not(:hover) {
+    background: transparent;
+    border-color: #8299ab;
+    color: #d7edfa;
+  }
+  body #journey #jump, body #cross [data-close] { min-height: 44px; }
+  body #cross [data-close] { min-width: 44px; }
+  #stage .me-layers:not(.me-layers--expanded) { bottom: 8px; max-height: none; }
+  body #stage[data-folio-margin] #overviewTitle {
+    position: absolute;
+    inset: 114px 8px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: #433823;
+    font: 700 clamp(24px, 6vw, 32px)/1.1 cormorant-garamond, Georgia, serif;
+    pointer-events: none;
+  }
+  #overviewTitle::before, #overviewTitle::after {
+    content: "";
+    width: min(12vw, 72px);
+    border-top: 1px solid;
+    opacity: .6;
+  }
+  body #stage[data-folio-margin] #reader {
+    position: absolute;
+    inset: auto 8px 94px;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 440px;
+    margin-inline: auto;
+    color: #372b20;
+    background: #f7f1e4;
+    border: 1px solid #a49170;
+    border-radius: 8px;
+    padding: 3px;
+  }
+  #stage #reader button { font-size: 19px; min-width: 44px; padding: 0 4px; }
+  #stage #reader button:nth-child(2) { flex: 1; border: 0; font: 600 15px/1.1 alegreya, Georgia, serif; }
+  body:is([data-art=G], [data-art=H]) #stage[data-folio-margin] #overviewTitle { color: #f7e3bb; }
+  body:is([data-art=G], [data-art=H]) #stage[data-folio-margin] #reader {
+    background: #1c3041;
+    color: #f7e3bb;
+    border-color: #536470;
+  }
+  body:is([data-art=G], [data-art=H]) #reader button { border-color: #617589; }
+}
+@media screen and (max-width: 707px) {
+  #stage .me-header .me-stories .me-story-chip {
+    flex: 1 1 0;
+    min-width: 44px;
+    min-height: 44px;
+    white-space: normal;
+    font: 13px/1.05 pt-sans, Arial, sans-serif;
+    padding: 2px;
+  }
+  #stage .me-header .me-stories .me-story-chip:last-child { flex-grow: .8; }
+}
+@media screen and (max-width: 400px) {
+  body nav#atlasNav {
+    grid-template-columns: repeat(3, minmax(0, 1.18fr)) repeat(6, minmax(0, .9fr)) repeat(3, minmax(0, 1.02fr));
+  }
+  body nav#atlasNav button#museum { min-width: 44px; }
+  body nav#atlasNav #profile { grid-column: span 3; }
+  body nav#atlasNav #area { grid-column: span 5; }
+}
+@media screen and (min-width: 708px) and (max-width: 960px) {
+  body #stage[data-folio-margin] #overviewTitle { top: 87px; }
+  body #stage[data-folio-margin] #reader { bottom: 60px; }
+}
+@media screen and (max-height: 480px) {
+  body:has(#stage[data-travel]) footer { display: none; }
+}
+@media screen and (min-width: 561px) and (max-height: 640px) {
+  #stage .me-zoom { inset: auto auto 8px 8px; flex-direction: row; transform: none; }
+}
+@media screen and (min-width: 481px) and (max-height: 480px),
+       screen and (min-width: 561px) and (max-height: 640px) {
+  body #stage>#ruler { bottom: 15px; left: calc(50% + 46px); transform: translateX(-50%); }
+  body #stage:has(#restoreFrame:not([hidden]))>#ruler { bottom: 62px; left: 8px; transform: none; }
+}
+@media screen and (max-width: 560px) and (max-height: 480px) {
+  html body { grid-template-rows: auto minmax(0, 1fr) auto; }
+  body footer { font-size: 10px; padding: 2px 5px; line-height: 1.1; gap: 0; }
+  #stage>#ruler { bottom: 56px; }
+}
+@media screen and (max-width: 707px) and (max-height: 420px) {
+  body:has(#stage[data-travel]) #atlasNav, body:has(#stage[data-travel]) .map-search-rail { display: none; }
+  html body:has(#stage[data-travel]) { grid-template-rows: minmax(0, 1fr) auto; }
+  #journey:not([hidden]) #brief { max-height: 3.8em; overflow-y: auto; }
+}
+@media screen and (min-width: 1160px) and (min-height: 730px) {
+  #atlasNav { flex-wrap: nowrap; }
+  #atlasNav #sites { flex: 0 1 200px; min-width: 100px; }
+  #rail { padding: clamp(14px, 2vh, 28px) clamp(16px, 1.8vw, 32px); }
+  #rail .atlas-title { margin: 12px 0 8px; }
+  #rail p { line-height: 1.2; margin-bottom: 12px; }
+  #rail #chapters {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  #rail #chapters button, #rail:has(#finder:not([hidden])) #chapters button {
+    flex: 1 0 auto;
+    min-height: 44px;
+    padding: 3px 1px;
+    line-height: 1.05;
+  }
+  #rail #chapters small { margin-top: 2px; }
+  #rail #versions { flex: none; margin-top: 8px; }
+  #rail .railEnd { flex: none; padding-top: 8px; }
 }
 </style>
 <noscript><style is:inline>#atlasNav,#rail,#journey,#stage,#recovery,.map-document>footer{display:none}</style></noscript>
