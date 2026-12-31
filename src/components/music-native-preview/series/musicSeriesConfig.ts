@@ -10,7 +10,7 @@ export const localRoute = '/music-native-preview/iustin/';
 export const veniId = 'veni-emmanuel';
 export const veniTitle = 'Приди, приди, Эммануил';
 export const veniCover = hub + 'img/scores.jpg';
-// 1247 words, including sources and imprint. The preview notice is excluded.
+// 1240 words, including sources and imprint. The preview notice is excluded.
 export const veniMinutes = 7;
 export const veniRoute = '/music-native-preview/veni-emmanuel/';
 const totalMinutes = readingMinutes + veniMinutes;

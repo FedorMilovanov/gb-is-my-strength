@@ -14,9 +14,10 @@ if len(sys.argv) != 5:
 R, OUT, NODE, CLI = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
 MAIN = "e86fac109c7d6888d60c0e4c47925e387daf42ca"
-CANTUS_SOURCE = "4d1d23b038653eff56a958443e3186d004c00457"
+CANTUS_SOURCE = "4009fc0377e3513326e21ed33e88af197edfb389"
 HUB = "/music-worship-arena/music/"
 ARTICLE = "/music-native-preview/iustin/"
+VENI = "/music-native-preview/veni-emmanuel/"
 OLD_KEY = "gb:arena:music:preferences:v1"
 CANONICAL_KEY = "gb:reader-preferences:v1"
 OLD_VALUE = '{"theme":"dark","fontScale":1.6,"w13":"must-not-change"}'
@@ -116,7 +117,7 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
             raise RuntimeError("No HTTP 200")
         print("HTTP 200", flush=True)
 
-        for route in paths + [ARTICLE, "/music-native-preview/veni-emmanuel/"]:
+        for route in paths + [ARTICLE, VENI]:
             target = snapshot / (route.lstrip("/") + ("index.html" if route.endswith("/") else ""))
             target.parent.mkdir(parents=True, exist_ok=True)
             with urllib.request.urlopen(base + route, timeout=15) as res:
@@ -150,6 +151,34 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
                                     }}""")
                                     page.reload(wait_until="load")
                                 page.evaluate("document.fonts.ready")
+                                if route == paths[0]:
+                                    active = page.locator('a.h-row__link')
+                                    record("seven working directions and four planned",
+                                           active.count() == 7 and page.locator('.h-row--soon').count() == 4,
+                                           **case)
+                                    record("two article cards", page.locator('.h-article__card').count() == 2,
+                                           **case)
+                                    collection_links = ["psalms/index.html#" + anchor for anchor in
+                                                   ("gimny", "authors", "russian-hymnody")]
+                                    record("catalogue destinations",
+                                           all(active.evaluate_all("(els, target) => els.some(a=>a.getAttribute('href')===target)", href)
+                                               for href in collection_links), **case)
+                                elif route == paths[1]:
+                                    targets = page.locator('.toc-table a.toc-row').evaluate_all(
+                                        "(els) => els.map(a => a.getAttribute('href'))")
+                                    record("edition index", targets == [
+                                        "#tony", "#knigi", "#anatomiya", "#hronika", "#istochniki",
+                                        "#gimny", "#russian-hymnody", "#authors", "#audio", "#statya"
+                                    ], **case)
+                                    if js and width == 390:
+                                        for button, label in (("#dBurger", "меню отдела"), ("#burger", "меню проекта")):
+                                            control = page.locator(button)
+                                            control.click(timeout=5000)
+                                            opened = control.get_attribute("aria-label") == "Закрыть " + label
+                                            page.keyboard.press("Escape")
+                                            record("menu closes with focus and distinct label", opened
+                                                   and control.get_attribute("aria-label") == "Открыть " + label
+                                                   and control.evaluate("el=>el===document.activeElement"), **case, button=button)
                                 nav = page.locator('a[href="' + ARTICLE + '"]')
                                 info = page.evaluate("""() => ({
                                   noindex:document.querySelector('meta[name=robots]')?.content.includes('noindex'),
@@ -255,6 +284,24 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
                                     page.wait_for_function("document.querySelector('#editionTheme').value==='sepia'", timeout=5000)
                                     back = back and page.locator("#editionTheme").input_value() == "sepia"
                                 record("back to overview and theme continuity", back, **case, actual=page.url)
+                                if route in paths[:2]:
+                                    page.locator(f'a[href="{VENI}"]:visible').first.click(timeout=8000)
+                                    page.wait_for_url(base + VENI, timeout=10000)
+                                    record("Veni reached from the edition", page.locator("h1").inner_text().strip()
+                                           == "Приди, приди, Эммануил" and page.locator("#article-content h2[id]").count() == 8,
+                                           **case)
+                                    if js and route == paths[0]:
+                                        for destination in (ARTICLE, VENI):
+                                            if width == 390:
+                                                page.locator("#mobPartTocBtn").click(timeout=7000)
+                                                page.locator("#backToSeries").click(timeout=7000)
+                                                menu = "#seriesTocOverlay"
+                                            else:
+                                                menu = ".gbs-rail"
+                                            page.locator(f'{menu} a[href="{destination}"]:visible').first.click(timeout=7000)
+                                            page.wait_for_url(base + destination, timeout=10000)
+                                            record("Reader switches article", page.locator("#article-content").count() == 1
+                                                   and page.locator("#sources").count() == 1, **case, destination=destination)
                             except Exception as exc:
                                 record("navigation exception", False, **case, error=str(exc))
                             finally:

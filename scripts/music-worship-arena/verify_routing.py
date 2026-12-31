@@ -273,10 +273,10 @@ class MusicEdition(unittest.TestCase):
         self.assertEqual(text.count('class="demo-note"'), 1)
         body = re.sub(r'<p class="demo-note">.*?</p>', '', text, flags=re.S)
         count = len(re.findall(r'[^\W\d_]+', re.sub(r'<[^>]+>', ' ', body)))
-        self.assertEqual(count, 1247)
+        self.assertEqual(count, 1240)
         self.assertIn(f"export const veniMinutes = {(count + 179) // 180};", cfg)
         self.assertNotRegex(text, r'<(audio|video|iframe|embed|object|img)\b')
-        for locator in ("bsb10261880?page=276", "bsb11374120?page=92", "Latin 10581", "Latin 17436",
+        for locator in ("bible.by/syn/52/15/", "bsb10261880?page=276", "bsb11374120?page=92", "Latin 10581", "Latin 17436",
                         "thesaurushymnol02danigoog", "mediaevalhymnsse00neal", "baptist-volga.ru"):
             self.assertIn(locator, text)
 
