@@ -1931,3 +1931,24 @@
 .regalWire:before {
   pointer-events: none;
 }
+
+.bookIndex {background:var(--header)}
+.exhibits {padding-block:clamp(12px,2.4vh,30px)}
+.exhibits button:is(:first-child,:last-child) .coverArt {overflow:visible}
+.coverNotes {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 20px;margin:0 5%;border-top:1px solid var(--rule);padding:3px 0 7px;font:13px var(--ui)}
+.coverNotes span {font:600 10px var(--ui);color:var(--gold);letter-spacing:.13em;text-transform:uppercase}
+.coverNotes button {color:var(--green);min-height:36px}
+.coverNotes button:hover {text-decoration:underline}
+.coverActions {z-index:3}
+@media (max-width:780px),(max-aspect-ratio:9/11) {
+  #bookGuide[data-chapter="book"]{grid-template-rows:minmax(clamp(385px,60dvh,530px),1fr) auto}
+  .bookIndex .exhibits button {padding:7px 0;gap:11px}
+  .bookIndex .exhibits .coverArt {height:46px}
+  .bookIndex .coverChapter strong {font-size:21px}
+  .bookIndex .coverChapter>span {font-size:11.5px;line-height:1.28}
+  .coverNotes {font-size:12px;gap:0 14px;padding-block:3px}
+  .coverNotes span{display:none}
+}
+@media (max-height:520px) and (orientation:landscape){
+ #bookGuide[data-chapter="book"]{grid-template-rows:minmax(274px,1fr) auto}
+}

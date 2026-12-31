@@ -161,6 +161,11 @@ async function check(browser, [label, width, height, colorScheme]) {
     await shoot('48-small');
     assert(await joint('jesus').isVisible(), 'Keep the name by the crown at 320px');
     assert(await joint('jacob').isVisible());
+    for (const style of ['valley', 'turntable']) {
+      await page.locator('header [data-act="info"]').tap();
+      await page.locator('dialog [data-act="base-toggle"]').tap();
+      await base(style);
+    }
     await joint('jacob').tap();
     await page.locator('#reader[data-name=jacob]').waitFor();
   } else {

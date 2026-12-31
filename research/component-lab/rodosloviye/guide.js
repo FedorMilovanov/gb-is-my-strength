@@ -146,15 +146,36 @@ function cover() {
  </div>
  <div class="sky"><div class="skyAura" aria-hidden="true"></div><div class="orbit" tabindex="0" role="group" aria-label="Древо. Поверните его стрелками или проведите по кроне. Выберите имя для чтения."></div>
  <div class="drift">${glyph('turn', 17)} Поверните древо</div></div></div>
- <nav class="exhibits" aria-label="Главы с вопросами">${readingsIndex
+ <div class="bookIndex"><nav class="exhibits" aria-label="Разделы родословия">
+ ${[
+   [
+     'data-go="kings"',
+     portrait('david', 77),
+     'Иудея и Израиль',
+     'Царская династия',
+     'Правления от Саула и Давида до плена',
+   ],
+   [
+     'data-guide="explore"',
+     '<span class="folioArt" aria-hidden="true" style="--column:0%"></span>',
+     'Пять измерений',
+     'Карта и эпохи',
+     'Пути патриархов, годы, матери и народы',
+   ],
+   [
+     'data-go="gospelTree"',
+     portrait('jesus', 77),
+     'Два Евангелия',
+     'Матфей и Лука',
+     'Две линии от Давида ко Христу',
+   ],
+ ]
    .map(
-     (
-       [key, title, question, ref, no],
-       i,
-     ) => `<button data-guide="${key}"><span class="coverArt">${i === 2 ? portrait('david', 77) : `<span class="folioArt" aria-hidden="true" style="--column:${i === 0 ? 50 : 100}%"></span>`}</span>
- <span class="coverChapter"><small>${no}　·　${ref}</small><strong>${title}</strong><span>${question}</span></span>${glyph('right', 19)}</button>`,
+     ([action, art, tag, title, caption]) =>
+       `<button ${action}><span class="coverArt">${art}</span><span class="coverChapter"><small>${tag}</small><strong>${title}</strong><span>${caption}</span></span>${glyph('right', 19)}</button>`,
    )
-   .join('')}</nav>`;
+   .join('')}</nav>
+ <nav class="coverNotes" aria-label="Заметки и разборы"><span>Разборы</span>${readingsIndex.map(([key, title]) => `<button data-guide="${key}">${title}</button>`).join('')}</nav></div>`;
 }
 function lesson() {
   const { name, flat, group, step, reveal, sort } = page;
@@ -313,6 +334,8 @@ guide.addEventListener('click', (e) => {
   if ('back' in d) return returnFromChapter();
   if (d.enter) return enter(d.enter, d.dimension || (page.name === 'book' ? '3d' : '2d'));
   if (d.regal) return enter(null, '2d', { kings: true, selectedKing: d.regal, kingsFilter: 'all' });
+  if (d.go === 'kings') return enter(null, '2d', { kings: true, kingsFilter: 'all' });
+  if (d.go === 'gospelTree') return enter(null, '3d', { cam: { ...originalCam(), chapter: 1 } });
   if (d.go === 'tree') return enter(null, '3d');
   if (d.go === 'line') return enter(null);
   if (d.go === 'gap') return enter(null, '2d', { kings: true, kingsFilter: 'gap' });

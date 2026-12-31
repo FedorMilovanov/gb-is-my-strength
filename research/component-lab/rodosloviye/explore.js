@@ -393,7 +393,7 @@ const explore = (() => {
       pair = [t.person, t.pair];
     const left = `<div class="xBar">${choose('person', 'Первое имя', order, t.person)}${choose('pair', 'Второе имя', order, t.pair)}</div>
  ${yearSlider(t)}
- <div class="xLifes" style="--at:${t.year / 40}%">${dates.map(([id, a, b]) => `<button data-x="pair" data-val="${id}" class="${pair.includes(id) ? 'xChosen' : ''} ${active.includes(id) ? 'xAlive' : ''}" aria-label="${short(id)} · ${a}${b ? '–' + b : ''}"><span>${short(id)}</span><i><em style="left:${a / 40}%;width:${(b - a > 0 ? b - a : 0) / 40}%"></em></i><small>${a}${b ? '–' + b : ''}</small></button>`).join('')}</div>
+ <div class="xLifes" style="--at:${t.year / 40}%">${dates.map(([id, a, b]) => `<button data-x="pair" data-val="${id}" class="${pair.includes(id) ? 'xChosen' : ''} ${active.includes(id) ? 'xAlive' : ''}"><span>${short(id)}</span><i aria-hidden="true"><em style="left:${a / 40}%;width:${(b - a > 0 ? b - a : 0) / 40}%"></em></i><small>${a}${b ? '–' + b : ''}</small></button>`).join('')}</div>
  <p class="xFine">Шкала проекта по масоретскому тексту. AM — год от Адама. Для Еноха отмечен год взятия. Для Христа указана только начальная отметка. Без шкалы — ${people.length - dates.length}.</p>`;
     const right = `${compare(t)}<div class="xRule">${nav('coeval', '', 'Современники в 3D ' + icon('cube', 16), null, 'xInk')}<br><br>${tag('На шкале в ' + t.year + ' году')}
  <div class="xLinks">${active.map((id) => nav('pair', id, short(id))).join('') || 'Датированных имён нет'}</div>
@@ -464,7 +464,7 @@ const explore = (() => {
  <div class="xNations">${nations
    .filter((r) => !r.parent)
    .map(
-     (r) => `<section><div>${portrait(r.id, 51)}<h3>${H(r.ru)}</h3><small>${H(r.region)}</small></div>
+     (r) => `<section><div>${portrait(r.id, 51)}<h2>${H(r.ru)}</h2><small>${H(r.region)}</small></div>
  ${selected
    .filter((x) => x.root === r.id)
    .map(

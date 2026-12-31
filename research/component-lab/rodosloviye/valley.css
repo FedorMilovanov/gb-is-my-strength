@@ -407,3 +407,129 @@
     padding: 2px 6px;
   }
 }
+
+.familyLinks,
+.kinHome {
+  display: none;
+}
+@media screen and (max-width: 780px), screen and (max-aspect-ratio: 9/11) {
+  header .tools button[data-act='info'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  header .tools button[data-act='print'] {
+    display: none;
+  }
+  .kinHeader > .caps {
+    display: none;
+  }
+  .kinHeader .kinHome {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    font: 600 13px var(--ui);
+    color: var(--green);
+  }
+  .kinHeader .expandBtn {
+    min-height: 34px;
+  }
+  .familyLinks {
+    display: grid;
+    gap: 6px;
+    margin: 2px 0 12px;
+  }
+  .familyLinks .kinPair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .familyLinks button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 46px;
+    padding: 4px 10px 5px;
+    text-align: left;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--shade);
+    overflow-wrap: anywhere;
+  }
+  .familyLinks button.waiting {
+    border: 1px dashed var(--muted);
+  }
+  .familyLinks button:only-child {
+    grid-column: 1/-1;
+  }
+  .familyLinks button b {
+    font: 600 18px/1.12 var(--serif);
+  }
+  .familyLinks button small {
+    color: var(--muted);
+    font: 500 11px/1.22 var(--ui);
+  }
+  .familyLinks button svg {
+    grid-column: 2;
+    grid-row: 1/3;
+    color: var(--green);
+  }
+  .familyLinks summary {
+    cursor: pointer;
+    padding: 9px 10px;
+    min-height: 39px;
+    background: var(--shade);
+    border-radius: 7px;
+    color: var(--green);
+    font: 600 14px/1.5 var(--ui);
+  }
+  .familyLinks details[open] summary {
+    margin-bottom: 6px;
+  }
+  .familyLinks .kinKey {
+    font: 11px/1.35 var(--ui);
+    color: var(--muted);
+  }
+  .familyLinks :is(button, summary):active {
+    background: var(--rule);
+  }
+  body.detail:not(.kingsMode) main.readerExpanded #field {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+  main.readerExpanded:has(.kinHeader) #field :is(#stage, #legend, #lens) {
+    display: none;
+  }
+  main.readerExpanded:has(.kinHeader) #mast {
+    padding-bottom: 10px;
+  }
+}
+@media screen and (max-width: 365px) {
+  header .tools button[data-act='info'] {
+    padding: 1px;
+    width: 25px;
+    min-width: 25px;
+  }
+  body.detail:not(.kingsMode) #reader {
+    padding-inline: 12px;
+  }
+  .familyLinks .kinPair button {
+    padding-inline: 7px;
+  }
+}
+@media screen and (max-height: 700px) and (orientation: portrait) {
+  body.detail:not(.kingsMode) main:not(.readerExpanded) #reader:has(.kinHeader) {
+    height: max(39%, min(209px, 47%));
+  }
+  .kinHeader {
+    padding-block: 3px;
+  }
+  .familyLinks {
+    gap: 4px;
+  }
+  .familyLinks button {
+    min-height: 44px;
+    padding-block: 2px;
+  }
+}

@@ -14,7 +14,16 @@ const layerRank = (name) => (name === 'leah' ? 0 : name === 'unknown' ? 1 : 2);
 const modelCache = new Map();
 // Read the viewport, never the width of the tree inside a desktop detail pane.
 // Keep a free-standing, closed turntable in portrait and landscape on phones.
-const portableGrove = matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 580px)');
+const phoneGrove = matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 580px)');
+let mobileValley = false;
+try {
+  mobileValley = localStorage.getItem('gb-folio-base') === 'valley';
+} catch {}
+const portableGrove = {
+  get matches() {
+    return phoneGrove.matches && !mobileValley;
+  },
+};
 function groveCached(id, chapter, layer, portable = portableGrove.matches) {
   const key = (id || '') + '|' + chapter + '|' + (layer || '') + '|' + Number(portable);
   let entry = modelCache.get(key);

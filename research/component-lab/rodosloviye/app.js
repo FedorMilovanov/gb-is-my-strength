@@ -260,7 +260,8 @@ function draw(changed = false) {
   const readerKey = id || (showKingReader ? 'king:' + selectedKing : '');
   reader.hidden = !readerKey || Boolean(fullFamily);
   if (!readerKey) reader.replaceChildren();
-  if (readerKey && reader.dataset.name !== readerKey) {
+  if (readerKey && (reader.dataset.name !== readerKey || (id && reader.dataset.mode !== mode))) {
+    reader.dataset.mode = mode;
     reader.innerHTML = id ? essay(id) : kingEssay(selectedKing);
     reader.scrollTop = 0;
   }
@@ -697,6 +698,36 @@ function mapBridgeLink(id) {
     '</button>'
   );
 }
+// A short navigation view of the same edges as the evidence panel.
+function familyLinks(id, links) {
+  const family = links.filter(({ e }) => !conflict(e));
+  const parents = family.filter(({ e }) => e.kind !== 'spouse' && e.to === id);
+  const partners = family.filter(({ e }) => e.kind === 'spouse');
+  const next = family.filter(({ e }) => e.kind !== 'spouse' && e.from === id);
+  const chip = ({ e, id: v }) => {
+    const kind = label(e, v),
+      name = short(v);
+    const description = escapeHTML(
+      [kind, book[v].name.ru, homonymHint(v), status(e)].filter(Boolean).join(' · '),
+    );
+    return `<button data-person="${v}" aria-label="${description}" class="${verified(e) ? '' : 'waiting'}"><small>${kind}</small><b>${name}</b>${icon('right', 13)}</button>`;
+  };
+  const pair = (items) => (items.length ? `<div class="kinPair">${items.map(chip).join('')}</div>` : '');
+  const roles = new Set(next.map(({ e, id: v }) => label(e, v)));
+  const heading =
+    roles.size === 1 && roles.has('Сын')
+      ? 'Сыновья'
+      : roles.size === 1 && roles.has('Дочь')
+        ? 'Дочери'
+        : [...roles].every((x) => ['Сын', 'Дочь'].includes(x))
+          ? 'Дети'
+          : 'Следующие в родословии';
+  return `<nav class="familyLinks" aria-label="Близкие связи · ${short(id)}">
+  ${pair(parents)}${pair(partners)}
+  ${next.length > 2 ? `<details><summary>${heading} · ${next.length}</summary>${pair(next)}</details>` : pair(next)}
+  ${family.some(({ e }) => !verified(e)) ? '<small class="kinKey">Пунктиром отмечены связи, ожидающие сверки</small>' : ''}
+  </nav>`;
+}
 function essay(id) {
   const p = book[id],
     he = p.name.he || p.name.greek;
@@ -726,9 +757,12 @@ function essay(id) {
   const revLinks = links.filter(({ e }) => verified(e)).length;
   const hint = homonymHint(id);
   return (
-    '<div class="capline"><span class="caps">О человеке</span><button class="expandBtn" data-act="reader-expand" aria-label="Развернуть панель">Развернуть ↕</button><button class="iconbtn" data-act="back" aria-label="Вернуться">' +
+    '<div class="capline kinHeader"><span class="caps">О человеке</span><button class="kinHome" data-act="home">' +
+    icon('branch', 17) +
+    ' Всё древо</button><button class="expandBtn" data-act="reader-expand" aria-label="Развернуть панель">Развернуть ↕</button><button class="iconbtn" data-act="back" aria-label="Вернуться">' +
     icon('close') +
     '</button></div>' +
+    familyLinks(id, links) +
     '<h2 tabindex="-1">' +
     title(id) +
     '</h2>' +
@@ -1126,6 +1160,7 @@ function gospel(source = false) {
   modalOpen(
     'Матфей и Лука',
     '<p>После Давида Матфей называет Соломона, а Лука — Нафана. В Лк 3:23 стоят имена Иосифа и Илия. Связь через Марию относится к толкованию.</p>' +
+      '<button class="action" data-guide="gap">Мф 1:8 · Почему пропущены три царя Иудеи? →</button>' +
       (sharedBar ? '<div class="sharedStrip"><span>Общие звенья:</span>' + sharedBar + '</div>' : '') +
       '<button class="action" data-act="' +
       (source ? 'parallel' : 'source') +
@@ -1180,7 +1215,12 @@ function gospel(source = false) {
 function explain() {
   modalOpen(
     'Как читать древо',
-    '<p>В этой книге показано <b>' +
+    (phoneGrove.matches
+      ? '<button class="action" data-act="base-toggle">' +
+        (mobileValley ? 'Поставить древо на подставку' : 'Показать корни на склоне') +
+        '</button>'
+      : '') +
+      '<p>В этой книге показано <b>' +
       people.length +
       '</b> ключевых имён и <b>' +
       edges.length +
@@ -1564,7 +1604,7 @@ function action(a) {
     case 'back':
       return back();
     case 'home':
-      return move({ id: null, ring: false, atlas: false, kings: false, selectedKing: null });
+      return move({ id: null, ring: false, atlas: false, atlasPath: null, kings: false, selectedKing: null });
     case 'ring':
       return move({ mode: '2d', id: null, ring: true, atlas: false, kings: false, selectedKing: null });
     case 'close':
@@ -1576,6 +1616,15 @@ function action(a) {
       return gospel(true);
     case 'path':
       return search(true);
+    case 'base-toggle':
+      mobileValley = !mobileValley;
+      try {
+        localStorage.setItem('gb-folio-base', mobileValley ? 'valley' : 'turntable');
+      } catch {}
+      dialog.close();
+      if (page) savePlace();
+      draw();
+      return;
     case 'info':
       return explain();
     case 'theme':

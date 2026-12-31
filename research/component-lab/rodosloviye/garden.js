@@ -328,12 +328,12 @@ function orbitMount(node, kind, position) {
       st = Math.sin(tilt);
     const lateral = !intro && position.lateral;
     const scale = intro
-      ? Math.min(w / 10.25, h / 7.96)
+      ? Math.min(w / 10.25, h / (h < 420 ? 9.15 : 7.96))
       : lateral
         ? Math.min((w - 46) / 8.15, (h - 42) / 7.46)
         : Math.min(w / 8.35, (h - 49) / 8.51);
     const ox = w / 2 + (lateral ? 19 : 0),
-      oy = intro ? h * 0.528 : lateral ? (h - 42) * 0.55 : oyForLabels();
+      oy = intro ? h * (h < 420 ? 0.55 : 0.528) : lateral ? (h - 42) * 0.55 : oyForLabels();
     function project([x, y, z]) {
       const depth = z * ca + x * sa,
         zz = depth * ct + y * st,

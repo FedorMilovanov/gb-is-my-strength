@@ -286,6 +286,7 @@ function showChronicle(changed) {
     '<span>Даты приблизительные · до Р. Х.</span><span class="rulerDates" aria-hidden="true">' +
     '<span>' + -timeline.range.start + '</span><span>' + -timeline.range.end + '</span></span></div>' +
     chronicleMilestonesSVG(view.kingsFilter) +
+    '<button class="gapLink" data-guide="gap">Мф 1:8 · Почему пропущены три царя Иудеи? →</button>' +
     '<div class="chronicleList" aria-label="Хронология" role="region"></div></div>';
   stage.querySelectorAll('.kEvent, .kGapBand').forEach((g) => {
     g.addEventListener('keydown', (ev) => {
