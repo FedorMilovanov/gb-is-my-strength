@@ -613,8 +613,12 @@ function revealSegment(r) {
   edge.setAttribute('aria-current', 'step');
   for (const n of [edge.previousElementSibling, edge.nextElementSibling])
     n.setAttribute('aria-current', 'true');
-  const center = edge.getBoundingClientRect().top - line.getBoundingClientRect().top + edge.offsetHeight / 2;
-  line.scrollTop += center - line.clientHeight / 2;
+  // A verse, Hebrew spelling or namesake hint can make one row taller.
+  // Frame the two actual names, including on the first step after rotation.
+  const first = edge.previousElementSibling.querySelector('b').getBoundingClientRect();
+  const last = edge.nextElementSibling.querySelector('b').getBoundingClientRect();
+  const top = line.getBoundingClientRect().top + line.clientTop;
+  line.scrollTop += (first.top + last.bottom - line.clientHeight) / 2 - top;
 }
 
 function centerPair(r) {
@@ -1702,7 +1706,9 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
     input.removeAttribute('aria-activedescendant');
     const list = $('#results');
     list.setAttribute('role', 'listbox');
-    const qVal = input.value.trim();
+    const raw = input.value.trim();
+    const qVal =
+      raw.replace(/[,，«»()]/gu, ' ').replace(/[\s\p{P}]+$/gu, '').trim().replace(/\s+/gu, ' ') || raw;
     container.scrollTop = 0;
     count.hidden = true;
     input.dataset.ambiguous = '';
@@ -1756,12 +1762,21 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
     if (choosing && !qVal && activeFilter === 'dated')
       items.sort((a, b) => dates.get(a)[0] - dates.get(b)[0]);
     else if (choosing && !qVal) items.sort((a, b) => book[a].name.ru.localeCompare(book[b].name.ru, 'ru'));
-    const direct = items.filter((id) => normalize(book[id].name.ru.split(' (')[0]) === normalize(qVal));
-    if (direct.length > 1) items.sort((a, b) => Number(direct.includes(b)) - Number(direct.includes(a)));
-    const ambiguous = direct.length > 1;
+    // Match only the current result set. A unique full name or alias has
+    // priority over a prefix. A partial name cannot silently choose a namesake.
+    const query = normalize(qVal);
+    const allowed = new Set(items);
+    const matches = query ? searchablePeople.filter(({ p }) => allowed.has(p.id)) : [];
+    const exact = matches.filter(({ primary, forms }) => primary === query || forms.includes(query));
+    const prefixes = exact.length
+      ? exact
+      : matches.filter(({ forms }) => forms.some((name) => name.startsWith(query)));
+    const direct = new Set(prefixes.map(({ p }) => p.id));
+    if (direct.size) items.sort((a, b) => Number(direct.has(b)) - Number(direct.has(a)));
+    const ambiguous = direct.size > 1 || (query && !direct.size && items.length > 1);
     count.hidden = false;
     const caption = ambiguous
-      ? 'Выберите нужное имя · ' + direct.length
+      ? 'Выберите нужное имя · ' + (direct.size || items.length)
       : quick
         ? 'Быстрый переход'
         : 'Найдено · ' + items.length;
@@ -1779,7 +1794,7 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
         b.dataset.from = from;
         b.dataset.to = id;
       } else b.dataset.person = id;
-      if (ambiguous && idx === direct.length) {
+      if (ambiguous && direct.size && idx === direct.size) {
         const more = document.createElement('p');
         more.className = 'nameCount';
         more.setAttribute('role', 'presentation');
@@ -1820,7 +1835,7 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
     if (e.key === 'Enter' && activeIdx < 0 && input.dataset.ambiguous) {
       e.preventDefault();
       e.stopPropagation();
-      count.textContent = 'Уточните имя или выберите строку стрелками';
+      count.textContent = 'Уточните имя или выберите строку в списке';
       return;
     }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;

@@ -259,6 +259,81 @@ assert(file, 'node verify-passage.cjs <html>');
     }
     await tap('[data-run="2"]');
     assert.match(await p.locator('dialog').innerText(), /Исаак/);
+    // The clipping parent is shorter than the page on a landscape phone.
+    // Check the actual two names after rotation as well as range input.
+    const readableStep = async () => {
+      await p.evaluate(() =>
+        document.fonts.ready.then(
+          () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        ),
+      );
+      const pair = await ids();
+      await p.waitForFunction((pair) => {
+        const panel = document.getElementById('lineage');
+        const rect = panel.getBoundingClientRect();
+        const active = [...panel.querySelectorAll('.linePerson[aria-current]')];
+        return (
+          active.length === 2 &&
+          active.every((el, i) => {
+            const b = el.querySelector('b').getBoundingClientRect();
+            return (
+              el.dataset.person === pair[i] &&
+              b.height > 0 &&
+              b.top >= rect.top - 0.5 &&
+              b.bottom <= rect.bottom + 0.5 &&
+              b.left >= rect.left - 0.5 &&
+              b.right <= rect.right + 0.5
+            );
+          })
+        );
+      }, pair);
+    };
+    for (const trail of ['benjamin,joseph&via=rachel', 'abram,jesus']) {
+      await p.goto(url + '?cluster=atlas&atlasPath=' + trail);
+      for (const [width, height] of [
+        [667, 320],
+        [568, 320],
+        [320, 568],
+        [667, 375],
+        [568, 320],
+      ]) {
+        await p.setViewportSize({ width, height });
+        await readableStep();
+        for (const key of ['Home', 'End']) {
+          await p.locator('.passKey input').press(key);
+          await readableStep();
+        }
+      }
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
+    const search = p.locator('#searchComboInput');
+    const openSearch = async () => {
+      await p.goto(url + '?mode=2d');
+      await tap('header [data-act="search"]');
+      await search.waitFor();
+    };
+    await openSearch();
+    for (const text of ['Иосиф,', 'Иосиф…', 'Иос']) {
+      await search.fill(text);
+      await search.press('Enter');
+      assert(await search.isVisible(), text);
+      assert.equal(await p.locator('#results .nameEntry:has(b:text-is("Иосиф"))').count(), 4);
+    }
+    await search.press('ArrowDown');
+    await search.press('ArrowDown');
+    const current = await p.locator('#results [aria-selected=true]').getAttribute('data-person');
+    await search.press('Enter');
+    await p.locator('#reader[data-name="' + current + '"]').waitFor();
+    for (const [text, person] of [
+      ['Иосиф сын Иакова', 'joseph'],
+      ['Иосиф, муж Марии.', 'joseph_nt'],
+      ['Вениамин', 'benjamin'],
+    ]) {
+      await openSearch();
+      await search.fill(text);
+      await search.press('Enter');
+      await p.locator('#reader[data-name="' + person + '"]').waitFor();
+    }
     assert.deepEqual(errors, []);
     console.log('Reading controls passed');
   } finally {

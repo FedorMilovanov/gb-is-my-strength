@@ -1735,3 +1735,51 @@ main.readerExpanded:has(.kinHeader) .land {
   border: 1.5px solid var(--header);
   box-shadow: 0 1px 5px #1a1b1844;
 }
+
+/* Frame one complete relation when the browser leaves little room for the list. */
+#lineage:has(.lineFlow) {
+  container: passage-list / size;
+}
+@container passage-list (height < 158px) {
+  .lineFlow {
+    width: min(100%, 520px);
+    padding: 6px 12px;
+    flex: none;
+  }
+  .lineFlow .linePerson {
+    min-height: 36px;
+    gap: 12px;
+  }
+  .lineFlow .linePerson .portrait {
+    scale: none;
+    width: 32px;
+    height: 32px;
+    font: 600 18px/32px var(--display);
+  }
+  .lineFlow .linePerson span:nth-child(2) {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .lineFlow .linePerson b {
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  .lineFlow .linePerson small {
+    font-size: 11px;
+  }
+  .lineFlow .linePerson i {
+    font-size: 16px;
+  }
+  .lineFlow .lineEdge {
+    min-height: 30px;
+    padding: 2px 0 2px 44px;
+  }
+  .lineFlow .lineEdge::before,
+  .lineFlow .lineEdge::after {
+    left: 16px;
+  }
+  .lineFlow .lineEdge::before {
+    inset-block: -2px;
+  }
+}
