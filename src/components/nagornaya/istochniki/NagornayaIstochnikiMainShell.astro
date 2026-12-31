@@ -36,12 +36,12 @@ const tmsjCitation = (source: SourceRecord) => `TMSJ ${source.volumeIssueYear}, 
     <li class="summary-card__item"><span class="summary-card__num" aria-hidden="true" data-num="01"></span><p class="summary-card__text">Это аннотированный список ключевых источников по всей серии «Нагорная проповедь».</p></li>
     <li class="summary-card__item"><span class="summary-card__num" aria-hidden="true" data-num="02"></span><p class="summary-card__text">Здесь собраны комментарии, монографии, TMSJ-статьи, GTY-материалы и исповедальные документы.</p></li>
     <li class="summary-card__item"><span class="summary-card__num" aria-hidden="true" data-num="03"></span><p class="summary-card__text">Отдельно выделены Чикагское заявление о безошибочности и исторические свидетельства Церкви.</p></li>
-    <li class="summary-card__item"><span class="summary-card__num" aria-hidden="true" data-num="04"></span><p class="summary-card__text">Каждый источник сопровождается кратким пояснением его роли в исследовании.</p></li>
+    <li class="summary-card__item"><span class="summary-card__num" aria-hidden="true" data-num="04"></span><p class="summary-card__text">Номер в квадратных скобках помогает найти работу, на которую ссылается автор.</p></li>
     <li class="summary-card__item"><span class="summary-card__num" aria-hidden="true" data-num="05"></span><p class="summary-card__text">Задача раздела — сделать всю серию максимально проверяемой и прозрачной для читателя.</p></li>
   </ol>
 </section>
 
-        <p class="text-indigo-200">Полная библиография серии: TMSJ, книги, GTY-проповеди, исповедания, Чикагское заявление, отцы Церкви и современные академические ресурсы</p>
+        <p class="text-indigo-200">В библиографии 66 записей. Рядом с названиями даны пояснения о том, какой вопрос помогает рассмотреть каждая работа.</p>
       </div>
 
       <div class="bg-white border border-stone-200 rounded-xl p-4">
@@ -59,7 +59,7 @@ const tmsjCitation = (source: SourceRecord) => `TMSJ ${source.volumeIssueYear}, 
           <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-semibold">8</span>
         </div>
         
-          <div class="border-b border-stone-100 last:border-0 px-4 py-3 ">
+          <div id="bibliography-1" tabindex="-1" style="scroll-margin-top:6rem" class="border-b border-stone-100 last:border-0 px-4 py-3 ">
             <div class="flex items-start gap-2">
               <sup class="text-stone-600 font-bold text-xs shrink-0 mt-1">[1]</sup>
               <div class="flex-1 min-w-0">
@@ -69,7 +69,7 @@ const tmsjCitation = (source: SourceRecord) => `TMSJ ${source.volumeIssueYear}, 
               </div>
             </div>
           </div>
-          <div class="border-b border-stone-100 last:border-0 px-4 py-3 ">
+          <div id="bibliography-2" tabindex="-1" style="scroll-margin-top:6rem" class="border-b border-stone-100 last:border-0 px-4 py-3 ">
             <div class="flex items-start gap-2">
               <sup class="text-stone-600 font-bold text-xs shrink-0 mt-1">[2]</sup>
               <div class="flex-1 min-w-0">
@@ -186,7 +186,7 @@ const tmsjCitation = (source: SourceRecord) => `TMSJ ${source.volumeIssueYear}, 
               </div>
             </div>
           </div>
-          <div class="border-b border-stone-100 last:border-0 px-4 py-3 ">
+          <div id="bibliography-13" tabindex="-1" style="scroll-margin-top:6rem" class="border-b border-stone-100 last:border-0 px-4 py-3 ">
             <div class="flex items-start gap-2">
               <sup class="text-stone-600 font-bold text-xs shrink-0 mt-1">[13]</sup>
               <div class="flex-1 min-w-0">
@@ -584,12 +584,12 @@ const tmsjCitation = (source: SourceRecord) => `TMSJ ${source.volumeIssueYear}, 
           <span class="text-xs bg-stone-100 text-stone-800 px-2 py-0.5 rounded-full font-semibold">6</span>
         </div>
         
-          <div class="border-b border-stone-100 last:border-0 px-4 py-3 ">
+          <div id="bibliography-50" tabindex="-1" style="scroll-margin-top:6rem" class="border-b border-stone-100 last:border-0 px-4 py-3 ">
             <div class="flex items-start gap-2">
               <sup class="text-stone-600 font-bold text-xs shrink-0 mt-1">[50]</sup>
               <div class="flex-1 min-w-0">
-                <div class="text-xs text-stone-600 mb-0.5"><span class="text-stone-500">Папий Иерапольский (ок. 120 г.)</span><span class="mx-1 text-stone-300"> — </span><strong class="text-stone-800">Via Eusebius, Historia Ecclesiastica 3.39.15</strong></div>
-                <div class="text-xs text-stone-400 italic">Марк записал тщательно, «не допустил никакой ошибки».</div>
+                <div class="text-xs text-stone-600 mb-0.5"><span class="text-stone-500">Папий Иерапольский (ок. 120 г.)</span><span class="mx-1 text-stone-300"> — </span><strong class="text-stone-800"><a class="underline" href="https://www.newadvent.org/fathers/250103.htm" rel="noopener noreferrer">Евсевий Кесарийский. Церковная история, III, 39, §§ 15–16</a></strong></div>
+                <div class="text-xs text-stone-400 italic">В § 15 Папий передаёт свидетельство пресвитера о точности записей Марка и порядке рассказа. В § 16 речь идёт уже о Матфее. <a class="underline" href="/nagornaya/nakhodki/#papias-matthew">Что мог иметь в виду Папий?</a></div>
                 
               </div>
             </div>
