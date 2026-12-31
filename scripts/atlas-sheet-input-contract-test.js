@@ -25,6 +25,9 @@ const cases = [
   ...['places', 'stages', 'route_via', 'overlays', 'verified_waypoints', 'regions'].map(key =>
     [key, value => { value[key] = {}; }, new RegExp(`^Atlas effective route: ${key} must be an array`)]),
   ['null region', value => { value.regions[0] = null; }, /^Atlas effective route: regions\[0\] must be an object/],
+  ['empty region list', value => { value.regions = []; }, /^Atlas effective route: regions must be a non-empty array/],
+  ['non-canonical region id', value => { value.regions[0].id += ' '; }, /^Atlas effective route: regions\[0\].*non-empty id/],
+  ['invalid region name', value => { value.regions[0].name = 7; }, /^Atlas effective route: regions\[0\]\.name/],
   ['missing region id', value => { delete value.regions[0].id; }, /^Atlas effective route: regions\[0\].*non-empty id/],
   ['duplicate region id', value => { value.regions[1].id = value.regions[0].id; }, /^Atlas effective route: regions\[1\].*unique/],
   ['non-polygon commands', value => { value.regions[0].d = 'M0,0 H20 V10 Z'; }, /^Atlas effective route: regions\[0\]\.d/],
