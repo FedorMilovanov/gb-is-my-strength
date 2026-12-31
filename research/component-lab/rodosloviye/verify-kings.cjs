@@ -147,7 +147,7 @@ async function examine(browser, width, height, colorScheme) {
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => view.atlas), false);
   await page.keyboard.press('/');
-  await click('[data-filter=register]');
+  await page.locator('.searchScope select').selectOption('register');
   await page.locator('#searchComboInput').fill('Авдий');
   assert.ok(await page.locator('#results .entry').count());
   await page.keyboard.press('Escape');

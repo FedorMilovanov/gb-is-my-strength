@@ -74,7 +74,9 @@ async function run(browser, label) {
     await tick();
   };
   const select = async (k, v) => {
-    await q('.xDuet select[data-x=' + k + ']').selectOption(v);
+    await act('.xDuet [data-x=pick][data-val=' + k + ']');
+    await q('#searchComboInput').fill(await p.evaluate((id) => book[id].name.ru, v));
+    await act('#results [data-person=' + v + ']');
     await tick();
   };
   await visit('');

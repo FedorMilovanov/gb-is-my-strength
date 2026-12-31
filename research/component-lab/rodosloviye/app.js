@@ -91,6 +91,7 @@ function readState() {
     kingsFilter,
     cam,
     atlasPath,
+    pathVia: atlasPath ? selectedRoute(...atlasPath, q.get('via'))?.key || '' : '',
     pathStep,
     depth: 0,
   };
@@ -133,6 +134,7 @@ function writeState(push = false) {
     'atlasPath',
     (view.atlas || view.mode === '3d') && view.atlasPath?.length === 2 ? view.atlasPath.join(',') : null,
   );
+  set('via', (view.atlasPath && view.pathVia) || null);
   set('pathStep', view.atlasPath && view.pathStep ? String(view.pathStep + 1) : null);
   set('story', null);
   set('compare', view.cam.chapter ? 'gospels' : null);
@@ -203,6 +205,22 @@ function move(data, push = true) {
       '',
     );
   }
+  if (dialog.open && modal === 'journey' && push && dialog.querySelector('.forkReading')) {
+    const picked = dialog.querySelector('.forkGo [data-atlas-path]').dataset;
+    history.replaceState(
+      {
+        ...history.state,
+        fork: {
+          pair: picked.atlasPath.split(','),
+          key: picked.choice,
+          top: dialog.scrollTop,
+          target: data.id,
+          mode: data.mode,
+        },
+      },
+      '',
+    );
+  }
   if (dialog.open && modal === 'gospel' && push && !page) {
     history.replaceState(
       {
@@ -254,6 +272,7 @@ function move(data, push = true) {
   }
   if (view.id || view.cam.chapter || (!view.atlas && view.mode !== '3d')) view.atlasPath = null;
   if (!view.atlasPath || (data.atlasPath && data.pathStep == null)) {
+    view.pathVia = (view.atlasPath && data.pathVia) || '';
     view.pathStep = 0;
     view.pathMap = false;
   }
@@ -285,6 +304,23 @@ addEventListener('popstate', () => {
   const previous = view.selectedKing;
   view = history.state?.folio || readState();
   draw(true, landing);
+  const fork = history.state?.fork;
+  if (fork) {
+    pathway(...fork.pair, fork.key);
+    dialog.scrollTop = fork.top;
+    const target = fork.target
+      ? [...dialog.querySelectorAll('.forkTrail [data-person]')].find(
+          (el) => el.dataset.person === fork.target,
+        )
+      : dialog.querySelector(fork.mode === '3d' ? '.forkGo [data-tree-path]' : '.forkGo [data-atlas-path]');
+    target?.focus(focusOptions);
+    if (
+      target &&
+      (target.getBoundingClientRect().top < dialog.querySelector('.capline').getBoundingClientRect().bottom ||
+        target.getBoundingClientRect().bottom > dialog.getBoundingClientRect().bottom)
+    )
+      target.scrollIntoView({ block: 'center' });
+  }
   const kin = history.state?.kin;
   if (kin && view.id === kin.owner && !reader.hidden && !page) restoreKin(kin);
   if (previous && view.kings && !view.selectedKing) {
@@ -465,16 +501,13 @@ function setPanel(place, focusSwitch = false) {
 // Two equally short routes can go through different parents. Choose once
 // for an unordered pair so reversing a reading retraces the very same edges.
 function readingRoute(a, b) {
-  if (a <= b) return route(a, b);
-  const forward = route(b, a);
-  if (!forward) return null;
-  return forward.map(({ e }, i) => ({ e, id: i ? forward[i - 1].id : b })).reverse();
+  return a === b ? [] : selectedRoute(a, b, '')?.steps || null;
 }
 // The same indexed edge drives the names, the citation and both renderers.
 function pathReading() {
   if (!view.atlasPath || view.id || view.cam.chapter || (!view.atlas && view.mode !== '3d')) return null;
   const [a, b] = view.atlasPath;
-  const steps = readingRoute(a, b);
+  const steps = selectedRoute(a, b, view.pathVia)?.steps;
   if (!steps?.length) return null;
   const i = clamp(view.pathStep || 0, 0, steps.length - 1);
   const x = i ? steps[i - 1].id : a;
@@ -1127,8 +1160,6 @@ function relationNature(e) {
   if (e.kind === 'legal-parent') return 'Законное отцовство (не биологическое)';
   if (e.kind === 'spouse') return 'Супружеский союз';
   if (interpretation(e)) return 'Редакционное согласование перечней';
-  if (e.evidence.assertion === 'explicit-qualified-textual')
-    return 'Ступень родословного списка (может включать пропуски поколений)';
   if (e.evidence.assertion === 'explicit-genealogical-text')
     return 'Порядок имён в родословии. Возможны пропуски поколений.';
   return verified(e) ? 'Семейная связь по тексту Писания' : 'Основание связи ожидает сверки';
@@ -1488,7 +1519,10 @@ function modalOpen(label, html, type) {
   dialog.scrollTop = 0;
   dialog.querySelector('input,button[data-act=close]')?.focus(focusOptions);
 }
-function search(path = false, all = false, from = view.id || 'abram') {
+function search(path = false, all = false, from = view.id || 'abram', picker = null) {
+  const dates = new Map(research.dates.map((r) => [r[0], r.slice(1)]));
+  const choosing = Boolean(picker);
+
   const placeholder = path ? 'К кому провести путь?' : 'Имя или место Писания';
   let activeFilter = 'all';
   let showAll = all;
@@ -1498,46 +1532,50 @@ function search(path = false, all = false, from = view.id || 'abram') {
     people.filter((p) => index.get(p.id).some((t) => !verified(t.e))).map((p) => p.id),
   );
   modalOpen(
-    path ? 'Проследить родство' : all ? 'Указатель имён' : 'Поиск по родословию',
-    (path
-      ? '<div class="route-start">Отправная точка <button data-change="' +
-        from +
-        '">' +
-        title(from) +
-        ' ↕</button></div>' +
-        (from === 'abram'
-          ? '<div class="pathExamples"><span>Проследить путь</span><button data-tree-path="abram,jacob">До Иакова</button><button data-tree-path="abram,david">До Давида</button></div>'
-          : '')
-      : '<div class="filterPills" role="group" aria-label="Фильтр имён">' +
-        '<button data-filter="all" aria-pressed="' +
-        (activeFilter === 'all') +
-        '">Фолиант (' +
-        people.length +
-        ')</button>' +
-        '<button data-filter="royal" aria-pressed="false">Цари и пророки</button>' +
-        '<button data-filter="register" aria-pressed="false">Справочник (' +
-        register.length +
-        ')</button>' +
-        '<button data-filter="story" aria-pressed="false">Истории (' +
-        Object.keys(episodes).length +
-        ')</button>' +
-        '<button data-filter="gospel" aria-pressed="false">Евангелия (' +
-        gospelSet.size +
-        ')</button>' +
-        '<button data-filter="pending" aria-pressed="false">Без сверки (' +
-        pendingSet.size +
-        ')</button>' +
-        '</div>') +
+    picker?.heading || (path ? 'Проследить родство' : all ? 'Указатель имён' : 'Поиск по родословию'),
+    (choosing
+      ? '<div class="filterPills" role="group" aria-label="Список имён"><button data-filter="all" aria-pressed="true">Все имена</button><button data-filter="dated" aria-pressed="false">С датами</button></div>'
+      : path
+        ? '<div class="route-start">От кого <button data-change="' +
+          from +
+          '">' +
+          short(from) +
+          ' · изменить</button></div>' +
+          (from === 'abram'
+            ? '<div class="pathExamples"><span>Проследить путь</span><button data-tree-path="abram,jacob">До Иакова</button><button data-tree-path="abram,david">До Давида</button></div>'
+            : '')
+        : '<label class="searchScope"><span>Раздел</span><select aria-label="Где искать">' +
+          [
+            ['all', 'Книга родов · ' + people.length],
+            ['royal', 'Цари и пророки'],
+            ['register', 'Справочник · ' + register.length],
+            ['story', 'Истории · ' + Object.keys(episodes).length],
+            ['gospel', 'Евангелия · ' + gospelSet.size],
+            ['pending', 'Есть связи на сверке · ' + pendingSet.size],
+          ]
+            .map(([value, caption]) => '<option value="' + value + '">' + caption + '</option>')
+            .join('') +
+          '</select></label>') +
       '<input id="searchComboInput" type="search" role="combobox" aria-expanded="true" aria-controls="results" aria-label="' +
       placeholder +
       '" placeholder="' +
       placeholder +
-      '"><div id="results"></div>',
+      '" autocomplete="off" enterkeyhint="search"><div class="nameCount" role="status"></div><div id="results"></div>',
     path ? 'journey' : 'search',
   );
   const input = dialog.querySelector('#searchComboInput');
+  const container = input.parentElement;
+  const count = container.querySelector('.nameCount');
+  container.classList.add('nameFinder');
+  const panel = document.createElement('div');
+  panel.className = 'lookupBar';
+  container.prepend(panel);
+  const fromLabel = container.querySelector('.route-start');
+  if (fromLabel) panel.append(fromLabel);
+  panel.append(input);
   const matchFilter = (id) =>
     activeFilter === 'all' ||
+    (activeFilter === 'dated' && dates.has(id)) ||
     (activeFilter === 'story' && Boolean(episodes[id])) ||
     (activeFilter === 'gospel' && gospelSet.has(id)) ||
     (activeFilter === 'pending' && pendingSet.has(id));
@@ -1547,6 +1585,12 @@ function search(path = false, all = false, from = view.id || 'abram') {
     const list = $('#results');
     list.setAttribute('role', 'listbox');
     const qVal = input.value.trim();
+    container.scrollTop = 0;
+    count.hidden = true;
+    input.dataset.ambiguous = '';
+    const examples = dialog.querySelector('.pathExamples');
+    if (examples) examples.hidden = Boolean(qVal);
+
     if (!path && ['royal', 'register'].includes(activeFilter)) {
       const royal = activeFilter === 'royal';
       const q = normalize(qVal);
@@ -1590,14 +1634,22 @@ function search(path = false, all = false, from = view.id || 'abram') {
             ...new Set([...anchors, 'ruth', 'moses', 'mary', 'joseph_nt', 'aaron', 'judah', 'solomon']),
           ].filter((x) => !path || x !== from)
         : results.map((p) => p.id);
-    const heading = document.createElement('p');
-    heading.className = 'caps';
-    heading.setAttribute('role', 'presentation');
-    heading.textContent =
-      qVal || all || showAll || activeFilter !== 'all'
-        ? 'Имен в фолианте · ' + results.length
-        : 'Быстрый переход';
-    list.replaceChildren(heading);
+    const quick = !qVal && !all && !showAll && activeFilter === 'all';
+    if (choosing && !qVal && activeFilter === 'dated')
+      items.sort((a, b) => dates.get(a)[0] - dates.get(b)[0]);
+    else if (choosing && !qVal) items.sort((a, b) => book[a].name.ru.localeCompare(book[b].name.ru, 'ru'));
+    const direct = items.filter((id) => normalize(book[id].name.ru.split(' (')[0]) === normalize(qVal));
+    if (direct.length > 1) items.sort((a, b) => Number(direct.includes(b)) - Number(direct.includes(a)));
+    const ambiguous = direct.length > 1;
+    count.hidden = false;
+    const caption = ambiguous
+      ? 'Выберите нужное имя · ' + direct.length
+      : quick
+        ? 'Быстрый переход'
+        : 'Найдено · ' + items.length;
+    count.textContent = caption;
+    if (ambiguous) input.dataset.ambiguous = 'true';
+    list.replaceChildren();
     const fragment = document.createDocumentFragment();
     items.forEach((id, idx) => {
       const b = document.createElement('button');
@@ -1609,19 +1661,50 @@ function search(path = false, all = false, from = view.id || 'abram') {
         b.dataset.from = from;
         b.dataset.to = id;
       } else b.dataset.person = id;
-      const name = document.createElement('span'),
-        ref = document.createElement('small');
-      name.textContent = book[id].name.ru;
-      ref.textContent = homonymHint(id) || book[id].first;
-      b.append(name, ref);
-      b.insertAdjacentHTML('beforeend', icon('right', 16));
+      if (ambiguous && idx === direct.length) {
+        const more = document.createElement('p');
+        more.className = 'nameCount';
+        more.setAttribute('role', 'presentation');
+        more.textContent = 'Другие совпадения';
+        fragment.append(more);
+      }
+      const person = book[id],
+        hint = homonymHint(id);
+      const ref = /\d+:\d+/.test(hint) ? '' : person.first;
+      const date = dates.get(id);
+      const info = hint || person.name.altName || person.name.birthName || '';
+
+      const verse = lukeLocations.has(id) && hint === lukeLocations.get(id) ? hint.split(' · ')[0] : ref;
+      const context = verse && info.startsWith(verse + ' · ') ? info.slice(verse.length + 3) : info;
+      b.classList.add('nameEntry');
+      const detail = choosing && date ? date.filter((n) => n != null).join('–') + ' AM' : verse;
+      b.innerHTML =
+        '<span><b>' +
+        short(id) +
+        '</b>' +
+        (context ? '<small>' + escapeHTML(context) + '</small>' : '') +
+        '</span>' +
+        (detail ? '<em>' + escapeHTML(detail) + '</em>' : '') +
+        icon('right', 15);
+      if (choosing) {
+        b.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          picker.choose(id);
+        });
+      }
       fragment.append(b);
     });
-    if (!items.length && !fragment.querySelector('.entry'))
-      fragment.append('Совпадений нет. Попробуйте часть имени.');
+    if (!items.length) fragment.append('Совпадений нет. Попробуйте часть имени.');
     list.append(fragment);
   };
   input.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
+    if (e.key === 'Enter' && activeIdx < 0 && input.dataset.ambiguous) {
+      e.preventDefault();
+      e.stopPropagation();
+      count.textContent = 'Уточните имя или выберите строку стрелками';
+      return;
+    }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     const opts = [...dialog.querySelectorAll('#results .entry')];
     if (!opts.length) return;
@@ -1641,6 +1724,8 @@ function search(path = false, all = false, from = view.id || 'abram') {
     if (cur) {
       input.setAttribute('aria-activedescendant', cur.id);
       cur.scrollIntoView({ block: 'nearest' });
+      const overlap = panel.getBoundingClientRect().bottom + 4 - cur.getBoundingClientRect().top;
+      if (overlap > 0) container.scrollTop -= overlap;
     }
   });
   dialog.querySelectorAll('.filterPills button').forEach((btn) => {
@@ -1652,6 +1737,11 @@ function search(path = false, all = false, from = view.id || 'abram') {
         .forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       render();
     });
+  });
+  dialog.querySelector('.searchScope select')?.addEventListener('change', (ev) => {
+    activeFilter = ev.target.value;
+    showAll = true;
+    render();
   });
   input.addEventListener('input', render);
   render();
@@ -1750,61 +1840,17 @@ function describeKinship(a, b, path) {
   if (interp) notes.push('толкование');
   if (spouses) notes.push('супружество');
   if (path.some(({ e }) => !verified(e))) notes.push('есть связи на сверке');
+  if (
+    path.length === 2 &&
+    path[0].e.from === path[1].e.from &&
+    path.every(({ e }) => e.kind === 'parent' && ['Отец', 'Мать'].includes(label(e, e.from)))
+  ) {
+    const parent = path[0].e.from;
+    return (book[parent].gender === 'f' ? 'Общая мать · ' : 'Общий отец · ') + book[parent].name.ru;
+  }
   const summary =
     down && up ? 'Через разные ветви' : down ? 'Вниз по перечню' : up ? 'Вверх по перечню' : 'Семейная связь';
   return [summary, ...notes].join(' · ');
-}
-function pathway(a, b) {
-  const path = readingRoute(a, b);
-  if (!path) {
-    modalOpen('Разрыв в данных', '<p>Подтверждённый переход между семьями отсутствует.</p>', 'journey');
-    return;
-  }
-  const verifiedSteps = path.filter(({ e }) => verified(e)).length;
-  const summary = describeKinship(a, b, path);
-  modalOpen(
-    'Путь между именами',
-    '<div class="kinshipSummary">' +
-      escapeHTML(summary) +
-      '</div>' +
-      '<div class="kinStats"><span>Переходов: <b>' +
-      path.length +
-      '</b></span><span>Сверено: <b>' +
-      verifiedSteps +
-      '/' +
-      path.length +
-      '</b></span><button class="reverseBtn" data-from="' +
-      b +
-      '" data-to="' +
-      a +
-      '">Поменять направление ⇄</button></div>' +
-      '<p>Один из кратчайших путей в семейном графе. Пунктиром отмечены несверенные связи. Супружество и законное отцовство показаны отдельно. Порядок в перечне может пропускать поколения.</p>' +
-      personButton(a) +
-      path
-        .map(
-          ({ id, e }) =>
-            '<div class="step ' +
-            (!verified(e) ? 'dashed' : '') +
-            '"><b>' +
-            label(e, id) +
-            '</b> · ' +
-            evidence(e) +
-            proof(e) +
-            '</div>' +
-            personButton(id),
-        )
-        .join('') +
-      '<div class="tourActions"><button class="action" data-atlas-path="' +
-      a +
-      ',' +
-      b +
-      '">Показать в атласе</button><button class="action" data-tree-path="' +
-      a +
-      ',' +
-      b +
-      '">Показать в 3D-древе</button><button class="action" data-act="path">Другой путь</button></div>',
-    'journey',
-  );
 }
 // Both visual readings use the same textual positions as the spatial comparison.
 function recordsFromDavid() {
@@ -2536,15 +2582,21 @@ document.addEventListener('click', (ev) => {
   if (d.atlasPath) {
     const [pa, pb] = d.atlasPath.split(',');
     if (known(pa) && known(pb) && pa !== pb && route(pa, pb)) {
-      dialog.close();
-      move({ mode: '2d', id: null, ring: false, atlas: true, atlasThread: false, atlasPath: [pa, pb] });
+      move({
+        mode: '2d',
+        id: null,
+        ring: false,
+        atlas: true,
+        atlasThread: false,
+        atlasPath: [pa, pb],
+        pathVia: selectedRoute(pa, pb, d.choice)?.key || '',
+      });
     }
     return;
   }
   if (d.treePath) {
     const [pa, pb] = d.treePath.split(',');
     if (known(pa) && known(pb) && pa !== pb && route(pa, pb)) {
-      if (modal !== 'families') dialog.close();
       move({
         mode: '3d',
         id: null,
@@ -2553,29 +2605,33 @@ document.addEventListener('click', (ev) => {
         kings: false,
         selectedKing: null,
         atlasPath: [pa, pb],
+        pathVia: selectedRoute(pa, pb, d.choice)?.key || '',
         cam: { ...originalCam(), ...optimalPathCam(pa, pb) },
       });
     }
     return;
   }
-  if (d.to) return pathway(d.from, d.to);
-  if (d.change) {
-    search(false, true);
-    $('#modalHeading').textContent = 'От кого начать?';
-    $('#results').addEventListener('click', (event) => {
-      const name = event.target.closest('button')?.dataset.person;
-      if (name) {
-        event.stopPropagation();
-        search(true, false, name);
-      }
+  if (d.changeEnd) return search(true, false, d.changeEnd);
+  if (d.to)
+    return pathway(
+      d.from,
+      d.to,
+      d.choice ?? (view.atlasPath?.join(',') === d.from + ',' + d.to ? view.pathVia : ''),
+    );
+  if (d.change)
+    return search(false, true, null, {
+      heading: 'От кого начать?',
+      choose: (name) => search(true, false, name),
     });
-    return;
-  }
   if (d.run !== undefined) return openThread(+d.run);
 });
 // A restored chapter, branch or plate is a return target only while its dialog remains open.
 dialog.addEventListener('close', () => {
   const prior = history.state;
+  if (!dialog.open && prior?.fork) {
+    const { fork, ...rest } = prior;
+    history.replaceState(rest, '');
+  }
   if (!dialog.open && prior?.familyIndex) {
     const trigger = [...document.querySelectorAll('[data-act=families]')].find((el) => el.offsetWidth);
     trigger?.focus(focusOptions);

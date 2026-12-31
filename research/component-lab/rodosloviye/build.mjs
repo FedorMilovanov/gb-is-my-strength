@@ -193,13 +193,14 @@ const css = (
   '\n' +
   file('explore.css') +
   '\n' +
-  file('valley.css')
+  file('valley.css') + '\n' + file('kinship.css')
 ).replace(
   /url\((\w+\.webp)\)/g,
   (_, name) => 'url(data:image/webp;base64,' + readFileSync(join(dir, name)).toString('base64') + ')',
 );
 const js = [
   'model',
+  'kinship',
   'plates',
   'atlas',
   'kings',

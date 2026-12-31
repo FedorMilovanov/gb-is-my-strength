@@ -176,17 +176,21 @@ const occurrence = (line, id) => line.occurrences.find((o) => o.sourcePersonId =
 const known = (q) => people.find((p) => p.id === q || p.uid === q)?.id;
 const sequenceIds = (line) => line.occurrences.map((o) => o.sourcePersonId);
 const normalize = (q) => q.normalize('NFD').toLocaleLowerCase('ru').replaceAll('ё', 'е').replaceAll('ς', 'σ').replace(/\p{M}/gu, '').trim();
+// Luke's list runs from child to ancestor. Derive the location from the actual
+// occurrence, including when a neighbouring entry falls in the next verse.
+const lukeLocations = new Map();
+for (const [i,row] of sequences[1].occurrences.entries()){
+ const same=sequences[1].occurrences.filter(other=>other.name===row.name);
+ const next=sequences[1].occurrences[i+1];
+ if(same.length>1 && next && !anchors.includes(row.sourcePersonId))lukeLocations.set(row.sourcePersonId,row.ref+' · далее '+next.name);
+}
 const homonymHint = (id) => {
   const hints = {
     nahor_haran: 'брат Авраама',
     nahor_serug: 'дед Авраама',
     joseph: 'сын Иакова',
     joseph_nt: 'муж Марии',
-    joseph_lk: 'сын Иоанна (Лк 3:26)',
-    joseph_lk2: 'сын Ионама (Лк 3:30)',
     levi: 'сын Иакова',
-    levi_lk: 'сын Мелхия (Лк 3:24)',
-    levi_lk2: 'сын Симеона (Лк 3:29)',
     kenan_gen5: 'сын Еноса (Быт 5)',
     cainan_2: 'сын Арфаксада (Лк 3:36)',
     jacob: 'Израиль (Быт 32)',
@@ -205,40 +209,28 @@ const homonymHint = (id) => {
     eleazar_mt: 'в Мф 1:15',
     eliakim_mt: 'в Мф 1:13',
     eliakim_lk: 'в Лк 3:30',
-    matthat: 'в Лк 3:24',
-    matthat_lk2: 'в Лк 3:29',
-    melki_lk: 'в Лк 3:24',
-    melchi_lk2: 'в Лк 3:28',
-    mattathias_lk: 'в Лк 3:25',
-    mattathias2_lk: 'в Лк 3:26',
   };
-  return hints[id] || '';
+  return hints[id] || lukeLocations.get(id) || '';
 };
+const searchablePeople=people.map(p=>{
+ const n=p.name;
+ const primary=normalize(n.ru.split(' (')[0]);
+ const forms=[n.ru,n.altName,n.birthName,n.he,n.greek].filter(Boolean).map(normalize);
+ const context=normalize([homonymHint(p.id),p.ref,p.first,p.id].join(' '));
+ return {p,primary,forms,context,description:normalize(p.significance||'')};
+});
 function findPeople(query) {
-  const q = normalize(query);
-  const scored = people.map((p) => {
-    const n = normalize(p.name.ru);
-    const hint = normalize(homonymHint(p.id));
-    const sig = normalize(p.significance || '');
-    return [
-      n === q
-        ? 0
-        : n.startsWith(q)
-          ? 1
-          : normalize(
-                [n, hint, sig, p.name.he, p.name.greek, p.name.altName, p.name.birthName, p.ref, p.first, p.id].join(
-                  ' ',
-                ),
-              ).includes(q)
-            ? 2
-            : 3,
-      p,
-    ];
-  });
-  return scored
-    .filter(([score]) => score < 3)
-    .sort(([a], [b]) => a - b)
-    .map(([, p]) => p);
+ const q=normalize(query).replace(/\s+/g,' ');
+ if(!q)return people.slice();
+ const words=q.split(' ');
+ const score=({primary,forms,context,description})=>{
+  if(primary===q||forms.includes(q))return 0;
+  if(forms.some(name=>name.startsWith(q)))return 1;
+  const text=forms.join(' ')+' '+context;
+  if(words.every(w=>text.includes(w)))return 2;
+  return description.includes(q)?3:4;
+ };
+ return searchablePeople.map(item=>[score(item),item.p]).filter(([rank])=>rank<4).sort(([a],[b])=>a-b).map(([,p])=>p);
 }
 
 // Keep the textual order and source inflection visible even for people whose

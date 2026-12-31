@@ -106,10 +106,12 @@ const explore = (() => {
   function spread(left, right) {
     return `<div class="xSpread"><section class="xLeaf x-${now().d}">${left}</section><section class="xNotes" aria-label="Чтение и источники">${right}</section></div>`;
   }
-  const pathBtn = (a, b) =>
-    a && b && a !== b && route(a, b)
-      ? `<div class="xPair">${nav('path', a + ',' + b, 'Путь в 3D ' + icon('cube', 16))}${nav('path2', a + ',' + b, 'На схеме ' + icon('branch', 16))}</div>`
+  const pathBtn = (a, b) => {
+    const total = kinshipOptions(a, b).length;
+    return total
+      ? `<div class="xPair">${nav('path', a + ',' + b, 'Путь в 3D ' + icon('cube', 16))}${nav('path2', a + ',' + b, 'На схеме ' + icon('branch', 16))}<button class="forkMore" data-x="routes">${total === 1 ? 'Связи' : routeTotal(total)} ${icon('list', 15)}</button></div>`
       : '';
+  };
   const across = (id) =>
     `<div class="xLinks">${enterBtn(id)}${loc(id).length && now().d !== 'geo' ? nav('geo', id, 'Места') : ''}${now().d !== 'time' ? nav('time', id, 'Годы') : ''}${now().d !== 'mothers' && (book[id].gender === 'f' || maternal.some((e) => e.to === id)) ? nav('mothers', id, 'Матери') : ''}</div>`;
   function render() {
@@ -517,40 +519,19 @@ const explore = (() => {
     const t = now(),
       pair = [t.person, t.pair],
       active = lives(t.year);
-    const optionName = (id) => {
-      const n = book[id].name.ru;
-      const hint = homonymHint(id) || (people.some((p) => p.id !== id && p.name.ru === n) && book[id].first);
-      return hint ? n + ' — ' + hint : n;
-    };
-    const options = (key, titleText) => {
-      const current = t[key];
-      const datedIds = dates.map((d) => d[0]);
-      const others = people
-        .filter((p) => !datedIds.includes(p.id))
-        .sort((a, b) => a.name.ru.localeCompare(b.name.ru, 'ru'))
-        .map((p) => p.id);
-      const group = (txt, ids) =>
-        '<optgroup label="' +
-        txt +
-        '">' +
-        opt(
-          ids.map((id) => [id, id === current ? name(id) : optionName(id)]),
-          current,
-        ) +
-        '</optgroup>';
-      return (
-        '<label class="xSelect"><span>' +
-        titleText +
-        '</span><select data-x="' +
-        key +
-        '" aria-label="' +
-        titleText +
-        '">' +
-        group('Есть отметки на шкале', datedIds) +
-        group('Без дат · сравнить семьи', others) +
-        '</select></label>'
-      );
-    };
+    const options = (key, caption) =>
+      '<div class="xSelect"><span>' +
+      caption +
+      '</span><button aria-haspopup="dialog" class="namePick" data-x="pick" data-val="' +
+      key +
+      '" aria-label="' +
+      caption +
+      ' · ' +
+      title(t[key]) +
+      '. Выбрать имя">' +
+      short(t[key]) +
+      icon('search', 15) +
+      '</button></div>';
     const direct = pairReading(...pair);
     const left = `<div class="eraHead"><h2>Современники</h2><span>${dates.length} из ${people.length} имён на шкале</span></div>
       ${yearSlider(t)}
@@ -915,6 +896,17 @@ const explore = (() => {
       top = true;
     };
     switch (key) {
+      case 'pick':
+        return search(false, true, null, {
+          heading: value === 'person' ? 'Первое имя' : 'Второе имя',
+          choose: (id) => {
+            dialog.close();
+            if (id === t[value]) return;
+            change(value, id, el);
+          },
+        });
+      case 'routes':
+        return pathway(t.person, t.pair);
       case 'share':
         return share();
       case 'paper':
@@ -1025,6 +1017,10 @@ const explore = (() => {
     writePlace();
     displayGuide(top);
     if (top) return;
+    if (el?.dataset.x === 'pick') {
+      guide.querySelector('[data-x=pick][data-val="' + key + '"]')?.focus(focusOptions);
+      return;
+    }
     const b = [...guide.querySelectorAll('[data-x]')].find(
       (x) => x.dataset.x === key && x.tagName === old && (x.dataset.val === value || x.value === value),
     );
