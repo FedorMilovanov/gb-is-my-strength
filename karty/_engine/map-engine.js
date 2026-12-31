@@ -2552,7 +2552,9 @@ container.appendChild(panel);
             // Near a vertical edge a cluster can exhaust all six rows.
             // Retain the compact offsets for places. A waypoint may need
             // to reach across a second column to clear a longer caption.
-            const columns=item.g.dataset.screenAnchor==='waypoint'?[14,34,54]:[14];
+            // If all wider placements fail, try the native plate inset of
+            // 7px, still outside the 4px waypoint. All clearance checks apply.
+            const columns=item.g.dataset.screenAnchor==='waypoint'?[14,34,54,7]:[14];
             for(const dx of columns){
               for(const dy of [-20,20,-40,40,-60,60]){
                 for(const side of [1,-1]){

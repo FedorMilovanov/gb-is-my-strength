@@ -325,6 +325,34 @@ try {
     await context.close();
   }
 
+  // At the minimum supported width, a waypoint plate can miss the edge
+  // by a few pixels. Check the real painted names after entering overview.
+  {
+    const context = await createContext(browser, base, { viewport: { width: 320, height: 800 }, reducedMotion: 'reduce' });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    await page.evaluate(() => document.fonts.ready);
+    await page.selectOption('#area', { index: 0 });
+    await page.waitForTimeout(300);
+    const captions = await page.evaluate(() => {
+      const nodes = [...document.querySelectorAll('#me-waypoints text, #me-markers text')];
+      const frame = document.querySelector('#stage .me-canvas').getBoundingClientRect();
+      return ['Урук', 'Ниппур', 'Вавилон'].map(name => {
+        const node = nodes.find(n => n.textContent.trim() === name);
+        const box = node?.getBoundingClientRect();
+        const visible = box?.width > 0 && box.height > 0 &&
+          box.left >= frame.left && box.top >= frame.top && box.right <= frame.right && box.bottom <= frame.bottom &&
+          node.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}) && !node.closest('[data-label-declutter="hidden"]');
+        return { name, visible, box: box?.toJSON() };
+      });
+    });
+    const separate = captions.every((a, i) => a.visible && captions.slice(0, i).every(b =>
+      a.box.left >= b.box.right || b.box.left >= a.box.right ||
+      a.box.top >= b.box.bottom || b.box.top >= a.box.bottom));
+    check('320px overview retains three legible Euphrates captions', separate, JSON.stringify(captions));
+    check('Compact overview has no page errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
   // On narrow screens the journey ribbon reduces the canvas height during
   // an animated flight. Check the actual projected dot, not just the caption.
   for (const [width, height, reducedMotion] of [
