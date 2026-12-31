@@ -81,6 +81,16 @@ function readState() {
   const pathStep = atlasPath
     ? clamp((Number.parseInt(q.get('pathStep'), 10) || 1) - 1, 0, people.length - 1)
     : 0;
+  const pathVia = atlasPath ? selectedRoute(...atlasPath, q.get('via'))?.key || '' : '';
+  const along = atlasPath && readCompanion(atlasPath, pathVia, q.get('along'));
+  if (along && mode === '3d')
+    Object.assign(
+      cam,
+      weaveCamera(atlasPath[0], [
+        selectedRoute(...atlasPath, pathVia),
+        selectedRoute(...atlasPath, companionKey(along)),
+      ]),
+    );
   return {
     id: person,
     mode,
@@ -91,7 +101,9 @@ function readState() {
     kingsFilter,
     cam,
     atlasPath,
-    pathVia: atlasPath ? selectedRoute(...atlasPath, q.get('via'))?.key || '' : '',
+    pathVia,
+    along,
+    trackB: !!along && q.get('track') === 'b',
     pathStep,
     pathWide: Boolean(atlasPath && q.get('pathView') === 'tree' && route(...atlasPath).length > 1),
     depth: 0,
@@ -136,6 +148,8 @@ function writeState(push = false) {
     (view.atlas || view.mode === '3d') && view.atlasPath?.length === 2 ? view.atlasPath.join(',') : null,
   );
   set('via', (view.atlasPath && view.pathVia) || null);
+  set('along', view.along || null);
+  set('track', view.along && view.trackB ? 'b' : null);
   set('pathView', view.atlasPath && view.pathWide ? 'tree' : null);
   set('pathStep', view.atlasPath && view.pathStep ? String(view.pathStep + 1) : null);
   set('story', null);
@@ -207,7 +221,11 @@ function move(data, push = true) {
       '',
     );
   }
-  if (dialog.open && modal === 'journey' && push && dialog.querySelector('.forkReading')) {
+  if (
+    dialog.open &&
+    push &&
+    (modal === 'parallel' || (modal === 'journey' && dialog.querySelector('.forkReading')))
+  ) {
     const picked = dialog.querySelector('.forkGo [data-atlas-path]').dataset;
     history.replaceState(
       {
@@ -215,6 +233,11 @@ function move(data, push = true) {
         fork: {
           pair: picked.atlasPath.split(','),
           key: picked.choice,
+          along: picked.along,
+          trackB: picked.active === 'b',
+          openRefs: [...dialog.querySelectorAll('.weave .edgeReading')].flatMap((el, i) =>
+            el.open ? [i] : [],
+          ),
           step: Number(picked.atStep) || 0,
           expanded: !!dialog.querySelector('.trailAll[open]'),
           choices: dialog.querySelector('.trailChoices')?.open,
@@ -282,6 +305,10 @@ function move(data, push = true) {
     view.pathStep = 0;
     view.pathMap = false;
   }
+  if (!view.atlasPath || (data.atlasPath && push)) {
+    view.along = view.atlasPath && readCompanion(view.atlasPath, view.pathVia, data.along);
+    view.trackB = !!view.along && !!data.trackB;
+  }
   if (!view.atlasPath || (data.atlasPath && push && !data.pathWide)) view.pathWide = false;
   if (!view.atlas) view.atlasThread = false;
   writeState(push);
@@ -313,7 +340,12 @@ addEventListener('popstate', () => {
   draw(true, landing);
   const fork = history.state?.fork;
   if (fork) {
-    pathway(...fork.pair, fork.key, false, fork.step);
+    if (fork.along) {
+      weaveOpen(...fork.pair, fork.key, companionKey(fork.along), fork.step, fork.trackB);
+      dialog
+        .querySelectorAll('.weave .edgeReading')
+        .forEach((el, i) => (el.open = fork.openRefs.includes(i)));
+    } else pathway(...fork.pair, fork.key, false, fork.step);
     const all = dialog.querySelector('.trailAll');
     if (all) all.open = !!fork.expanded;
     const choices = dialog.querySelector('.trailChoices');
@@ -322,9 +354,11 @@ addEventListener('popstate', () => {
     const target = fork.target
       ? [
           ...dialog.querySelectorAll(
-            fork.fromPair || !fork.expanded
-              ? '.trailCursor [data-person], .forkReading:not(.trailReading) .forkTrail [data-person]'
-              : '.trailAll [data-person]',
+            fork.along
+              ? '.weaveEvidence [data-person]'
+              : fork.fromPair || !fork.expanded
+                ? '.trailCursor [data-person], .forkReading:not(.trailReading) .forkTrail [data-person]'
+                : '.trailAll [data-person]',
           ),
         ].find((el) => el.dataset.person === fork.target)
       : dialog.querySelector(fork.mode === '3d' ? '.forkGo [data-tree-path]' : '.forkGo [data-atlas-path]');
@@ -522,12 +556,15 @@ function readingRoute(a, b) {
 function pathReading() {
   if (!view.atlasPath || view.id || view.cam.chapter || (!view.atlas && view.mode !== '3d')) return null;
   const [a, b] = view.atlasPath;
-  const steps = selectedRoute(a, b, view.pathVia)?.steps;
+  const options = kinshipOptions(a, b);
+  const primary = options.find((p) => p.key === view.pathVia) || options[0];
+  const companion = view.along && options.find((p) => p.key === companionKey(view.along));
+  const steps = primary?.steps;
   if (!steps?.length) return null;
   const i = clamp(view.pathStep || 0, 0, steps.length - 1);
   const x = i ? steps[i - 1].id : a;
   const { id: y, e } = steps[i];
-  return { a, b, steps, i, x, y, e };
+  return { a, b, steps, i, x, y, e, primary, companion };
 }
 function passageHeader(r, updating = false) {
   const { a, b, steps, i, x, y, e } = r;
@@ -538,8 +575,9 @@ function passageHeader(r, updating = false) {
   return `<div class="passage">
  <div class="passHead">
  <button data-walk="reverse" aria-label="Поменять направление" title="Поменять направление">⇄</button>
- <h1><button data-from="${a}" data-to="${b}" title="Открыть все связи">${short(a)} → ${short(b)} ${icon('list', 14)}</button></h1>
+ <h1><button ${r.companion ? 'data-walk="compare"' : `data-from="${a}" data-to="${b}"`} title="${r.companion ? 'Сравнить пути' : 'Открыть все связи'}">${short(a)} → ${short(b)} ${r.companion ? weaveIcon() : icon('list', 14)}</button></h1>
  <button data-act="clear-atlas-path" aria-label="Закрыть путь">${icon('close', 17)}</button></div>
+ ${r.companion && !updating ? weaveTabs(r) : ''}
  <div class="passPair"><button data-walk="prev" aria-label="Предыдущая связь" ${i === 0 ? 'disabled' : ''}>${icon('prev', 19)}</button>
  ${link(x)}<span aria-hidden="true">${e.kind === 'spouse' ? '∞' : '→'}</span>${link(y)}
  <button data-walk="next" aria-label="Следующая связь" ${i === nr - 1 ? 'disabled' : ''}>${icon('next', 19)}</button></div>
@@ -548,6 +586,7 @@ function passageHeader(r, updating = false) {
  <button data-walk="proof" title="Основание связи">${witness ? escapeHTML(witness) + ' · ' : ''}${status(e)} ${icon('book', 14)}</button></div></div>`;
 }
 function passageLine(r) {
+  if (r.companion) return weaveLine(r);
   const row = (id) =>
     `<button data-person="${id}" class="linePerson">${portrait(id, 46)}<span><b>${short(id)}</b><small>${homonymHint(id) ? escapeHTML(homonymHint(id)) + ' · ' : ''}${reference(id)}</small></span><i lang="he" dir="rtl">${escapeHTML(book[id].name.he || '')}</i></button>`;
   const edges = r.steps
@@ -567,6 +606,7 @@ function passageLine(r) {
 function revealSegment(r) {
   const line = $('#lineage');
   if (!line || !line.offsetWidth) return;
+  if (r.companion) return weaveCenter(r, line);
   const edge = line.querySelector('[data-segment="' + r.i + '"]');
   if (!edge) return;
   for (const node of line.querySelectorAll('[aria-current]')) node.removeAttribute('aria-current');
@@ -589,12 +629,30 @@ function centerPair(r) {
   const [a, b] = ids.map((id) => lastAtlasOut.minimapNodes.find((n) => n.id === id));
   if (!a || !b) return;
   const { sw, sh } = atlasMetrics();
-  const fit = Math.min((sw - 24) / (Math.abs(a.x - b.x) + 132), (sh - 24) / (Math.abs(a.y - b.y) + 64), 1.5);
+  let fit = Math.min((sw - 24) / (Math.abs(a.x - b.x) + 132), (sh - 24) / (Math.abs(a.y - b.y) + 64), 1.5);
   const together = fit >= 0.88;
-  const destination = together ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : b;
+  let destination = together ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : b;
+  if (r.companion) {
+    // Include both sides when they fit at reading size. On a wide fork
+    // keep the current pair legible and leave the full lines in the rail.
+    const extra = trailPair(r.a, r.companion.steps, r.i);
+    const group = [a, b, ...lastAtlasOut.minimapNodes.filter((n) => [extra.x, extra.y].includes(n.id))];
+    const xs = group.map((n) => n.x),
+      ys = group.map((n) => n.y);
+    const minX = Math.min(...xs),
+      minY = Math.min(...ys),
+      maxX = Math.max(...xs),
+      maxY = Math.max(...ys);
+    const both = Math.min((sw - 24) / (maxX - minX + 132), (sh - 24) / (maxY - minY + 64), 1.5);
+    if (both >= 0.88) {
+      fit = both;
+      destination = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+    }
+  }
   stage.querySelectorAll('svg.atlas g[data-person]').forEach((node) => {
     const active = ids.includes(node.dataset.person);
     node.parentNode.classList.toggle('onPassage', active);
+    node.parentNode.classList.toggle('trackB', active && !!view.trackB);
     node.setAttribute('tabindex', node.dataset.person === r.y ? '0' : '-1');
   });
   view.cam = originalCam();
@@ -642,6 +700,10 @@ $('#mast').addEventListener('input', (event) => {
 function walkAction(action) {
   const r = pathReading();
   if (!r) return;
+  if (action === 'compare' && r.companion) {
+    const [left, right] = weaveOrder(r);
+    return weaveOpen(r.a, r.b, left.key, right.key, r.i, view.trackB);
+  }
   if (action === 'wide' && scene && r.steps.length > 1) {
     stopInertia();
     cancelAnimationFrame(camAnim);
@@ -683,7 +745,7 @@ function walkAction(action) {
       'journey',
     );
   if (action === 'reverse') {
-    move({ atlasPath: [r.b, r.a], pathStep: r.steps.length - 1 - r.i }, false);
+    move({ atlasPath: [r.b, r.a], pathStep: r.steps.length - 1 - r.i, cam: view.cam }, false);
     $('.passHead [data-walk]')?.focus(focusOptions);
     return;
   }
@@ -854,6 +916,8 @@ function draw(changed = false, landing = null) {
     atlasOut = renderFullAtlas(w || 1200, h || 700, id, view.atlasScroll ? 'scroll' : 'vertical', {
       thread: Boolean(view.atlasThread),
       pathIds: activePathIds,
+      companions:
+        passage?.companion && weaveOrder(passage).map((path) => [passage.a, ...path.steps.map((s) => s.id)]),
     });
   }
   lastAtlasOut = atlasOut;
@@ -971,7 +1035,16 @@ function draw(changed = false, landing = null) {
       theme,
       passage ? [passage.x, passage.y] : null,
       landing,
-      passage && { names: activePathIds, steps: passage.steps, wide: view.pathWide },
+      passage && {
+        names: activePathIds,
+        steps: passage.steps,
+        wide: view.pathWide,
+        trackB: view.trackB,
+        other: passage.companion && {
+          names: [passage.a, ...passage.companion.steps.map((s) => s.id)],
+          steps: passage.companion.steps,
+        },
+      },
     );
     dispose = scene.dispose;
     world = null;
@@ -2505,8 +2578,8 @@ document.addEventListener('click', (ev) => {
   const el = ev.target.closest('button,[role=button]');
   if (!el && scene && ev.target === stage && !clickOff) {
     const rect = stage.getBoundingClientRect();
-    const link = scene.pickLink(ev.clientX - rect.left, ev.clientY - rect.top);
-    if (link >= 0) return advancePath(link);
+    const hit = scene.pickRoute(ev.clientX - rect.left, ev.clientY - rect.top);
+    if (hit) return hit.other ? switchTrack(hit.index) : advancePath(hit.index);
     const person = scene.pick(ev.clientX - rect.left, ev.clientY - rect.top);
     if (person && person === fullFamily) return setPanel('split', true);
     if (person && person !== view.id) return move({ id: person, ring: false });
@@ -2515,8 +2588,17 @@ document.addEventListener('click', (ev) => {
   const d = el.dataset;
   if (d.segment !== undefined) {
     const r = pathReading();
+    if (r?.companion && d.lane && (d.lane === 'b') !== !!view.trackB) {
+      switchTrack(Number(d.segment));
+      $('#lineage [aria-current=step]')?.focus(focusOptions);
+      return;
+    }
     if (r?.i === Number(d.segment)) return walkAction('proof');
     if (r) return advancePath(Number(d.segment));
+  }
+  if (d.track) {
+    if ((d.track === 'b') !== !!view.trackB) switchTrack(pathReading().i, true);
+    return;
   }
   if (d.walk) return walkAction(d.walk);
   if (d.matron) return begin('explore', true, null, { d: 'mothers', person: d.from });
@@ -2578,7 +2660,18 @@ document.addEventListener('click', (ev) => {
         : filterChronicle('all');
     }
     if (pathReading()) {
-      if (d.mode !== view.mode) move({ mode: d.mode, atlas: d.mode === '2d', atlasThread: false }, false);
+      if (d.mode !== view.mode)
+        move(
+          {
+            mode: d.mode,
+            atlas: d.mode === '2d',
+            atlasThread: false,
+            ...(view.along && d.mode === '3d'
+              ? { cam: { ...originalCam(), ...weaveCamera(view.atlasPath[0], weaveOrder(pathReading())) } }
+              : {}),
+          },
+          false,
+        );
       return;
     }
     if (d.mode !== view.mode || view.kings || view.atlas)
@@ -2631,6 +2724,9 @@ document.addEventListener('click', (ev) => {
       selectedKing: null,
     });
   }
+  const trackB = d.active === 'b' && !!d.along;
+  const along = trackB ? d.choice || 'first' : d.along;
+  const choice = trackB ? companionKey(d.along) : d.choice;
   if (d.atlasPath) {
     const [pa, pb] = d.atlasPath.split(',');
     if (known(pa) && known(pb) && pa !== pb && route(pa, pb)) {
@@ -2641,7 +2737,10 @@ document.addEventListener('click', (ev) => {
         atlas: true,
         atlasThread: false,
         atlasPath: [pa, pb],
-        pathVia: selectedRoute(pa, pb, d.choice)?.key || '',
+        along,
+        trackB,
+        pathWide: !!d.along,
+        pathVia: selectedRoute(pa, pb, choice)?.key || '',
         ...(d.atStep !== undefined ? { pathStep: Number(d.atStep), pathMap: false } : {}),
       });
     }
@@ -2658,12 +2757,19 @@ document.addEventListener('click', (ev) => {
         kings: false,
         selectedKing: null,
         atlasPath: [pa, pb],
-        pathVia: selectedRoute(pa, pb, d.choice)?.key || '',
+        along,
+        trackB,
+        pathVia: selectedRoute(pa, pb, choice)?.key || '',
         ...(d.atStep !== undefined ? { pathStep: Number(d.atStep), pathMap: false } : {}),
-        pathWide: Boolean(
-          view.pathWide && view.atlasPath?.join(',') === d.treePath && d.atStep !== undefined,
-        ),
-        cam: { ...originalCam(), ...optimalPathCam(pa, pb) },
+        pathWide:
+          !!d.along ||
+          Boolean(view.pathWide && view.atlasPath?.join(',') === d.treePath && d.atStep !== undefined),
+        cam: {
+          ...originalCam(),
+          ...(d.along
+            ? weaveCamera(pa, [selectedRoute(pa, pb, d.choice), selectedRoute(pa, pb, companionKey(d.along))])
+            : optimalPathCam(pa, pb)),
+        },
       });
     }
     return;

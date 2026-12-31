@@ -417,7 +417,18 @@ function renderFullAtlas(w, h, focusId = null, orientation = 'vertical', opts = 
   const horiz = orientation === 'scroll';
 
   const pathList = Array.isArray(opts.pathIds) && opts.pathIds.length ? opts.pathIds : null;
-  const pathSet = pathList ? new Set(pathList) : null;
+  const pathSet = pathList ? new Set(opts.companions?.flat() || pathList) : null;
+  // Colour only the actual edges in the two ordered lists. Testing both
+  // endpoints for membership would also colour shortcuts across the fork.
+  const rails = opts.companions?.map(ids => ({
+    nodes: new Set(ids),
+    links: new Set(ids.slice(1).flatMap((id, i) => [id + '->' + ids[i], ids[i] + '->' + id])),
+  }));
+  function railTone(matches) {
+    if (!rails) return null;
+    const [a, b] = rails.map(matches);
+    return a && b ? 'var(--gold)' : a ? 'var(--green)' : b ? 'var(--wine)' : null;
+  }
   const pathEdges = new Set();
   if (pathList && pathList.length > 1) {
     for (let i = 0; i < pathList.length - 1; i++) {
@@ -518,8 +529,10 @@ function renderFullAtlas(w, h, focusId = null, orientation = 'vertical', opts = 
   const polyPaths = [];
   for (const e of hyperEdges) {
     if (e.kind !== 'spouse') continue;
-    const selected = pathEdges.has(e.from + '->' + e.to);
-    const stroke = selected ? wine : blue;
+    const key = e.from + '->' + e.to;
+    const tone = railTone(rail => rail.links.has(key));
+    const selected = tone || pathEdges.has(key);
+    const stroke = tone || (selected ? wine : blue);
     const style = connection(e.from, e.to) + (selected ? ' messianic' : focusMode ? ' dim' : '');
     const a = coords.get(e.from),
       b = coords.get(e.to);
@@ -663,11 +676,12 @@ function renderFullAtlas(w, h, focusId = null, orientation = 'vertical', opts = 
       }
     }
     polyPaths.push(pts);
-    const onPath = sources.some((link) => pathEdges.has(link.from + '->' + link.to));
+    const forkTone = railTone(rail => sources.some(link => rail.links.has(link.from + '->' + link.to)));
+    const onPath = forkTone || sources.some((link) => pathEdges.has(link.from + '->' + link.to));
     const onThread = onPath || (threadOn && sources.some((link) =>
       messianicNodes.has(link.from) && messianicNodes.has(link.to)));
     const edgeCls = (shape ? shape + ' ' : '') + (focusMode ? (onThread ? 'messianic' : 'dim') : '');
-    const edgeTone = onPath ? wine : onThread ? gold : tone;
+    const edgeTone = forkTone || (onPath ? wine : onThread ? gold : tone);
     if (!focusMode || onThread) wires += [...crossings].join('');
     wires += line(d, edgeTone, edgeCls.trim());
 
@@ -695,7 +709,8 @@ function renderFullAtlas(w, h, focusId = null, orientation = 'vertical', opts = 
     const isFocus = focusId === id || id === pathStart || id === pathEnd;
     const isAnchor = anchors.includes(id);
     const inThread = pathSet ? pathSet.has(id) : !threadOn || messianicNodes.has(id);
-    const c = isFocus ? wine : isAnchor || (focusMode && inThread) ? 'var(--gold)' : p.gender === 'f' ? green : 'var(--ink)';
+    const forkTone = railTone(rail => rail.nodes.has(id));
+    const c = forkTone || (isFocus ? wine : isAnchor || (focusMode && inThread) ? 'var(--gold)' : p.gender === 'f' ? green : 'var(--ink)');
     const lbl = short(id);
     const subText = id.startsWith('nahor_') ? escapeHTML(homonymHint(id)) : reference(id);
     minimapNodes.push({ id, x: pt.x, y: pt.y, anchor: isAnchor, inThread });
@@ -712,7 +727,7 @@ function renderFullAtlas(w, h, focusId = null, orientation = 'vertical', opts = 
       '" height="' +
       cardH +
       '" rx="5" fill="var(--header)" stroke="' +
-      (isFocus ? 'var(--wine)' : focusMode && inThread ? 'var(--gold)' : isAnchor ? 'var(--gold)' : 'var(--rule)') +
+      (forkTone || (isFocus ? 'var(--wine)' : focusMode && inThread ? 'var(--gold)' : isAnchor ? 'var(--gold)' : 'var(--rule)')) +
       '" stroke-width="' +
       (isFocus ? '2.2' : focusMode && inThread ? '1.9' : isAnchor ? '1.5' : '1') +
       '"/>' +

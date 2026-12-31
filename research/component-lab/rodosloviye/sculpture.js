@@ -2617,11 +2617,22 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
 
   // Retain every real bend in the selected route. The context overlay follows
   // the same 3D joints as the gold cord, without the shader's 16-point limit.
-  const pathPoints = reading?.names.map((name) => model.points.find((m) => m.name === name)?.p);
-  const links =
-    pathPoints?.length > 2 && pathPoints.every(Boolean)
-      ? reading.steps.map(({ e }, j) => sampleCord([...pathPoints[j], ...pathPoints[j + 1]], 2))
-      : null;
+  // The paths reuse the same joints and camera. Only the overlay changes
+  // when the reader selects another line. Curves are sampled once per scene.
+  function projectablePath(path) {
+    if (!path || path.names.length < 3) return null;
+    const points = path.names.map((name) => model.points.find((m) => m.name === name)?.p);
+    if (!points.every(Boolean)) return null;
+    return {
+      ...path,
+      points,
+      curves: path.steps.map((_, j) => sampleCord([...points[j], ...points[j + 1]], 2)),
+    };
+  }
+  let primary = projectablePath(reading),
+    alternate = projectablePath(reading?.other),
+    trackB = reading?.trackB;
+  const links = primary?.curves;
   let wide = !!(links && reading.wide);
   let frame = wide ? 1 : 0,
     frameAnim = 0;
@@ -2660,11 +2671,11 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
   }
   // Pick against the actual projected curves, also after rotation and zoom.
   let onScreen = [];
-  function pickLink(x, y) {
-    if (!wide) return -1;
+  function pickRoute(x, y) {
+    if (!wide) return null;
     let best = tiny ? 14 : 9,
-      index = -1;
-    onScreen.forEach((pts, j) => {
+      hit = null;
+    onScreen.forEach(({ pts, index, other }) => {
       for (let k = 1; k < pts.length; k++) {
         const a = pts[k - 1],
           b = pts[k];
@@ -2674,42 +2685,63 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
         const dist = Math.hypot(x - a.x - u * dx, y - a.y - u * dy);
         if (dist < best) {
           best = dist;
-          index = j;
+          hit = { index, other };
         }
       }
     });
-    return index;
+    return hit;
   }
+  function pickLink(x, y) {
+    return pickRoute(x, y)?.index ?? -1;
+  }
+  const routeTints = ['#96f1de', '#ffae96'];
   function contextInk(project, at) {
-    const routeColor = dark ? '#96f1de' : '#82eed8';
-    const ink = ['<g class="routeTrace" fill="none" stroke-linecap="round" stroke-linejoin="round">'];
-    const beads = [];
-    links.forEach((curve, j) => {
-      const points = curve.map(project);
-      const pt = points[0];
-      // The diadem already occupies the summit, including the last joint.
-      if (model.summit && reading.names[j] === 'jesus') points.splice(0, 2);
-      if (model.summit && reading.names[j + 1] === 'jesus') points.splice(-2);
-      onScreen[j] = points;
-      if (j === at) {
-        const center = points[Math.floor(points.length / 2)];
-        const r = tiny ? 19 : 27;
-        ink.push(`<circle class="activeGlow" cx="${center.x}" cy="${center.y}" r="${r}" fill="url(#halo)"/>`);
-      }
-      if (j !== at) {
-        const line = points
-          .map(({ x, y }, k) => (k ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1))
-          .join(' ');
-        const dash = verified(reading.steps[j].e) ? '' : ' stroke-dasharray="4.5 4"';
-        ink.push(
-          `<g data-link="${j}"${dash}><path d="${line}" stroke="#05272b" stroke-width="4" opacity=".8"/><path d="${line}" stroke="${routeColor}" stroke-width="1.95"/></g>`,
+    onScreen = [];
+    const ink = ['<g class="routeTrace" fill="none" stroke-linecap="round" stroke-linejoin="round">'],
+      beads = [];
+    function trace(branch, other) {
+      branch.curves.forEach((curve, j) => {
+        const shared = alternate && primary.steps[j].e === alternate.steps[j].e;
+        if (other && shared) return;
+        const tint = shared ? '#fff3cd' : routeTints[Number(other !== !!trackB)];
+        const pts = curve.map(project);
+        const pt = pts[0];
+        const fromCrown = model.summit && branch.names[j] === 'jesus',
+          toCrown = model.summit && branch.names[j + 1] === 'jesus';
+        if (fromCrown) pts.splice(0, 2);
+        if (toCrown) pts.splice(-2);
+        onScreen.push({ pts, index: j, other });
+        if (!other && j === at) {
+          const center = pts[Math.floor(pts.length / 2)];
+          ink.push(
+            `<circle class="activeGlow" cx="${center.x}" cy="${center.y}" r="${tiny ? 19 : 27}" fill="url(#halo)"/>`,
+          );
+        }
+        if (other || j !== at || fromCrown || toCrown) {
+          const line = pts
+            .map(({ x, y }, k) => (k ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1))
+            .join(' ');
+          const dash = verified(branch.steps[j].e) ? '' : ' stroke-dasharray="4.5 4"';
+          const width = other && j === at ? 2.85 : 1.95;
+          ink.push(
+            `<g ${other ? 'data-alt-link' : 'data-link'}="${j}"${dash}><path d="${line}" stroke="#05272b" stroke-width="${width + 2.1}" opacity=".85"/><path d="${line}" stroke="${tint}" stroke-width="${width}"/></g>`,
+          );
+        }
+        if (
+          j === 0 ||
+          j === at ||
+          j === at + 1 ||
+          fromCrown ||
+          (other && branch.names[j] === primary.names[j])
+        )
+          return;
+        beads.push(
+          `<circle cx="${pt.x}" cy="${pt.y}" r="2.6" fill="${tint}" stroke="#103d39" stroke-width="1.2"/>`,
         );
-      }
-      if (j === 0 || j === at || j === at + 1 || (model.summit && reading.names[j] === 'jesus')) return;
-      beads.push(
-        `<circle cx="${pt.x}" cy="${pt.y}" r="2.6" fill="${routeColor}" stroke="#103d39" stroke-width="1.2"/>`,
-      );
-    });
+      });
+    }
+    trace(primary, false);
+    if (alternate) trace(alternate, true);
     return ink.join('') + beads.join('') + '</g>';
   }
   if (id) {
@@ -3067,17 +3099,21 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
       const k = scale / (1 - qz / 23);
       return { x: ox + (x * ca - z * sa) * k, y: oy - (sy * ct - depth * st) * k, z: qz };
     }
-    const routeIndex = frame > 0 && reading ? reading.names.indexOf(pathIds[0]) : -1;
-    const onTree = routeIndex >= 0 && reading.names[routeIndex + 1] === pathIds[1];
-    const ends = onTree ? [reading.names[0], reading.names.at(-1)] : [];
+    const routeIndex = frame > 0 && primary ? primary.names.indexOf(pathIds[0]) : -1;
+    const onTree = routeIndex >= 0 && primary.names[routeIndex + 1] === pathIds[1];
+    const companionNames =
+      onTree && alternate
+        ? alternate.names.slice(routeIndex, routeIndex + 2).filter((name) => !pathIds.includes(name))
+        : [];
+    const ends = onTree ? [primary.names[0], primary.names.at(-1), ...companionNames] : [];
     const baseScale = scale,
       baseX = ox,
       baseY = oy;
     if (onTree) {
-      const points = pathPoints.map(project);
+      const points = primary.points.concat(alternate?.points || []).map(project);
       // Include the summit even when the path ends on a lower bough.
       const apex = model.points.find((m) => m.name === 'jesus');
-      if (apex && usableH > 280 && pathPoints.length > 4) {
+      if (apex && usableH > 280 && primary.points.length > 4) {
         points.push(project(apex.p));
         for (const [, ground] of model.mounds) {
           // Include the near edge of the rotating foot in the vertical fit.
@@ -3090,7 +3126,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
       const wPath = Math.max(...xs) - Math.min(...xs),
         hPath = Math.max(...ys) - Math.min(...ys);
       const fit = Math.min(
-        tiny ? 1.3 : 1.17,
+        alternate && primary.points.length <= 5 ? (tiny ? 2.36 : 1.75) : tiny ? 1.3 : 1.17,
         (Math.max(100, stageWidth - (tiny ? 72 : 164)) * c.z) / Math.max(1, wPath),
         (Math.max(78, usableH - (usableH < 280 ? 68 : tiny ? 85 : 123)) * c.z) / Math.max(1, hPath),
       );
@@ -3309,6 +3345,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
       const endpoint = ends.includes(m.name) && !pathIds.includes(m.name);
       if (pathIds) {
         el.classList.toggle('routeEnd', endpoint);
+        el.classList.toggle('routeOther', companionNames.includes(m.name));
+        el.classList.toggle('routeCoral', companionNames.includes(m.name) && !trackB);
         const pos = pathIds.indexOf(m.name);
         el.classList.toggle('pathName', pos >= 0);
         if (pos < 0 && !endpoint) {
@@ -3423,7 +3461,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
         [-side, 1.5],
         [side * 1.45, -0.35],
         [side * 1.45, 0.35],
-        ...(highlights.includes(m.name) || id ? spread : []),
+        ...(highlights.includes(m.name) || id || endpoint ? spread : []),
         ...(id || highlights.includes(m.name)
           ? [
               [0, -1.85],
@@ -3461,7 +3499,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
             (q, k) =>
               k !== i &&
               (temporal || pathIds
-                ? highlights.includes(sorted[k].name)
+                ? highlights.includes(sorted[k].name) || ends.includes(sorted[k].name)
                 : sorted[k].rank >= m.rank || (tier && sorted[k].arm)) &&
               Math.abs(q.x - x) < bw * 0.5 + 2 &&
               Math.abs(q.y - y) < bh * 0.5 + 2,
@@ -3500,7 +3538,8 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
 
       if (summit) continue;
       if (endpoint) {
-        marks += `<path d="M${p.x} ${p.y}L${end.x} ${end.y}" stroke="#092e31" stroke-width="3"/><path d="M${p.x} ${p.y}L${end.x} ${end.y}" stroke="#91ead8" stroke-width="1.5"/><circle cx="${p.x}" cy="${p.y}" r="4" fill="#91ead8" stroke="#092e31" stroke-width="1.4"/>`;
+        const color = companionNames.includes(m.name) ? routeTints[trackB ? 0 : 1] : '#91ead8';
+        marks += `<path d="M${p.x} ${p.y}L${end.x} ${end.y}" stroke="#092e31" stroke-width="3"/><path d="M${p.x} ${p.y}L${end.x} ${end.y}" stroke="${color}" stroke-width="1.5"/><circle cx="${p.x}" cy="${p.y}" r="4" fill="${color}" stroke="#092e31" stroke-width="1.4"/>`;
         continue;
       }
       if (pathIds) {
@@ -3684,6 +3723,13 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
       paintNow();
     },
     pickLink,
+    pickRoute,
+    swapPaths() {
+      if (alternate) {
+        [primary, alternate] = [alternate, primary];
+        trackB = !trackB;
+      }
+    },
     setPathWide(value) {
       if (links) switchFrame(value);
     },
@@ -3711,6 +3757,51 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
       gl.destroy();
     },
   };
+}
+// Small family loops can fold flat in a frontal view. Select an oblique
+// view that separates the two sides at the fork without moving any joint.
+function weaveCamera(start, paths) {
+  if (paths[0].steps.length > 4) return { yaw: 0.14, tilt: 0.14 };
+  const points = groveCached(null, 0, '').model.points;
+  const ids = [...new Set([start, ...paths.flatMap((p) => p.steps.map((s) => s.id))])];
+  const coords = ids.map((id) => points.find((m) => m.name === id).p);
+  const segments = paths.flatMap((path) =>
+    path.steps.map((s, i) => [ids.indexOf(i ? path.steps[i - 1].id : start), ids.indexOf(s.id)]),
+  );
+  let pose,
+    best = -Infinity;
+  for (let k = 0; k < 32; k++) {
+    const yaw = (k * Math.PI) / 16,
+      ca = Math.cos(yaw),
+      sa = Math.sin(yaw);
+    for (const tilt of [0.18, 0.36, 0.56, 0.74]) {
+      const near = coords.map(([x, y, z]) => z * ca + x * sa);
+      const screen = coords.map(([x, y, z], i) => [
+        x * ca - z * sa,
+        y * Math.cos(tilt) - near[i] * Math.sin(tilt),
+      ]);
+      let score = (near.reduce((a, b) => a + b, 0) / near.length) * 0.15 - tilt * 0.55;
+      for (let j = 0; j < screen.length; j++) {
+        const [x, y] = screen[j];
+        for (let l = 0; l < j; l++)
+          score += Math.log(Math.max(0.04, Math.hypot(x - screen[l][0], y - screen[l][1])));
+      }
+      // Penalise projected crossings, never edit the relationship graph.
+      const area = ([x, y], [u, v], [p, q]) => (u - x) * (q - y) - (v - y) * (p - x);
+      for (let j = 0; j < segments.length; j++) {
+        const [a, b] = segments[j].map((k) => screen[k]);
+        for (let l = 0; l < j; l++) {
+          const [c, d] = segments[l].map((k) => screen[k]);
+          if (area(a, b, c) * area(a, b, d) < 0 && area(c, d, a) * area(c, d, b) < 0) score -= 4;
+        }
+      }
+      if (score > best) {
+        best = score;
+        pose = { yaw, tilt };
+      }
+    }
+  }
+  return pose;
 }
 function optimalPathCam(pa, pb) {
   const yaw = optimalPathYaw(pa, pb);

@@ -1,0 +1,604 @@
+/* A short reader and an aligned, two-column apparatus for the same graph. */
+.comparePaths,
+.weaveBack,
+.weaveHead button,
+.weaveNav button,
+.weaveNav label,
+.weaveChoice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  font: 600 14px var(--ui);
+  color: var(--green);
+}
+.comparePaths {
+  margin-left: auto;
+}
+dialog.parallel {
+  max-width: min(95vw, 1050px);
+  max-height: 94dvh;
+  padding-inline: clamp(12px, 2.1vw, 28px);
+  padding-bottom: 18px;
+}
+.parallel .capline {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.parallel .capline h2 {
+  font-size: 28px;
+}
+.weave {
+  font: 500 13px/1.35 var(--ui);
+  overflow-wrap: anywhere;
+  --alt: var(--wine);
+}
+.weaveLeft,
+.weaveRight {
+  min-width: 0;
+  scroll-margin-top: 60px;
+}
+.weaveHead,
+.weaveNav,
+.weaveStatus,
+.weaveKey,
+.weaveEvidence > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.weaveHead {
+  justify-content: space-between;
+  font: 600 22px/1.2 var(--serif);
+  margin-bottom: 4px;
+}
+.weaveHead button,
+.weaveNav button {
+  min-width: 44px;
+  background: var(--shade);
+  border-radius: 8px;
+}
+.weaveHead button {
+  font-size: 21px;
+  background: none;
+}
+.weaveNav {
+  justify-content: space-between;
+  color: var(--green);
+}
+.weaveNav label {
+  font-size: 17px;
+}
+.weaveChoice,
+.weaveNav label {
+  position: relative;
+}
+.weave select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.weave :has(> select:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.weaveRoutes,
+.weaveProof,
+.weaveFork {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+.weaveRoute,
+.weaveEvidence,
+.weaveFork span {
+  --accent: var(--green);
+  min-width: 0;
+}
+.weaveRoute:nth-child(2),
+.weaveEvidence:nth-child(2),
+.weaveFork span:nth-child(2) {
+  --accent: var(--alt);
+}
+.weaveRoute {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  align-items: stretch;
+}
+.weaveChoice {
+  flex: 1;
+  font: 600 16px/1.3 var(--serif);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 4px;
+}
+.weaveChoice:has(select) {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.weaveChoice svg {
+  transform: rotate(90deg);
+}
+.weaveTicks {
+  display: flex;
+  height: 8px;
+  gap: 1px;
+  margin: 9px 0 4px;
+  position: relative;
+}
+.weaveTicks i {
+  flex: 1;
+  background: var(--accent);
+  position: relative;
+}
+.weaveTicks .waiting {
+  background: repeating-linear-gradient(-55deg, var(--accent) 0 1px, transparent 1px 3px);
+  opacity: 0.64;
+}
+.weaveTicks .here {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  opacity: 1;
+}
+.weaveRoute small,
+.weaveKey,
+.weaveStatus,
+.weaveEvidence small {
+  font: 500 12px/1.3 var(--ui);
+  color: var(--muted);
+}
+.weaveChart {
+  margin: 10px 0 6px;
+}
+.weaveJoint {
+  text-align: center;
+  font: 600 19px/1.2 var(--serif);
+  padding: 2px;
+}
+.weaveFork,
+.weaveCommon {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  border-radius: 8px;
+  padding: 0;
+  min-height: 44px;
+  column-gap: 0;
+  color: var(--muted);
+}
+.weaveFork[aria-pressed='true'],
+.weaveCommon[aria-pressed='true'] {
+  background: var(--shade);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.weaveFork:hover,
+.weaveCommon:hover {
+  background: var(--lift);
+}
+.weaveFork span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 4px;
+  color: var(--accent);
+  font: 500 17px/1.2 var(--serif);
+}
+.weaveFork i {
+  height: 13px;
+  border-left: 1.75px solid currentColor;
+  margin-block: 3px;
+}
+.weaveFork i.pending {
+  border-left-style: dashed;
+}
+.weaveFork b {
+  font-weight: 500;
+}
+.weaveFork b.here {
+  font-weight: 700;
+}
+.weaveJoint small,
+.weaveFork small {
+  font: 500 12px var(--ui);
+  color: var(--muted);
+  display: block;
+  text-align: center;
+}
+.weaveJoint small {
+  margin-top: 2px;
+}
+.weaveFork small {
+  margin: 3px auto;
+}
+
+.weaveFork svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 17px;
+  z-index: -1;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.weaveFork svg:last-child {
+  top: auto;
+  bottom: 0;
+  transform: scaleY(-1);
+}
+\n.weaveCommon {
+  font: 500 12px var(--ui);
+}
+.weaveCommon:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1.5px solid var(--gold);
+  z-index: -1;
+}
+.weaveCommon span {
+  padding: 3px 8px;
+  background: var(--header);
+  border-radius: 4px;
+}
+.weaveKey {
+  gap: 20px;
+  padding: 8px 0;
+}
+.weaveKey span:before {
+  content: '';
+  display: inline-block;
+  width: 19px;
+  border-top: 2px solid currentColor;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.weaveKey span + span:before {
+  border-top-style: dashed;
+}
+.weaveStatus {
+  margin: 4px 0 12px;
+}
+.weave .forkGo button {
+  font-size: 14px;
+  padding: 4px 2px;
+}
+.weave .forkGo button:last-child {
+  flex: 1.35;
+}
+.weaveProof {
+  margin-top: 16px;
+}
+.weaveEvidence {
+  border-top: 2px solid var(--accent);
+  padding: 8px 0 0;
+  color: var(--muted);
+  font: 400 13px/1.5 var(--ui);
+}
+.weaveEvidence:only-child {
+  grid-column: 1/-1;
+}
+.weaveEvidence > div:first-child {
+  color: var(--accent);
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 8px;
+}
+.weaveEvidence button {
+  min-height: 44px;
+  font: 600 19px/1.2 var(--serif);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  color: inherit;
+}
+.weaveEvidence small {
+  display: block;
+}
+.weaveEvidence > div:first-child span {
+  transform: rotate(90deg);
+  font: 16px/1 var(--ui);
+}
+.weaveEvidence .relBasis {
+  color: var(--muted);
+  font: 400 13px/1.45 var(--ui);
+}
+\n.weaveEvidence > span {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.weaveEvidence .edgeReading blockquote {
+  padding: 8px;
+}
+.weaveEvidence .edgeReading p {
+  font: 400 15px/1.52 var(--serif);
+}
+@media (min-width: 825px), (min-width: 620px) and (max-height: 520px) {
+  .weave {
+    display: grid;
+    grid-template-columns: 1fr 1.07fr;
+    gap: clamp(14px, 2vw, 26px);
+    padding-top: 14px;
+    align-items: start;
+  }
+  .weaveRight {
+    border-left: 1px solid var(--rule);
+    padding-left: clamp(14px, 2vw, 26px);
+  }
+}
+@media (min-width: 825px) and (min-height: 750px) {
+  .weaveLeft,
+  .weaveRight {
+    position: sticky;
+    top: 74px;
+  }
+  .weaveFork span {
+    padding: 24px 6px;
+    font-size: 20px;
+  }
+  \n .weaveFork svg {
+    height: 21px;
+  }
+  .weaveJoint {
+    font-size: 21px;
+  }
+}
+@media (max-width: 824px) and (min-height: 521px), (max-width: 619px) {
+  dialog.parallel {
+    max-width: min(95vw, 520px);
+  }
+  .weaveRight {
+    padding-top: 9px;
+    border-top: 1px solid var(--rule);
+  }
+}
+@media (max-width: 520px), (max-height: 520px) {
+  .journey:has(.comparePaths) .capline,
+  .parallel .capline {
+    padding: 3px 0;
+    gap: 4px;
+  }
+  .journey:has(.comparePaths) .capline h2 {
+    font-size: clamp(19px, 6.1vw, 26px);
+  }
+  .journey:has(.comparePaths) {
+    padding-inline: 13px;
+  }
+  .comparePaths {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .weaveChoice,
+  .weaveFork span {
+    font-size: 15px;
+  }
+  .weaveChoice {
+    min-height: 30px;
+  }
+  .weaveChoice:has(select) {
+    min-height: 44px;
+  }
+  .weaveHead b {
+    font-size: 19px;
+  }
+  .weaveJoint {
+    font-size: 17px;
+  }
+  .weaveChart {
+    margin-block: 5px;
+  }
+  .weaveTicks {
+    height: 6px;
+  }
+  .weaveRoutes,
+  .weaveProof {
+    gap: 12px;
+  }
+  .weaveEvidence button {
+    font-size: 17px;
+  }
+  .weaveEvidence .edgeReading blockquote {
+    padding: 6px 1px;
+  }
+  .weave .forkGo button {
+    font-size: 13px;
+  }
+  .weaveFork span {
+    padding-block: 16px;
+  }
+  \n .weaveFork svg {
+    height: 13px;
+  }
+  .weaveKey {
+    padding: 5px 0 9px;
+  }
+}
+@media (max-width: 360px) {
+  .comparePaths svg {
+    display: none;
+  }
+  .weaveEvidence {
+    font-size: 12px;
+  }
+  .weave .forkGo button {
+    font-size: 12px;
+  }
+  .weaveFork span {
+    padding-inline: 2px;
+  }
+}
+
+.weaveTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 auto 6px;
+  max-width: 460px;
+}
+.passage .weaveTabs button {
+  color: var(--green);
+  font: 600 13px/1.2 var(--ui);
+  border-bottom: 2px solid currentColor;
+  overflow-wrap: anywhere;
+  min-height: 40px;
+  padding: 4px 6px;
+}
+.passage .weaveTabs [data-track='b'] {
+  color: var(--wine);
+}
+.passage .weaveTabs [aria-pressed='true'] {
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  border-radius: 6px 6px 0 0;
+}
+.passage .weaveTabs [aria-pressed='false'] {
+  border-bottom-style: dotted;
+}
+#field:has(.passage) .joint.routeCoral {
+  background: #532922;
+  border-color: #ffae96;
+  color: #fff4df;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .passage:has(.weaveTabs) .weaveTabs {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    margin-bottom: 0;
+  }
+  .passage:has(.weaveTabs) .passPair {
+    grid-row: 2;
+    min-height: 46px;
+  }
+  .passage .weaveTabs button {
+    min-height: 30px;
+    font-size: 12px;
+  }
+}
+.weaveEvidence .edgeReading {
+  scroll-margin-top: 60px;
+}
+@media (max-width: 620px) {
+  .weaveProof:has(.edgeReading[open]) {
+    grid-template-columns: 1fr;
+  }
+  .weaveProof:has(.edgeReading[open]) .weaveEvidence > div:first-child,
+  .weaveEvidence:only-child > div:first-child {
+    flex-direction: row;
+    gap: 12px;
+  }
+  .weaveProof:has(.edgeReading[open]) .weaveEvidence > div:first-child span,
+  .weaveEvidence:only-child > div:first-child span {
+    transform: none;
+  }
+  .weaveEvidence .edgeReading blockquote {
+    padding: 10px 12px;
+  }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  .passage:has(.weaveTabs) .passPair {
+    min-height: 44px;
+  }
+  .passage .weaveTabs {
+    margin: 0 auto 2px;
+  }
+  .passage .weaveTabs button {
+    min-height: 34px;
+    font-size: 12px;
+  }
+  .passage:has(.weaveTabs) .passKey {
+    min-height: 32px;
+  }
+}
+/* A continuous reading of two complete lines at phone scale. */
+.twinFlow {
+  margin: auto;
+  width: min(100%, 520px);
+  padding: 16px 8px;
+  overflow-wrap: anywhere;
+}
+.twinNames,
+.twinLinks {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+}
+.twinFlow button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--green);
+  padding: 4px;
+  line-height: 1.3;
+}
+.twinFlow button + button {
+  color: var(--wine);
+}
+.twinFlow button:only-child {
+  color: var(--ink);
+}
+.twinNames b {
+  font: 600 clamp(17px, 4.75vw, 22px) / 1.2 var(--serif);
+}
+.twinFlow small {
+  display: block;
+  color: var(--muted);
+  font: 500 12px/1.35 var(--ui);
+}
+.twinLinks button {
+  padding: 24px 4px;
+  font: 500 13px/1.3 var(--ui);
+}
+.twinLinks span {
+  display: block;
+  padding: 5px 1px;
+  border-radius: 6px;
+}
+.twinFlow button:hover span,
+.twinLinks [aria-current] span {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.twinLinks [aria-current] span {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.twinNames [aria-current] b {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.twinLinks svg {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 21px;
+  pointer-events: none;
+}
+.twinLinks svg:last-child {
+  top: auto;
+  bottom: 0;
+  transform: scaleY(-1);
+}
+@media (max-height: 700px) {
+  .twinLinks button {
+    padding-block: 14px;
+  }
+  .twinLinks svg {
+    height: 12px;
+  }
+}
+#field svg.atlas .onPassage.trackB > rect {
+  stroke: var(--wine);
+  fill: color-mix(in srgb, var(--wine) 12%, var(--header));
+}

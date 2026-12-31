@@ -113,6 +113,7 @@ function pathway(a, b, key, focusFork = false, at = 0) {
     <button class="action" data-change-end="${a}">Выбрать другое имя ${icon('right', 16)}</button></div></div>`,
     'journey',
   );
+  weaveEntry(a, b, options, choice);
   const plot = dialog.querySelector('.forkPlot');
   if (plot)
     plot.addEventListener('click', (ev) => {
@@ -343,6 +344,7 @@ function trailReading(a, b, options, choice, position, focus) {
     'journey',
   );
   mountTrail(a, b, choice, position, focus);
+  weaveEntry(a, b, options, choice);
   dialog.scrollTop = offset;
 }
 
@@ -357,7 +359,7 @@ async function exportTrailPNG(src, r) {
   const ratio = Math.max(src.width / w, Math.min(3, 1100 / w));
   const size = clamp(w / 48, 14, 24);
   const top = Math.round(size * 4.6),
-    bottom = Math.round(size * 5.25);
+    bottom = Math.round(size * (r.companion && view.pathWide ? 7.3 : 5.25));
   out.width = Math.round(w * ratio);
   out.height = Math.round((h + top + bottom) * ratio);
   const ctx = out.getContext('2d');
@@ -391,6 +393,21 @@ async function exportTrailPNG(src, r) {
   caption(label(r.e, r.x) + '  ·  ' + label(r.e, r.y), y + size * 2.85, ui, tint);
   const ref = r.e.evidence.refs[0] || r.e.textualAssertions[0]?.fromRef;
   caption([status(r.e), ref].filter(Boolean).join('  ·  '), y + size * 4.13, ui, gold);
+  if (r.companion && view.pathWide) {
+    weaveOrder(r).forEach((path, j) => {
+      const { caption } = trailPair(r.a, path.steps, r.i);
+      captionLine(caption, j);
+    });
+  }
+  function captionLine(text, j) {
+    const color = j ? (dark ? '#ffae96' : '#913d37') : tint;
+    caption(
+      (j ? 'Б' : 'А') + '   ' + text + '   ·   ' + status(weaveOrder(r)[j].steps[r.i].e),
+      y + size * (5.2 + j * 1.1),
+      ui,
+      color,
+    );
+  }
   const labels = [...stage.querySelectorAll('.joint:not([hidden])')].map((el) => {
     const rect = el.getBoundingClientRect();
     return {
@@ -401,6 +418,7 @@ async function exportTrailPNG(src, r) {
       font: getComputedStyle(el).fontSize,
       text: short(el.dataset.person),
       end: el.classList.contains('routeEnd'),
+      coral: el.classList.contains('routeCoral'),
     };
   });
   const image = new Image(),
@@ -421,14 +439,14 @@ async function exportTrailPNG(src, r) {
     ctx.clip();
     ctx.drawImage(image, 0, 0, w, h);
     for (const entry of labels) {
-      const { x, y, width, height, font, text, end } = entry;
-      ctx.fillStyle = end ? '#123431' : '#fff5d8';
-      ctx.strokeStyle = end ? '#65c7b9' : '#95632c';
+      const { x, y, width, height, font, text, end, coral } = entry;
+      ctx.fillStyle = coral ? '#532922' : end ? '#123431' : '#fff5d8';
+      ctx.strokeStyle = coral ? '#ffae96' : end ? '#65c7b9' : '#95632c';
       ctx.beginPath();
       ctx.roundRect(x, y, width, height, height / 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = end ? '#dbfff7' : '#35200d';
+      ctx.fillStyle = coral ? '#fff4df' : end ? '#dbfff7' : '#35200d';
       ctx.font = '600 ' + font + ' Literata, serif';
       ctx.fillText(text, x + width / 2, y + height / 2, width - 10);
     }
