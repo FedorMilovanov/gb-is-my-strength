@@ -751,9 +751,15 @@ const MapEngine = (function() {
 
     function openSpecialOverlay(ownerId, options = {}) {
       if (overlayRuntime?.open) return overlayRuntime.open(ownerId, options);
+      // Changing places reuses the same panel. Preserve the outside opener
+      // and the original inert state until that panel actually closes.
+      const wasOpen = fallbackOverlayOwners.has(ownerId);
+      if (wasOpen && fallbackOverlayStates.get(ownerId)?.element === options.element) {
+        _tm(() => focusSpecialTarget(options.focusTarget), 0);
+        return {ownerId, element:options.element};
+      }
       const opener = options.opener || document.activeElement;
       if (opener && opener !== document.body && opener !== document.documentElement) fallbackOverlayOpeners.set(ownerId, opener);
-      const wasOpen = fallbackOverlayOwners.has(ownerId);
       fallbackOverlayOwners.add(ownerId);
       if (!wasOpen && options.lockScroll !== false) window.SiteUtils?.lockScroll?.(ownerId);
       const element = options.element || null;
@@ -1176,8 +1182,9 @@ const MapEngine = (function() {
   .me-stories{position:relative;top:auto;right:auto;max-width:none;display:flex;flex-wrap:nowrap;overflow:hidden;gap:4px;margin-top:8px;padding:0;scrollbar-width:none;overscroll-behavior-x:none;mask-image:none}
   .me-stories::-webkit-scrollbar{display:none}
   .me-story-chip{flex:1 1 0;min-width:0;padding:8px 4px;font-size:9px;letter-spacing:-.015em}
-  .me-search{top:8px;right:112px;width:calc(100% - 220px);min-width:104px;max-width:190px;height:44px;padding:0 10px}
-  .me-search:focus{right:112px;width:calc(100% - 128px);max-width:none;background:var(--me-control-bg,rgba(0,0,0,.82));z-index:18}
+  .me-header .me-back{padding-inline:10px;max-width:88px;letter-spacing:.07em}
+  .me-header .me-search,.me-header .me-search:focus{top:8px;right:112px;width:calc(100% - 216px);min-width:0;max-width:190px;height:44px;padding:0 8px;font-size:12px}
+  .me-header .me-search:focus{background:var(--me-control-bg,rgba(0,0,0,.82));z-index:18}
   .me-theme-btn{top:8px;right:60px}
   .me-share-btn{top:8px;right:8px}
   /* Mobile footer: keep the centre of the route free of the four-button
@@ -1747,11 +1754,7 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
     if(hasCapability('stories'))header.appendChild(storiesBar);
     // Search input
 const searchInput=document.createElement('input');searchInput.className='me-search';searchInput.type='text';searchInput.placeholder='Поиск места…';searchInput.setAttribute('aria-label','Поиск места на карте');searchInput.setAttribute('role','searchbox');
-if(opts.searchMode!=='external'){
-let searchTimer = null;
-_on(searchInput,'input',()=>{
-  if (searchTimer) clearTimeout(searchTimer);
-  searchTimer = _tm(() => {
+function applySearch(announce) {
     const q = searchInput.value.toLowerCase().trim();
     const allG = markersG.querySelectorAll('g[transform]');
     const visibleIds = new Set(visiblePlaces().map(p => p.id));
@@ -1759,7 +1762,7 @@ _on(searchInput,'input',()=>{
     if (!q) {
       allG.forEach(g => {
         const placeId = g.getAttribute('data-place-id');
-        g.style.opacity = !placeId || visibleIds.has(placeId) ? '1' : '.15';
+        g.style.opacity = !placeId || visibleIds.has(placeId) ? '1' : '0';
       });
       return;
     }
@@ -1784,7 +1787,7 @@ _on(searchInput,'input',()=>{
       }
       g.style.opacity = match ? '1' : '.08';
       // Highlight matching text in label
-      if (match && q.length >= 2) {
+      if (announce && match && q.length >= 2) {
         const labelEl = g.querySelector('text');
         if (labelEl) {
           labelEl.setAttribute('fill', '#e8c879');
@@ -1799,7 +1802,7 @@ _on(searchInput,'input',()=>{
       if (match) matchCount++;
       // Pulse the dot of matching marker
       const dot = g.querySelector('.me-marker-dot');
-      if (dot && match) {
+      if (announce && dot && match) {
         dot.style.transition = 'r .15s cubic-bezier(.34,1.56,.64,1)';
         dot.setAttribute('r', '7');
         _tm(() => { if(dot) { dot.setAttribute('r','4.5'); dot.style.transition = 'r .2s ease, fill .2s ease, filter .2s ease'; } }, 400);
@@ -1814,10 +1817,15 @@ _on(searchInput,'input',()=>{
         action.setAttribute('data-map-match','');
       }
     }
-    showToast(matchCount ? 'Найдено: ' + matchCount : 'Ничего не найдено в активном сюжете', 1500);
+    if(announce) showToast(matchCount ? 'Найдено: ' + matchCount : 'Ничего не найдено в активном сюжете', 1500);
     applyLayerVisibility();
-  }, 200);
-});
+}
+if(opts.searchMode!=='external'){
+  let searchTimer = null;
+  _on(searchInput,'input',()=>{
+    if(searchTimer) clearTimeout(searchTimer);
+    searchTimer = _tm(() => applySearch(true), 200);
+  });
 }
 header.appendChild(searchInput);
 container.appendChild(header);
@@ -3210,6 +3218,7 @@ container.appendChild(panel);
         markersG.appendChild(g);
       });
       applyLayerVisibility();
+      if(opts.searchMode!=='external' && searchInput.value.trim()) applySearch(false);
       applyViewBox();
     }
 
@@ -3698,7 +3707,10 @@ container.appendChild(panel);
       renderStories();
       renderMarkers();
       renderStages();
-      _tm(animateMarkersIn, 150);
+      _tm(() => {
+        if(opts.searchMode!=='external' && searchInput.value.trim()) applySearch(false);
+        else animateMarkersIn();
+      }, 150);
       scheduleLabelDeclutter();
       showStoryToast(story);
       const mobileViewport=matchMedia('(max-width:560px)').matches?route.meta?.mobile_story_viewports?.[storyId]:null;

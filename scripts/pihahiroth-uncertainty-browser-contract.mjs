@@ -119,6 +119,7 @@ function findExposedPoint(targetCorridor) {
       const matrix = node.getScreenCTM?.();
       if (!matrix || rect.width <= 0 || rect.height <= 0) return null;
       const inverse = matrix.inverse();
+      let fallback = null;
       const steps = 24;
       for (let row = 0; row < steps; row += 1) {
         for (let column = 0; column < steps; column += 1) {
@@ -129,10 +130,14 @@ function findExposedPoint(targetCorridor) {
           const inStroke = typeof node.isPointInStroke === 'function' && node.isPointInStroke(local);
           if (!inFill && !inStroke) continue;
           const top = document.elementFromPoint(x, y);
-          if (top === node) return { x, y, row, column, topTag: top.tagName };
+          if (top !== node) continue;
+          const point={x:Math.round(x),y:Math.round(y),row,column,topTag:top.tagName};
+          if(document.elementFromPoint(point.x,point.y)!==node)continue;
+          if([[1,0],[-1,0],[0,1],[0,-1]].every(([dx,dy])=>document.elementFromPoint(point.x+dx,point.y+dy)===node))return point;
+          fallback ||= point;
         }
       }
-      return null;
+      return fallback;
     });
 }
 
@@ -175,6 +180,14 @@ async function inspectComparison(browser, base, profile) {
     await enterInteractiveMap(page,scope);
     await page.waitForTimeout(700);
     check(scope, 'no invented waypoint polyline', await page.locator('#me-waypoints > path, #me-waypoints > polyline').count() === 0);
+    if (profile.mobile) {
+      check(scope,'separate header controls',await page.evaluate(()=>{
+        const back=document.querySelector('.me-back').getBoundingClientRect();
+        const field=document.querySelector('.me-search').getBoundingClientRect();
+        return back.right+4<=field.left && field.right+4<=document.querySelector('.me-theme-btn').getBoundingClientRect().left
+          && [...document.querySelectorAll('.me-story-chip')].every(button=>button.scrollWidth<=button.clientWidth+1);
+      }));
+    }
     const trigger = page.locator('.ph-open');
     const before = await page.locator('.me-canvas > svg').first().getAttribute('viewBox');
     await activate(trigger);
@@ -182,6 +195,12 @@ async function inspectComparison(browser, base, profile) {
     for (const index of [0,2,1]) {
       await activate(choices.nth(index));
       await expectVersion(index,'switch-'+index);
+    }
+    await choices.nth(1).focus();
+    for(const [key,i] of [['ArrowLeft',0],['ArrowLeft',2],['ArrowRight',0],['End',2],['Home',0],['ArrowRight',1]]){
+      await page.keyboard.press(key);
+      await expectVersion(i, 'choice-key-'+key+'-'+i);
+      check(scope,'choice focus '+key+'-'+i,await choices.nth(i).evaluate(el=>el===document.activeElement));
     }
     await activate(page.locator('.me-tab[data-tab=sci]'));
     const rows = await page.locator('.me-sci-item').evaluateAll(nodes=>nodes.map(el=>({
@@ -211,14 +230,33 @@ async function inspectComparison(browser, base, profile) {
       await expectVersion(i, 'point-'+i);
       await close();
     }
+    await page.locator('.me-search').fill('Тимсах');
+    await page.locator('.ph-open[data-map-match]').waitFor();
+    await activate(trigger);
+    await expectVersion(2,'search selection');
+    await activate(page.locator('#me-next'));
+    await page.locator('.me-panel--open:not(.ph-panel)').waitFor();
+    await close();
+    check(scope,'return from another place',await trigger.evaluate(n =>
+      n===document.activeElement && !n.closest('[inert]') && !document.querySelector('.me-canvas').inert));
     await page.locator('.me-search').fill('Пи-Гахироф');
     await page.locator('.ph-open[data-map-match]').waitFor();
     await page.locator('.me-search').fill('');
     await page.locator('.ph-open[data-map-match]').waitFor({state:'detached'});
     await page.locator('.me-story-chip[data-story="sinai"]').click();
+    await page.locator('.me-search').fill('Тимсах');
+    await page.locator('.me-toast').filter({hasText:'Ничего не найдено'}).waitFor();
+    await page.locator('.me-story-chip[data-story="main"]').click();
+    await page.locator('.ph-open[data-map-match]').waitFor();
+    await page.locator('.me-story-chip[data-story="sinai"]').click();
+    await page.locator('.ph-open[data-map-match]').waitFor({state:'detached'});
     await page.locator('.me-search').fill('zzz-no-place');
     await page.locator('.me-toast').filter({hasText:'Ничего не найдено'}).waitFor();
     await page.locator('.me-search').fill('');
+    await page.waitForFunction(()=>[...document.querySelectorAll('#me-markers [data-story-active="1"]')]
+      .some(el=>el.style.opacity==='1'));
+    const hidden=await page.locator('#me-markers [data-story-active="0"]').evaluateAll(list=>list.map(el=>el.style.opacity));
+    check(scope,'clearing search respects story',hidden.length>0&&hidden.every(value=>value==='0'));
     await activate(trigger);
     check(scope,'outside story has no zero position',(await page.locator('.me-nav__counter').innerText())==='Вне сюжета');
     await close();

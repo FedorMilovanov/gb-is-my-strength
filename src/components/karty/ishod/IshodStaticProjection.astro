@@ -136,7 +136,7 @@ const places = (Array.isArray(route.places) ? route.places : []).map((place) => 
   return { ...effective, projectedDispute: projectDispute(String(effective.id), effective.dispute) };
 });
 
-const STATUS_RU: Record<string, string> = { ALTERNATIVE: 'альтернатива', CANDIDATE: 'кандидат' };
+const STATUS_RU: Record<string, string> = { CONSENSUS: 'основная версия', ALTERNATIVE: 'альтернатива', CANDIDATE: 'возможная локализация' };
 const CONFIDENCE_RU: Record<string, string> = {
   LOW: 'низкая',
   MODERATE_LOW: 'умеренно низкая',
@@ -161,7 +161,7 @@ const variantGroups = Object.entries(route.scientific_variants ?? {})
     items: (Array.isArray(entries) ? entries : []).map((entry) => ({
           title: toText(entry.title),
           detail: sanctioned(entry.detail, `${key}.detail`),
-          status: toText(entry.status),
+          status: STATUS_RU[toText(entry.status).toUpperCase()] ?? '',
         })),
   }))
   .filter((group) => group.items.length > 0);
@@ -269,7 +269,7 @@ const facts = [
         <li>
           <b>{toText(entry.label)}</b>
           {toText(entry.era) ? ` — ${toText(entry.era)}` : ''}
-          {toText(entry.stage) ? ` · этап ${toText(entry.stage)}` : ''}
+          {stages[entry.stage]?.n ? ` · этап ${toText(stages[entry.stage].n)}` : ''}
         </li>
       ))}
     </ol>
@@ -278,8 +278,7 @@ const facts = [
 
 {withheld.length ? (
   <p class="map-static-withheld">
-    <strong>Что не печатается:</strong> часть прозы этого маршрута содержит утверждения, которых маршрутный
-    authority-документ <code>pihahiroth-authority.json</code> не публикует. Эти фрагменты остаются в
-    интерактивной карте: откройте панель соответствующего места.
+    Часть сведений о спорных местах опущена. В разделе о возможных районах перехода приведены
+    доводы и ограничения каждой версии.
   </p>
 ) : null}

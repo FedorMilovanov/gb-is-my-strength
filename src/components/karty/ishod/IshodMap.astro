@@ -113,6 +113,7 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
     background:var(--me-panel-bg);color:var(--me-text);border:1px solid var(--me-border);
     border-radius:12px;font:600 14px/1.2 system-ui;cursor:pointer;box-shadow:0 3px 14px #0002
   }
+  #stage svg:not([data-zoom-bucket="detail"]) [data-pihahiroth-corridors] text{display:none}
   #stage .ph-open small{color:var(--me-accent);font-size:12px}
   #stage [data-pihahiroth-corridor][aria-pressed=true]{fill-opacity:.38;stroke-width:3.2}
   #stage .ph-open[data-map-match],#stage .ph-open:focus-visible,
@@ -150,6 +151,12 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
   #stage .ph-panel .ph-note{color:var(--me-muted);font-size:13px}
   @media(max-width:600px){
     #stage .ph-open{left:8px}
+    #stage .me-story-chip{font:500 11px/1.18 system-ui;white-space:normal;text-align:center;padding:5px 3px}
+    #stage .ph-panel .me-tabs{padding-inline:8px;scroll-padding-inline:8px}
+    #stage .ph-panel .me-tab{font:500 12px/1.25 system-ui;padding-inline:10px}
+    #stage .ph-panel .me-content{font-family:system-ui,sans-serif}
+    #stage .ph-panel .me-panel__kick{font:400 12px/1.35 system-ui}
+    #stage .ph-panel .me-panel__name{font-size:17px}
     #stage .ph-panel .me-content{padding:10px 12px}
   }
   @media(max-height:500px){
@@ -344,7 +351,13 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
     trigger.dataset.mapSearchTerms = [authority.panel.name, 'Переход через море'].concat(
       authority.corridors.map(function(item){ return item.label; })
     ).join(' ');
-    trigger.addEventListener('click', function(){ open(selected, trigger); });
+    trigger.addEventListener('click', function(){
+      var query = container.querySelector('.me-search').value.toLowerCase().trim();
+      var matches = authority.corridors.filter(function(item){
+        return query && item.label.toLowerCase().includes(query);
+      });
+      open(matches.length === 1 ? matches[0].featureId : selected, trigger);
+    });
     container.querySelector('.me-header').append(trigger);
     mapInstance.refreshLabels();
 
@@ -393,6 +406,20 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
         button.prepend(diagram(authority, item));
         button.addEventListener('click', function(){ show(item); });
         choices.append(button);
+      });
+      choices.addEventListener('keydown', function(event){
+        if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+        var index = Array.from(choices.children).indexOf(event.target);
+        var count = choices.childElementCount;
+        if (event.key === 'ArrowRight') index = (index + 1) % count;
+        else if (event.key === 'ArrowLeft') index = (index + count - 1) % count;
+        else if (event.key === 'Home') index = 0;
+        else if (event.key === 'End') index = count - 1;
+        else return;
+        event.preventDefault();
+        event.stopPropagation();
+        choices.children[index].focus();
+        show(authority.corridors[index]);
       });
       section.append(choices, copy, element('p', 'ph-note', authority.readerLabel),
         element('p', 'ph-note', authority.palaeowaterDisclaimer));
@@ -468,6 +495,7 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
     caption.setAttribute('y', '846');
     caption.setAttribute('text-anchor', 'middle');
     caption.setAttribute('class', 'pihahiroth-corridor-caption');
+    caption.setAttribute('data-map-declutter-annotation', '1');
     caption.textContent = 'Пи-Гахироф — точное место не установлено';
     group.appendChild(caption);
 
