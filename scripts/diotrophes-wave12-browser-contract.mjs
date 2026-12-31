@@ -73,12 +73,30 @@ async function stabilizeVisualState(page) {
 }
 
 async function pinMobileChromeForScreenshotEvidence(page) {
-  const pin = await page.evaluate((pinId) => {
+  // W57 hides the shell at the desktop breakpoint. The header inside it can
+  // still report display:block, but cannot take focus or cover a screenshot.
+  if (await page.evaluate(() => matchMedia('(min-width:1121px)').matches)) {
+    await page.waitForFunction(() =>
+      document.body.classList.contains('np-w57-ready') &&
+      window.__NP_UNIVERSAL_PREVIEW__?.ready === true &&
+      window.__NP_W57_ANNOTATIONS__?.ready === true,
+      null, { timeout: 15_000 },
+    );
+    return page.evaluate(() => {
+      const bar = document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
+      const shell = bar?.closest('[data-mobile-chrome]');
+      const shellHidden = !!shell && getComputedStyle(shell).display === 'none' &&
+        bar.getClientRects().length === 0;
+      const desktopReady = shellHidden && !!document.querySelector('#npUniversalDemo')?.getClientRects().length;
+      return { applicable:false, active:false, owner:'reader-desktop', desktopReady, shellHidden };
+    });
+  }
+
+  return page.evaluate(async (pinId) => {
     const topBar = document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
-    // On desktop .mobile-chrome hides the subtree. Its child still reports
-    // display:block, but has no layout box and cannot contain focus.
-    if (!topBar || topBar.getClientRects().length === 0) {
-      return { applicable:false, active:true, owner:'none' };
+    const rect = topBar?.getBoundingClientRect();
+    if (!rect || !rect.width || !rect.height || getComputedStyle(topBar).visibility !== 'visible') {
+      return { applicable:true, active:false, owner:'top-bar-unavailable' };
     }
 
     let sink = document.getElementById(pinId);
@@ -104,16 +122,19 @@ async function pinMobileChromeForScreenshotEvidence(page) {
       ].join(';');
       topBar.appendChild(sink);
     }
+    // A real toolbar control (e.g. Back) must never count as a successful pin.
+    if (!topBar.contains(sink)) {
+      return { applicable:true, active:false, owner:'top-bar-pin-unavailable' };
+    }
     sink.focus({ preventScroll:true });
+    await new Promise(resolve => setTimeout(resolve, 100));
     return {
       applicable:true,
-      active:topBar.contains(document.activeElement),
+      active:document.activeElement === sink && topBar.contains(sink),
       owner:'top-bar-focus-containment',
       activeElementId:document.activeElement?.id || '',
     };
   }, MOBILE_CHROME_EVIDENCE_PIN_ID);
-  await page.waitForTimeout(100);
-  return pin;
 }
 
 function readPngDimensions(path) {
@@ -441,7 +462,7 @@ async function captureSegmentedScreenshot(page, engine, profile) {
   const terminalScreenshotReachable = terminalViewportCoversBottom || terminalClipCoversBottom;
   const complete =
     mobileChromePin.applicable === profile.mobile &&
-    mobileChromePin.active &&
+    (mobileChromePin.applicable ? mobileChromePin.active : mobileChromePin.desktopReady) &&
     preconditioning.complete &&
     metrics.pageHeight > 0 &&
     pngGeometryValid &&
@@ -723,6 +744,18 @@ async function inspect(browserType, engine, profile) {
         document.querySelector('main')?.contains(document.activeElement));
       record(engine, `${profile.id}-${mode}`, 'skip-to-main', focusReachedMain && tabInsideMain,
         JSON.stringify({ focusReachedMain, tabInsideMain }));
+      // Run last. A failed focus() on a disabled pin must not be masked by a
+      // genuine toolbar control still keeping :focus-within on the bar.
+      if (javaScriptEnabled && profile.mobile) {
+        await page.evaluate(id => {
+          document.getElementById('mobBackBtn').focus({ preventScroll:true });
+          document.getElementById(id).disabled = true;
+        }, MOBILE_CHROME_EVIDENCE_PIN_ID);
+        const rejected = await pinMobileChromeForScreenshotEvidence(page);
+        record(engine, `${profile.id}-${mode}`, 'reject-back-button-as-evidence-pin',
+          rejected.applicable && !rejected.active && rejected.activeElementId === 'mobBackBtn',
+          JSON.stringify(rejected));
+      }
       await context.close();
     }
   } finally {
