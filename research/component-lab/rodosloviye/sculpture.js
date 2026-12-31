@@ -2131,96 +2131,270 @@ function renderer(el, mesh, w, h, dark, yScale) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return { draw() {}, destroy() {} };
     ctx.scale(ratio, ratio);
-    const palette = ['#765032', '#eab949', '#2b7554', '#247591', '#bf5747', '#a86e2e'];
+    // Keep a woodcut version of the same model for browsers without WebGL2.
+    // Taper the silhouette along each projected spline, including the roots.
+    const pigment = [
+      ['#35231e', '#61402c', '#90603b', '#c18a52', '#efd299'],
+      ['#774521', '#bc7326', '#e9b64d', '#ffd87c', '#fff4bd'],
+      ['#143c36', '#1d5842', '#468265', '#82ab73', '#cad790'],
+      ['#112e3c', '#165267', '#247f91', '#69b4bd', '#c6e8df'],
+      ['#562821', '#883d32', '#b95b42', '#dd8f5b', '#f8cc8d'],
+      ['#432c20', '#775027', '#a97233', '#d2a952', '#f3d996'],
+    ];
+    const ground = model.mounds?.[0]?.[1] ?? -Infinity;
+    if (dark) {
+      pigment[0] = ['#1b1820', '#37282c', '#724732', '#a87346', '#e9c48e'];
+      pigment[1] = ['#69431c', '#92612a', '#ce9346', '#e8c979', '#ffe9b6'];
+      pigment[2] = ['#0d282a', '#11413a', '#286055', '#588f70', '#a4bd88'];
+      pigment[3] = ['#0b2732', '#103f55', '#1a6983', '#4092a3', '#96cece'];
+      pigment[5] = ['#32212a', '#644227', '#95602d', '#c29446', '#e6c578'];
+    }
+    const wood = model.limbs
+      .filter((l) => leafCount || l.width > 0.026 || l.detail === 6)
+      .map((l) => {
+        // The GL pass uses the soil as an occluder. Stop the pen at that surface.
+        const first =
+          l.detail === 52
+            ? Math.max(
+                0,
+                l.arr.findIndex((p) => p[1] >= ground + (model.portable ? 0.14 : 0)),
+              )
+            : 0;
+        let last = l.arr.length;
+        if (model.portable && (l.detail === 22 || l.detail === 10)) {
+          while (last > 2 && l.arr[last - 1][1] < ground + 0.02) last--;
+        }
+        const path = l.arr.slice(first, last);
+        return { l, path, z: 0, pts: path.map(() => ({ x: 0, y: 0, nx: 0, ny: 0 })) };
+      });
+    const leaves = leafCount
+      ? model.leaves.map(({ p, delta, mat, scale: length }, i) => ({
+          p,
+          tip: p.map((v, k) => v + delta[k]),
+          size: length,
+          shade: 1.65 + (delta[1] / length) * 1.15 - (delta[0] / length) * 0.54 + 0.91 * Math.sin(13 * i + 0.3),
+          ramp: pigment[mat],
+        }))
+      : [];
+    function metal(x, y, r) {
+      const g = ctx.createLinearGradient(x - r, y, x + r, y);
+      for (const [t, col] of [
+        [0, '#925026'],
+        [0.18, '#ffde87'],
+        [0.38, '#b97134'],
+        [0.68, '#ffe9a8'],
+        [0.82, '#e1a34b'],
+        [1, '#74451f'],
+      ])
+        g.addColorStop(t, col);
+      return g;
+    }
+    function disk(x, y, r, ink) {
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
     return {
-      draw({ project, scale, st, traceName }) {
+      draw({ project, scale, sa, ca, traceName, amLights, amCount = -1, pathCount }) {
         ctx.clearRect(0, 0, w, h);
         for (const m of model.mounds || []) {
-          const p = project(m);
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.scale(scale, scale * clamp(0.24 + Math.abs(st) * 0.74, 0.22, 1.1));
-          const g = ctx.createRadialGradient(0, 0, 0.25, 0, 0, model.portable ? 2 : 4.7);
-          g.addColorStop(0, dark ? '#050d13' : '#563d20');
-          if (model.portable) {
-            g.addColorStop(1, '#335458');
-            ctx.strokeStyle = '#e2bc6f';
-            ctx.lineWidth = 0.07;
-          } else g.addColorStop(1, dark ? '#10273200' : '#ad854400');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(0, 0, model.portable ? 2 : 4.7, 0, Math.PI * 2);
-          ctx.fill();
-          if (model.portable) ctx.stroke();
-          ctx.restore();
-        }
-        const sorted = model.limbs
-          .filter((l) => leafCount || l.width > 0.026 || l.detail === 6)
-          .map((l) => ({ ...l, pts: l.arr.map(project) }))
-          .sort((a, b) => a.pts[0].z - b.pts[0].z);
-        ctx.lineCap = 'round';
-        const point = traceName && model.points.find((m) => m.name === traceName);
-        for (const l of sorted) {
-          ctx.strokeStyle = point && l.arr.indexOf(point.p) > 0 ? '#e7a535' : palette[l.mat];
-          const n = l.pts.length - 1;
-          const steps = l.width < 0.024 ? 1 : Math.min(n, 14);
-          for (let i = 0; i < steps; i++) {
-            const start = Math.floor((i * n) / steps),
-              end = Math.floor(((i + 1) * n) / steps);
-            ctx.beginPath();
-            for (let j = start; j <= end; j++) ctx.lineTo(l.pts[j].x, l.pts[j].y);
-            ctx.lineWidth = Math.max(
-              0.56,
-              1.74 * scale * (l.width + ((l.end - l.width) * (i + 0.5)) / steps),
-            );
-            ctx.stroke();
-          }
-        }
-        if (leafCount)
-          for (const { p, delta, mat, scale: length } of model.leaves) {
-            const a = project(p),
-              b = project(p.map((q, i) => q + delta[i]));
-            ctx.fillStyle = palette[mat];
-            ctx.globalAlpha = clamp(0.72 + a.z * 0.065 + delta[1] * 0.68, 0.35, 1);
+          const at = project(m);
+          const k = scale / (1 - at.z / 23);
+          const rim = metal(at.x, at.y, 2 * k);
+          function oval(radius, y, ink) {
+            const a = project([sa * radius, m[1] + y, ca * radius]),
+              b = project([-sa * radius, m[1] + y, -ca * radius]);
+            ctx.fillStyle = ink;
             ctx.beginPath();
             ctx.ellipse(
-              (a.x + b.x) * 0.5,
+              at.x,
               (a.y + b.y) * 0.5,
-              Math.hypot(b.x - a.x, b.y - a.y) * 0.5,
-              scale * length * 0.16,
-              Math.atan2(b.y - a.y, b.x - a.x),
+              k * radius,
+              Math.max(k * 0.044, Math.abs(a.y - b.y) * 0.5),
               0,
-              Math.PI * 2,
+              0,
+              2 * Math.PI,
             );
             ctx.fill();
           }
-        ctx.globalAlpha = 1;
+          if (model.portable) {
+            oval(1.9, -0.21, '#342819');
+            oval(2, -0.18, rim);
+            oval(1.995, -0.124, '#122f38');
+            oval(2.012, -0.041, rim);
+            oval(1.933, 0.012, dark ? '#1e4046' : '#385957');
+            if (!pathCount) oval(1.747, 0.014, rim);
+            const g = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, k * 1.72);
+            g.addColorStop(0, '#100e0b');
+            g.addColorStop(0.55, '#112020');
+            g.addColorStop(1, dark ? '#12333e' : '#254649');
+            oval(1.68, 0.016, g);
+          } else {
+            // A diffuse contact shadow with the same broken stone boundary as the mesh.
+            ctx.save();
+            ctx.translate(at.x, at.y);
+            ctx.scale(k, k * 0.48);
+            const g = ctx.createRadialGradient(0, 0, 0.18, 0, 0, 4.36);
+            g.addColorStop(0, dark ? '#070811' : '#48301f');
+            g.addColorStop(0.47, dark ? '#071821bc' : '#78431e9c');
+            g.addColorStop(1, dark ? '#082a3600' : '#b4814600');
+            disk(0, 0, 4.36, g);
+            ctx.restore();
+            for (const [x, y, z, r] of model.stones || []) {
+              const a = project([x, y, z]),
+                size = r * k * 0.74;
+              if (size < 1.3) continue;
+              disk(a.x, a.y + size * 0.2, size, dark ? '#05192288' : '#54361c77');
+              disk(a.x - size * 0.23, a.y - size * 0.45, size * 0.63, dark ? '#4560619a' : '#f8db9a98');
+            }
+          }
+        }
+        const point = traceName && model.points.find((m) => m.name === traceName);
+        for (const item of wood) {
+          const { path, l, pts } = item;
+          for (let j = 0; j < path.length; j++) Object.assign(pts[j], project(path[j]));
+          item.z = pts[0].z;
+          if (l.detail === 22 || l.detail === 10 || l.detail === 52) {
+            // Root direction relative to the trunk decides what overlaps it.
+            const end = path[path.length - 1];
+            item.z = l.detail === 52 ? 0 : end[2] * ca + end[0] * sa;
+          }
+        }
+        wood.sort((a, b) => a.z - b.z);
+        ctx.lineJoin = ctx.lineCap = 'round';
+        for (const { l, pts } of wood) {
+          const ink = pigment[point && l.arr.indexOf(point.p) > 0 ? 1 : l.mat];
+          const n = pts.length - 1;
+          const width = l.width * scale;
+          if (!n) continue;
+          if (width < 1 || l.detail === 5) {
+            ctx.lineWidth = Math.max(0.56, width * 1.1);
+            ctx.strokeStyle = ink[2];
+            ctx.beginPath();
+            for (const a of pts) ctx.lineTo(a.x, a.y);
+            ctx.stroke();
+            continue;
+          }
+          const side = pts[n].x - pts[0].x > (pts[n].y - pts[0].y) * 0.7 ? 1 : -1;
+          for (let j = 0; j <= n; j++) {
+            const p = pts[j],
+              u = pts[j === 0 ? 0 : j - 1],
+              v = pts[j === n ? n : j + 1];
+            const x = v.x - u.x,
+              y = v.y - u.y;
+            const size = ((l.width + (l.end - l.width) * (j / n)) * scale) / (1 - p.z / 23);
+            const taper = l.detail === 52 ? 1 + 0.045 * Math.sin(j * 0.32) + 0.022 * Math.cos(j * 0.85) : 1;
+            const r = (side * size * taper) / Math.max(0.0001, Math.sqrt(x * x + y * y));
+            p.nx = y * r;
+            p.ny = -x * r;
+          }
+          function band(a, b, col) {
+            ctx.fillStyle = ink[col];
+            ctx.beginPath();
+            for (let j = 0; j <= n; j++) {
+              const p = pts[j];
+              ctx.lineTo(p.x + p.nx * a, p.y + p.ny * a);
+            }
+            for (let j = n; j >= 0; j--) {
+              const p = pts[j];
+              ctx.lineTo(p.x + p.nx * b, p.y + p.ny * b);
+            }
+            ctx.fill();
+          }
+          band(-1, 1, 0);
+          band(-0.68, 0.92, 2);
+          if (width > 2.3) {
+            band(-0.84, -0.23, 1);
+            band(0.19, 0.62, 3);
+            if (width > 5) {
+              band(0.33, 0.404, 4);
+              band(-0.31, -0.23, 0);
+              band(0.67, 0.8, 1);
+            }
+            if (width > 9) {
+              band(-0.58, -0.54, 2);
+              band(-0.02, 0.08, 1);
+              band(0.51, 0.57, 2);
+            }
+          } else band(0.05, 0.46, 3);
+        }
+        // Split a lanceolate leaf on its midrib. Small faces need just one fill.
+        for (const { p, tip, size, shade, ramp } of leaves) {
+          const a = project(p),
+            b = project(tip);
+          const dx = b.x - a.x,
+            dy = b.y - a.y,
+            len = Math.sqrt(dx * dx + dy * dy);
+          const extent = (scale * size) / (1 - a.z / 23);
+          if (len < 0.6 || a.x < -extent || a.x > w + extent || a.y < -extent || a.y > h + extent) continue;
+          const s = (0.15 * extent) / len;
+          const x = a.x + dx * 0.49,
+            y = a.y + dy * 0.49;
+          const tone = clamp(Math.round(shade + a.z * 0.23), 0, 4);
+          ctx.fillStyle = ramp[tone];
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(x + dy * s, y - dx * s);
+          ctx.lineTo(b.x, b.y);
+          ctx.lineTo(x - dy * s, y + dx * s);
+          ctx.fill();
+          if (extent > 8 && len > 5) {
+            ctx.fillStyle = ramp[tone === 4 ? 2 : tone + 1];
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(x + dy * s, y - dx * s);
+            ctx.lineTo(b.x, b.y);
+            ctx.fill();
+          }
+        }
         for (const { p, size, name } of model.points) {
-          const a = project(p);
+          const a = project(p),
+            d = (scale * size) / (1 - a.z / 23);
           if (model.summit && name === 'jesus') {
             ctx.save();
             ctx.translate(a.x, a.y);
-            const d = (scale * size) / (1 - a.z / 23);
             ctx.scale(d, d);
-            const gold = ctx.createLinearGradient(-1, 0, 1, 0);
-            gold.addColorStop(0, '#a7601b');
-            gold.addColorStop(0.4, '#ffe395');
-            gold.addColorStop(1, '#af671e');
+            const gold = metal(0, 0, 1);
             ctx.fillStyle = gold;
-            ctx.strokeStyle = '#94571b';
-            ctx.lineWidth = 0.06;
+            ctx.strokeStyle = '#895021';
+            ctx.lineWidth = 0.07;
             const emblem = new Path2D(
               'M-.81 .41 L-1 -.73 Q-.6 .55 -.43 -.6 Q0 .74 .43 -.6 Q.6 .55 1 -.73 L.81 .41 Q0 .61 -.81 .41 Z',
             );
             ctx.fill(emblem);
             ctx.stroke(emblem);
+            ctx.fillStyle = gold;
+            ctx.fillRect(-0.81, 0.22, 1.62, 0.24);
+            for (const x of [-1, -0.43, 0.43, 1]) disk(x, Math.abs(x) > 0.5 ? -0.73 : -0.6, 0.105, '#ffd47e');
             ctx.restore();
             continue;
           }
-          ctx.fillStyle = palette[1];
-          ctx.beginPath();
-          ctx.arc(a.x, a.y, size * scale, 0, Math.PI * 2);
-          ctx.fill();
+          let lit = point?.p === p;
+          for (let i = 0; i < amCount * 3; i += 3)
+            if (
+              amLights[i] === Math.fround(p[0]) &&
+              amLights[i + 1] === Math.fround(p[1]) &&
+              amLights[i + 2] === Math.fround(p[2])
+            )
+              lit = true;
+          const bead = d * (lit || size > 0.082 ? 1 : 0.86);
+          if (lit) disk(a.x, a.y, bead * 2.35, '#ffd07080');
+          if (bead > 2) {
+            const g = ctx.createRadialGradient(
+              a.x - bead * 0.31,
+              a.y - bead * 0.39,
+              bead * 0.08,
+              a.x,
+              a.y,
+              bead,
+            );
+            g.addColorStop(0, '#fffbe8');
+            g.addColorStop(0.33, lit ? '#fff9c4' : '#f3c565');
+            g.addColorStop(0.86, dark ? '#96531e' : '#ac691d');
+            g.addColorStop(1, '#ffec9c');
+            disk(a.x, a.y, bead, g);
+          } else disk(a.x, a.y, bead, lit ? '#fff4c6' : '#e0ad53');
         }
       },
       isFallback: true,
