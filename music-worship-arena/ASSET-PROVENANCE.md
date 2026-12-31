@@ -1,4 +1,13 @@
-# Music preview asset provenance ? W26, 2026-12-17
+# Music preview asset provenance
+
+## Walter archive transfer · 2027-01-01
+
+Current preview adds one facsimile to the 14 JPEGs below (15 total). Source [CANTUS manifest](https://github.com/FedorMilovanov/gb-is-my-strength/blob/a295edb4e33f374dd933ebeef770031246c06b1a/music-worship-arena/native-preview/evidence/w26-integration/manifest.json), [provenance](https://github.com/FedorMilovanov/gb-is-my-strength/blob/a295edb4e33f374dd933ebeef770031246c06b1a/music-worship-arena/native-preview/evidence/w25-walter/provenance.json).
+
+- `music/psalms/img/walter-1524-frame-0013.jpg` · Geystliche gesangk Buchleyn, Wittenberg 1524. Bayerische Staatsbibliothek, München, Rar. 6 g. Tenor, A iiij, frame 13. [Catalogue](https://nbn-resolving.org/urn:nbn:de:bvb:12-bsb00027050-6) · [IIIF](https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00027050/manifest) · [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/).
+- Exact institutional derivative from the existing repository. 1400 × 1177 pixels, 228908 bytes, SHA-256 `9236546bd4af1dc3581cc334ca609b1e54282187df20a3b415abc7f535de4e97`. No new acquisition, crop, transcription or audio. Stays build-only. The Geneva and illustration clearance gates below remain open.
+
+## Historical inventory · W26, 2026-12-17
 
 Scope: 14 tracked JPEGs under music-worship-arena/music; exact inspected source HEAD 9c710eadbd9b548354cc59ef3d15e35af0130e7a. Excludes internal screenshot gallery, shared fonts/icons, inline SVG educational diagrams and unimplemented audio. Inventory is not publication approval. All 14 files decoded, each had at least one source reference by filename; image references in series config include the native Justin cover. No new visual asset imported.
 
