@@ -235,7 +235,7 @@ dialog.parallel {
   bottom: 0;
   transform: scaleY(-1);
 }
-\n.weaveCommon {
+.weaveCommon {
   font: 500 12px var(--ui);
 }
 .weaveCommon:before {
@@ -313,7 +313,7 @@ dialog.parallel {
   color: var(--muted);
   font: 400 13px/1.45 var(--ui);
 }
-\n.weaveEvidence > span {
+.weaveEvidence > span {
   display: block;
   font-weight: 600;
   margin-bottom: 4px;
@@ -347,7 +347,7 @@ dialog.parallel {
     padding: 24px 6px;
     font-size: 20px;
   }
-  \n .weaveFork svg {
+  .weaveFork svg {
     height: 21px;
   }
   .weaveJoint {
@@ -417,7 +417,7 @@ dialog.parallel {
   .weaveFork span {
     padding-block: 16px;
   }
-  \n .weaveFork svg {
+  .weaveFork svg {
     height: 13px;
   }
   .weaveKey {
@@ -463,6 +463,11 @@ dialog.parallel {
 }
 .passage .weaveTabs [aria-pressed='false'] {
   border-bottom-style: dotted;
+}
+/* Switch text and background in the same frame. Even a brief fade
+   between the cream and dark labels can make the new name disappear. */
+#field:has(.passage) .joint {
+  transition: none;
 }
 #field:has(.passage) .joint.routeCoral {
   background: #532922;

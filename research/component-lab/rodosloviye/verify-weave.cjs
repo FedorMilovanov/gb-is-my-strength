@@ -139,6 +139,7 @@ async function run(browser, label) {
   assert.deepEqual(await names(), ['benjamin', 'jacob', 'benjamin', 'rachel']);
   assert.equal(await base.locator('.edgeReading').count(), 1);
   assert.match(await base.innerText(), /Быт 35:16/);
+  assert.equal(await q('.weaveEvidence > span').evaluate((el) => getComputedStyle(el).display), 'block');
   await shoot('05-parents');
   await act('.weave [data-shift="1"]');
   assert.deepEqual(await names(), ['jacob', 'joseph', 'rachel', 'joseph']);
@@ -181,6 +182,13 @@ async function run(browser, label) {
   await act('[data-track=b]');
   assert.equal(await p.evaluate(() => view.cam.yaw), angle);
   assert.deepEqual(await ids(), ['benjamin', 'rachel']);
+  assert(
+    await p
+      .locator('.joint.pathName:visible,.joint.routeEnd:visible')
+      .evaluateAll(
+        (nodes) => nodes.length >= 2 && nodes.every((n) => getComputedStyle(n).transitionDuration === '0s'),
+      ),
+  );
   await shoot('09-rachel');
   await act('.framePath');
   assert.equal(await p.locator('[data-alt-link]').count(), 0);
