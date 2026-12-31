@@ -103,7 +103,7 @@ function attachEdition(map, data, study) {
    ['dan','Погоня до Дана','14:14',4],
    ['hovah','Хова · спорная область','14:15',4],
    ['hebron','Дубрава Мамре','18:1',5],
-   ['sodom','Лот · Содом, ориентир ±25 км','19:1',5],
+   ['sodom','Лот · Содом, предполагаемая область','19:1',5],
    ['zoar','Лот в Цоаре · кандидат','19:22–23',5],
    ['gerar','Герар','20:1',6],
    ['beersheba','Беэр-Шева · кандидат','21:31–33',6],
@@ -279,6 +279,7 @@ function attachEdition(map, data, study) {
    'Ain Muweileh':'Айн-Мувейле',Haluza:'Халуца','Jebel Umm el Bared':'Джебель-Умм-эль-Баред','Wadi Umm Rajil':'Вади-Умм-Раджиль'
   }
   const displayReading=q=>namesRu[q.label]||q.label
+  const unknownAccuracy=q=>q.precisionType==='region'?'Ориентир в пределах области, точность неизвестна':'Погрешность не указана'
   const ns='http://www.w3.org/2000/svg'
   const overlay=document.createElementNS(ns,'g')
   overlay.id='locators'
@@ -288,14 +289,14 @@ function attachEdition(map, data, study) {
   const evidence=document.createElement('dialog')
   evidence.id='evidence'
   evidence.setAttribute('aria-labelledby','source-title')
-  evidence.innerHTML='<button data-close type="button" style="float:right">Закрыть</button><h2 id="source-title"></h2><p></p><p></p><p>Малое кольцо отмечает ориентир из реестра GB. Внешний круг показывает указанную в реестре погрешность. Форма круга условна. Границы древнего поселения по нему определить нельзя.</p><p>Рельеф и береговые линии современные. Версии расположения древних мест требуют отдельной исторической проверки.</p>'
+  evidence.innerHTML='<button data-close type="button" style="float:right">Закрыть</button><h2 id="source-title"></h2><p></p><p></p><p>Кольцо отмечает ориентир из реестра GB. Если источник указывает только область, точность расположения неизвестна. По положению кольца нельзя определить границы поселения.</p><p>Рельеф и береговые линии современные. Версии расположения древних мест требуют отдельной исторической проверки.</p>'
   document.body.append(evidence)
   citation.onclick=()=>{
    const p=alternatives.find(p=>p.id===target.value)
    const q=p.readings[reading.selectedIndex]
    evidence.querySelector('h2').textContent=p.name+' · '+displayReading(q)
    const [info,source]=evidence.querySelectorAll('p')
-   info.textContent=q.label+' · '+words[q.status]+' · '+(q.accuracyMeters?'Погрешность до '+q.accuracyMeters/1000+' км':'Погрешность не указана')
+   info.textContent=q.label+' · '+words[q.status]+' · '+(q.accuracyMeters?'Погрешность до '+q.accuracyMeters/1000+' км':unknownAccuracy(q))
    source.textContent=q.sources.map(s=>s.ref+' · уровень '+s.level).join(' / ')
    evidence.showModal()
   }
@@ -307,7 +308,7 @@ function attachEdition(map, data, study) {
    const span=p.id==='ur'?510:p.id==='sodom'||p.id==='zoar'?190:105
    area.selectedIndex=5
    const precision=km>=10?1:km>=1?2:km?3:1
-   const caption=displayReading(q)+' · '+words[q.status]+(km?' · погрешность до '+km+' км':'')+' · '+q.lat.toFixed(precision)+'° с. ш.  '+q.lng.toFixed(precision)+'° в. д.'
+   const caption=displayReading(q)+' · '+words[q.status]+(km?' · погрешность до '+km+' км':q.precisionType==='region'?' · ориентир в области':'')+' · '+q.lat.toFixed(precision)+'° с. ш.  '+q.lng.toFixed(precision)+'° в. д.'
    citation.textContent=caption
    map.flyTo(x,y,Math.max(span,span*.65*main.clientWidth/main.clientHeight),480)
    overlay.replaceChildren()
@@ -437,7 +438,7 @@ function attachEdition(map, data, study) {
      const q=place.readings[k],r=(q.accuracyMeters||0)/1000,[X,Y]=line[n*256]
      const rx=r*1900/23/111.32/Math.cos(q.lat*Math.PI/180),ry=r*98.499576/110.87
      x.push(X-rx,X+rx);y.push(Y-ry,Y+ry)
-     const status=words[q.status]+(r?' · ±'+fmt(r)+' км':' · погрешность неизвестна')
+     const status=words[q.status]+(r?' · ±'+fmt(r)+' км':' · '+unknownAccuracy(q))
      const control=[a,b][n]
      control.nextElementSibling.textContent=displayReading(q)
      control.parentElement.querySelector('small').textContent=status
@@ -488,7 +489,7 @@ function attachEdition(map, data, study) {
     const method=document.createElement('p')
     method.textContent='Шаг профиля ≈ '+fmt(km*1000/256)+' м. Для 257 отсчётов используется интерполяция. Ячейка сетки около 1 км на общей карте и 255 м в районе Ханаана. Шаг не определяет точность измерений. По мелким перепадам выбирать локализацию нельзя.'
     el('details div').replaceChildren(method,...ends.map(({q},n)=>{
-     const p=document.createElement('p');p.textContent=signs[n]+' · '+displayReading(q)+' ('+q.label+') · '+words[q.status]+(q.accuracyMeters?' ±'+fmt(q.accuracyMeters/1000)+' км':' · погрешность неизвестна')+' — '+q.sources.map(s=>s.ref+' · уровень '+s.level).join(', ');return p
+     const p=document.createElement('p');p.textContent=signs[n]+' · '+displayReading(q)+' ('+q.label+') · '+words[q.status]+(q.accuracyMeters?' ±'+fmt(q.accuracyMeters/1000)+' км':' · '+unknownAccuracy(q))+' — '+q.sources.map(s=>s.ref+' · уровень '+s.level).join(', ');return p
     }))
    }
    chart.onclick=e=>{

@@ -35,6 +35,7 @@
     "engine": "karty/_engine/map-engine.js",
     "edition": "karty/avraam/atlas-edition.js",
     "prototype": "32005e310b2079ff372100c889a41a1e9b750af2",
-    "studyInput": "66c6ad36a9d15d338217880b73a085e981f66bc50d88b9984a6b795b90eb7024"
+    "studyInput": "66c6ad36a9d15d338217880b73a085e981f66bc50d88b9984a6b795b90eb7024",
+    "routeInput": "1d0708dfd4909c484d614896eaa6af0e335319ebafcc3edf3362190b6903c18e"
   }
 }

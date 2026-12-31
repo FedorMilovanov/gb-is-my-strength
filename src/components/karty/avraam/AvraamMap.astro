@@ -7,7 +7,7 @@
  * The complete editorial text remains the no-JS fallback; initialization
  * failures receive the same shared visible recovery surface as Ishod.
  */
-import w13Route from '../../../../public/karty/avraam/atlas-w13/route-1d0708dfd4909c48.json';
+import w13Route from '../../../../public/karty/avraam/atlas-w13/route-befe35f89de6b1ee.json';
 const w13PhotoCount = w13Route.places.reduce((total, place) => total + (place.photos?.length ?? 0), 0);
 import MapRuntimeFallback from '@/components/karty/_shared/MapRuntimeFallback.astro';
 ---
@@ -150,7 +150,7 @@ import MapRuntimeFallback from '@/components/karty/_shared/MapRuntimeFallback.as
         ...window.abrahamAtlasEdition,
         container: '#stage',
         resources: { study: '/karty/avraam/atlas-w13/study-2fb4603e69143e1e.json' },
-        routeUrl: '/karty/avraam/atlas-w13/route-1d0708dfd4909c48.json',
+        routeUrl: '/karty/avraam/atlas-w13/route-befe35f89de6b1ee.json',
         errorTitle: 'Карта пути Авраама временно недоступна',
         logLabel: 'avraam'
       })

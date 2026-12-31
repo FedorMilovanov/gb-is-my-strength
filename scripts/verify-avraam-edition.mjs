@@ -60,6 +60,19 @@ for (const asset of [study.base, ...study.images, ...study.detail, ...study.rows
   assert(asset.startsWith(base) && entries[asset.slice(base.length)], 'Missing local plate in W13 manifest');
 }
 const route = JSON.parse(readFileSync(join(folder,registry.package,routeFile), 'utf8'));
+// The three OpenBible regions supply a representative point, not a 25 km
+// error radius. Cover the evidence shown both in the dossier and on the map.
+const regional = route.places.flatMap(p => (p.readings || [])
+  .filter(q => q.precisionType === 'region').map(q => {
+    assert(!Object.hasOwn(q, 'accuracyMeters'), 'Regional estimate used as measured accuracy');
+    assert(q.sources.length > 0);
+    return p.id + '/' + q.label;
+  }));
+assert.deepEqual(regional.sort(), [
+  'sodom/north of the Dead Sea', 'sodom/south of the Lisan', 'ur/Urartu',
+  'zoar/north of the Dead Sea', 'zoar/south of the Lisan',
+]);
+assert.doesNotMatch(JSON.stringify(route.places), /погрешность до 25 км/iu);
 const photoCount = route.places.reduce((total, place) => total + (place.photos?.length ?? 0), 0);
 assert.equal(route.meta.stats.photos, photoCount, 'W13 metadata must agree with its place-photo inventory');
 const claims = [...text(projections[0].element).matchAll(/(\d+)\s+фотографий\./g)].map(match => Number(match[1]));
