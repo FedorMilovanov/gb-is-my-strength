@@ -1,0 +1,86 @@
+---
+import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+import ReaderFloatingControlsRuntime from '@/components/reader-platform/ReaderFloatingControlsRuntime.astro';
+import ReaderActionsRuntime from '@/components/reader-platform/ReaderActionsRuntime.astro';
+import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
+import { assetUrl } from '@/lib/asset-version';
+import { plate } from '../../plates';
+import { loadBook } from '../../book';
+import { renderHub, renderPart } from '../../folio';
+import folioStyles from '../../folio.css?inline';
+
+type Book = Awaited<ReturnType<typeof loadBook>>;
+interface Props {
+  book: Book;
+  part?: Book['parts'][number];
+}
+
+export async function getStaticPaths() {
+  const book = await loadBook();
+  const ids = new Set(book.parts.map(({ id }) => id));
+  if (book.parts.length !== 14 || ids.size !== 14 || book.parts.some(({ id }, index) =>
+    !/^[a-z0-9-]+$/.test(id) || !book.config.pages[id] || book.parts[index].number !== index
+  )) {
+    throw new Error('Нужны введение, двенадцать глав и эпилог с уникальными адресами и оглавлениями.');
+  }
+  return [
+    { params: { id: undefined }, props: { book } },
+    ...book.parts.map((part) => ({ params: { id: part.id }, props: { part, book } })),
+  ];
+}
+
+const { book: { config, parts, cycles }, part } = Astro.props;
+const picture = plate(part?.id ?? 'title');
+const page = part ? config.pages[part.id] : undefined;
+const total = config.pages[parts[0].id].readingProgressTotalMin;
+const styles = ['fonts/fonts.css', 'css/site.css', 'css/command-palette.css',
+  'css/mobile-hotfix.css', 'css/home.css', 'css/floating-cluster.css'];
+---
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{part ? part.title + ' — ' + config.seriesTitle : config.seriesTitleFull}</title>
+    <meta property="og:image" content={picture.src} />
+    <meta property="og:image:alt" content={picture.alt} />
+    <ReaderPreferencesHead />
+    {styles.map((path) => <link rel="stylesheet" href={assetUrl(path)} />)}
+    <style is:inline set:html={folioStyles}></style>
+  </head>
+  <body
+    class="gbs-world"
+    data-reader-landing={part ? undefined : config.shape}
+    data-reader-shape={config.shape}
+    data-series-theme={config.theme}
+    data-era={part?.era ?? 'press'}
+    data-gbs2-series={config.seriesId}
+    data-gbs2-done-min={page?.readingProgressDoneMin ?? 0}
+    data-gbs2-part-min={page?.readingProgressPartMin ?? 0}
+    data-gbs2-total-min={total}
+  >
+    {part ? (
+      <SeriesReaderChrome pageId={part.id} config={config}>
+        <main id="main-content" tabindex="-1">
+          <Fragment set:html={renderPart(part, parts)} />
+        </main>
+      </SeriesReaderChrome>
+    ) : (
+      <>
+        <ReaderFloatingControlsRuntime />
+        <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+        <main class="rf-index" id="main-content" tabindex="-1">
+          <Fragment set:html={renderHub(parts, cycles)} />
+        </main>
+        <ReaderActionsRuntime />
+      </>
+    )}
+    <script>
+      import '../../notes.js';
+    </script>
+  </body>
+</html>
