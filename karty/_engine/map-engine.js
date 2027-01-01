@@ -451,11 +451,18 @@ const MapEngine = (function() {
   function getPlaceById(route,placeId){return (route.places||[]).find(p=>p.id===placeId)}
   // A non-point dossier can belong to a narrative stage without supplying
   // a coordinate for route drawing, framing or measurement.
-  function narrativeStage(place){
-    return place?.renderSinglePoint===false && Number.isInteger(place.narrativeStage)
-      ? place.narrativeStage : place?.stage;
+  // Story-specific readings do not change a marker's geometry, route segment
+  // or membership in the chronological overview.
+  function narrativeStage(route,place,storyId){
+    if(!place)return;
+    const state=storyId && getStoryState(route,storyId);
+    const local=state?.story?.narrative_stages?.[place.id];
+    if(Number.isInteger(local) && route.stages?.[local] &&
+       state.placeIds?.includes(place.id) && state.stageIds?.includes(local))return local;
+    return place.renderSinglePoint===false && Number.isInteger(place.narrativeStage)
+      ? place.narrativeStage : place.stage;
   }
-  function getStageForPlace(route,place){return route.stages?.[narrativeStage(place)]||null}
+  function getStageForPlace(route,place,storyId){return route.stages?.[narrativeStage(route,place,storyId)]||null}
   function getRelatedPlaceIds(route,placeId){
     const related=[];
     for(const p of(route.places||[])){if(p.related&&p.related.includes(placeId))related.push(p.id)}
@@ -463,10 +470,10 @@ const MapEngine = (function() {
   }
   function getTabContentKey(place,tab){return place&&place[tab]?tab:null}
 
-  function getPanelModel(route,placeId){
+  function getPanelModel(route,placeId,storyId){
     const idx=getPlaceIndex(route,placeId);
     const place=idx>=0?route.places[idx]:null;
-    return {index:idx,place,stage:getStageForPlace(route,place),relatedIds:place?getRelatedPlaceIds(route,place.id):[],photoCount:Array.isArray(place?.photos)?place.photos.length:0};
+    return {index:idx,place,stage:getStageForPlace(route,place,storyId),relatedIds:place?getRelatedPlaceIds(route,place.id):[],photoCount:Array.isArray(place?.photos)?place.photos.length:0};
   }
 
   function getPanelSections(route,placeId,tab,relatedMap){
@@ -673,6 +680,10 @@ const MapEngine = (function() {
     (route.stories||[]).forEach(st=>{
       const ids=st.places||st.place_ids||[];
       ids.forEach(id=>{if(!(route.places||[]).find(p=>p.id===id))errors.push(`story ${st.id}: place ${id} not found`)});
+      for(const [id,index] of Object.entries(st.narrative_stages||{})){
+        if(!ids.includes(id)||!Number.isInteger(index)||!route.stages?.[index]||!(st.stages||st.stage_ids||[]).includes(index))
+          errors.push(`story ${st.id}: invalid narrative stage for ${id}`);
+      }
     });
     return {ok:errors.length===0,errors};
   }
@@ -2290,7 +2301,7 @@ container.appendChild(panel);
     }
     function firstPlaceForStage(index){
       if(!Number.isInteger(index))return;
-      return visiblePlaces().find(place=>narrativeStage(place)===index);
+      return visiblePlaces().find(place=>narrativeStage(route,place,activeStoryId)===index);
     }
     function getActivePlace(){return activePlaceId?(route.places||[]).find(p=>p.id===activePlaceId)||null:null}
     function placeIndexInStory(){
@@ -3244,8 +3255,8 @@ container.appendChild(panel);
       content.setAttribute('tabindex','0');
       const vis=visiblePlaces();
       const idx=placeIndexInStory();
-      const stageIndex=narrativeStage(place);
-      const stage=getStageForPlace(route,place);
+      const stageIndex=narrativeStage(route,place,activeStoryId);
+      const stage=route.stages?.[stageIndex]||null;
 
       // Check available tabs
       const availTabs=TAB_KEYS.filter(k=>{
@@ -3613,7 +3624,7 @@ container.appendChild(panel);
       }
       if(hasRenderablePoint(place))flyTo(place.x,place.y,Math.min(view.w,800));
       // Auto-scroll timeline to active stage
-      const stageIndex=narrativeStage(place);
+      const stageIndex=narrativeStage(route,place,activeStoryId);
       const timelineTrack = container.querySelector('.me-timeline__track');
       if (timelineTrack && typeof stageIndex === 'number') {
         const items = timelineTrack.querySelectorAll('.me-timeline__item');
@@ -3641,7 +3652,7 @@ container.appendChild(panel);
       }
 
       // Highlight stage path for active place
-      const activeStage = place.stage;
+      const activeStage = place.stage === stageIndex ? place.stage : null;
       const allPaths = pathsG.querySelectorAll('path[data-stage]');
       allPaths.forEach(p => {
         const isActive = Number(p.dataset.stage) === activeStage;

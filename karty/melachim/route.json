@@ -72,7 +72,8 @@
         "hebron_kings",
         "mizpah_judah"
       ],
-      "stage_ids": [3,4]
+      "stage_ids": [3,4],
+      "narrative_stages": {"jerusalem_kings": 3}
     },
     {
       "id": "exile",

@@ -17,6 +17,10 @@ window.abrahamAtlasEdition = {
     kmPerUnit: null, scaleStatus: 'uncalibrated'
   },
   mapOptions(data, {study}) {
+    // Genesis 13 returns to Bethel. Keep its earlier chronological stage
+    // and the signed W13 geography intact outside the Lot reading.
+    const lot = data.stories.find(story => story.id === 'lot');
+    if(lot)lot.narrative_stages = {bethel:3};
     const main = document.getElementById('stage');
     if(main.clientWidth/main.clientHeight>1.92){
      data.meta.viewport_init={cx:950,cy:735,w:Math.max(1900,1050*main.clientWidth/main.clientHeight)}

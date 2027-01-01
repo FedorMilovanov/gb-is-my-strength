@@ -298,6 +298,27 @@ check(
   'Strict-native map document/chrome belongs in MapPageShell + MapSearchRail, not route pages.'
 );
 
+// Exercise the exported model with both supported story dialects.
+{
+  const engine = require('../karty/_engine/map-engine.js');
+  const stages = [{n:'I'}, {n:'II'}];
+  const places = [{id:'revisited',stage:0}, {id:'area',stage:null,renderSinglePoint:false,narrativeStage:1}];
+  const data = {stages,places,stories:[
+    {id:'main',stages:[],places:null},
+    {id:'return',stages:[1],places:['revisited'],narrative_stages:{revisited:1}},
+    {id:'subset',stage_ids:[1],place_ids:['revisited'],narrative_stages:{revisited:1}}
+  ]};
+  const stage=(story,id='revisited')=>engine.getPanelModel(data,id,story).stage;
+  check('Story-specific stage keeps chronology separate from a second visit',
+    engine.auditStoryDefinitions(data).ok && stage('return')===stages[1] && stage('subset')===stages[1] &&
+    stage('main')===stages[0] && stage(undefined)===stages[0] && stage('main','area')===stages[1] &&
+    places[0].stage===0 && places[1].stage===null);
+  data.stories[1].narrative_stages.revisited=9;
+  data.stories[2].place_ids=[];
+  check('A missing stage or filtered place cannot override a chronological stage',
+    !engine.auditStoryDefinitions(data).ok && stage('return')===stages[0] && stage('subset')===stages[0]);
+}
+
 if (failures) {
   console.error(`\n❌ map-engine regression guard: ${failures} failed check(s)`);
   process.exit(1);
