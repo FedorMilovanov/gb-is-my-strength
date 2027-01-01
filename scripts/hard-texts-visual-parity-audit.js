@@ -175,6 +175,7 @@ for (const [id, dir, stem, slug] of [
   ['strah', 'strah-bozhij', 'StrahBozhij', 'strah-bozhij-rabskij-ili-synovnij'],
   ['telo', 'serdce-telo', 'SerdceTelo', 'serdce-i-telo'],
   ['skorb', 'serdce-skorb', 'SerdceSkorb', 'serdce-pod-skorbyu'],
+  ['yazyk', 'serdce-yazyk', 'SerdceYazyk', 'serdce-i-yazyk'],
   ['iskushenie', 'serdce-iskushenie', 'SerdceIskushenie', 'serdce-i-iskushenie'],
   ['hranit', 'kak-hranit', 'KakHranit', 'kak-hranit-serdce'],
   ['odinochku', 'ne-v-odinochku', 'NeVOdinochku', 'serdce-ne-v-odinochku'],

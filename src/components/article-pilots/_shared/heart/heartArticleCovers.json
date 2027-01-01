@@ -138,5 +138,32 @@
       "original": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Van_Gogh_-_Trauernder_alter_Mann.jpeg",
       "originalJpegSha256": "607b41d72f154954e60e845053cb44a56c64738e8bae97460c5b588f5e43e209"
     }
+  },
+  "yazyk": {
+    "image": "/images/heart-peter.webp",
+    "thumb": "/images/heart-peter-600w.webp",
+    "alt": "Женщина указывает на Петра, который поднёс обе руки к груди. Фрагмент картины Караваджо «Отречение святого Петра»",
+    "source": {
+      "kind": "painting",
+      "rights": "Public domain",
+      "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "edit": "Detail, resized and encoded as WebP",
+      "cropXYWH": [
+        85,
+        213,
+        3640,
+        1911
+      ],
+      "subject": "Отречение святого Петра",
+      "artist": "Караваджо",
+      "credit": "The Metropolitan Museum of Art, DT4190",
+      "date": "1610",
+      "collection": "Метрополитен-музей, Нью-Йорк",
+      "accession": "1997.167",
+      "museum": "https://www.metmuseum.org/art/collection/search/437986",
+      "page": "https://commons.wikimedia.org/wiki/File:The_Denial_of_Saint_Peter_MET_DT4190.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/e/e5/The_Denial_of_Saint_Peter_MET_DT4190.jpg",
+      "originalJpegSha256": "5523b692cd0aad7687344f20a1e7c01606840c35fd1b4f29360a30393bf90306"
+    }
   }
 }
