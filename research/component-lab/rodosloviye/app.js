@@ -2773,7 +2773,9 @@ function action(a) {
       return exportCurrentPNG();
     case 'family-view': {
       if (!view.id) return;
-      return setPanel(fullFamily ? 'split' : 'chart', true);
+      const shortCard = view.id === 'jacob' && view.mode === '2d' && !view.cam.layer &&
+        sheetLayout.matches && innerHeight >= 550 && innerHeight <= 603;
+      return setPanel(fullFamily ? (shortCard ? 'read' : 'split') : 'chart', true);
     }
     case 'reader-expand': {
       return setPanel($('main').classList.contains('readerExpanded') ? 'split' : 'read');

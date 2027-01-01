@@ -117,7 +117,26 @@ async function run(file) {
       await size(w, h);
       assert(await p.locator('#mast [data-branch=rachel]').isVisible());
       const rect = await p.locator('#stage g[data-person=benjamin] rect').boundingBox();
-      assert(rect.height >= 24, JSON.stringify(rect));
+      assert(rect.height >= 32, JSON.stringify(rect));
+      const fontSize = await p.locator('#stage g[data-person=benjamin]').evaluate((node) =>
+        parseFloat(getComputedStyle(node.previousElementSibling.querySelector('text')).fontSize));
+      assert(fontSize >= 13);
+    }
+    await tap('#reader .expandBtn');
+    assert(await p.locator('#reader .familyLinks').isVisible());
+    await tap('#reader .expandBtn');
+    await tap('.familyView');
+    await tap('.familyView');
+    assert(await p.locator('#reader .familyLinks').isVisible());
+    {
+      await go('cluster=atlas');
+      await p.locator('svg.atlas g[data-person=abram]').first().focus();
+      await p.keyboard.press('ArrowUp');
+      await tick();
+      const id = await p.evaluate(() => document.activeElement.dataset.person);
+      assert(id);
+      await size(320, 620);
+      assert.equal(await p.evaluate(() => document.activeElement.dataset.person), id);
     }
     await size(1366, 768);
     await go('mode=2d');

@@ -128,7 +128,7 @@ const line = (d, c = 'var(--line)', cl = '') =>
   '<path class="wire ' + cl + '" style="color:' + c + '" d="' + d + '"/>';
 const dot = (x, y, c, r = 3.1) =>
   '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" class="dot" style="color:' + c + '"/>';
-const textAt = (x, y, t, cls = '', size) =>
+const textAt = (x, y, t, cls = '', size, fit = 0) =>
   '<text class="' +
   cls +
   '" x="' +
@@ -136,6 +136,7 @@ const textAt = (x, y, t, cls = '', size) =>
   '" y="' +
   y +
   '" ' +
+  (fit ? 'textLength="' + fit + '" lengthAdjust="spacingAndGlyphs" ' : '') +
   (size ? 'style="font-size:' + size + 'px"' : '') +
   '>' +
   t +
@@ -156,7 +157,7 @@ const hit = (attrs, x, y, w, h, body, aria) =>
   '" height="' +
   h +
   '"/></g>';
-const kid = (id, x, y, w = 100, fs = 15, sub = '', color = 'var(--ink)', height = 34) =>
+const kid = (id, x, y, w = 100, fs = 15, sub = '', color = 'var(--ink)', height = 34, fit = 0) =>
   hit(
     'data-person="' + id + '"',
     x,
@@ -166,7 +167,7 @@ const kid = (id, x, y, w = 100, fs = 15, sub = '', color = 'var(--ink)', height 
     '<g style="color:' +
       color +
       '">' +
-      textAt(x, y - (sub ? 9 : 0), short(id), '', fs) +
+      textAt(x, y - (sub ? 9 : 0), short(id), '', fs, fit) +
       (sub ? textAt(x, y + 13, escapeHTML(sub), 'note', 11) : '') +
       '</g>',
     book[id].name.ru + ' · ' + book[id].first,
@@ -685,7 +686,7 @@ function family(w, h, id, layer = null) {
   const textMothers = filtered && id === 'jacob' && layer === 'unknown';
   // Three stems leave enough room for names on narrow portrait screens.
   // Reserve six rows only when each touch target can keep its own baseline.
-  const shortPortrait = splitFamily && w < 380 && h >= 352 && h < 500;
+  const shortPortrait = splitFamily && w < 380 && h >= 472 && h < 500;
   const perColumn = textMothers ? 2 : splitFamily
     ? capacity >= 6
       ? 2
@@ -718,6 +719,8 @@ function family(w, h, id, layer = null) {
       if (h > 206 && (textMothers || (multiMother && (col === 0 || key !== otherParent(id, stems[col - 1][0]))))) {
         let span = 1;
         while (col + span < columns && otherParent(id, stems[col + span][0]) === key) span++;
+        if (span > 1 && !textMothers)
+          s += line('M' + ax + ' ' + bus + 'h' + ((span - 1) * slot), tone);
         const center = x + 4 + Math.floor((span - 1) / 2) * slot;
         const mother = textMothers && families.find((f) => group.every((child) => f.ids.includes(child.id)));
         const caption = mother ? mother.name + ' · ' + sources.passages[mother.keyVerse][0] :
@@ -753,7 +756,7 @@ function family(w, h, id, layer = null) {
           x + (splitFamily && mobile ? 3 : 5),
           yy,
           slot * 0.92,
-          Math.min(fs, slot * (splitFamily ? 0.146 : 0.13)),
+          splitFamily && mobile ? Math.max(13, Math.min(fs, slot * 0.146)) : Math.min(fs, slot * 0.13),
           '',
           t.id === 'judah'
             ? wine
@@ -763,6 +766,7 @@ function family(w, h, id, layer = null) {
                 ? 'var(--ink)'
                 : green,
           gap,
+          splitFamily && slot < 89 && ['naphtali', 'benjamin'].includes(t.id) ? slot - 16 : 0,
         );
       }
     }
