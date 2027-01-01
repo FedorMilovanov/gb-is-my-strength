@@ -331,6 +331,22 @@ class MusicEdition(unittest.TestCase):
             self.assertIn(locator, text)
 
 
+    def test_article_covers_share_one_record(self):
+        from sync_covers import RECORDS, render_cards
+        hub = (self.base / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(render_cards(hub), hub)
+        records = json.loads(RECORDS.read_text(encoding="utf-8"))
+        self.assertEqual(set(records), {"iustin", "veni-emmanuel", "golos-obshchiny"})
+        self.assertEqual(len({art["sha256"] for art in records.values()}), 3)
+        cfg = (self.components / "series/musicSeriesConfig.ts").read_text(encoding="utf-8")
+        for slug, art in records.items():
+            self.assertIn(f"hub + covers['{slug}'].file", cfg)
+            self.assertTrue(all(art[k] for k in ("artist", "title", "date", "museum", "inventory",
+                                                "record", "source", "rights", "context", "alt")))
+            self.assertIn(f'width="{art["width"]}" height="{art["height"]}"', hub)
+        with self.assertRaises(ValueError):
+            render_cards(hub.replace('class="h-article__card d-reveal"', 'class="deleted"', 1))
+
     def test_local_historical_plates(self):
         native = self.components.parents[2] / "music-worship-arena/native-preview"
         records = json.loads((native / "plates.json").read_text(encoding="utf-8"))

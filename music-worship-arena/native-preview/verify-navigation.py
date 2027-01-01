@@ -14,7 +14,7 @@ if len(sys.argv) != 5:
 R, OUT, NODE, CLI = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
 MAIN = "432063d607300a99597cfe74584b48e1426ab8ce"
-CANTUS_SOURCE = "8fbd17cfefa1badabd6680a33e6905ac52691021"
+CANTUS_SOURCE = "4b80f32da965bc82a3472fb7e115fa9c0b0c9cbc"
 HUB = "/music-worship-arena/music/"
 ARTICLE = "/music-native-preview/iustin/"
 VENI = "/music-native-preview/veni-emmanuel/"

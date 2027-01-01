@@ -3,19 +3,19 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 import { SITE } from '@/data/site';
 import { assetUrl } from '@/lib/asset-version';
+import covers from './series/covers.json';
 import { MUSIC } from './series/musicSeriesConfig';
 
 interface Props {
-  pageId: keyof typeof MUSIC.pages;
+  pageId: keyof typeof covers;
   section: string;
   description: string;
-  coverAlt: string;
-  width: number;
   date: string;
   dateLabel: string;
 }
-const { pageId, section, description, coverAlt, width, date, dateLabel } = Astro.props;
+const { pageId, section, description, date, dateLabel } = Astro.props;
 const page = MUSIC.pages[pageId];
+const art = covers[pageId];
 const { title, railCover: cover, readingProgressPartMin: readingMinutes } = page;
 const siteConfig = {
   version:1,
@@ -61,8 +61,11 @@ const siteConfig = {
           </p>
         </header>
         <figure class="gbs2-hero cantus-cover" id="gbs2Hero">
-          <img src={cover} alt={coverAlt} width={width} height="768" loading="eager" decoding="async" fetchpriority="high"/>
-          <figcaption class="cantus-origin">Обложка — художественная иллюстрация, не исторический артефакт.</figcaption>
+          <img src={cover} alt={art.alt} width={art.width} height={art.height} loading="eager" decoding="async" fetchpriority="high"/>
+          <figcaption class="cantus-origin">
+            {art.artist}. «{art.title}», {art.date}. {art.context}
+            <a href={art.record}>{art.museum}</a>.
+          </figcaption>
         </figure>
         <div class="cantus-cadence" aria-hidden="true"><span></span></div>
         <div class="genesis6-prose article-body cantus-prose" id="article-content">

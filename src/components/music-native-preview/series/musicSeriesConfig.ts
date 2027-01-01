@@ -1,21 +1,22 @@
+import covers from './covers.json';
 import { defineSeriesConfig } from '@/components/article-pilots/_shared/series/seriesConfig';
 
 export const hub = '/music-worship-arena/music/';
 export const title = 'Иустин Мученик: богослужение и гимны II века';
-export const cover = hub + 'img/cover-iustin.jpg';
+export const cover = hub + covers['iustin'].file;
 // 3727 words through the last section before sources, 180 wpm rounded up.
 export const readingMinutes = 21;
 export const pageId = 'iustin';
 export const localRoute = '/music-native-preview/iustin/';
 export const veniId = 'veni-emmanuel';
 export const veniTitle = 'Приди, приди, Эммануил';
-export const veniCover = hub + 'img/scores.jpg';
+export const veniCover = hub + covers['veni-emmanuel'].file;
 // 3211 words through the last section before sources, 180 wpm rounded up.
 export const veniMinutes = 18;
 export const veniRoute = '/music-native-preview/veni-emmanuel/';
 export const voiceId = 'golos-obshchiny';
 export const voiceTitle = 'Когда поёт вся церковь';
-export const voiceCover = hub + 'img/choir.jpg';
+export const voiceCover = hub + covers['golos-obshchiny'].file;
 // 4449 words through the last section before sources, 180 wpm rounded up.
 export const voiceMinutes = 25;
 export const voiceRoute = '/music-native-preview/golos-obshchiny/';

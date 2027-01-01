@@ -1,0 +1,53 @@
+{
+  "iustin": {
+    "file": "covers/forum.jpg",
+    "width": 1000,
+    "height": 614,
+    "artist": "Джованни Паоло Панини",
+    "title": "Вид Римского форума",
+    "date": "1747",
+    "museum": "Художественный музей Уолтерса, Балтимор",
+    "inventory": "37.2366",
+    "alt": "На Римском форуме среди античных колонн и обломков камня ходят люди в одежде XVIII века.",
+    "context": "Рим XVIII века, каким его увидел художник спустя шестнадцать столетий после Иустина.",
+    "record": "https://commons.wikimedia.org/wiki/File%3AGiovanni_Paolo_Panini_-_View_of_the_Roman_Forum_-_Walters_372366.jpg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Giovanni_Paolo_Panini_-_View_of_the_Roman_Forum_-_Walters_372366.jpg/1280px-Giovanni_Paolo_Panini_-_View_of_the_Roman_Forum_-_Walters_372366.jpg",
+    "rights": "Public domain (PD-Art, Commons)",
+    "processing": "Full composition, scaled for web. No crop.",
+    "sha256": "0bdb2c7ea06c7692b62555ef124e0adf630a7f2d78500d8d0a0d77a7e22f7091"
+  },
+  "veni-emmanuel": {
+    "file": "covers/annunciation.jpg",
+    "width": 1000,
+    "height": 464,
+    "artist": "Леонардо да Винчи",
+    "title": "Благовещение",
+    "date": "около 1472",
+    "museum": "Галерея Уффици, Флоренция",
+    "inventory": "1890 n. 1618",
+    "alt": "В саду перед Марией, сидящей у раскрытой книги, преклонил колено ангел.",
+    "context": "Художник обращается к рассказу о благовестии Марии (Лк. 1:26–38).",
+    "record": "https://commons.wikimedia.org/wiki/File%3ALeonardo_da_Vinci%2C_Annunciation%2C_c1472%2C_Uffizi.jpg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Leonardo_da_Vinci%2C_Annunciation%2C_c1472%2C_Uffizi.jpg",
+    "rights": "Public domain (PD-Art, Commons)",
+    "processing": "Full composition, scaled for web. No crop.",
+    "sha256": "dc8b6cee003bc37706236c952714ed651ffe3abd159b901c6a7be2f95a9557f8"
+  },
+  "golos-obshchiny": {
+    "file": "covers/choir.jpg",
+    "width": 1000,
+    "height": 642,
+    "artist": "Томас Уэбстер",
+    "title": "Деревенский хор",
+    "date": "1847",
+    "museum": "Музей Виктории и Альберта, Лондон",
+    "inventory": "FA.222[O]",
+    "alt": "Взрослые и дети поют с церковной галереи, рядом с ними играют музыканты.",
+    "context": "Сцена из жизни английского прихода XIX века.",
+    "record": "https://commons.wikimedia.org/wiki/File%3AThomas_Webster_-_A_Village_Choir.jpg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Thomas_Webster_-_A_Village_Choir.jpg",
+    "rights": "Public domain (PD-Art, Commons)",
+    "processing": "Full composition, scaled for web. No crop.",
+    "sha256": "57fd41a7c757605682d2408f8b3296f86fc8805c5cabcf43f4e86cf9024e16b4"
+  }
+}

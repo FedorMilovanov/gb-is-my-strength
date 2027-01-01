@@ -112,6 +112,8 @@ body[data-series-theme="cantus"] .cantus-cover {
   margin-block:clamp(18px,3vw,32px) 12px;
 }
 body[data-series-theme="cantus"] .cantus-cover img {
+  height:auto;
+  object-fit:contain;
   border-radius:8px;
   border:1px solid var(--gbs2-rline);
   box-sizing:border-box;
@@ -119,6 +121,8 @@ body[data-series-theme="cantus"] .cantus-cover img {
 body[data-series-theme="cantus"] .cantus-cover .cantus-origin {
   display:block;
   padding:0;
+  font-size:max(.875rem, .76em);
+  color:var(--color-text);
   text-align:start;
 }
 body[data-series-theme="cantus"] .cantus-cadence {

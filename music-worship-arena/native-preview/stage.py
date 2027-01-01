@@ -14,7 +14,7 @@ P = Path(__file__).resolve().parent
 ARENA = P.parent
 REPO = ARENA.parent
 MAIN_SHA = "432063d607300a99597cfe74584b48e1426ab8ce"
-CANTUS_SOURCE_SHA = "8fbd17cfefa1badabd6680a33e6905ac52691021"
+CANTUS_SOURCE_SHA = "4b80f32da965bc82a3472fb7e115fa9c0b0c9cbc"
 ARTICLES = {
     "iustin": "IustinArticleBody.astro",
     "veni-emmanuel": "VeniArticleBody.astro",
@@ -102,6 +102,8 @@ for url, (article_dir, profile_rel, component, meta) in entries.items():
 manifest_target.write_text(json.dumps(target_ownership, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 (target / series_rel).parent.mkdir(parents=True, exist_ok=True)
 shutil.copy2(REPO / series_rel, target / series_rel)
+covers = series_rel.parent / "covers.json"
+shutil.copy2(REPO / covers, target / covers)
 for name in ["css", "js", "data", "fonts", "icons"]:
     shutil.copytree(target / name, target / "public" / name, dirs_exist_ok=True)
 for name in ["favicon.ico", "favicon-48.png", "favicon-120.png", "apple-touch-icon.png", "manifest.json"]:
