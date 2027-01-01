@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { countBooks } from './count.mjs';
 import { readChapters } from './readings.mjs';
 import { folios } from './folios.mjs';
+import { witnesses } from './witnesses.mjs';
 const dir=fileURLToPath(new URL('.',import.meta.url));
 const root=join(dir,'../../..');
 const read=f=>readFileSync(join(dir,f),'utf8');
@@ -39,6 +40,7 @@ const {sequences}=readData('genealogy/v2/publishable/gospel-sequences');
 const {lanes}=readData('atlas/generated/timeline-kings-prophets');
 const input={books,book,research:{nations,dates},sequences,timeline:{lanes}};
 const sheets=folios(input);
+input.witnesses=witnesses(sheets,books,readings);
 const slug=new Set();
 for(const p of sheets){
   assert(!slug.has(p.slug));slug.add(p.slug);
@@ -53,6 +55,25 @@ for(const p of sheets){
       for(let v=range[0];v<=range.at(-1);v++)assert(readings[code][chapter-1]?.[v-1],ref);
     }
   }
+  if(p.slug==='churches'){
+    const visited=[];
+    assert.equal(p.spots.length,7);
+    for(const [i,[name,,,letter]] of p.spots.entries()){
+      const {ch,first,last,promiseStart,quotes}=letter;
+      const lines=readings.REV[ch-1];
+      assert(lines[first-1].includes('церкви напиши'),name);
+      for(let v=first;v<=last;v++)visited.push(ch+':'+v);
+      for(const [v,fragment] of quotes){
+        assert(v>=first&&v<promiseStart,name);
+        assert(lines[v-1].includes(fragment??lines[v-1]),name+' '+ch+':'+v);
+      }
+      assert.equal(promiseStart===last,i<3,name);
+      assert(lines[last-1].startsWith('Имеющий ухо'),name);
+      if(i<3)assert(lines[last-1].includes('церквам: побеждающ'),name);
+      else assert(/побежда/i.test(lines[promiseStart-1]),name);
+    }
+    assert.deepEqual(visited,[2,3].flatMap(ch=>readings.REV[ch-1].map((_,i)=>ch+':'+(i+1))));
+  }
   for(const mobile of [true,false]){
     const [height,svg]=p.render(mobile);
     assert(height>0&&!/NaN|undefined|<script/.test(svg),p.slug);
@@ -64,9 +85,16 @@ function image(file){return 'data:image/webp;base64,'+readFileSync(join(dir,'art
 const volumes=books.map(({code})=>'<script type="application/json" id="text-'+code+'">'+
  JSON.stringify(readings[code]).replaceAll('<','\\u003c')+'</script>').join('\n');
 const data=JSON.stringify(input).replaceAll('<','\\u003c');
+// The standalone HTML uses the real header artwork. A change to the shared
+// button contract must be reviewed here instead of shipping a second icon set.
+const header=readFileSync(join(root,'src/components/ui/Header.astro'),'utf8');
+const themeGlyphs=header.match(/<button\b[^>]*\bid="themeToggle"[^>]*>([\s\S]*?)<\/button>/)?.[1]?.trim();
+assert(themeGlyphs?.includes('class="icon-moon"')&&themeGlyphs.includes('class="icon-sun"')&&
+  themeGlyphs.match(/<svg\b/g)?.length===2,'Check Header.astro theme artwork');
 const output=read('shell.html').replace('/*fonts*/',()=>fonts.join('\n'))
+ .replace('<!--theme-glyphs-->',()=>themeGlyphs)
  .replace('/*css*/',()=>read('page.css')).replace('/*data*/',()=>data).replace('<!--volumes-->',()=>volumes)
- .replace('/*js*/',()=>folios.toString()+'\n'+read('sequence.js')+'\n'+read('statistics.js')+'\n'+read('lookup.js')+'\n'+read('words.js')+'\n'+read('app.js'))
+ .replace('/*js*/',()=>folios.toString()+'\n'+read('sequence.js')+'\n'+read('statistics.js')+'\n'+read('lookup.js')+'\n'+read('words.js')+'\n'+read('churches.js')+'\n'+read('app.js'))
  .replaceAll('@cameos@',()=>image('cameos')).replaceAll('@family@',()=>image('family')).replaceAll('@hills@',()=>image('hills'));
 writeFileSync(dest,output);
 console.log(sheets.length,'schemes',Object.values(readings).flat(2).length,'verses',Buffer.byteLength(output),'bytes');

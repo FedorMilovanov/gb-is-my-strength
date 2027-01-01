@@ -18,8 +18,10 @@ const tags=p=>{
 const order=['camp','jacob','loaves','psalms','jeremiah','churches','nations','jonah','silver','blessing','josephs','david'];
 const featured=order.map(bySlug);
 const catalog=[...featured,...sheets.filter(q=>!featured.includes(q))];
-const hint=p=>p.refs.map(a=>a[2]).join(' · ');
-const index=new Map(sheets.map(p=>[p,simplify([p.section,p.title,p.deck,p.caption,p.spots.map(([n,d])=>n+' '+d).join(' '),hint(p),p.render(false)[1].replace(/<[^>]*>/g,' '),...p.refs.map(r=>books[r[0]-1].name)].join(' '))]));
+const supporting=p=>(source.witnesses[p.slug]||[]).flatMap(w=>w.links);
+const allRefs=p=>p.refs.concat(supporting(p));
+const hint=p=>allRefs(p).map(a=>a[2]).join(' · ');
+const index=new Map(sheets.map(p=>[p,simplify([p.section,p.title,p.deck,p.caption,p.spots.map(([n,d])=>n+' '+d).join(' '),hint(p),p.render(false)[1].replace(/<[^>]*>/g,' '),...allRefs(p).map(r=>books[r[0]-1].name)].join(' '))]));
 const getBook=code=>books.find(b=>b.code===code);
 const pad=i=>String(i).padStart(2,'0');
 function word(n,a,b,c){return n%100>=11&&n%100<=14?c:n%10===1?a:n%10>1&&n%10<5?b:c}
@@ -44,12 +46,12 @@ const topics=['','numbers','family','gospels','structure'];
 const criteria=()=>({topic:topics[filter],q:search,in:sourceBook,view});
 const routed=p=>anchor(p.slug,criteria());
 const distinct=list=>[...new Set(list)];
-const cited=books.filter((b,i)=>catalog.some(p=>p.refs.some(r=>r[0]===i+1)));
+const cited=books.filter((b,i)=>catalog.some(p=>allRefs(p).some(r=>r[0]===i+1)));
 const verseNumbers=ref=>ref.split(':')[1].split(',').flatMap(chunk=>{
  const r=chunk.split('–').map(Number);
  return Array.from({length:1+r.at(-1)-r[0]},(_,i)=>r[0]+i);
 });
-const citations=new Map(catalog.map(p=>[p,p.refs.map(([id,ch,ref])=>{
+const citations=new Map(catalog.map(p=>[p,allRefs(p).map(([id,ch,ref])=>{
  const b=books[id-1];
  return {code:b.code,ch,nums:verseNumbers(ref),names:bookAliases(b).map(simplify)};
 })]));
@@ -71,10 +73,27 @@ function diagram(p,m=false,thumbnail=false){
  const [h,g]=p.render(m);
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(m?360:1000)+' '+h+'" '+(thumbnail?'aria-hidden="true"':'role="img" aria-label="'+e(p.title+'. '+p.caption)+'"')+'>'+g+'</svg>';
 }
+function specificSpot(p,ref){
+ if(!ref?.a)return null;
+ if(p.slug==='churches'){
+   const at=p.spots.findIndex(([,,,letter])=>ref.book.code==='REV'&&letter.ch===ref.ch&&ref.a>=letter.first&&ref.b<=letter.last);
+   return at<0?null:at+1;
+ }
+ const candidates=[];
+ source.witnesses[p.slug].forEach(({links},i)=>{
+   if(links.some(([id,ch,label])=>{
+     if(books[id-1]!==ref.book||ch!==ref.ch)return false;
+     const nums=verseNumbers(label);
+     return nums.includes(ref.a)&&nums.includes(ref.b);
+   }))candidates.push(i+1);
+ });
+ return candidates.length===1?candidates[0]:null;
+}
 function tile(p,filtered=false){
- const summary=distinct(p.refs.map(([,,ref])=>ref.split(':')[0]));
+ const pick=filtered?specificSpot(p,parseReference(search)):null;
+ const summary=distinct(allRefs(p).map(([,,ref])=>ref.split(':')[0]));
  const key=summary.join(' · ');
- return '<a class="tile" data-sheet="'+p.slug+'" href="'+e(filtered?routed(p):'#'+p.slug)+'"><figure><svg class="cover" viewBox="0 0 360 164" aria-hidden="true">'+p.cover()+'</svg></figure>'+
+ return '<a class="tile" data-sheet="'+p.slug+'" href="'+e(filtered?anchor(p.slug,{...criteria(),pick}):'#'+p.slug)+'"><figure><svg class="cover" viewBox="0 0 360 164" aria-hidden="true">'+p.cover()+'</svg></figure>'+
    '<div class="tile-copy"><div class="tag">'+e(p.section)+'</div><h3>'+e(p.title)+'</h3><p>'+e(p.deck)+'</p><span class="byline">'+e(key)+'</span></div></a>';
 }
 function metrics() {
@@ -101,7 +120,7 @@ function library(){
    const list=matches();
    $('.result').textContent=list.length===sheets.length?'Все '+sheets.length+' схем':list.length+' из '+sheets.length;
    $('.grid').classList.toggle('list',view==='list');
-   $('.grid').innerHTML=list.length?list.map(p=>tile(p,true)).join(''):'<div class="empty"><h3>Совпадений нет</h3><p>'+e(parseReference(search)?.error||'Выберите другую тему или проверьте ссылку. По номеру стиха ищем среди отрывков под схемами.')+'</p><button class="textlink" id="reset">Показать все схемы</button></div>';
+   $('.grid').innerHTML=list.length?list.map(p=>tile(p,true)).join(''):'<div class="empty"><h3>Совпадений нет</h3><p>'+e(parseReference(search)?.error||'Выберите другую тему или проверьте ссылку. Поиск учитывает отрывки схемы и стихи в пояснениях.')+'</p><button class="textlink" id="reset">Показать все схемы</button></div>';
    if($('#reset'))$('#reset').onclick=()=>$('#clear').click();
  };
  inp.oninput=()=>{search=inp.value;apply()};
@@ -173,6 +192,16 @@ dialog.addEventListener('click',ev=>{
 $('#close').onclick=closeReading;
 dialog.addEventListener('cancel',ev=>{ev.preventDefault();closeReading()});
 $('#about').onclick=()=>modal('Как считали стихи','<p>Использовано издание <a href="https://ebible.org/find/details.php?id=russyn">eBible.org RUSSYN</a> от 25 ноября 2022 года. В нём 66 книг Синодального перевода.</p><p>Мы посчитали каждую непустую запись с номером главы и стиха. Если надписание псалма имеет номер, как Пс 3:1, оно вошло в сумму. В других изданиях нумерация может отличаться. На обзорной шкале стихи идут в порядке книг этого издания. В автономную версию входит текст всех 1 189 глав. Поиск фразы учитывает форму и порядок слов, пропуская знаки препинания. Буквы «е» и «ё» считаются одинаковыми.</p><p>Ветхий Завет — 39 книг, 929 глав, 23 214 стихов. Новый Завет — 27 книг, 260 глав, 7 955 стихов.</p><p>Число стихов не равно объёму текста в словах или времени чтения.</p><p>Графика родословий использует гравюры из «Книги родов» ГБ. На листах с народами и хронологией основание расчёта указано отдельно.</p>');
+function spotWitness(w){
+ if(!w)return '';
+ const [id,ch,label]=w.verse,v=verseNumbers(label)[0];
+ const text=chapterText(books[id-1],ch)[v-1];
+ const open=(code,ref)=>'<button data-witness="'+code+'" aria-label="Открыть '+e(ref[2])+'">'+e(ref[2])+'</button>';
+ const related=w.links.map((ref,k)=>ref[2]===label?'':open(k,ref)).join('');
+ return '<blockquote>'+open('key',w.verse)+'<span>'+e(text)+'</span></blockquote>'+
+   (w.note?'<p class="reading-note">'+e(w.note)+'</p>':'')+
+   (related?'<div class="read-more"><span>Связанные отрывки</span>'+related+'</div>':'');
+}
 function positionNote(above=false){
  const note=$('.explanation'),canvas=$('.canvas');
  if(above){
@@ -180,7 +209,7 @@ function positionNote(above=false){
  }else if(note.previousElementSibling!==$('.spotbar'))$('.spotbar').after(note);
 }
 function showSpot(i){
- if(i<0)positionNote();
+ if(i<0&&active.slug!=='churches')positionNote();
  highlight=i;
  document.querySelectorAll('.canvas [data-spot]').forEach(el=>{
    const selected=Number(el.dataset.spot)===i;
@@ -188,23 +217,31 @@ function showSpot(i){
    el.classList.toggle('picked',selected);
  });
  document.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.choice)===i)));
+ if(active.slug==='churches'){showLetter(active,i);return}
  const panel=$('.explanation'),spot=active.spots[i];
  panel.classList.toggle('lit',!!spot);
  panel.style.setProperty('--tone',spot?'var(--'+spot[2]+')':'var(--gold)');
  $('.explanation strong').textContent=spot?spot[0]:'';
  $('.caption').textContent=spot?spot[1]:active.caption;
+ $('.spot-witness').innerHTML=spotWitness(source.witnesses[active.slug]?.[i]);
  panel.scrollTop=0;
 }
 function selectSpot(i){
  showSpot(i===highlight?-1:i);
  replace(active.slug,{...criteria(),pick:highlight+1||null});
- const [id,ch]=active.refs[0];
+ const [id,ch]=primaryReference(active);
  $('#compare-sources').href=statsFor(books[id-1].code,ch);
 }
+function primaryReference(p){
+ if(p.slug==='churches')return [66,p.spots[highlight]?.[3].ch||2];
+ return source.witnesses[p.slug]?.[highlight]?.links[0]||p.refs[0];
+}
 function sheetBody(p,m){
- return '<article class="sheet"><div class="kicker">'+e(p.section)+'</div><h1>'+e(p.title)+'</h1><p class="lead">'+e(p.deck)+'</p><figure class="canvas">'+diagram(p,m)+'</figure>'+
+ const church=p.slug==='churches';
+ return '<article class="sheet'+(church?' letters':'')+'"><div class="kicker">'+e(p.section)+'</div><h1>'+e(p.title)+'</h1><p class="lead">'+e(p.deck)+'</p><figure class="canvas">'+diagram(p,m)+'</figure>'+
+ (church?lettersPanel(p)+'<p class="print-caption">'+e(p.caption)+'</p>':
  '<div class="spotbar"><button data-choice="-1" aria-pressed="true">Вся схема</button>'+p.spots.map(([n,,c],i)=>'<button data-choice="'+i+'" style="--tone:var(--'+c+')" aria-pressed="false">'+e(n)+'</button>').join('')+'</div>'+
- '<div class="explanation" aria-live="polite"><strong></strong><p class="caption">'+e(p.caption)+'</p><button class="dismiss noprint" aria-label="Снять выделение">×</button></div>'+
+ '<div class="explanation" aria-live="polite"><strong></strong><p class="caption">'+e(p.caption)+'</p><div class="spot-witness noprint"></div><button class="dismiss noprint" aria-label="Снять выделение">×</button></div>')+
  '<div class="refs">'+p.refs.map((r,j)=>'<button title="Прочитать текст" data-ref="'+j+'">'+e(r[2])+'</button>').join('')+'</div></article>';
 }
 function plate(p){
@@ -215,18 +252,30 @@ function plate(p){
  const related=tags(p).includes(2)?['rodosloviye/','Родословие']:['camp','silver','jeremiah'].includes(p.slug)?['karty/','Библейские карты']:['hard-texts/','Трудные тексты'];
  const link=(q,name,s,rel)=>'<a aria-label="'+name+'" rel="'+rel+'" title="'+e(q.title)+'" href="'+e(routed(q))+'">'+s+'</a>';
  const arrows=solo?'<span>1 из 1</span>':link(prev,'Предыдущая схема','←','prev')+'<span>'+pad(i+1)+' / '+pad(list.length)+'</span>'+link(next,'Следующая схема','→','next');
- const firstRef=p.refs[0],back=anchor('library',criteria());
+ const back=anchor('library',criteria());
  const pick=inRange(params().get('pick'),0,p.spots.length);
  highlight=pick-1;
+ const firstRef=primaryReference(p);
  main.innerHTML='<div class="row topline"><a href="'+e(back)+'" data-return="'+p.slug+'">← '+(list.length<catalog.length?'К подборке':'Все схемы')+'</a><div class="arrows">'+arrows+'</div></div>'+sheetBody(p,compact.matches)+
  '<div class="row bottom"><a href="https://gospod-bog.ru/'+related[0]+'">'+related[1]+' ↗︎</a><a id="compare-sources" href="'+e(statsFor(books[firstRef[0]-1].code,firstRef[1]))+'">Сравнить главы</a><button type="button" class="btn" id="print">Печать</button>'+
  (solo?'<a class="textlink" href="#library">Все схемы →</a>':'<a class="textlink" href="'+e(routed(next))+'">'+e(next.title)+' →</a>')+'</div>';
 
+ if(p.slug==='churches'){
+   $('.sheet').onclick=evt=>handleLetters(evt,p);
+   if(pick)showSpot(pick-1);
+   return;
+ }
  $('.sheet').onclick=evt=>{
-   const el=evt.target.closest('[data-spot],[data-choice],[data-ref],.dismiss');
+   const el=evt.target.closest('[data-spot],[data-choice],[data-ref],[data-witness],.dismiss');
    if(!el)return;
    if(el.hasAttribute('data-ref')){readPassage(p.refs[+el.dataset.ref]);return}
-   if(el.matches('.dismiss')){selectSpot(-1);return}
+   if(el.hasAttribute('data-witness')){
+     const w=source.witnesses[p.slug][highlight],key=el.dataset.witness;
+     readPassage(key==='key'?w.verse:w.links[+key]);return;
+   }
+   if(el.matches('.dismiss')){
+     const chosen=$('[data-choice="'+highlight+'"]');selectSpot(-1);chosen?.focus();return;
+   }
    const box=$('.canvas').getBoundingClientRect();
    const high=el.hasAttribute('data-spot')&&evt.clientY<box.top+box.height/2&&box.height>innerHeight*.62;
    positionNote(high);
@@ -241,7 +290,7 @@ function plate(p){
 function redrawPaper(print){
  if(!active)return;
  $('.canvas').innerHTML=diagram(active,!print&&compact.matches);
- showSpot(print?-1:highlight);
+ if(active.slug!=='churches')showSpot(print?-1:highlight);
 }
 compact.addEventListener('change',()=>redrawPaper(false));
 let before;
@@ -253,7 +302,11 @@ function statsFor(code,ch){
    const b=latestPair[1];
    return anchor('books',{a:code+'.'+ch,b:b===code+'.'+ch?latestPair[0]:b});
  }
- const other=active.refs.find(([id])=>books[id-1].code!==code)||active.refs.find(([,n])=>n!==ch);
+ if(active.slug==='churches'&&code==='REV'){
+   return anchor('books',{a:code+'.'+ch,b:'REV.'+(ch===2?3:2),from:active.slug,pick:highlight+1||null,...criteria()});
+ }
+ const refs=active.refs.concat(source.witnesses[active.slug]?.[highlight]?.links||[]);
+ const other=refs.find(([id])=>books[id-1].code!==code)||refs.find(([,n])=>n!==ch);
  const b=other?books[other[0]-1].code+'.'+other[1]:code==='LUK'?'MAT.1':'LUK.3';
  return anchor('books',{a:code+'.'+ch,b,from:active.slug,pick:highlight+1||null,...criteria()});
 }
@@ -289,6 +342,11 @@ function render(){
  const state=history.state,back=state?.tile&&Array.from(document.querySelectorAll('[data-sheet]')).find(el=>el.dataset.sheet===state.tile);
  window.scrollTo(0,state?.y||0);(back||main).focus({preventScroll:true});
  if(back&&state.y==null)back.scrollIntoView({block:'center'});
+ if(state?.y==null&&p&&highlight>=0){
+   if(p.slug==='churches'){
+     if(matchMedia('(max-width:920px)').matches)$('#letter-proof').scrollIntoView({block:'start'});
+   }else if(parseReference(search)?.a)$('.explanation').scrollIntoView({block:'nearest'});
+ }
  if(state?.y==null&&area==='home'&&q.has('n')){
    $('#sequence').scrollIntoView({block:'center'});
    $('#sequence').setAttribute('tabindex','-1');$('#sequence').focus({preventScroll:true});
@@ -326,7 +384,10 @@ window.addEventListener('popstate',()=>{
 });
 window.addEventListener('keydown',evt=>{
  if(!active||dialog.open||evt.altKey||evt.ctrlKey||evt.metaKey||evt.shiftKey||evt.defaultPrevented)return;
- if(evt.key==='Escape')selectSpot(-1);
+ if(evt.key==='Escape'&&highlight>=0){
+   const selected=$('[data-choice="'+highlight+'"]');selectSpot(-1);selected?.focus();
+ }
+ if(evt.target.closest('input,select,textarea,[contenteditable]'))return;
  if(evt.key==='ArrowRight'||evt.key==='ArrowLeft'){
    evt.preventDefault();$(evt.key==='ArrowLeft'?'[rel="prev"]':'[rel="next"]')?.click();
  }

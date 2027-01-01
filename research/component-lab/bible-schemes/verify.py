@@ -5,14 +5,16 @@ import json, os, sys
 file, dest = map(lambda x: Path(x).resolve(),sys.argv[1:3])
 dest.mkdir(exist_ok=True,parents=True)
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--disable-dev-shm-usage','--disable-gpu','--renderer-process-limit=1','--no-zygote','--js-flags=--optimize-for-size --expose-gc','--disable-software-rasterizer'])
+    def launch():
+        return pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--disable-dev-shm-usage','--disable-gpu','--renderer-process-limit=1','--no-zygote','--js-flags=--optimize-for-size --expose-gc','--disable-software-rasterizer'])
+    browser=launch()
     page=browser.new_page(viewport={'width':1366,'height':930}, reduced_motion='reduce')
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.on('request',lambda r: errors.append(r.url[:70]) if r.url.startswith('http') else None)
     # A private copy makes module locals visible for geometry and paper tests.
     local=dest/'verify.html'
-    local.write_text(file.read_text().replace('\nrender();\n','\nrender();\nwindow.qa={sheets,render,diagram,sheetBody,paperIndex,library,statistics,selectSpot,locateVerse,chapterText,parseReference};\n'))
+    local.write_bytes(file.read_bytes().replace(b'\nrender();\n',b'\nrender();\nwindow.qa={sheets,render,diagram,sheetBody,paperIndex,library,statistics,selectSpot,locateVerse,chapterText,parseReference};\n'))
     page.goto(local.as_uri());page.wait_for_function('window.qa !== undefined')
     page.evaluate('document.fonts.ready')
     print(page.title(),flush=True)
@@ -78,9 +80,47 @@ with sync_playwright() as pw:
                         for(const [t,b] of seen)if(Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>2)bad.push([t,l.textContent,'overlap']);
                         seen.push([l.textContent,a]);
                       }
-                      const cap=document.querySelector('.caption');
+                      const slug=location.hash.slice(1).split('?')[0];
+                      const bookData=JSON.parse(document.querySelector('#source').textContent);
+                      const sourceText=(id,ch,v)=>qa.chapterText(bookData.books[id-1],ch)[v-1];
+                      const rows=[...document.querySelectorAll('.letter-row')];
+                      const limits=[[2,1,7],[2,8,11],[2,12,17],[2,18,29],[3,1,6],[3,7,13],[3,14,22]];
+                      if(slug==='churches'&&rows.length!==7)bad.push('church rows');
                       for(const b of document.querySelectorAll('[data-choice]')){
-                         b.click();if(!cap.textContent||b.getAttribute('aria-pressed')!=='true')bad.push('spot')
+                         const k=+b.dataset.choice;
+                         if(k<0)continue;
+                         b.click();
+                         const panel=document.querySelector('.explanation.lit');
+                         if(!panel?.querySelector('.caption').textContent||b.getAttribute('aria-pressed')!=='true')bad.push('spot');
+                         if(!panel)continue;
+                         if(panel.scrollWidth>panel.clientWidth+1)bad.push(['evidence overflow',k]);
+                         if(rows.length){
+                           const [ch,start,end]=limits[k];
+                           if(b.querySelectorAll('.units i').length!==end-start+1||b.clientHeight<44)bad.push(['church size',k]);
+                           if(panel.querySelector('.read-address').dataset.rev!==[ch,start,end].join('.'))bad.push(['address',k]);
+                           const claims=[...panel.querySelectorAll('.citation')];
+                           if(claims.length!==2)bad.push('missing quotations');
+                           for(const div of claims){
+                             const [chapter,v]=div.querySelector('button').dataset.rev.split('.').map(Number);
+                             const quote=div.querySelector('q').textContent.replaceAll('…','');
+                             if(chapter!==ch||v<start||v>end||!sourceText(66,ch,v).includes(quote))bad.push(['quote',k,v]);
+                           }
+                           const closing=[...panel.querySelectorAll('.last-words li')];
+                           const order=closing.map(el=>el.className).join();
+                           const text=closing.map(el=>el.querySelector('p').textContent).join(' ');
+                           const first=[7,11,17,26,5,12,21][k];
+                           const expected=qa.chapterText(bookData.books[65],ch).slice(first-1,end).join(' ');
+                           if(order!==(k<3?'call,gift':'gift,call')||text!==expected)bad.push(['ending',k]);
+                           const comparison=document.querySelector('#compare-sources').hash;
+                           if(!comparison.includes('a=REV.'+ch+'&b=REV.'+(ch===2?3:2)))bad.push(['pair',k]);
+                         }else{
+                           const {verse:[id,ch,label],links}=bookData.witnesses[slug][k];
+                           const key=panel.querySelector('[data-witness="key"]');
+                           const v=+label.split(':')[1];
+                           if(key?.textContent!==label||key?.nextElementSibling?.textContent!==sourceText(id,ch,v))bad.push(['source',k]);
+                           const texts=[...panel.querySelectorAll('[data-witness]')].map(t=>t.textContent);
+                           if(!links.every(r=>texts.includes(r[2])))bad.push(['context',k]);
+                         }
                       }
                       document.querySelector('[data-choice="-1"]').click();
                       for(const b of document.querySelectorAll('[data-ref]')){
@@ -204,7 +244,81 @@ with sync_playwright() as pw:
       }
       return pos===31169;
     }""")
-    page.close()
+    # A pointer reveals an underline on the label only. Current section has no permanent underline.
+    page.evaluate("history.replaceState(null,'','#churches');qa.render()")
+    page.mouse.move(1,1)
+    assert page.evaluate("""()=>{
+      const active=document.querySelector('nav [aria-current]');
+      return getComputedStyle(active,'::before').content==='none'&&getComputedStyle(active,'::after').content==='none'&&
+        getComputedStyle(active.querySelector('span'),'::after').transform.startsWith('matrix(0,')&&
+        getComputedStyle(active).color!==getComputedStyle(document.querySelector('nav a')).color;
+    }""")
+    page.hover('nav a[href="#books"]')
+    assert page.evaluate("""()=>{
+      const bar=getComputedStyle(document.querySelector('nav [href="#books"] span'),'::after');
+      return bar.transform.startsWith('matrix(1,')&&bar.height==='1px'&&bar.bottom==='-3px';
+    }""")
+    page.mouse.move(1,1)
+    assert page.evaluate("getComputedStyle(document.querySelector('nav [href=\"#books\"] span'),'::after').transform.startsWith('matrix(0,')")
+    for mode in ('light','dark'):
+        page.evaluate("m=>document.documentElement.dataset.theme=m",mode)
+        assert page.evaluate("""m=>{
+           const control=document.querySelector('#theme'),box=control.getBoundingClientRect();
+           const moon=control.querySelector('.icon-moon'),sun=control.querySelector('.icon-sun');
+           const glyph=m==='dark'?sun:moon,rect=glyph.getBoundingClientRect();
+           return Math.abs(rect.x+rect.width/2-box.x-box.width/2)<.5&&Math.abs(rect.y+rect.height/2-box.y-box.height/2)<.5&&
+             rect.width===20&&rect.height===20&&box.height===44&&box.width===44&&getComputedStyle(control).borderTopWidth==='0px'&&
+             getComputedStyle(glyph).opacity==='1'&&getComputedStyle(m==='dark'?moon:sun).opacity==='0'&&getComputedStyle(sun).color==='rgb(245, 197, 66)';
+        }""",mode)
+    for w in [320,360,375,390,412,480,505,506,600,750,751,844,920,921,960,1024,1100,1101,1280,1366,1920]:
+        page.set_viewport_size(dict(width=w,height=810))
+        bad=page.evaluate("""()=>{
+          const bad=[];
+          const boxes=sel=>[...document.querySelectorAll(sel)];
+          const overflowing=n=>n.clientWidth&&n.scrollWidth>n.clientWidth+1;
+          const rows=boxes('.letter-row');
+          for(const [k,row] of rows.entries()){
+            row.click();
+            if(innerWidth<document.documentElement.scrollWidth-1||
+               boxes('.letter-row,.units,.letter-name,.letter-range,.selected-heading,.citation,.letter-step,.phase,.order-label,#letter-proof').some(overflowing))bad.push(k);
+            const marks=[...row.querySelectorAll('i')].map(el=>el.getBoundingClientRect());
+            if(marks.some((r,i)=>i>0&&marks[i-1].right>r.left+.01))bad.push(['diamonds',k]);
+          }
+          document.querySelector('[data-choice="-1"]').click();
+          if(boxes('.order-pair span').some(overflowing))bad.push('intro');
+          return bad;
+        }""")
+        if bad:problems.append(('churches',w,bad))
+    page.set_viewport_size(dict(width=1366,height=930))
+    page.focus('.letter-row[data-choice="2"]')
+    page.keyboard.press('Enter')
+    assert page.text_content('.selected-heading strong')=='Пергам'
+    page.click('.compare-letters')
+    assert page.evaluate("""()=>{
+      const boxes=[...document.querySelectorAll('.end-pair select')];
+      const data=JSON.parse(document.querySelector('#source').textContent);
+      const rev=data.books[65];
+      const verses=[[2,7,7],[2,11,11],[2,17,17],[2,26,29],[3,5,6],[3,12,13],[3,21,22]];
+      let total=0;
+      for(let i=0;i<7;i++)for(let j=i+1;j<7;j++){
+        for(const [k,idx] of [i,j].entries()){
+          boxes[k].value=String(idx);boxes[k].dispatchEvent(new Event('change'));
+        }
+        for(const [k,idx] of [i,j].entries()){
+          const [ch,start,last]=verses[idx];
+          const text=[...boxes[k].nextElementSibling.querySelectorAll('li p')].map(n=>n.textContent).join(' ');
+          if(text!==qa.chapterText(rev,ch).slice(start-1,last).join(' '))return false;
+        }
+        total++;
+      }
+      return total===21;
+    }""")
+    page.keyboard.press('Escape')
+    page.wait_for_selector('dialog',state='hidden')
+    assert page.text_content('.selected-heading strong')=='Пергам'
+    print('GB header, 76 selections, 7 church readings, 21 layouts and 21 closing pairs tested',flush=True)
+    browser.close()
+    browser=launch()
     # Use the deliverable (no test hooks) for a touch flow, including browser history.
     touch=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion='reduce')
     touch.set_default_timeout(4500)
@@ -330,21 +444,25 @@ with sync_playwright() as pw:
     assert touch.inner_text('h1')=='Два насыщения'
     # Count with independent token boundaries in Python. Compare every book, including zeros.
     import re
+    def volumes():
+        # Keep one book at a time in memory, even on a full offline edition.
+        with file.open('rb') as html:
+            for line in html:
+                m=re.match(rb'<script type="application/json" id="text-([A-Z0-9]+)">(.*?)</script>',line)
+                if m:yield m[1].decode('ascii'),m[2]
     def references():
-        html=file.read_text()
-        grouped=re.findall(r'<script type="application/json" id="text-([A-Z0-9]+)">(.*?)</script>',html,re.S)
-        assert len(grouped)==66
         patterns={}
         for phrase in ['любовь','свят','свят свят','Иона','милость','не бойся','всё','и']:
             terms=phrase.lower().replace('ё','е').split()
             expr=r'[^а-яa-z0-9]+'.join(terms)
             patterns[phrase]=re.compile(r'(?=(?<![а-яa-z0-9])'+expr+r'(?![а-яa-z0-9]))')
         out={q:{} for q in patterns}
-        for code,content in grouped:
+        for code,content in volumes():
             verses=[t.lower().replace('ё','е') for ch in json.loads(content) for t in ch]
             for q,pattern in patterns.items():
                 mentions=[len(pattern.findall(v)) for v in verses]
                 out[q][code]=(sum(mentions),sum(n>0 for n in mentions))
+        assert all(len(counts)==66 for counts in out.values())
         return out
     def counts():
         return [int(''.join(n.split())) for n in touch.locator('#word-totals b').all_text_contents()]
@@ -428,15 +546,64 @@ with sync_playwright() as pw:
     touch.wait_for_selector('.toolbar input')
     assert touch.input_value('.toolbar input')=='Быт 48:14'
     print('Concordance totals by book, 26 widths, phrase highlighting, invalid references, Back and Forward tested',flush=True)
-    touch.close()
+    touch.fill('.toolbar input','Откр 2:17')
+    tap('[data-sheet=churches]')
+    assert touch.inner_text('.selected-heading strong')=='Пергам'
+    assert touch.locator('.selected-heading').bounding_box()['y']<150
+    assert touch.evaluate("""()=>getComputedStyle(document.querySelector('nav [aria-current] span'),'::after').transform.startsWith('matrix(0,')""")
+    tap('.citation [data-rev="2.13.13"]')
+    assert 'содержишь имя Мое' in touch.inner_text('#passage mark')
+    tap('#context')
+    assert touch.locator('#passage .emphasis[data-v="13"] mark').count()==1
+    touch.go_back()
+    touch.wait_for_selector('dialog',state='hidden')
+    tap('.read-address')
+    assert touch.locator('#passage p[data-v]').count()==6
+    tap('#context')
+    assert touch.locator('#passage .emphasis').count()==6
+    tap('#close')
+    touch.wait_for_selector('dialog',state='hidden')
+    tap('[data-next-letter="3"]')
+    assert touch.inner_text('.selected-heading strong')=='Фиатира'
+    tap('.last-words [data-rev="2.26.28"]')
+    assert touch.locator('#passage p[data-v]').count()==3
+    tap('#close')
+    touch.wait_for_selector('dialog',state='hidden')
+    tap('.compare-letters')
+    assert touch.input_value('[data-letter-side="0"]')=='3'
+    touch.select_option('[data-letter-side="1"]','6')
+    assert 'В обоих' in touch.inner_text('.order-note')
+    tap('#close')
+    touch.wait_for_selector('dialog',state='hidden')
+    tap('.dismiss')
+    tap('.letter-row[data-choice="6"]')
+    tap('#compare-sources')
+    assert touch.input_value('#book0')=='REV' and touch.input_value('#book1')=='REV'
+    assert touch.input_value('#chart0 .chosen select')=='3' and touch.input_value('#chart1 .chosen select')=='2'
+    tap('.return-link')
+    assert touch.inner_text('.selected-heading strong')=='Лаодикия'
+    tap('.topline [data-return]')
+    touch.fill('.toolbar input','Быт 25:9')
+    tap('[data-sheet=abraham]')
+    assert touch.inner_text('.lit strong')=='Сарра'
+    tap('[data-witness="1"]')
+    assert 'Исаак и Измаил' in touch.inner_text('#passage p')
+    tap('#close')
+    touch.wait_for_selector('dialog',state='hidden')
+    print('Touch flow from reference to church, chapter, comparison and back tested',flush=True)
+    browser.close()
     print('All verse positions and touch paths tested',flush=True)
     print('geometry:',problems,'errors:',errors,flush=True)
     (dest/'observations.json').write_text(json.dumps(dict(issues=problems,errors=errors),ensure_ascii=False))
+    browser=launch()
     page=browser.new_page()
     page.goto(local.as_uri());page.wait_for_function('window.qa !== undefined')
     page.set_viewport_size({'width':1366,'height':930})
     page.evaluate("""()=>{document.documentElement.dataset.theme='light';history.replaceState(null,'','#home');qa.render();document.querySelector('main').innerHTML=qa.paperIndex()+qa.sheets.map((p,i)=>qa.sheetBody(p,false).replace('class="kicker">','class="kicker">Библия в схемах и числах   /   '+(i+1)+'   ·   ')).join('')}""")
     page.emulate_media(media='print');page.evaluate('document.fonts.ready')
+    assert page.locator('.letter-work').is_hidden()
+    assert page.locator('.letters .canvas svg').is_visible()
+    assert page.locator('.letters .print-caption').is_visible()
     page.pdf(path=dest/'GB-Bible-Plates.pdf',print_background=True,prefer_css_page_size=True)
     browser.close()
     assert not errors and not problems
