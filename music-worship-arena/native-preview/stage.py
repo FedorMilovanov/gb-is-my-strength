@@ -14,7 +14,7 @@ P = Path(__file__).resolve().parent
 ARENA = P.parent
 REPO = ARENA.parent
 MAIN_SHA = "432063d607300a99597cfe74584b48e1426ab8ce"
-CANTUS_SOURCE_SHA = "5440bfaa9783e15c4760c641d02dc89c8585b05e"
+CANTUS_SOURCE_SHA = "5641e36d15612d47ae1910745c89d6730c5f460b"
 ARTICLES = {
     "iustin": "IustinArticleBody.astro",
     "veni-emmanuel": "VeniArticleBody.astro",
@@ -95,7 +95,7 @@ shutil.copy2(REPO / components / "MusicArticle.astro", target / components / "Mu
 for url, (article_dir, profile_rel, component, meta) in entries.items():
     shutil.copytree(REPO / article_dir, target / article_dir)
     shutil.copy2(REPO / profile_rel, target / profile_rel)
-    if component != ARTICLES["iustin"]:  # stage_music validated and copied the W37 body.
+    if component != ARTICLES["iustin"]:  # stage_music validated and copied the pinned draft.
         shutil.copy2(REPO / components / component, target / components / component)
     target_ownership["routes"][url] = meta
 manifest_target.write_text(json.dumps(target_ownership, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

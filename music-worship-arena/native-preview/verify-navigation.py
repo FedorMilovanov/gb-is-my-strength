@@ -14,7 +14,7 @@ if len(sys.argv) != 5:
 R, OUT, NODE, CLI = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
 MAIN = "432063d607300a99597cfe74584b48e1426ab8ce"
-CANTUS_SOURCE = "5440bfaa9783e15c4760c641d02dc89c8585b05e"
+CANTUS_SOURCE = "5641e36d15612d47ae1910745c89d6730c5f460b"
 HUB = "/music-worship-arena/music/"
 ARTICLE = "/music-native-preview/iustin/"
 VENI = "/music-native-preview/veni-emmanuel/"
@@ -313,7 +313,7 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
                                     page.locator(f'a[href="{VENI}"]:visible').first.click(timeout=8000)
                                     page.wait_for_url(base + VENI, timeout=10000)
                                     record("Veni reached from the edition", page.locator("h1").inner_text().strip()
-                                           == "Приди, приди, Эммануил" and page.locator("#article-content h2[id]").count() == 8,
+                                           == "Приди, приди, Эммануил" and page.locator("#article-content h2[id]").count() == 10,
                                            **case)
                                     if js and route == paths[0]:
                                         for destination in (VOICE, ARTICLE, VENI):

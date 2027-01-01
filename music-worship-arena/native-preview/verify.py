@@ -1,4 +1,5 @@
 from pathlib import Path
+from stage_music import editorial_word_count
 from playwright.sync_api import sync_playwright
 import subprocess, os, time, socket, urllib.request, json, sys
 sys.stdout.reconfigure(encoding="utf-8")
@@ -11,6 +12,16 @@ NODE=Path(sys.argv[3]).resolve()
 assert (ROOT/"src/pages/music-native-preview/iustin/index.astro").is_file()
 assert (ROOT/"astro.music-preview.config.mjs").is_file()
 assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()=="432063d607300a99597cfe74584b48e1426ab8ce"
+articles = [
+    ("iustin", "Iustin", 8, "Иустин Мученик: богослужение и гимны II века"),
+    ("veni-emmanuel", "Veni", 10, "Приди, приди, Эммануил"),
+    ("golos-obshchiny", "Congregation", 8, "Когда поёт вся церковь"),
+]
+minutes_by_slug = {}
+for slug, stem, _, _ in articles:
+    body = ROOT / "src/components/music-native-preview" / f"{stem}ArticleBody.astro"
+    minutes_by_slug[slug] = (editorial_word_count(body.read_text(encoding="utf-8")) + 179) // 180
+total_minutes = str(sum(minutes_by_slug.values()))
 with socket.socket() as s:
     s.bind(("127.0.0.1",0));port=s.getsockname()[1]
 url=f"http://127.0.0.1:{port}/music-native-preview/iustin/"
@@ -34,11 +45,10 @@ with log.open("w",encoding="utf-8") as f:
             for engine in ["chromium","webkit"]:
                 browser=getattr(pw,engine).launch(headless=True)
                 for w in [320,390,834,1440]:
-                    for slug, minutes, done, headline in (
-                        ("iustin", "6", "0", "Иустин Мученик: богослужение и гимны II века"),
-                        ("veni-emmanuel", "8", "6", "Приди, приди, Эммануил"),
-                        ("golos-obshchiny", "9", "14", "Когда поёт вся церковь"),
-                    ):
+                    elapsed = 0
+                    for slug, _, headings, headline in articles:
+                        minutes, done = str(minutes_by_slug[slug]), str(elapsed)
+                        elapsed += minutes_by_slug[slug]
                         c=browser.new_context(viewport={"width":w,"height":900},reduced_motion="reduce")
                         p=c.new_page();err=[];bad=[]
                         p.on("pageerror",lambda e:err.append(str(e)))
@@ -66,7 +76,7 @@ with log.open("w",encoding="utf-8") as f:
                         })""")
                         p.screenshot(path=str(OUT/f"{slug}-{engine}-{w}-light.png"),animations="disabled")
                         item={"slug":slug,"engine":engine,"width":w,"state":state,"errors":err[:],"bad":bad[:]}
-                        item["pass"]=state["engine"]=="series" and state["h1"]==1 and state["scrollWidth"]<=w+1 and state["prefs"] and state["state"] and state["favorite"] and not state["preview"] and len(state["heads"])==8 and state["rail"] and "rgb(19, 27, 46)" in state["railPaint"] and all(x[1] for x in state["toc"]) and not err and not bad and not state["brokenImages"] and state["readingMinutes"]==minutes and state["totalMinutes"]=="23" and state["done"]==done and state["private"] and state["headline"]==headline and [row[0] for row in state["toc"]]==["#"+h for h in state["heads"]] and state["readingCaption"]
+                        item["pass"]=state["engine"]=="series" and state["h1"]==1 and state["scrollWidth"]<=w+1 and state["prefs"] and state["state"] and state["favorite"] and not state["preview"] and len(state["heads"])==headings and state["rail"] and "rgb(19, 27, 46)" in state["railPaint"] and all(x[1] for x in state["toc"]) and not err and not bad and not state["brokenImages"] and state["readingMinutes"]==minutes and state["totalMinutes"]==total_minutes and state["done"]==done and state["private"] and state["headline"]==headline and [row[0] for row in state["toc"]]==["#"+h for h in state["heads"]] and state["readingCaption"]
                         print(json.dumps(item,ensure_ascii=True),flush=True);results.append(item)
                         if state["prefs"]:
                             p.evaluate("window.GBReaderPreferences.setTheme('dark',{source:'native-music-qa'})")
@@ -74,12 +84,15 @@ with log.open("w",encoding="utf-8") as f:
                             p.screenshot(path=str(OUT/f"{slug}-{engine}-{w}-dark.png"),animations="disabled")
                             theme=p.evaluate("document.documentElement.getAttribute('data-reader-theme')")
                             paint=p.locator(".gbs-rail").evaluate("(el)=>getComputedStyle(el).backgroundImage")
+                            item["darkOverflow"]=p.evaluate("document.documentElement.scrollWidth - innerWidth")
                             item["darkTheme"]=theme
                             item["darkRailPaint"]=paint
                             item["pass"]=item["pass"] and theme=="dark" and "rgb(10, 16, 29)" in paint
                             p.evaluate("window.GBReaderPreferences.setTheme('sepia',{source:'native-music-qa'})")
                             p.wait_for_timeout(200)
                             sepia=p.evaluate("document.documentElement.getAttribute('data-reader-theme')")
+                            item["sepiaOverflow"]=p.evaluate("document.documentElement.scrollWidth - innerWidth")
+                            item["pass"]=item["pass"] and max(item["sepiaOverflow"], item["darkOverflow"]) <= 1
                             item["sepiaTheme"]=sepia
                             item["pass"]=item["pass"] and sepia=="sepia"
                             print("THEMES",engine,w,theme,paint,sepia,"PASS",item["pass"],flush=True)
