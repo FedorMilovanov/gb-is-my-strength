@@ -55,6 +55,7 @@ function catalogReturn(){
  });
 }
 function guideBranches(p,book,ch,v){
+ if(p.slug==='loaves')return mealBranch(book,ch,v);
  if(p.slug==='churches'){
    const i=specificSpot(p,{book,ch,a:v,b:v});
    if(!i)return [];
@@ -102,7 +103,7 @@ function verseGuide(){
    '<section class="verse-sheets" aria-labelledby="guide-count"><div class="guide-heading"><h2 id="guide-count" aria-live="polite"></h2><span id="guide-limit"></span></div>'+
    '<div id="guide-links"></div></section></div>'+
    '<details class="word-notes"><summary>Какие стихи отмечены на шкале</summary>'+
-   '<p>Здесь собраны ссылки из '+sheets.length+' схем и пояснений к ним. Они охватывают '+verses(total)+' в '+entries.length+' главах. Точкой в списках отмечены книги и главы, для которых есть схемы.</p>'+
+   '<p>Здесь собраны ссылки из '+sheets.length+' схем и пояснений к ним. Они охватывают '+verses(total)+' в '+entries.length+' '+word(entries.length,'главе','главах','главах')+'. Точкой в списках отмечены книги и главы, для которых есть схемы.</p>'+
    '<p>Каждый столбец соответствует одному стиху. Высота показывает число разных схем, в которых на него ссылаются. Повторные ссылки из одной схемы не увеличивают число. Золотой ромб указывает выбранный стих. Нижняя отметка без столбца означает, что ссылок нет. Масштаб подстраивается под главу.</p>'+
    '<p>«Цитата» означает, что при переходе к схеме открывается этот стих или его часть. «В отрывке» означает, что стих входит в один из указанных отрывков. Когда подходят обе категории, схема учтена в «Цитатах». Доступны все главы, включая те, к которым ещё нет схем.</p></details></section>';
  const volume=$('#guide-book'),chapter=$('#guide-ch'),verse=$('#guide-v'),slider=$('#guide-slider');

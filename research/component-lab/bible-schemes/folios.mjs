@@ -3,7 +3,8 @@
  * external dependency or DOM access. render(narrow) returns a SVG fragment.
  * Each spot includes a textual reading and a Scripture reference.
  */
-export function folios({book, research, sequences, books, timeline}) {
+import { mealIcon } from './meals.mjs';
+export function folios({book, research, sequences, books, timeline, meals}) {
   const clean = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 
   const n = k => book[k]?.name.ru.replace(/ \(.+\)$/, '') || k;
@@ -569,23 +570,23 @@ export function folios({book, research, sequences, books, timeline}) {
       });
       return [m?543:411,s]
     }));
-  all.push(page('loaves',gospelTitle,'Два насыщения','Какие числа Иисус просит вспомнить учеников?',
+  all.push(page('loaves',gospelTitle,'Два насыщения','Сколько было хлебов и сколько осталось? Сравните рассказы четырёх евангелистов.',
     'В лодке ученики рассуждали о нехватке хлеба. Иисус напомнил им оба насыщения и спросил, сколько осталось. Марк различает короба и корзины. Сравнить их вместимость по этим числам нельзя.',
-    [verse(41,6,'Мк 6:38–44'),verse(41,8,'Мк 8:1–9'),verse(41,8,'Мк 8:14–21')],
+    meals.map(r=>r.ref),
     [['Пять хлебов','В первом рассказе названы пять хлебов и две рыбы. Ели около пяти тысяч мужчин, а оставшимися кусками наполнили двенадцать коробов.',blue],
     ['Семь хлебов','Во втором рассказе говорится о семи хлебах и нескольких рыбках. Ели около четырёх тысяч. Собрали семь корзин.',red]],m=>{
       let s='';
       [5,7].forEach((v,i)=>{
         const c=i?red:blue,x=m?180:250+i*500,y=m?25+i*282:38,total=i?7:12,d=m?40:48;
-        let b=cap(x,y,'Мк '+(i?'8:1–9':'6:38–44'),c,m?13:15);
+        let b=cap(x,y,'Мк '+(i?'8:1–9':'6:30–44'),c,m?13:15);
         for(let j=0;j<v;j++){
           const a=x+d*(j-(v-1)/2),Y=y+(m?44:62);
-          b+='<g transform="translate('+a+' '+Y+') rotate(-27)">'+line('M-16 0C-16 -16 16 -16 16 0S-16 16 -16 0ZM-7 -7l4 5m2 -7 4 5m2 -4 4 5',c,1.8)+'</g>';
+          b+='<g color="var(--'+c+')" transform="translate('+a+' '+Y+') rotate(-20) scale(.73)">'+mealIcon('bread')+'</g>';
         }
-        b+=t(x,y+(m?83:105),v+' хлебов',m?20:25,c)+t(x,y+(m?129:168),i?'около 4 000':'около 5 000 мужчин',m?21:28);
+        b+=t(x,y+(m?83:105),v+' хлебов и '+(i?'немного рыбок':'две рыбы'),m?20:25,c)+t(x,y+(m?129:168),i?'около 4 000':'около 5 000 мужчин',m?21:28);
         for(let k=0;k<total;k++){
           let a=x+(m?25:32)*(k-(total-1)/2),Y=y+(m?184:250);
-          b+='<g transform="translate('+a+' '+Y+')">'+line('M-11 -7H11L7 8H-7ZM-9 -2H9M-8 3H8M-5 -7L-3 8M5 -7L3 8M-8 -7Q0 -24 8 -7',c,1.4)+'</g>';
+          b+='<g color="var(--'+c+')" transform="translate('+a+' '+Y+') scale(.6)">'+mealIcon('basket')+'</g>';
         }
         b+=t(x,y+(m?222:303),i?'7 корзин':'12 коробов',m?22:27,c);
         s+=spot(i,b)
@@ -654,9 +655,8 @@ export function folios({book, research, sequences, books, timeline}) {
     loaves:()=>rail(180,26,180,138,'rule')+rose(180,84,8)+row([5,7],(n,i)=>{
       const c=i?red:blue,x=95+170*i;
       return repeat(n,j=>{
-        const count=j<4?4:n-4;
-        return '<g transform="translate('+(x+32*(j%4-(count-1)/2))+' '+(j<4?43:73)+') rotate(-23)">'+
-          line('M-14 0C-14 -14 14 -14 14 0S-14 14 -14 0ZM-7 -6l4 4m1 -6 4 5m1 -4 4 4M-9 4Q0 10 10 3',c,1.4)+'</g>';
+        const top=Math.ceil(n/2),count=j<top?top:n-top;
+        return '<g color="var(--'+c+')" transform="translate('+(x+34*((j<top?j:j-top)-(count-1)/2))+' '+(j<top?39:73)+') rotate(-23) scale(.66)">'+mealIcon('bread')+'</g>';
       })+t(x,116,n+' хлебов',20,c);
     }),
     david:()=>pair('Соломон','Нафан','david'),

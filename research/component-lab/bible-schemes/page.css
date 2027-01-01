@@ -1111,3 +1111,185 @@ mark[data-mark="3"]{background:linear-gradient(180deg,#c9e6f3 50%,#cdebdc 50%);c
  .guide-tools.long-title{grid-template-columns:repeat(2,minmax(0,1fr))}
  .guide-tools.long-title label:first-child{grid-column:1/-1}
 }
+
+/* Gospel comparison. The paper plate uses the same three engraved symbols. */
+@media screen{
+ .memory-pair b::after{content:' →'}
+ .loaves-sheet .canvas,.loaves-sheet>.caption{display:none}
+}
+#meal-study{--gap:clamp(98px,11vw,142px);max-width:1110px;margin:auto;text-align:left;scroll-margin-top:14px}
+.meal-presets,.meal-compare,.meal-ref,.memory-head,.memory-head>div,.memory-end{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.meal-presets{justify-content:center;gap:5px 24px;padding:4px 0 15px}
+.meal-presets button{min-height:40px;color:var(--muted);font:500 14px/1.35 var(--ui)}
+.meal-presets [aria-pressed=true],.meal-presets .textlink,.meal-presets button:hover{color:var(--wine);font-weight:600}
+.meal-presets .textlink{border:0}
+.meal-board{background:var(--surface);border:1px solid var(--rule);border-radius:10px;overflow:hidden;box-shadow:0 6px 26px #25180708}
+.meal-sources,.meal-fact{display:grid;grid-template-columns:minmax(0,1fr) var(--gap) minmax(0,1fr);align-items:center;width:100%;text-align:center}
+.meal-sources{background:radial-gradient(ellipse at 10% 12%,#20475d,transparent 58%),radial-gradient(ellipse at 92% 10%,#264c4b,transparent 62%),#112d3b;color:#fff4d8;padding:13px 0 18px}
+.meal-source{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:7px;min-width:0}
+.meal-source>span{font:600 13px var(--ui);color:#abddfa;letter-spacing:.1em;text-transform:uppercase}
+.meal-source:last-child>span{color:#a7e5cc}
+.meal-source select{color:#fff7e2;background-color:#ffffff0b;border-color:#fff5da61;cursor:pointer;max-width:92%;width:310px;font:600 18px/1.4 var(--body);text-align:center;padding:8px 6px}
+.meal-source option,.meal-source optgroup{background:var(--surface);color:var(--ink);font:16px var(--ui)}
+.meal-source strong{display:none}
+#meal-swap{height:44px;width:44px;margin:auto;display:grid;place-items:center;border:1px solid #fff4d870;border-radius:50%;color:#ffda99}
+#meal-swap:hover{background:#ffffff17}
+.meal-sources :focus-visible,.meal-memory :focus-visible{outline-color:#ffda99}
+.meal-fact{position:relative;min-height:77px;border-bottom:1px solid var(--rule);padding:10px 0;transition:background .16s}
+.meal-fact:last-child{border-bottom:0}
+.meal-fact:focus-visible{outline-offset:-4px}
+.meal-fact:hover{background:color-mix(in srgb,var(--wash) 34%,var(--surface))}
+.meal-fact[aria-pressed=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 8%,var(--surface)),var(--paper),color-mix(in srgb,var(--green) 8%,var(--surface)));box-shadow:inset 4px 0 var(--blue),inset -4px 0 var(--green)}
+.meal-fact>span:first-child,.meal-fact>span:last-child{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:4px;color:var(--blue);min-width:0}
+.meal-fact>span:last-child{color:var(--green)}
+.fact-label{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--muted);font:600 14px var(--ui)}
+.fact-label:before,.fact-label:after{content:'';height:1px;flex:1;background:var(--rule)}
+.meal-fact[aria-pressed=true] .fact-label{color:var(--wine)}
+.meal-fact[aria-pressed=true] .fact-label:before,.meal-fact[aria-pressed=true] .fact-label:after{background:var(--line)}
+.meal-fact b{font:600 clamp(17px,1.55vw,21px)/1.35 var(--body);font-variant-numeric:lining-nums;letter-spacing:-.01em}
+.meal-fact small{font:400 14px/1.35 var(--ui);color:var(--muted)}
+.meal-icons{display:flex;justify-content:center;align-items:center;width:calc(var(--units) * 44px);max-width:91%;margin:auto}
+.meal-icons svg{display:block;width:calc(100% * var(--count) / var(--units));flex:none;height:auto}
+.meal-icons.fish{width:135px}.meal-icons.basket{width:calc(var(--units) * 25px)}
+.meal-annotation{margin:11px 0 18px;text-align:center;color:var(--muted);font:14px/1.5 var(--ui)}
+#meal-proof,.meal-memory{scroll-margin:20px}
+.meal-compare,.meal-ref,.memory-head,.memory-end{justify-content:space-between}
+.meal-compare{border-top:1px solid var(--rule);padding:16px 0 12px}
+.meal-compare label,.meal-ref label{display:flex;align-items:center;gap:10px;font:500 14px var(--ui);color:var(--muted)}
+.meal-compare select,.meal-ref select{color:var(--ink);font-size:16px}
+.meal-compare button:hover{border-color:var(--wine)}
+.meal-quotes,.memory-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4%}
+.meal-text{--tone:var(--blue);display:flex;flex-direction:column;align-items:start;border-top:2px solid var(--tone);padding-top:8px}
+.meal-text+.meal-text{--tone:var(--green)}
+.meal-ref{width:100%;gap:8px;color:var(--tone)}
+.meal-ref b{font:600 17px var(--ui)}
+.meal-ref select{min-height:40px;padding:6px 9px}
+.meal-text blockquote{margin:10px 0 12px;font:400 clamp(17px,1.45vw,19px)/1.68 var(--body);text-wrap:pretty}
+.meal-text .textlink{color:var(--tone);margin-top:auto}
+.meal-foot{display:flex;gap:12px;align-items:center;margin:18px auto 28px}.meal-foot button{white-space:nowrap}
+#meal-note{flex:1;margin:0;color:var(--muted);font:400 16px/1.6 var(--body);padding:12px 20px;border-left:2px solid var(--line);background:var(--surface)}
+.meal-memory{padding:22px 3% 15px;border-radius:10px;color:#fff2d6;background:radial-gradient(ellipse at 87% 2%,#264549,transparent 55%),#132f3d}
+.memory-head h2{color:inherit;font-size:clamp(33px,3.2vw,45px);outline:none}
+.memory-head>div{gap:4px;background:#ffffff0d;border-radius:6px;padding:3px}
+.memory-head button{color:#d8e6e9;min-height:38px;border-radius:5px;padding:6px 14px;font:600 14px var(--ui)}
+.memory-head button[aria-pressed=true]{background:#ffefd0;color:#172e37}
+.meal-memory>p{font:15px/1.55 var(--ui);margin:11px 0 20px;color:#d4e2e2}
+.memory-pair{border-block:1px solid #fff3;gap:0}
+.memory-pair button{text-align:left;display:flex;flex-direction:column;gap:10px;padding:18px 5% 22px 0;font:400 17px/1.7 var(--body)}
+.memory-pair button+button{border-left:1px solid #fff3;padding:18px 0 22px 5%}
+.memory-pair b,.memory-end .textlink{font:600 14px/1.5 var(--ui);color:#ffda99}
+.memory-pair button:hover{color:#fffff6}.memory-pair button:hover b,.memory-end .textlink:hover{text-decoration:underline;text-underline-offset:4px}
+.memory-pair button.reading-now b{color:#fff7da;text-decoration:underline;text-underline-offset:4px}
+.memory-pair button mark{background:#f5bf6340;color:#ffdf92;box-shadow:none;padding-inline:2px}
+.memory-end .textlink{border:0;min-height:43px}.memory-end{margin-top:7px}
+.loaves-sheet .refs{margin:22px auto 0}
+@media print, screen and (min-width:751px){
+ .meal-fact>span:first-child,.meal-fact>span:last-child{flex-direction:row;gap:15px}
+ .meal-fact .meal-icons{margin:0;flex-shrink:1;min-width:0;max-width:65%}
+ .meal-fact b{flex:none}
+ .meal-fact .meal-icons.bread{width:calc(var(--units) * clamp(21px,3.35vw,44px))}
+ .meal-fact[data-fact=crowd]>span:not(.fact-label),.meal-fact[data-fact=fish]>span:not(.fact-label):has(small){flex-direction:column;gap:3px}
+}
+@media screen and (max-width:980px){
+ .meal-presets{gap:4px 16px}
+ .meal-presets button{font-size:13px}
+ .meal-fact .meal-icons{max-width:54%}
+ .meal-icons.basket{width:calc(var(--half) * 23px);flex-direction:column}
+ .meal-icons.basket svg{width:calc(100% * var(--count) / var(--half))}
+ .meal-fact .fish{max-width:42%}
+ .meal-fact>span:first-child,.meal-fact>span:last-child{gap:8px;padding-inline:8px}
+ .meal-fact[data-fact=bread]>span:not(.fact-label){flex-direction:column;gap:3px}
+ .meal-fact .meal-icons.bread{max-width:88%;width:calc(var(--units) * 32px)}
+}
+@media screen and (max-width:750px){
+ #meal-study{--gap:70px}
+ .loaves-sheet .lead{font-size:15px;max-width:93%;margin:7px auto 11px}
+ .meal-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-top:0;gap:2px 6px}
+ .meal-presets button{min-height:37px}.meal-presets .textlink{grid-column:1/-1;padding:3px 0;min-height:32px}
+ .meal-sources{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);padding:11px 3px 12px}
+ .meal-source>span{font-size:11px;letter-spacing:.04em}
+ .meal-source select{display:block;position:absolute;inset:0;opacity:0;width:100%;max-width:100%;height:100%}
+ .meal-source strong{display:flex;align-items:center;gap:7px;justify-content:center;font:600 14px var(--ui);border:1px solid #fff5da61;background:#ffffff0b;width:94%;min-height:40px;border-radius:5px}
+ .meal-source strong:after{content:'';border:1.5px solid currentColor;border-width:0 1.5px 1.5px 0;width:6px;height:6px;transform:translateY(-2px) rotate(45deg)}
+ .meal-source:focus-within strong{outline:2px solid #ffda99;outline-offset:1px}
+ #meal-swap{width:39px;height:39px}
+ .meal-fact{min-height:78px;padding:8px 0}
+ .meal-fact .meal-icons{max-width:91%}
+ .meal-fact .fish{width:115px}
+ .meal-fact .bread{width:calc(var(--units) * 32px)}
+ .meal-fact .basket{width:calc(var(--half) * 24px)}
+ .meal-foot{flex-direction:column;gap:0;align-items:stretch;margin:4px auto 18px}
+ .meal-foot button{align-self:center;min-height:40px}
+ .meal-fact>span:first-child,.meal-fact>span:last-child{gap:4px;padding-inline:5px}
+ .meal-fact b{font-size:16px;text-wrap:balance}
+ .meal-fact small{font-size:12px;line-height:1.25;text-wrap:balance}
+ .fact-label{font-size:12px;gap:4px}
+ .meal-annotation{font-size:12px;margin:9px 0 13px}
+ .meal-compare{gap:6px;padding:12px 0}
+ .meal-compare select{padding-inline:7px}
+ .meal-compare .btn{font-size:13px;padding:8px}
+ .meal-quotes,.memory-pair{grid-template-columns:minmax(0,1fr);gap:0}
+ .meal-text{padding:9px 0 13px}.meal-text blockquote{font-size:16px;margin:7px 0 4px}
+ .meal-ref b{font-size:16px}.meal-text .textlink{min-height:38px}
+ #meal-note{font-size:15px;margin:5px auto 18px;padding:10px 13px}
+ .meal-memory{padding:18px 4% 12px}.memory-head h2{font-size:31px}.memory-head{gap:14px}
+ .memory-pair button,.memory-pair button+button{font-size:16px;padding:14px 0;border-left:0}
+ .memory-pair button+button{border-top:1px solid #fff3}
+ .memory-end{gap:0 15px}.memory-end .textlink{font-size:13px}
+}
+@media screen and (max-width:540px){
+ .meal-fact .bread{width:calc(var(--half) * 31px);flex-direction:column}
+ .meal-icons.bread svg{width:calc(100% * var(--count) / var(--half))}
+ .meal-compare label{font-size:0;gap:0}
+ .meal-compare select{font-size:15px}
+ .meal-source strong{font-size:13px}
+ .loaves-sheet h1{font-size:clamp(34px,9vw,42px)}
+}
+@media screen and (max-width:375px){
+ #meal-study{--gap:56px}
+ .meal-source strong{font-size:12px}
+ .meal-fact b{font-size:14px}.fact-label{font-size:11px}
+ .meal-presets button{font-size:12px}
+ .meal-compare .btn{font-size:12px}
+ .meal-compare select{font-size:14px}
+}
+@media print{.loaves-sheet .refs{margin:5px 0 0}.loaves-sheet .canvas>svg{max-height:370px}}
+
+/* A single printed comparison keeps both selected references, the verses
+   and the reminder. The full atlas also works without mounting controls. */
+@media print{
+ .meal-live{padding:0}
+ .meal-live>.lead,.meal-live>.kicker,.meal-live>.canvas,.meal-live>.caption,.meal-live>.refs,
+ #meal-study[data-topic=custom] .meal-foot,
+ .meal-presets,.meal-compare,.meal-sources select,.meal-annotation,.meal-ref label,.meal-foot button,
+ .meal-text button,.memory-head>div,.memory-end,.meal-memory>p,#meal-swap{display:none}
+ .meal-live h1{font-size:36px;margin:0 auto 10px}
+ .meal-live::after{content:'Господь Бог   ·   Библия в схемах и числах   ·   Синодальный перевод';display:block;text-align:center;border-top:1px solid var(--rule);margin-top:13px;padding-top:8px;color:var(--muted);font:500 12px var(--ui);letter-spacing:.04em}
+ .meal-live #meal-study{display:block;--gap:118px}
+ .meal-board{box-shadow:none;border-radius:4px}
+ .meal-sources{background:#f4efe4;padding:7px 0}
+ .meal-source:last-child{grid-column:3}
+ .meal-source{gap:0}
+ .meal-source>span,.meal-source:last-child>span{font-size:11px;color:var(--muted)}
+ .meal-source strong{display:block;color:var(--blue);font:600 16px/1.3 var(--ui)}
+ .meal-source:last-child strong{color:var(--green)}
+ .meal-fact{min-height:45px;padding:4px 0}
+ .meal-fact b{font-size:17px}
+ .meal-fact small{font-size:12px}
+ .meal-fact[data-fact=crowd]>span:not(.fact-label),.meal-fact[data-fact=fish]>span:not(.fact-label):has(small){gap:0}
+ .meal-fact .meal-icons.bread{width:calc(var(--units) * 34px)}
+ .meal-fact .meal-icons.basket{width:calc(var(--units) * 21px)}
+ .meal-fact .meal-icons.fish{width:110px}
+ .meal-quotes{margin-top:14px}
+ .meal-text{padding-top:6px}
+ .meal-text blockquote{margin:4px 0;font:400 16px/1.42 var(--body)}
+ .meal-ref b{font-size:14px}
+ .meal-foot{margin:8px 0 11px}
+ #meal-note{padding:6px 12px;font-size:14px}
+ .meal-memory{color:var(--ink);background:none;border-top:1px solid var(--rule);padding:9px 0 0;border-radius:0}
+ .meal-memory h2{font-size:25px}
+ .memory-pair{margin:0;gap:4%}
+ .memory-pair button,.memory-pair button+button{padding:6px 0;gap:3px;font-size:15px;line-height:1.42}
+ .memory-pair button mark,.memory-pair b,.memory-pair button.reading-now b{color:var(--gold)}
+ .memory-pair b{font-size:13px}
+}

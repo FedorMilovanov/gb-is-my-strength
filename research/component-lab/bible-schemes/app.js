@@ -25,6 +25,7 @@ const hint=p=>allRefs(p).map(a=>a[2]).join(' · ');
 const keywordFamilies=[
  'ной ноя ною ноем ное','иона ионы иону ионе ионой','церковь церкви церквей церквам церквях церковью',
  'скиния скинии скинию скинией','родословие родословия родословных родословную генеалогия генеалогии',
+ 'хлеб хлеба хлебы хлебов хлебами','рыба рыбы рыб рыбу рыбки рыбок','короба коробов короб','корзины корзина корзин',
  'семь семи 7','израиль израиля израилю израилем','моисей моисея моисею моисеем','иаков иакова иакову иаковом',
  'мать матери матерей','руфь руфи руфью','псалом псалмы псалмов псалтирь',
  'авраам аврааму авраама авраамом','мария марии марию марией','адам адама адаму адамом','сын сыновья сына сыновей'
@@ -35,7 +36,9 @@ const index=new Map(sheets.map(p=>{
  const names=p.slug==='gospels'?source.sequences.flatMap(s=>s.occurrences.flatMap(o=>[o.name,o.sourceForm])).join(' '):'';
  const keywords=[p.section,p.title,p.deck,p.caption,names,p.spots.map(([n,d])=>n+' '+d).join(' '),
    hint(p),p.render(false)[1].replace(/<[^>]*>/g,' '),...allRefs(p).map(r=>books[r[0]-1].name),
-   ...tags(p).map(i=>labels[i]),p.slug==='churches'?'семь церквей апокалипсис':''];
+   ...tags(p).map(i=>labels[i]),
+   p.slug==='loaves'?'насыщение чудо умножение хлеба хлебов хлебами 12 5000 4000 пять тысяч четыре тысячи мальчик ячменные рыбы рыба рыбки корзины короба остаток остатки филипп андрей мужей женщин детей ячменных':'',
+   p.slug==='churches'?'семь церквей апокалипсис':''];
  return [p,new Set(simplify(keywords.join(' ')).split(' ').map(catalogWord))];
 }));
 function hasKeyword(words,key){
@@ -124,7 +127,7 @@ function matchedSheet(p,options){
 }
 function tile(p,filtered=false){
  const summary=distinct(allRefs(p).map(([,,ref])=>ref.split(':')[0]));
- const key=summary.join(' · ');
+ const key=p.slug==='loaves'?'Мф 14–16 · Мк 6 и 8 · Лк 9 · Ин 6':summary.join(' · ');
  return '<a class="tile" data-sheet="'+p.slug+'" href="'+e(filtered?matchedSheet(p,criteria()):'#'+p.slug)+'"><figure><svg class="cover" viewBox="0 0 360 164" aria-hidden="true">'+p.cover()+'</svg></figure>'+
    '<div class="tile-copy"><div class="tag">'+e(p.section)+'<svg viewBox="0 0 24 24" class="button-icon" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></div><h3>'+e(p.title)+'</h3><p>'+e(p.deck)+'</p><span class="byline">'+e(key)+'</span></div></a>';
 }
@@ -305,6 +308,9 @@ function primaryReference(p){
  return source.witnesses[p.slug]?.[highlight]?.links[0]||p.refs[0];
 }
 function sheetBody(p,m){
+ if(p.slug==='loaves')return '<article class="sheet loaves-sheet"><div class="kicker">'+e(p.section)+'</div><h1>'+e(p.title)+'</h1><p class="lead">'+e(p.deck)+'</p>'+
+   '<figure class="canvas">'+diagram(p,m)+'</figure><p class="caption">'+e(p.caption)+'</p>'+mealScreen()+
+   '<div class="refs">'+p.refs.map((r,j)=>'<button data-ref="'+j+'">'+e(r[2])+'</button>').join('')+'</div></article>';
  const church=p.slug==='churches',gospels=p.slug==='gospels';
  return '<article class="sheet'+(church?' letters':gospels?' gospel-sheet':'')+'"><div class="kicker">'+e(p.section)+'</div><h1>'+e(p.title)+'</h1><p class="lead">'+e(p.deck)+'</p><figure class="canvas">'+diagram(p,m)+'</figure>'+
  (gospels?nameStudy():'')+
@@ -330,6 +336,13 @@ function plate(p){
  (solo?'<a class="textlink" href="#library">Все схемы →</a>':'<a class="textlink" href="'+e(routed(next))+'">'+e(next.title)+' →</a>')+'</div>';
 
  $('#print').onclick=()=>window.print();
+ if(p.slug==='loaves'){
+   $('.refs').onclick=ev=>{
+     const el=ev.target.closest('[data-ref]');
+     if(el)readPassage(p.refs[+el.dataset.ref]);
+   };
+   bindMeals();return;
+ }
  if(p.slug==='churches'){
    $('.sheet').onclick=evt=>handleLetters(evt,p);
    if(pick)showSpot(pick-1);
@@ -361,11 +374,11 @@ function plate(p){
 function redrawPaper(print){
  if(!active)return;
  $('.canvas').innerHTML=diagram(active,!print&&compact.matches);
- if(active.slug!=='churches')showSpot(print?-1:highlight);
+ if(!['churches','loaves'].includes(active.slug))showSpot(print?-1:highlight);
 }
 compact.addEventListener('change',()=>redrawPaper(false));
 let before;
-window.addEventListener('beforeprint',()=>{before=[highlight,document.documentElement.dataset.theme,active&&$('.explanation').nextElementSibling===$('.canvas')];setTheme(false);redrawPaper(true)});
+window.addEventListener('beforeprint',()=>{before=[highlight,document.documentElement.dataset.theme,active&&$('.explanation')?.nextElementSibling===$('.canvas')];setTheme(false);redrawPaper(true)});
 window.addEventListener('afterprint',()=>{if(before){setTheme(before[1]==='dark');highlight=before[0];redrawPaper(false);if(before[2])positionNote(true);before=null}});
 function statsFor(code,ch,wordUrl=location.hash,verse=0){
  if(!active){
@@ -374,6 +387,12 @@ function statsFor(code,ch,wordUrl=location.hash,verse=0){
    const origin=target()==='library'?{...criteria(),from:'library'}:
      target()==='words'?{from:'words',backWords:wordUrl,verse:verse||null}:{};
    return anchor('books',{a:code+'.'+ch,b:b===code+'.'+ch?latestPair[0]:b,...origin});
+ }
+ if(active.slug==='loaves'&&$('#meal-study')?.dataset.mode){
+   const state=JSON.parse($('#meal-study').dataset.mode);
+   const ids=state.pair.split('.').map(k=>source.meals.find(r=>r.key===k)).map(r=>r.code+'.'+r.ch);
+   const a=code+'.'+ch,b=ids.includes(a)?ids.find(s=>s!==a):a==='MAT.16'?'MRK.8':'MAT.16';
+   return anchor('books',{a,b,from:'loaves',...criteria(),...state});
  }
  if(active.slug==='churches'&&code==='REV'){
    return anchor('books',{a:code+'.'+ch,b:'REV.'+(ch===2?3:2),from:active.slug,...selectionState(active)});
@@ -420,6 +439,11 @@ function render(){
    if(p.slug==='churches'){
      if(matchMedia('(max-width:920px)').matches)$('#letter-proof').scrollIntoView({block:'start'});
    }else if(parseReference(search)?.a)$('.explanation').scrollIntoView({block:'nearest'});
+ }
+ if(state?.y==null&&p?.slug==='loaves'){
+   const where=$('#meal-study').dataset.jump;
+   if(where==='memory')$('.meal-memory').scrollIntoView({block:'start'});
+   if(where==='proof')$('#meal-proof').scrollIntoView({block:'nearest'});
  }
  if(state?.y==null&&p?.slug==='gospels'&&highlight<0){
    const hits=nameMatches(search),line=namePositions(q.get('line'));

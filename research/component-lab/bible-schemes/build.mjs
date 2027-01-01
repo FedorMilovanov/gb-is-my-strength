@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { countBooks } from './count.mjs';
 import { readChapters } from './readings.mjs';
+import { mealSources,mealIcon } from './meals.mjs';
 import { folios } from './folios.mjs';
 import { witnesses } from './witnesses.mjs';
 const dir=fileURLToPath(new URL('.',import.meta.url));
@@ -63,7 +64,7 @@ for(const [i,{occurrences}] of sequences.entries()){
  }
 }
 const {lanes}=readData('atlas/generated/timeline-kings-prophets');
-const input={books,book,research:{nations,dates},sequences,timeline:{lanes}};
+const input={books,book,meals:mealSources(books,readings),research:{nations,dates},sequences,timeline:{lanes}};
 const sheets=folios(input);
 input.witnesses=witnesses(sheets,books,readings);
 const slug=new Set();
@@ -119,7 +120,7 @@ assert(themeGlyphs?.includes('class="icon-moon"')&&themeGlyphs.includes('class="
 const output=read('shell.html').replace('/*fonts*/',()=>fonts.join('\n'))
  .replace('<!--theme-glyphs-->',()=>themeGlyphs)
  .replace('/*css*/',()=>read('page.css')).replace('/*data*/',()=>data).replace('<!--volumes-->',()=>volumes)
- .replace('/*js*/',()=>folios.toString()+'\n'+read('sequence.js')+'\n'+read('lengths.js')+'\n'+read('statistics.js')+'\n'+read('lookup.js')+'\n'+read('words.js')+'\n'+read('word-pair.js')+'\n'+read('churches.js')+'\n'+read('names.js')+'\n'+read('verse-guide.js')+'\n'+read('app.js'))
+ .replace('/*js*/',()=>mealIcon.toString()+'\n'+folios.toString()+'\n'+read('sequence.js')+'\n'+read('lengths.js')+'\n'+read('statistics.js')+'\n'+read('lookup.js')+'\n'+read('words.js')+'\n'+read('word-pair.js')+'\n'+read('churches.js')+'\n'+read('names.js')+'\n'+read('verse-guide.js')+'\n'+read('meal-study.js')+'\n'+read('app.js'))
  .replaceAll('@cameos@',()=>image('cameos')).replaceAll('@family@',()=>image('family')).replaceAll('@hills@',()=>image('hills'));
 writeFileSync(dest,output);
 console.log(sheets.length,'schemes',Object.values(readings).flat(2).length,'verses',Buffer.byteLength(output),'bytes');

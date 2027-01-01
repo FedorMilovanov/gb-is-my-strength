@@ -25,7 +25,10 @@ function readTogether(slots,context=false){
  }
  const tabs=names.map((s,i)=>'<button data-side="'+i+'" aria-pressed="'+(i===0)+'">'+s+'</button>').join('');
  const together=slots.map(s=>s.book.code+'.'+s.no).sort().join('/');
- const guide={'LUK.3/MAT.1':['К родословиям','gospels'],'MRK.6/MRK.8':['К двум насыщениям','loaves']}[together];
+ const meals=mealPair(slots);
+ const guide=together==='LUK.3/MAT.1'?['К родословиям','gospels']:
+   meals?
+     [meals[0].episode===meals[1].episode?'К насыщению народа':'К двум насыщениям','loaves']:null;
  const jump=pinpoint?'<button id="pair-jump">← Только два стиха</button>':guide?'<button id="pair-jump">'+guide[0]+'</button>':'';
  const columns=slots.map(({book,no,verse,phrase},i)=>{
    const lines=chapterText(book,no);

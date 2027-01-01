@@ -122,7 +122,9 @@ with sync_playwright() as pw:
                            if(!links.every(r=>texts.includes(r[2])))bad.push(['context',k]);
                          }
                       }
-                      document.querySelector('[data-choice="-1"]').click();
+                      if(slug==='loaves'){
+                        if(document.querySelectorAll('.meal-fact').length!==4||document.querySelectorAll('.meal-text mark').length!==2)bad.push('missing meal proof');
+                      }else document.querySelector('[data-choice="-1"]').click();
                       for(const b of document.querySelectorAll('[data-ref]')){
                         b.click();if(!document.querySelector('dialog').open||!document.querySelector('#passage sup'))bad.push('passage');
                       }
@@ -316,7 +318,7 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     page.wait_for_selector('dialog',state='hidden')
     assert page.text_content('.selected-heading strong')=='Пергам'
-    print('GB header, 76 selections, 7 church readings, 21 layouts and 21 closing pairs tested',flush=True)
+    print('GB header, 74 selections, 7 church readings, 21 layouts and 21 closing pairs tested',flush=True)
     # Each stop must highlight precisely the supplied source form in its verse.
     page.evaluate("history.replaceState(null,'','#gospels?line=99.0');qa.render()")
     assert page.get_attribute('#name-study','data-line')=='14.43'
@@ -522,6 +524,7 @@ with sync_playwright() as pw:
             for(let v=a;v<=b;v++){
               const ref=book.short+' '+ch+':'+v;
               let direct=witnesses.some(w=>w.verse[2]===ref);
+              if(p.slug==='loaves')direct=id===40&&ch===16?[9,10].includes(v):id===41&&ch===8&&v>=14?[19,20].includes(v):true;
               if(p.slug==='gospels')direct=data.sequences.some(s=>s.occurrences.some(o=>o.ref===ref));
               if(p.slug==='churches')direct=p.spots.some(([,,,r])=>ch===r.ch&&
                  (r.quotes.some(([n])=>n===v)||(v>=r.promiseStart&&v<=r.last)));
@@ -559,7 +562,7 @@ with sync_playwright() as pw:
             if(slug==='churches'&&+ch!==1){
               const letter=qa.sheets.find(p=>p.slug===slug).spots[pick-1][3];
               if(letter.ch!==+ch||i+1<letter.first||i+1>letter.last)throw Error('church '+ref);
-            }else if(slug!=='gospels'&&quoted&&data.witnesses[slug]?.[pick-1]?.verse[2]!==ref)throw Error('target '+ref);
+            }else if(!['gospels','loaves'].includes(slug)&&quoted&&data.witnesses[slug]?.[pick-1]?.verse[2]!==ref)throw Error('target '+ref);
           }
           for(const a of document.querySelectorAll('.alternative')){
             const [slug,q]=a.hash.slice(1).split('?'),args=new URLSearchParams(q);
@@ -575,7 +578,8 @@ with sync_playwright() as pw:
       return {total,slots,links,quotes,extras,chapters:byChapter.size,drawings:drawings.size};
     }""")
     print('Independent concordance of drawings',mapping,flush=True)
-    assert mapping['chapters']==46 and mapping['total']==617 and mapping['drawings']==27 and mapping['extras']>0
+    assert mapping['chapters']==51 and mapping['total']==673 and mapping['drawings']==27 and mapping['extras']==30
+    assert mapping['quotes']==191 and mapping['links']==800 and mapping['slots']==1766
     assert page.evaluate("""()=>{
       const original=window.print;
       let calls=0;
@@ -636,6 +640,93 @@ with sync_playwright() as pw:
             }""")
             if bad:problems.append(('guide',code,width,bad))
     print('Guide navigation, 26 layouts and 27 print triggers tested',flush=True)
+    # Each source can be read on either side. Check every ordered pair and every topic.
+    page.evaluate("history.replaceState(null,'','#loaves');qa.render()")
+    pairs=page.evaluate("""()=>{
+      const $=s=>document.querySelector(s),data=JSON.parse($('#source').textContent);
+      const stories=data.meals.filter(r=>r.episode!==2);
+      const set=(el,v)=>{el.value=v;el.dispatchEvent(new Event('change'))};
+      const refs={mt14:[14,17,17,19,21,20],mk6:[34,38,38,41,44,43],lk9:[11,13,13,16,14,17],
+        jn6:[5,9,9,11,10,13],mt15:[32,36,34,36,38,37],mk8:[2,6,7,6,9,8]};
+      let cases=0;
+      const restore=history.replaceState;
+      try{
+        // Exercise the data matrix without flooding history. Test real URLs in the touch flow.
+        history.replaceState=()=>{};
+        for(const a of stories)for(const b of stories){
+          if(a===b)continue;
+          if($('#meal-book-1').value===a.key)$('#meal-swap').click();
+          set($('#meal-book-0'),a.key);set($('#meal-book-1'),b.key);
+          const pair=a.key+'.'+b.key;
+          if($('#meal-study').dataset.pair!==pair)throw Error(pair);
+          for(const [i,s] of [a,b].entries()){
+            const disabled=$('#meal-book-'+i+' option:disabled');
+            if(disabled?.value!==[b,a][i].key)throw Error('duplicate '+pair);
+            const counts=s.episode?[7,0,0,7]:[5,2,0,12];
+            for(const [k,row] of document.querySelectorAll('.meal-fact').entries()){
+              const n=row.children[2*i].querySelectorAll('svg>g').length;
+              if(n!==counts[k])throw Error('symbols '+pair+' '+i+' '+k);
+            }
+          }
+          for(const [k,topic] of ['start','bread','fish','share','crowd','rest'].entries()){
+            set($('#meal-topic'),topic);
+            for(const [i,s] of [a,b].entries()){
+              const box=$('#meal-verse-'+i),passage=box.closest('.meal-text').querySelector('blockquote');
+              const book=data.books.find(x=>x.code===s.code),v=refs[s.key][k];
+              if(+box.value!==v||passage.textContent!==qa.chapterText(book,s.ch)[v-1]||
+                !Array.from(passage.querySelectorAll('mark')).some(m=>m.textContent===s.facts[topic].phrase))throw Error(pair+' '+topic+' '+i);
+            }
+            cases++;
+          }
+        }
+      }finally{history.replaceState=restore}
+      return cases;
+    }""")
+    assert pairs==180
+    page.emulate_media(media='print')
+    assert page.locator('#meal-study').is_visible() and page.locator('.loaves-sheet .canvas').is_hidden()
+    assert page.locator('.meal-source strong').all_text_contents()==['Мк 8:1–9','Мф 15:32–39']
+    page.emulate_media(media='screen')
+    # Open every direct citation from the six narratives and the two conversations.
+    reached=page.evaluate("""()=>{
+      const $=s=>document.querySelector(s),data=JSON.parse($('#source').textContent);
+      let count=0;
+      for(const row of data.meals){
+        const book=data.books.find(b=>b.code===row.code);
+        for(let i=row.first;i<=row.last;i++){
+          if(row.episode===2&&!Object.values(row.facts).some(f=>f.v===i))continue;
+          const ref=book.short+' '+row.ch+':'+i;
+          history.replaceState(null,'','#loaves?view=verses&q='+encodeURIComponent(ref));qa.render();
+          const selector=row.episode===2?'.memory-pair span':'.meal-text blockquote';
+          const txt=qa.chapterText(book,row.ch)[i-1];
+          if(!Array.from(document.querySelectorAll(selector)).some(n=>n.textContent===txt))throw Error('missing '+ref);
+          count++;
+        }
+      }
+      return count;
+    }""")
+    assert reached==68
+    for theme in ['light','dark']:
+        page.evaluate("v=>document.documentElement.dataset.theme=v",theme)
+        for width in guide_widths:
+            page.set_viewport_size(dict(width=width,height=920))
+            bad=page.evaluate("""()=>{
+              const $=s=>document.querySelector(s),bad=[];
+              for(const pair of ['mk6.mk8','mt14.mt15','mk6.jn6','mt15.mk8']){
+                $('[data-meal-preset="'+pair+'"]').click();
+                for(const n of document.querySelectorAll('.meal-fact,.meal-fact>span,.meal-source,.meal-ref,.meal-text,.meal-presets,.meal-compare,.memory-end,.memory-pair')){
+                  if(n.scrollWidth>n.clientWidth+1)bad.push([pair,n.className,n.scrollWidth-n.clientWidth]);
+                }
+                for(const n of document.querySelectorAll('.meal-icons svg')){
+                  const unit=n.getBoundingClientRect().width/n.children.length;
+                  if(unit<12)bad.push(['small symbols',pair,unit]);
+                }
+                if(document.documentElement.scrollWidth>innerWidth+1)bad.push('page');
+              }
+              return bad;
+            }""")
+            if bad:problems.append(('loaves',width,bad))
+    print('Six accounts, 180 comparisons, 68 exact quotations, 26 widths in both themes tested',flush=True)
     browser.close()
     browser=launch()
     # Use the deliverable (no test hooks) for a touch flow, including browser history.
@@ -692,14 +783,14 @@ with sync_playwright() as pw:
     touch.select_option('#book-filter','LUK')
     tap('[data-layout=list]')
     found=touch.locator('.tile').evaluate_all('xs=>xs.map(el=>el.dataset.sheet)')
-    assert len(found)==5
+    assert len(found)==6 and 'loaves' in found
     tap('.tile')
     tap('[rel=next]')
     assert touch.evaluate('location.hash.split("?")[0]')=='#'+found[1]
     touch.keyboard.press('ArrowLeft')
     assert touch.evaluate('location.hash.split("?")[0]')=='#'+found[0]
     tap('[data-return]')
-    assert touch.locator('.grid.list .tile').count()==5
+    assert touch.locator('.grid.list .tile').count()==6
     assert touch.evaluate("document.activeElement.dataset.sheet")==found[0]
     tap('[data-sheet=josephs]')
     touch.go_back()
@@ -720,7 +811,7 @@ with sync_playwright() as pw:
     tap('[data-pair="2"]')
     tap('#read-pair')
     tap('#pair-jump')
-    assert touch.locator('.paired [data-column="0"] .emphasis').first.get_attribute('data-v')=='38'
+    assert touch.locator('.paired [data-column="0"] .emphasis').first.get_attribute('data-v')=='30'
     assert touch.locator('.paired [data-column="1"] .emphasis').first.get_attribute('data-v')=='1'
     tap('#close')
     tap('#lookup')
@@ -1270,13 +1361,80 @@ with sync_playwright() as pw:
     tap('#verse-link')
     assert touch.inner_text('#guide-ref')=='Ин 3:16' and not touch.locator('.source-link').count()
     tap('.guide-missing button:first-of-type')
-    assert touch.inner_text('#guide-ref')=='Мф 1:6'
+    assert touch.inner_text('#guide-ref')=='Ин 6:1'
     tap('#lookup')
     touch.fill('#find','Мф 1:6')
     tap('.hit')
     tap('.to-sheets')
     assert touch.inner_text('#guide-ref')=='Мф 1:6'
     print('Name search, shared witnesses, all guide return paths, church evidence, touch and reload tested',flush=True)
+    # Start with a verse which used to be absent in the index.
+    touch.goto(file.as_uri()+'#library?view=verses&q=Ин+6:9')
+    tap('.source-link[data-sheet="loaves"]')
+    assert touch.input_value('#meal-book-0')=='jn6' and touch.input_value('#meal-verse-0')=='9'
+    assert touch.locator('.meal-text mark').first.inner_text()=='пять хлебов ячменных'
+    tap('#to-board')
+    tap('.meal-fact[data-fact="fish"]')
+    assert touch.locator('.meal-text mark').all_text_contents()==['две рыбки','немного рыбок']
+    tap('[data-meal-open="1"]')
+    assert touch.locator('#passage .emphasis[data-v="7"] mark').inner_text()=='немного рыбок'
+    tap('#close')
+    tap('#meal-together')
+    assert touch.locator('.parallel-text blockquote').all_text_contents()==touch.locator('.meal-text blockquote').all_text_contents()
+    tap('#pair-full')
+    tap('.pair-switch [data-side="1"]')
+    assert touch.locator('.paired [data-column="1"] .emphasis[data-v="7"]').is_visible()
+    tap('#pair-jump')
+    tap('#close')
+    touch.select_option('#meal-verse-0','15')
+    assert touch.input_value('#meal-topic')=='custom'
+    tap('#meal-swap')
+    assert touch.input_value('#meal-verse-1')=='15'
+    tap('[data-recall="mt16"]')
+    tap('[data-question="four"]')
+    assert touch.locator('#passage .emphasis[data-v="10"] mark').inner_text()=='сколько корзин'
+    tap('#close')
+    tap('#read-dialogue')
+    assert touch.locator('#passage [data-v]').count()==8
+    tap('#close')
+    touch.reload()
+    touch.wait_for_selector('#meal-study')
+    for test in range(2):
+        assert touch.get_attribute('#meal-study','data-pair')=='mk8.jn6'
+        assert touch.input_value('#meal-topic')=='custom' and touch.input_value('#meal-verse-1')=='15'
+        assert touch.get_attribute('[data-recall="mt16"]','aria-pressed')=='true'
+        if test==0:
+            tap('#compare-sources')
+            assert touch.input_value('#book0')=='MRK' and touch.input_value('#book1')=='JHN'
+            tap('#read-pair')
+            tap('#pair-jump')
+            assert touch.locator('.paired [data-column="0"] .emphasis').count()==9
+            assert touch.locator('.paired [data-column="1"] .emphasis').count()==15
+            tap('#close')
+            assert touch.get_attribute('#related a','href')==touch.get_attribute('.return-link','href')
+            tap('#swap')
+            assert 'pair=jn6.mk8' in touch.get_attribute('#related a','href') and 'verses=15.7' in touch.get_attribute('#related a','href')
+            tap('.return-link')
+    tap('[data-return]')
+    assert touch.inner_text('#guide-ref')=='Ин 6:9'
+    touch.goto(file.as_uri()+'#loaves?pair=mk8.mk8&fact=constructor&verses=0.999&q=Мк+8:19')
+    assert touch.get_attribute('#meal-study','data-pair')=='mk6.mk8'
+    assert touch.get_attribute('.memory-pair .reading-now','data-question')=='five'
+    tap('#to-meals')
+    touch.select_option('#meal-book-0','lk9')
+    touch.select_option('#meal-book-1','mt14')
+    tap('.meal-fact[data-fact="crowd"]')
+    assert touch.locator('.meal-ref b').all_text_contents()==['Лк 9:14','Мф 14:21']
+    print('Meal evidence, custom verse, swap, reading, return from statistics, malformed URL and reload tested',flush=True)
+    touch.goto(file.as_uri()+'#books?a=LUK.9&b=JHN.6')
+    tap('#related a')
+    assert touch.get_attribute('#meal-study','data-pair')=='lk9.jn6'
+    tap('[data-meal-preset="mt14.mt15"]')
+    assert touch.get_attribute('[data-recall="mt16"]','aria-pressed')=='true'
+    for term,topic in [('рыбок','fish'),('12 коробов','rest'),('женщин','crowd')]:
+        touch.goto(file.as_uri()+'#library?q='+term)
+        tap('.tile[data-sheet=loaves]')
+        assert touch.input_value('#meal-topic')==topic
     browser.close()
     print('All verse positions and touch paths tested',flush=True)
     print('geometry:',problems,'errors:',errors,flush=True)
@@ -1288,6 +1446,7 @@ with sync_playwright() as pw:
     page.evaluate("""()=>{document.documentElement.dataset.theme='light';history.replaceState(null,'','#home');qa.render();document.querySelector('main').innerHTML=qa.paperIndex()+qa.sheets.map((p,i)=>qa.sheetBody(p,false).replace('class="kicker">','class="kicker">Библия в схемах и числах   /   '+(i+1)+'   ·   ')).join('')}""")
     page.emulate_media(media='print');page.evaluate('document.fonts.ready')
     assert page.locator('#name-study').is_hidden() and page.locator('.gospel-sheet .canvas svg').is_visible()
+    assert page.locator('#meal-study').is_hidden() and page.locator('.loaves-sheet .canvas svg').is_visible()
     assert page.locator('.letter-work').is_hidden()
     assert page.locator('.letters .canvas svg').is_visible()
     assert page.locator('.letters .print-caption').is_visible()
