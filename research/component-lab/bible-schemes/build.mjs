@@ -66,7 +66,7 @@ const volumes=books.map(({code})=>'<script type="application/json" id="text-'+co
 const data=JSON.stringify(input).replaceAll('<','\\u003c');
 const output=read('shell.html').replace('/*fonts*/',()=>fonts.join('\n'))
  .replace('/*css*/',()=>read('page.css')).replace('/*data*/',()=>data).replace('<!--volumes-->',()=>volumes)
- .replace('/*js*/',()=>folios.toString()+'\n'+read('sequence.js')+'\n'+read('statistics.js')+'\n'+read('lookup.js')+'\n'+read('app.js'))
+ .replace('/*js*/',()=>folios.toString()+'\n'+read('sequence.js')+'\n'+read('statistics.js')+'\n'+read('lookup.js')+'\n'+read('words.js')+'\n'+read('app.js'))
  .replaceAll('@cameos@',()=>image('cameos')).replaceAll('@family@',()=>image('family')).replaceAll('@hills@',()=>image('hills'));
 writeFileSync(dest,output);
 console.log(sheets.length,'schemes',Object.values(readings).flat(2).length,'verses',Buffer.byteLength(output),'bytes');

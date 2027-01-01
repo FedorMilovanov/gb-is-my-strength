@@ -5,7 +5,7 @@ import json, os, sys
 file, dest = map(lambda x: Path(x).resolve(),sys.argv[1:3])
 dest.mkdir(exist_ok=True,parents=True)
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--disable-dev-shm-usage','--disable-gpu','--renderer-process-limit=1','--no-zygote','--js-flags=--optimize-for-size','--disable-software-rasterizer'])
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None,args=['--disable-dev-shm-usage','--disable-gpu','--renderer-process-limit=1','--no-zygote','--js-flags=--optimize-for-size --expose-gc','--disable-software-rasterizer'])
     page=browser.new_page(viewport={'width':1366,'height':930}, reduced_motion='reduce')
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
@@ -85,8 +85,10 @@ with sync_playwright() as pw:
                       document.querySelector('[data-choice="-1"]').click();
                       for(const b of document.querySelectorAll('[data-ref]')){
                         b.click();if(!document.querySelector('dialog').open||!document.querySelector('#passage sup'))bad.push('passage');
-                        document.querySelector('#close').click()
                       }
+                      // Test browser history separately from this synchronous geometry loop.
+                      document.querySelector('dialog').close();
+                      history.replaceState(null,'');
                       return bad;
                     }""")
                     if issues:problems.append((slug,width,issues))
@@ -107,6 +109,7 @@ with sync_playwright() as pw:
                     assert page.locator('[data-sheet="josephs"]').count()==1
                     page.click('#clear')
                     assert page.locator('.tile').count()==27
+            page.evaluate('window.gc?.()')
             print(width,mode,'tested',flush=True)
     # Book names, content, native selectors and layout near the header breakpoints.
     page.evaluate("history.replaceState(null,'','#books?a=2TH.3&b=PSA.118');qa.render()")
@@ -201,6 +204,7 @@ with sync_playwright() as pw:
       }
       return pos===31169;
     }""")
+    page.close()
     # Use the deliverable (no test hooks) for a touch flow, including browser history.
     touch=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion='reduce')
     touch.set_default_timeout(4500)
@@ -324,11 +328,112 @@ with sync_playwright() as pw:
     assert touch.inner_text('h1')=='Дети Иакова'
     touch.keyboard.press('ArrowRight')
     assert touch.inner_text('h1')=='Два насыщения'
+    # Count with independent token boundaries in Python. Compare every book, including zeros.
+    import re
+    def references():
+        html=file.read_text()
+        grouped=re.findall(r'<script type="application/json" id="text-([A-Z0-9]+)">(.*?)</script>',html,re.S)
+        assert len(grouped)==66
+        patterns={}
+        for phrase in ['любовь','свят','свят свят','Иона','милость','не бойся','всё','и']:
+            terms=phrase.lower().replace('ё','е').split()
+            expr=r'[^а-яa-z0-9]+'.join(terms)
+            patterns[phrase]=re.compile(r'(?=(?<![а-яa-z0-9])'+expr+r'(?![а-яa-z0-9]))')
+        out={q:{} for q in patterns}
+        for code,content in grouped:
+            verses=[t.lower().replace('ё','е') for ch in json.loads(content) for t in ch]
+            for q,pattern in patterns.items():
+                mentions=[len(pattern.findall(v)) for v in verses]
+                out[q][code]=(sum(mentions),sum(n>0 for n in mentions))
+        return out
+    def counts():
+        return [int(''.join(n.split())) for n in touch.locator('#word-totals b').all_text_contents()]
+    tap('nav a[href="#words"]')
+    assert counts()==[64,58,25]
+    for query,book_counts in references().items():
+        touch.fill('#phrase',query)
+        touch.press('#phrase','Enter')
+        by_code=touch.locator('.matrix button').evaluate_all("""xs=>Object.fromEntries(xs.map(x=>[x.dataset.limit,
+          Number(x.querySelector('b').textContent.replace(/[^0-9]/g,''))]))""")
+        assert by_code=={k:n for k,(n,m) in book_counts.items()},query
+        numbers=[sum(x) for x in zip(*book_counts.values())]
+        assert counts()==numbers+[sum(x>0 for x in by_code.values())],query
+    # The densest common term tests the width of five-digit totals and four-digit cells.
+    if touch.locator('#hide-empty').count():touch.uncheck('#hide-empty')
+    for mode in ('total','share'):
+        tap('[data-mode="'+mode+'"]')
+        for w in [320,360,371,372,390,412,440,441,480,481,555,556,630,750,751,925,990,991,1024,1060,1061,1120,1240,1241,1366,1920]:
+            touch.set_viewport_size(dict(width=w,height=844))
+            bad=touch.evaluate("""()=>{
+              const list=[...document.querySelectorAll('nav a,.word-entry,.map-mode,.matrix button,#word-totals,.line-tools,.word-pager,.book-map')];
+              const bad=list.filter(n=>n.clientWidth&&n.scrollWidth>n.clientWidth+1).map(n=>n.className||n.dataset.limit||n.id||n.textContent.slice(0,20));
+              if(document.documentElement.scrollWidth>innerWidth+1)bad.push('page');
+              const form=document.querySelector('#phrase-form').getBoundingClientRect();
+              if(form.right>innerWidth||form.left<0)bad.push('form');
+              return bad;
+            }""")
+            if bad:problems.append(('words',mode,w,bad))
+    touch.set_viewport_size(dict(width=390,height=844))
+    tap('[data-term="любовь"]')
+    assert touch.inner_text('.matrix [data-limit="1JN"] b')=='12,4'
+    tap('[data-mode="total"]')
+    tap('[data-turn="1"]')
+    assert touch.input_value('#word-page')=='2'
+    tap('.matrix [data-limit="1JN"]')
+    assert touch.inner_text('[data-portion="4"] b')=='9'
+    tap('[data-portion="4"]')
+    assert touch.locator('.verse-card').count()==8
+    tap('#repeated')
+    assert touch.locator('.verse-card mark').count()==2
+    tap('.verse-card')
+    assert touch.locator('.emphasis[data-v="16"] mark').count()==2
+    touch.go_back()
+    touch.wait_for_selector('dialog',state='hidden')
+    assert touch.input_value('#word-ch')=='4'
+    touch.go_forward()
+    touch.wait_for_selector('dialog[open]')
+    touch.keyboard.press('Escape')
+    touch.wait_for_selector('dialog',state='hidden')
+    touch.reload()
+    assert touch.input_value('#word-book')=='1JN' and touch.input_value('#word-ch')=='4'
+    assert touch.locator('#repeated').get_attribute('aria-pressed')=='true'
+    tap('#lookup')
+    touch.fill('#find','Иона')
+    touch.wait_for_selector('.hit mark')
+    assert touch.locator('.find-chapters button').count()==4 and touch.locator('.hit').count()==11
+    tap('.word-route')
+    assert counts()==[11,11,3]
+    touch.go_back()
+    assert touch.input_value('#word-book')=='1JN'
+    tap('[data-term="свят"]')
+    tap('.matrix [data-limit="ISA"]')
+    tap('[data-result="0"]')
+    assert touch.locator('.emphasis[data-v="3"] mark').count()==3
+    tap('#context')
+    assert touch.locator('#passage mark').count()==3
+    tap('#close')
+    touch.wait_for_selector('dialog',state='hidden')
+    tap('nav a[href="#library"]')
+    for invalid in ['Быт 48:14-300','Быт 48:0','Быт 48:14–1','Быт 51']:
+        touch.fill('.toolbar input',invalid)
+        assert touch.locator('.tile').count()==0 and 'Проверьте' in touch.inner_text('.empty')
+    touch.fill('.toolbar input','Быт 48:14')
+    tap('[data-sheet=blessing]')
+    tap('[data-choice="0"]')
+    tap('[data-ref="1"]')
+    touch.go_back()
+    touch.wait_for_selector('dialog',state='hidden')
+    assert touch.locator('.lit strong').inner_text()=='Правая рука'
+    touch.go_back()
+    touch.wait_for_selector('.toolbar input')
+    assert touch.input_value('.toolbar input')=='Быт 48:14'
+    print('Concordance totals by book, 26 widths, phrase highlighting, invalid references, Back and Forward tested',flush=True)
     touch.close()
     print('All verse positions and touch paths tested',flush=True)
     print('geometry:',problems,'errors:',errors,flush=True)
     (dest/'observations.json').write_text(json.dumps(dict(issues=problems,errors=errors),ensure_ascii=False))
-    page.evaluate("history.replaceState(null,'','#home');qa.render()")
+    page=browser.new_page()
+    page.goto(local.as_uri());page.wait_for_function('window.qa !== undefined')
     page.set_viewport_size({'width':1366,'height':930})
     page.evaluate("""()=>{document.documentElement.dataset.theme='light';history.replaceState(null,'','#home');qa.render();document.querySelector('main').innerHTML=qa.paperIndex()+qa.sheets.map((p,i)=>qa.sheetBody(p,false).replace('class="kicker">','class="kicker">Библия в схемах и числах   /   '+(i+1)+'   ·   ')).join('')}""")
     page.emulate_media(media='print');page.evaluate('document.fonts.ready')

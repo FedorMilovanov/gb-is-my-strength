@@ -10,8 +10,8 @@ function chapterRef(book,no,part=''){
  const label=book.short+' '+no+':'+(part||'1–'+book.chapters[no-1]);
  return [books.indexOf(book)+1,no,label];
 }
-function verseLine(book,ch,v,text,selected=false){
- return '<p data-v="'+v+'"'+(selected?' class="emphasis"':'')+'><sup title="'+e(book.short+' '+ch+':'+v)+'">'+v+'</sup>'+e(text)+'</p>';
+function verseLine(book,ch,v,text,selected=false,phrase=''){
+ return '<p data-v="'+v+'"'+(selected?' class="emphasis"':'')+'><sup title="'+e(book.short+' '+ch+':'+v)+'">'+v+'</sup>'+highlightWords(text,phrase)+'</p>';
 }
 function readTogether(slots){
  const names=slots.map(({book,no})=>book.short+' '+no);
@@ -75,24 +75,49 @@ function phraseSearch(q){
      chapterText(book,ch).forEach((text,i)=>phraseIndex.push({book,ch,v:i+1,key:' '+simplify(text)+' '}));
    }
  }
- const needle=' '+q+' ';
- return phraseIndex.filter(row=>row.key.includes(needle));
+ const needle=' '+q+' ',results=[];
+ if(q)for(const row of phraseIndex){
+   let count=0,pos=row.key.indexOf(needle);
+   // A final space can be the first boundary of the next match.
+   while(pos!==-1){count++;pos=row.key.indexOf(needle,pos+1)}
+   if(count)results.push({book:row.book,ch:row.ch,v:row.v,times:count});
+ }
+ return results;
+}
+const mentions=n=>fmt(n)+' '+word(n,'употребление','употребления','употреблений');
+const usageCount=rows=>rows.reduce((n,r)=>n+r.times,0);
+// Work with offsets in the original text so punctuation and ё stay intact.
+function highlightWords(text,q){
+ if(!q)return e(text);
+ const tokens=[...text.matchAll(/[а-яёa-z0-9]+/giu)],terms=q.split(' ');
+ const keys=tokens.map(t=>simplify(t[0]));
+ let last=0,out='';
+ for(let i=0;i+terms.length<=tokens.length;i++){
+   if(!terms.every((term,k)=>keys[i+k]===term))continue;
+   const start=tokens[i].index,t=tokens[i+terms.length-1],end=t.index+t[0].length;
+   if(start>=last)out+=e(text.slice(last,start))+'<mark>'+e(text.slice(start,end))+'</mark>';
+   else out=out.slice(0,-7)+e(text.slice(last,end))+'</mark>';
+   last=end;
+ }
+ return out+e(text.slice(last));
 }
 function lookup(initial='',scroll=0,limit=12){
  modal('Найти стих','<div class="find-bar"><input id="find" type="search" autocapitalize="off" autocomplete="off" maxlength="100" aria-label="Ссылка или слова стиха" placeholder="Ин 3:16 или слова из стиха"><div class="find-status" role="status"></div></div><div class="hits"></div>','finder');
  const input=$('#find'),hits=$('.hits'),status=$('.find-status');
- let job,results=[];
+ let job,results=[],nameMatch,phrase='';
  const renderHits=()=>{
    const page=results.slice(0,limit);
-   hits.innerHTML=page.map(({book,ch,v,b:end},i)=>{
+   const link=phrase&&results.length?'<a class="word-route" href="'+e(anchor('words',{q:input.value.trim()}))+'"><span>По книгам · '+mentions(usageCount(results))+'</span><span aria-hidden="true">→</span></a>':'';
+   const chapters=nameMatch?'<details class="choose-chapter"'+(nameMatch.chapters.length<13||!results.length?' open':'')+'><summary>'+e(nameMatch.name)+' · Выбрать главу</summary><div class="find-chapters">'+nameMatch.chapters.map((n,k)=>'<button data-ch="'+(k+1)+'">'+(k+1)+'</button>').join('')+'</div></details>':'';
+   hits.innerHTML=link+chapters+page.map(({book,ch,v,b:end},i)=>{
      const text=chapterText(book,ch),part=v?':'+v+(end&&end!==v?'–'+end:''):'';
      return '<button class="hit" data-hit="'+i+'"><span>'+e(book.name)+' '+ch+part+'</span><span class="extract">'+
-       e(text[(v||1)-1])+'</span></button>';
+       highlightWords(text[(v||1)-1],phrase)+'</span></button>';
    }).join('')+(results.length>limit?'<button class="btn" id="more-verses">Показать ещё</button>':'');
  };
  const find=()=>{
    const val=input.value.trim(),ref=parseReference(val),q=simplify(val);
-   results=[];
+   results=[];nameMatch=null;phrase='';
    if(!val){
      status.textContent='Укажите место Писания или фразу целиком, в порядке слов Синодального перевода.';
      hits.innerHTML='<div class="suggestions">'+['Быт 1:1','Пс 22','Ин 3:16–18','1 Кор 13','блаженны миротворцы'].map(k=>'<button class="btn" data-query="'+k+'">'+k+'</button>').join('')+'</div>';
@@ -103,35 +128,31 @@ function lookup(initial='',scroll=0,limit=12){
      results=[{...ref,v:ref.a}];
      status.textContent=ref.a?'Открыть в контексте главы':'Читать главу целиком';
    }else{
-     const book=books.find(b=>bookAliases(b).some(n=>bookKey(n)===bookKey(val)));
-     if(book){
-       status.textContent=book.name+' · Выберите главу';
-       hits.innerHTML='<div class="find-chapters">'+book.chapters.map((n,k)=>'<button data-hit="'+k+'">'+(k+1)+'</button>').join('')+'</div>';
-       results=book.chapters.map((_,k)=>({book,ch:k+1}));return;
-     }
-     if(q.length<3)status.textContent='Введите не менее трёх букв или ссылку на главу.';
+     nameMatch=books.find(b=>bookAliases(b).some(n=>bookKey(n)===bookKey(val)));
+     if(!q)status.textContent='Введите слово или ссылку на главу.';
      else{
+       phrase=q;
        results=phraseSearch(q);
-       status.textContent=results.length?'Найдено стихов — '+fmt(results.length):'Такой фразы нет. Проверьте форму слов или сократите запрос.';
+       status.textContent=results.length?'В тексте · '+verses(results.length):nameMatch?'Открыть книгу':'Такой фразы нет. Проверьте форму слов или сократите запрос.';
      }
    }
    renderHits();
  };
- const open=i=>{
-   const item=results[i];if(!item)return;
+ const open=item=>{
+   if(!item)return;
    const {book,ch,v,b}=item,part=v?v+(b&&b!==v?'–'+b:''):'',y=dialog.scrollTop;
-   readPassage(chapterRef(book,ch,part),!!v,()=>lookup(input.value,y,limit));
+   readPassage(chapterRef(book,ch,part),!!v,()=>lookup(input.value,y,limit),phrase);
  };
  input.oninput=()=>{
-   clearTimeout(job);limit=12;dialog.scrollTop=0;results=[];hits.replaceChildren();
+   clearTimeout(job);limit=12;dialog.scrollTop=0;results=[];hits.replaceChildren();status.textContent='';
    job=setTimeout(()=>{if(input.isConnected&&dialog.open)find()},110);
  };
- input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();clearTimeout(job);find();open(0)}};
+ input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();clearTimeout(job);find();open(results[0]||(nameMatch?{book:nameMatch,ch:1}:null))}};
  hits.onclick=ev=>{
    const b=ev.target.closest('button');if(!b)return;
    if(b.dataset.query){input.value=b.dataset.query;find();return}
    if(b.id==='more-verses'){const i=limit;limit+=12;renderHits();hits.querySelector('[data-hit="'+i+'"]')?.focus();return}
-   open(+b.dataset.hit);
+   open(b.dataset.ch?{book:nameMatch,ch:+b.dataset.ch}:results[+b.dataset.hit]);
  };
  input.value=initial;find();
  if(initial)$('#close').focus({preventScroll:true});

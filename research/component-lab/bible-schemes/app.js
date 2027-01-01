@@ -37,7 +37,7 @@ const params=()=>new URLSearchParams(location.hash.slice(1).split('?')[1]||'');
 function replace(name,data){
  const url=anchor(name,data);
  history.replaceState(history.state,'',url);
- if(name==='books'||name==='library')remembered['#'+name]=url;
+ if(['books','library','words'].includes(name))remembered['#'+name]=url;
 }
 let active=null,highlight=-1,filter=0,search='',sourceBook='',view='';
 const topics=['','numbers','family','gospels','structure'];
@@ -55,16 +55,15 @@ const citations=new Map(catalog.map(p=>[p,p.refs.map(([id,ch,ref])=>{
 })]));
 function matches(){
  const q=simplify(search);
- const ref=search.trim().match(/^(.+?[а-яёa-z])\.?\s*(\d+)(?:\s*[:.,]\s*(\d+)(?:\s*[–—-]\s*(\d+))?)?$/i);
+ const ref=parseReference(search);
+ if(ref?.error)return [];
  const parts=q.split(' ');
  return catalog.filter(p=>{
    if(filter&&!tags(p).includes(filter))return false;
    const sources=citations.get(p);
    if(sourceBook&&!sources.some(r=>r.code===sourceBook))return false;
-   if(ref){
-     const key=bookKey(ref[1]),a=+ref[3],b=+(ref[4]||a);
-     return sources.some(r=>r.names.some(n=>bookKey(n)===key)&&r.ch===+ref[2]&&(!ref[3]||(a>0&&r.nums.some(n=>n>=a&&n<=b))));
-   }
+   if(ref)return sources.some(r=>r.code===ref.book.code&&r.ch===ref.ch&&
+     (!ref.a||r.nums.some(n=>n>=ref.a&&n<=ref.b)));
    return !q||parts.every(k=>index.get(p).includes(k))||sources.some(r=>r.names.includes(q));
  });
 }
@@ -85,6 +84,8 @@ function front(){
  main.innerHTML='<div class="front"><div class="kicker">Синодальный перевод</div><h1>Библия <span>в схемах и числах</span></h1><p class="lead">Проследите родство, сопоставьте два рассказа или посмотрите, как устроена каждая книга.</p><div class="center"><a class="cta" href="#library">Выбрать схему  →</a><a class="textlink" href="#books">Сравнить книги</a></div></div>'+metrics()+
  '<div class="row section-head"><h2>С чего начать</h2><a class="textlink" href="#library">Все схемы →</a></div><div class="feature">'+featured.slice(0,3).map(p=>tile(p)).join('')+'</div>'+
  '<section id="sequence"></section>'+
+ '<a class="word-portal" href="'+anchor('words',{q:'свят',double:1})+'"><div><div class="kicker">Слова в Писании</div><h2>Трижды «Свят» в одном стихе</h2><p>Слово «свят» встречается 36 раз в 30 стихах. Найдите стихи, где оно звучит несколько раз.</p><span class="textlink">Посмотреть по книгам →</span></div><blockquote><span>«Свят, Свят, Свят</span> Господь Саваоф!<br>вся земля полна славы Его!»<cite>Исаия 6:3</cite></blockquote></a>'+
+
  '<section class="full-row"><div><div class="kicker">Сравнение · Псалтирь</div><h2>Два стиха и сто семьдесят шесть</h2><p>Псалмы 116 и 118 разделяет всего один псалом. Как выглядит разница между ними, если каждый стих обозначить ромбом?</p><a class="textlink" href="#psalms">Открыть схему →</a> <a class="textlink" href="#books?a=PSA.116&amp;b=PSA.118">Сравнить псалмы →</a></div><a href="#psalms" aria-label="Сравнить псалмы">'+diagram(bySlug('psalms'),false,true)+'</a></section>'+
  '<div class="row section-head"><h2>Читаем по темам</h2><a class="textlink" href="#books">По всем 66 книгам →</a></div><div class="feature">'+['jeremiah','david','churches'].map(x=>tile(bySlug(x))).join('')+'</div>';
  sequence();
@@ -100,7 +101,7 @@ function library(){
    const list=matches();
    $('.result').textContent=list.length===sheets.length?'Все '+sheets.length+' схем':list.length+' из '+sheets.length;
    $('.grid').classList.toggle('list',view==='list');
-   $('.grid').innerHTML=list.length?list.map(p=>tile(p,true)).join(''):'<div class="empty"><h3>Совпадений нет</h3><p>Проверьте ссылку или выберите другую тему. По номеру стиха ищем среди отрывков под схемами.</p><button class="textlink" id="reset">Показать все схемы</button></div>';
+   $('.grid').innerHTML=list.length?list.map(p=>tile(p,true)).join(''):'<div class="empty"><h3>Совпадений нет</h3><p>'+e(parseReference(search)?.error||'Выберите другую тему или проверьте ссылку. По номеру стиха ищем среди отрывков под схемами.')+'</p><button class="textlink" id="reset">Показать все схемы</button></div>';
    if($('#reset'))$('#reset').onclick=()=>$('#clear').click();
  };
  inp.oninput=()=>{search=inp.value;apply()};
@@ -111,14 +112,29 @@ function library(){
  $('.view').onclick=ev=>{const b=ev.target.closest('button');if(b){view=b.dataset.layout;apply()}};
  apply(false);
 }
+// One step for a dialog, including changes between the excerpt and chapter views.
+// Preserve the live sheet, selection, scroll and browser focus on dismissal.
+let overlayId=0,underlay='',lastScroll=0,closing=false;
+function closeReading(){
+ if(!dialog.open||closing)return;
+ if(history.state?.overlay&&underlay===location.hash){
+   closing=true;
+   history.back();
+ }else dialog.close();
+}
 function modal(title,message,mode=''){
  dialog.className=mode;
  $('#dialog-title').textContent=title;
  $('#passage').innerHTML=message;
- if(!dialog.open)dialog.showModal();
+ if(!dialog.open){
+   underlay=location.hash;
+   history.replaceState({...history.state,y:scrollY},'');
+   history.pushState({overlay:++overlayId},'');
+   dialog.showModal();
+ }
  dialog.scrollTop=0;
 }
-function readPassage(r,context=false,returnToSearch=null){
+function readPassage(r,context=false,returnToSearch=null,phrase=''){
  const [id,ch,ref]=r,book=books[id-1],selected=verseNumbers(ref),count=book.chapters[ch-1];
  const full=selected.length===count,heading=book.name+' · '+(book.code==='PSA'?'Псалом ':'Глава ')+ch;
  const show=all=>{
@@ -126,7 +142,7 @@ function readPassage(r,context=false,returnToSearch=null){
    const lines=nums.map((j,i)=>{
      const verse=chapterText(book,ch)[j-1];
      const gap=i>0&&nums[i-1]+1<j?'<div class="gap" aria-label="Пропуск">···</div>':'';
-     return gap+verseLine(book,ch,j,verse,all&&focus.has(j));
+     return gap+verseLine(book,ch,j,verse,all&&focus.has(j),phrase);
    }).join('');
    const back=returnToSearch?'<button class="textlink" id="back-hits">← К поиску</button>':'<span class="hint">Синодальный перевод</span>';
    const dest=returnToSearch?anchor('books',{a:book.code+'.'+ch,b:latestPair[1]===book.code+'.'+ch?latestPair[0]:latestPair[1]}):statsFor(book.code,ch);
@@ -152,9 +168,10 @@ new ResizeObserver(()=>{
 dialog.addEventListener('click',ev=>{
  if(ev.target!==dialog)return;
  const b=dialog.getBoundingClientRect();
- if(ev.clientX<b.left||ev.clientX>b.right||ev.clientY<b.top||ev.clientY>b.bottom)dialog.close();
+ if(ev.clientX<b.left||ev.clientX>b.right||ev.clientY<b.top||ev.clientY>b.bottom)closeReading();
 });
-$('#close').onclick=()=>dialog.close();
+$('#close').onclick=closeReading;
+dialog.addEventListener('cancel',ev=>{ev.preventDefault();closeReading()});
 $('#about').onclick=()=>modal('Как считали стихи','<p>Использовано издание <a href="https://ebible.org/find/details.php?id=russyn">eBible.org RUSSYN</a> от 25 ноября 2022 года. В нём 66 книг Синодального перевода.</p><p>Мы посчитали каждую непустую запись с номером главы и стиха. Если надписание псалма имеет номер, как Пс 3:1, оно вошло в сумму. В других изданиях нумерация может отличаться. На обзорной шкале стихи идут в порядке книг этого издания. В автономную версию входит текст всех 1 189 глав. Поиск фразы учитывает форму и порядок слов, пропуская знаки препинания. Буквы «е» и «ё» считаются одинаковыми.</p><p>Ветхий Завет — 39 книг, 929 глав, 23 214 стихов. Новый Завет — 27 книг, 260 глав, 7 955 стихов.</p><p>Число стихов не равно объёму текста в словах или времени чтения.</p><p>Графика родословий использует гравюры из «Книги родов» ГБ. На листах с народами и хронологией основание расчёта указано отдельно.</p>');
 function positionNote(above=false){
  const note=$('.explanation'),canvas=$('.canvas');
@@ -258,16 +275,16 @@ $('#theme').onclick=()=>{
 const remembered={};
 let latestPair=['MAT.1','LUK.3'];
 function render(){
- const hash=target(),p=bySlug(hash),area=p?'library':hash==='library'||hash==='books'?hash:'home',q=params();
+ const hash=target(),p=bySlug(hash),area=p?'library':['books','library','words'].includes(hash)?hash:'home',q=params();
  filter=Math.max(0,topics.indexOf(q.get('topic')));
  search=(q.get('q')||'').slice(0,120);
  view=q.get('view')==='list'?'list':'';
  sourceBook=cited.find(b=>b.code===q.get('in'))?.code||'';
  if(dialog.open)dialog.close();
- if(hash==='books'||hash==='library')remembered['#'+hash]=location.hash;
+ if(['books','library','words'].includes(hash))remembered['#'+hash]=location.hash;
  document.querySelectorAll('nav a').forEach(el=>{if(el.hash==='#'+area)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  active=null;highlight=-1;
- if(p)plate(p);else if(area==='library')library();else if(area==='books')statistics();else front();
+ if(p)plate(p);else if(area==='library')library();else if(area==='books')statistics();else if(area==='words')wordExplorer();else front();
  document.title=main.querySelector('h1').textContent+' · Господь Бог';
  const state=history.state,back=state?.tile&&Array.from(document.querySelectorAll('[data-sheet]')).find(el=>el.dataset.sheet===state.tile);
  window.scrollTo(0,state?.y||0);(back||main).focus({preventScroll:true});
@@ -284,16 +301,29 @@ document.addEventListener('click',ev=>{
  if(!a||ev.defaultPrevented||ev.button!==0||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
  ev.preventDefault();
  if(a.matches('.skip')){main.focus();main.scrollIntoView();return}
- history.replaceState({y:scrollY,tile:a.dataset.sheet},'');
+ const viaDialog=dialog.open&&history.state?.overlay;
+ if(!viaDialog)history.replaceState({y:scrollY,tile:a.dataset.sheet},'');
  const raw=a.getAttribute('href'),here=target();
- if(['library','books','home'].includes(here))remembered['#'+here]=location.hash;
+ if(['library','books','home','words'].includes(here))remembered['#'+here]=location.hash;
  // Only a section tab resumes a selection. Explicit links and resets retain their exact targets.
  const url=a.closest('nav')&&remembered[raw]?remembered[raw]:raw;
- if(location.hash!==url)history.pushState({tile:a.dataset.return},'',url);
+ if(viaDialog&&location.hash===url){closeReading();return}
+ if(viaDialog)history.replaceState({tile:a.dataset.return},'',url);
+ else if(location.hash!==url)history.pushState({tile:a.dataset.return},'',url);
  else history.replaceState(null,'');
  render();
 });
-window.addEventListener('popstate',render);
+window.addEventListener('popstate',()=>{
+ closing=false;
+ if(dialog.open){
+   lastScroll=dialog.scrollTop;
+   dialog.close();
+   if(underlay===location.hash&&!history.state?.overlay)return;
+ }else if(history.state?.overlay===overlayId&&underlay===location.hash){
+   dialog.showModal();dialog.scrollTop=lastScroll;return;
+ }
+ render();
+});
 window.addEventListener('keydown',evt=>{
  if(!active||dialog.open||evt.altKey||evt.ctrlKey||evt.metaKey||evt.shiftKey||evt.defaultPrevented)return;
  if(evt.key==='Escape')selectSpot(-1);
