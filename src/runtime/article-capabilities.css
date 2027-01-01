@@ -849,3 +849,132 @@ html[data-reader-theme="sepia"] .article-body table thead th {
     transition: transform .18s ease;
   }
 }
+
+/* Related reading lives inside several different main layouts. Size the
+   columns by the actual list width, keeping the complete title at any zoom. */
+@media screen {
+  main .related-articles {
+    margin-block-start: 2rem;
+    padding-block-start: 1.5rem;
+  }
+
+  main .related-articles > .related-articles__heading {
+    margin: 0 0 1rem;
+    padding: 0;
+    font: 600 1.25rem/1.35 Lora, Georgia, serif;
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--color-text);
+  }
+
+  main .related-articles > .related-articles__heading::after {
+    content: none;
+  }
+
+  main .related-articles__list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    padding: 0;
+    margin: 0;
+  }
+
+  main .related-articles__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    transition: none;
+  }
+
+  main .related-articles__img-wrap {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.9;
+    background: var(--color-surface-muted);
+  }
+
+  main .related-articles__img-wrap picture {
+    display: block;
+    height: 100%;
+  }
+
+  main .related-articles__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: .5rem;
+    padding: .875rem 1rem 1rem;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  main .related-articles__body > :is(.related-articles__tag, .related-articles__meta) {
+    /* site.css forces a 24px paragraph margin in .article-main only. */
+    margin: 0;
+    margin-bottom: 0 !important;
+    text-align: start;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  main .related-articles__body > .related-articles__tag {
+    opacity: 1;
+    font-size: .75rem;
+    letter-spacing: .06em;
+  }
+
+  main .related-articles__body > .related-articles__link {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    text-wrap: balance;
+    color: var(--color-text);
+  }
+
+  main .related-articles__body > .related-articles__meta {
+    font-size: .8125rem;
+    margin-block-start: auto;
+  }
+
+  /* Keep the native link and its accessible name. Never cover another control. */
+  main .related-articles__item:not(:has(a:not(.related-articles__link), button, input, select, textarea, [tabindex], [role="button"]))
+    > .related-articles__body > a.related-articles__link:only-of-type::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  main .related-articles .related-articles__item:is(:hover, :focus-within) {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--color-accent);
+  }
+
+  main .related-articles .related-articles__item:is(:hover, :focus-within) .related-articles__img {
+    transform: none;
+  }
+
+  main .related-articles__item:is(:hover, :focus-within) .related-articles__link {
+    color: var(--color-accent);
+  }
+
+  main .related-articles__item:has(.related-articles__link:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  main .related-articles__item:has(.related-articles__link:focus-visible) .related-articles__link:focus-visible {
+    outline: none;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  main .related-articles__item {
+    transition: border-color .18s ease;
+  }
+}

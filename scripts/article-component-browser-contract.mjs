@@ -35,7 +35,7 @@ function discover(dir) {
 }
 
 function inspect() {
-  const counts = { sources: 0, author: 0, feedback: 0, anchors: 0, summaries: 0, numbers: 0, questions: 0 };
+  const counts = { sources: 0, author: 0, feedback: 0, anchors: 0, summaries: 0, numbers: 0, questions: 0, related: 0 };
   const errors = [];
   const rect = node => node.getBoundingClientRect();
   const style = node => getComputedStyle(node);
@@ -131,6 +131,34 @@ function inspect() {
     check(icon.top < last.bottom && icon.bottom > last.top && gap >= 4 &&
       icon.left >= heading.left - 1 && icon.right <= heading.right + 1,
     'Detached or overlapping heading link ' + link.hash);
+  }
+  for (const section of document.querySelectorAll('main .related-articles')) {
+    const cards = section.querySelectorAll('.related-articles__item');
+    check(cards.length && section.scrollWidth <= section.clientWidth + 1, 'Related list bounds');
+    let previous;
+    for (const card of cards) {
+      const label = 'related[' + (++counts.related) + '] ';
+      const link = card.querySelector('a.related-articles__link[href]');
+      const cover = card.querySelector('.related-articles__img-wrap');
+      const tag = card.querySelector('.related-articles__tag');
+      const meta = card.querySelector('.related-articles__meta');
+      if (!link || !cover || !tag || !meta) {
+        errors.push(label + 'missing content');
+        continue;
+      }
+      const box = rect(card);
+      check(box.width > 0 && box.left >= -1 && box.right <= innerWidth + 1 &&
+        card.scrollWidth <= card.clientWidth + 1, label + 'bounds');
+      check(link.scrollHeight <= link.clientHeight + 1 && link.scrollWidth <= link.clientWidth + 1 &&
+        rect(link).right <= box.right + 1 && rect(link).left >= box.left - 1, label + 'title clipped');
+      check(rect(cover).height > 0 && rect(cover).bottom <= rect(tag).top + 1 &&
+        rect(tag).bottom <= rect(link).top + 1 && rect(link).top - rect(tag).bottom <= parseFloat(style(link).fontSize) &&
+        rect(link).bottom <= rect(meta).top + 1 && rect(meta).bottom <= box.bottom + 1, label + 'spacing');
+      if (previous && Math.abs(box.top - previous.top) <= 1) {
+        check(Math.abs(rect(meta).bottom - previous.bottom) <= 1, label + 'uneven credits');
+      }
+      previous = { top: box.top, bottom: rect(meta).bottom };
+    }
   }
   for (const card of document.querySelectorAll('main .summary-card:not([data-gb-summary-owner])')) {
     const list = card.querySelector(':scope > ol.summary-card__body');
