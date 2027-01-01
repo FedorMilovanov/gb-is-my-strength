@@ -144,6 +144,21 @@ try {
     await checkEdition(page,slug);
     await checkArticleContext(page,slug);
     await checkOutlineNavigation(page,slug);
+    if(slug===pages[1]){
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.setViewportSize({width:1280,height:390});
+      const toggle=page.locator('#npUOutline [data-reader-rail-toggle]');
+      await toggle.click();
+      await page.locator('.np-u-spine-item').last().click();
+      await page.waitForSelector('.np-u-spine-item:last-child[aria-current="location"]');
+      await toggle.click();
+      await page.waitForFunction(()=>{
+        const last=document.querySelector('#npUChapterList .is-current .np-u-major-link');
+        const box=document.querySelector('.np-u-left-full').getBoundingClientRect();
+        const r=last.getBoundingClientRect();
+        return last.hash==='#sec-conclusion'&&r.top>=box.top-1&&r.bottom<=box.bottom+1;
+      },null,{timeout:3500});
+    }
     assert.deepEqual(errors,[]);
     await page.close();
   }
@@ -479,6 +494,7 @@ async function sharedFrame(page, engine, route) {
   for(const expanded of ['false','true']){
     await toggle.click();
     assert.equal(await toggle.getAttribute('aria-expanded'),expanded,route);
+    if(expanded==='false')await checkShortcuts(page,rail,route);
     assert.equal(await rail.locator('#npUNativeResearchActions:empty:visible').count(),0,route+' empty toolbar');
   }
   const settings=rail.locator('[data-reader-rail-settings]');
@@ -505,4 +521,33 @@ async function sharedFrame(page, engine, route) {
   await page.mouse.move(8,10);
   await menu.waitFor({state:'hidden',timeout:3000});
   console.log('FRAME PASS', engine.name(),route,ink);
+}
+
+async function checkShortcuts(page,rail,route){
+  const prior=page.viewportSize();
+  await page.setViewportSize({width:prior.width,height:300});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+  const info=await rail.evaluate(r=>{
+    const series=r.dataset.readerIntegratedRail==='series';
+    const panel=r.querySelector(series?'.np-u-native-roman-compact':'.np-u-rail-spine');
+    const items=[...panel.querySelectorAll('.np-u-roman-shortcut,.np-u-spine-item')];
+    const source=[...r.querySelectorAll(series?'#gbsRailMid [data-reader-mark]':'#npUChapterList .np-u-major-link')];
+    const active=items.filter(a=>a.hasAttribute('aria-current'));
+    const rect=panel.getBoundingClientRect();
+    const top=r.querySelector('[data-reader-rail-bar=navigation]').getBoundingClientRect().bottom;
+    const bottom=r.querySelector('[data-reader-rail-bar=actions]').getBoundingClientRect().top;
+    const visible=active[0]?.getBoundingClientRect();
+    return {
+      total:items.length,expected:source.length,active:active.length,
+      order:source.every((el,i)=>series?(el.matches('.gbs2-current')?
+        items[i]===active[0]:items[i]?.href===el.href):items[i]?.dataset.npUGoto===el.dataset.npUGoto),
+      top,bottom,start:rect.top,end:rect.bottom,
+      visible:!!visible&&visible.top>=rect.top-1&&visible.bottom<=rect.bottom+1
+    };
+  });
+  const label=route+' '+JSON.stringify(info);
+  assert.ok(info.total>0&&info.total===info.expected&&info.active===1&&info.order,label);
+  assert.ok(info.start>=info.top-1&&info.end<=info.bottom+1&&info.visible,label);
+  await page.setViewportSize(prior);
+  console.log('COMPACT PASS',route,info.total);
 }

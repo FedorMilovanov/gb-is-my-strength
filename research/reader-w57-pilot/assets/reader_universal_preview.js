@@ -36,12 +36,11 @@
  const sections=model.groups;
  // Keep authored title text for identity. Show its ordinal only once in the UI.
  const sectionLabel=s=>s.title.replace(new RegExp('^'+s.numeral+'\\s*[.):]\\s+','i'),'');
- const compact=model.compactOutline||sections.slice(0,7);
  const h1=document.querySelector('h1');
  const pageTitle=h1?.textContent?.replace(/\s+/g,' ').trim()||document.title;
  const draftTitle=model.kind==='reference'?'Разделы справочника':model.kind==='article'?'Оглавление статьи':'Оглавление главы';
  const outlineEntries=sections.map((s,i)=>({s,i,sub:s.items.filter(t=>t.id!==s.id)}));
- const spine=nativeSeriesRail?'':compact.map(s=>'<button type="button" class="np-u-spine-item" data-np-u-goto="'+escape(s.id)+'" title="'+escape(sectionLabel(s))+'" aria-label="Раздел '+escape(s.numeral)+': '+escape(sectionLabel(s))+'">'+escape(s.numeral)+'</button>').join('');
+ const spine=nativeSeriesRail?'':sections.map(s=>'<button type="button" class="np-u-spine-item" data-np-u-goto="'+escape(s.id)+'" title="'+escape(sectionLabel(s))+'" aria-label="Раздел '+escape(s.numeral)+': '+escape(sectionLabel(s))+'">'+escape(s.numeral)+'</button>').join('');
  root.innerHTML=
  (nativeSeriesRail?'<div id="npUOutline" hidden></div>':
  '<aside id="npUOutline" aria-label="'+escape(draftTitle)+'" class="np-u-left">'+
@@ -98,7 +97,7 @@
  tocPeek.className='np-u-toc-peek';
  tocPeek.innerHTML='<span class="np-u-peek-eyebrow">СЕЙЧАС ЧИТАЕТЕ</span>'+
    '<a href="#" class="np-u-peek-current" data-np-u-toc-peek data-np-u-goto=""></a>'+
-   '<button type="button" id="npUTocPeekExpand">Показать все главы '+argonSvg('chevron-right')+'</button>';
+   '<button type="button" id="npUTocPeekExpand">Показать все разделы '+argonSvg('chevron-right')+'</button>';
  tocHead.after(tocPeek);
  tocPeek.querySelector('#npUTocPeekExpand').addEventListener('click',()=>tocToggle.click());
  root.querySelector('.np-u-nav').id='npUChapterList';
@@ -114,7 +113,7 @@
    '<a href="#'+escape(s.id)+'" class="np-u-major-link" data-np-u-goto="'+escape(s.id)+'">'+
    '<span class="np-u-numeral">'+escape(s.numeral)+'.</span><span class="np-u-major-name">'+escape(sectionLabel(s))+'</span></a>'+
    '</div>'+
-   (sub.length?'<details class="np-u-sub"'+(i===0?' open':'')+'><summary aria-label="Раскрыть подпункты '+escape(s.numeral)+'" title="Подразделы">'+argonSvg('chevron-right')+'</summary>'+
+   (sub.length?'<details class="np-u-sub"'+(i===0?' open':'')+'><summary aria-label="Подразделы — '+escape(sectionLabel(s))+'" title="Подразделы">'+argonSvg('chevron-right')+'</summary>'+
       '<div class="np-u-children">'+sub.map(t=>'<a href="#'+escape(t.id)+'" data-np-u-goto="'+escape(t.id)+'" class="np-u-child np-u-h'+t.level+'">'+escape(t.label)+'</a>').join('')+'</div></details>':'')+
   '</div>').join('');
  }
@@ -764,12 +763,10 @@
 
  // W29B: Native Product's compact rail hides [data-reader-fold-content].
  // Display chapter shortcuts using the REAL Product card hrefs, not replicas.
- function mountNativeCompactRomans(){
+ function mountSeriesShortcuts(){
    const rail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
    if(!rail||rail.querySelector(':scope > .np-u-native-roman-compact'))return;
-   // W53: preserve this opt-in Reader across ALL authentic Gill series links,
-   // not only the compact I-IV shortcuts. This keeps the native full rail
-   // and editorial series cards on the same Reader design after navigation.
+   // Carry explicit preview parameters on same-site chapter links.
    const pilotArgs=new URLSearchParams(location.search);
    if(pilotArgs.get('reader-pilot')==='1'){
      for(const link of document.querySelectorAll(
@@ -784,49 +781,29 @@
        link.href=target.pathname+target.search+target.hash;
      }
    }
-   const entries=[];
-   for(const card of rail.querySelectorAll('a.gbs-rail-card')){
-     const mark=card.querySelector('.gb-roman');
-     const roman=mark?.textContent?.trim();
-     const href=card.getAttribute('href');
-     if(!/^[IVXLCDM]+$/.test(roman||'')||!href)continue;
-     entries.push({roman,href,title:card.querySelector('.gbs-rail-card__info b')?.textContent?.trim()||card.textContent.trim(),active:false});
-   }
-   const current=rail.querySelector('.gbs2-current');
-   const match=current?.textContent?.match(/Часть\s+([IVXLCDM]+)\./i);
-   if(match)entries.push({roman:match[1],href:null,title:(document.querySelector('main h1')?.textContent?.replace(/\s+/g,' ').trim()||current.textContent.trim().slice(0,90)),active:true});
-   if(entries.length<2)return;
-   const romanValue=s=>{
-     const values={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};
-     let sum=0,previous=0;
-     for(let i=s.length-1;i>=0;i--){const value=values[s[i]];sum+=value<previous?-value:value;previous=value;}
-     return sum;
-   };
-   entries.sort((a,b)=>romanValue(a.roman)-romanValue(b.roman));
-   const unique=new Map();
-   for(const item of entries)if(!unique.has(item.roman)||item.active)unique.set(item.roman,item);
+   // The authored rail supplies the marks, parent chapter and order. A
+   // translated heading, a satellite or a lettered part needs no title parser.
+   const parts=rail.querySelectorAll('#gbsRailMid [data-reader-mark]');
+   if(parts.length<2)return;
    const nav=document.createElement('nav');
    nav.className='np-u-native-roman-compact';
-   nav.setAttribute('aria-label','Части серии: компактная навигация');
-   for(const item of unique.values()){
-     const el=document.createElement(item.href?'a':'span');
-     el.className='np-u-roman-shortcut';
-     el.textContent=item.roman;
-     el.title=item.title;
-     if(item.href){
-        const target=new URL(item.href,location.href);
-        if(target.origin===location.origin&&new URLSearchParams(location.search).get('reader-pilot')==='1'){
-          target.searchParams.set('reader-pilot','1');
-          const paper=new URLSearchParams(location.search).get('paper');
-          if(paper==='space'||paper==='book')target.searchParams.set('paper',paper);
-        }
-        el.href=target.pathname+target.search+target.hash;
-        el.setAttribute('aria-label','Глава '+item.roman+': '+item.title);
-      }
-     if(item.active)el.setAttribute('aria-current','page');
-     nav.append(el);
+   nav.setAttribute('aria-label','Разделы серии');
+   for(const part of parts){
+     const current=part.matches('.gbs2-current');
+     const mark=part.dataset.readerMark.trim();
+     const label=part.dataset.readerKindMark==='label';
+     const title=part.dataset.readerPartTitle||part.querySelector('.gbs-rail-card__info b')?.textContent.trim()||mark;
+     const item=document.createElement(current?'span':'a');
+     item.className='np-u-roman-shortcut';
+     item.textContent=label&&mark.length>4?mark.slice(0,3)+'…':mark;
+     if(label||mark.length>4)item.classList.add('np-u-short-label');
+     item.title=title;
+     item.setAttribute('aria-label',mark===title?title:mark+' · '+title);
+     if(current)item.setAttribute('aria-current','page');
+     else item.href=part.href;
+     nav.append(item);
    }
-   rail.append(nav);
+   rail.querySelector('[data-reader-rail-bar="actions"]').before(nav);
  }
 
  // W15: adapt only the existing Product audio elements. The original play,
@@ -925,7 +902,7 @@
  if(nativeSeriesRail)dockSeriesChrome();
  else dockArticleFrame();
 
- mountNativeCompactRomans();
+ mountSeriesShortcuts();
  mountWave15Audio();
  syncNativeSeriesControlMode();
  syncNativeLegacyControlMode();
@@ -1850,6 +1827,30 @@
  const outlineGroups=toc?$$('.np-u-group',toc):[];
  let outlineIndex=-1,outlineTarget='';
  const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
+ const shortcuts=nativeSeriesRail?.querySelector('.np-u-native-roman-compact')||root.querySelector('.np-u-rail-spine');
+ // Never move the reading page to reveal an item in the navigation.
+ function revealRow(panel,row,instant=false){
+  if(!row?.offsetWidth||!panel.clientHeight)return;
+  const r=row.getBoundingClientRect(),box=panel.getBoundingClientRect();
+  const pad=Math.min(8,Math.max(0,(panel.clientHeight-r.height)/2));
+  const delta=r.top<box.top+pad?r.top-box.top-pad:Math.max(0,r.bottom-box.bottom+pad);
+  if(Math.abs(delta)>0.5)panel.scrollBy({top:delta,behavior:instant||reducedMotion.matches?'instant':'smooth'});
+ }
+ // Restore the active row on reveal, including a persisted fold on reload.
+ // Reflow while browsing an already open panel must not undo manual scrolling.
+ if(typeof ResizeObserver==='function'){
+  const visible=new Set();
+  const onReveal=new ResizeObserver(entries=>{
+   for(const {target,contentRect} of entries){
+    if(!contentRect.height||!contentRect.width){visible.delete(target);continue;}
+    if(visible.has(target))continue;
+    visible.add(target);
+    revealRow(target,target.querySelector('[aria-current]'),true);
+   }
+  });
+  if(shortcuts)onReveal.observe(shortcuts);
+  if(tocBody)onReveal.observe(tocBody);
+ }
  function syncOutline(i,id,refresh=false){
   if(nativeSeriesRail){outlineIndex=i;outlineTarget=id;return;}
   const group=outlineGroups[i];
@@ -1870,7 +1871,13 @@
     const branch=item.querySelector('.np-u-sub');
     if(branch)branch.open=j===i;
    });
-   $$('.np-u-spine-item',root).forEach(el=>el.classList.toggle('is-current',el.dataset.npUGoto===sections[i].id));
+   const old=shortcuts.querySelector('[aria-current]');
+   old?.classList.remove('is-current');
+   old?.removeAttribute('aria-current');
+   const button=shortcuts.querySelectorAll('.np-u-spine-item')[i];
+   button.classList.add('is-current');
+   button.setAttribute('aria-current','location');
+   revealRow(shortcuts,button);
   }
   const link=$$('.np-u-sub[open] .np-u-child',group).find(a=>a.dataset.npUGoto===id)||
     group.querySelector('.np-u-major-link');
@@ -1879,11 +1886,7 @@
    previous?.removeAttribute('aria-current');
    link.setAttribute('aria-current','location');
   }else if(!refresh)return;
-  // Move only the inner list, and only by the distance to the nearest edge.
-  if(nativeSeriesRail||!link.offsetWidth||!tocBody.clientHeight)return;
-  const row=link.getBoundingClientRect(),box=tocBody.getBoundingClientRect();
-  const delta=row.top<box.top+8?row.top-box.top-8:Math.max(0,row.bottom-box.bottom+8);
-  if(delta)tocBody.scrollBy({top:delta,behavior:reducedMotion.matches?'instant':'smooth'});
+  revealRow(tocBody,link);
  }
  toc?.addEventListener('toggle',event=>{
   if(!event.target.matches('.np-u-group.is-current > .np-u-sub'))return;

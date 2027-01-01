@@ -1069,6 +1069,7 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
    --gbs2-rtext:var(--np-u-ink);--gbs2-rmuted:var(--np-u-muted);
    --gbs2-rline:var(--np-u-rule);--gbs2-accent2:var(--np-u-red);
    --rail-font:"Source Sans 3",system-ui,sans-serif;
+   --index-ink:var(--np-u-red);--index-muted:var(--np-u-muted);--index-tint:var(--np-u-red-soft);
    background:var(--np-u-paper);color:var(--np-u-ink);
    border-right-color:var(--np-u-rule);box-shadow:none;
    & :is(.gbs-rail-topbar,.gbs-rail-foot,.gbs2-rprogress,.gbs2-toch) {

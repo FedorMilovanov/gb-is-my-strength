@@ -18,82 +18,42 @@
   flex:0 0 auto!important;
  }
 }
-/* W53 / ARGON classic: chapters are a quiet typographic index,
-   not four glossy gold buttons. Applies to EVERY chapter of the series. */
-@media(min-width:1121px){
- body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- .gbs2-world>.gbs-rail.reader-integrated-rail--compact>.np-u-native-roman-compact,
- body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- #npUOutline .np-u-rail-spine>.np-u-native-roman-compact{
-  box-sizing:border-box!important;
-  display:flex!important;flex-direction:column!important;
-  align-items:center!important;justify-content:flex-start!important;
-  width:48px!important;min-width:48px!important;max-width:48px!important;
-  gap:3px!important;padding:5px 0!important;
-  overflow-x:visible!important;overflow-y:auto!important;
-  scrollbar-width:none!important;
+/* Compact series index. Keep shortcuts in the space between both bars.
+   Native media controls stay in their own cluster on the right. */
+@media screen and (min-width:1121px){
+ .np-u-native-roman-compact{display:none}
+ body.np-u-preview.np-u-native-series-rail .gbs2-world[data-gill-v16] > .gbs-rail.reader-integrated-rail--compact {
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  --index-ink:var(--rail-action,#efdcbd);
+  --index-muted:color-mix(in srgb,var(--index-ink) 82%,white);
+  --index-tint:color-mix(in srgb,var(--index-ink) 12%,transparent);
+  & > .gbs-rail-topbar{position:static;flex:none;padding:5px 0;gap:2px}
+  & > .reader-rail-compact-tools:empty{display:none}
+  & > .gbs2-rprogress{position:absolute}
+  & > .gbs-rail-foot{flex:none;padding:4px 0;margin:0}
+  & > .reader-rail-more-trigger{
+   position:static;flex:0 0 44px;width:44px;height:44px;margin:0 0 6px;
+   background:transparent;border:0;color:var(--index-muted);box-shadow:none;
+  }
+  & > .np-u-native-roman-compact{
+   display:flex;flex:1 1 0;flex-direction:column;align-items:center;min-height:0;
+   width:100%;padding:4px 0;gap:3px;box-sizing:border-box;
+   overflow:auto;overscroll-behavior:contain;scrollbar-width:none;
+  }
+  & .np-u-roman-shortcut {
+   display:grid;place-items:center;flex:0 0 44px;width:44px;box-sizing:border-box;
+   border-radius:5px;color:var(--index-muted);font:500 16px/1 Georgia,serif;
+   text-decoration:none;letter-spacing:-.03em;font-variant-numeric:lining-nums;
+  }
+  & .np-u-short-label{font-size:13px}
+  & :is(.np-u-roman-shortcut,.reader-rail-more-trigger):is(:hover,:focus-visible,[aria-expanded=true],[aria-current]){
+   color:var(--index-ink);background:var(--index-tint);
+  }
+  & .np-u-roman-shortcut[aria-current]{box-shadow:inset 2px 0 currentColor;font-weight:700}
+  & .np-u-roman-shortcut:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
  }
- body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- .gbs2-world>.gbs-rail.reader-integrated-rail--compact>.np-u-native-roman-compact{
-  top:142px!important;left:10px!important;right:auto!important;
-  height:auto!important;max-height:calc(100dvh - 185px)!important;
-  position:fixed!important;
- }
- body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- #npUOutline .np-u-rail-spine>.np-u-native-roman-compact{
-  position:relative!important;left:auto!important;top:auto!important;
-  right:auto!important;height:auto!important;max-height:calc(100dvh - 210px)!important;
- }
- body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- :is(.gbs2-world>.gbs-rail.reader-integrated-rail--compact, #npUOutline .np-u-rail-spine)
- .np-u-native-roman-compact::-webkit-scrollbar{display:none!important}
- body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- :is(.gbs2-world>.gbs-rail.reader-integrated-rail--compact, #npUOutline .np-u-rail-spine)
- .np-u-native-roman-compact>.np-u-roman-shortcut{
-  position:relative!important;box-sizing:border-box!important;
-  display:grid!important;place-items:center!important;
-  flex:0 0 42px!important;
-  width:44px!important;min-width:44px!important;max-width:44px!important;
-  height:42px!important;min-height:42px!important;max-height:42px!important;
-  margin:0!important;padding:0!important;
-  border:0!important;border-radius:3px!important;
-  background:transparent!important;
-  box-shadow:none!important;text-shadow:none!important;
-  color:#baa581!important;
-  font:500 20px/1 "Cormorant Garamond","Lora",Georgia,serif!important;
-  font-style:normal!important;letter-spacing:0!important;
-  text-align:center!important;text-decoration:none!important;
-  transition:color .15s ease,background-color .15s ease!important;
- }
- body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- :is(.gbs2-world>.gbs-rail.reader-integrated-rail--compact, #npUOutline .np-u-rail-spine)
- .np-u-native-roman-compact>.np-u-roman-shortcut[aria-current="page"]{
-  color:#f1d5a7!important;
-  background:rgba(216,185,138,.075)!important;
-  font-weight:600!important;
-  cursor:default!important;
- }
- body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- :is(.gbs2-world>.gbs-rail.reader-integrated-rail--compact, #npUOutline .np-u-rail-spine)
- .np-u-native-roman-compact>.np-u-roman-shortcut[aria-current="page"]::before{
-  content:"";position:absolute;left:0;top:11px;width:2px;height:20px;
-  background:#c7a16a;border-radius:2px;
- }
- body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- :is(.gbs2-world>.gbs-rail.reader-integrated-rail--compact, #npUOutline .np-u-rail-spine)
- .np-u-native-roman-compact>a.np-u-roman-shortcut:hover{
-  color:#f0d4a6!important;background:rgba(216,185,138,.075)!important;
-  transform:none!important;
- }
- body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- :is(.gbs2-world>.gbs-rail.reader-integrated-rail--compact, #npUOutline .np-u-rail-spine)
- .np-u-native-roman-compact>a.np-u-roman-shortcut:focus-visible{
-  outline:2px solid #d8b785!important;outline-offset:0!important;
- }
-}
-@media(prefers-reduced-motion:reduce){
- body.np-u-preview .np-u-native-roman-compact .np-u-roman-shortcut{
-  transition:none!important;transform:none!important;
+ @media (prefers-reduced-motion:no-preference){
+  .np-u-native-roman-compact .np-u-roman-shortcut{transition:background-color .16s,color .16s}
  }
 }
 /* The more substantive overview is still a plain book-style disclosure. */

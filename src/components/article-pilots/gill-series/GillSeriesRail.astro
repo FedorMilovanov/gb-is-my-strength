@@ -124,7 +124,7 @@ const kidsLabel = currentItem?.tier === 'chapter' ? 'В этой главе' : '
     {partsBefore.length > 0 && (
       <nav class="gbs-rail-list" aria-label="Предыдущие части серии">
         {partsBefore.map((item) => { const leather = item.ribbon ?? (item.mark.kind === 'label' ? leatherFor(item.id) : null); return (
-          <a class="gbs-rail-card" href={item.href}>
+          <a class="gbs-rail-card" href={item.href} data-reader-mark={item.mark.value} data-reader-kind-mark={item.mark.kind}>
             {leather
               ? <GillLeatherRibbon word={leather.word} ornament={leather.ornament} variant={leather.variant} className="gbs-rail-card__num" />
               : <SeriesMark kind={item.mark.kind} value={item.mark.value} className="gbs-rail-card__num" />}
@@ -137,6 +137,9 @@ const kidsLabel = currentItem?.tier === 'chapter' ? 'В этой главе' : '
 
     <section
       class="gbs2-current"
+      data-reader-mark={currentItem?.mark.value}
+      data-reader-kind-mark={currentItem?.mark.kind}
+      data-reader-part-title={currentItem?.title}
       aria-label="Текущая часть"
       aria-current="page"
       style={`--gbs2-cover:url('${page.railCover}')`}
@@ -193,7 +196,7 @@ const kidsLabel = currentItem?.tier === 'chapter' ? 'В этой главе' : '
     {partsAfter.length > 0 && (
       <nav class="gbs-rail-list gbs-rail-list--after" aria-label="Следующие части серии">
         {partsAfter.map((item) => { const leather = item.ribbon ?? (item.mark.kind === 'label' ? leatherFor(item.id) : null); return (
-          <a class="gbs-rail-card" href={item.href}>
+          <a class="gbs-rail-card" href={item.href} data-reader-mark={item.mark.value} data-reader-kind-mark={item.mark.kind}>
             {leather
               ? <GillLeatherRibbon word={leather.word} ornament={leather.ornament} variant={leather.variant} className="gbs-rail-card__num" />
               : <SeriesMark kind={item.mark.kind} value={item.mark.value} className="gbs-rail-card__num" />}
