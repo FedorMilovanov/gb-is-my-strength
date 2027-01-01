@@ -77,6 +77,14 @@ const legacy = run(legacySummary, legacyBaseline);
 assert.strictEqual(legacy.status, 1, 'legacy-diff regression above baseline+tolerance must fail');
 assert.match(`${legacy.stdout}\n${legacy.stderr}`, /2\.000% > baseline 0\.000%/);
 
+// A historical baseline with no routeModes entry cannot override transferred authority.
+const transferred = run({
+  requestedRoutes: ['/about/'],
+  routes: [{ ...legacySummary.routes[0], route: '/about/' }],
+}, { tolerancePct: 0.5, routes: { '/about/': { desktop: 0, mobile: 0 } } });
+assert.strictEqual(transferred.status, 0, transferred.stderr);
+assert.match(transferred.stdout, /\/about\/: native-contract; legacy diff is diagnostic only/);
+
 const unknown = run(nativeSummary, {
   tolerancePct: 0.5,
   routeModes: { '/native/': { mode: 'silence-the-test' } },
@@ -146,7 +154,10 @@ assert.match(workflow, /pull_request:[\s\S]*?visual-parity-screenshots\.js[\s\S]
   'PR workflow must capture screenshots diagnostically before the policy verdict');
 assert(!/threshold[^\n]*2(?:\.0)?/.test(workflow), 'workflow must not hide failures by globally raising the raw threshold');
 assert.match(workflow, /visual-parity-baseline\.js --routes "\$ROUTES"/, 'workflow supplies its requested route inventory independently');
-assert.match(workflow, /elif \[ "\$code" -ne 0 \]; then[\s\S]*?exit "\$code"/, 'invalid evidence exits remain blocking');
+assert.match(workflow, /^ +run: node scripts\/visual-parity-baseline\.js --routes "\$ROUTES"$/m,
+  'run the ownership-aware baseline directly so policy and execution errors stay blocking');
+assert.doesNotMatch(workflow, /github\.head_ref|\|\| code=\$\?/, 'no branch exemption or exit-code masking');
+assert.match(workflow, /result\.distCoveragePct/, 'report how much of dist was compared');
 assert(!/diffPct\s*\?\?\s*0/.test(workflow), 'missing measurements must never be shown as zero difference');
 
 const policy = JSON.parse(fs.readFileSync(POLICY_FILE, 'utf8'));

@@ -143,17 +143,9 @@ jobs:
             --out-json reports/visual-parity-authority.json \
             --out-md reports/visual-parity-authority.md
 
-      - name: Review retained legacy pixel baseline diagnostically
+      - name: Check pixel baseline according to current route ownership
         id: baseline
-        if: github.head_ref != 'audit/live-home-visual-20261109'
-        run: |
-          code=0
-          node scripts/visual-parity-baseline.js --routes "$ROUTES" || code=$?
-          if [ "$code" -eq 1 ]; then
-            echo "::warning::Retained legacy pixel differences or diagnostic policy findings; see the report."
-          elif [ "$code" -ne 0 ]; then
-            exit "$code"
-          fi
+        run: node scripts/visual-parity-baseline.js --routes "$ROUTES"
 
       - name: Optionally update diagnostic measurements (manual owner-approved runs only)
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.updateBaseline == 'true'
@@ -182,16 +174,21 @@ jobs:
             echo "## Pixel-diff and ownership summary"
             echo ""
             if [ -f reports/visual-parity/summary.json ]; then
-              echo "| Route | Desktop diff | Mobile diff |"
-              echo "|---|---:|---:|"
+              echo "Legacy vs dist is diagnostic for native and built-app routes. Diff is measured on the overlap only. Coverage is the share of the dist image compared."
+              echo ""
+              echo "| Route | Contract | Desktop diff / coverage | Mobile diff / coverage |"
+              echo "|---|---|---:|---:|"
               node -e "
                 const fs = require('fs');
                 const s = JSON.parse(fs.readFileSync('reports/visual-parity/summary.json', 'utf8'));
+                const file = 'reports/visual-parity-authority.json';
+                const modes = new Map(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).routes.map(r => [r.route, r.mode]) : []);
                 (s.routes || []).forEach(r => {
                   const d = r.viewports.desktop;
                   const m = r.viewports.mobile;
-                  const pct = (result) => !result?.error && Number.isFinite(result?.diffPct) ? result.diffPct.toFixed(3) + '%' : 'MISSING / ERROR';
-                  console.log(\`| \${r.route} | \${pct(d)} | \${pct(m)} |\`);
+                  const pct = result => !result?.error && Number.isFinite(result?.diffPct) && Number.isFinite(result?.distCoveragePct)
+                    ? result.diffPct.toFixed(3) + '% / ' + result.distCoveragePct.toFixed(1) + '%' : 'MISSING / ERROR';
+                  console.log(\`| \${r.route} | \${modes.get(r.route) || 'unlisted'} | \${pct(d)} | \${pct(m)} |\`);
                 });
               "
             else

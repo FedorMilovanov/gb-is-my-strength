@@ -130,15 +130,27 @@ async function testCapturePublication(captureBestPair) {
   };
   try {
     const best = await captureBestPair(files, 3, 1, writeAttempt);
-    assert.deepEqual(best, { diffPct: 1, attempts: 2 });
+    assert.deepEqual(best, { diffPct: 1, selectedAttempt: 2, attempts: 2 });
     assert.deepEqual(files.map(file => fs.readFileSync(file, 'utf8')), ['2:0', '2:1', '2:2']);
     assertClean(files.map(file => path.basename(file)));
     const first = await captureBestPair(files, 2, 0, async (candidateFiles, attempt) => {
       if (attempt === 2) throw new Error('capture retry failed');
       return writeAttempt(candidateFiles, attempt);
     });
-    assert.deepEqual(first, { diffPct: 2, attempts: 1 });
+    assert.deepEqual(first, { diffPct: 2, selectedAttempt: 1, attempts: 2 });
     assert.deepEqual(files.map(file => fs.readFileSync(file, 'utf8')), ['1:0', '1:1', '1:2']);
+    const immediate = await captureBestPair(files, 3, 1, writeAttempt, fs, true);
+    assert.deepEqual(immediate, { diffPct: 2, selectedAttempt: 1, attempts: 1 },
+      'stop after the first valid diagnostic pair even above threshold');
+    const diagnostic = await captureBestPair(files, 3, 1, async (candidateFiles, attempt) => {
+      if (attempt === 1) throw new Error('transient capture failure');
+      return writeAttempt(candidateFiles, 1);
+    }, fs, true);
+    assert.deepEqual(diagnostic, {
+      diffPct: 2, selectedAttempt: 2, attempts: 2,
+      attemptFailures: [{ attempt: 1, message: 'transient capture failure' }],
+    },
+      'retry a failed capture, never retry a valid diagnostic difference');
     for (const failAt of [1, 2, 3]) {
       let copies = 0;
       let attempts = 0;
@@ -164,11 +176,53 @@ async function testCapturePublication(captureBestPair) {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
+function testDiagnosticCapture() {
+  const { spawnSync } = require('node:child_process');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'gb-pixel-diagnostic-'));
+  try {
+    for (const [side, color, height] of [['legacy', 'black', 1000], ['dist', 'white', 2000]]) {
+      fs.mkdirSync(path.join(dir, side, 'changed'), { recursive: true });
+      fs.writeFileSync(path.join(dir, side, 'changed', 'index.html'),
+        `<!doctype html><style>body{margin:0;background:${color};height:${height}px}</style>`);
+    }
+    const result = spawnSync(process.execPath, [SCREENSHOT_PATH, '--warn-only',
+      '--legacy', path.join(dir, 'legacy'), '--dist', path.join(dir, 'dist'),
+      '--routes', '/changed/,/missing/', '--out', dir], {
+      encoding: 'utf8', env: { ...process.env, GITHUB_EVENT_NAME: 'pull_request' },
+    });
+    assert.equal(result.status, 2, result.stdout + result.stderr);
+    const summary = JSON.parse(fs.readFileSync(path.join(dir, 'summary.json'), 'utf8'));
+    assert.equal(summary.aboveThreshold, 2);
+    assert.equal(summary.captureFailed, 2);
+    assert.equal(summary.failed, 2, 'only broken captures count as diagnostic failures');
+    for (const viewport of ['desktop', 'mobile']) {
+      const changed = summary.routes[0].viewports[viewport];
+      assert.equal(changed.distCoveragePct, 50);
+      // A real browser may recover from a capture error. A valid difference
+      // must still stop immediately, with evidence for every earlier failure.
+      assert.ok(Number.isInteger(changed.attempts) && changed.attempts >= 1 && changed.attempts <= 3);
+      assert.equal(changed.selectedAttempt, changed.attempts);
+      const failures = changed.attemptFailures ?? [];
+      assert.equal(failures.length, changed.attempts - 1);
+      failures.forEach((failure, index) => {
+        assert.equal(failure.attempt, index + 1);
+        assert.ok(failure.message.trim());
+      });
+      assert.equal(changed.withinThreshold, false);
+      assert.equal(changed.pass, true);
+      assert.match(summary.routes[1].viewports[viewport].error, /HTTP 404 .*\/missing\//);
+    }
+    assert.deepEqual(fs.readdirSync(path.join(dir, 'missing')), []);
+    console.log('Diagnostic capture contract: PASS (partial coverage, valid drift, matched HTTP 404).');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
 // Run the actual production capture functions against browser fixtures, not a
 // separately implemented approximation. The CI step runs after browser install.
 if (process.argv.includes('--browser')) (async () => {
   const { captureBestPair, primeRevealObservers, settleRevealState, validateRevealCaptureState, settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState, settleMediaCaptureState, validateMediaCaptureState } = require('./visual-parity-screenshots.js');
   await testCapturePublication(captureBestPair);
+  testDiagnosticCapture();
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const fixture = `<!doctype html><style>
