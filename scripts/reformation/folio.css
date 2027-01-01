@@ -80,11 +80,13 @@ html.dark .rf .rf-end { --rf-accent:#e4c990 }
 /* The series shell sizes its article via --gbs2-font-scale. Use the same
    preference as the shared settings panel, once for the article only. */
 [data-reader-engine="series"] .rf-prose { --gbs2-font-scale:var(--gb-reader-font-scale,1) }
-.rf .rf-heading { position:relative; padding:28px 0 26px; margin:0 0 38px; border-block:1px solid var(--rf-rule); background:none; display:block }
-.rf .rf-heading .rf-device { position:absolute; right:0; top:22px; width:17%; color:var(--rf-accent) }
+.rf .rf-heading { position:relative; padding:24px 0 18px; margin:0 0 32px; border-block:1px solid var(--rf-rule); border-top:3px double var(--rf-accent); background:none; display:block }
+.rf .rf-heading .rf-device { position:absolute; right:0; top:25px; width:16%; color:var(--rf-accent) }
 .rf .rf-heading h1 { font-size:clamp(32px,3.65vw,49px); max-width:81%; margin:.45em 0; letter-spacing:-.023em; color:var(--rf-ink) }
-.rf .rf-heading p { max-width:37ch; font:italic clamp(21px,2vw,25px)/1.37 Georgia,serif; color:var(--rf-accent) }
-.rf .rf-reference { display:inline-block; font:600 13px/1.4 system-ui,sans-serif; color:var(--rf-quiet); padding:14px 0 6px }
+.rf .rf-heading p { max-width:49ch; font:italic clamp(21px,2vw,25px)/1.37 Georgia,serif; color:var(--rf-accent) }
+.rf .rf-reference { display:inline-block; font:600 13px/1.4 system-ui,sans-serif; color:var(--rf-quiet); padding:16px 0 6px; min-height:44px }
+.rf .rf-reference span { color:var(--rf-accent); font-weight:650; margin-right:.6em }
+.rf .rf-reference small { font-weight:650; white-space:nowrap }
 .rf .rf-reference:hover { text-decoration:underline }
 .rf .rf-prose { color:var(--rf-ink); max-width:100%; margin:0 auto; padding:0 }
 .rf .rf-prose p { margin:0 auto 1.15em; line-height:var(--gb-reader-line-height,1.73); font-size:1.1em; font-family:var(--gb-reader-font-family,Georgia,serif) }
@@ -128,7 +130,8 @@ html[data-reader-text-mode="plain"] .rf .rf-heading h1 { max-width:none }
   .rf .rf-mast { font-size:11px }
   .rf .rf-heading { padding-top:19px; margin-bottom:28px }
   .rf .rf-heading h1 { max-width:none; font-size:clamp(30px,7vw,39px); margin-top:23px }
-  .rf .rf-heading .rf-device { width:46px; top:8px }
+  .rf .rf-heading .rf-device { width:42px; top:7px }
+  .rf .rf-reference span { display:block; margin-bottom:.2em }
   .rf .rf-heading>.rf-label { padding-right:52px; letter-spacing:.09em }
   .rf .rf-prose p { font-size:1em }
   .rf .rf-line { font-size:18px }
