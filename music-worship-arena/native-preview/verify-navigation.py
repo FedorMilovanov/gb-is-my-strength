@@ -1,4 +1,4 @@
-"""W13 combined-source navigation, canonical-theme and real Pagefind proof.
+"""Music combined-source navigation, canonical-theme and real Pagefind proof.
 
 Run only after stage.py against a clean disposable exact-MAIN checkout.
 This proves preview integration, not production publication or deployment.
@@ -13,11 +13,13 @@ if len(sys.argv) != 5:
     raise SystemExit("Usage: verify-navigation.py MAIN_CHECKOUT EVIDENCE_DIR NODE_EXE PAGEFIND_CLI")
 R, OUT, NODE, CLI = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
-MAIN = "e86fac109c7d6888d60c0e4c47925e387daf42ca"
-CANTUS_SOURCE = "1a59a8c7b52c97062da8120e8ed788970cefd038"
+MAIN = "432063d607300a99597cfe74584b48e1426ab8ce"
+CANTUS_SOURCE = "5440bfaa9783e15c4760c641d02dc89c8585b05e"
 HUB = "/music-worship-arena/music/"
 ARTICLE = "/music-native-preview/iustin/"
 VENI = "/music-native-preview/veni-emmanuel/"
+VOICE = "/music-native-preview/golos-obshchiny/"
+CHAPTERS = ("novyi-zavet", "milan", "ustav", "segodnya")
 OLD_KEY = "gb:arena:music:preferences:v1"
 CANONICAL_KEY = "gb:reader-preferences:v1"
 OLD_VALUE = '{"theme":"dark","fontScale":1.6,"w13":"must-not-change"}'
@@ -45,6 +47,9 @@ assert subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=R, text=True).s
 for path in [
     "src/pages/music-native-preview/iustin/index.astro",
     "src/pages/music-native-preview/veni-emmanuel/index.astro",
+    "src/pages/music-native-preview/golos-obshchiny/index.astro",
+    "src/components/music-native-preview/CongregationArticleBody.astro",
+    "data/route-profiles/music-native-preview-golos-obshchiny.json",
     "src/components/music-native-preview/MusicArticle.astro",
     "src/components/music-native-preview/VeniArticleBody.astro",
     "data/route-profiles/music-native-preview-veni-emmanuel.json",
@@ -118,7 +123,7 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
             raise RuntimeError("No HTTP 200")
         print("HTTP 200", flush=True)
 
-        for route in paths + [ARTICLE, VENI]:
+        for route in paths + [ARTICLE, VENI, VOICE]:
             target = snapshot / (route.lstrip("/") + ("index.html" if route.endswith("/") else ""))
             target.parent.mkdir(parents=True, exist_ok=True)
             with urllib.request.urlopen(base + route, timeout=15) as res:
@@ -156,11 +161,15 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
                                     "document.documentElement.scrollWidth <= innerWidth + 1"), **case)
                                 if route == paths[0]:
                                     active = page.locator('a.h-row__link')
-                                    record("seven working directions and four planned",
-                                           active.count() == 7 and page.locator('.h-row--soon').count() == 4,
+                                    record("eleven working directions",
+                                           active.count() == 11 and page.locator('.h-row--soon,[aria-disabled=true]').count() == 0,
                                            **case)
-                                    record("two article cards", page.locator('.h-article__card').count() == 2,
-                                           **case)
+                                    record("three article cards", page.locator('.h-article__card').evaluate_all(
+                                        "(els)=>els.map(e=>e.getAttribute('href'))") == [ARTICLE, VENI, VOICE], **case)
+                                    record("eight chronology links", page.locator('.h-epoch a[href]').count()==8, **case)
+                                    linked = active.evaluate_all("(els)=>els.map(e=>e.getAttribute('href'))")
+                                    record("four distinct chapter destinations",
+                                           [linked[i] for i in (3,5,6,10)] == [VOICE+'#'+k for k in CHAPTERS], **case)
                                     collection_links = ["psalms/index.html#" + anchor for anchor in
                                                    ("gimny", "authors", "russian-hymnody")]
                                     record("catalogue destinations",
@@ -307,7 +316,7 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
                                            == "Приди, приди, Эммануил" and page.locator("#article-content h2[id]").count() == 8,
                                            **case)
                                     if js and route == paths[0]:
-                                        for destination in (ARTICLE, VENI):
+                                        for destination in (VOICE, ARTICLE, VENI):
                                             if width == 390:
                                                 page.locator("#mobPartTocBtn").click(timeout=7000)
                                                 page.locator("#backToSeries").click(timeout=7000)
@@ -319,10 +328,35 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
                                             record("Reader switches article", page.locator("#article-content").count() == 1
                                                    and page.locator("#sources").count() == 1, **case, destination=destination)
                             except Exception as exc:
-                                record("navigation exception", False, **case, error=str(exc))
+                                record("navigation exception", False, **case, url=page.url, error=str(exc))
                             finally:
                                 record("overview runtime resources", not errors and not bad,
                                        **case, errors=errors, bad=bad)
+                                page.close()
+                        # Follow real links. A correct fragment URL alone does not prove that the
+                        # reader did not restore another position or cover the heading with its bar.
+                        for key in CHAPTERS:
+                            page = context.new_page()
+                            case = {"engine": engine, "width": width, "javascript": js, "chapter": key}
+                            try:
+                                page.goto(base + paths[0], wait_until="load")
+                                dest = VOICE + "#" + key
+                                page.locator(f'a.h-row__link[href="{dest}"]').click(timeout=8000)
+                                page.wait_for_url(base + dest, timeout=10000)
+                                page.evaluate("document.fonts.ready")
+                                page.wait_for_function("""key => {
+                                    const node = document.getElementById(key);
+                                    if (!node) return false;
+                                    const r = node.getBoundingClientRect();
+                                    const x = r.left + Math.min(20, r.width/2);
+                                    const hit = document.elementFromPoint(x, r.top + Math.min(14, r.height/2));
+                                    return r.top >= 0 && r.bottom <= innerHeight && !!hit && node.contains(hit);
+                                }""", arg=key, timeout=5000)
+                                record("chapter in view", page.locator("h1").inner_text().strip() ==
+                                       "Когда поёт вся церковь", **case)
+                            except Exception as exc:
+                                record("chapter navigation exception", False, **case, url=page.url, error=str(exc))
+                            finally:
                                 page.close()
                         context.close()
                 browser.close()
@@ -369,7 +403,7 @@ if proc.returncode == 0:
                 found = page.evaluate("""async()=> {
                   const pf=await import('/pagefind/pagefind.js');
                   let out={};
-                  for(const q of ['квазипсалмоконтроль','Иустин','Эммануил','Псалтирь','богослужение']) {
+                  for(const q of ['квазипсалмоконтроль','Иустин','Эммануил','Еводий','Псалтирь','богослужение']) {
                     const r=await pf.search(q);
                     out[q]=await Promise.all(r.results.map(async x=>(await x.data()).url));
                   }

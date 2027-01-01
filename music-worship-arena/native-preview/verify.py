@@ -10,7 +10,7 @@ OUT.mkdir(parents=True,exist_ok=True)
 NODE=Path(sys.argv[3]).resolve()
 assert (ROOT/"src/pages/music-native-preview/iustin/index.astro").is_file()
 assert (ROOT/"astro.music-preview.config.mjs").is_file()
-assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()=="e86fac109c7d6888d60c0e4c47925e387daf42ca"
+assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()=="432063d607300a99597cfe74584b48e1426ab8ce"
 with socket.socket() as s:
     s.bind(("127.0.0.1",0));port=s.getsockname()[1]
 url=f"http://127.0.0.1:{port}/music-native-preview/iustin/"
@@ -36,7 +36,8 @@ with log.open("w",encoding="utf-8") as f:
                 for w in [320,390,834,1440]:
                     for slug, minutes, done, headline in (
                         ("iustin", "6", "0", "Иустин Мученик: богослужение и гимны II века"),
-                        ("veni-emmanuel", "7", "6", "Приди, приди, Эммануил"),
+                        ("veni-emmanuel", "8", "6", "Приди, приди, Эммануил"),
+                        ("golos-obshchiny", "9", "14", "Когда поёт вся церковь"),
                     ):
                         c=browser.new_context(viewport={"width":w,"height":900},reduced_motion="reduce")
                         p=c.new_page();err=[];bad=[]
@@ -65,7 +66,7 @@ with log.open("w",encoding="utf-8") as f:
                         })""")
                         p.screenshot(path=str(OUT/f"{slug}-{engine}-{w}-light.png"),animations="disabled")
                         item={"slug":slug,"engine":engine,"width":w,"state":state,"errors":err[:],"bad":bad[:]}
-                        item["pass"]=state["engine"]=="series" and state["h1"]==1 and state["scrollWidth"]<=w+1 and state["prefs"] and state["state"] and state["favorite"] and not state["preview"] and len(state["heads"])==8 and state["rail"] and "rgb(19, 27, 46)" in state["railPaint"] and all(x[1] for x in state["toc"]) and not err and not bad and not state["brokenImages"] and state["readingMinutes"]==minutes and state["totalMinutes"]=="13" and state["done"]==done and state["private"] and state["headline"]==headline and len(state["toc"])==8 and state["readingCaption"]
+                        item["pass"]=state["engine"]=="series" and state["h1"]==1 and state["scrollWidth"]<=w+1 and state["prefs"] and state["state"] and state["favorite"] and not state["preview"] and len(state["heads"])==8 and state["rail"] and "rgb(19, 27, 46)" in state["railPaint"] and all(x[1] for x in state["toc"]) and not err and not bad and not state["brokenImages"] and state["readingMinutes"]==minutes and state["totalMinutes"]=="23" and state["done"]==done and state["private"] and state["headline"]==headline and [row[0] for row in state["toc"]]==["#"+h for h in state["heads"]] and state["readingCaption"]
                         print(json.dumps(item,ensure_ascii=True),flush=True);results.append(item)
                         if state["prefs"]:
                             p.evaluate("window.GBReaderPreferences.setTheme('dark',{source:'native-music-qa'})")
@@ -86,7 +87,7 @@ with log.open("w",encoding="utf-8") as f:
                 browser.close()
         (OUT/"report.json").write_text(json.dumps(results,indent=2,ensure_ascii=False),encoding="utf-8")
         print("REPORT",sum(x["pass"] for x in results),len(results),str(OUT),flush=True)
-        if not all(x["pass"] for x in results): raise SystemExit(1)
+        if len(results)!=24 or not all(x["pass"] for x in results): raise SystemExit(1)
     finally:
         server.terminate()
         try:server.wait(timeout=10)

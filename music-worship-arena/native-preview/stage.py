@@ -1,4 +1,4 @@
-"""Stage both CANTUS articles into a disposable checkout of exact current MAIN.
+"""Stage three CANTUS articles into a disposable checkout of exact current MAIN.
 
 Never run against the production checkout or another agent's workspace.
 No production route registry, shared Reader runtime, or deployment is changed.
@@ -13,13 +13,13 @@ from stage_music import LEGACY_REFERENCE, stage_music
 P = Path(__file__).resolve().parent
 ARENA = P.parent
 REPO = ARENA.parent
-MAIN_SHA = "e86fac109c7d6888d60c0e4c47925e387daf42ca"
-CANTUS_SOURCE_SHA = "1a59a8c7b52c97062da8120e8ed788970cefd038"
-ROUTE = "/music-native-preview/iustin/"
-ROUTE_SOURCE = "src/pages/music-native-preview/iustin/index.astro"
-VENI = "/music-native-preview/veni-emmanuel/"
-VENI_SOURCE = "src/pages/music-native-preview/veni-emmanuel/index.astro"
-VENI_PROFILE = Path("data/route-profiles/music-native-preview-veni-emmanuel.json")
+MAIN_SHA = "432063d607300a99597cfe74584b48e1426ab8ce"
+CANTUS_SOURCE_SHA = "5440bfaa9783e15c4760c641d02dc89c8585b05e"
+ARTICLES = {
+    "iustin": "IustinArticleBody.astro",
+    "veni-emmanuel": "VeniArticleBody.astro",
+    "golos-obshchiny": "CongregationArticleBody.astro",
+}
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--disposable-checkout", required=True, type=Path)
@@ -46,38 +46,39 @@ if source_check.returncode == 1:
 if source_check.returncode != 0:
     raise SystemExit("Could not verify the pinned CANTUS source tree")
 
-route_source = REPO / "src/pages/music-native-preview/iustin"
-component_source = REPO / "src/components/music-native-preview/IustinArticleBody.astro"
-manifest_source = REPO / "migration/page-ownership.json"
-profile_rel = Path("data/route-profiles/music-native-preview-iustin.json")
-series_rel = Path("src/components/music-native-preview/series/musicSeriesConfig.ts")
-if not (REPO / profile_rel).is_file() or not (REPO / series_rel).is_file():
-    raise SystemExit("Native route profile or series config missing")
+components = Path("src/components/music-native-preview")
+series_rel = components / "series/musicSeriesConfig.ts"
+component_source = REPO / components / ARTICLES["iustin"]
+body_file = target / components / ARTICLES["iustin"]
 route = target / "src/pages/music-native-preview/iustin"
 static = target / "public/music-worship-arena/music"
-body_file = target / "src/components/music-native-preview/IustinArticleBody.astro"
 config = target / "astro.music-preview.config.mjs"
+manifest_source = REPO / "migration/page-ownership.json"
 manifest_target = target / "migration/page-ownership.json"
-if (target / VENI_SOURCE).parent.exists() or (target / VENI_PROFILE).exists() or route.exists() or static.exists() or config.exists() or body_file.parent.exists():
+if static.exists() or config.exists() or body_file.parent.exists():
     raise SystemExit("Preview paths already exist")
-if not route_source.is_dir() or not (route_source / "index.astro").is_file():
-    raise SystemExit("Canonical native Astro route source is missing")
-if not component_source.is_file():
-    raise SystemExit("Canonical native article body component is missing")
-if not manifest_source.is_file() or not manifest_target.parent.is_dir():
-    raise SystemExit("Page ownership manifest is missing from branch or disposable checkout")
+if not (REPO / series_rel).is_file() or not (REPO / components / "MusicArticle.astro").is_file():
+    raise SystemExit("Native reader template or series config missing")
 ownership = json.loads(manifest_source.read_text(encoding="utf-8"))
-meta = ownership.get("routes", {}).get(ROUTE, {})
-if meta.get("owner") != "astro-noindex" or meta.get("status") != "build-only" or meta.get("source") != ROUTE_SOURCE:
-    raise SystemExit("Native preview route must be registered as astro-noindex/build-only")
-
-veni_meta = ownership["routes"].get(VENI, {})
-veni_profile = json.loads((REPO / VENI_PROFILE).read_text(encoding="utf-8"))
-if (veni_meta.get("owner") != "astro-noindex" or veni_meta.get("status") != "build-only"
-        or veni_meta.get("source") != VENI_SOURCE or veni_profile.get("route") != VENI
-        or veni_profile.get("currentStatus") != "build-only" or veni_profile.get("source") != VENI_SOURCE
-        or veni_profile.get("publicationContract", {}).get("participatesIn") != []):
-    raise SystemExit("Veni Emmanuel must be an isolated build-only article")
+target_ownership = json.loads(manifest_target.read_text(encoding="utf-8"))
+entries = {}
+# Validate the complete set before creating any files in the disposable checkout.
+for slug, component in ARTICLES.items():
+    url = f"/music-native-preview/{slug}/"
+    source = f"src/pages/music-native-preview/{slug}/index.astro"
+    profile_rel = Path(f"data/route-profiles/music-native-preview-{slug}.json")
+    if url in target_ownership["routes"] or (target / source).parent.exists() or (target / profile_rel).exists():
+        raise SystemExit(f"Preview already present: {slug}")
+    if not (REPO / source).is_file() or not (REPO / components / component).is_file():
+        raise SystemExit(f"Missing native page or body: {slug}")
+    meta = ownership["routes"].get(url, {})
+    profile = json.loads((REPO / profile_rel).read_text(encoding="utf-8"))
+    if (meta.get("owner") != "astro-noindex" or meta.get("status") != "build-only"
+            or meta.get("source") != source or profile.get("route") != url
+            or profile.get("currentStatus") != "build-only" or profile.get("source") != source
+            or profile.get("publicationContract", {}).get("participatesIn") != []):
+        raise SystemExit(f"Unisolated music preview: {slug}")
+    entries[url] = (Path(source).parent, profile_rel, component, meta)
 
 for name in ["css", "js", "data", "fonts", "icons"]:
     if not (target / name).is_dir():
@@ -90,20 +91,14 @@ if not (target / "node_modules/astro/bin/astro.mjs").is_file():
 
 editorial_contract = P / "iustin-editorial-contract.json"
 counts = stage_music(ARENA / "music", static, body_file, component_source, REPO / LEGACY_REFERENCE, editorial_contract)
-shutil.copytree(route_source, route)
-shutil.copytree((REPO / VENI_SOURCE).parent, (target / VENI_SOURCE).parent)
-for component in ("MusicArticle.astro", "VeniArticleBody.astro"):
-    shutil.copy2(component_source.parent / component, body_file.parent / component)
-shutil.copy2(REPO / VENI_PROFILE, target / VENI_PROFILE)
-# The disposable MAIN checkout receives only the two staged native routes. The
-# four design-source registrations belong to the full Arena, not this checkout.
-target_ownership = json.loads(manifest_target.read_text(encoding="utf-8"))
-if ROUTE in target_ownership["routes"] or VENI in target_ownership["routes"]:
-    raise SystemExit("Preview route already registered in disposable MAIN")
-target_ownership["routes"][ROUTE] = meta
-target_ownership["routes"][VENI] = veni_meta
+shutil.copy2(REPO / components / "MusicArticle.astro", target / components / "MusicArticle.astro")
+for url, (article_dir, profile_rel, component, meta) in entries.items():
+    shutil.copytree(REPO / article_dir, target / article_dir)
+    shutil.copy2(REPO / profile_rel, target / profile_rel)
+    if component != ARTICLES["iustin"]:  # stage_music validated and copied the W37 body.
+        shutil.copy2(REPO / components / component, target / components / component)
+    target_ownership["routes"][url] = meta
 manifest_target.write_text(json.dumps(target_ownership, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-shutil.copy2(REPO / profile_rel, target / profile_rel)
 (target / series_rel).parent.mkdir(parents=True, exist_ok=True)
 shutil.copy2(REPO / series_rel, target / series_rel)
 for name in ["css", "js", "data", "fonts", "icons"]:
@@ -119,8 +114,9 @@ print(json.dumps({
     "cantusSource": CANTUS_SOURCE_SHA,
     "arena": git(REPO, "rev-parse", "HEAD"),
     "route": str(route),
-    "secondArticle": VENI,
-    "routeOwnership": {"owner": meta["owner"], "status": meta["status"]},
+    "secondArticle": "/music-native-preview/veni-emmanuel/",
+    "nativeRoutes": list(entries),
+    "routeOwnership": {url: entry[3] for url, entry in entries.items()},
     "rewrittenLinks": counts,
     "canonicalThemeOwner": True,
     "sourceMirroredWithoutThemeRewrite": True,

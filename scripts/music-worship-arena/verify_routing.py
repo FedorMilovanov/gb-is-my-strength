@@ -231,8 +231,11 @@ class MusicEdition(unittest.TestCase):
         self.assertNotIn('href="css/home.css', hub)
         self.assertIn('href="css/music-home.css?v=', hub)
         self.assertTrue((self.base / 'css/music-home.css').is_file())
-        self.assertEqual(hub.count('<a class="h-row__link"'), 7)
-        self.assertEqual(hub.count('aria-disabled="true"'), 4)
+        self.assertEqual(hub.count('<a class="h-row__link"'), 11)
+        self.assertNotIn('aria-disabled="true"', hub)
+        self.assertNotIn('h-row--soon', hub)
+        self.assertEqual(hub.count('class="h-epoch"'), 8)
+        self.assertEqual(hub.count('class="h-article__card d-reveal"'), 3)
         self.assertEqual(psalms.count('class="toc-row"'), 10)
         for anchor in ('gimny', 'authors', 'russian-hymnody'):
             self.assertIn(f'href="psalms/index.html#{anchor}"', hub)
@@ -250,14 +253,14 @@ class MusicEdition(unittest.TestCase):
         for wrong in ("Госполя", "антифональный параллелизм", "Октослов"):
             self.assertNotIn(wrong, psalms)
 
-    def test_both_native_routes_excluded(self):
+    def test_all_native_routes_excluded(self):
         hub = (self.base / 'index.html').read_text(encoding="utf-8")
         own = json.loads((self.repo / 'migration/page-ownership.json').read_text(encoding="utf-8"))["routes"]
         frame = (self.components / 'MusicArticle.astro').read_text(encoding="utf-8")
         self.assertIn('data-pagefind-ignore="all"', frame)
         self.assertIn('name="robots" content="noindex, nofollow, noarchive"', frame)
         self.assertEqual(frame.count("<SeriesReaderChrome "), 1)
-        for slug in ('iustin', 'veni-emmanuel'):
+        for slug in ('iustin', 'veni-emmanuel', 'golos-obshchiny'):
             route = f'/music-native-preview/{slug}/'
             source = f'src/pages/music-native-preview/{slug}/index.astro'
             self.assertIn(f'href="{route}"', hub)
@@ -272,16 +275,57 @@ class MusicEdition(unittest.TestCase):
         cfg = (self.components / "series/musicSeriesConfig.ts").read_text(encoding="utf-8")
         anchors = re.findall(r'<h2 id="([^"]+)"', text)
         self.assertEqual(len(anchors), 8)
-        self.assertEqual(anchors, re.findall(r"href:'#([^']+)'", cfg.split('[veniId]:')[1]))
+        self.assertEqual(anchors, re.findall(r"href:'#([^']+)'", cfg.split('[veniId]:')[1].split('[voiceId]:')[0]))
         self.assertEqual(text.count('class="demo-note"'), 1)
         body = re.sub(r'<p class="demo-note">.*?</p>', '', text, flags=re.S)
         count = len(re.findall(r'[^\W\d_]+', re.sub(r'<[^>]+>', ' ', body)))
-        self.assertEqual(count, 1240)
+        self.assertEqual(count, 1287)
         self.assertIn(f"export const veniMinutes = {(count + 179) // 180};", cfg)
         self.assertNotRegex(text, r'<(audio|video|iframe|embed|object|img)\b')
         for locator in ("bible.by/syn/52/15/", "bsb10261880?page=276", "bsb11374120?page=92", "Latin 10581", "Latin 17436",
-                        "thesaurushymnol02danigoog", "mediaevalhymnsse00neal", "baptist-volga.ru"):
+                        "bJI8AAAAcAAJ&amp;pg=PA244", "5CcPAAAAIAAJ&amp;pg=PA336", "thesaurushymnol02danigoog", "mediaevalhymnsse00neal", "baptist-volga.ru"):
             self.assertIn(locator, text)
+
+
+    def test_congregation_article(self):
+        text = (self.components / "CongregationArticleBody.astro").read_text(encoding="utf-8")
+        cfg = (self.components / "series/musicSeriesConfig.ts").read_text(encoding="utf-8")
+        toc = re.findall(r'<h2 id="([^"]+)"><span class="n">[^<]+</span>([^<]+)</h2>', text)
+        self.assertEqual(len(toc), 8)
+        self.assertEqual(toc, re.findall(r"href:'#([^']+)',label:'([^']+)'", cfg.split('[voiceId]:')[1]))
+        self.assertEqual(text.count('class="demo-note"'), 1)
+        self.assertNotRegex(text, r'<(audio|video|iframe|embed|object|img)\b')
+        body = re.sub(r'<p class="demo-note">.*?</p>', '', text, flags=re.S)
+        count = len(re.findall(r'[^\W\d_]+', re.sub(r'<[^>]+>', ' ', body)))
+        self.assertEqual(count, 1484)
+        self.assertIn(f"export const voiceMinutes = {(count + 179) // 180};", cfg)
+        for locator in ("syn/42/1/", "syn/41/14/", "syn/44/16/", "syn/58/3/", "conf_09_libro",
+                        "Clm 19408", "Hatton 48", "regula-benedicti/15/", "regula-benedicti/45/",
+                        "regula-benedicti/20/", "regula-benedicti/21/", "the-most-important-instrument"):
+            self.assertIn(locator, text)
+        for rel in OVERVIEWS:
+            source = (self.base / rel).read_text(encoding='utf-8')
+            targets = re.findall(r'href="/music-native-preview/golos-obshchiny/#([^"]+)"', source)
+            self.assertTrue(targets, rel)
+            self.assertFalse(set(targets) - {key for key, label in toc}, rel)
+
+    def test_every_chronology_and_index_target(self):
+        hub = (self.base / "index.html").read_text(encoding="utf-8")
+        articles = {"/music-native-preview/" + slug + "/": self.components / (stem + "ArticleBody.astro")
+                    for slug, stem in [("iustin", "Iustin"), ("veni-emmanuel", "Veni"),
+                                       ("golos-obshchiny", "Congregation")]}
+        for cls, size in (("h-index", 11), ("h-epochs", 8)):
+            section = hub.split('<section class="' + cls + '"', 1)[1].split('</section>', 1)[0]
+            selector = ' class="h-row__link"' if cls == 'h-index' else ''
+            hrefs = re.findall('<a' + selector + ' href="([^"]+)"', section)
+            self.assertEqual(len(hrefs), size)
+            self.assertEqual(len(set(hrefs)), size)
+            for href in hrefs:
+                slug, _, frag = href.partition('#')
+                self.assertIn(slug, [*articles, 'ot/index.html', 'psalms/index.html'])
+                doc = articles.get(slug, self.base / slug).read_text(encoding='utf-8')
+                if frag:
+                    self.assertEqual(doc.count(f'id="{frag}"'), 1, href)
 
 
 if __name__ == '__main__':
