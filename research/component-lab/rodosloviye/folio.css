@@ -2927,58 +2927,47 @@ svg.atlas .dim {
   --gutter: clamp(10px, 2cqi, 25px);
 }
 .kingsChart {
-  width: 100%;
-  height: 36px;
-  display: block;
-  margin-bottom: 4px;
-  overflow: visible;
-}
-.kingsChart .kAxis {
-  stroke: var(--rule);
-  stroke-width: 1.5;
+  position: relative;
+  height: 49px;
+  margin: 3px 0;
+  background: linear-gradient(var(--rule),var(--rule)) center 14px / calc(100% - 64px) 1px no-repeat;
 }
 .kingsChart .kEvent {
-  cursor: pointer;
+  position:absolute;
+  transform:translateX(-50%);
+  display:grid;
+  place-items:center;
+  grid-template-rows:28px 18px;
+  width:74px;
+  height:48px;
+  padding:0;
+  color:var(--ink);
+  font:600 12px var(--ui);
+  font-variant-numeric:tabular-nums;
+  border-radius:6px;
 }
-.kingsChart .kEvent line {
-  stroke: color-mix(in srgb, var(--gold) 55%, transparent);
-  stroke-width: 1.4;
+.kEvent span {
+  display:grid;
+  place-items:center;
+  height:24px;
+  width:24px;
+  border:1px solid var(--gold);
+  border-radius:50%;
+  color:var(--green);
+  background:var(--header);
 }
-.kingsChart .kEvent circle {
-  fill: var(--header);
-  stroke: var(--gold);
-  stroke-width: 1.8;
-  transition: transform 0.12s ease, fill 0.12s ease;
+.kEvent span:empty { width:11px; height:11px; background:var(--gold) }
+.kEvent:is(:hover,:focus-visible,[aria-pressed=true]) span {
+  background:var(--green);
+  color:var(--header);
+  border-color:var(--green);
 }
-.kingsChart .kEvent:hover circle,
-.kingsChart .kEvent:focus-visible circle,
-.kingsChart .kEvent.active circle {
-  fill: var(--wine);
-  stroke: var(--wine);
-}
-.kingsChart .kEvent:focus-visible {
-  outline: none;
-}
-.kingsChart .kGapBand {
-  cursor: pointer;
-}
-.kingsChart .kGapBand line {
-  stroke: var(--wine);
-  stroke-width: 1.8;
-  stroke-dasharray: 3 2;
-  opacity: 0.72;
-  transition: opacity 0.12s ease, stroke-width 0.12s ease;
-}
-.kingsChart .kGapBand:hover line,
-.kingsChart .kGapBand:focus-visible line,
-.kingsChart .kGapBand.active line {
-  opacity: 1;
-  stroke-width: 2.6;
-}
-.kingsChart .kGapBand:focus-visible {
-  outline: 2px solid var(--wine);
-  outline-offset: 2px;
-}
+.kEvent[aria-pressed=true],.kEventChoice[aria-pressed=true],.showKing { color:var(--green) }
+.showKing { text-align:left; text-decoration:underline; text-underline-offset:3px; padding:4px; min-height:40px }
+.chronicleNote:has(.showKing) { grid-column:2 / -1; line-height:1.55 }
+.chronicleNote:has(.showKing) + .rulerDates { display:none }
+.kEventChoice b { color:var(--green); min-width:3em }
+.kEventChoice span { flex:1; text-align:left }
 a.action.mapBridge {
   text-decoration: none;
   color: var(--green);
@@ -3008,6 +2997,7 @@ a.action.mapBridge {
 }
 @media (max-height: 480px) {
   .kingsChart { display: none; }
+  .chronicle { grid-template-rows:auto auto auto minmax(0,1fr) }
 }
 .royalControls {
   display: grid;
@@ -3239,6 +3229,7 @@ a.action.mapBridge {
 }
 @container (max-width: 520px) {
   .kingsChart { display: none; }
+  .chronicle { grid-template-rows:auto auto auto minmax(0,1fr) }
   .royalControls {
     grid-template-columns: 1fr auto;
     gap: 6px;

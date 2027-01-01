@@ -132,9 +132,11 @@ async function run(file, part) {
         for (const key of ['births','blessing','twins','josephs','cainan','exile']) {
           await p.locator('.rpBar select').selectOption(key);
           const issues = await p.evaluate(() => [...document.querySelectorAll('.readingPanel,.readingPanel button,.rpDrawing')]
+            .filter((e) => !e.matches('.rpJump') || e.getClientRects().length)
             .filter((e) => e.scrollWidth > e.clientWidth + 1 || e.matches('button') && e.offsetHeight < 44)
             .map((e) => e.className));
           assert.deepEqual(issues, [], key + ' at ' + width + ': ' + issues);
+          assert.equal(await p.locator('.rpJump:visible').count(), width === 320 ? 2 : 0);
         }
       }
       await p.reload();

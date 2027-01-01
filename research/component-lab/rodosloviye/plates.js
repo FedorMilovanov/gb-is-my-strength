@@ -690,7 +690,8 @@ function family(w, h, id, layer = null) {
     twig(t, xx, y, xx - sign * Math.min(w * 0.122, 86), y, blue,
       shallow ? w * .19 : Math.min(w * 0.24, 166), 'mate', sub);
   });
-  const capacity = mobile ? (w < 350 ? 3 : 4) : clamp(Math.floor(w / 116), 1, 6);
+  const compactGrid = mobile && h < 224 && children.length >= 5 && !multiMother;
+  const capacity = mobile ? (w < 350 && !compactGrid ? 3 : 4) : clamp(Math.floor(w / 116), 1, 6);
   // Never run the stem for one mother through the children of another.
   // A narrow full page can afford six rows. The short view splits Leah into two columns.
   const sortedGroups = new Map();
@@ -719,13 +720,16 @@ function family(w, h, id, layer = null) {
   }
   const columns = Math.max(1, stems.length);
   const rows = Math.max(1, ...stems.map((group) => group.length));
+  // Short landscape families can borrow space from the gap above the
+  // first child. Keep each row's hit area separate, including the last.
+  const denseFamily = splitFamily && !shallow && rows === 4 && h >= 180 && h < 199;
   const slot = Math.min((w - 12) / columns, 196),
     // Fit the final half target inside the chart without stealing height
     // from all four rows on a short portrait phone.
-    first = shallow ? h * .65 : splitFamily && mobile && h < 350
+    first = denseFamily ? h - 86 : shallow ? h * .65 : compactGrid ? h * .675 : splitFamily && mobile && h < 350
       ? Math.min(h * 0.595, Math.max(h * 0.565, h - 2 - 32.25 * (rows - 0.5)))
       : h * (shortPortrait ? 0.62 : rows > 3 ? 0.665 : 0.69),
-    gap = shallow ? Math.min(48, h * .22) : Math.min(48, rows > 3 ? Math.min((h * 0.96 - first) / (rows - 1),
+    gap = denseFamily ? 24 : shallow ? Math.min(48, h * .22) : Math.min(48, rows > 3 ? Math.min((h * 0.96 - first) / (rows - 1),
       (h - first - 2) / (rows - 0.5)) : (h * 0.325) / rows);
   if (rows > 1) {
     const bus = y + d * 0.5 + (first - h * 0.02 - y - d * 0.5) * 0.32;
@@ -915,7 +919,7 @@ function makeSheets() {
       { 1: 'jared', 3: 'enoch', 5: 'methuselah' },
       { 5: 'lamech_gen5', 3: 'noah' },
     ]),
-    spread('Сыновья Ноя', 'Бытие 10 · Семьи Сима, Хама и Иафета', [
+    spread('Сыновья Ноя', 'На схеме у Иафета 7 из 8 имён (Быт 10:2), у Сима 5 из 6 (Быт 10:22). Елиса назван также среди сыновей Иавана (Быт 10:4).', [
       { 3: 'noah' },
       { 1: 'shem', 3: 'ham', 5: 'japheth' },
       { 0: 'elam', 2.65: 'cush', 3.72: 'nimrod', 4.8: 'gomer', 6: 'magog' },

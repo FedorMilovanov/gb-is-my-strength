@@ -4399,7 +4399,10 @@ function sculpture(
         moreNames.dataset.names = keys;
         moreNames.hidden = !hidden.length;
         moreNames.title = names;
-        moreNames.textContent = (overviewNames ? 'Ещё ' : '+') + hidden.length;
+        const onlySons = id === 'jacob' && hidden.every(n => sons.includes(n.dataset.person));
+        const count = hidden.length;
+        moreNames.textContent = 'Ещё ' + count + (onlySons && innerWidth >= 374
+          ? (count === 1 ? ' сын' : count >= 2 && count <= 4 ? ' сына' : ' сыновей') : '');
         moreNames.setAttribute('aria-label', 'Скрытые имена · ' + names);
       }
     }

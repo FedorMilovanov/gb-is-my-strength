@@ -284,12 +284,19 @@ function move(data, push = true) {
       '',
     );
   }
+  if (push && dialog.open && modal === 'hiddenNames' && data.id) {
+    history.replaceState({ folio: view, hiddenReturn: data.id }, '');
+  }
   if (dialog.open && modal === 'spread') {
     history.replaceState(
       {
         folio: view,
         sheet: Number(dialog.dataset.sheet),
         scroll: dialog.querySelector('.sheetScroll').scrollLeft,
+        listMode: !dialog.querySelector('.sheetMobileList').hidden,
+        listTop: dialog.querySelector('.sheetMobileList').scrollTop,
+        sheetTop: dialog.scrollTop,
+        sheetPerson: data.id,
       },
       '',
     );
@@ -443,8 +450,33 @@ addEventListener('popstate', () => {
     dialog.scrollTop = history.state.scroll;
   }
   if (Number.isInteger(history.state?.sheet)) {
-    openSpread(history.state.sheet);
-    dialog.querySelector('.sheetScroll').scrollLeft = history.state.scroll || 0;
+    const saved = history.state;
+    openSpread(saved.sheet);
+    const toggle = dialog.querySelector('.sheetListToggle');
+    const inList = saved.listMode && toggle.getClientRects().length;
+    if (inList) toggle.click();
+    const area = dialog.querySelector(inList ? '.sheetMobileList' : '.sheetScroll');
+    if (inList) area.scrollTop = saved.listTop || 0;
+    else if (!saved.listMode) area.scrollLeft = saved.scroll || 0;
+    dialog.scrollTop = saved.sheetTop || 0;
+    const origin = [...area.querySelectorAll('[data-person]')].find(el => el.dataset.person === saved.sheetPerson);
+    if (origin) {
+      origin.focus(focusOptions);
+      origin.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+  }
+  if (history.state?.hiddenReturn && view.mode === '3d') {
+    const target = history.state.hiddenReturn;
+    requestAnimationFrame(() => {
+      if (history.state?.hiddenReturn !== target || dialog.open) return;
+      const more = $('#mast [data-act="hidden-names"]');
+      if (more?.dataset.names?.split(',').includes(target)) {
+        more.click();
+        dialog.querySelector('[data-person="' + target + '"]')?.focus();
+      } else {
+        stage.querySelector('[data-person="' + target + '"]')?.focus(focusOptions);
+      }
+    });
   }
   readingPanels.restore();
 });
@@ -1941,6 +1973,7 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
       });
       return;
     }
+    const positions = gospelQuery(qVal);
     const results = findPeople(qVal).filter((p) => (!path || p.id !== from) && matchFilter(p.id));
     const items =
       !all && !qVal && activeFilter === 'all' && !showAll
@@ -1975,7 +2008,9 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
     // has a connected card in this particular slice.
     const extra = activeFilter === 'all' && query
       ? register.filter(([name, , , id]) => !id && normalize(name) === query) : [];
-    if (direct.size !== 1 || extra.length) input.dataset.ambiguous = 'true';
+    const uniqueVerse = positions?.length === 1 && items.length === 1;
+    const onlyReference = !path && !choosing && !items.length && extra.length === 1;
+    if (!onlyReference && ((!uniqueVerse && direct.size !== 1) || extra.length)) input.dataset.ambiguous = 'true';
     list.replaceChildren();
     const fragment = document.createDocumentFragment();
     items.forEach((id, idx) => {
@@ -2001,8 +2036,8 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
       const date = dates.get(id);
       const match = nameRows.find((o) => o.sourcePersonId === id &&
         [o.sourceForm, o.name].some((word) => normalize(word) === query));
-      const form = match && normalize(short(id)) !== query ? match :
-        query && normalize(short(id)) === query && nameRows.find((o) => o.sourcePersonId === id && normalize(o.name) !== query);
+      const form = positions?.find(o => o.sourcePersonId === id) || (match && normalize(short(id)) !== query ? match :
+        query && normalize(short(id)) === query && nameRows.find((o) => o.sourcePersonId === id && normalize(o.name) !== query));
       const info = (form && 'В стихе «' + form.sourceForm + '» · ' + form.ref) || hint || person.name.altName || person.name.birthName || '';
 
       const verse = lukeLocations.has(id) && hint === lukeLocations.get(id) ? hint.split(' · ')[0] : ref;
@@ -2037,9 +2072,25 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
         b.innerHTML = '<span>' + escapeHTML(name) + '</span><small>' + escapeHTML(hint) + '</small>' + icon('right', 16);
         fragment.append(b);
       };
-      for (const row of extra) offer(row[0], row[1] + ' · Только в указателе', { reference: register.indexOf(row) });
+      // A reference-only exact name outranks a partial match in prose.
+      const related = document.createDocumentFragment();
+      if (!direct.size) related.append(...fragment.childNodes);
+      for (const row of extra) {
+        if (row[0] === 'Дина' && row[1] === sources.passages['GEN.30.21'][0])
+          offer(row[0], row[1] + ' · Схема «Дети Иакова»', { rp: 'births', rpKey: 'dinah' });
+        else offer(row[0], row[1] + ' · Только в указателе', { reference: register.indexOf(row) });
+      }
       if (mother) offer(mother.name, sources.passages[mother.keyVerse][0] + ' · Сыновья Иакова', { guide: 'sons', from: mother.ids[0] });
-      count.textContent = 'Выберите запись · ' + fragment.querySelectorAll('.entry').length;
+      if (related.childNodes.length) {
+        const heading = document.createElement('p');
+        heading.className = 'nameCount';
+        heading.setAttribute('role','presentation');
+        heading.textContent = 'Другие совпадения';
+        fragment.append(heading, related);
+      }
+      fragment.querySelectorAll('.entry').forEach((el,i) => el.id = 'sr-opt-' + i);
+      const total = fragment.querySelectorAll('.entry').length;
+      count.textContent = total === 1 ? 'Найдена одна запись' : 'Выберите запись · ' + total;
     } else if (extra.length && direct.size) {
       count.textContent = 'Есть тёзка вне схемы. Выберите имя для пути';
     } else if (!items.length) fragment.append('Совпадений нет. Попробуйте часть имени.');
@@ -3005,9 +3056,10 @@ function action(a) {
         const link = index.get(view.id)?.find((s) => s.id === person);
         return personButton(person, link ? label(link.e, person) + ' · ' : '');
       });
-      return modalOpen('Скрытые имена',
-        '<p>Эти имена сейчас скрыты. Выберите человека или верните исходный вид.</p>' +
-        choices.join('') + '<button class="action" data-act="reset">Исходный вид</button>', 'info');
+      const sonsOnly = view.id === 'jacob' && hidden.split(',').every(id => sons.includes(id));
+      return modalOpen(sonsOnly ? 'Сыновья Иакова' : 'Другие имена',
+        '<p>Эти имена не поместились на дереве. Выберите человека, чтобы увидеть его семью.</p>' +
+        choices.join('') + '<button class="action" data-act="reset">Исходный вид</button>', 'hiddenNames');
     }
     case 'stories':
       return storybook(episodes[view.id] ? view.id : 'abram');
@@ -3246,15 +3298,17 @@ document.addEventListener('click', (ev) => {
   }
   if (d.sheet !== undefined) return openSpread(+d.sheet);
   if (d.act) return action(d.act);
-  if (d.kfilter)
-    return filterChronicle(
-      el.classList.contains('kEvent') && view.kingsFilter === d.kfilter ? 'all' : d.kfilter,
-    );
+  if (d.kfilter) {
+    const milestone = el.matches('.kEvent,.kEventChoice');
+    filterChronicle(milestone && view.kingsFilter === d.kfilter ? 'all' : d.kfilter);
+    if (milestone) $('#reignFilter')?.focus(focusOptions);
+    return;
+  }
   if (d.king) return openKing(d.king);
   if (d.reference !== undefined) {
     const [name, ref, review] = register[Number(d.reference)];
     const msg = review ? 'Русская форма имени требует сверки.' : '';
-    const info = dialog.querySelector('.registerHint');
+    const info = dialog.querySelector('.registerHint') || dialog.querySelector('.nameCount');
     info.textContent = [name, 'Первое упоминание · ' + ref, msg, 'Связи в этой книге пока не показаны.']
       .filter(Boolean)
       .join(' ');

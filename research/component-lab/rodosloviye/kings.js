@@ -202,73 +202,56 @@ function reignRow(r, active) {
     '<span class="sr"> до Рождества Христова</span></span><span class="timeRule" aria-hidden="true" style="' +
     position + '"><i></i></span>' + icon('right', 16) + '</button>';
 }
-function chronicleMilestonesSVG(activeFilter) {
+// Each tick keeps the source year. Neighbouring ticks share a named picker
+// when their controls would overlap, including events in the same year.
+function chronicleMilestones(chart) {
+  const width = chart.clientWidth;
+  if (!width || chart.dataset.width === String(width)) return;
+  chart.dataset.width = width;
   const { start, end } = timeline.range;
-  const xOf = (y) => 24 + ((y - start) / (end - start)) * 952;
-  const gx1 = xOf(-841).toFixed(1);
-  const gx2 = xOf(-796).toFixed(1);
-  const gapBand =
-    '<g class="kGapBand' +
-    (activeFilter === 'gap' ? ' active' : '') +
-    '" data-kfilter="gap" tabindex="0" role="button" aria-pressed="' +
-    (activeFilter === 'gap') +
-    '" aria-label="Мф 1:8 — три поколения между Иорамом и Озией (841–796 до Р. Х.)">' +
-    '<title>Мф 1:8 · три пропущенных царя (841–796 до Р. Х.)</title>' +
-    '<rect x="' + gx1 + '" y="4" width="' + (gx2 - gx1).toFixed(1) + '" height="30" fill="transparent"/>' +
-    '<line x1="' + gx1 + '" y1="7" x2="' + gx2 + '" y2="7"/>' +
-    '<line x1="' + gx1 + '" y1="5" x2="' + gx1 + '" y2="10"/>' +
-    '<line x1="' + gx2 + '" y1="5" x2="' + gx2 + '" y2="10"/>' +
-    '</g>';
-  const pins = timeline.events
-    .map((e) => {
-      const x = xOf(e.year).toFixed(1);
-      const active = activeFilter === e.id;
-      return (
-        '<g class="kEvent' +
-        (active ? ' active' : '') +
-        '" data-kfilter="' +
-        e.id +
-        '" tabindex="0" role="button" aria-pressed="' +
-        active +
-        '" aria-label="' +
-        -e.year +
-        ' до Р. Х. — ' +
-        escapeHTML(e.label) +
-        '">' +
-        '<title>' +
-        -e.year +
-        ' до Р. Х. · ' +
-        escapeHTML(e.label) +
-        '</title>' +
-        '<line x1="' +
-        x +
-        '" y1="10" x2="' +
-        x +
-        '" y2="30"/>' +
-        '<circle class="kHit" cx="' +
-        x +
-        '" cy="20" r="13" fill="transparent"/>' +
-        '<circle cx="' +
-        x +
-        '" cy="20" r="' +
-        (active ? '5.5' : '4') +
-        '"/>' +
-        '</g>'
-      );
-    })
-    .join('');
-  return (
-    '<svg class="kingsChart" viewBox="0 0 1000 38" role="group" aria-label="Ключевые вехи летописи (' +
-    timeline.events.length +
-    ')">' +
-    '<line class="kAxis" x1="24" y1="20" x2="976" y2="20"/>' +
-    gapBand +
-    pins +
-    '</svg>'
-  );
+  const left = year => 38 + (year - start) * (width - 76) / (end - start);
+  const groups = [];
+  for (const event of [...timeline.events].sort((a,b) => a.year - b.year)) {
+    const last = groups.at(-1);
+    if (!last || left(event.year) - last.x >= 76) groups.push({ events: [event], x: left(event.year) });
+    else {
+      last.events.push(event);
+      last.x = (left(last.events[0].year) + left(event.year)) / 2;
+    }
+  }
+  chart.replaceChildren();
+  for (const {x, events} of groups) {
+    const first = events[0], a = -first.year, b = -events.at(-1).year;
+    const years = a === b ? String(a) : a + '–' + b;
+    const names = events.map(e => -e.year + ' · ' + e.label).join('\n');
+    const active = events.some(e => e.id === view.kingsFilter);
+    const pin = document.createElement('button');
+    pin.className = 'kEvent';
+    pin.type = 'button';
+    pin.style.left = x + 'px';
+    pin.title = names;
+    pin.setAttribute('aria-label', events.length === 1 ? names + ' до Р. Х.' :
+      years + ' до Р. Х. · Событий в группе ' + events.length + '. Выбрать событие');
+    pin.setAttribute('aria-pressed', String(active));
+    pin.innerHTML = '<span>' + (events.length > 1 ? events.length : '') + '</span>' + years;
+    if (events.length === 1) pin.dataset.kfilter = first.id;
+    else {
+      pin.setAttribute('aria-haspopup','dialog');
+      pin.addEventListener('click', () => {
+        modalOpen(years + ' до Р. Х.', events.map(e =>
+          '<button class="entry kEventChoice" data-kfilter="' + e.id + '" aria-pressed="' +
+          (e.id === view.kingsFilter) + '"><b>' + -e.year + '</b><span>' +
+          escapeHTML(e.label) + '</span>' + icon('right', 16) + '</button>').join(''), 'info');
+        (dialog.querySelector('.kEventChoice[aria-pressed=true]') || dialog.querySelector('.kEventChoice')).focus();
+      });
+    }
+    chart.append(pin);
+  }
 }
+let chronicleResize;
 function showChronicle(changed) {
   const previous = stage.querySelector('.chronicleList');
+  const wasHidden = !previous?.clientHeight;
   const top = (changed ? view.royalTop : previous?.scrollTop) ?? 0;
   const focus = document.activeElement;
   const refocus = focus?.id;
@@ -283,19 +266,16 @@ function showChronicle(changed) {
     '<input type="search" id="reignSearch" aria-label="Поиск по летописи" placeholder="Имя или царство" maxlength="75">' +
     '<button data-kfilter="gap" class="compareJump">Мф 1:8</button></div>' +
     '<div class="chronicleCaption"><span role="status" id="reignCount"></span>' +
-    '<span>Даты приблизительные · до Р. Х.</span><span class="rulerDates" aria-hidden="true">' +
+    '<span class="chronicleNote">Даты приблизительные · до Р. Х.</span><span class="rulerDates" aria-hidden="true">' +
     '<span>' + -timeline.range.start + '</span><span>' + -timeline.range.end + '</span></span></div>' +
-    chronicleMilestonesSVG(view.kingsFilter) +
+    '<div class="kingsChart" role="group" aria-label="События до Рождества Христова"></div>' +
     '<button class="gapLink" data-guide="gap">Мф 1:8 · Почему пропущены три царя Иудеи? →</button>' +
     '<div class="chronicleList" aria-label="Хронология" role="region"></div></div>';
-  stage.querySelectorAll('.kEvent, .kGapBand').forEach((g) => {
-    g.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter' || ev.key === ' ') {
-        ev.preventDefault();
-        filterChronicle(view.kingsFilter === g.dataset.kfilter ? 'all' : g.dataset.kfilter);
-      }
-    });
-  });
+  const chart = stage.querySelector('.kingsChart');
+  chronicleResize?.disconnect();
+  chronicleResize = new ResizeObserver(() => chronicleMilestones(chart));
+  chronicleResize.observe(chart);
+  chronicleMilestones(chart);
   const list = stage.querySelector('.chronicleList');
   const input = $('#reignSearch');
   const select = $('#reignFilter');
@@ -303,7 +283,23 @@ function showChronicle(changed) {
   input.value = view.royalQuery || '';
   const updateRows = () => {
     const rows = royalSelection(view.kingsFilter, input.value);
-    $('#reignCount').textContent = 'Имен · ' + rows.length;
+    const count = $('#reignCount');
+    count.textContent = 'Имён · ' + rows.length;
+    const note = stage.querySelector('.chronicleNote');
+    note.textContent = 'Даты приблизительные · до Р. Х.';
+    if (view.selectedKing && !rows.some(r => r.id === view.selectedKing)) {
+      const reveal = document.createElement('button');
+      reveal.className = 'showKing';
+      reveal.textContent = 'Показать в списке';
+      reveal.addEventListener('click', () => {
+        input.value = view.royalQuery = '';
+        updateRows();
+        list.querySelector('[aria-current=true]')?.focus();
+        view.royalTop = list.scrollTop;
+        writeState();
+      });
+      note.replaceChildren(kingById.get(view.selectedKing).label + ' вне поиска. ', reveal);
+    }
     list.innerHTML = rows.length ? rows.map((r) => reignRow(r, view.selectedKing)).join('') :
       '<p class="emptyReign">Имён с таким сочетанием нет. <button data-kfilter="all">Сбросить поиск</button></p>';
   };
@@ -324,7 +320,13 @@ function showChronicle(changed) {
   updateRows();
   list.scrollTop = top;
   const row = list.querySelector('[aria-current=true]');
-  if (row && changed && list.clientHeight) row.scrollIntoView({ block: 'nearest' });
+  const revealRow = () => {
+    if (!row?.isConnected || !list.clientHeight || input.value) return;
+    const bounds = list.getBoundingClientRect(), item = row.getBoundingClientRect();
+    if (item.top < bounds.top || item.bottom > bounds.bottom)
+      list.scrollTop += item.top - bounds.top - (bounds.height - item.height) / 2;
+  };
+  if (changed || wasHidden || !top) requestAnimationFrame(revealRow);
   if (!changed && previous) {
     if (refocus === 'reignSearch' || refocus === 'reignFilter') $('#' + refocus).focus(focusOptions);
     if (wasKing) list.querySelector('[data-king="' + wasKing + '"]')?.focus(focusOptions);

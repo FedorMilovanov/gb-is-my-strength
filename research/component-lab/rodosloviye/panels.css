@@ -6,6 +6,7 @@
 .rpLink svg:last-child, .rpCard svg { margin-left:auto }
 .rpLink small { display:block; font:500 12px/1.45 var(--ui); color:var(--muted) }
 .rpLink:hover, .readingPanel .rpCard:hover { border-color:var(--green); color:var(--green) }
+.rpJump { display:none }
 dialog.readingPanel {
   width:min(940px,96vw); max-width:none; padding:0; max-height:94dvh;
   font:15px/1.5 var(--ui); background:var(--header); color:var(--ink);
@@ -84,6 +85,10 @@ dialog.readingPanel {
 .rpText p { color:var(--muted); line-height:1.55 }
 .rpText summary { min-height:44px; padding:10px 0; cursor:pointer; color:var(--green); font:600 14px/1.5 var(--ui) }
 @media (max-width:850px) and (min-height:541px), (max-width:699px) {
+  .rpJump {
+    display:block; min-height:44px; margin:0 auto; padding:6px 12px;
+    color:var(--green); font:600 14px var(--ui);
+  }
   dialog.readingPanel { width:min(540px,97vw); max-height:97dvh }
   .rpBody { padding:18px 16px 14px }
   .rpGrid { display:block }

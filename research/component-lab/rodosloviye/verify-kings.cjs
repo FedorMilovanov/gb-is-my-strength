@@ -141,7 +141,10 @@ async function examine(browser, width, height, colorScheme) {
   assert.equal(await page.evaluate(() => view.atlasTourIdx), 1);
   await page.keyboard.press('/');
   await page.locator('#searchComboInput').fill('Нахор');
-  assert.equal(await page.locator('#results .entry').count(), stats.cut === 155 ? 2 : 1);
+  // Both names are in the register. Only the larger cut connects both to the tree.
+  assert.equal(await page.locator('#results .entry').count(), 2);
+  assert.equal(await page.locator('#results [data-person]').count(), stats.cut === 155 ? 2 : 1);
+  assert.equal(await page.locator('#results [data-reference]').count(), stats.cut === 155 ? 0 : 1);
   await page.keyboard.press('ArrowDown');
   assert.equal(await page.locator('#searchComboInput').getAttribute('aria-activedescendant'), 'sr-opt-0');
   await page.keyboard.press('Enter');

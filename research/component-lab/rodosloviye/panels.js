@@ -183,14 +183,17 @@ const readingPanels = (() => {
       <button type="button" data-rp-print aria-label="Распечатать схему" title="Распечатать схему">${icon('print', 19)}</button>
       <button type="button" data-rp-close>Закрыть ${icon('close', 18)}</button></div>
       <div class="rpBody"><h2 id="rpTitle" tabindex="-1">${sheet.title}</h2><p>${sheet.lead}</p>
+      <button class="rpJump" data-rp-read>${cite(row)} · К стиху ↓</button>
       <div class="rpGrid"><div class="rpDrawing" role="group" aria-labelledby="rpTitle">${sheet.plot(sheet.rows, row)}</div>
-      <div class="rpText" aria-live="polite" aria-atomic="true">${evidence(sheet, row)}</div></div></div>`;
+      <div class="rpText" aria-live="polite" aria-atomic="true">${evidence(sheet, row)}</div></div>
+      <button class="rpJump" data-rp-return>↑ К выбранному имени</button></div>`;
     panel.scrollTop = 0;
     panel.querySelector('#rpTitle').focus(focusOptions);
   }
   function select(key) {
     const sheet = sheets.get(current.sheet), row = choose(sheet, key);
-    if (row.key === current.spot) return;
+    if (row.key === current.spot) return revealVerse();
+    panel.querySelector('[data-rp-read]').textContent = cite(row) + ' · К стиху ↓';
     current.spot = row.key;
     panel.querySelectorAll('[data-spot]').forEach((el) => el.setAttribute('aria-pressed', el.dataset.spot === row.key));
     current.onCard = current.expanded = false;
@@ -199,12 +202,21 @@ const readingPanels = (() => {
     if (row.hand) panel.querySelectorAll('.rpHands g').forEach((g, i) => g.classList.toggle('rpLit', sheet.rows[i] === row));
     const text = panel.querySelector('.rpText');
     text.innerHTML = evidence(sheet, row);
-    const excerpt = text.querySelector('blockquote');
-    if (excerpt.getBoundingClientRect().bottom > panel.getBoundingClientRect().bottom) {
-      const active = panel.querySelector('[aria-pressed=true]');
-      const room = active.getBoundingClientRect().top - panel.querySelector('.rpBar').getBoundingClientRect().bottom - 4;
-      panel.scrollTop += Math.max(0, Math.min(room, excerpt.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom + 12));
+    revealVerse();
+  }
+  function revealVerse(focus = false) {
+    const text = panel.querySelector('.rpText');
+    const title = text.querySelector('h3');
+    if (focus) {
+      title.tabIndex = -1;
+      title.focus(focusOptions);
     }
+    const bar = panel.querySelector('.rpBar').getBoundingClientRect().bottom + 8;
+    const bottom = panel.getBoundingClientRect().bottom - 12;
+    const top = title.getBoundingClientRect().top;
+    const end = text.querySelector('blockquote').getBoundingClientRect().bottom;
+    if (top < bar || end > bottom)
+      panel.scrollTop += Math.min(top - bar, end - bottom);
   }
   function unmount() {
     panel.close();
@@ -237,6 +249,13 @@ const readingPanels = (() => {
       const b = e.target.closest('button');
       if (b?.hasAttribute('data-rp-print')) return window.print();
       if (b?.hasAttribute('data-rp-close')) return exit();
+      if (b?.hasAttribute('data-rp-read')) return revealVerse(true);
+      if (b?.hasAttribute('data-rp-return')) {
+        const picked = panel.querySelector('[data-spot][aria-pressed=true]');
+        picked.focus(focusOptions);
+        picked.scrollIntoView({block:'center'});
+        return;
+      }
       if (b?.dataset.spot) return select(b.dataset.spot);
       if (b?.dataset.rpCard) {
         const id = b.dataset.rpCard, fromPanel = sheets.get(current.sheet).title;
@@ -266,7 +285,7 @@ const readingPanels = (() => {
     trigger = b;
     if (page) savePlace();
     else rememberPanel();
-    const origin = dialog.open ? { gospel: modal === 'gospel', source: dialog.dataset.order === 'source',
+    const origin = dialog.open ? { search: dialog.querySelector('#searchComboInput')?.value, gospel: modal === 'gospel', source: dialog.dataset.order === 'source',
       step: Number(dialog.dataset.step), top: dialog.scrollTop } : null;
     const token = Date.now();
     history.replaceState({ ...history.state, folio: view, study: page, rpOrigin: token }, '');
@@ -285,7 +304,12 @@ const readingPanels = (() => {
     });
     if (!data || !sheets.has(data.sheet)) return;
     if (data.origin) {
-      if (data.origin.gospel) gospel(data.origin.source, data.origin.step);
+      if (data.origin.search) {
+        search();
+        const field = dialog.querySelector('#searchComboInput');
+        field.value = data.origin.search;
+        field.dispatchEvent(new Event('input'));
+      } else if (data.origin.gospel) gospel(data.origin.source, data.origin.step);
       else if (view.child) branchProof();
       dialog.scrollTop = data.origin.top;
     }

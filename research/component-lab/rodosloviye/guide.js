@@ -471,6 +471,11 @@ function sourceStudy(id) {
   if (!key && !link) return '';
   const related = {
     jesus: ['MAT.1.16'], arphaxad: ['GEN.10.24'], cainan_2: ['GEN.10.24', 'LUK.3.35'], shelah: ['GEN.10.24', 'LUK.3.35', 'LUK.3.36'],
+    japheth: ['GEN.10.2', 'GEN.10.4'], reuben: ['1CH.5.1', '1CH.5.2'],
+    phinehas: ['NUM.25.13', 'PSA.105.30', 'PSA.105.31'],
+    enoch: ['GEN.5.24'], jesse: ['ISA.11.1'], bathsheba: ['MAT.1.6'],
+    issachar: ['GEN.49.14', 'GEN.49.15'], zebulun: ['GEN.49.13'], dan: ['GEN.49.16', 'GEN.49.17'],
+    gad: ['GEN.49.19'], asher: ['GEN.49.20'], naphtali: ['GEN.49.21'],
     shem: ['GEN.10.22'], aaron: ['EXO.6.20', 'EXO.6.23'], kohath: ['EXO.6.18'], amram: ['EXO.6.20'],
   };
   const words = [...new Set([...(related[id] || []), key])].filter((k) => sources.passages[k]).map((k) => {
