@@ -12,10 +12,18 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
   description={description}
   canonical={`${SITE.url}/updates/`}
   robots="index, follow"
-  mainClass="astro-main astro-main--editorial-updates"
+  bodyClass="page-editorial-updates"
+  mainClass="astro-main astro-main--bare astro-main--editorial-updates"
 >
   <div class="editorial-updates-page" data-pagefind-body>
-    <nav aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true"> / </span><span>Обновления исследований</span></nav>
+    <nav aria-label="Хлебные крошки">
+      <a href="/">Главная</a>
+      <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 16 16"
+        fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 3.5 10.5 8 6 12.5" />
+      </svg>
+      <span aria-current="page">Обновления исследований</span>
+    </nav>
     <header>
       <p class="editorial-updates-page__eyebrow">Редакционная хроника</p>
       <h1>Обновления исследований</h1>
@@ -28,7 +36,19 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       <h2 class="sr-only" id="updates-archive-title">Опубликованные обновления</h2>
       {publishedEditorialUpdates.length ? (
         <>
-          <div class="editorial-updates-page__filters" role="group" aria-label="Типы обновлений">
+          <script is:inline>
+            // Reserve the enhanced layout before any cards arrive. If the
+            // binding below never runs, restore the readable static list.
+            (() => {
+              const archive = document.currentScript?.closest('[data-update-archive]');
+              if (!archive) return;
+              archive.dataset.archiveReady = 'pending';
+              document.addEventListener('DOMContentLoaded', () => {
+                if (archive.dataset.archiveReady === 'pending') delete archive.dataset.archiveReady;
+              }, { once: true });
+            })();
+          </script>
+          <div class="editorial-updates-page__filters" inert role="group" aria-label="Типы обновлений">
             <button type="button" data-update-filter="all" aria-pressed="true">Все</button>
             {updateKinds.map((kind) => (
               <button type="button" data-update-filter={kind} aria-pressed="false">{EDITORIAL_UPDATE_LABELS[kind]}</button>
@@ -42,7 +62,7 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
               </div>
             ))}
           </div>
-          <div class="editorial-updates-page__controls" aria-label="Навигация по архиву">
+          <div class="editorial-updates-page__controls" inert aria-label="Навигация по архиву">
             <button type="button" data-update-prev aria-label="Предыдущая запись" disabled>
               <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -65,7 +85,11 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
 </BaseLayout>
 <style is:global>
   /* The root already reserves a scrollbar. A second gutter offsets the entire shell. */
-  body:has(main.astro-main--editorial-updates) { scrollbar-gutter: auto; }
+  body.page-editorial-updates { scrollbar-gutter: auto; }
+  body.page-editorial-updates .astro-footer {
+    margin-top: 0;
+    border-top: 0;
+  }
   main.astro-main--editorial-updates {
     --ed-ink: #203038;
     --ed-muted: #53636a;
@@ -94,9 +118,9 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
   }
   .editorial-updates-page {
     box-sizing: border-box;
-    width: min(100%, 1160px);
+    width: min(100%, 992px);
     margin-inline: auto;
-    padding: clamp(14px, 2.4vw, 32px) clamp(16px, 4.4vw, 58px) clamp(38px, 5vw, 66px);
+    padding: clamp(12px, 1.6vw, 20px) 16px clamp(28px, 3.5vw, 44px);
     color: var(--ed-ink);
     text-align: left;
   }
@@ -104,7 +128,7 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: clamp(14px, 2.2vw, 28px);
+    margin-bottom: clamp(12px, 1.4vw, 18px);
     color: var(--ed-muted);
     font: 500 13px/1.45 var(--astro-font-sans);
   }
@@ -115,7 +139,11 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
     color: var(--ed-accent);
     font-weight: 650;
   }
-  .editorial-updates-page nav [aria-hidden] { opacity: .65; }
+  .editorial-updates-page nav svg { flex: none; }
+  .editorial-updates-page nav [aria-current] { text-wrap: balance; }
+  @media (hover: hover) {
+    .editorial-updates-page nav a:hover { text-decoration: underline; text-underline-offset: .24em; }
+  }
   .editorial-updates-page nav a:focus-visible { border-radius: 4px; }
   .editorial-updates-page .editorial-updates-page__eyebrow {
     display: flex;
@@ -135,7 +163,7 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
   main .editorial-updates-page h1 {
     margin: 0 0 16px;
     max-width: none;
-    font: 600 clamp(28px, 4.25vw, 52px)/1.16 Lora, var(--astro-font-serif);
+    font: 600 clamp(28px, 4.25vw, 52px)/1.26 Lora, var(--astro-font-serif);
     letter-spacing: -.025em;
     color: var(--ed-ink);
     text-wrap: balance;
@@ -209,8 +237,17 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
     background: currentColor;
   }
   .editorial-updates-page .editorial-update-card h3 { text-wrap: balance; }
+  /* One continuous focus outline, even if a title spans several lines. */
+  .editorial-updates-page .editorial-update-card h3 a {
+    display: block;
+    width: fit-content;
+    border-radius: 5px;
+  }
+  .editorial-updates-page .editorial-update-card h3 a:focus-visible {
+    outline-color: var(--ed-accent);
+  }
   /* site.css forces article paragraph spacing with !important, even inside cards. */
-  .editorial-updates-page p.editorial-update-card__article { margin-bottom: 14px !important; }
+  .editorial-updates-page p.editorial-update-card__article { margin-bottom: 14px !important; text-wrap: balance; }
   .editorial-updates-page p.editorial-update-card__summary { margin-bottom: 12px !important; text-wrap: pretty; }
   @media (min-width: 761px) {
     /* Auto-fit collapses the unused column after filtering. Only a slide
@@ -233,6 +270,31 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
         height: 100%;
         margin: 0;
       }
+    }
+  }
+  /* Share the six card tracks within each desktop row. Keep the existing
+     single-card layout after filtering and flex fallback in older engines. */
+  @supports (grid-template-rows: subgrid) {
+    @media (min-width: 761px) {
+      .editorial-updates-page__list:has(> :not([hidden]) ~ :not([hidden])) {
+        row-gap: 0;
+      }
+      .editorial-updates-page__list:has(> :not([hidden]) ~ :not([hidden])) .editorial-updates-page__slide:not([hidden]),
+      .editorial-updates-page__list:has(> :not([hidden]) ~ :not([hidden])) .editorial-update-card {
+        display: grid;
+        grid-row: span 6;
+        grid-template-rows: subgrid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+      }
+      .editorial-updates-page__list:has(> :not([hidden]) ~ :not([hidden])) .editorial-updates-page__slide {
+        container-type: normal;
+        align-items: stretch;
+      }
+      .editorial-updates-page__slide:nth-child(n + 3 of :not([hidden])) {
+        margin-top: clamp(14px,2vw,25px);
+      }
+      .editorial-updates-page .editorial-update-card__read { justify-self: start; }
     }
   }
   .editorial-updates-page__filters button:focus-visible,
@@ -320,16 +382,16 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
   @media (prefers-reduced-motion:reduce) {
     .editorial-updates-page__list { scroll-behavior:auto!important; }
   }
-  /* Without JS there is no pager. Stack the complete archive even on touch screens. */
+  /* No script or interrupted binding: expose the complete archive without controls. */
   @media (max-width: 760px) {
-    .editorial-updates-page [data-update-archive]:not([data-archive-ready="1"]) .editorial-updates-page__list {
+    .editorial-updates-page [data-update-archive]:not([data-archive-ready]) .editorial-updates-page__list {
       display: grid;
       overflow: visible;
       grid-template-columns: minmax(0, 1fr);
     }
   }
-  .editorial-updates-page [data-update-archive]:not([data-archive-ready="1"]) .editorial-updates-page__filters,
-  .editorial-updates-page [data-update-archive]:not([data-archive-ready="1"]) .editorial-updates-page__controls {
+  .editorial-updates-page [data-update-archive]:not([data-archive-ready]) .editorial-updates-page__filters,
+  .editorial-updates-page [data-update-archive]:not([data-archive-ready]) .editorial-updates-page__controls {
     display:none!important;
   }
 </style>
@@ -337,7 +399,6 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
   (() => {
     const root = document.querySelector('[data-update-archive]');
     if (!root || root.dataset.archiveReady === '1') return;
-    root.dataset.archiveReady = '1';
 
     const viewport = root.querySelector('[data-update-list]');
     const slides = Array.from(root.querySelectorAll('[data-update-entry]'));
@@ -571,5 +632,8 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       paint();
     }, { passive: true });
     paint();
+    root.querySelector('.editorial-updates-page__filters')?.removeAttribute('inert');
+    root.querySelector('.editorial-updates-page__controls')?.removeAttribute('inert');
+    root.dataset.archiveReady = '1';
   })();
 </script>
