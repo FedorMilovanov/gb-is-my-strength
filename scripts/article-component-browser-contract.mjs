@@ -9,11 +9,13 @@
 import { readdirSync, writeFileSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 const arg = name => process.argv.find(item => item.startsWith('--' + name + '='))?.split('=').slice(1).join('=');
 const headings = process.argv.includes('--headings');
 const faq = process.argv.includes('--faq');
+const engine = arg('browser') || 'chromium';
+if (!['chromium', 'webkit'].includes(engine)) throw new Error('Expected --browser=chromium or --browser=webkit');
 const related = process.argv.includes('--related');
 const modules = new Map();
 if (related) modules.set('/__contract/related.js', 'article-related.js');
@@ -240,9 +242,47 @@ async function exerciseFaq() {
   return errors;
 }
 
+// Keep answers open across a resize. Reopening or taking a screenshot first
+// can force WebKit to recompute the stale grid track and conceal the defect.
+async function checkFaqResize(page, interactive) {
+  const errors = [];
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.evaluate(async interactive => {
+    if (interactive) {
+      for (const q of document.querySelectorAll('.faq-accordion__q[data-gb-faq-static]')) q.click();
+    }
+    void document.body.offsetWidth;
+    await document.fonts.ready;
+  }, interactive);
+  for (const width of [320, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    const clipped = await page.evaluate(async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const failures = [];
+      for (const q of document.querySelectorAll('.faq-accordion__q[data-gb-faq-static]')) {
+        const panel = document.getElementById(q.getAttribute('aria-controls'));
+        const inner = panel?.querySelector('.faq-accordion__body-inner');
+        if (!inner || panel.inert || q.getAttribute('aria-expanded') !== 'true' ||
+          !inner.scrollHeight || Math.min(inner.clientHeight, panel.clientHeight) + 1 < inner.scrollHeight) {
+          failures.push(q.id);
+        }
+      }
+      return failures;
+    });
+    for (const id of clipped) errors.push('FAQ ' + (interactive ? 'open' : 'static') + ' clipped at ' + width + ' ' + id);
+  }
+  if (interactive) await page.evaluate(() => {
+    for (const q of document.querySelectorAll('.faq-accordion__q[data-gb-faq-static][aria-expanded="true"]')) q.click();
+  });
+  return errors;
+}
+
 const routes = discover('/articles');
 const results = [];
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+const resizeFailures = [];
+const browser = engine === 'webkit'
+  ? await webkit.launch({ executablePath: process.env.WEBKIT_PATH || undefined })
+  : await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 try {
   const missingStyles = new Set();
   const page = await browser.newPage({ javaScriptEnabled: modules.size > 0, serviceWorkers: 'block', reducedMotion: 'reduce' });
@@ -277,11 +317,14 @@ try {
         installArticleHeadingAnchors();
       });
     }
-    if (faq) {
+    if (faq && await page.locator('.faq-accordion__q[data-gb-faq-static]').count()) {
+      const errors = await checkFaqResize(page, false);
       await page.evaluate(async () => {
         const { installArticleFaqAccordions } = await import('/__contract/faq.js');
         installArticleFaqAccordions();
       });
+      errors.push(...await checkFaqResize(page, true));
+      if (errors.length) resizeFailures.push({ route, errors });
     }
     const relatedErrors = related ? await page.evaluate(async () => {
       const { installArticleRelatedCovers } = await import('/__contract/related.js');
@@ -325,9 +368,10 @@ if (faq && !results.some(r => r.counts.questions)) missing.push('questions');
 if (related && !results.some(r => r.counts.related)) missing.push('related');
 if (headings && !results.some(r => r.counts.anchors)) missing.push('anchors');
 const failures = results.filter(r => r.errors.length);
-if (arg('report')) writeFileSync(arg('report'), JSON.stringify({ missing, results }, null, 2) + '\n');
-console.log({ articles: routes.length, widths, samples: results.length, failed: failures.length, missing });
-if (failures.length || missing.length) {
-  console.error(failures.slice(0, 10));
+if (arg('report')) writeFileSync(arg('report'), JSON.stringify({ engine, missing, resizeFailures, results }, null, 2) + '\n');
+console.log({ engine, articles: routes.length, widths, samples: results.length, failed: failures.length,
+  resizeFailures: resizeFailures.length, missing });
+if (failures.length || resizeFailures.length || missing.length) {
+  console.error([...resizeFailures, ...failures].slice(0, 10));
   process.exitCode = 1;
 }

@@ -153,8 +153,10 @@ html[data-reader-theme="sepia"] .article-body table thead th {
   visibility: hidden;
 }
 .faq-accordion .faq-accordion__item > .faq-accordion__q[data-gb-faq-static]:disabled + .faq-accordion__body {
+  /* The unenhanced answer is static text. Keep its height independent
+     of grid track caching during font swaps and viewport changes. */
+  display: block;
   max-height: none;
-  grid-template-rows: 1fr;
   overflow: visible;
   pointer-events: auto;
   transition: none;
@@ -812,7 +814,8 @@ html[data-reader-theme="sepia"] .article-body table thead th {
   }
 
   main .faq-accordion .faq-accordion__body-inner {
-    min-block-size: 0;
+    /* Keep the automatic minimum. Forcing zero lets WebKit reuse the old
+       row height when the answer wraps onto additional lines. */
     padding-inline: clamp(14px, 3vw, 20px);
     line-height: 1.6;
     color: var(--color-text);
@@ -992,8 +995,11 @@ html[data-reader-theme="sepia"] .article-body table thead th {
   }
 
   main .related-articles__collection .related-articles__list {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
+    /* A single column has no shared tracks. Size each item from the
+       current line wraps instead of retaining a previous grid row height. */
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
     gap: .625rem;
   }
 
