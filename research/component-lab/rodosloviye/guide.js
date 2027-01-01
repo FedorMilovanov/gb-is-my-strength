@@ -80,6 +80,9 @@ function begin(name, add = true, from = null, chapterQuery = {}) {
   else if (add) rememberPanel();
   if (scene) {
     stopInertia();
+    cancelAnimationFrame(camAnim);
+    releaseBranch();
+    showKinPreview(null);
     dispose?.();
     dispose = scene = null;
   }

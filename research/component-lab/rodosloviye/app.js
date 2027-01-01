@@ -764,6 +764,7 @@ function draw(changed = false, landing = null) {
     $('#lineage')?.remove();
     if (dispose) {
       stopInertia();
+      cancelAnimationFrame(camAnim);
       dispose();
       dispose = scene = null;
     }
@@ -780,10 +781,11 @@ function draw(changed = false, landing = null) {
       : '') +
     (has.some((t) => t.e.kind === 'spouse') ? '<span class="key married">Супруги</span>' : '');
 
+  const retained = mode === '3d' ? scene?.device : null;
   if (dispose) {
     stopInertia();
     cancelAnimationFrame(camAnim);
-    dispose();
+    dispose(Boolean(retained));
     dispose = scene = null;
     // The retired canvas still has its intrinsic pixel width. It must leave
     // the grid before the incoming mode measures the available space.
@@ -1020,6 +1022,7 @@ function draw(changed = false, landing = null) {
   if (id && space && !expanded) familyKey(id, view.cam);
   if (passage && !space) revealSegment(passage);
   if ((!w || !h) && !showKings) {
+    retained?.destroy();
     if (id && changed && expanded) {
       $('#status').textContent = head;
       reader.querySelector('h2').focus(focusOptions);
@@ -1049,6 +1052,7 @@ function draw(changed = false, landing = null) {
           steps: passage.companion.steps,
         },
       },
+      retained,
     );
     dispose = scene.dispose;
     world = null;

@@ -33,8 +33,8 @@ function groveCached(id, chapter, layer, portable = portableGrove.matches) {
     return entry;
   }
   const model = grove(id, chapter, layer, portable);
-  entry = { model, meshFull: null, meshBare: null };
-  if (modelCache.size >= 6) modelCache.delete(modelCache.keys().next().value);
+  entry = { model };
+  if (modelCache.size >= 3) modelCache.delete(modelCache.keys().next().value);
   modelCache.set(key, entry);
   return entry;
 }
@@ -869,14 +869,18 @@ function grove(id, chapter, layer, portable) {
 }
 
 // Build static tube geometry + instanced descriptor buffers for leaves, blossoms, spheres, crowns & motes.
-function tessellate(model, bare = false) {
+function tessellate(model) {
   const tau = Math.PI * 2;
-  const limbs = bare ? model.limbs.filter((l) => l.width > 0.026 || l.detail === 6) : model.limbs;
+  // Store the delicate tips first. Winter skips that index range in both passes
+  // without allocating a second copy of the trunk, roots and landscape.
+  const perennial = (l) => l.width > 0.026 || l.detail === 6;
+  const limbs = model.limbs.filter((l) => !perennial(l)).concat(model.limbs.filter(perennial));
+  let winterStart = 0;
   const rings = model.rings;
   const mounds = model.mounds || [];
   const stones = model.stones || [];
-  const leaves = bare ? [] : model.leaves;
-  const blossoms = bare ? [] : model.blossoms || [];
+  const leaves = model.leaves;
+  const blossoms = model.blossoms || [];
   const points = model.points;
 
   // Profile entries are radius, elevation, outward normal angle and inlay strength.
@@ -1137,6 +1141,7 @@ function tessellate(model, bare = false) {
       }
     }
     tube(l.arr, l.width, l.end, l.mat, k);
+    if (!perennial(l)) winterStart = tp;
   }
   // The two lists have their own channels. At the summit show both together.
   if (model.summit && traces.has('joseph_nt')) traces.set('jesus', traces.get('joseph_nt'));
@@ -1272,7 +1277,7 @@ function tessellate(model, bare = false) {
   }
 
   // Instance buffer for golden light motes floating softly around the canopy: 190 * [px, py, pz, seed, size]
-  const moteCount = bare ? 48 : 190;
+  const moteCount = 190;
   const moteInst = new Float32Array(moteCount * 5);
   let mSeed = 9187;
   const mRand = () => (mSeed = (Math.imul(mSeed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -1316,6 +1321,7 @@ function tessellate(model, bare = false) {
     moteInst,
     moteCount,
     traces,
+    winterStart,
   ];
 }
 
@@ -1426,7 +1432,13 @@ function getUnitLeaf() {
   }
   const verts = new Float32Array(spec);
   const tris = new Uint16Array(faces);
-  _unitLeaf = { verts, tris };
+  // Four stations preserve the central fold in a distant spray. The extra
+  // index range shares the exact endpoints, normals and UVs of the close view.
+  const far = [];
+  for (const i of [0, stations.length * 2]) {
+    far.push(i + 1, i + 4, i + 5, i + 4, i + 8, i + 5, i + 5, i + 8, i + 9, i + 8, i + 12, i + 9);
+  }
+  _unitLeaf = { verts, tris, both: new Uint16Array([...tris, ...far]), farCount: far.length };
   return _unitLeaf;
 }
 function getUnitCrown() {
@@ -1556,7 +1568,7 @@ void main(){
  float roll=.82*sin(a*5.+instPos.y*8.)+.54*(localSpec.x-.48);
  vec3 wing=ax*cos(roll)+n0*sin(roll);
  n0=n0*cos(roll)-ax*sin(roll);
- vec3 wp=p0 + d*localSpec.x + wing*(localSpec.w*sc*localSpec.y*1.16) + n0*(sc*localSpec.z);
+ vec3 wp=p0 + d*localSpec.x + wing*(localSpec.w*sc*localSpec.y*(1.32+.14*sin(3.*a+instPos.z))) + n0*(sc*localSpec.z);
  float flutter=.10*sin(a*7.+localSpec.x*2.7);
  vec3 wn=normalize(n0+wing*(localSpec.w*(.04+localSpec.y*1.9)+flutter)+normalize(d)*(localSpec.x-.42)*.95);
  vec3 q=camera(wp);
@@ -1954,6 +1966,18 @@ void main(){
    color+=vec3(1.,.74,.34)*radiance*skyLight*(.068+night*.128);
    color+=vec3(.53,.83,.94)*night*sun*(.12*tips+.16*rim)*outer;
    color+=paint*through*(1.-sun)*(.17+.08*night)*high;
+   // Light travels across a whole shoot. Keep the silvery edges in the sun,
+   // soften tiny specular flashes under overlapping blades at browsing scale.
+   float windowLight=smoothstep(-.68,.78,
+     sin(2.38*local.x+1.51*local.y+.76*local.z)+.49*cos(4.06*local.y-1.6*local.z));
+   float fringe=smoothstep(.33,.9,outer)*smoothstep(.2,.82,tips);
+   vec3 moss=mix(vec3(.32,.33,.15),vec3(.11,.245,.21),night);
+   vec3 family=paint*vec3(.77,.84,.72)+moss*.33;
+   float small=smoothstep(.09,.43,fwidth(leafCoord.x));
+   color=mix(color,family*(.51+.36*high+.21*windowLight),.13+.18*small);
+   color*=.82+.19*windowLight;
+   color+=vec3(1.,.75,.34)*(.055+.21*night)*windowLight*fringe*open;
+   color+=night*vec3(.062,.092,.055)*high*(1.-sun);
  } else if(limb) {
    // Preserve the family colour inside a warm wooden surface, with a
    // cool sky reflection in shadow and a narrow polished shoulder.
@@ -1968,7 +1992,13 @@ void main(){
    float crest=pow(max(dot(n,normalize(vec3(-.59,.52,.64))),0.),4.);
    color+=open*vec3(.28,.62,.85)*night*(.17*skyward+.12*rim);
    color+=vec3(1.,.68,.37)*(.07+night*.12)*crest*(.42+.58*open);
-   if(metal<.5) color+=vec3(.15,.077,.034)*skyward*(1.-sun);
+   if(metal<.5) {
+     // Warm reflected light from the ground on the main ridges of the trunk.
+     float face=smoothstep(-.78,.65,n.z)*smoothstep(-3.62,-2.14,local.y);
+     color+=vec3(.15,.077,.034)*skyward*(1.-sun);
+     color+=vec3(.185,.103,.057)*face*(.45+.55*open)*surf;
+     color+=vec3(.28,.155,.069)*pow(max(0.,dot(n,normalize(vec3(-.84,.12,.43)))),4.)*open;
+   }
    else color=mix(color,vec3(.34,.17,.073)*surf,.19*(1.-skyward));
  } else if(metal<7.5) {
    vec3 refl=reflect(vec3(0.,0.,-1.),n);
@@ -2043,7 +2073,7 @@ void main(){
  if(leaf){
    float farSpray=smoothstep(-.40,1.3,local.y)*(1.-smoothstep(-2.6,2.,depth));
    color*=mix(vec3(1.),mix(vec3(.86,.91,.94),vec3(.62,.72,.81),night),farSpray);
-   fog+=farSpray*.52*(1.-fog);
+   fog+=farSpray*.67*(1.-fog);
  }
  color=mix(color,fogTone,fog*mix(.54,.42,night));
  if(metal<.5 && local.y< -2.6){
@@ -2057,10 +2087,12 @@ void main(){
  outColor=vec4(color*alpha,alpha);
 }`;
 
-function getTessellatedCached(id, c) {
-  const entry = groveCached(id, c.chapter, c.layer);
-  const slot = c.bare ? 'meshBare' : 'meshFull';
-  if (!entry[slot]) {
+// Only the active sculpture needs typed arrays for context recovery.
+// Keep small procedural models for navigation, never an entire mesh per visit.
+let residentMesh = null;
+function meshFor(model, bare) {
+  if (residentMesh?.model !== model) {
+    residentMesh = null;
     const [
       verts,
       indices,
@@ -2075,9 +2107,10 @@ function getTessellatedCached(id, c) {
       moteInst,
       moteCount,
       traces,
-    ] = tessellate(entry.model, !!c.bare);
-    entry[slot] = {
-      model: entry.model,
+      winterStart,
+    ] = tessellate(model);
+    residentMesh = {
+      model,
       verts,
       indices,
       leafInst,
@@ -2091,9 +2124,14 @@ function getTessellatedCached(id, c) {
       moteInst,
       moteCount,
       traces,
+      winterStart,
     };
   }
-  return entry[slot];
+  if (!bare) return residentMesh;
+  return { ...residentMesh, leafCount: 0, blossomCount: 0, moteCount: 48, density: null };
+}
+function getTessellatedCached(id, c) {
+  return meshFor(groveCached(id, c.chapter, c.layer).model, !!c.bare);
 }
 
 // Object-space light occlusion. Rasterise nearby twigs and foliage once per mesh.
@@ -2146,33 +2184,46 @@ function canopyDensity(mesh) {
   return data;
 }
 
-function renderer(el, mesh, w, h, dark, yScale) {
-  const {
-    model,
+function renderer(el, model, w, h, dark, yScale, bare = false) {
+  let mesh,
     verts,
     indices,
     leafInst,
     sphereInst,
-    leafCount,
     sphereCount,
     crownInst,
     crownCount,
     blossomInst,
     blossomCount,
     moteInst,
-    moteCount,
-  } = mesh;
+    moteCount;
+  let leafCount = bare ? 0 : model.leaves.length;
+  let ratio;
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  if (model.mounds?.length) canvas.dataset.base = model.portable ? 'turntable' : 'valley';
-  el.prepend(canvas);
-  const ratio = Math.min(2, Math.max(1.45, devicePixelRatio));
-  canvas.width = Math.round(w * ratio);
-  canvas.height = Math.round(h * ratio);
+  function fitSurface() {
+    if (model.mounds?.length) canvas.dataset.base = model.portable ? 'turntable' : 'valley';
+    else delete canvas.dataset.base;
+    if (canvas.parentNode !== el) el.prepend(canvas);
+    // Limit oversampling on large surfaces. Never undersample CSS pixels.
+    // The accessible names and guides remain DOM/SVG at display resolution.
+    ratio = Math.min(2, Math.max(1.45, devicePixelRatio), Math.max(1, Math.sqrt(1300000 / (w * h))));
+    const width = Math.round(w * ratio),
+      height = Math.round(h * ratio);
+    // Shrink before increasing either dimension on orientation changes.
+    if (canvas.height > height) canvas.height = height;
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+  }
+  function dropSurface() {
+    canvas.remove();
+    canvas.width = canvas.height = 0;
+  }
+  fitSurface();
 
   function fallback2D() {
     const ctx = canvas.getContext('2d');
-    if (!ctx) return { draw() {}, destroy() {} };
+    if (!ctx) return { draw() {}, isFallback: true, destroy: dropSurface };
     ctx.scale(ratio, ratio);
     // Keep a woodcut version of the same model for browsers without WebGL2.
     // Taper the silhouette along each projected spline, including the roots.
@@ -2450,12 +2501,37 @@ function renderer(el, mesh, w, h, dark, yScale) {
         }
       },
       isFallback: true,
-      destroy() {},
+      destroy: dropSurface,
     };
   }
 
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: false });
   if (!gl) return fallback2D();
+
+  function selectMesh() {
+    mesh = meshFor(model, bare);
+    ({
+      verts,
+      indices,
+      leafInst,
+      sphereInst,
+      leafCount,
+      sphereCount,
+      crownInst,
+      crownCount,
+      blossomInst,
+      blossomCount,
+      moteInst,
+      moteCount,
+    } = mesh);
+  }
+  selectMesh();
+
+  const depthPrograms = new Map();
+  function drawWood() {
+    const start = bare ? mesh.winterStart : 0;
+    gl.drawElements(gl.TRIANGLES, indices.length - start, gl.UNSIGNED_INT, start * indices.BYTES_PER_ELEMENT);
+  }
 
   let gpu = null;
   let lastDrawArgs = null;
@@ -2478,12 +2554,15 @@ function renderer(el, mesh, w, h, dark, yScale) {
     return prog;
   }
 
-  // One depth pass on creation and on context restore. Do not retain the
-  // framebuffer or the depth programs, and never redraw the map during orbit.
+  // Reuse depth programs and the shadow texture while their resolution fits.
+  // Camera movement alone never changes the object-space lighting.
   function bakeLight(tubes, blades, leafElements) {
     const basis = sunlightBasis(dark);
     const size = phoneGrove.matches ? 768 : 1280;
-    const texture = gl.createTexture();
+    const previous = gpu?.light;
+    const reuse = previous?.size === size;
+    if (previous && !reuse) gl.deleteTexture(previous.texture);
+    const texture = reuse ? previous.texture : gl.createTexture();
     const fbo = gl.createFramebuffer();
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -2494,36 +2573,38 @@ function renderer(el, mesh, w, h, dark, yScale) {
     param(gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     param(gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
     param(gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
-    gl.texImage2D(
-      gl.TEXTURE_2D,
-      0,
-      gl.DEPTH_COMPONENT16,
-      size,
-      size,
-      0,
-      gl.DEPTH_COMPONENT,
-      gl.UNSIGNED_SHORT,
-      null,
-    );
+    if (!reuse)
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.DEPTH_COMPONENT16,
+        size,
+        size,
+        0,
+        gl.DEPTH_COMPONENT,
+        gl.UNSIGNED_SHORT,
+        null,
+      );
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, texture, 0);
     gl.drawBuffers([gl.NONE]);
     gl.readBuffer(gl.NONE);
     const ready = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
     function project(vertex, vao, draw) {
-      const program = buildProgram(shadowVertex(vertex), depthOnly);
+      if (!depthPrograms.has(vertex))
+        depthPrograms.set(vertex, buildProgram(shadowVertex(vertex), depthOnly));
+      const program = depthPrograms.get(vertex);
       gl.useProgram(program);
       gl.uniformMatrix3fv(gl.getUniformLocation(program, 'sunFrame'), false, basis);
       gl.uniform1f(gl.getUniformLocation(program, 'yScale'), 1);
       gl.bindVertexArray(vao);
       draw();
-      gl.deleteProgram(program);
     }
     try {
       if (ready) {
         gl.viewport(0, 0, size, size);
         gl.clear(gl.DEPTH_BUFFER_BIT);
-        project(forestVert, tubes, () => gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_INT, 0));
+        project(forestVert, tubes, drawWood);
         if (leafCount)
           project(leafInstVert, blades, () =>
             gl.drawElementsInstanced(gl.TRIANGLES, leafElements, gl.UNSIGNED_SHORT, 0, leafCount),
@@ -2537,7 +2618,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.activeTexture(gl.TEXTURE0);
     }
-    return { texture, basis, texel: ready ? 1 / size : 0 };
+    return { texture, basis, size, texel: ready ? 1 / size : 0 };
   }
 
   function initGPU() {
@@ -2579,7 +2660,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
     gl.bindVertexArray(leafVao);
     const uLeaf = getUnitLeaf();
     const leafGeoVBO = makeBuf(gl.ARRAY_BUFFER, uLeaf.verts);
-    const leafGeoEBO = makeBuf(gl.ELEMENT_ARRAY_BUFFER, uLeaf.tris);
+    const leafGeoEBO = makeBuf(gl.ELEMENT_ARRAY_BUFFER, uLeaf.both);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
     const leafInstVBO = makeBuf(gl.ARRAY_BUFFER, leafInst);
@@ -2705,6 +2786,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
     gpu = {
       light: bakeLight(tubeVao, leafVao, uLeaf.tris.length),
       shadeVolume,
+      streams: { tubeVBO, tubeEBO, leafInstVBO, sphInstVBO, crInstVBO, blInstVBO, mInstVBO },
       progs: [tubeProg, leafProg, sphProg, blProg, mProg],
       vaos: [tubeVao, leafVao, sphVao, crVao, blVao, mVao, pathVao],
       bufs: [
@@ -2730,6 +2812,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
       ],
       locs: [locs(tubeProg), locs(leafProg), locs(sphProg), locs(blProg), locs(mProg)],
       uLeafCount: uLeaf.tris.length,
+      farCount: uLeaf.farCount,
       uSphCount: uSph.tris.length,
       uCrCount: uCr.tris.length,
       uBlCount: uBl.tris.length,
@@ -2826,15 +2909,21 @@ function renderer(el, mesh, w, h, dark, yScale) {
         }
       }
     }
+    // ELEMENT_ARRAY_BUFFER belongs to the currently bound VAO. Never replace
+    // the crown, blossom or sphere indices while uploading the family cord.
+    gl.bindVertexArray(gpu.vaos[6]);
     gl.bindBuffer(gl.ARRAY_BUFFER, gpu.pathVBO);
     gl.bufferData(gl.ARRAY_BUFFER, pv, gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gpu.pathEBO);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pi, gl.DYNAMIC_DRAW);
+    gl.bindVertexArray(null);
     gpu.pathTriCount = pi.length;
   }
 
   function releaseGPU() {
     if (!gpu) return;
+    depthPrograms.forEach((p) => gl.deleteProgram(p));
+    depthPrograms.clear();
     gl.deleteTexture(gpu.shadeVolume);
     gl.deleteTexture(gpu.light.texture);
     gpu.bufs.forEach((b) => gl.deleteBuffer(b));
@@ -2845,6 +2934,16 @@ function renderer(el, mesh, w, h, dark, yScale) {
 
   initGPU();
 
+  // Poll without blocking: dragging must not enqueue obsolete views behind a
+  // busy GPU. A forced paint for export, recovery or a new scene still wins.
+  let pending = null;
+  function busy() {
+    if (!pending || contextLost) return false;
+    if (gl.clientWaitSync(pending, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
+    gl.deleteSync(pending);
+    pending = null;
+    return false;
+  }
   let moteRaf = 0;
   let lastMoteDraw = 0,
     ambientUntil = 0;
@@ -2853,7 +2952,7 @@ function renderer(el, mesh, w, h, dark, yScale) {
     moteRaf = 0;
     if (contextLost || !gpu || !lastDrawArgs || document.hidden || reducedMotion) return;
     if (now > ambientUntil) return;
-    if (now - lastMoteDraw >= 82) {
+    if (now - lastMoteDraw >= 82 && !busy()) {
       lastMoteDraw = now;
       drawImpl(lastDrawArgs, now * 0.001, true);
     }
@@ -2863,6 +2962,8 @@ function renderer(el, mesh, w, h, dark, yScale) {
   const onLost = (e) => {
     e.preventDefault();
     contextLost = true;
+    pending = null;
+    depthPrograms.clear();
     if (moteRaf) cancelAnimationFrame(moteRaf);
     moteRaf = 0;
     gpu = null;
@@ -2913,11 +3014,18 @@ function renderer(el, mesh, w, h, dark, yScale) {
 
     if (indices.length) {
       setup(0);
-      gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_INT, 0);
+      drawWood();
     }
     if (leafCount) {
       setup(1);
-      gl.drawElementsInstanced(gl.TRIANGLES, gpu.uLeafCount, gl.UNSIGNED_SHORT, 0, leafCount);
+      const far = scale * ratio < 108;
+      gl.drawElementsInstanced(
+        gl.TRIANGLES,
+        far ? gpu.farCount : gpu.uLeafCount,
+        gl.UNSIGNED_SHORT,
+        far ? gpu.uLeafCount * 2 : 0,
+        leafCount,
+      );
     }
     if (sphereCount) {
       setup(2);
@@ -2943,6 +3051,8 @@ function renderer(el, mesh, w, h, dark, yScale) {
       gl.depthMask(true);
     }
     gl.bindVertexArray(null);
+    if (pending) gl.deleteSync(pending);
+    pending = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     // One animation chain. A static reading surface stops consuming frames after the introduction.
     if (!ambient && !reducedMotion) {
       lastMoteDraw = performance.now();
@@ -2953,16 +3063,86 @@ function renderer(el, mesh, w, h, dark, yScale) {
     }
   }
 
+  // A scene owns labels and camera interactions. Its device can outlive them
+  // during a continuous tree visit, including branch switches and resizes.
+  function suspend() {
+    if (moteRaf) cancelAnimationFrame(moteRaf);
+    moteRaf = 0;
+    lastDrawArgs = null;
+    if (pending) gl.deleteSync(pending);
+    pending = null;
+  }
+
+  function uploadModel() {
+    const b = gpu.streams;
+    const write = (buf, data, target = gl.ARRAY_BUFFER) => {
+      gl.bindBuffer(target, buf);
+      gl.bufferData(target, data, gl.STATIC_DRAW);
+    };
+    gl.bindVertexArray(gpu.vaos[0]);
+    write(b.tubeVBO, verts);
+    write(b.tubeEBO, indices, gl.ELEMENT_ARRAY_BUFFER);
+    gl.bindVertexArray(null);
+    write(b.leafInstVBO, leafInst);
+    write(b.sphInstVBO, sphereInst);
+    write(b.crInstVBO, crownInst);
+    write(b.blInstVBO, blossomInst);
+    write(b.mInstVBO, moteInst);
+    gpu.lastPathKey = '';
+    gpu.pathTriCount = 0;
+  }
   return {
     draw: drawImpl,
     isFallback: false,
+    busy,
+    suspend,
+    remount(nextModel, nextW, nextH, nextDark, nextScale, nextBare = false) {
+      suspend();
+      const changed = model !== nextModel;
+      const season = bare !== nextBare;
+      const relight = dark !== nextDark || gpu?.light.size !== (phoneGrove.matches ? 768 : 1280);
+      model = nextModel;
+      w = nextW;
+      h = nextH;
+      dark = nextDark;
+      yScale = nextScale;
+      bare = nextBare;
+      fitSurface();
+      if (changed || season) selectMesh();
+      // A restore uses the most recent model, viewport and lighting.
+      if (contextLost || !gpu) return this;
+      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+      if (changed) uploadModel();
+      if (changed || season) {
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_3D, gpu.shadeVolume);
+        gl.texSubImage3D(
+          gl.TEXTURE_3D,
+          0,
+          0,
+          0,
+          0,
+          48,
+          48,
+          48,
+          gl.RED,
+          gl.UNSIGNED_BYTE,
+          canopyDensity(mesh),
+        );
+      }
+      if (changed || season || relight) {
+        gpu.light = bakeLight(gpu.vaos[0], gpu.vaos[1], gpu.uLeafCount);
+      }
+      return this;
+    },
     destroy() {
-      if (moteRaf) cancelAnimationFrame(moteRaf);
-      moteRaf = 0;
+      suspend();
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       releaseGPU();
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      if (residentMesh?.model === model) residentMesh = null;
+      dropSurface();
+      if (!contextLost) gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
 }
@@ -2997,14 +3177,25 @@ function familyKey(id, c) {
   );
 }
 
-function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, reading = null) {
+function sculpture(
+  stage,
+  w,
+  h,
+  id,
+  c,
+  theme,
+  pathIds = null,
+  landing = null,
+  reading = null,
+  retained = null,
+) {
   const dark = theme === 'dark',
     tiny = w < 620;
   const timelineActive = !id && !c.chapter && Number.isInteger(c.am);
   const femaleLayer = !id && !c.chapter && c.women;
   const temporal = timelineActive || femaleLayer;
-  const mesh = getTessellatedCached(id, c);
-  const model = mesh.model;
+  const model = groveCached(id, c.chapter, c.layer).model;
+  let retired = false;
   if (!model.portable) c.tilt = Math.max(-0.04, c.tilt);
   stage.replaceChildren();
   const overlay = document.createElement('div');
@@ -3473,7 +3664,9 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
     : household && tiny
       ? clamp((h / w) * 1.24, 1, 2.42)
       : computeTinyStretch(tiny, h, id, c.chapter);
-  const gl = renderer(stage, mesh, w, h, dark, yScale);
+  const gl = retained
+    ? retained.remount(model, w, h, dark, yScale, !!c.bare)
+    : renderer(stage, model, w, h, dark, yScale, !!c.bare);
   // Read actual shaped Cyrillic widths once per layout, never during an orbit.
   let extents;
   function measureNames() {
@@ -3565,6 +3758,7 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
     }
   }
   function paintNow() {
+    if (retired) return;
     const yaw = c.yaw + approach * (id ? -0.21 : 0.16);
     const ca = Math.cos(yaw),
       sa = Math.sin(yaw),
@@ -4154,13 +4348,15 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
   }
   let drawId;
   function paint() {
-    if (!drawId)
+    if (!drawId && !retired)
       drawId = requestAnimationFrame(() => {
         drawId = 0;
+        if (gl.busy?.()) return paint();
         paintNow();
       });
   }
   function setHover(name) {
+    if (retired) return;
     if (hoverName === name) return;
     overlay.querySelector('.joint.tracing')?.classList.remove('tracing');
     hoverName = name || null;
@@ -4249,7 +4445,9 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
     },
     pick,
     setHover,
-    dispose() {
+    device: gl.isFallback ? null : gl,
+    dispose(keep = false) {
+      retired = true;
       cancelAnimationFrame(frameAnim);
       cancelAnimationFrame(flight);
       stage.removeAttribute('data-arriving');
@@ -4262,7 +4460,9 @@ function sculpture(stage, w, h, id, c, theme, pathIds = null, landing = null, re
         fieldEl.style.setProperty('--land-x', '0px');
         fieldEl.style.setProperty('--land-y', '0px');
       }
-      gl.destroy();
+      if (keep) gl.suspend();
+      else gl.destroy();
+      if (overlay.parentNode === stage) stage.replaceChildren();
     },
   };
 }

@@ -107,37 +107,6 @@ function familyGrove() {
   });
   return m;
 }
-function asMesh(model) {
-  const [
-    verts,
-    indices,
-    leafInst,
-    sphereInst,
-    leafCount,
-    sphereCount,
-    crownInst,
-    crownCount,
-    blossomInst,
-    blossomCount,
-    moteInst,
-    moteCount,
-  ] = tessellate(model);
-  return {
-    model,
-    verts,
-    indices,
-    leafInst,
-    sphereInst,
-    leafCount,
-    sphereCount,
-    crownInst,
-    crownCount,
-    blossomInst,
-    blossomCount,
-    moteInst,
-    moteCount,
-  };
-}
 function meridian() {
   const ticks = Array.from(
     { length: 144 },
@@ -147,7 +116,7 @@ function meridian() {
 }
 function orbitMount(node, kind, position) {
   const intro = kind === 'book';
-  let mesh = intro ? getTessellatedCached(null, { chapter: 0 }) : asMesh(familyGrove());
+  let model = intro ? groveCached(null, 0).model : familyGrove();
   const labels = intro ? anchors : families.map((f) => f.name);
   const pinsOnCover = new Map();
   const controls = labels.map((v, i) => {
@@ -157,11 +126,11 @@ function orbitMount(node, kind, position) {
     else b.dataset.group = i;
     b.innerHTML = intro ? short(v) : v + ' <small>' + families[i].ids.length + '</small>';
     node.append(b);
-    return [b, mesh.model.points.find((m) => m.name === v).p, i];
+    return [b, model.points.find((m) => m.name === v).p, i];
   });
   const focusLine = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  const tipList = document.createElement('div'),
-    buds = mesh.model.points;
+  const tipList = document.createElement('div');
+  let buds = model.points;
   if (!intro) {
     focusLine.setAttribute('class', 'orbitLeaders');
     focusLine.setAttribute('aria-hidden', 'true');
@@ -365,9 +334,7 @@ function orbitMount(node, kind, position) {
     const focus = lateral
       ? markBirth(project)
       : project(
-          hoverName && focusPt
-            ? focusPt
-            : mesh.model.points.find((x) => x.name === (intro ? 'jesus' : 'jacob')).p,
+          hoverName && focusPt ? focusPt : model.points.find((x) => x.name === (intro ? 'jesus' : 'jacob')).p,
         );
     beam.style.left = focus.x + 'px';
     beam.style.top = focus.y + 'px';
@@ -397,17 +364,16 @@ function orbitMount(node, kind, position) {
   function size() {
     if (stopped || !node.clientWidth || !node.clientHeight) return;
     if (gl && w === node.clientWidth && h === node.clientHeight) return;
-    if (gl) {
-      gl.destroy();
-      node.querySelector('canvas')?.remove();
-    }
+    if (gl?.isFallback) gl.destroy();
     w = node.clientWidth;
     h = node.clientHeight;
-    if (intro && mesh.model.portable !== portableGrove.matches) {
-      mesh = getTessellatedCached(null, { chapter: 0 });
-      if (!mesh.model.portable) tilt = position.tilt = Math.max(-0.04, tilt);
+    if (intro && model.portable !== portableGrove.matches) {
+      model = groveCached(null, 0).model;
+      buds = model.points;
+      for (const pin of controls) pin[1] = buds.find((m) => m.name === pin[0].dataset.enter).p;
+      if (!model.portable) tilt = position.tilt = Math.max(-0.04, tilt);
     }
-    gl = renderer(node, mesh, w, h, dark, 1);
+    gl = gl?.remount ? gl.remount(model, w, h, dark, 1) : renderer(node, model, w, h, dark, 1);
     paint();
   }
   function fly(a, t) {
@@ -446,7 +412,7 @@ function orbitMount(node, kind, position) {
     yaw = position.yaw = drag[2] + (e.clientX - drag[0]) * 0.009;
     tilt = position.tilt = clamp(
       drag[3] + (e.clientY - drag[1]) * 0.006,
-      intro ? (mesh.model.portable ? -0.2 : -0.04) : position.lateral ? -0.16 : 0.87,
+      intro ? (model.portable ? -0.2 : -0.04) : position.lateral ? -0.16 : 0.87,
       intro ? 0.35 : position.lateral ? 0.31 : 1.56,
     );
 
