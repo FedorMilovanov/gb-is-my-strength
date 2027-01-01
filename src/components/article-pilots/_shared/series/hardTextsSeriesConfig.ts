@@ -17,7 +17,7 @@
  *   Движение Г (война и перемена)         → часть III (novoe, перелом);
  *   Движение Д (помощь и финал)           → часть IV (serdce-duh, жизнь Духом).
  */
-import { SERIES_CONFIGS, type SeriesConfig, type SeriesItem, type SeriesPageChromeData, type SeriesPartTocItem, defineSeriesConfig } from './seriesConfig';
+import { SERIES_CONFIGS, type SeriesConfig, type SeriesItem, type SeriesPageChromeData, type SeriesPartTocItem, defineSeriesConfig, sectionLabel } from './seriesConfig';
 import covers from '../heart/heartArticleCovers.json';
 import { HEART_SERIES_ITEMS, type HeartPageId } from '../heartSeriesData';
 
@@ -45,6 +45,7 @@ const HARD_TEXTS_PART_TOC: Record<HeartPageId, SeriesPartTocItem[]> = {
     { href: '#karta-pisaniya', label: 'Карта Писания: сердце по граням', level: 2 },
     { href: '#tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой', level: 2 },
     { href: '#vyhod', label: 'Выход: не «слушай сердце», а неси сердце к Богу', level: 2 },
+    { href: '#istochniki', label: 'Источники и сверка', level: 2 },
   ],
   krajne: [
     { href: '#istoricheskiy-fon', label: 'I. Исторический фон: почему Иеремия говорит так резко', level: 2, current: true },
@@ -60,6 +61,7 @@ const HARD_TEXTS_PART_TOC: Record<HeartPageId, SeriesPartTocItem[]> = {
     { href: '#sec-quiz', label: 'Проверь себя', level: 2 },
     { href: '#zaklyuchenie', label: 'Заключение', level: 2 },
     { href: '#istochniki', label: 'Использованные источники', level: 2 },
+    { href: '#literatura', label: 'Рекомендуемая литература', level: 2 },
     { href: '#spravka', label: 'Часто задаваемые вопросы', level: 2 },
   ],
   rimlyanam: [
@@ -115,6 +117,7 @@ const HARD_TEXTS_PART_TOC: Record<HeartPageId, SeriesPartTocItem[]> = {
     { href: '#ispovedanie', label: 'VII. Исповедный слой', level: 2 },
     { href: '#vyvody', label: 'VIII. Выводы без воды', level: 2 },
     { href: '#seriya', label: 'IX. Вся серия по порядку', level: 2 },
+    { href: '#istochniki', label: 'Источники справочника', level: 2 },
   ],
 };
 
@@ -165,8 +168,8 @@ const HEART_SATELLITES: HeartSatelliteDef[] = [
   // Движение Г. Война и перемена → часть III (перелом)
   { id: 'menyaetsya', slug: 'kak-menyaetsya-serdce', minutes: 27,
     railTitle: 'Как меняется сердце', shortTitle: 'Умерщвление греха и новая любовь' },
-  { id: 'iskushenie', slug: 'serdce-i-iskushenie', minutes: 26,
-    railTitle: 'Сердце и искушение', shortTitle: 'Переговоры, которых нельзя вести' },
+  { id: 'iskushenie', slug: 'serdce-i-iskushenie', minutes: 20,
+    railTitle: 'Сердце и искушение', shortTitle: 'Чему обрадовался пианист' },
   { id: 'hranit', slug: 'kak-hranit-serdce', minutes: 18,
     railTitle: 'Как хранить сердце', shortTitle: 'Кто бодрствовал в саду' },
   { id: 'strah', slug: 'strah-bozhij-rabskij-ili-synovnij', minutes: 16,
@@ -323,15 +326,15 @@ const HEART_SATELLITE_TOC: Record<string, SeriesPartTocItem[]> = {
     { href: '#istochniki', label: 'Источники и сверка', level: 2 },
   ],
   iskushenie: [
-    { href: '#iskushenie-ne-greh', label: 'Искушение — ещё не грех', level: 2, current: true },
-    { href: '#anatomiya', label: 'Анатомия: где сердце входит в западню', level: 2 },
-    { href: '#vojti-v-iskushenie', label: 'Войти в искушение — больше, чем быть искушаемым', level: 2 },
-    { href: '#primanka-i-kryuchok', label: 'Приманка, лекарство и «разумный довод»', level: 2 },
-    { href: '#znaj-svoj-sostav', label: 'Знай свой состав, разъединяй огонь и солому', level: 2 },
-    { href: '#ne-tolko-strah', label: 'Не только страх, но вкус лучшей любви', level: 2 },
-    { href: '#tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой', level: 2 },
-    { href: '#dlya-sebya', label: 'Как проверить собственное искушение', level: 2 },
-    { href: '#vyhod', label: 'Выход: искушение дважды лжёт о Христе', level: 2 },
+    { href: '#iskushenie-ne-greh', label: 'Кто привёл Сына в пустыню', level: 2, current: true },
+    { href: '#anatomiya', label: 'Два рождения в одном абзаце', level: 2 },
+    { href: '#vojti-v-iskushenie', label: 'Пока я ещё ничего не сделал', level: 2 },
+    { href: '#primanka-i-kryuchok', label: 'Кому я уже успел сыграть', level: 2 },
+    { href: '#znaj-svoj-sostav', label: 'Когда я решил отказаться', level: 2 },
+    { href: '#ne-tolko-strah', label: 'Что осталось в руке у жены Потифара', level: 2 },
+    { href: '#tverdo-ne-dubinkoy', label: 'Даст ли Бог больше, чем я могу вынести', level: 2 },
+    { href: '#dlya-sebya', label: 'Можно ли покаяться в понедельник', level: 2 },
+    { href: '#vyhod', label: 'Что сказать брату по телефону', level: 2 },
     { href: '#istochniki', label: 'Источники и сверка', level: 2 },
   ],
   hranit: [
@@ -614,3 +617,14 @@ export const HARD_TEXTS_SERIES: SeriesConfig = defineSeriesConfig({
 
 // Регистрируем инстанс в общем реестре движка (lookup по seriesId).
 SERIES_CONFIGS[HARD_TEXTS_SERIES.seriesId] = HARD_TEXTS_SERIES;
+
+/** SITE_CONFIG and both Reader menus share the same section labels and anchors. */
+export function heartPageToc(id: string) {
+  return [
+    { id: 'summary-title-auto', label: 'Коротко' },
+    ...HARD_TEXTS_SERIES.pages[id].partToc.map(({ href, label }) => ({
+      id: href.slice(1),
+      label: sectionLabel(HARD_TEXTS_SERIES, label),
+    })),
+  ];
+}

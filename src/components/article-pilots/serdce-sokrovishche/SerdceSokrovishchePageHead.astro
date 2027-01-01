@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/serdce-i-sokrovishche/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('sokrovishche');
 ---
 
 <meta charset="utf-8">
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -130,21 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'bogatyj-bezumec', label: 'Богатый безумец: не амбары, а пустая душа' },
-      { id: 'koren-ne-dengi', label: 'Корень — не деньги, а любовь к деньгам' },
-      { id: 'dovolstvo-vyuchennoe', label: 'Довольство — не природное, а выученное' },
-      { id: 'osnovanie-prisutstvie', label: 'Основание довольства — присутствие, а не сумма' },
-      { id: 'bednaya-i-bogataya-zhadnost', label: 'Бедная и богатая жадность' },
-      { id: 'hristos-obnishchal', label: 'Христос обнищал, чтобы мы обогатились' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'kak-otlichit', label: 'Как отличить в себе' },
-      { id: 'vyhod', label: 'Выход: сокровище, которого не потребуют обратно' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

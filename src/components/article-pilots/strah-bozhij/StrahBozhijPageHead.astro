@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/strah-bozhij-rabskij-ili-synovnij/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('strah');
 ---
 
 <meta charset="utf-8">
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -130,19 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'dva-straha', label: 'Один приказ, одно обещание — и два страха' },
-      { id: 'gonit-proch', label: 'Страх, который гонит прочь от Бога' },
-      { id: 'vlechet-k-bogu', label: 'Страх, который влечёт к Богу' },
-      { id: 'pochemu-putayut', label: 'Почему их так легко спутать' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'kak-otlichit', label: 'Как отличить в себе' },
-      { id: 'vyhod', label: 'Выход: страх, который исцеляет страх' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

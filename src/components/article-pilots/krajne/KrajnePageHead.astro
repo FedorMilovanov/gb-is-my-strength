@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead extracted from approved legacy head for /articles/krajne-li-isporcheno-serdce/ */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('krajne');
 ---
 
 <meta charset="utf-8">
@@ -274,7 +276,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
   <link rel="preload" as="font" type="font/woff2" href="/fonts/Lora/lora-cyrillic-400.woff2" crossorigin>
 <link rel="stylesheet" href={assetUrl('fonts/fonts.css')}>
 <link href={assetUrl('css/site.css')} rel="stylesheet">
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1778943682,
 
@@ -341,25 +343,7 @@ window.SITE_CONFIG = {
     closeButton: 'Закрыть'
   },
 
-  toc: {
-    items: [
-      { id: 'istoricheskiy-fon',          label: 'I. Исторический фон' },
-      { id: 'greh-vyrezannyy',            label: 'II. Грех, вырезанный в человеке' },
-      { id: 'dva-obraza-doveriya',        label: 'III. Два образа доверия' },
-      { id: 'serdce-istochnik-samoobmana',label: 'IV. Сердце как источник самообмана' },
-      { id: 'otnositsya-li-k-veruyushchemu', label: 'V. Относится ли к верующему?' },
-      { id: 'chto-izmenilos',             label: 'VI. Что изменилось у верующего' },
-      { id: 'kak-greh-stanovitsya-strukturoy', label: 'VII. Как грех становится структурой' },
-      { id: 'kak-nelzya-primenyat',       label: 'VIII. Как нельзя применять' },
-      { id: 'praktika',                   label: 'IX. Практика' },
-      { id: 'velikaya-nadezhda',          label: 'X. Великая надежда' },
-      { id: 'zaklyuchenie',               label: 'Заключение' },
-      { id: 'sec-quiz',                  label: 'Проверь себя' },
-      { id: 'spravka',                   label: 'Часто задаваемые вопросы' },
-      { id: 'istochniki',                label: 'Использованные источники' }
-
-    ]
-  },
+  toc: { items: heartSections },
 
   quiz: {
     questions: [

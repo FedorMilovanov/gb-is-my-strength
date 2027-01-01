@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/serdce-i-yazyk/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('yazyk');
 ---
 
 <meta charset="utf-8">
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -130,22 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'yazyk-forma-serdca', label: 'Язык — слышимая форма сердца' },
-      { id: 'dazhe-prazdnoe-slovo', label: 'Даже праздное слово' },
-      { id: 'malenkij-chlen', label: 'Маленький член, большие пожары' },
-      { id: 'blagoslovenie-i-proklyatie', label: 'Благословение и проклятие из одних уст' },
-      { id: 'ne-lechitsya-vezhlivostyu', label: 'Грех языка не лечится вежливостью' },
-      { id: 'smert-i-zhizn', label: 'Смерть и жизнь — в руке языка' },
-      { id: 'ne-zakryvat-rot-plachushchemu', label: 'Нельзя закрывать рот плачущему' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'kak-otlichit', label: 'Как отличить в себе' },
-      { id: 'vyhod', label: 'Выход: новое сердце учится новому языку' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

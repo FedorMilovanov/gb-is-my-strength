@@ -14,10 +14,10 @@
     "manifestItems": 106,
     "indexedRoutes": 105,
     "scannedSourceFiles": 572,
-    "references": 1518,
-    "occurrences": 3668,
+    "references": 1546,
+    "occurrences": 3706,
     "canonicalTextRecords": 149,
-    "referencesWithoutCanonicalText": 1369,
+    "referencesWithoutCanonicalText": 1397,
     "chapterRanges": 45,
     "manifestOccurrences": 32,
     "kartyHubOccurrences": 1,
@@ -1038,31 +1038,6 @@
           ],
           "sourceOwner": "src/content/articles/sem-tipov-razlichenie-uchiteley.mdx",
           "sourceKind": "mdx-source"
-        }
-      ]
-    },
-    {
-      "id": "bytie:4:7",
-      "bookId": "bytie",
-      "testament": "OT",
-      "key": "4:7",
-      "kind": "verse",
-      "label": "Бытие 4:7",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-iskushenie/",
-          "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "а милость. Источники и сверка Писание: Иак. 1:14–15; Евр. 4:15–16; Мф. 5:28; 26:41; 1 Кор. 10:13; Быт. 4:7; Гал. 6:1. Оригинал и лексика (Иак. 1:14–15): ἐξέλκω (оттаскивать) и δελεάζω (приманивать на наживку — рыболовно-охотничий термин) для «увлекаясь и обольщаяс",
-          "anchor": "istochniki",
-          "raw": "Быт. 4:7",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
         }
       ]
     },
@@ -4266,6 +4241,44 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-dvoynaya-zhizn.mdx",
           "sourceKind": "mdx-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "о сердца и обращении с огнём . Мысли авторов пересказаны. История двух пианистов вымышлена. Об облегчении и скорби. Быт. 39 , 1 Кор. 10:1–33 , Исх. 32:1–6 и 2 Кор. 1:8–11 . О покаянии и помощи Христа.",
+          "anchor": null,
+          "raw": "Быт. 39",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "bytie:39:7–10",
+      "bookId": "bytie",
+      "testament": "OT",
+      "key": "39:7–10",
+      "kind": "verse-range",
+      "label": "Бытие 39:7–10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "всегда есть время подумать, нельзя ли ещё и послужить ближнему там, где тебя искушают. Жена Потифара день за днём домогалась Иосифа. Прочти, чем он ответил ей в первый раз (Быт. 39:7–10). Какое доверие оказал ему господин! Что только он не поручил его заботе! Рассказывая этой женщине, чем он обязан её мужу, Иосиф доходит до причины, по которой не может её…",
+          "anchor": "ne-tolko-strah",
+          "raw": "Быт. 39:7–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -4772,6 +4785,32 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "ь Его. Ответ Иисуса опять взят из Второзакония. Моисей напомнил Израилю о дне, когда за недостатком воды люди потребовали ответа, есть ли среди них Господь (Мф. 4:5–7, Втор. 6:16, Исх. 17:1–7). В одном случае я прошу Отца дать мне то, в чём нуждаюсь. В другом берусь назначить Ему испытание, по исходу которого решу, достоин ли Он моего доверия. Зачем тогда…",
+          "anchor": null,
+          "raw": "Исх. 17:1–7",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Слова Моисея в Втор. 8:2–3 и Втор. 6:16 . О Массе и Мериве см. Исх. 17:1–7 . Греческий текст с подстрочником для сопоставления глаголов в Иак. 1:15 и Иак. 1:18 .",
+          "anchor": "istochniki",
+          "raw": "Исх. 17:1–7",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
           "context": "и гласа Его» (Пс. 94:7). Как раз перед этими людьми встаёт память о Мериве. Там, когда у народа не было воды, отцы поставили под вопрос самое присутствие Господа среди них (Исх. 17:1–7). Можно петь о Его присутствии и быть в той же опасности, что и в безводном месте. Послание к Евреям ещё раз даёт услышать псалом. Прислушайся, как он введён. «Как говорит…",
@@ -5052,6 +5091,44 @@
       ]
     },
     {
+      "id": "ishod:20:17",
+      "bookId": "ishod",
+      "testament": "OT",
+      "key": "20:17",
+      "kind": "verse",
+      "label": "Исход 20:17",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Иак. 1:18 . О желании и поступке. Рим. 7:7–8 , Исх. 20:17 и Притч. 24:17–18 . Жан Кальвин, толкование Иак. 1:13–15 , рассуждение о рождении греха в стихе 15.",
+          "anchor": "istochniki",
+          "raw": "Исх. 20:17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "ещь из его дома не пропала. Где же заповедь нашла вора? Достаточно было Богу заговорить со мной о том, чего я хочу, и выяснилось, что добро моего ближнего давно не даёт мне покоя (Исх. 20:17). В толковании Иак. 1:15 Жан Кальвин принимает всерьёз порядок, в котором Иаков называет похоть и грех. Он понимает под рождённым грехом определённое дело, в котором…",
+          "anchor": "vojti-v-iskushenie",
+          "raw": "Исх. 20:17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "ishod:20:24",
       "bookId": "ishod",
       "testament": "OT",
@@ -5166,6 +5243,44 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/sovest/SovestBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "ishod:32:1–6",
+      "bookId": "ishod",
+      "testament": "OT",
+      "key": "32:1–6",
+      "kind": "verse-range",
+      "label": "Исход 32:1–6",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Об облегчении и скорби. Быт. 39 , 1 Кор. 10:1–33 , Исх. 32:1–6 и 2 Кор. 1:8–11 . О покаянии и помощи Христа. Деян. 5:29–32 , Мк. 6:17–28",
+          "anchor": null,
+          "raw": "Исх. 32:1–6",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "христианам, сидевшим за столом в Коринфе? Павел напоминает о людях, которые сели есть и пить и встали играть. Вспомни, что в тот день стояло перед ними, кому они принесли жертвы (Исх. 32:1–6). Сразу после обещания об облегчении Павел просит своих возлюбленных бежать от идолослужения. Ещё несколько строк, и перед нами трапеза Господня и трапеза бесовская.…",
+          "anchor": null,
+          "raw": "Исх. 32:1–6",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -6755,6 +6870,44 @@
       ]
     },
     {
+      "id": "vtorozakonie:6:16",
+      "bookId": "vtorozakonie",
+      "testament": "OT",
+      "key": "6:16",
+      "kind": "verse",
+      "label": "Второзаконие 6:16",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "едано хранить Его. Ответ Иисуса опять взят из Второзакония. Моисей напомнил Израилю о дне, когда за недостатком воды люди потребовали ответа, есть ли среди них Господь (Мф. 4:5–7, Втор. 6:16, Исх. 17:1–7). В одном случае я прошу Отца дать мне то, в чём нуждаюсь. В другом берусь назначить Ему испытание, по исходу которого решу, достоин ли Он моего доверия.…",
+          "anchor": null,
+          "raw": "Втор. 6:16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Мф. 4:1–11 и Мф. 6:9–13 . Слова Моисея в Втор. 8:2–3 и Втор. 6:16 . О Массе и Мериве см. Исх. 17:1–7 . Греческий текст с подстрочником для сопоставления глаголов в Иак. 1:15 и",
+          "anchor": "istochniki",
+          "raw": "Втор. 6:16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "vtorozakonie:6:20–25",
       "bookId": "vtorozakonie",
       "testament": "OT",
@@ -6885,6 +7038,44 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-ot-very-iuda-evreyam-6.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "vtorozakonie:8:2–3",
+      "bookId": "vtorozakonie",
+      "testament": "OT",
+      "key": "8:2–3",
+      "kind": "verse-range",
+      "label": "Второзаконие 8:2–3",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "ь весь путь, которым Господь вёл его сорок лет. Господь смирял Свой народ, испытывал его, дал ему изголодаться и накормил его манной. Так народ должен был узнать, чем жив человек (Втор. 8:2–3). Строка о том, что человек живёт не одним хлебом, взята из рассказа о том, как Бог кормил голодных. Я мог бы сказать, что верю в заботу Отца, и поставить Ему одно у…",
+          "anchor": null,
+          "raw": "Втор. 8:2–3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Мф. 3:13–17 , Мф. 4:1–11 и Мф. 6:9–13 . Слова Моисея в Втор. 8:2–3 и Втор. 6:16 . О Массе и Мериве см. Исх. 17:1–7 . Греческий текст с подстрочником для сопоставления глаголов в",
+          "anchor": "istochniki",
+          "raw": "Втор. 8:2–3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -15280,6 +15471,44 @@
       ]
     },
     {
+      "id": "pritchi:24:17–18",
+      "bookId": "pritchi",
+      "testament": "OT",
+      "key": "24:17–18",
+      "kind": "verse-range",
+      "label": "Притчи 24:17–18",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "ибудь фразу. Особенно если каждую минуту приходится проверять, забыл ли я её. А о моей радости есть очень простое слово. Господь запретил мне радоваться падению даже врага (Притч. 24:17–18). Когда же я успел записать во враги брата, вместе с которым мы столько раз пели одному Господу? Кому я уже успел сыграть Вечер идёт. Я сижу за инструментом, на пюпитре…",
+          "anchor": null,
+          "raw": "Притч. 24:17–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "О желании и поступке. Рим. 7:7–8 , Исх. 20:17 и Притч. 24:17–18 . Жан Кальвин, толкование Иак. 1:13–15 , рассуждение о рождении греха в стихе 15. Второе Лондонское баптистское исповедание,",
+          "anchor": "istochniki",
+          "raw": "Притч. 24:17–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "pritchi:24:23",
       "bookId": "pritchi",
       "testament": "OT",
@@ -23604,6 +23833,106 @@
       ]
     },
     {
+      "id": "matfeya:3:13–17",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "3:13–17",
+      "kind": "verse-range",
+      "label": "Матфея 3:13–17",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "ники и сверка Искушение и испытание. Синодальный перевод. Иак. 1:2–5, 12–25 , Мф. 3:13–17 , Мф. 4:1–11 и Мф. 6:9–13 . Слова Моисея в Втор. 8:2–3 и Вт",
+          "anchor": "istochniki",
+          "raw": "Мф. 3:13–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:4:1",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "4:1",
+      "kind": "verse",
+      "label": "Матфея 4:1",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "если помнишь первую строку четвёртой главы Матфея. Кто привёл Иисуса в пустыню? Дух. Для чего? Для искушения от диавола. Евангелист успел назвать обоих в одном предложении (Мф. 4:1). А чего хочет от Сына каждый из них, мы узнаём, когда после сорока дней поста Иисус взалкал. Хлеб. Вот чего хочет голодный человек. Через две главы у Матфея Иисус Сам научит С…",
+          "anchor": "iskushenie-ne-greh",
+          "raw": "Мф. 4:1",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:4:1–11",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "4:1–11",
+      "kind": "verse-range",
+      "label": "Матфея 4:1–11",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Синодальный перевод. Иак. 1:2–5, 12–25 , Мф. 3:13–17 , Мф. 4:1–11 и Мф. 6:9–13 . Слова Моисея в Втор. 8:2–3 и Втор. 6:16 . О Массе и Мериве см.",
+          "anchor": "istochniki",
+          "raw": "Мф. 4:1–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:4:3",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "4:3",
+      "kind": "verse",
+      "label": "Матфея 4:3",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "ад Иисусом прозвучал голос с небес. Отец назвал Его Своим возлюбленным Сыном. Теперь к Нему обращается другой голос. «Если Ты Сын Божий, скажи, чтобы камни сии сделались хлебами» (Мф. 4:3). Тот же самый Сын. И какая разница, кого Он послушает! Почему Иисус отвечает словами Моисея? Открой место, откуда они взяты. Моисей просит Израиль вспомнить весь путь,…",
+          "anchor": "iskushenie-ne-greh",
+          "raw": "Мф. 4:3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "matfeya:4:4",
       "bookId": "matfeya",
       "testament": "NT",
@@ -23637,6 +23966,56 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:4:5–7",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "4:5–7",
+      "kind": "verse-range",
+      "label": "Матфея 4:5–7",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "гелам заповедано хранить Его. Ответ Иисуса опять взят из Второзакония. Моисей напомнил Израилю о дне, когда за недостатком воды люди потребовали ответа, есть ли среди них Господь (Мф. 4:5–7, Втор. 6:16, Исх. 17:1–7). В одном случае я прошу Отца дать мне то, в чём нуждаюсь. В другом берусь назначить Ему испытание, по исходу которого решу, достоин ли Он мое…",
+          "anchor": null,
+          "raw": "Мф. 4:5–7",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:4:8–10",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "4:8–10",
+      "kind": "verse-range",
+      "label": "Матфея 4:8–10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "ил. Сам же факт, что я могу повторить предложение искусителя и содрогаюсь от него, ещё не говорит, что я этого захотел. Христос слышал от диавола даже предложение поклониться ему (Мф. 4:8–10). В Сыне Божием не было ни тени согласия с ним. Если к тебе во время молитвы опять пришли страшные слова, которых ты не хочешь, я не возьмусь по их непристойности или…",
+          "anchor": null,
+          "raw": "Мф. 4:8–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -25833,32 +26212,6 @@
       "canonicalSource": null,
       "occurrences": [
         {
-          "url": "/articles/serdce-i-iskushenie/",
-          "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "омощью», там ждёт не приговор, а милость. Источники и сверка Писание: Иак. 1:14–15; Евр. 4:15–16; Мф. 5:28; 26:41; 1 Кор. 10:13; Быт. 4:7; Гал. 6:1. Оригинал и лексика (Иак. 1:14–15): ἐξέλκω (оттаскивать) и δελεάζω (приманивать на наживку — рыболовно-охотничий тер",
-          "anchor": "istochniki",
-          "raw": "Мф. 5:28",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-iskushenie/",
-          "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "». Это обратная, усыпляющая ложь. Согласие воли — уже грех, даже без поступка: «всякий, кто смотрит на женщину с вожделением, уже прелюбодействовал с нею в сердце своём» (Мф. 5:28). Вина не ждёт внешнего действия; она углубляется уже там, где воля обняла предложение. Третья — сказать: «сатана заставил». Это стирает сердце из картины. Враг умеет уговариват…",
-          "anchor": "tverdo-ne-dubinkoy",
-          "raw": "Мф. 5:28",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/nagornaya/chast-5/",
           "title": "Закон, Евангелие и Нагорная проповедь — итог серии",
           "context": "од: проповедь не грозит, а направляет. Пример 2: Вожделение (Мф 5:28) Молодой христианин вспоминает слова Иисуса о похотливом взгляде. Он понимает, что не может полностью контролировать первую вспышку искушения, но может контролировать, п",
@@ -26377,6 +26730,32 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "когда после сорока дней поста Иисус взалкал. Хлеб. Вот чего хочет голодный человек. Через две главы у Матфея Иисус Сам научит Своих учеников ежедневно просить об этом Отца (Мф. 6:9–13). Если бы мы предположили, что для верности Богу Сыну надлежало прежде всего перестать хотеть хлеба, мы бы так и не узнали, с чем подошёл к Нему искуситель. В конце третьей…",
+          "anchor": "iskushenie-ne-greh",
+          "raw": "Мф. 6:9–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Иак. 1:2–5, 12–25 , Мф. 3:13–17 , Мф. 4:1–11 и Мф. 6:9–13 . Слова Моисея в Втор. 8:2–3 и Втор. 6:16 . О Массе и Мериве см. Исх. 17:1–7 . Греческий текст с",
+          "anchor": "istochniki",
+          "raw": "Мф. 6:9–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
         {
           "url": "/nagornaya/chast-1/",
           "title": "Два текста, один Иисус — Нагорная проповедь, часть I",
@@ -30205,7 +30584,7 @@
         {
           "url": "/articles/serdce-i-iskushenie/",
           "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "оригиналы приведены для сверки. Первоисточники (тезис и структура; прямые цитаты не приводятся без сверки локатора): John Owen, Of Temptation (на Мф. 26:41) — различение «быть искушаемым» и «войти в искушение», знание собственного склада, разъединение сердца и повода, любовь Христа против страха; John Flavel, Keeping the Heart — анатомия первых движений и…",
+          "context": "«О хранении сердца», с. 30 файла , пять наблюдений о том, как созревает искушение. Джон Оуэн, «Об искушении», на Мф. 26:41 . См. главу II о том, что значит впасть в искушение , главу IV о желании по",
           "anchor": null,
           "raw": "Мф. 26:41",
           "topics": [
@@ -30218,8 +30597,8 @@
         {
           "url": "/articles/serdce-i-iskushenie/",
           "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "лее грозным. Оуэн строит это на предупреждении Христа спящим ученикам: Бодрствуйте и молитесь, чтобы не впасть в искушение: дух бодр, плоть же немощна (Мф. 26:41). Отсюда первая опасность — самоуверенность. Пётр не хотел отречься от Христа; он громко обещал верность — и не бодрствовал там, где обещание должно было стать молитвой. Оуэн трезво замечает: выс…",
-          "anchor": "vojti-v-iskushenie",
+          "context": "дно ли Господу моё желание, и принялся подыскивать благочестивый способ получить своё. В словах Христа о том, что надо бодрствовать и молиться, чтобы не впасть в искушение (Мф. 26:41), Оуэн слышит предупреждение об особой опасности. Он представляет себе путника, угодившего в ловушку. Можно запутаться в сети и всё ещё горячо молиться об избавлении. Само за…",
+          "anchor": null,
           "raw": "Мф. 26:41",
           "topics": [
             "Богословие",
@@ -30831,6 +31210,44 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-ot-very-iuda-evreyam-6.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "marka:6:17–28",
+      "bookId": "marka",
+      "testament": "NT",
+      "key": "6:17–28",
+      "kind": "verse-range",
+      "label": "Марка 6:17–28",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "2 Кор. 1:8–11 . О покаянии и помощи Христа. Деян. 5:29–32 , Мк. 6:17–28 , 2 Кор. 7:8–11 , 1 Ин. 1:5–10 , 1 Ин. 2:1–2 , Евр. 2:14–18",
+          "anchor": null,
+          "raw": "Мк. 6:17–28",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Когда в разгар пира дочь Иродиады попросила у него голову Иоанна, царь опечалился. У Марка тут же сказано, чьё присутствие и какие собственные слова помешали ему ответить отказом (Мк. 6:17–28). Отказать ей значило бы нарушить данную при гостях клятву. А узник, которого царь слушал с удовольствием, был убит. Было бы жестоко сказать христианину, который мно…",
+          "anchor": null,
+          "raw": "Мк. 6:17–28",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -38404,6 +38821,56 @@
       ]
     },
     {
+      "id": "deyaniya:5:29–32",
+      "bookId": "deyaniya",
+      "testament": "NT",
+      "key": "5:29–32",
+      "kind": "verse-range",
+      "label": "Деяния 5:29–32",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Исх. 32:1–6 и 2 Кор. 1:8–11 . О покаянии и помощи Христа. Деян. 5:29–32 , Мк. 6:17–28 , 2 Кор. 7:8–11 , 1 Ин. 1:5–10 , 1 Ин. 2:1–2",
+          "anchor": null,
+          "raw": "Деян. 5:29–32",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "deyaniya:5:31",
+      "bookId": "deyaniya",
+      "testament": "NT",
+      "key": "5:31",
+      "kind": "verse",
+      "label": "Деяния 5:31",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "что есть у меня в моём грехе, я хочу за собой сохранить? Брукс напоминает о проповеди Петра перед синедрионом. Возвышенный Богом Спаситель даёт Израилю покаяние и прощение грехов (Деян. 5:31). Как же я распорядился одним из даров Христа, назначив час, в который Он должен его мне дать! В «Исповеди» Августин вспоминает, как в молодости просил у Бога целомуд…",
+          "anchor": "dlya-sebya",
+          "raw": "Деян. 5:31",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "deyaniya:6",
       "bookId": "deyaniya",
       "testament": "NT",
@@ -43417,7 +43884,7 @@
         {
           "url": "/articles/skrytye-idoly-serdca/",
           "title": "Скрытые идолы сердца: чему мы поклоняемся, не замечая",
-          "context": "Богословие · 45 мин Римлянам 7: верующий, неверующий или человек под законом? Ред.: Фёдор Милованов · 2026",
+          "context": "Богословие · мин Римлянам 7: верующий, неверующий или человек под законом? Ред.: Фёдор Милованов · 2026",
           "anchor": null,
           "raw": "Римлянам 7",
           "topics": [
@@ -43430,7 +43897,7 @@
         {
           "url": "/articles/svoboda-vo-hriste/",
           "title": "Свобода во Христе: почему освобождённые ещё воюют",
-          "context": "Богословие · 45 мин Римлянам 7: верующий, неверующий или человек под законом? Ред.: Фёдор Милованов · 2026",
+          "context": "Богословие · мин Римлянам 7: верующий, неверующий или человек под законом? Ред.: Фёдор Милованов · 2026",
           "anchor": null,
           "raw": "Римлянам 7",
           "topics": [
@@ -43688,6 +44155,44 @@
             "TMSJ"
           ],
           "sourceOwner": "src/components/article-pilots/rimlyanam7/Rimlyanam7Body.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:7:7–8",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "7:7–8",
+      "kind": "verse-range",
+      "label": "Римлянам 7:7–8",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Иак. 1:15 и Иак. 1:18 . О желании и поступке. Рим. 7:7–8 , Исх. 20:17 и Притч. 24:17–18 . Жан Кальвин, толкование Иак. 1",
+          "anchor": "istochniki",
+          "raw": "Рим. 7:7–8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "ко думать о чужой беде. Обратимся к заповеди, по которой Павел узнал свой грех. Он выбирает из десяти ту, которую легче всего исполнить в глазах всех соседей. «Не пожелай» (Рим. 7:7–8). У соседа по-прежнему его дом. Ни одна вещь из его дома не пропала. Где же заповедь нашла вора? Достаточно было Богу заговорить со мной о том, чего я хочу, и выяснилось, чт…",
+          "anchor": "vojti-v-iskushenie",
+          "raw": "Рим. 7:7–8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -50283,6 +50788,56 @@
       ]
     },
     {
+      "id": "1korinfyanam:10:1–33",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "10:1–33",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 10:1–33",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "есказаны. История двух пианистов вымышлена. Об облегчении и скорби. Быт. 39 , 1 Кор. 10:1–33 , Исх. 32:1–6 и 2 Кор. 1:8–11 . О покаянии и помощи Христа. Деян. 5:29–32",
+          "anchor": null,
+          "raw": "1 Кор. 10:1–33",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:10:1–5",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "10:1–5",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 10:1–5",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "шли через море, все ели одну духовную пищу. Пять раз в первых четырёх стихах повторяется слово «все». И вот в пятом стихе мы узнаём, что с большинством из них случилось в пустыне (1 Кор. 10:1–5). Какое это имело отношение к христианам, сидевшим за столом в Коринфе? Павел напоминает о людях, которые сели есть и пить и встали играть. Вспомни, что в тот день…",
+          "anchor": "tverdo-ne-dubinkoy",
+          "raw": "1 Кор. 10:1–5",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1korinfyanam:10:6",
       "bookId": "1korinfyanam",
       "testament": "NT",
@@ -50323,21 +50878,8 @@
         {
           "url": "/articles/serdce-i-iskushenie/",
           "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "не приговор, а милость. Источники и сверка Писание: Иак. 1:14–15; Евр. 4:15–16; Мф. 5:28; 26:41; 1 Кор. 10:13; Быт. 4:7; Гал. 6:1. Оригинал и лексика (Иак. 1:14–15): ἐξέλκω (оттаскивать) и δελεάζω (приманивать на наживку — рыболовно-охотничий термин) для «увлекаясь и",
-          "anchor": "istochniki",
-          "raw": "1 Кор. 10:13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-iskushenie/",
-          "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "ложь. Против первой лжи стоит обещание: «верен Бог, Который не попустит вам быть искушаемыми сверх сил, но при искушении даст и облегчение, так чтобы вы могли перенести» (1 Кор. 10:13) — выход есть всегда, и он не в грехе. Против второй лжи стоит Сам искушённый и победивший Христос: именно потому, что Он «искушён во всём», Он может «сострадать нам в немощ…",
-          "anchor": "vyhod",
+          "context": "чём они могут рассчитывать на меня. Даст ли Бог больше, чем я могу вынести «Верен Бог, Который не попустит вам быть искушаемыми сверх сил» (1 Кор. 10:13). А ведь я слышал, как этими словами утешают человека, у которого умер ребёнок. У тебя, значит, достаточно сил вынести и это, иначе бы Бог не допустил. Как тяжело должно быть отцу после такого утешения ск…",
+          "anchor": "tverdo-ne-dubinkoy",
           "raw": "1 Кор. 10:13",
           "topics": [
             "Богословие",
@@ -50369,6 +50911,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:10:14–22",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "10:14–22",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 10:14–22",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "нии Павел просит своих возлюбленных бежать от идолослужения. Ещё несколько строк, и перед нами трапеза Господня и трапеза бесовская. Участвовать в обеих Павел считает невозможным (1 Кор. 10:14–22). Пожалуй, я хотел бы узнать от Павла, как Бог поможет мне остаться за обоими столами и не согрешить. От одного из них пора встать. Только не спеши отсюда уходит…",
+          "anchor": null,
+          "raw": "1 Кор. 10:14–22",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -51424,6 +51991,56 @@
       ]
     },
     {
+      "id": "2korinfyanam:1:8",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "1:8",
+      "kind": "verse",
+      "label": "2 Коринфянам 1:8",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "им самому Павлу рассказать тем же коринфянам, сколько у него осталось сил во время скорби в Асии. «Мы отягчены были чрезмерно и сверх силы, так что не надеялись остаться в живых» (2 Кор. 1:8). Дальше он расскажет, на Кого научился тогда надеяться. На Бога, воскрешающего мёртвых. И тут же скажет, как много для него и его спутников значат молитвы коринфян (…",
+          "anchor": "tverdo-ne-dubinkoy",
+          "raw": "2 Кор. 1:8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "2korinfyanam:1:8–11",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "1:8–11",
+      "kind": "verse-range",
+      "label": "2 Коринфянам 1:8–11",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Быт. 39 , 1 Кор. 10:1–33 , Исх. 32:1–6 и 2 Кор. 1:8–11 . О покаянии и помощи Христа. Деян. 5:29–32 , Мк. 6:17–28 , 2 Кор. 7:8–11",
+          "anchor": null,
+          "raw": "2 Кор. 1:8–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "2korinfyanam:1:8–9",
       "bookId": "2korinfyanam",
       "testament": "NT",
@@ -52454,6 +53071,32 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "каянии и помощи Христа. Деян. 5:29–32 , Мк. 6:17–28 , 2 Кор. 7:8–11 , 1 Ин. 1:5–10 , 1 Ин. 2:1–2 , Евр. 2:14–18 и Евр. 4:12–16",
+          "anchor": null,
+          "raw": "2 Кор. 7:8–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "л, обрадованный вестями из Коринфа, объяснил, чему именно он обрадовался. Их печаль привела к покаянию. И он перечисляет, сколько в них появилось усердия и желания исправить дело (2 Кор. 7:8–11). Что сказать брату по телефону А если уже понедельник? Я дождался, пока наш певец заговорил со мной, дал ему понять, как мне было тяжело с тех пор, как у нас смен…",
+          "anchor": null,
+          "raw": "2 Кор. 7:8–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
           "title": "Взрослый ребёнок ушёл: контакт, ожидание, покаяние и возвращение",
           "context": "одной. --- Источники и сверка Писание Основные тексты: Лк. 15:1–32; Мк. 7:9–13; 1 Тим. 5:4, 8; Рим. 12:9–21; Иак. 5:19–20; 2 Тим. 2:23–26; Притч. 9:7–9; 23:9; 26:4–5; 2 Кор. 7:8–11; Притч. 28:13; 2 Кор. 2:5–11; Притч. 17:25; Рим. 9:1–3; 10:1; Пс. 118:136; Мф. 10:37; 2 Цар. 18:33–19:8; 4 Цар. 17:7–23; 2 Пар. 36:15–21; Ос. 11:1–11; Ос. 2:6–23; Лк. 19:1–10.…",
@@ -53294,7 +53937,7 @@
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "ельзя обращаться с ним как с делом, касающимся только двух братьев. Не всякое различие такого рода нам легко провести. В Антиохии, однако, достаточно посмотреть на обеденный стол (Гал. 2:11–14). Пока в город не пришли определённые люди, Пётр ел с христианами из язычников. Потом, из опасения перед обрезанными, начал сторониться их. Другие последовали его п…",
+          "context": "Мф. 4:21 . Обличение и утешение. Мф. 18:1–22 , Гал. 2:11–14 , 1 Тим. 5:19–21 , 2 Кор. 1:24 и 2 Кор. 2:4–11 . Джон Оуэн и Жан Кальвин.",
           "anchor": null,
           "raw": "Гал. 2:11–14",
           "topics": [
@@ -53307,7 +53950,7 @@
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "Мф. 4:21 . Обличение и утешение. Мф. 18:1–22 , Гал. 2:11–14 , 1 Тим. 5:19–21 , 2 Кор. 1:24 и 2 Кор. 2:4–11 . Джон Оуэн и Жан Кальвин.",
+          "context": "ратьев ещё не устранит соблазна, который разошёлся по всему городу. Не всякое различие такого рода нам легко провести. В Антиохии, однако, достаточно посмотреть на обеденный стол (Гал. 2:11–14). Пока в город не пришли определённые люди, Пётр ел с христианами из язычников. Потом, из опасения перед обрезанными, начал сторониться их. Другие последовали его п…",
           "anchor": null,
           "raw": "Гал. 2:11–14",
           "topics": [
@@ -54537,19 +55180,6 @@
           "sourceKind": "mdx-source"
         },
         {
-          "url": "/articles/serdce-i-iskushenie/",
-          "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "Источники и сверка Писание: Иак. 1:14–15; Евр. 4:15–16; Мф. 5:28; 26:41; 1 Кор. 10:13; Быт. 4:7; Гал. 6:1. Оригинал и лексика (Иак. 1:14–15): ἐξέλκω (оттаскивать) и δελεάζω (приманивать на наживку — рыболовно-охотничий термин) для «увлекаясь и обольщаясь»; затем",
-          "anchor": "istochniki",
-          "raw": "Гал. 6:1",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
           "context": "Иак. 2:15–17 и 1 Фес. 5:11–15 . Греческий текст с подстрочником в Гал. 6:1 и Мф. 4:21 . Обличение и утешение. Мф. 18:1–22 , Г",
@@ -54739,7 +55369,7 @@
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "ждый день». О том, почему сравнение себя с ближним бесполезно перед Богом, см. комментарий Кальвина к Гал. 6:1–5 , особенно к стиху 5. Бенджамин Кич. «Слава истинной церкви и её дисциплина» , раздел",
+          "context": "ждый день». О том, почему сравнение себя с ближним бесполезно перед Богом, см. комментарий Кальвина к Гал. 6:1–5 , особенно к стиху 5. Бенджамин Кич. «Слава истинной церкви и её дисциплина» , разд",
           "anchor": null,
           "raw": "Гал. 6:1–5",
           "topics": [
@@ -64113,6 +64743,56 @@
       ]
     },
     {
+      "id": "evreyam:2:14–18",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "2:14–18",
+      "kind": "verse-range",
+      "label": "Евреям 2:14–18",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "2 Кор. 7:8–11 , 1 Ин. 1:5–10 , 1 Ин. 2:1–2 , Евр. 2:14–18 и Евр. 4:12–16 . Томас Брукс, «Драгоценные средства против козней сатаны» , шестая уловка и",
+          "anchor": null,
+          "raw": "Евр. 2:14–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "evreyam:2:17–18",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "2:17–18",
+      "kind": "verse-range",
+      "label": "Евреям 2:17–18",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "ни до воскресенья вполне достаточно, чтобы помолиться. Меня очень утешает одно слово о Сыне Божием из Послания к Евреям. Что Он Сам испытал, когда был искушаем? Он страдал (Евр. 2:17–18). Я знаю по себе, как можно прекратить мучительное сопротивление, просто уступив. Он остался верен Отцу до конца. Иисусу, Который в пустыне взалкал и остался без греха, я…",
+          "anchor": null,
+          "raw": "Евр. 2:17–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "evreyam:3",
       "bookId": "evreyam",
       "testament": "NT",
@@ -65055,6 +65735,31 @@
       ]
     },
     {
+      "id": "evreyam:4:12–16",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "4:12–16",
+      "kind": "verse-range",
+      "label": "Евреям 4:12–16",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "1 Ин. 1:5–10 , 1 Ин. 2:1–2 , Евр. 2:14–18 и Евр. 4:12–16 . Томас Брукс, «Драгоценные средства против козней сатаны» , шестая уловка и первые два ответа на неё. Августин,",
+          "anchor": null,
+          "raw": "Евр. 4:12–16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "evreyam:4:14–16",
       "bookId": "evreyam",
       "testament": "NT",
@@ -65075,6 +65780,19 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "усу, Который в пустыне взалкал и остался без греха, я могу рассказать о своей немощи, пока меня ещё искушают. За своевременной помощью Сам Господь зовёт меня к престолу благодати (Евр. 4:14–16). Я беру телефон. Как там рука? Что сказали? Тебя завтра подвезти? И вот о чём я хочу попросить Господа, пока жду ответа. Дай мне, Отче, ещё раз услышать, как поёт…",
+          "anchor": null,
+          "raw": "Евр. 4:14–16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -65129,32 +65847,6 @@
           "sourceKind": "astro-source"
         },
         {
-          "url": "/articles/serdce-i-iskushenie/",
-          "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "ние — ещё не грех Начать нужно с того, что снимает ложную вину. Быть искушаемым — не значит согрешить. Христос был искушаем — «подобно нам, искушён во всём, кроме греха» (Евр. 4:15), — и остался безгрешен. Значит, само присутствие искушения не пятнает; иначе пришлось бы обвинить и Безгрешного. Многие нежные души носят тяжесть, которую Писание на них не кл…",
-          "anchor": "iskushenie-ne-greh",
-          "raw": "Евр. 4:15",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-iskushenie/",
-          "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "Искушение — ещё не грех. Сам Христос был «искушён во всём, кроме греха» (Евр. 4:15). Быть искушаемым и согрешить — не одно и то же, и путать их — значит мучить совесть там, где нет вины.",
-          "anchor": "summary-title-auto",
-          "raw": "Евр. 4:15",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
           "context": "доктрина, а Лицо. Христос — не только суверенный Управитель истории, но и «Первосвященник, могущий сострадать нам в немощах наших», Который Сам был «искушён во всём, кроме греха» (Евр. 4:15). Он не смотрит на страдающего с недосягаемой высоты, а прошёл через слёзы, оставленность и крест. Поэтому к Нему можно приступать «с дерзновением... чтобы получить ми…",
@@ -65179,32 +65871,6 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
-        {
-          "url": "/articles/serdce-i-iskushenie/",
-          "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "аговременной помощью», там ждёт не приговор, а милость. Источники и сверка Писание: Иак. 1:14–15; Евр. 4:15–16; Мф. 5:28; 26:41; 1 Кор. 10:13; Быт. 4:7; Гал. 6:1. Оригинал и лексика (Иак. 1:14–15): ἐξέλκω (оттаскивать) и δελεάζω (приманивать на наживку — рыболовно-охо",
-          "anchor": "istochniki",
-          "raw": "Евр. 4:15–16",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-iskushenie/",
-          "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "ет «сострадать нам в немощах наших», — а потому нам сказано «приступать с дерзновением к престолу благодати, чтобы получить милость и обрести благодать для благовременной помощи» (Евр. 4:15–16). Не бежать от Него в стыде, а бежать к Нему за помощью — вовремя, пока камень ещё наверху. И потому, если ты узнал в этом описании свою борьбу — саму эту борьбу ст…",
-          "anchor": "vyhod",
-          "raw": "Евр. 4:15–16",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        },
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
@@ -67746,9 +68412,9 @@
         {
           "url": "/articles/serdce-i-iskushenie/",
           "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "ete Armour — грех под видом облегчения; Richard Gilpin, Demonologia Sacra — искушение «под видом основания» и «по адресу»; Richard Capel, Tentations — линия Иакова 1; William Bridge, A Lifting Up for the Downcast — искушение как повод к унынию после греха. Все библейские цитаты — по Синодальному переводу; иноязычные названия трудов даны как идентификатор…",
-          "anchor": null,
-          "raw": "Иакова 1",
+          "context": "Грех рождает смерть. Кого и каким словом родил Отец? Прочитаем Иак. 1 до конца абзаца. О чём говорит настойчивость нежеланной мысли и в чём мне кая",
+          "anchor": "summary-title-auto",
+          "raw": "Иак. 1",
           "topics": [
             "Богословие",
             "сердце"
@@ -67819,6 +68485,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "ратьям принимать с великой радостью различные искушения, в которые они впадают. Через несколько строк запрещает человеку, оказавшемуся в искушении, говорить, что его искушает Бог (Иак. 1:2–4, 12–13). Ещё труднее понять это, если помнишь первую строку четвёртой главы Матфея. Кто привёл Иисуса в пустыню? Дух. Для чего? Для искушения от диавола. Евангелист у…",
+          "anchor": "iskushenie-ne-greh",
+          "raw": "Иак. 1:2–4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
           "context": "Автор-редактор: Фёдор Милованов 12 июля 2026 ⏱ 28 мин Богословие Иак 1:2–4 Эта статья — о тьме, которая приходит снаружи : о потере, болезни, ударе, несправедливости. О тьме, которая поднимается изнутри без видимой причины — об унынии и меланхолии, —",
@@ -67860,6 +68539,31 @@
       ]
     },
     {
+      "id": "iakova:1:2–5",
+      "bookId": "iakova",
+      "testament": "NT",
+      "key": "1:2–5",
+      "kind": "verse-range",
+      "label": "Иакова 1:2–5",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Источники и сверка Искушение и испытание. Синодальный перевод. Иак. 1:2–5, 12–25 , Мф. 3:13–17 , Мф. 4:1–11 и Мф. 6:9–13 . Слова Моисея в",
+          "anchor": "istochniki",
+          "raw": "Иак. 1:2–5",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "iakova:1:3",
       "bookId": "iakova",
       "testament": "NT",
@@ -67880,6 +68584,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iakova:1:5",
+      "bookId": "iakova",
+      "testament": "NT",
+      "key": "1:5",
+      "kind": "verse",
+      "label": "Иакова 1:5",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "и сегодня она всё-таки пришла? Иаков обращается к людям, которые в ней уже оказались. У них есть о чём просить и теперь. Им понадобится мудрость, и Бог даёт её щедро, без упрёков (Иак. 1:5). Какое облегчение для человека, которому особенно стыдно признаться, до чего он растерялся. Два рождения в одном абзаце Вернёмся к Иакову. Что он обещал человеку, кото…",
+          "anchor": null,
+          "raw": "Иак. 1:5",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -68003,6 +68732,31 @@
       ]
     },
     {
+      "id": "iakova:1:13–15",
+      "bookId": "iakova",
+      "testament": "NT",
+      "key": "1:13–15",
+      "kind": "verse-range",
+      "label": "Иакова 1:13–15",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Исх. 20:17 и Притч. 24:17–18 . Жан Кальвин, толкование Иак. 1:13–15 , рассуждение о рождении греха в стихе 15. Второе Лондонское баптистское исповедание, гл. 6, §§ 4–5 , о греховной природе и её проявлениях.",
+          "anchor": "istochniki",
+          "raw": "Иак. 1:13–15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "iakova:1:14",
       "bookId": "iakova",
       "testament": "NT",
@@ -68015,7 +68769,7 @@
         {
           "url": "/articles/serdce-i-iskushenie/",
           "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "Автор-редактор: Фёдор Милованов 11 июля 2026 ⏱ 26 мин Богословие Иак 1:14 Предыдущая статья — «Как меняется сердце» — говорила о том, как сердце обновляется. Эта — о защите: как грех пытается войти обратно. Знать анатомию иску",
+          "context": "Автор-редактор: Фёдор Милованов 11 июля 2026 ⏱ 20 мин Богословие Иак 1:14 В субботу утром я узнал, что у нашего пианиста заболела рука. К вечеру позвонили мне. — Сможешь сыграть в воскресенье? Я охотно согласился. Только когда положил трубку, сообразил,",
           "anchor": null,
           "raw": "Иак 1:14",
           "topics": [
@@ -68028,7 +68782,7 @@
         {
           "url": "/articles/serdce-i-iskushenie/",
           "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "ёдор Милованов 26 Богословие Иак 1:14 Серия «Тайны человеческого сердца» · Глава III · Перелом и перемена",
+          "context": "ёдор Милованов 20 Богословие Иак 1:14",
           "anchor": "main-content",
           "raw": "Иак 1:14",
           "topics": [
@@ -68150,45 +68904,6 @@
           "sourceKind": "mdx-source"
         },
         {
-          "url": "/articles/serdce-i-iskushenie/",
-          "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "как процесс с концом: Каждый искушается, увлекаясь и обольщаясь собственною похотью; похоть же, зачавши, рождает грех, а сделанный грех рождает смерть (Иак. 1:14–15). Здесь целая цепочка, и в оригинале она нарисована двумя жёсткими метафорами — охоты и деторождения. Сначала промысловая: человек «увлекается» ( ἐξελκόμενος , эксэлькоменос , «оттаски",
-          "anchor": "iskushenie-ne-greh",
-          "raw": "Иак. 1:14–15",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-iskushenie/",
-          "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "агодати за «благовременной помощью», там ждёт не приговор, а милость. Источники и сверка Писание: Иак. 1:14–15; Евр. 4:15–16; Мф. 5:28; 26:41; 1 Кор. 10:13; Быт. 4:7; Гал. 6:1. Оригинал и лексика (Иак. 1:14–15): ἐξέλκω (оттаскивать) и δελεάζω (приманивать на наживку —",
-          "anchor": "istochniki",
-          "raw": "Иак. 1:14–15",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-iskushenie/",
-          "title": "Когда сердце ведёт переговоры с искушением",
-          "context": "Источники и сверка Писание: Иак. 1:14–15; Евр. 4:15–16; Мф. 5:28; 26:41; 1 Кор. 10:13; Быт. 4:7; Гал. 6:1. Оригинал и лексика (Иак. 1:14–15): ἐξέλκω (оттаскивать) и δελεάζω (приманивать на наживку — рыболовно-охотничий термин) для «увлекаясь и обольщаясь»; затем родовая цепь συλλαβοῦσα (зачав",
-          "anchor": "istochniki",
-          "raw": "Иак. 1:14–15",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/articles/serdce-spravochnik/",
           "title": "Сердце: библейский справочник",
           "context": "7:7; Прит. 15:13; Ин. 14:1; 16:22; Рим. 9:2; Лк. 24:32. Сердце говорит и действует (источник): Прит. 4:23; Мф. 12:34–35; 15:18–20; Мк. 7:20–23; Лк. 6:45; Иак. 1:14–15. Сердце как совесть — внутренний свидетель: 2 Цар. 24:10; Иов. 27:6; Рим. 2:15; Евр. 10:22; 1 Ин. 3:19–21. Сердце и вера: Мк. 11:23; Лк. 24:25; Деян. 16:14; Рим. 10:9–",
@@ -68229,6 +68944,32 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "ве см. Исх. 17:1–7 . Греческий текст с подстрочником для сопоставления глаголов в Иак. 1:15 и Иак. 1:18 . О желании и поступке. Рим. 7:7–8 , Исх.",
+          "anchor": "istochniki",
+          "raw": "Иак. 1:15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "е заповедь нашла вора? Достаточно было Богу заговорить со мной о том, чего я хочу, и выяснилось, что добро моего ближнего давно не даёт мне покоя (Исх. 20:17). В толковании Иак. 1:15 Жан Кальвин принимает всерьёз порядок, в котором Иаков называет похоть и грех. Он понимает под рождённым грехом определённое дело, в котором сказалось испорченное желание. А…",
+          "anchor": "vojti-v-iskushenie",
+          "raw": "Иак. 1:15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
           "context": "твенною похотью» (Иак. 1:13–14). «Похоть» — ἐπιθυμία ( эпитюмиа ) — собственное желание, которое, «зачав, рождает грех, а сделанный грех рождает смерть» (Иак. 1:15). Отсюда важный вывод для сердца под ударом: одна и та же внешняя тяжесть может стать двумя разными вещами. Как испытание от Бога она растит «терпение» — ὑπομονή ( хюпомоне ),",
@@ -68239,6 +68980,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iakova:1:18",
+      "bookId": "iakova",
+      "testament": "NT",
+      "key": "1:18",
+      "kind": "verse",
+      "label": "Иакова 1:18",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "ст с подстрочником для сопоставления глаголов в Иак. 1:15 и Иак. 1:18 . О желании и поступке. Рим. 7:7–8 , Исх. 20:17 и Притч. 24:17–18 . Жа",
+          "anchor": "istochniki",
+          "raw": "Иак. 1:18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -72096,6 +72862,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Деян. 5:29–32 , Мк. 6:17–28 , 2 Кор. 7:8–11 , 1 Ин. 1:5–10 , 1 Ин. 2:1–2 , Евр. 2:14–18 и Евр. 4:12–16 . Томас Брукс,",
+          "anchor": null,
+          "raw": "1 Ин. 1:5–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
           "context": "Иак. 5:13–20 , Ин. 9:1–3 , Пс. 31:3–5 , 1 Ин. 1:5–10 . Семейные обстоятельства и беседы в современной общине приведены для примера. Бремя ближнего. Гал. 5:22–26 и Гал.",
@@ -72252,6 +73031,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Иоанн продолжает. Иисус Христос Сам есть умилостивление за грехи наши. Всего несколькими строками раньше апостол уже назвал цену нашего очищения. Кровь Иисуса Христа, Сына Божия (1 Ин. 1:7–9). Наконец я могу рассказать Отцу о вчерашнем вечере, не стараясь себя выгородить. Первый звонок в понедельник я хотел бы сделать тому, кого втянул в это сравнение. Ты…",
+          "anchor": "vyhod",
+          "raw": "1 Ин. 1:7–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
           "context": "и проследить, на каком основании грешники могут иметь общение друг с другом. Нас очищает Кровь Иисуса Христа. Когда мы исповедуем свои грехи, прощает нас Бог, верный и праведный (1 Ин. 1:7–9). Самый близкий мне брат за всю жизнь не прольёт за меня ни одной капли искупительной крови. И всё же бывает, что от слов «я исповедал это Богу» мне очень удобно пере…",
@@ -72364,6 +73156,44 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/sovest/SovestBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1ioanna:2:1–2",
+      "bookId": "1ioanna",
+      "testament": "NT",
+      "key": "2:1–2",
+      "kind": "verse-range",
+      "label": "1 Иоанна 2:1–2",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "Мк. 6:17–28 , 2 Кор. 7:8–11 , 1 Ин. 1:5–10 , 1 Ин. 2:1–2 , Евр. 2:14–18 и Евр. 4:12–16 . Томас Брукс, «Драгоцен",
+          "anchor": null,
+          "raw": "1 Ин. 2:1–2",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-iskushenie/",
+          "title": "Когда сердце ведёт переговоры с искушением",
+          "context": "для того, кто всё-таки согрешил. Она есть. В том же стихе. И начинается она с поразительной перемены лица. Если бы кто согрешил, то мы имеем Ходатая перед Отцом (1 Ин. 2:1–2). Какой из меня сегодня защитник собственного дела, ты уже видел. А Ходатая Иоанн называет Праведником. Что сможет сказать за меня Тот, Кто знает всю правду о вчерашнем разговоре? Иоа…",
+          "anchor": "vyhod",
+          "raw": "1 Ин. 2:1–2",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
           "sourceKind": "astro-source"
         }
       ]

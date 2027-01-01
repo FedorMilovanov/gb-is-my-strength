@@ -67,5 +67,22 @@
       "original": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Fisherman%27s_hands.jpg",
       "originalJpegSha256": "f9de5a9886eb5ceaf671aaca773bf66c52335c08bc043e73628b53908f469f0b"
     }
+  },
+  "iskushenie": {
+    "image": "/images/heart-qelt.webp",
+    "thumb": "/images/heart-qelt-600w.webp",
+    "alt": "Каменистые склоны Вади-Кельт в Иудейской пустыне под бледным небом",
+    "source": {
+      "kind": "photograph",
+      "rights": "CC BY-SA 4.0",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "edit": "Centre crop, resize, WebP. Derivatives under CC BY-SA 4.0.",
+      "subject": "Holy Land 2016 P0920 Judean Desert Wadi Qelt.jpg",
+      "credit": "Fallaner",
+      "date": "2016-03-27",
+      "page": "https://commons.wikimedia.org/wiki/File:Holy_Land_2016_P0920_Judean_Desert_Wadi_Qelt.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/4/45/Holy_Land_2016_P0920_Judean_Desert_Wadi_Qelt.jpg",
+      "originalJpegSha256": "6927bea7bbb535eb57f1f9402c98214a9a912c2b895a6adfc98266d6e7098544"
+    }
   }
 }

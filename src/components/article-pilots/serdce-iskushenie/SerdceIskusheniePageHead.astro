@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/serdce-i-iskushenie/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('iskushenie');
 ---
 
 <meta charset="utf-8">
@@ -12,7 +14,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Когда сердце ведёт переговоры с искушением | Господь Бог — Сила Моя</title>
-<meta name="description" content="Искушение — ещё не грех, но и не «просто мысль». Как грех входит в сердце: от первого движения до согласия воли — и где его можно остановить. Анатомия искушения без дубинки для немощной совести.">
+<meta name="description" content="Иаков дважды говорит о рождении. Грех рождает смерть, а Отец рождает нас словом истины. О нежеланной мысли, тайной зависти и помощи Христа во время искушения.">
 <meta name="keywords" content="искушение, похоть, согласие воли, Оуэн, бегство от греха, переговоры с грехом">
 <meta name="author" content="Фёдор Милованов">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -20,7 +22,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <meta name="theme-color" content="#171411" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Когда сердце ведёт переговоры с искушением">
-<meta property="og:description" content="Искушение — ещё не грех, но и не «просто мысль». Как грех входит в сердце: от первого движения до согласия воли — и где его можно остановить. Анатомия искушения без дубинки для немощной совести.">
+<meta property="og:description" content="Иаков дважды говорит о рождении. Грех рождает смерть, а Отец рождает нас словом истины. О нежеланной мысли, тайной зависти и помощи Христа во время искушения.">
 <meta property="og:url" content="https://gospod-bog.ru/articles/serdce-i-iskushenie/">
 <meta property="og:site_name" content="Господь Бог — Сила Моя">
 <meta property="og:locale" content="ru_RU">
@@ -36,7 +38,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <meta name="twitter:site" content="@FedorMilovanov">
 <meta name="twitter:creator" content="@FedorMilovanov">
 <meta name="twitter:title" content="Когда сердце ведёт переговоры с искушением">
-<meta name="twitter:description" content="Искушение — ещё не грех, но и не «просто мысль». Как грех входит в сердце: от первого движения до согласия воли — и где его можно остановить. Анатомия искушения без дубинки для немощной совести.">
+<meta name="twitter:description" content="Иаков дважды говорит о рождении. Грех рождает смерть, а Отец рождает нас словом истины. О нежеланной мысли, тайной зависти и помощи Христа во время искушения.">
 
 <link rel="canonical" href="https://gospod-bog.ru/articles/serdce-i-iskushenie/">
 <link href="https://gospod-bog.ru/feed.xml" rel="alternate" title="Господь Бог — Сила Моя — RSS" type="application/rss+xml">
@@ -69,7 +71,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
       "@type": "Article",
       "@id": "https://gospod-bog.ru/articles/serdce-i-iskushenie/#article",
       "headline": "Когда сердце ведёт переговоры с искушением",
-      "description": "Искушение — ещё не грех, но и не «просто мысль». Как грех входит в сердце: от первого движения до согласия воли — и где его можно остановить. Анатомия искушения без дубинки для немощной совести.",
+      "description": "Иаков дважды говорит о рождении. Грех рождает смерть, а Отец рождает нас словом истины. О нежеланной мысли, тайной зависти и помощи Христа во время искушения.",
       "url": "https://gospod-bog.ru/articles/serdce-i-iskushenie/",
       "datePublished": "2026-07-11T00:00:00+03:00",
       "dateModified": "2026-07-11T00:00:00+03:00",
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -121,7 +123,7 @@ window.SITE_CONFIG = {
     theme: 'theology',
     published: '2026-07-11',
     modified: '2026-07-11',
-    readingTime: 26
+    readingTime: 20
   },
   features: {
     toc: true,
@@ -130,21 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'iskushenie-ne-greh', label: 'Искушение — ещё не грех' },
-      { id: 'anatomiya', label: 'Анатомия: где сердце входит в западню' },
-      { id: 'vojti-v-iskushenie', label: 'Войти в искушение — больше, чем быть искушаемым' },
-      { id: 'primanka-i-kryuchok', label: 'Приманка, лекарство и «разумный довод»' },
-      { id: 'znaj-svoj-sostav', label: 'Знай свой состав, разъединяй огонь и солому' },
-      { id: 'ne-tolko-strah', label: 'Не только страх, но вкус лучшей любви' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'dlya-sebya', label: 'Как проверить собственное искушение' },
-      { id: 'vyhod', label: 'Выход: искушение дважды лжёт о Христе' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

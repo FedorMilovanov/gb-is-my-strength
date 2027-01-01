@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/kak-menyaetsya-serdce/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('menyaetsya');
 ---
 
 <meta charset="utf-8">
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -130,21 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'dva-nevernyh-otveta', label: 'Два неверных ответа' },
-      { id: 'ostayushchiysya-i-carstvuyushchiy', label: 'Остающийся грех и царствующий грех' },
-      { id: 'ne-zakon-a-blagodat', label: 'Не закон, а благодать' },
-      { id: 'umershchvlenie', label: 'Умерщвление: активно, но духом' },
-      { id: 'novaya-lyubov', label: 'Новая любовь, которая вытесняет старую' },
-      { id: 'gde-idyot-boj', label: 'Где на самом деле идёт бой' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'dlya-sebya', label: 'Как это проверить на себе' },
-      { id: 'vyhod', label: 'Выход: престол уже занят' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

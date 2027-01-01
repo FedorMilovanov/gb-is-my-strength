@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/sovest-vnutrenniy-sud/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('sovest');
 ---
 
 <meta charset="utf-8">
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -130,22 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'chto-takoe-sovest', label: 'Судья, а не бог: что такое совесть' },
-      { id: 'vnutrennyaya-advokatura', label: 'Внутренняя адвокатура: как сердце договаривается с судьёй' },
-      { id: 'tipologiya-sovesti', label: 'Три голоса, которые легко перепутать' },
-      { id: 'lozhnyj-mir', label: 'Ложный мир против евангельского мира' },
-      { id: 'ozhestochenie-vs-borba', label: 'Ожесточение — не то же самое, что тяжёлая, долгая борьба' },
-      { id: 'klejmo-i-krov', label: 'Клеймо и кровь: 1 Тим. 4:2 и Евр. 9:14; 10:22' },
-      { id: 'serdce-bolshe-serdca', label: '«Бог больше сердца нашего»: утешение или предупреждение?' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'kak-otlichit', label: 'Как отличить в себе' },
-      { id: 'vyhod', label: 'Выход: не заглушить совесть, а привести её ко Христу' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

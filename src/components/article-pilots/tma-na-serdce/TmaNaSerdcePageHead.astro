@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/tma-na-serdce/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('tma');
 ---
 
 <meta charset="utf-8">
@@ -111,7 +113,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -133,23 +135,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'pered-bogom', label: 'Сначала — человек перед Богом' },
-      { id: 'ditya-sveta-vo-tme', label: 'Дитя света, ходящее во тьме' },
-      { id: 'psalmopevec-sporit', label: 'Псалмопевец спорит с собственной душой' },
-      { id: 'ne-odin-diagnoz', label: 'Одна тьма — несколько уровней вопроса' },
-      { id: 'kogda-tma-bolezn', label: 'Болезнь души — но не вне тела' },
-      { id: 'iliya-pod-mozhzhevelnikom', label: 'Илия под можжевельником' },
-      { id: 'kogda-vina-realna', label: 'Когда тьма связана с реальной виной: Давид' },
-      { id: 'oblichenie-i-obvinenie', label: 'Обличение и обвинение — не одно и то же' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'so-svoej-tmoj', label: 'Как быть с собственной тьмой' },
-      { id: 'vyhod', label: 'Выход: не свет по требованию, а верность в темноте' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

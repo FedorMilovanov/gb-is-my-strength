@@ -194,6 +194,7 @@ for (const [id, dir, stem, slug, minutes] of [
   ['religioznoe', 'religioznoe', 'Religioznoe', 'religioznoe-serdce', 14],
   ['sokrovishche', 'serdce-sokrovishche', 'SerdceSokrovishche', 'serdce-i-sokrovishche', 16],
   ['strah', 'strah-bozhij', 'StrahBozhij', 'strah-bozhij-rabskij-ili-synovnij', 16],
+  ['iskushenie', 'serdce-iskushenie', 'SerdceIskushenie', 'serdce-i-iskushenie', 20],
   ['hranit', 'kak-hranit', 'KakHranit', 'kak-hranit-serdce', 18],
   ['odinochku', 'ne-v-odinochku', 'NeVOdinochku', 'serdce-ne-v-odinochku', 20],
 ]) {
@@ -274,10 +275,10 @@ for (const pageDef of bookSequence) {
 }
 if (monotonic) ok('book progress is strictly cumulative across every article');
 else bad('book progress is not strictly cumulative');
-if (doneMin === 674) ok('full heart-book reading total is exactly 674 minutes');
-else bad(`heart-book total drift: ${doneMin} minutes (expected 674)`);
+if (doneMin === 668) ok('full heart-book reading total is exactly 668 minutes');
+else bad(`heart-book total drift: ${doneMin} minutes (expected 668)`);
 const lastPage = bookSequence.at(-1);
-if (lastPage?.id === 'spravochnik' && doneMin - lastPage.minutes === 651 && doneMin === 674) ok('last page completes progress exactly at 674 minutes');
+if (lastPage?.id === 'spravochnik' && doneMin - lastPage.minutes === 645 && doneMin === 668) ok('last page completes progress exactly at 668 minutes');
 else bad(`last-page progress contract failed: ${JSON.stringify(lastPage)} / ${doneMin}`);
 
 // Route wrappers must use the same book owner, not the old six-page
@@ -333,6 +334,61 @@ for (const pageDef of bookSequence) {
 if (sourceMatches === bookSequence.length) ok('all 24 book wrappers use the canonical progress owner');
 if (hasDist && distMatches === bookSequence.length) ok('all 24 built book progress carriers match the cumulative sequence');
 if (!hasDist) console.log('NOT RUN: built book progress parity (use --require-dist after build)');
+
+// Compare the two real menus with the headings, and the cards with their
+// destination pages. A book menu omits only the leading Roman ordinal.
+if (hasDist) {
+  const { parse } = require('parse5');
+  const attr = (node, key) => node.attrs?.find(a => a.name === key)?.value;
+  const hasClass = (node, name) => attr(node, 'class')?.split(/\s+/).includes(name);
+  function* walk(node) {
+    yield node;
+    for (const child of node.childNodes ?? []) yield* walk(child);
+  }
+  function textOf(node) {
+    if (!node) return '';
+    return [...walk(node)].filter(n => n.nodeName === '#text').map(n => n.value).join('').trim();
+  }
+  const byRoute = new Map(bookSequence.map(entry => ['/articles/' + routeById.get(entry.id) + '/', entry]));
+  const before = problems.length;
+  for (const route of byRoute.keys()) {
+    const file = 'dist' + route + 'index.html';
+    if (!exists(file)) continue; // already reported by the progress check
+    const nodes = [...walk(parse(read(file)))];
+    const byId = new Map(nodes.filter(n => attr(n, 'id')).map(n => [attr(n, 'id'), n]));
+    function menu(id) {
+      const root = byId.get(id);
+      if (!root) return [];
+      return [...walk(root)].filter(n => n.tagName === 'a' && attr(n, 'href')?.startsWith('#'))
+        .map(n => [attr(n, 'href').slice(1), textOf(n)]);
+    }
+    const rail = menu('gbs2Toc');
+    if (!rail.length || JSON.stringify(rail) !== JSON.stringify(menu('gbs2PartToc')))
+      bad(route + ' desktop and mobile section links must match');
+    for (const [id, label] of rail) {
+      const target = byId.get(id);
+      const heading = target && [...walk(target)].find(n => /^h[23]$/.test(n.tagName));
+      if (!heading || textOf(heading).replace(/^[IVXLC]+\.\s+/, '') !== label)
+        bad(route + '#' + id + ' heading and menu differ');
+    }
+    for (const card of nodes.filter(n => hasClass(n, 'related-articles__item'))) {
+      const children = [...walk(card)];
+      const href = attr(children.find(n => n.tagName === 'a') ?? {}, 'href');
+      if (!href) { bad(route + ' empty related link'); continue; }
+      const target = new URL(href, 'https://gospod-bog.ru' + route);
+      const dest = byRoute.get(target.pathname);
+      if (target.origin !== 'https://gospod-bog.ru' || !dest) continue;
+      const tag = textOf(children.find(n => hasClass(n, 'related-articles__tag')));
+      const time = tag.match(/(\d+)\s*мин(?:\s|$)/u);
+      if (Number(time?.[1]) !== dest.minutes) bad(route + ' stale duration for ' + href);
+      const thumb = essayCovers[dest.id]?.thumb;
+      const image = children.find(n => n.tagName === 'img');
+      if (thumb && new URL(attr(image ?? {}, 'src') ?? '', 'https://gospod-bog.ru' + route).pathname !== thumb)
+        bad(route + ' stale cover for ' + href);
+    }
+  }
+  if (problems.length === before) ok('heart menus match headings and related cards match their destinations');
+}
 
 // ── tma editorial dateline parity contract ──────────────────────────────────
 must(tmaBody, '<span>Обн. 30 июля 2026</span>', 'tma visible modified date is 30 July 2026');
