@@ -1977,6 +1977,14 @@ const journeySheets=[0,1,2,3,4,5,6,7,7,6,5,4,3,3,4,5,5,5,5,4,4,4]
 const journeyEnd=journeySheets.length
 const rests=[2,4,4.45,5,8,10,11,12,13,14,15,16,17,18,19,19.72,20,20.28,21]
 const sceneCuts=[14,15,17,21]
+// Transfers normally last 2.4 seconds. A direct seek can leave only
+// one tenth. Limit the fraction of the remaining camera move per frame,
+// including at double speed or after a delayed browser callback.
+function transferStep(clock,origin,delta){
+  const cut=sceneCuts.find(t=>clock<t&&t-clock<=.20)
+  if(!cut)return delta
+  return Math.min(delta,Math.min(.20,cut-origin)/32)
+}
 function cast(t){
   if(t<12)return 'family'
   if(t<14)return 'guard'
@@ -3009,7 +3017,8 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    const dt=Math.max(0,Math.min(160,now-lastTick))
    if(now-painted>=1000/60-1){
      lastTick=painted=now
-     move(position+dt*speed/100,false,true)
+     const advance=transferStep(position/segment,origin,dt*speed/(100*segment))
+     move(position+advance*segment,false,true)
    }
    if(position>=total)pause()
    else frame=requestAnimationFrame(tick)

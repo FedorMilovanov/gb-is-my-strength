@@ -66,7 +66,7 @@ console.log(JSON.stringify({fps,frames:264*fps+1,checks,maxDrift,minHooves,worst
 // of every join, the atlas anchors and the intentional rest intervals.
 const projectStart=source.indexOf('function project(')
 const projection=source.slice(projectStart,source.indexOf('async function loadPlate',projectStart))
-const {journeyPath,storyBeat,formation,cast,stageBeat}=runInNewContext(projection+source.slice(begin,end)+';({journeyPath,storyBeat,formation,cast,stageBeat})')
+const {journeyPath,storyBeat,formation,cast,stageBeat,transferStep}=runInNewContext(projection+source.slice(begin,end)+';({journeyPath,storyBeat,formation,cast,stageBeat,transferStep})')
 const {published}=await import('./avraam-edition-source.mjs')
 const narrative=journeyPath(published.places)
 const journey=narrative.tracks[0]
@@ -82,6 +82,25 @@ for(const t of [14,15,17,21]){
   assert.notEqual(a,b)
   assert(a.end===t&&b.start>=t)
 }
+// Bound camera travel independently of machine load. Start from every
+// reachable scrub position inside the cut and feed only stalled 2x frames.
+let transfers=0
+for(const cut of [14,15,17,21]){
+  for(let n=1;n<=24;n++){
+    const origin=cut-n/120
+    let time=origin,count=0
+    while(time<cut){
+      const step=transferStep(time,origin,2*160/12000)
+      assert(step>0&&step<=n/120/32+1e-12)
+      time+=step
+      assert(++count<=33)
+    }
+    assert(count>=32)
+    transfers++
+  }
+}
+assert.equal(transferStep(1,0,.012),.012)
+console.log('PASS',transfers,'manual starts inside transfers at 2x with stalled callbacks')
 const coast=narrative.track(16)
 assert(coast.at(16).x>published.places.find(p=>p.id==='sodom').x+6)
 assert.equal(coast.at(15.6).d,0)
