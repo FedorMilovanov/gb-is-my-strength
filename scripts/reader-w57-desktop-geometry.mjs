@@ -9,8 +9,9 @@ const engine = process.argv.includes('--webkit') ? webkit : chromium;
 const site = 'https://gospod-bog.ru';
 const browser = await engine.launch({ headless:true });
 const pages = ['krajne-li-isporcheno-serdce', 'hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki'];
+const curated='podrostok-za-kadrom-dvoynaya-zhizn';
 try {
-  for (const slug of pages) {
+  for (const slug of [...pages,curated]) {
     const page = await browser.newPage({
       viewport:{width:1440,height:840}, reducedMotion:'reduce', serviceWorkers:'block'
     });
@@ -27,6 +28,12 @@ try {
     await page.waitForSelector('body.np-w57-ready');
     const deny = page.getByRole('button', {name:'Отклонить',exact:true}).first();
     if (await deny.isVisible()) await deny.click();
+    if(slug===curated){
+      await checkCuratedOutline(page);
+      assert.deepEqual(errors,[]);
+      await page.close();
+      continue;
+    }
     const play = page.locator('.gb-ember:visible');
     const menu = page.locator('.gb-ember-expand.is-open:visible');
     const rate = page.locator('.gbs-rail-spdbadge:visible,.gb-ember-speed-echo:visible');
@@ -292,4 +299,27 @@ async function checkEdition(page,slug){
   });
   assert.deepEqual(colours,['#203542','#a9d8e6','#c4f7d8',''],slug);
   console.log('EDITION PASS',slug,first.size);
+}
+
+// A real series has a short editorial outline beside a longer document.
+// A link must still target the precise heading, even when it isn't in that outline.
+async function checkCuratedOutline(page){
+  await page.locator('#npUEdgeToggle:visible').click();
+  await page.waitForSelector('body.np-u-inline-header-actions');
+  const links=page.locator('#gbs2Toc > li:not(.gbs2-sub) > a[href^="#"]');
+  const id=(await links.nth(1).getAttribute('href')).slice(1);
+  const groups=await page.evaluate(()=>window.__NP_UNIVERSAL_PREVIEW__.groups);
+  const group=groups.find(g=>g.id===id);
+  assert.ok(group&&groups.indexOf(group)>1,'expected omitted introductory headings');
+  assert.equal(group.displayNumber,'');
+  assert.ok(group.roman,'full outline keeps its numbering');
+  await links.nth(1).click();
+  await page.waitForFunction(target=>document.querySelector('.np-u-reading-context')?.dataset.npUGoto===target,id);
+  const context=page.locator('.np-u-reading-context').first();
+  assert.equal((await context.innerText()).trim(),group.title);
+  await page.locator('#npUHistoryButton').click();
+  const recent=page.locator('#npUHistoryDrawer button').first();
+  assert.equal(await recent.getAttribute('data-np-u-goto'),id);
+  assert.equal((await recent.innerText()).trim(),group.title);
+  console.log('CURATED PASS',engine.name(),id,await links.count(),groups.length);
 }

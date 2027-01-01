@@ -216,9 +216,9 @@
     function sourceSection(range,headings){
       if(!range)return '';
       for(let i=headings.length-1;i>=0;i--){
-        const {node,roman,title}=headings[i];
+        const {node,roman,displayNumber=roman,title}=headings[i];
         if(node&&article.contains(node)&&range.comparePoint(node,0)<=0)
-          return roman+'. '+title;
+          return displayNumber?displayNumber+'. '+title:title;
       }
       return '';
     }

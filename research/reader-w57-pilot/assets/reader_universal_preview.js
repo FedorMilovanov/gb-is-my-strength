@@ -137,11 +137,11 @@
   if(index<0||index>=sections.length)return;
   const section=sections[index];
   if(historyTrail.at(-1)?.id===section.id)return;
-  historyTrail.push({id:section.id,label:sectionLabel(section),number:section.numeral});
+  historyTrail.push({id:section.id,label:sectionLabel(section),number:contextNumber(section)});
   if(historyTrail.length>12)historyTrail.shift();
   historyDrawer.innerHTML='<strong>История чтения</strong>'+
    '<ol>'+historyTrail.slice().reverse().map(item=>
-    '<li><button type="button" data-np-u-goto="'+escape(item.id)+'"><span>'+escape(item.number)+'.</span>'+escape(item.label)+'</button></li>').join('')+'</ol>';
+    '<li><button type="button" data-np-u-goto="'+escape(item.id)+'">'+numberMarkup(item.number)+escape(item.label)+'</button></li>').join('')+'</ol>';
  }
  const historyButton=root.querySelector('#npUHistoryButton');
  historyDrawer.addEventListener('keydown',event=>{
@@ -510,6 +510,14 @@
   // direct and nested ownership: this must work on EVERY series chapter.
   const nativeSeriesRoot=document.querySelector('.gbs2-world .gbs-theme-corner[data-fc-root]');
  const nativeSeriesRail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
+ // A curated series outline may skip a preface or combine several headings.
+ // Keep every source section for navigation, search and notes. Only display
+ // generated numbers beside the native outline if its anchors agree in order.
+ const nativeEntries=nativeSeriesRail?.querySelectorAll('#gbs2Toc > li:not(.gbs2-sub) > a[href^="#"]');
+ const curatedOutline=!!nativeEntries?.length&&(nativeEntries.length!==sections.length||
+   sections.some((s,i)=>nativeEntries[i].getAttribute('href')!=='#'+s.id));
+ const contextNumber=s=>curatedOutline&&sectionLabel(s)===s.title?'':s.numeral;
+ const numberMarkup=n=>n?'<span>'+escape(n)+'.</span> ':'';
  const nativeSeriesFooter=nativeSeriesRail?.querySelector('.gbs-rail-foot');
   const nativeSeriesUtilityActions=nativeSeriesFooter?collectReaderUtilityActions(nativeSeriesFooter):[];
   function syncNativeSeriesUtilityActions(){
@@ -1647,13 +1655,13 @@
   const snippets=data.extracts.length?excerpt(data.extracts[0]):'';
   const extraCount=Math.min(Math.max(0,data.extracts.length-1),2);
   const extras=extraCount?'<details class="np-u-source-extra"><summary>Читать ещё '+extraCount+' '+plural(extraCount,'фрагмент','фрагмента','фрагментов')+'</summary>'+data.extracts.slice(1,3).map(excerpt).join('')+'</details>':'';
-  const heading=sectionLabel(group);
+  const heading=sectionLabel(group),ordinal=contextNumber(group);
   const stats=[];
   if(data.refs.length)stats.push('<span>'+data.refs.length+' '+plural(data.refs.length,'ссылка','ссылки','ссылок')+' Писания</span>');
   if(data.notes.length)stats.push('<span>'+data.notes.length+' '+plural(data.notes.length,'сноска','сноски','сносок')+'</span>');
   if(group.items.length>1)stats.push('<span>'+String(group.items.length-1)+' '+plural(group.items.length-1,'подраздел','подраздела','подразделов')+'</span>');
   if(data.figures.length)stats.push('<span>'+data.figures.length+' '+plural(data.figures.length,'иллюстрация','иллюстрации','иллюстраций')+'</span>');
-  const body='<div class="np-u-section-kicker">РАЗДЕЛ '+escape(group.numeral)+' · '+escape(types[model.kind]||'')+'</div>'+
+  const body='<div class="np-u-section-kicker">РАЗДЕЛ'+(ordinal?' '+escape(ordinal):'')+' · '+escape(types[model.kind]||'')+'</div>'+
     '<h3>'+escape(heading)+'</h3>'+
     (snippets?'<p class="np-u-source-heading">Из текста '+(model.kind==='book-chapter'||model.kind==='series-chapter'?'главы':'статьи')+'</p>':'')+
     (snippets+extras||'<p class="np-u-muted">Начало раздела — по заголовку в тексте.</p>')+
@@ -1662,7 +1670,7 @@
   // ARGON UPDATE's order: scripture, lexicon, thought trajectory.
   // Every entry is grounded in the actual opened article, never demo data.
   let html='<button type="button" class="np-u-reading-context" data-np-u-goto="'+escape(group.id)+'" title="Перейти к разделу">'+
-   '<span>'+escape(group.numeral)+'.</span> '+escape(heading)+'</button>';
+   numberMarkup(ordinal)+escape(heading)+'</button>';
   // The three ARGON research windows stay in a stable order. If this
   // section has no tags, show sourced article-wide research immediately
   // rather than three empty windows. Provenance is displayed explicitly.
@@ -1738,7 +1746,7 @@
   const editorial=verifiedEditorialRoute(index,thoughtNodes);
   const argumentFlow=thoughtN?
    '<div class="np-u-argument-intro"><span class="np-u-argument-eyebrow">'+
-    (editorial?'Редакционная карта аргумента':'Маршрут чтения')+' · Раздел '+escape(group.numeral)+'</span>'+
+    (editorial?'Редакционная карта аргумента':'Маршрут чтения')+(ordinal?' · Раздел '+escape(ordinal):'')+'</span>'+
     '<strong>'+escape(heading)+'</strong>'+
     '<p>'+thoughtN+' '+plural(thoughtN,'узел','узла','узлов')+
       (editorial?'. Подписи поясняют ход текста; выдержки ниже взяты из публикации.':
@@ -1772,7 +1780,7 @@
    '<div id="npUThoughtArgument" class="np-u-thought-pane" role="tabpanel" data-np-u-thought-pane="argument">'+argumentFlow+'</div>'+
    '<div id="npUThoughtAnalysis" class="np-u-thought-pane" role="tabpanel" data-np-u-thought-pane="analysis" hidden>'+analysis+'</div>'+
    '<div id="npUThoughtLinks" class="np-u-thought-pane" role="tabpanel" data-np-u-thought-pane="links" hidden>'+connections+'</div>';
-  html+=sectionCard('Ход мысли',thought,shortExpanded,group.numeral+' / '+sections.length,'section');
+  html+=sectionCard('Ход мысли',thought,shortExpanded,ordinal?ordinal+' / '+sections.length:'','section');
   if(data.notes.length){
     const noteButtons=data.notes.slice(0,20).map((note,i)=>{
       const id=note.id;
@@ -1835,9 +1843,9 @@
    // follow the single-open-card accordion policy.
    if(keepAnnotationsOpen)
     for(const card of sectionHost.querySelectorAll('.np-u-research-module > details.np-u-window[open]'))card.open=false;
-   root.querySelector('#npUFollowChapter').textContent='Раздел '+group.numeral;
+   root.querySelector('#npUFollowChapter').textContent=ordinal?'Раздел '+ordinal:'Текущий раздел';
    const peek=tocPeek.querySelector('[data-np-u-toc-peek]');
-   peek.textContent=group.numeral+'. '+heading;
+   peek.textContent=(ordinal?ordinal+'. ':'')+heading;
    peek.href='#'+group.id;
    peek.dataset.npUGoto=group.id;
    syncModuleFocus();
@@ -2349,7 +2357,7 @@
  window.addEventListener('pageshow',event=>{if(event.persisted){scheduleLexiconRefresh();settleReading()}});
  window.__NP_UNIVERSAL_PREVIEW__={
   ready:true,source:'real-article',kind:model.kind,counts:model.counts,
-  groups:sections.map(s=>({id:s.id,roman:s.numeral,title:sectionLabel(s)})),
+  groups:sections.map(s=>({id:s.id,roman:s.numeral,displayNumber:contextNumber(s),title:sectionLabel(s)})),
   features:model.supports,hasNativeReader:model.supports.nativeRail,
   ownsScriptureCitation,
   // Single research owner for desktop and mobile; do not clone panels.
