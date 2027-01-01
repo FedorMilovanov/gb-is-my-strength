@@ -49,12 +49,14 @@ try {
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
       const info=await page.locator('[data-reader-integrated-rail=series]').evaluate(rail=>({
         inscription:getComputedStyle(rail,'::before').content,
+        themed:document.body.hasAttribute('data-series-theme')||!!rail.closest('[data-reader-engine=series][data-series-theme]')||
+          document.body.dataset.gbs2Series==='dzhon-gill',
         neutral:getComputedStyle(rail).getPropertyValue('--np-w57-edition-ink').trim(),
         size:parseFloat(getComputedStyle(rail.querySelector('#gbs2Toc a')).fontSize),
         titles:[...rail.querySelectorAll('.gbs-rail-card__info b')].filter(e=>e.clientWidth>0)
           .map(e=>e.scrollWidth-e.clientWidth)
       }));
-      assert.equal(info.neutral,'',slug);
+      assert.equal(Boolean(info.neutral),!info.themed,slug+' palette');
       assert.equal(info.inscription.includes('Genesis VI'),editionPages.get(slug),slug);
       assert.ok(info.size>=14&&info.titles.length&&info.titles.every(x=>x<=1),slug+' '+JSON.stringify(info));
       assert.deepEqual(errors,[]);
