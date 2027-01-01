@@ -236,6 +236,13 @@ function attachEdition(map, data, study) {
     map.flyTo(...focusFrame,matchMedia('(prefers-reduced-motion: reduce)').matches?0:450,{avoidControls:true})
   }
   area.onchange=()=>{
+   // A local reading and its regional context are two views of the same stop.
+   if(main.dataset.travel==='shechem'&&(area.value==='samaria'||area.selectedIndex===2)){
+    closeDossier()
+    if(area.value==='samaria')focusSamaria()
+    else frameStop('shechem')
+    return
+   }
    endJourney();leaveComparison()
    if(main.dataset.activeStory!=='main')map.setStory('main')
    else closeDossier()
@@ -313,6 +320,12 @@ function attachEdition(map, data, study) {
    if(begin.textContent!==beginLabel)begin.textContent=beginLabel
    clearStop()
   }
+  function frameStop(id){
+   const place=data.places.find(p=>p.id===id)
+   const [x,y,w]=regions[id]||[place.x,place.y,innerWidth<560?270:510]
+   const ratio=main.clientWidth/main.clientHeight
+   map.flyTo(x,y-(innerWidth<=560?32:0),Math.max(w,260*ratio),420,{avoidControls:true})
+  }
   function travel(i){
    const activeControl=document.activeElement
    leaveComparison();document.querySelector("#brief").textContent=notes[i];journey.style.setProperty("--done",100*(i+1)/sequence.length+"%")
@@ -324,7 +337,6 @@ function attachEdition(map, data, study) {
    current=i;journey.hidden=false;area.selectedIndex=i<2?1:id==="egypt"?3:2;main.dataset.travel=id
    collection.revealLayers(id)
    const place=data.places.find(p=>p.id===id)
-   const [x,y,w]=regions[id]||[place.x,place.y,innerWidth<560?270:510]
    if(!regions[id])main.querySelector('[data-place-id="'+id+'"]')?.setAttribute('data-stop','1')
    document.querySelector('#previous').disabled=i===0
    document.querySelector('#next').disabled=i===sequence.length-1
@@ -333,11 +345,7 @@ function attachEdition(map, data, study) {
       (activeControl===begin&&!begin.getClientRects().length))stepTitle.focus({preventScroll:true})
    document.querySelector('#stepRef').textContent=(i+1)+' / '+sequence.length+'   ·   Быт '+ref
    // Measure after the new heading and reference have wrapped on narrow screens.
-   const ratio=main.clientWidth/main.clientHeight
-   if(id==='shechem'){
-    area.value='samaria'
-    focusSamaria()
-   }else map.flyTo(x,y-(innerWidth<=560?32:0),Math.max(w,260*ratio),420,{avoidControls:true})
+   frameStop(id)
    document.querySelector('#jump').onclick=()=>{if(place)map.open(place.id,{preserveView:true});else{dlg.showModal();document.querySelectorAll('#steps section')[chapter].scrollIntoView()}}
   }
   document.querySelector('#previous').onclick=()=>travel(current-1)
@@ -348,7 +356,6 @@ function attachEdition(map, data, study) {
    btn.onclick=()=>{dlg.close();travel(sequence.findIndex(s=>s[3]===k))}
    el.querySelector('p').after(btn)
   })
-  area.addEventListener('change',endJourney)
   sites.addEventListener('change',endJourney)
   main.addEventListener('click',e=>{if(e.target.closest('.me-story-chip,[data-zoom=reset]'))endJourney()})
   const notes=[
