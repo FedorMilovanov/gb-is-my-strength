@@ -100,6 +100,7 @@ const HARD_TEXTS_PART_TOC: Record<HeartPageId, SeriesPartTocItem[]> = {
     { href: '#stenanie-tvari', label: 'Стенание твари и стенание сердца', level: 2 },
     { href: '#sila-i-nemoshch', label: 'Дух ходатайствует в немощи', level: 2 },
     { href: '#zolotaya-cep', label: 'Золотая цепь спасения', level: 2 },
+    { href: '#ostatok', label: 'Избран народ. А как же я?', level: 2 },
     { href: '#esli-bog-za-nas', label: 'Если Бог за нас', level: 2 },
     { href: '#dvoynoe-hodatajstvo', label: 'Кто осудит? Двойное ходатайство', level: 2 },
     { href: '#tverdo-ne-dubinkoy', label: 'О чём я побоюсь попросить отца', level: 2 },
@@ -174,10 +175,10 @@ const HEART_SATELLITES: HeartSatelliteDef[] = [
     railTitle: 'Как хранить сердце', shortTitle: 'Кто бодрствовал в саду' },
   { id: 'strah', slug: 'strah-bozhij-rabskij-ili-synovnij', minutes: 16,
     railTitle: 'Страх Божий', shortTitle: 'В день жатвы пошёл дождь' },
-  { id: 'svoboda', slug: 'svoboda-vo-hriste', minutes: 18,
+  { id: 'svoboda', slug: 'svoboda-vo-hriste', minutes: 20,
     railTitle: 'Свобода во Христе', shortTitle: 'Почему освобождённые ещё воюют' },
   // Движение Д. Помощь и финал → часть IV (жизнь Духом)
-  { id: 'odinochku', slug: 'serdce-ne-v-odinochku', minutes: 20,
+  { id: 'odinochku', slug: 'serdce-ne-v-odinochku', minutes: 22,
     railTitle: 'Сердце не в одиночку', shortTitle: 'Когда вдвоём легче заблуждаться' },
   { id: 'hrista', slug: 'serdce-hrista-k-nemoshchnym', minutes: 24,
     railTitle: 'Сердце Христа', shortTitle: 'Образ Отца, Спаситель врагов, сила немощным' },
@@ -377,6 +378,7 @@ const HEART_SATELLITE_TOC: Record<string, SeriesPartTocItem[]> = {
   odinochku: [
     { href: '#greh-trebuet-odinochestva', label: 'Когда вдвоём легче заблуждаться', level: 2, current: true },
     { href: '#ezhednevnoe-slovo', label: 'Сколько раз может наступить «ныне»', level: 2 },
+    { href: '#nevozmozhno', label: 'Дважды «невозможно» в одной главе', level: 2 },
     { href: '#ispoved', label: 'Кто у постели больного попросит прощения', level: 2 },
     { href: '#vosstanovlenie', label: 'Носите бремена. Каждый понесёт своё', level: 2 },
     { href: '#priobresti-brata', label: 'Кто ещё должен услышать наш разговор', level: 2 },
