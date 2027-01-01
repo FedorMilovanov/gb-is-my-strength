@@ -949,6 +949,20 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
  }
 }
 
+/* Reading size and wrapping also apply to illustrated editions. Their actual
+   typefaces, chapter art and colours stay with the publication. */
+@media screen and (min-width:1121px) {
+ body.np-u-preview.np-w57-ready.np-u-argon-shell:not([data-gbs2-series="dzhon-gill"])
+ .gbs2-world[data-reader-engine=series] > .gbs-rail[data-reader-integrated-rail=series] {
+  & #gbs2Toc a {font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+  & #gbs2Toc .gbs2-sub a {font-size:14px}
+  & .gbs-rail-card__info b {
+   display:block;font-size:14px;line-height:1.35;
+   white-space:normal;overflow-wrap:anywhere;max-height:none;overflow:visible;
+  }
+ }
+}
+
 /* Edition-neutral desktop surfaces. Respect explicit themes on either host.
    An edition can supply --reader-edition-ink (dark) and --reader-edition-light
    (light) on body. The integrated rail palette is the next source. */
@@ -1040,7 +1054,7 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
     --toc-line:var(--np-u-rule);--toc-past:var(--np-u-red);--toc-now:var(--np-u-red);
     & a {
      color:var(--np-u-ink);font:450 15px/1.35 var(--rail-font);
-     padding:8px 9px 8px 10px;overflow-wrap:anywhere;letter-spacing:normal;
+     padding:8px 9px 8px 10px;letter-spacing:normal;
     }
     & .gbs2-sub a {font-size:14px;padding-left:22px;color:var(--np-u-muted)}
     & a.gbs2-hold {color:var(--np-u-red);font-weight:600;background:none}
@@ -1048,7 +1062,7 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
     & a.gbs2-active {color:var(--np-u-red);background:var(--np-u-red-soft);font-weight:650;border-radius:6px}
    }
    & .gbs-rail-card {
-    display:grid;grid-template-columns:37px minmax(0,1fr) 12px;gap:8px;
+    display:grid;grid-template-columns:37px minmax(0,1fr) auto;grid-auto-flow:column;gap:8px;
     align-items:center;padding:10px 6px;min-height:0;height:auto;color:var(--np-u-ink);
    }
    & .gbs-rail-card__info {min-width:0}
@@ -1061,10 +1075,9 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
    & .gbs-rail-card__info small {color:var(--np-u-muted);font:600 11px/1.4 var(--rail-font);letter-spacing:.055em}
    & .gbs-rail-card__info b {
     color:var(--np-u-ink);font:550 14px/1.35 var(--rail-font);
-    display:block;white-space:normal;overflow-wrap:anywhere;max-height:none;overflow:visible;
    }
    /* The label is text. The original decorative SVG belongs to the leather edition. */
-   & .gbs-rail-card:has(.gblr-ribbon) {grid-template-columns:auto minmax(0,1fr) 12px}
+   & .gbs-rail-card:has(.gblr-ribbon) {grid-template-columns:auto minmax(0,1fr) auto}
    & .gblr-ribbon {filter:none;min-width:38px;max-width:84px;transform:none}
    & .gb-series-mark--label {padding:4px 5px;background:var(--np-u-red-soft);border-radius:5px}
    & .gblr-ribbon :is(svg,.gblr-ribbon__orn,.gblr-ribbon__div) {display:none}

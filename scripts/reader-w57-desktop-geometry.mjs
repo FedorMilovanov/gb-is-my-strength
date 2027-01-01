@@ -10,8 +10,12 @@ const site = 'https://gospod-bog.ru';
 const browser = await engine.launch({ headless:true });
 const pages = ['krajne-li-isporcheno-serdce', 'hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki'];
 const curated='podrostok-za-kadrom-dvoynaya-zhizn';
+const manuscriptPages=new Map([
+  ['/articles/20-antisovetov-pastoru/',false],
+  ['/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/',true]
+]);
 try {
-  for (const slug of [...pages,curated]) {
+  for (const slug of [...pages,curated,...manuscriptPages.keys()]) {
     const page = await browser.newPage({
       viewport:{width:1440,height:840}, reducedMotion:'reduce', serviceWorkers:'block'
     });
@@ -24,10 +28,26 @@ try {
       if (url.origin !== site || !file.startsWith(dist + sep) || !existsSync(file)) return route.abort();
       return route.fulfill({ path:file });
     });
-    await page.goto(site + '/articles/' + slug + '/', { waitUntil:'domcontentloaded' });
+    const route=manuscriptPages.has(slug)?slug:'/articles/'+slug+'/';
+    await page.goto(site+route, { waitUntil:'domcontentloaded' });
     await page.waitForSelector('body.np-w57-ready');
     const deny = page.getByRole('button', {name:'Отклонить',exact:true}).first();
     if (await deny.isVisible()) await deny.click();
+    if(manuscriptPages.has(slug)){
+      await page.evaluate(()=>document.fonts.ready.then(()=>true));
+      const info=await page.locator('[data-reader-integrated-rail=series]').evaluate(rail=>({
+        inscription:getComputedStyle(rail,'::before').content,
+        size:parseFloat(getComputedStyle(rail.querySelector('#gbs2Toc a')).fontSize),
+        titles:[...rail.querySelectorAll('.gbs-rail-card__info b')].filter(e=>e.clientWidth>0)
+          .map(e=>e.scrollWidth-e.clientWidth)
+      }));
+      assert.equal(info.inscription.includes('Genesis VI'),manuscriptPages.get(slug),slug);
+      assert.ok(info.size>=14&&info.titles.length&&info.titles.every(x=>x<=1),slug+' '+JSON.stringify(info));
+      assert.deepEqual(errors,[]);
+      console.log('MANUSCRIPT PASS',engine.name(),slug,info.inscription,info.size);
+      await page.close();
+      continue;
+    }
     if(slug===curated){
       await checkCuratedOutline(page);
       assert.deepEqual(errors,[]);

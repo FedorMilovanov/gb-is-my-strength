@@ -11,7 +11,7 @@ export const ASSET_VERSIONS = {
   'css/mobile-hotfix.css': '7e8cac2e',
   'css/nagornaya-mobile-toc.css': '623e0845',
   'css/reader-preferences.css': '731a0689',
-  'css/series-manuscript.css': '77915032',
+  'css/series-manuscript.css': '7d84ba08',
   'css/series-samizdat.css': '6d9658bd',
   'css/site.css': 'cb37f614',
   'css/sw-toast.css': '2e540077',

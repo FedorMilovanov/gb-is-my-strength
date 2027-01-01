@@ -107,7 +107,9 @@ body[data-series-theme="manuscript"] .gbs2-world,
   z-index: 1;
 }
 
-[data-series-theme="manuscript"] .gbs-rail::before {
+/* The manuscript skin is shared. Only the Genesis series owns this inscription. */
+body[data-gbs2-series="genesis-6"][data-series-theme="manuscript"] .gbs-rail::before,
+body[data-gbs2-series="genesis-6"] [data-series-theme="manuscript"] .gbs-rail::before {
   content: "Codex · Genesis VI";
   display: block;
   margin: 1px 0 5px;
