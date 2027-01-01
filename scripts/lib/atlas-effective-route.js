@@ -245,8 +245,8 @@ function assertRenderInputGeometry(route, uncertainty) {
   assertRouteCollections(route);
   if (Object.hasOwn(route, 'regions')) {
     assertRegions(route.regions, requireValue);
-    regionLinks(route, requireValue);
   }
+  regionLinks(route, requireValue);
   const places = route.places;
   // W401: the frame is validated here, before the renderer derives anything from it.
   // A declared viewport that is not a positive finite frame, or a fallback that has no

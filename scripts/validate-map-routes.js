@@ -138,13 +138,11 @@ function validateMapContract(route, label, file) {
     const authorityFile = path.join(path.dirname(file), 'pihahiroth-authority.json');
     if (!fs.existsSync(authorityFile)) bad(`${label}: uncertainty capability requires route authority data`);
   }
-  if (Object.prototype.hasOwnProperty.call(route, 'regions')) {
-    try {
-      assertRegions(route.regions);
-      regionLinks(route);
-    } catch (error) {
-      bad(`${label}: ${error.message}`);
-    }
+  try {
+    if (Object.hasOwn(route, 'regions')) assertRegions(route.regions);
+    regionLinks(route);
+  } catch (error) {
+    bad(`${label}: ${error.message}`);
   }
 }
 
