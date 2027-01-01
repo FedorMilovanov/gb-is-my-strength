@@ -179,6 +179,14 @@ for (const file of htmlFiles) {
   // runtime in the same task the chip enters the flow.
   const reserveTag = exempt || shellPage ? '' : '<script>try{if(localStorage.getItem(\'gb.analytics-consent.v1\')){document.documentElement.classList.add(\'gb-consent-flow\');document.documentElement.classList.add(\'gb-consent-decided\');setTimeout(function(){document.documentElement.classList.remove(\'gb-consent-decided\')},5000)}}catch(e){}</script>\n<style>html.gb-consent-flow body{display:flow-root}html.gb-consent-decided body > main,html.gb-consent-decided body > article,html.gb-consent-decided body > :has(main, article){margin-top:128px}</style>';
   if (exempt) html = html.replace(/<script\b[^>]*data-gb-consent-runtime[^>]*>[\s\S]*?<\/script\s*>/gi, '');
+  else if (!shellPage && !/data-gb-consent-runtime/.test(html) &&
+      (relative === 'index.html' || html.includes('data-gb-reader-desktop-bootstrap')) && /<body\b[^>]*>/i.test(html)) {
+    // Render the actual responsive card or chip before the first content box.
+    // Reuse the sole consent runtime and its stored decision, including denial.
+    const url = runtimeUrl(consentJs);
+    html = html.replace(/<head\b[^>]*>/i, head => head + '<link rel="preload" as="script" href="' + url + '">')
+      .replace(/<body\b[^>]*>/i, body => body + '<script src="' + url + '" data-gb-consent-runtime data-gb-first-flow></script>');
+  }
   else if (!/data-gb-consent-runtime/.test(html)) html = html.replace(/<head\b[^>]*>/i, (head) => `${head}\n${reserveTag ? reserveTag + '\n' : ''}${tag}`);
   if (/(?:mc\.yandex\.(?:ru|com)\/(?:metrika\/tag\.js|watch\/)|108353327|108779157)/i.test(html)) consentFailures.push(relative + ' (legacy tracker residue)');
   if (exempt ? /data-gb-consent-runtime/.test(html) : !/data-gb-consent-runtime/.test(html)) consentFailures.push(relative + (exempt ? ' (runtime must remain excluded by standalone CSP policy)' : ' (runtime missing)'));

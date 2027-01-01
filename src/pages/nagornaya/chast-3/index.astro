@@ -1,24 +1,20 @@
 ---
-/**
- * /nagornaya/chast-3// — 100% native Nagornaya route (2026-06-23).
- *
- * Native <head>, chrome, balanced <main>, and footer. No legacy document loader,
- * no raw HTML fragment imports, no legacy fragment transport. Scope: Nagornaya visual native
- * hardening lane.
- */
-import NagornayaChast3PageHead from '@/components/nagornaya/chast-3/NagornayaChast3PageHead.astro';
-import NagornayaChast3PageChrome from '@/components/nagornaya/chast-3/NagornayaChast3PageChrome.astro';
-import NagornayaChast3MainShell from '@/components/nagornaya/chast-3/NagornayaChast3MainShell.astro';
-import NagornayaChast3PageFooter from '@/components/nagornaya/chast-3/NagornayaChast3PageFooter.astro';
+import '../../../../css/series-nagornaya.css';
+import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
+import { NAGORNAYA_SERIES as series } from '@/components/article-pilots/_shared/series/nagornayaSeriesConfig';
+import Head from '@/components/nagornaya/chast-3/NagornayaChast3PageHead.astro';
+import Chapter from '@/components/nagornaya/chast-3/NagornayaChast3MainShell.astro';
+const page = series.pages['chast-3'];
 ---
 <!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <NagornayaChast3PageHead />
-  </head>
-  <body class="nagornaya-page nagornaya-chast-3-page bg-stone-900 text-stone-900 antialiased">
-    <NagornayaChast3PageChrome />
-    <NagornayaChast3MainShell />
-    <NagornayaChast3PageFooter />
+  <head><Head /></head>
+  <body class="gbs-world nagornaya-page nagornaya-chast-3-page" data-reader-chrome="series"
+    data-series-theme={series.theme} data-gbs2-series="nagornaya"
+    data-gbs2-done-min={page.readingProgressDoneMin} data-gbs2-part-min={page.readingProgressPartMin}
+    data-gbs2-total-min={page.readingProgressTotalMin}>
+    <SeriesReaderChrome pageId={page.id} config={series}>
+      <Chapter />
+    </SeriesReaderChrome>
   </body>
 </html>

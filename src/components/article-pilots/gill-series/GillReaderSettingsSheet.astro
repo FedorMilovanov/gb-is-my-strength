@@ -16,13 +16,13 @@
  * the same SeriesConfig to every subcomponent); this sheet is data-free, so the
  * prop is currently unused at render time.
  */
-import { GILL_SERIES, type SeriesConfig } from '../_shared/series/seriesConfig';
+import { type SeriesConfig } from '../_shared/series/seriesConfig';
 
 interface Props {
-  config?: SeriesConfig;
+  config: SeriesConfig;
 }
 
-const { config: _config = GILL_SERIES } = Astro.props as Props;
+const { config: _config } = Astro.props as Props;
 // NEWS and the Sermon on the Mount retain their independent presentations.
 const polishSettings = !/^\/(?:nagornaya|journal|updates|news|novosti)(?:\/|$)/.test(Astro.url.pathname);
 ---

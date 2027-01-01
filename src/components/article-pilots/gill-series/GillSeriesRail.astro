@@ -6,7 +6,7 @@ import ReaderTocHeading from '../_shared/ReaderTocHeading.astro';
 import ReaderRailFrame from '../_shared/ReaderRailFrame.astro';
 import GillLeatherDefs from './GillLeatherDefs.astro';
 import GillLeatherRibbon from './GillLeatherRibbon.astro';
-import { GILL_SERIES, satellitesOf, chapterArticles, topLevelItems, sectionLabel, coreStepMeta, type SeriesConfig } from '../_shared/series/seriesConfig';
+import { satellitesOf, chapterArticles, topLevelItems, sectionLabel, coreStepMeta, type SeriesConfig } from '../_shared/series/seriesConfig';
 
 // Leather bookmark treatment for the two label rows (kind: 'label'):
 //   «Введение» → lily ornament, warm leather;  «Справочник» → book ornament,
@@ -20,10 +20,10 @@ const leatherFor = (id: string) =>
 
 interface Props {
   pageId: string;
-  config?: SeriesConfig;
+  config: SeriesConfig;
 }
 
-const { pageId, config = GILL_SERIES } = Astro.props;
+const { pageId, config } = Astro.props;
 const page = config.pages[pageId];
 // Верхний уровень рельса: главы + форзацы + плоские части. Спутники живут в
 // аккордеоне «Оглавление части», статьи глав (mark 'arabic') — внутри своей

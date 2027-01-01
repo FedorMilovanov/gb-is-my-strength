@@ -79,7 +79,7 @@ function assertRuntimeFooterContract(rel) {
   assert(!source.includes(ASSET), `${rel}: shared runtime assets must not be duplicated in route footers`);
 }
 
-const compact = read(COMPACT_COMPONENT);
+const compact = read(COMPACT_COMPONENT) + '\n' + read('css/series-nagornaya.css');
 const chast3Page = read(CHAST3_PAGE);
 assert.match(chast3Page, /<body\s+class="[^"]*\bnagornaya-chast-3-page\b/, `${CHAST3_PAGE}: Part III route owner class is missing`);
 assert.match(compact, /\.gtip:not\(\.gb-floating-tip\)[\s\S]*?display:\s*none\s*!important/, `${COMPACT_COMPONENT}: closed glossary cards must not contribute layout width`);
@@ -115,6 +115,10 @@ assertAssetContract(RUNTIME_COMPONENT);
 for (let part = 1; part <= 5; part += 1) {
   const footer = `src/components/nagornaya/chast-${part}/NagornayaChast${part}PageFooter.astro`;
   const route = `/nagornaya/chast-${part}/`;
+  const chapter = read('src/pages' + route + 'index.astro');
+  assert.match(chapter, /<SeriesReaderChrome\s+pageId=\{page.id\} config=\{series\}>/);
+  assert(chapter.includes('css/series-nagornaya.css'));
+  assert.doesNotMatch(chapter, /PageChrome|PageFooter|nagornaya-bar-extras/);
   assertRuntimeFooterContract(footer);
   assertCompactFooterContract(footer);
   assertAssetContract(`${route} retained reference`, readLegacyRoute(route));
@@ -141,4 +145,4 @@ const clean = spawnSync(process.execPath, [path.join(ROOT, 'scripts/cache-bust.j
 });
 assert.strictEqual(clean.status, 0, `clean cache-bust failed:\n${clean.stdout}\n${clean.stderr}`);
 
-console.log(`✅ Nagornaya bar asset contract: shared Astro runtime owner, 5 native mounts, 5 resolver-backed retained references, revision ${expectedHash}, shared glossary, <=359px heading/subtitle/table containment, Part III matrix/summary stacking, priority and speed-sheet contracts, adversarial v=1 rejected`);
+console.log(`✅ Nagornaya bar asset contract: 5 shared Reader chapters, legacy footer isolated, 5 resolver-backed retained references, revision ${expectedHash}, shared glossary, <=359px heading/subtitle/table containment, Part III matrix/summary stacking, priority and speed-sheet contracts, adversarial v=1 rejected`);

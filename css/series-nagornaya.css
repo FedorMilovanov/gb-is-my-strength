@@ -1,0 +1,103 @@
+/* The Sermon on the Mount uses the shared series geometry. */
+body[data-series-theme="nagornaya"] .gbs2-world {
+  --gbs2-accent: #925123;
+  --gbs2-rail: #f7f4eb;
+  --gbs2-rtext: #373c30;
+  --gbs2-soft: #e9e9dc;
+}
+
+:is(html, body)[data-theme="dark"] [data-series-theme="nagornaya"].gbs2-world {
+  --gbs2-accent: #edbe84;
+  --gbs2-rail: #21251f;
+  --gbs2-rtext: #ebe8da;
+  --gbs2-soft: #32372e;
+}
+
+/* Authored comparison tables and glossary. The document itself must not clip. */
+body.nagornaya-page .gtip:not(.gb-floating-tip) {
+  display: none !important;
+}
+
+@media (max-width: 359px) {
+  body.nagornaya-page #main-content .overflow-x-auto {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    contain: inline-size layout paint;
+    isolation: isolate;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body.nagornaya-page #main-content .overflow-x-auto > table.min-w-96 {
+    inline-size: 100%;
+    min-inline-size: 100% !important;
+    table-layout: fixed;
+  }
+
+  body.nagornaya-page #main-content .overflow-x-auto > table.min-w-96 th,
+  body.nagornaya-page #main-content .overflow-x-auto > table.min-w-96 td {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  body.nagornaya-chast-3-page #main-content .grid.grid-cols-3.bg-stone-900 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  body.nagornaya-chast-3-page #main-content .grid.grid-cols-3.bg-stone-900 > * {
+    min-inline-size: 0;
+    padding-inline: 8px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  body.nagornaya-chast-3-page #main-content .grid.grid-cols-3:not(.bg-stone-900) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.nagornaya-chast-3-page #main-content .grid.grid-cols-3:not(.bg-stone-900) > * {
+    min-inline-size: 0;
+    padding-inline: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  body.nagornaya-chast-3-page #main-content .bg-purple-800 .space-y-4 > .flex {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  body.nagornaya-chast-3-page #main-content .bg-purple-800 .space-y-4 > .flex > span {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  body.nagornaya-chast-3-page #main-content .bg-purple-800 .space-y-4 > .flex > .w-32 {
+    inline-size: auto;
+  }
+
+  body.nagornaya-page #main-content .group,
+  body.nagornaya-page #main-content .group > .flex,
+  body.nagornaya-page #main-content .group > .flex > h2 {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body.nagornaya-page #main-content .group > .flex > h2 {
+    overflow-wrap: anywhere;
+  }
+
+  body.nagornaya-page #main-content .group > p.ml-14 {
+    margin-left: 0 !important;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+}

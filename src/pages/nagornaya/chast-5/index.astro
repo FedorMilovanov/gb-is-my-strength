@@ -1,25 +1,21 @@
 ---
-/**
- * /nagornaya/chast-5// — 100% native Nagornaya route (2026-06-23).
- *
- * Native <head>, chrome, balanced <main>, and footer. No legacy document loader,
- * no raw HTML fragment imports, no legacy fragment transport. Scope: Nagornaya visual native
- * hardening lane.
- */
-import NagornayaChast5PageHead from '@/components/nagornaya/chast-5/NagornayaChast5PageHead.astro';
-import NagornayaChast5PageChrome from '@/components/nagornaya/chast-5/NagornayaChast5PageChrome.astro';
-import NagornayaChast5MainShell from '@/components/nagornaya/chast-5/NagornayaChast5MainShell.astro';
-import NagornayaChast5PageFooter from '@/components/nagornaya/chast-5/NagornayaChast5PageFooter.astro';
+import '../../../../css/series-nagornaya.css';
+import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
+import { NAGORNAYA_SERIES as series } from '@/components/article-pilots/_shared/series/nagornayaSeriesConfig';
+import Head from '@/components/nagornaya/chast-5/NagornayaChast5PageHead.astro';
+import Chapter from '@/components/nagornaya/chast-5/NagornayaChast5MainShell.astro';
+const page = series.pages['chast-5'];
 ---
 <!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <NagornayaChast5PageHead />
-  </head>
-  <body class="nagornaya-page bg-stone-900 text-stone-900 antialiased">
+  <head><Head /></head>
+  <body class="gbs-world nagornaya-page" data-reader-chrome="series"
+    data-series-theme={series.theme} data-gbs2-series="nagornaya"
+    data-gbs2-done-min={page.readingProgressDoneMin} data-gbs2-part-min={page.readingProgressPartMin}
+    data-gbs2-total-min={page.readingProgressTotalMin}>
     <span data-pagefind-meta="scripture" hidden>Мф 7:21–23, Рим 3:20</span>
-    <NagornayaChast5PageChrome />
-    <NagornayaChast5MainShell />
-    <NagornayaChast5PageFooter />
+    <SeriesReaderChrome pageId={page.id} config={series}>
+      <Chapter />
+    </SeriesReaderChrome>
   </body>
 </html>

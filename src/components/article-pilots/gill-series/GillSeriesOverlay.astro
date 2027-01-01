@@ -1,13 +1,13 @@
 ---
 import SeriesMark from './SeriesMark.astro';
-import { GILL_SERIES, type SeriesConfig } from '../_shared/series/seriesConfig';
+import { type SeriesConfig } from '../_shared/series/seriesConfig';
 
 interface Props {
   pageId: string;
-  config?: SeriesConfig;
+  config: SeriesConfig;
 }
 
-const { pageId, config = GILL_SERIES } = Astro.props;
+const { pageId, config } = Astro.props;
 // Верхний уровень: главы/форзацы/плоские части (статьи глав и спутники вложены).
 const seriesItems = config.items.filter((it) => it.tier !== 'satellite' && !it.parent);
 // Читатель вложенной статьи «находится» в своём родителе (глава/часть).

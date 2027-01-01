@@ -19,14 +19,15 @@ const { isDesktopReaderRoute, buildDesktopReaderContract } = require('../../scri
 const accepted = { route:'/articles/example/', owner:'astro', status:'production-dist', routeRole:'reading', settingsCapability:'reader-ui' };
 assert.equal(isDesktopReaderRoute(accepted), true);
 for (const patch of [
-  {route:'/nagornaya/example/'},{route:'/journal/example/'},{route:'/updates/example/'},
+  {route:'/nagornaya/example/',surface:'series',facts:{importsSeriesFacade:false,hasExplicitSeriesConfig:false}},{route:'/journal/example/'},{route:'/updates/example/'},
   {route:'/news/example/'},{route:'/novosti/example/'},{routeRole:'landing'},{routeRole:'reference'},
   {owner:'built-app'},{status:'build-only'},{settingsCapability:'none'},
 ]) assert.equal(isDesktopReaderRoute({...accepted,...patch}), false, JSON.stringify(patch));
 const desktopContract = buildDesktopReaderContract();
 assert.equal(desktopContract.routes.filter(route=>route.startsWith('/hard-texts/')).length, 7);
-for(const route of ['/hard-texts/','/hard-texts/genesis-6/','/articles/','/baptisty-rossii/','/nagornaya/chast-1/','/journal/dossiers/g3/'])
+for(const route of ['/hard-texts/','/hard-texts/genesis-6/','/articles/','/baptisty-rossii/','/nagornaya/','/nagornaya/seriya/','/nagornaya/istochniki/','/nagornaya/nakhodki/','/journal/dossiers/g3/'])
   assert.ok(!desktopContract.routes.includes(route), 'protected route: '+route);
+for(let n=1;n<=5;n++)assert.ok(desktopContract.routes.includes('/nagornaya/chast-'+n+'/'),'missing sermon chapter '+n);
 assert.deepEqual([...desktopContract.styles,...desktopContract.scripts], manifest.files, 'one ordered manifest owner');
 assert.deepEqual(desktopContract.styles.map(asset=>asset.name), [
   'reader_universal_preview.css','reader_argon_first.css','reader_editorial_refinement.css',

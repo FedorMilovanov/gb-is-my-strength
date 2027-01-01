@@ -32,7 +32,6 @@ const REFERENCE_ROUTE_TYPES = new Set(['series-reference']);
 const SERIES_FACADE = 'src/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 const HISTORICAL_SERIES_IMPL = 'src/components/article-pilots/gill-series/GillSeriesChrome.astro';
 const BOOK_CONFIG = 'src/components/article-pilots/_shared/series/hardTextsSeriesConfig.ts';
-const GILL_DEFAULT_CONFIG = 'src/components/article-pilots/_shared/series/seriesConfig.ts#GILL_SERIES';
 const MOBILE_REGISTRY_FILE = path.join(
   process.cwd(),
   'src/components/article-pilots/_shared/mobileChromeRegistry.ts'
@@ -78,9 +77,6 @@ function seriesConfigSources(record) {
     .map((item) => item.resolved)
     .filter((resolved) => /\/series\/[^/]*(?:SeriesConfig|seriesConfig)\.(?:ts|js)$/.test(resolved || ''))
   )].sort();
-  if (hasResolvedImport(record, SERIES_FACADE) && !sources.some((item) => !item.endsWith('/seriesConfig.ts'))) {
-    return [GILL_DEFAULT_CONFIG];
-  }
   return sources;
 }
 
@@ -156,7 +152,7 @@ function derivePublicSurfaceEntry(record, mobileEntries = parseMobileChromeRegis
     facts: {
       importsSeriesFacade: hasResolvedImport(record, SERIES_FACADE),
       importsBookConfig: hasResolvedImport(record, BOOK_CONFIG),
-      hasExplicitSeriesConfig: configSources.some((source) => source !== GILL_DEFAULT_CONFIG),
+      hasExplicitSeriesConfig: configSources.some((source) => !source.endsWith('/seriesConfig.ts')),
       historicalImplementationLeaks: historicalImplementationLeaks(record).map(
         (item) => `${item.importer} -> ${item.resolved}`
       ),
@@ -188,6 +184,10 @@ function validatePublicSurfaceRecord(record, entry, mobileEntries) {
     }
   }
 
+  if (isProduction && surface === 'series' && routeRole === 'reading') {
+    if (!entry.facts.importsSeriesFacade) issue('Series chapter requires the common SeriesReaderChrome');
+    if (!entry.facts.hasExplicitSeriesConfig) issue('Series chapter requires its own explicit SeriesConfig');
+  }
   if (entry.facts.importsSeriesFacade && surface !== 'series') {
     issue('SeriesReaderChrome import requires surface=series');
   }

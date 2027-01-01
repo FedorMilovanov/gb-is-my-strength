@@ -11,12 +11,13 @@ const { buildPublicSurfaceRegistry } = require('./public-surface-registry');
 const ROOT = path.resolve(__dirname, '../..');
 const PILOT = path.join(ROOT, 'research/reader-w57-pilot');
 const SHARED_HEAD = 'src/components/reader-platform/ReaderPreferencesHead.astro';
-const PROTECTED_PREFIXES = Object.freeze(['/nagornaya/', '/journal/', '/updates/', '/news/', '/novosti/']);
+const PROTECTED_PREFIXES = Object.freeze(['/journal/', '/updates/', '/news/', '/novosti/']);
 
 function isDesktopReaderRoute(entry) {
   return Boolean(entry && typeof entry.route === 'string' &&
     entry.owner === 'astro' && entry.status === 'production-dist' &&
     entry.routeRole === 'reading' && entry.settingsCapability === 'reader-ui' &&
+    (entry.surface !== 'series' || (entry.facts?.importsSeriesFacade && entry.facts?.hasExplicitSeriesConfig)) &&
     !PROTECTED_PREFIXES.some(prefix => entry.route.startsWith(prefix)));
 }
 
@@ -24,6 +25,9 @@ function buildDesktopReaderContract() {
   const loaded = loadRouteRecords();
   const { entries, errors } = buildPublicSurfaceRegistry({ loaded });
   if (errors.length) throw new Error(errors.join('\n'));
+  const series = require('./series-capability-contract').validateSeriesCapabilityContract({ loaded, registry: { entries } });
+  if (series.errors.length) throw new Error(series.errors.join('\n'));
+  const seriesRoutes = entries.filter(entry => entry.surface === 'series' && isDesktopReaderRoute(entry)).map(entry => entry.route);
   const records = new Map(loaded.records.map(record => [record.route, record]));
   const routes = entries.filter(isDesktopReaderRoute).map(entry => entry.route);
   if (!routes.length || new Set(routes).size !== routes.length) throw new Error('Invalid desktop reader route membership');
@@ -48,7 +52,7 @@ function buildDesktopReaderContract() {
     (asset.name.endsWith('.css') ? styles : scripts).push(asset);
   }
   if (styles.length !== 6 || scripts.length !== 6) throw new Error('Incomplete W57 presentation asset chain');
-  return { routes, styles, scripts };
+  return { routes, seriesRoutes, styles, scripts };
 }
 
 module.exports = { isDesktopReaderRoute, buildDesktopReaderContract };

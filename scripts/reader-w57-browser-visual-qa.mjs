@@ -585,7 +585,7 @@ try{
   assert.equal(native.status,200,route+' native comparison');
   assert.equal(await native.text(),html,route+' comparison must serve identical static bytes');
  }
- for(const path of ['/hard-texts/','/hard-texts/genesis-6/','/articles/','/baptisty-rossii/','/nagornaya/seriya/','/nagornaya/chast-1/','/updates/','/journal/dossiers/g3/']){
+ for(const path of ['/hard-texts/','/hard-texts/genesis-6/','/articles/','/baptisty-rossii/','/nagornaya/seriya/','/nagornaya/istochniki/','/nagornaya/nakhodki/','/updates/','/journal/dossiers/g3/']){
   const response=await fetch(BASE+path+'?reader-pilot=1');
   assert.equal(response.status,200,path);
   assert.ok(!(await response.text()).includes(prefix),'Excluded route must not load pilot: '+path);

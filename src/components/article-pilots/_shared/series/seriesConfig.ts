@@ -1,27 +1,4 @@
-/**
- * Series engine — обобщённый конфиг (план: «обобщить движок Гилла в конфиг»).
- *
- * Движок серий Гилла исторически хардкодил всё под Гилла (хлебные крошки
- * «Джон Гилл», римские марки, пул CBM-вопросов). Этот модуль выносит серия-
- * специфичные данные в конфиг, чтобы ОДИН движок обслуживал несколько серий.
- * Первый инстанс — Гилл, собранный из уже существующих gillSeriesData (без
- * дублирования и без изменения рендера).
- *
- * Контракт вёрстки НЕ меняется: обёртка по-прежнему несёт data-gill-v16={pageId}
- * и структуру .gbs2-* — вся CSS переиспользуется как есть (Гилл обязан остаться
- * пиксель-в-пиксель; parity проверяется на этапе миграции компонентов).
- */
-import { GILL_LEARNING_QUIZ, type GillLearningQuizItem } from '../../gill-series/gillLearningData';
-import {
-  GILL_SERIES_ITEMS,
-  GILL_PAGE_DATA,
-  type GillSeriesMark,
-  type GillPartTocItem,
-} from '../../gill-series/gillSeriesData';
-
-// Нейтральные типы движка: форма как у Гилла, но id — строка (id серии Гилла
-// это узкий union; для новых серий (hard-texts…) нужен свободный string).
-//
+/** Shared series schema. Individual adapters own their data, labels and themes. */
 // МОДЕЛЬ МАРОК (все ярусы НЕОБЯЗАТЕЛЬНЫ кроме roman):
 //  - 'roman'  — нумерованная часть серии (I, II, III…) ИЛИ, в книжной серии,
 //               ГЛАВА (tier: 'chapter'). Входит в счёт «Часть/Глава N из M».
@@ -44,10 +21,13 @@ import {
 // Глава — НЕ страница (для неё нет pages[id]); плоские серии (Гилл: просто
 // римские статьи) не меняются вовсе — рендер ветвится по наличию глав.
 export type SeriesMark = { kind: 'label' | 'roman' | 'letter' | 'arabic'; value: string };
-export type SeriesPartTocItem = GillPartTocItem;
-// Совместимость: узкий GillSeriesMark ('label'|'roman') присваивается SeriesMark.
-const _gillMarkCompat: SeriesMark = { kind: 'roman', value: 'I' } satisfies GillSeriesMark as SeriesMark;
-void _gillMarkCompat;
+export interface SeriesPartTocItem {
+  href: string;
+  label: string;
+  level: 2 | 3;
+  current?: boolean;
+  summary?: string;
+}
 
 export interface SeriesItemRibbon {
   word: string;
@@ -97,7 +77,17 @@ export interface SeriesBreadcrumb {
   href: string;
 }
 
-export type SeriesQuizItem = GillLearningQuizItem;
+export type SeriesQuizItem = {
+  id: string;
+  category: string;
+  question: string;
+  answers: [string, string, string, string];
+  correctIndex: 0 | 1 | 2 | 3;
+  explanation: string;
+  sourceHref: string;
+  sourceLabel: string;
+  relatedPageId?: string;
+};
 
 export interface SeriesConfig {
   /** Идентификатор серии (совпадает с data/series.json). */
@@ -292,22 +282,8 @@ export function chapterOf(cfg: SeriesConfig, pageId: string): SeriesItem | null 
   return cfg.items.find((x) => x.id === it.parent && x.tier === 'chapter') ?? null;
 }
 
-/** Первый инстанс: Джон Гилл — собран из существующих gillSeriesData. */
-export const GILL_SERIES: SeriesConfig = defineSeriesConfig({
-  seriesId: 'dzhon-gill',
-  seriesTitle: 'Джон Гилл',
-  seriesTitleFull: 'Джон Гилл (1697–1771)',
-  railBackHref: '../../biografii/',
-  quiz: GILL_LEARNING_QUIZ,
-  breadcrumbParent: { label: 'Биографии служителей', href: '../../biografii/' },
-  items: GILL_SERIES_ITEMS,
-  pages: GILL_PAGE_DATA,
-});
-
 /** Реестр серий по seriesId — точка подключения новых серий движка. */
-export const SERIES_CONFIGS: Record<string, SeriesConfig> = {
-  [GILL_SERIES.seriesId]: GILL_SERIES,
-};
+export const SERIES_CONFIGS: Record<string, SeriesConfig> = Object.create(null);
 
 export function seriesConfig(seriesId: string): SeriesConfig {
   const cfg = SERIES_CONFIGS[seriesId];

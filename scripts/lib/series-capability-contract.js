@@ -43,7 +43,7 @@ function loadExceptions(readText = defaultReadText) {
 
 function importDeclarations(source) {
   const rows = [];
-  const re = /import\s+([\s\S]*?)\s+from\s+['"]([^'"]+)['"]\s*;?/g;
+  const re = /\bimport\s+([^'";]+?)\s+from\s+['"]([^'"]+)['"]\s*;?/g;
   let match;
   while ((match = re.exec(source))) rows.push({ clause: match[1].trim(), specifier: match[2] });
   return rows;
@@ -102,8 +102,8 @@ function facadeUsages(record, readText = defaultReadText) {
           usages.push({
             componentFile: file,
             componentName: localName,
-            configIdentifier: 'GILL_SERIES',
-            configSource: SERIES_CONFIG_CORE,
+            configIdentifier: '',
+            configSource: null,
             implicitDefault: true,
           });
           continue;
@@ -146,7 +146,7 @@ function declaredSeriesIds(record, readText = defaultReadText) {
     } catch {
       continue;
     }
-    for (const match of source.matchAll(/\bdata-gbs2-series\s*=\s*['"]([^'"]+)['"]/g)) {
+    for (const match of source.matchAll(/<body\b[^>]*?\sdata-gbs2-series\s*=\s*['"]([^'"]+)['"]/gi)) {
       ids.add(match[1]);
     }
   }
@@ -210,6 +210,10 @@ function validateSeriesCapabilityContract(options = {}) {
     }
 
     const usage = usages[0];
+    if (usage.implicitDefault) {
+      errors.push(record.route + ': explicit SeriesReaderChrome config required');
+      continue;
+    }
     if (!usage.configSource) {
       errors.push(`${record.route}: SeriesReaderChrome config {${usage.configIdentifier}} is not bound to a resolved import`);
       continue;
@@ -294,12 +298,12 @@ function runSeriesCapabilityMutationSuite() {
 
   {
     const source = 'src/pages/flat.astro';
-    fileMap.set(source, `import SeriesReaderChrome from '${facadeSpecifier}';\n<body data-gbs2-series="dzhon-gill"><SeriesReaderChrome pageId="part1"></SeriesReaderChrome></body>`);
+    fileMap.set(source, `import './theme.css';\nimport SeriesReaderChrome from '${facadeSpecifier}';\n<body data-gbs2-series="dzhon-gill"><SeriesReaderChrome pageId="part1"></SeriesReaderChrome></body>`);
     const record = syntheticRecord({
       route: '/flat/', source, files: [source],
       imports: [{ importer: source, specifier: facadeSpecifier, resolved: SERIES_FACADE }],
     });
-    check('valid default flat façade passes', () => validate(record, entry('/flat/')).length === 0);
+    check('missing config must not select Gill', () => validate(record, entry('/flat/')).some(e => e.includes('explicit SeriesReaderChrome config required')));
   }
 
   {
@@ -311,7 +315,7 @@ function runSeriesCapabilityMutationSuite() {
 
   {
     const source = 'src/pages/book-marker.astro';
-    fileMap.set(source, `import SeriesReaderChrome from '${facadeSpecifier}';\nimport { GILL_SERIES } from '${configSpecifier}';\nimport { MARKER } from '${markerSpecifier}';\n<body data-gbs2-series="dzhon-gill"><SeriesReaderChrome pageId="x" config={GILL_SERIES}></SeriesReaderChrome></body>`);
+    fileMap.set(source, `import './theme.css';\nimport SeriesReaderChrome from '${facadeSpecifier}';\nimport { GILL_SERIES } from '${configSpecifier}';\nimport { MARKER } from '${markerSpecifier}';\n<body data-gbs2-series="dzhon-gill"><SeriesReaderChrome pageId="x" config={GILL_SERIES}></SeriesReaderChrome></body>`);
     const record = syntheticRecord({
       route: '/book-marker/', source, files: [source, SERIES_CONFIG_CORE, 'src/config/marker.ts'], shape: 'book',
       imports: [
@@ -320,12 +324,14 @@ function runSeriesCapabilityMutationSuite() {
         { importer: source, specifier: markerSpecifier, resolved: 'src/config/marker.ts' },
       ],
     });
+    fileMap.set(source, fileMap.get(source).replace('series="dzhon-gill"', 'series="wrong"') + '<style>[data-gbs2-series="dzhon-gill"]{}</style>');
+    check('CSS cannot mask a wrong series body', () => validate(record, entry('/book-marker/')).some(e => e.includes('does not match bound config')));
     check('unrelated book-config marker cannot satisfy bound config', () => validate(record, entry('/book-marker/', 'book')).some((error) => error.includes('bound config shape=flat')));
   }
 
   {
     const source = 'src/pages/book-valid.astro';
-    fileMap.set(source, `import SeriesReaderChrome from '${facadeSpecifier}';\nimport { BOOK_CFG } from '${bookSpecifier}';\n<body data-gbs2-series="book-demo"><SeriesReaderChrome pageId="x" config={BOOK_CFG}></SeriesReaderChrome></body>`);
+    fileMap.set(source, `import './theme.css';\nimport SeriesReaderChrome from '${facadeSpecifier}';\nimport { BOOK_CFG } from '${bookSpecifier}';\n<body data-gbs2-series="book-demo"><SeriesReaderChrome pageId="x" config={BOOK_CFG}></SeriesReaderChrome></body>`);
     const record = syntheticRecord({
       route: '/book-valid/', source, files: [source, 'src/config/bookSeriesConfig.ts'], shape: 'book',
       imports: [

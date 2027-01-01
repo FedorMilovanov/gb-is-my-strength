@@ -45,14 +45,14 @@ import ReaderMobilePlayGroup from '../_shared/ReaderMobilePlayGroup.astro';
 // Mobile Reader chrome must own its styling directly: it cannot disappear
 // when a particular speed-picker component is removed from this route.
 import '@/styles/reader-mobile-canonical.css';
-import { GILL_SERIES, type SeriesConfig } from '../_shared/series/seriesConfig';
+import { type SeriesConfig } from '../_shared/series/seriesConfig';
 
 interface Props {
   pageId: string;
-  config?: SeriesConfig;
+  config: SeriesConfig;
 }
 
-const { pageId, config = GILL_SERIES } = Astro.props as Props;
+const { pageId, config } = Astro.props as Props;
 const page = config.pages[pageId];
 ---
 <MobileChromeShell
