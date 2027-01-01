@@ -621,23 +621,6 @@ body.np-u-preview.np-u-legacy-chrome-docked #npUOutline{
 #npUOutline #gbFloatingControls .gb-ember-expand{
  z-index:1500!important;
 }
-#npUOutline .hrail-bottom{
- position:relative!important;inset:auto!important;
- display:flex!important;align-items:center!important;justify-content:space-evenly!important;
- gap:5px!important;width:100%!important;height:36px!important;
- padding:0!important;margin:0!important;
- border:0!important;box-shadow:none!important;
- background:transparent!important;overflow:visible!important;
-}
-#npUOutline .hrail-bottom .hrail-bottom-btn{
- position:relative!important;inset:auto!important;
- width:33px!important;height:33px!important;min-width:33px!important;min-height:33px!important;
- padding:0!important;margin:0!important;
- display:grid!important;place-items:center!important;
- border:1px solid var(--np-u-rule)!important;border-radius:8px!important;
- background:var(--np-u-white)!important;color:var(--np-u-red)!important;
- box-shadow:none!important;transform:none!important;
-}
 #npUOutline .np-u-native-back{
  display:grid!important;place-items:center!important;
  width:33px!important;height:33px!important;min-width:33px!important;
@@ -661,7 +644,6 @@ body.np-u-preview.np-u-legacy-chrome-docked #npUOutline{
   background:var(--np-u-paper)!important;
  }
  body.np-u-preview.np-u-compact #npUOutline .np-u-native-tools-title,
- body.np-u-preview.np-u-compact #npUOutline .hrail-bottom,
  body.np-u-preview.np-u-compact #npUOutline #gbFloatingControls > button{
   display:none!important;
  }

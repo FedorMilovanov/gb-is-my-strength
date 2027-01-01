@@ -87,3 +87,14 @@
   .journal-edition .je-history-article #g3-epilogue > :is(.module-label, h2, .prose, .je-next-story) { break-inside: avoid; }
   .journal-edition .je-history-article .dossier-footer { break-inside: avoid; }
 }
+
+.journal-edition .news-record {
+  display:grid; gap:.55rem; margin:1.6rem 0; padding:1.3rem 0;
+  border-block:1px solid var(--je-rule);
+  color:var(--je-ink); font:1.08rem/1.55 var(--je-body);
+  scroll-margin-top:100px;
+}
+.journal-edition .news-record span { color:var(--je-gold); font:600 .875rem/1.45 var(--je-ui); }
+.journal-edition .news-record strong { font:600 1.65rem/1.25 var(--je-serif); text-wrap:balance; }
+.journal-edition .news-record a { display:flex; align-items:center; min-height:44px; font:600 1rem/1.45 var(--je-ui); text-underline-offset:.2em; }
+@media print { .journal-edition .news-record { break-inside:avoid; } }

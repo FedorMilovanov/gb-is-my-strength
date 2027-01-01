@@ -78,8 +78,15 @@ must(settings, 'Настройки чтения: тема, шрифт и вид 
 must(settings, 'M4 7h10M18 7h2', 'compact Settings trigger uses the selected sliders affordance');
 
 // ── Desktop trigger opens the same settings sheet ─────────────────────────────
-must(rail, 'id="railSettingsBtn" data-gill-settings-open', 'desktop trigger delegates to the same settings-sheet owner');
-must(rail, 'aria-controls="gillSettingsOverlay"', 'desktop trigger identifies the shared settings sheet');
+const frame = read('src/components/article-pilots/_shared/ReaderRailFrame.astro');
+must(rail, '<ReaderRailFrame kind="series"', 'series mounts the shared Reader frame');
+must(read('src/components/article-pilots/_shared/ReaderRail.astro'), '<ReaderRailFrame kind="article"', 'articles mount the shared Reader frame');
+must(frame, "const seriesSheet = series || settingsTrigger === 'gill'", 'native sheet selection stays explicit');
+must(frame, "id={series ? 'railSettingsBtn'", 'stable native series trigger');
+must(frame, "data-gill-settings-open={seriesSheet ? '' : undefined}", 'desktop delegates to the original sheet');
+must(frame, "aria-controls={seriesSheet ? 'gillSettingsOverlay' : 'hmSettings'}", 'desktop trigger identifies the native dialog');
+must(frame, '<ReaderShareIcon />', 'one Share icon for mobile and desktop');
+must(frame, '<ReaderPdfIcon />', 'one PDF icon for mobile and desktop');
 
 // ── Forbidden custom cycles and glyph-based fallbacks ─────────────────────────
 mustNot(bar, 'data-gill-theme-cycle', 'самодельный theme-cycle (text-glyph)');

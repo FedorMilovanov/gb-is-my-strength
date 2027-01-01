@@ -162,6 +162,7 @@ const source = lawsonSource(id);
 
 <script>
   import { placeLawsonPopover } from './lawsonPopoverPlacement';
+  import { identifyPassage, rememberPassage } from './lawsonPassage';
 
   function placeSourceCard(ref: HTMLElement) {
     if (!ref.hasAttribute('data-open')) return;
@@ -186,6 +187,7 @@ const source = lawsonSource(id);
     const trigger = event.target.closest<HTMLButtonElement>('.lawson-source-ref > button');
     const bibliography = event.target.closest<HTMLAnchorElement>('.lawson-source-bibliography');
     if (bibliography && marker) {
+      rememberPassage(marker.querySelector('button'), bibliography);
       closeSource(marker);
       return;
     }
@@ -225,6 +227,7 @@ const source = lawsonSource(id);
     const fallback = ref.querySelector<HTMLAnchorElement>('.lawson-source-fallback');
     const button = ref.querySelector<HTMLButtonElement>('button');
     if (!fallback || !button || !ref.querySelector('.lawson-source-popover')) return;
+    identifyPassage(button, fallback.hash.slice(1));
     const focused = document.activeElement === fallback;
     button.hidden = false;
     fallback.hidden = true;

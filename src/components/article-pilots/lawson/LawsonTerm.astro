@@ -116,6 +116,7 @@ if (!label.trim() || !/^lawson-glossary-[a-z]+(?:-[a-z]+)*$/.test(targetId)) {
 
 <script>
   import { placeLawsonPopover } from './lawsonPopoverPlacement';
+  import { identifyPassage, rememberPassage } from './lawsonPassage';
 
   function closeTerm(term: HTMLElement) {
     term.removeAttribute('data-open');
@@ -186,7 +187,12 @@ if (!label.trim() || !/^lawson-glossary-[a-z]+(?:-[a-z]+)*$/.test(targetId)) {
       if (open !== term) closeTerm(open);
     });
     if (!term) return;
-    if (event.target.closest('.lawson-term-return')) { closeTerm(term); return; }
+    const destination = event.target.closest<HTMLAnchorElement>('.lawson-term-return');
+    if (destination) {
+      rememberPassage(term.querySelector<HTMLElement>('.lawson-term-label'), destination);
+      closeTerm(term);
+      return;
+    }
     if (!event.target.closest('.lawson-term-label')) return;
     event.preventDefault();
     toggleTerm(term);
@@ -235,6 +241,7 @@ if (!label.trim() || !/^lawson-glossary-[a-z]+(?:-[a-z]+)*$/.test(targetId)) {
     if (!title || !text) return;
     heading.textContent = title;
     definition.textContent = text;
+    identifyPassage(link, card.id);
     link.setAttribute('role', 'button');
     link.setAttribute('aria-expanded', 'false');
     term.setAttribute('data-enhanced', '');

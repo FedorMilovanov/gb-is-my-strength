@@ -25,7 +25,7 @@ const screenReaderLabelStyle = 'position:absolute;width:1px;height:1px;padding:0
   data-pagefind-ignore={companion ? true : undefined}>
   <header class="news-story-head">
     <p class="news-story-label">{label}</p>
-    <Heading class="news-story-title"><a href={href}>{title}{companion && !actionLabel && <span aria-hidden="true"> ↗</span>}{actionLabel && <span class="news-story-action" aria-hidden="true">{actionLabel} <span>↗</span></span>}</a></Heading>
+    <Heading class="news-story-title"><a href={href}>{title}{companion && !actionLabel && <span aria-hidden="true"> ↗</span>}{actionLabel && <span class="news-story-action" aria-hidden="true">{actionLabel} <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" focusable="false"><path d="M3 13 13 3M4 3h9v9" /></svg></span>}</a></Heading>
   </header>
   {media && <figure class:list={['news-story-media', landingLead && 'lead-context', crop && 'news-story-media--crop']} style={cropStyle} aria-labelledby={mediaLabelId}>
     <span id={mediaLabelId} style={screenReaderLabelStyle}>{media.alt}</span>
@@ -57,7 +57,7 @@ const screenReaderLabelStyle = 'position:absolute;width:1px;height:1px;padding:0
 .news-story-card--companion .news-story-deck {margin:0;color:var(--je-muted);font:calc(var(--je-reading-size,1.125rem) * .9)/1.65 var(--je-body);text-transform:none;letter-spacing:normal}
 .news-story-card--companion .news-story-title a:hover {text-decoration:none;color:var(--je-gold)}
 .news-story-action {display:block;margin-top:.5rem;color:var(--je-gold);font:600 .8rem/1.5 var(--je-ui);letter-spacing:.035em;text-decoration:underline;text-underline-offset:.2em}
-.news-story-action > span {padding-inline-start:.25em}
+.news-story-action > svg {display:inline-block;vertical-align:-.14em;margin-inline-start:.25em}
 .news-story-card--brief .news-story-title {font-size:1.2rem;line-height:1.35}
 .news-story-card--brief {gap:.5rem}
 .news-story-card .news-story-media {margin:0;min-width:0;order:0}

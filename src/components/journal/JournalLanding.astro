@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { adoptedAnnualFinance } from './g3-visual/adopted-visual-inputs';
 import { projectPublishedInvestigation } from './editorial/published-investigation.mjs';
 import JournalEditorialShell from './JournalEditorialShell.astro';
 import NewsStoryCard from './editorial/NewsStoryCard.astro';
@@ -11,52 +12,78 @@ import { G3_SOURCE_BIBLIOGRAPHY } from '@/data/journal/g3SourceBibliography';
 const investigations = await getCollection('articles', ({ data }) => data.slug === 'steven-lawson-samoobman-i-publichnyy-golos');
 if (investigations.length !== 1) throw new Error('Expected one canonical Lawson investigation');
 const { image: lawsonImage, ...lawson } = projectPublishedInvestigation(investigations[0].data);
+const accounts = adoptedAnnualFinance().rows.filter(row => row.fy >= 2022);
+const scale = Math.max(...accounts.flatMap(row => [row.revenue,row.expenses]));
+const dollars = new Intl.NumberFormat('ru-RU');
+const historyPath = '/journal/dossiers/g3/history/';
 // Intrinsic dimensions and caption match the existing article figure, not a new image or rights grant.
 // The lead occupies two thirds of the spread after the 36px gutter.
 const sizes = '(min-width: 1280px) 776px, (min-width: 1024px) calc(66.67vw - 77.33px), (min-width: 851px) calc(66.67vw - 61.33px), (min-width: 691px) calc(100vw - 56px), calc(100vw - 40px)';
 ---
 <JournalEditorialShell kind="journal" backHref="/">
   <main class="journal-landing" id="main-content" tabindex="-1">
-    <section class="journal-hero" aria-labelledby="journal-title">
-      <p class="journal-kicker">Церковная жизнь · история · документы</p>
-      <h1 id="journal-title">Журнал</h1>
-    </section>
-
-    <section class="journal-section journal-featured" aria-labelledby="lead-dossier">
-      <div class="section-heading">
-        <h2 id="lead-dossier" tabindex="-1">Документальное досье</h2>
-        <p>G3 Ministries · 2011–2026</p>
-      </div>
-      <NewsStoryCard variant="feature" landingLead
+    <h1 class="news-edition-name" id="journal-title">Журнал</h1>
+    <nav class="news-audio-index" aria-label="Записи к статьям">
+      <strong>С кафедры</strong>
+      <a href={lawson.href+'#self-deception'}><span>2017 · Стивен Лоусон</span>Совесть пастора</a>
+      <a href={historyPath+'#g3-record-2018'}><span>2018 · Тим Чаллис</span>Одна глава на разных языках</a>
+      <a href={historyPath+'#g3-record-2019'}><span>2019 · Джон Пайпер</span>Когда уезжают дети и внуки</a>
+    </nav>
+    <section class="journal-section journal-featured" id="lead-dossier" tabindex="-1" aria-label="Досье и исследование">
+      <NewsStoryCard variant="feature" landingLead headingLevel={2}
         title={g3.title} href="/journal/dossiers/g3/"
-        label={`Досье · 2025–2026 · ${g3.readingTimeMinutes} мин чтения`}
-        deck="В 2025 году совет G3 принял отставку Джоша Бьюса и отменил конференцию. В августе 2026 года решалась судьба всей организации. Что можно узнать из заявлений совета, налоговых деклараций и реестра штата Джорджия?"
-        actionLabel="Читать досье"
+        label={`Досье   /   2025–2026   ·   ${g3.readingTimeMinutes} мин чтения`}
+        deck="Сначала совет G3 отменил конференцию. Через пятнадцать месяцев он объявил о сворачивании работы всей организации. Что произошло между этими решениями?"
         media={{ ...cover, sizes, caption: cover.caption, note: `Источников в досье — ${G3_SOURCE_BIBLIOGRAPHY.length}` }} />
-      <div class="news-side-column">
-        <NewsStoryCard variant="analysis" companion
-          title="Как одна община дала начало конференциям G3"
-          href="/journal/dossiers/g3/history/"
-          label={`История G3 · 2011–2024 · ${history.readingTimeMinutes} минут чтения`}
-          deck="Сначала гостей принимали прихожане баптистской церкви в Джорджии. Позднее у G3 появились издательство и сеть церквей. Как менялись темы встреч и что привлекало в эту сеть другие общины?"
-          actionLabel="Читать историю" />
-        <nav class="news-reading-paths" aria-label="Разделы двух статей о G3" data-pagefind-ignore>
-          <h3>Сразу к документам</h3>
-          <a href="/journal/dossiers/g3/history/#g3-catalogue-matrix">Кто выступал на конференциях</a>
-          <a href="/journal/dossiers/g3/#finance">Как менялись доходы и расходы</a>
-          <a href="/journal/dossiers/g3/#wind-down">Что стало с проектами G3</a>
-        </nav>
-      </div>
-    </section>
+      <div class="news-side-column news-investigations">
+        <NewsStoryCard {...lawson} variant="analysis" headingLevel={2}
+          label="Исследование   /   Пастырская ответственность"
+          media={{ ...lawsonImage, width: 1200, height: 630, sizes: '(min-width: 851px) 32vw, calc(100vw - 40px)', caption: 'Редакционная иллюстрация к статье.' }} />
 
-    <section class="journal-section news-investigations" aria-labelledby="news-investigations-title">
-      <div class="section-heading">
-        <h2 id="news-investigations-title">Пастырские исследования</h2>
       </div>
-      <NewsStoryCard {...lawson} variant="analysis" label="Пасторство · церковная дисциплина"
-        actionLabel="Читать исследование"
-        media={{ ...lawsonImage, width: 1200, height: 630, sizes: '(min-width: 851px) 36vw, calc(100vw - 40px)', caption: 'Редакционная иллюстрация к статье; не документальная фотография.' }} />
     </section>
+    <section class="news-ledger" aria-labelledby="accounts-title">
+      <div>
+        <p class="eyebrow">Финансы G3   /   Форма 990</p>
+        <h2 id="accounts-title">Когда расходы превысили доходы</h2>
+        <p>В 2023 году доходы почти не изменились, а расходы выросли вдвое. Год спустя расходы сократились, но вместе с ними упали и доходы.</p>
+        <a href="/journal/dossiers/g3/#finance">Разобрать расходы по статьям</a>
+      </div>
+      <table>
+        <caption>Годовые декларации G3 · доллары США</caption>
+        <colgroup><col /><col span="2" style="width:32%" /><col /></colgroup>
+        <thead><tr><th scope="col">Год</th><th scope="col">Доходы</th><th scope="col">Расходы</th><th scope="col">Итог</th></tr></thead>
+        <tbody>
+          {accounts.map(({fy,revenue,expenses,result}) => <tr>
+            <th scope="row">{fy}</th>
+            {[revenue,expenses].map(value => <td>
+              <svg width="100%" height="6" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+                <rect width="100" height="6" opacity=".12"/><rect width={100*value/scale} height="6"/>
+              </svg>
+              {dollars.format(value)}
+            </td>)}
+            <td>{result>0?'+':''}{dollars.format(result)}</td>
+          </tr>)}
+        </tbody>
+      </table>
+    </section>
+    <section class="news-archive" aria-label="История конференций">
+      <NewsStoryCard variant="analysis" companion headingLevel={2}
+        title="Как одна община дала начало конференциям G3"
+        href="/journal/dossiers/g3/history/"
+        label={`История G3 · 2011–2024 · ${history.readingTimeMinutes} минут чтения`}
+        deck="Вначале гости приезжали в баптистскую церковь в Джорджии. Как из встреч в одной общине выросли издательство и сеть церквей?"
+        actionLabel="Читать историю" />
+      <nav class="news-records" aria-label="Две даты в истории G3">
+        <a href="/journal/dossiers/g3/#buice"><span>Май 2025</span>Отставка Джоша Бьюса и отмена конференции</a>
+        <a href="/journal/dossiers/g3/#wind-down"><span>Август 2026</span>Решение о судьбе всей организации</a>
+      </nav>
+    </section>
+    <nav class="news-reading-paths" aria-label="Документы G3" data-pagefind-ignore>
+      <a href={historyPath+'#g3-catalogue-matrix'}>Кто выступал на конференциях</a>
+      <a href="/journal/dossiers/g3/#finance">Семь лет финансовых отчётов</a>
+      <a href="/journal/dossiers/g3/#wind-down">Что стало с проектами G3</a>
+    </nav>
 
     <div class="journal-editorial-grid news-method-row">
       <div class="news-mission">

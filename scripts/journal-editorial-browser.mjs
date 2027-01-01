@@ -229,6 +229,8 @@ async function assertEditorialSpread(page, kind) {
       split: matchMedia('(min-width: 851px)').matches,
       lead: box('.journal-featured > .news-story-card'), aside: box('.news-side-column'),
       links: [...document.querySelectorAll('.news-reading-paths a')].map(a => a.getBoundingClientRect().height),
+      recordings: [...document.querySelectorAll('.news-audio-index a')].map(a => [a.hash, a.getBoundingClientRect().height]),
+      ledger: [...document.querySelectorAll('.news-ledger tbody tr')].map(row => [...row.querySelectorAll('rect:nth-child(2)')].map(r => r.getBoundingClientRect().width)),
     };
     if (!matchMedia('(min-width: 1440px)').matches) return null;
     const rail = box('.je-editorial-rail');
@@ -244,6 +246,13 @@ async function assertEditorialSpread(page, kind) {
     assert.ok(split ? lead.right < aside.left && Math.abs(lead.top - aside.top) < 2 : lead.bottom <= aside.top,
       'the analysis belongs beside the lead on desktop and below it on mobile');
     assert.ok(links.length === 3 && links.every(height => height >= 44), 'three visible direct reading paths');
+    assert.deepEqual(shape.recordings.map(([hash]) => hash), ['#self-deception','#g3-record-2018','#g3-record-2019']);
+    assert.ok(shape.recordings.every(([,height]) => height >= 44), 'recording links have touch targets');
+    assert.equal(shape.ledger.length, 4);
+    for (const [i, bars] of shape.ledger.entries()) {
+      assert.equal(bars.length, 2);
+      assert.ok(bars.every(value => value > 0) && (i === 0 ? bars[0] > bars[1] : bars[0] < bars[1]), '2022 surplus followed by deficits');
+    }
   } else {
     const { rail, prose, figure } = shape;
     assert.ok(prose.width <= 741 && figure.width > prose.width * 1.25 && figure.right <= rail.left - 16,

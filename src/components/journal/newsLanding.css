@@ -1,46 +1,75 @@
-/* NEWS landing composition only. Shared article CSS remains owned by G3. */
+/* Journal front page. The masthead already names the publication. */
 @media screen {
-  .journal-edition .journal-landing { padding-block: clamp(22px, 3vw, 36px) 56px; }
-  .journal-edition .journal-landing .journal-hero { display: block; padding-bottom: 20px; }
-  .journal-edition .journal-landing .journal-hero h1 { font-size: clamp(54px, 6.2vw, 88px); hyphens: none; margin: 8px 0 0; }
+  .journal-edition .journal-landing { padding-block: 0 56px; }
+  .journal-edition .news-edition-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .journal-edition .journal-landing .journal-featured {
-    display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 20px; padding-block: 18px 32px;
+    display:grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr);
+    gap:36px; align-items:start; border:0; padding:0 0 24px;
   }
-  .journal-edition .journal-landing .journal-featured .section-heading {
-    align-items: center; margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--je-rule);
+  .journal-edition .journal-landing .news-story-card { margin:0; padding:0; border:0; gap:14px; }
+  .journal-edition .journal-landing .news-story-card--feature .news-story-title {
+    max-width:none; font-size:clamp(2rem,3.55vw,3rem); line-height:1.12;
   }
-  .journal-edition .journal-landing .journal-featured .section-heading h2 {
-    color: var(--je-gold); font: 600 14px/1.5 var(--je-ui); letter-spacing: .075em; text-transform: uppercase; hyphens: none; margin: 0;
+  .journal-edition .journal-landing .news-story-label { text-transform:uppercase; font-size:.78rem; }
+  .journal-edition .journal-landing .news-side-column { min-width:0; padding-left:24px; border-left:1px solid var(--je-rule); }
+  .journal-edition .news-side-column .news-story-title { font-size:clamp(1.48rem,2.1vw,1.96rem); }
+  .journal-edition .journal-landing .news-story-action { display:inline-flex; align-items:center; gap:4px; margin:0 0 0 .75rem; white-space:nowrap; letter-spacing:0; }
+  .journal-edition .journal-landing .news-story-deck { line-height:1.5; text-wrap:pretty; text-align:start; }
+  .journal-edition .news-records a {
+    display:block; padding:16px 0; border-top:1px solid var(--je-rule);
+    color:var(--je-ink); font:600 1.26rem/1.35 var(--je-serif); text-decoration:none;
   }
-  .journal-edition .journal-landing .journal-featured > .news-story-card { border: 0; padding: 0; }
-  .journal-edition .journal-landing .news-side-column { min-width: 0; padding: 18px 0 0; border-block-start: 1px solid var(--je-rule); }
-  .journal-edition .journal-landing .news-side-column > .news-story-card { margin: 0; padding: 0; border: 0; }
-  .journal-edition .journal-landing .news-story-card--companion .news-story-title { font-size: clamp(1.45rem, 2.2vw, 2rem); }
-  .journal-edition .news-reading-paths {
-    border-block-start: 2px solid var(--je-gold); margin-block-start: 24px;
+  .journal-edition :is(.news-audio-index a,.news-records a) span {
+    display:block; color:var(--je-gold); font:600 .85rem/1.4 var(--je-ui); margin-bottom:5px;
   }
-  .journal-edition .news-reading-paths h3 {
-    margin: 18px 0 6px; font: 600 1.2rem/1.3 var(--je-serif);
+  .journal-edition .journal-landing :is(.news-ledger,.news-archive) {
+    display:grid; grid-template-columns:minmax(0,4fr) minmax(0,5fr); gap:clamp(24px,5vw,68px);
+    align-items:center; border-top:2px solid var(--je-ink); padding:28px 0;
   }
-  .journal-edition .news-reading-paths a {
-    display: flex; align-items: center; min-height: 44px; padding-block: 10px;
-    color: var(--je-ink); font: 1rem/1.4 var(--je-ui); text-decoration: underline;
-    text-decoration-color: var(--je-soft-gold); text-underline-offset: .22em;
-    border-bottom: 1px solid var(--je-rule);
+  .journal-edition .news-ledger h2 { font:600 clamp(1.8rem,2.6vw,2.45rem)/1.16 var(--je-serif); margin:10px 0; }
+  .journal-edition .news-ledger p:not(.eyebrow) { font:1.08rem/1.55 var(--je-body); color:var(--je-muted); margin:0 0 .55rem; }
+  .journal-edition .news-ledger a { display:inline-flex; align-items:center; min-height:44px; font:600 1rem/1.3 var(--je-ui); color:var(--je-gold); }
+  .journal-edition .news-ledger table {
+    width:100%; border-collapse:collapse; font:1rem/1.4 var(--je-ui); font-variant-numeric:tabular-nums; text-align:right;
   }
-  .journal-edition .news-reading-paths a:focus-visible { outline: 2px solid var(--je-gold); outline-offset: 3px; }
-  .journal-edition .news-reading-paths a:hover { color: var(--je-gold); }
-  .journal-edition .journal-landing .news-investigations { padding-block: 18px 32px; border-top: 1px solid var(--je-rule); }
-  .journal-edition .journal-landing .news-investigations .section-heading { margin: 0 0 18px; padding: 0 0 12px; border-bottom: 1px solid var(--je-rule); }
-  .journal-edition .journal-landing .news-investigations .section-heading h2 { color: var(--je-gold); font: 600 .875rem/1.5 var(--je-ui); text-transform: uppercase; letter-spacing: .065em; margin: 0; }
-  .journal-edition .journal-landing .news-investigations .news-story-card { padding: 0; border: 0; }
-  .journal-edition .journal-landing .news-investigations .news-story-title { font-size: clamp(1.45rem, 2.5vw, 2.25rem); }
-  @media (min-width: 851px) {
-    .journal-edition .journal-landing .news-investigations .news-story-card { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 34px; align-items: start; }
-    .journal-edition .journal-landing .news-investigations .news-story-head { grid-column: 1; grid-row: 1; }
-    .journal-edition .journal-landing .news-investigations .news-story-deck { grid-column: 1; grid-row: 2; }
-    .journal-edition .journal-landing .news-investigations .news-story-meta { grid-column: 1; grid-row: 3; }
-    .journal-edition .journal-landing .news-investigations .news-story-media { grid-column: 2; grid-row: 1 / 4; }
+  .journal-edition .news-ledger caption { text-align:left; color:var(--je-muted); padding-bottom:.6rem; }
+  .journal-edition .news-ledger :is(td,th) { padding:8px 0 8px 4%; border-bottom:1px solid var(--je-rule); }
+  .journal-edition .news-ledger th:first-child { text-align:left; padding-left:0; }
+  .journal-edition .news-ledger svg { display:block; fill:currentColor; color:var(--je-gold); margin-bottom:4px; }
+  .journal-edition .news-ledger td:nth-child(2) svg { color:var(--je-ink); }
+  .journal-edition .news-audio-index {
+    display:grid; grid-template-columns:auto repeat(3,minmax(0,1fr)); align-items:center;
+    padding:17px 0; gap:20px; border-bottom:1px solid var(--je-ink); margin-bottom:22px;
+  }
+  .journal-edition .news-audio-index strong {
+    font:600 1.5rem/1.2 var(--je-serif); margin-right:12px;
+  }
+  .journal-edition .news-audio-index a {
+    display:block; min-height:44px; padding-left:20px; border-left:1px solid var(--je-rule);
+    color:var(--je-ink); font:600 1.08rem/1.25 var(--je-serif); text-decoration:none; text-wrap:balance;
+  }
+  @media(max-width:850px) {
+    .journal-edition .news-audio-index { grid-template-columns:1fr; gap:0; padding:14px 0 8px; margin-bottom:16px; }
+    .journal-edition .news-audio-index strong { font-size:1.25rem; padding-bottom:6px; }
+    .journal-edition .news-audio-index a { display:grid; grid-template-columns:38% 1fr; align-items:center; gap:8px;
+      padding:6px 0; border-top:1px solid var(--je-rule); border-left:0; font-size:1rem; }
+    .journal-edition .news-audio-index a span { font-size:.8rem; margin:0; }
+  }
+  .journal-edition .news-records a:first-child { border-top:0; }
+  .journal-edition .news-reading-paths { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; border-block:1px solid var(--je-rule); }
+  .journal-edition .news-reading-paths a { display:flex; align-items:center; min-height:48px; color:var(--je-ink); font:600 1rem/1.4 var(--je-ui); text-underline-offset:.2em; }
+  .journal-edition .journal-landing a:focus-visible { outline:2px solid var(--je-gold); outline-offset:3px; }
+  .journal-edition .journal-landing a:hover { color:var(--je-gold); text-decoration:underline; }
+  @media(max-width:850px) {
+    .journal-edition .journal-landing :is(.journal-featured,.news-ledger,.news-archive,.news-reading-paths) { grid-template-columns:minmax(0,1fr); gap:16px; }
+    .journal-edition .journal-landing .news-side-column { padding:20px 0 0; border:0; border-top:2px solid var(--je-ink); }
+    .journal-edition .journal-landing .news-reading-paths { gap:0; }
+    .journal-edition .journal-landing .news-story-action { margin:.4rem 0 0; display:flex; }
+  }
+  @media(max-width:480px) {
+    .journal-edition .news-ledger table { font-size:clamp(.75rem,3.75vw,1rem); }
+    .journal-edition .news-ledger :is(td,th) { padding-inline-start:1.25%; }
+
   }
   .journal-edition .journal-landing .news-method-row {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 48px; padding-top: 26px;
@@ -51,33 +80,12 @@
   .journal-edition .journal-landing .news-method-row .journal-method { border-inline-start: 0; padding-inline-start: 0; padding-top: 16px; }
   .journal-edition .journal-landing .news-method-row h2 { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.25; margin: 0 0 12px; hyphens: none; text-wrap: balance; }
   .journal-edition .journal-landing .journal-prose p { font-size: calc(var(--je-reading-size) * .9); line-height: 1.7; margin: 0 0 10px; }
-  @media (min-width: 851px) {
-    .journal-edition .journal-landing .journal-featured {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-      column-gap: 36px;
-    }
-    .journal-edition .journal-landing .journal-featured > .section-heading { grid-column: 1 / -1; }
-    .journal-edition .journal-landing .news-side-column {
-      padding: 0 0 0 24px; border-block-start: 0; border-inline-start: 1px solid var(--je-rule);
-    }
-    .journal-edition .journal-landing .news-story-card--feature .news-story-title {
-      max-width: none; font-size: clamp(2.1rem, 3.6vw, 3rem);
-    }
-    .journal-edition .journal-landing .news-story-card--feature .news-story-deck { max-width: 68ch; }
-  }
-  @media (max-width: 850px) {
-    .journal-edition .journal-landing .news-method-row { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (max-width: 690px) {
-    .journal-edition .journal-landing .journal-kicker { max-inline-size: none; font-size: 11px; letter-spacing: .075em; }
-    .journal-edition .journal-landing .journal-hero h1 { font-size: clamp(46px, 13vw, 72px); }
-    .journal-edition .journal-landing .journal-featured .section-heading { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding-bottom: 10px; }
-    .journal-edition .journal-landing .journal-featured .section-heading h2 { font-size: 12px; letter-spacing: .065em; }
-    .journal-edition .journal-landing .journal-featured .section-heading > p { max-width: none; text-align: start; font-size: 12px; }
-  }
+
+  @media(max-width:850px) { .journal-edition .journal-landing .news-method-row { grid-template-columns:minmax(0,1fr); } }
 }
 @media print {
-  .journal-edition .news-reading-paths { display: none; }
+  .journal-edition :is(.news-ledger,.news-audio-index,.news-records,.news-reading-paths) { display:none; }
+  .journal-edition .news-edition-name { margin:0; font-size:28pt; }
   /* The landing shell already resets its own padding in journalEditorial.css.
      Remove the screen-only 44px touch target from the printed footer link so
      the complete footer fits in Letter's remaining content area. */

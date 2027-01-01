@@ -264,9 +264,46 @@ async function inspectLawsonCards(page, capture) {
     await page.locator(cardSelector + ':not([hidden])').locator(destinationSelector).click();
     await page.waitForFunction(id=>location.hash==='#'+id&&document.activeElement?.id===id,metrics.destination);
     if(await card.count()!==0)throw new Error(kind + ': destination left card open');
-    result.push({kind,...metrics,hit,escape:true,destinationFocus:true});
+    const back = page.locator(':target > .lawson-passage-return');
+    const markerId = await trigger.getAttribute('id');
+    if (!markerId || await back.count() !== 1 || await back.getAttribute('href') !== '#' + markerId ||
+        !await back.isVisible() || await back.evaluate(el => el.getBoundingClientRect().height) < 44)
+      throw new Error(kind + ': missing or incorrect return link');
+    await back.press('Enter');
+    await page.waitForFunction(id => location.hash === '#' + id && document.activeElement?.id === id, markerId);
+    if (await card.count() !== 0) throw new Error(kind + ': returning to the marker must not open another card');
+    result.push({kind,...metrics,hit,escape:true,destinationFocus:true,returnFocus:true});
   }
   return result;
+}
+
+async function checkDesktopReader(page) {
+  const panel = page.locator('#npUOutline[data-reader-integrated-rail="article"]');
+  await panel.waitFor({ state:'visible' });
+  for (const selector of ['[data-reader-rail-bar="navigation"]', '[data-reader-rail-bar="actions"]', '#npUFold', '[data-reader-rail-settings]']) {
+    await panel.locator(selector).waitFor({ state:'visible' });
+  }
+  const ok = await panel.evaluate(rail => {
+    const links = [...rail.querySelectorAll('.np-u-major-link')];
+    const toc = [...document.querySelectorAll('.lawson-toc nav a')];
+    const top = rail.querySelector('[data-reader-rail-bar="navigation"]').getBoundingClientRect();
+    const start = rail.querySelector('.np-u-left-full').getBoundingClientRect();
+    return top.height && Math.abs(start.top - top.bottom) <= 2 &&
+      !document.querySelector('[data-mobile-bottombar]')?.offsetWidth &&
+      links.length === 27 && toc.length === links.length &&
+      links.every((link,i) => link.hash === toc[i].hash && link.querySelector('.np-u-major-name').textContent.trim() === toc[i].textContent.trim()
+        && document.getElementById(link.hash.slice(1)) && link.offsetWidth > 0);
+  });
+  if (!ok) throw new Error('Visible integrated rail must match the complete Lawson outline without a second toolbar');
+  await panel.locator('.np-u-major-link[href="#self-deception"]').click();
+  await page.waitForFunction(() => {
+    const y = document.getElementById('self-deception').getBoundingClientRect().top;
+    return y >= -1 && y < innerHeight / 2;
+  });
+  await panel.locator('#npUFold').click();
+  await panel.locator('#npUFold[aria-expanded="false"]').waitFor();
+  await panel.locator('#npUFold').click();
+  await panel.locator('#npUFold[aria-expanded="true"]').waitFor();
 }
 
 async function main() {
@@ -276,6 +313,15 @@ async function main() {
   let browser;
   try {
     browser = await chromium.launch({ args:['--no-sandbox','--disable-setuid-sandbox','--disable-dev-shm-usage'] });
+    for (const width of [1121, 1440]) {
+      const desktop = await browser.newPage({ viewport:{width,height:900}, reducedMotion:'reduce' });
+      try {
+        await desktop.route('**/*', r => r.request().url().startsWith(origin + '/') ? r.continue() : r.abort());
+        await desktop.goto(origin + ROUTES[0]);
+        await checkDesktopReader(desktop);
+        console.log('PASS Lawson integrated desktop Reader ' + width);
+      } finally { await desktop.close(); }
+    }
     for (const route of ROUTES) {
       for (const vp of VIEWPORTS) {
         const context = await browser.newContext({ viewport:{width:vp.w,height:vp.h}, isMobile:true, hasTouch:true });
@@ -293,6 +339,16 @@ async function main() {
           const result = await page.evaluate(inspectMobileChrome, route === ROUTES[0]);
           if (route === ROUTES[0] && result.errors.length === 0) {
             if (EVIDENCE_DIR) await page.screenshot({ path: join(EVIDENCE_DIR, `lawson-${vp.w}x${vp.h}-initial.png`) });
+            const contents = await page.locator('.lawson-toc nav a').evaluateAll(links => links.map(link => {
+              const heading = document.getElementById(link.hash.slice(1));
+              const label = link.textContent.trim();
+              const title = (heading?.matches('h2') ? heading : heading?.querySelector('h2'))?.textContent?.trim();
+              const peers = ['.hrail-toc a', '.hmsheet-link'].map(selector =>
+                [...document.querySelectorAll(selector)].find(peer => peer.hash === link.hash));
+              return { hash:link.hash, ok:!!title && title === label && peers.every(peer => peer?.textContent.trim() === label) };
+            }));
+            if (!contents.length || contents.some(item => !item.ok))
+              throw new Error('Article contents and section titles differ: ' + JSON.stringify(contents.filter(item => !item.ok)));
             result.cards = await inspectLawsonCards(page, EVIDENCE_DIR
               ? kind => page.screenshot({ path: join(EVIDENCE_DIR, `lawson-${vp.w}x${vp.h}-${kind}.png`) })
               : null);

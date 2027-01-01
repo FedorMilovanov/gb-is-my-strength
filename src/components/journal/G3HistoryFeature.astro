@@ -4,11 +4,16 @@
  * adopted in Research #628. This is not the 2025–26 crisis evidence seal.
  * Catalog titles are not sermon transcripts; audio is not claimed heard.
  */
-import { historyCitation as cite } from '@/data/journal/g3HistorySources';
+import { G3_HISTORY_SOURCES, historyCitation as cite } from '@/data/journal/g3HistorySources';
 import G3SpeakerMatrix from './g3-visual/G3SpeakerMatrix.astro';
 import JournalCompactDocumentIndex from './editorial/JournalCompactDocumentIndex.astro';
 import G3HistoricalPanorama from './g3-graphics/G3HistoricalPanorama.astro';
 import { adoptedMatrixData, adoptedMatrixClaim } from './g3-visual/adopted-visual-inputs';
+function recording(id: 'challies-2018-video' | 'piper-2019') {
+  const entry = G3_HISTORY_SOURCES.find(source => source.id === id);
+  if (!entry) throw new Error('Missing G3 recording source ' + id);
+  return entry.url;
+}
 ---
 <section id="g3-history" class="module je-history-chapter" data-editorial-measure="feature" tabindex="-1" aria-labelledby="g3-history-title">
   <div class="je-history-heading">
@@ -110,6 +115,12 @@ import { adoptedMatrixData, adoptedMatrixClaim } from './g3-visual/adopted-visua
   </div>
   <div class="je-history-text">
     <p data-history-expansion-claim="G3-HIST-PUB-13">В январе 2018 года Тим Чаллис рассказал на G3 об опыте Grace Fellowship Church: как христиане разных культур учатся жить единой общиной. Готовясь к выступлению, он пригласил прихожан обсудить этот вопрос за общим столом. По его собственному сообщению, выступление он завершил видеозаписью, на которой члены церкви читали Откровение 5 на разных языках. В феврале он отдельно изложил уроки этого опыта, в частности значение гостеприимства. В те же дни миссия FirstLove впервые участвовала в выставке G3; по её отчёту, за несколько дней бесплатно распространили более 16 тысяч экземпляров христианской литературы.</p>
+    <aside id="g3-record-2018" class="news-record" tabindex="-1" aria-label="Видеозапись общины">
+      <span>Grace Fellowship Church · 2018</span>
+      <strong>Одна глава на разных языках</strong>
+      Чаллис закончил выступление этим роликом. В кадре прихожане его церкви читают пятую главу Откровения.
+      <a href={recording('challies-2018-video')}>Смотреть ролик на сайте Тима Чаллиса</a>
+    </aside>
     <p>Отдельная линия истории — <em>The Statement on Social Justice and the Gospel</em>.
       Согласно рассказу Тома Аскола на сайте документа, 19 июня 2018 года в Далласе
       встретились четырнадцать евангельских деятелей. Организатором встречи назван Джош Бьюс;
@@ -184,6 +195,13 @@ import { adoptedMatrixData, adoptedMatrixClaim } from './g3-visual/adopted-visua
           Стивен Лоусон и Тим Чаллис.</p>
         <p>В опубликованных записях 2019 года видны разные грани миссионерской темы. У Стивена Лоусона есть сессия о Божьем суверенном избрании и миссии, у Водди Бокама — о миссионерском характере Авраамова завета, у Марка Девера — о Великом поручении и основании церквей. Конрад Мбеве представлен темой создания здоровых новых общин, Пол Вошер — обсуждением определения миссии.</p>
         <p data-history-expansion-claim="G3-HIST-PUB-10">17 января 2019 года Джон Пайпер проповедовал на G3 в Атланте по Флп. 2:17–18. В опубликованном им тексте проповеди речь идёт о страхе, ненасытном потреблении и привычке к обеспеченной жизни как о препятствиях для всемирной миссии. Он призывал к радости, готовой на жертву ради других, и отдельно обращался к старшему поколению и семьям миссионеров.</p>
+        <aside id="g3-record-2019" class="news-record" tabindex="-1" aria-label="Проповедь о миссии">
+          <span>Атланта · 17 января 2019 · G3</span>
+          <strong>Когда уезжают дети и внуки</strong>
+          Что значит радоваться жертве, если цену миссионерского служения платят и те, кто остаётся дома?
+          В заключительной части проповеди Пайпер обращается к старшему поколению.
+          <a href={recording('piper-2019')}>Открыть видео, аудио и текст на Desiring God</a>
+        </aside>
 <p class="je-history-footnote"><a id="cite-g3-year-2019-announcement-2019" data-journal-citation href={cite('announcement-2019')}>Рекламный анонс</a><span class="je-footnote-separator" aria-hidden="true"> · </span><a id="cite-g3-year-2019-gnl-2019" data-journal-citation href={cite('gnl-2019')}>Каталог записей</a><span class="je-footnote-separator" aria-hidden="true"> · </span><a id="cite-g3-year-2019-piper-2019" data-journal-citation href={cite('piper-2019')}>Авторский текст проповеди Пайпера</a></p>
       </div>
     </li>
