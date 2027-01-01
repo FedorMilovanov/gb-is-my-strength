@@ -26,20 +26,31 @@ try {
     const links = await page.locator('.at-group li a').evaluateAll(nodes => nodes.map(n => n.href));
     assert.equal(new Set(links).size,18);
     const authors = page.locator('.at-focus nav a');
-    assert.equal(await authors.count(),3);
-    const author = authors.nth([320,390,1280,1440].indexOf(width)%3);
-    const label = (await author.textContent()).trim();
-    await author.click();
-    await page.waitForSelector('#article-content h3:target');
-    assert((await page.locator('h3:target').textContent()).includes(label));
-    await check(page);
+    assert.equal(await authors.count(),5);
+    const cases = await authors.evaluateAll(nodes => nodes.map(n => ({
+      url:n.href,
+      name:n.querySelector('.at-author').firstChild.textContent.trim(),
+      question:n.querySelector('small').textContent.trim(),
+    })));
+    assert.equal(new Set(cases.map(c => c.url)).size,5);
+    const selected = [320,390,1280,1440].indexOf(width);
+    for (const [i, entry] of cases.entries()) {
+      if (width !== 390 && i !== selected) continue;
+      if (i > 0 && width === 390) await page.goto(url.href);
+      await page.locator('.at-focus nav a').nth(i).click();
+      await page.waitForSelector('#article-content h3:target');
+      const target = page.locator('h3:target');
+      assert.equal((await target.textContent()).trim(),entry.name + '. ' + entry.question);
+      assert.equal(new URL(page.url()).pathname, new URL(entry.url).pathname);
+      await check(page);
+      console.log(width, entry.name);
+    }
     if (width === 390) {
       await page.locator('#mobPartTocBtn').click();
       await page.waitForSelector('#partTocOverlay[aria-hidden="false"]');
       await page.keyboard.press('Escape');
       await page.waitForSelector('#partTocOverlay[aria-hidden="true"]',{state:'attached'});
     }
-    console.log(width, label);
     await page.close();
     if (width !== 320) continue;
     for (const path of links) {

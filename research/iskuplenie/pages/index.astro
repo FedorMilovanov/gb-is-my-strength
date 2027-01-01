@@ -3,7 +3,17 @@ import { chapters, groups, series } from '../corpus';
 import { assetUrl } from '@/lib/asset-version';
 import '../veil.css';
 const study = chapters[15];
-const authors = study.toc.filter(row=>row.level===3 && /Прокопенко|Шульц|Уэр/.test(row.label));
+// The contents and the links on this page refer to the same Markdown headings.
+const selections = [
+  [16, 'Алексей Прокопенко'], [16, 'Брюс Уэр'], [16, 'Гэри Шульц'],
+  [8, 'Рэнди Алкорн'], [9, 'Дэниел Эйкин'],
+] as const;
+const authors = selections.map(([n, name]) => {
+  const c = chapters[n-1];
+  const rows = c.toc.filter(row => row.level === 3 && row.label.startsWith(name + '. '));
+  if (rows.length !== 1) throw new Error('Проверьте подраздел в главе ' + n + ' — ' + name);
+  return { name, roman:c.roman, question:rows[0].label.slice(name.length+2), href:c.href + rows[0].href };
+});
 ---
 <!doctype html>
 <html lang="ru">
@@ -29,11 +39,17 @@ const authors = study.toc.filter(row=>row.level===3 && /Прокопенко|Ш�
     <p class="at-colophon">Фёдор Милованов <span>Рукопись · {chapters.length} глав</span></p>
     <aside class="at-focus" aria-labelledby="discussion">
       <div>
-        <p class="at-kicker">Глава XVI · Разбор позиций</p>
-        <h2 id="discussion"><a href={study.href}>Если человек так и не уверовал, что Христос совершил для него?</a></h2>
+        <p class="at-kicker">Разбор позиций</p>
+        <h2 id="discussion">Что Христос совершил для того, кто так и не уверовал?</h2>
+        <a class="at-study" href={study.href}>Сопоставить доводы в главе XVI <span aria-hidden="true">→</span></a>
       </div>
-      <nav aria-label="Три ответа">{authors.map(row=>
-        <a href={study.href+row.href}>{row.label.split('.')[0]} <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M3 13 13 3M4 3h9v9"/></svg></span></a>)}</nav>
+      <nav aria-label="Разборы по авторам">{authors.map(row=>
+        <a href={row.href}>
+          <span class="at-author">{row.name}<small>{row.question}</small></span>
+          <span class="at-position"><span class="at-sr">Глава </span>{row.roman}
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M3 13 13 3M4 3h9v9"/></svg>
+          </span>
+        </a>)}</nav>
     </aside>
     <h2 id="contents">Оглавление</h2>
     {groups.map(group=>(
