@@ -103,6 +103,11 @@ async function examine(browser, width, height, colorScheme) {
   assert.equal(await page.locator('#reignSearch').inputValue(), 'Азария');
   await page.locator('#reignFilter').selectOption('jerusalem-fall');
   assert.ok(await page.evaluate(() => royalSelection(view.kingsFilter, '').every((r) => inYear(r, -586))));
+  await click('.reign[data-king="jeremiah"]');
+  assert.match(await page.locator('#reader .royalDates').innerText(),/Служение · около 627–580/);
+  assert.equal(await page.locator('#reader .royalEvent[aria-current=true]').getAttribute('data-kfilter'), 'jerusalem-fall');
+  await click('#reader .royalEvent[aria-current=true]');
+  assert.equal(await page.locator('.yearMark').textContent(), '586');
   await load('king=joram-israel');
   assert.equal(await page.locator('#reader .parallelKings, #reader [data-person="joram"]').count(), 0);
   await load('person=joram&mode=kings');

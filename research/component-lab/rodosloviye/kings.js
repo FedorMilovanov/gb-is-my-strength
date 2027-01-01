@@ -156,6 +156,7 @@ function royalWitness(id) {
   return '<button class="action" data-king="' + r.id + '">Открыть в летописи ' +
     icon('crown', 18) + '</button>' + compareRoyalLists(r.id);
 }
+const royalPeriod = r => r.group === 'prophets' ? 'Служение' : 'Правление';
 function kingEssay(id) {
   const r = kingById.get(id);
   const gospel = r.tree && occurrence(sequences[0], r.tree);
@@ -166,7 +167,7 @@ function kingEssay(id) {
   return '<div class="capline"><span class="caps">' + escapeHTML(r.realm) +
     '</span><button class="iconbtn" data-act="back" aria-label="Вернуться">' + icon('close') +
     '</button></div><h2 tabindex="-1">' + escapeHTML(r.label) + '</h2>' +
-    '<p class="royalDates">' + spanBC(r) + ' до Р. Х.</p>' +
+    '<p class="royalDates">' + royalPeriod(r) + ' · около ' + spanBC(r) + ' до Р. Х.</p>' +
     (reading ? '<p class="refs">' + escapeHTML(reading) + '</p>' : '') +
     sourceStudy('king:'+id)+
     (r.tree ? '<button class="action" data-person="' + r.tree + '">В родословии · ' +
@@ -175,10 +176,12 @@ function kingEssay(id) {
       escapeHTML(book[r.tree].name.ru) + icon('cube', 18) + '</button>' : '') +
     (gospel ? '<p>У Матфея — «' + escapeHTML(gospel.sourceForm) + '» (' + escapeHTML(gospel.ref) + ').</p>' : '') +
     compareRoyalLists(id) +
-    (events.length ? '<h3>В эти годы</h3>' + events.map((e) =>
-      '<button class="royalEvent" data-kfilter="' + e.id + '"><b>' + -e.year + '</b>' +
+    (events.length ? '<h3>События этих лет</h3>' + events.map((e) =>
+      '<button class="royalEvent" data-kfilter="' + e.id + '"' +
+      (view.kingsFilter === e.id ? ' aria-current="true"' : '') + '><b>' + -e.year + '</b>' +
       escapeHTML(e.label) + '</button>').join('') : '') +
-    (others.length ? '<h3>Пересечение по времени</h3><div class="synchrony">' +
+    (others.length ? '<h3>' + (r.group === 'prophets' ? 'Кто тогда правил' : 'Современники') +
+      '</h3><div class="synchrony">' +
       others.map((p) => royalLink(p.id, p.label + ' · ' + spanBC(p))).join('') + '</div>' : '') +
     '<p class="royalNote">Годы приведены по хронологии атласа. Для правителей это годы правления, ' +
     'для пророков — годы служения. Датировки приблизительны. Совпадение лет само по себе ' +
@@ -213,7 +216,7 @@ function reignScale(rows, event) {
 }
 function reignRow(r, active, {position, event}) {
   const limits = '--from:' + position(r.start) + ';--until:' + position(r.end);
-  const period = r.group === 'prophets' ? 'Служение' : 'Правление';
+  const period = royalPeriod(r);
   const what = r.group === 'prophets' ? 'служения' : 'правления';
   const phase = !event || r.start === r.end ? '' :
     event.year === r.start ? 'Начало ' + what :
@@ -255,7 +258,7 @@ function chronicleMilestones(chart) {
   };
   const page = direction => {
     const stride = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
-    rail.scrollBy({left: direction * Math.max(1, Math.floor(rail.clientWidth / stride)) * stride});
+    rail.scrollBy({left: direction * Math.max(1, Math.round(rail.clientWidth / stride)) * stride});
   };
   prev.onclick = () => page(-1);
   next.onclick = () => page(1);

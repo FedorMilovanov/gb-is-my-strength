@@ -138,7 +138,7 @@ function grove(id, chapter, layer, portable) {
     const spread = Math.sin(1.7 * pos[2] - 6.2 * pos[1] - pos[0]);
     const weight = outer ? 0.5 + 0.5 * spread : 0.16;
     const axis = facing + 0.78 * wind;
-    const size = volume * (outer ? 0.95 + 0.17 * spread : id ? 1.2 : 0.98);
+    const size = volume * (outer ? 1 + 0.16 * spread : id ? 1.26 : 1);
     // Keep daylight above the high sprays when seen side-on. The crown
     // stays at its real depth. Only new foliage follows this soft profile.
     const cap = 3.06 - 0.039 * radial + 0.055 * wind;
@@ -163,7 +163,7 @@ function grove(id, chapter, layer, portable) {
       const base = k === 0 || k % 4 === 0 ? pos : leader[1 + ((k * 3) % 5)];
       const dx = Math.cos(angle) * len + size * (0.14 + 0.1 * wind),
         dz = (Math.sin(angle) + lean) * len,
-        dy = (0.11 + rise * 0.76 - (side + 0.39) * weight * 0.55 + (k === 0 ? 0.19 : 0)) * size;
+        dy = (0.14 + rise * 0.78 - (side + 0.39) * weight * 0.65 + (k === 0 ? 0.19 : 0)) * size;
       const tip = [base[0] + dx, base[1] + dy, base[2] + dz];
       const archHeight = size * (0.2 + 0.22 * weight + 0.08 * wind);
       const twig = run(
@@ -179,7 +179,7 @@ function grove(id, chapter, layer, portable) {
       for (let j = 1; j <= 9; j++) {
         const pAt = twig[Math.min(8, j)];
         const turn = (j % 2 ? 1 : -1) * (0.42 + rand() * 0.89) * (j === 9 ? 0.24 : 1);
-        const l = size * growth * (0.32 + rand() * 0.235) * (j > 7 ? 0.81 : 1);
+        const l = size * growth * (0.35 + rand() * 0.265) * (j > 7 ? 0.81 : 1);
         const lift = rand() * 0.74 + rise * 0.41 - 0.07 - ((0.39 + weight * 0.29) * j) / 9;
         const tint = rand();
         function blade(a, size, slope, tone) {
@@ -217,7 +217,24 @@ function grove(id, chapter, layer, portable) {
   function trunk(path, width, end = width * 0.32) {
     const [x, y, z] = path[0];
     const collar = run([0, mounds[0][1] - 0.19, 0], [0, y - 0.22, 0], [x - 0.002, y - 0.12, z], path[0], 8);
-    branch([...collar.slice(0, -1), ...path], width, end, 0, 52);
+    const bole = [...collar.slice(0, -1), ...path];
+    branch(bole, width, end, 0, 52);
+    // Buttresses rise from the same foot as the trunk. Each dies into a
+    // different fold of the bark. The ribs carry neither joints nor names.
+    if (!chapter) {
+      for (let k = 0; k < 5; k++) {
+        const flute = [];
+        const limit = Math.floor(bole.length * (0.46 + 0.26 * Math.cos(2.4 * k)));
+        for (let j = 0; j <= limit; j++) {
+          const [a,b,c] = bole[j], t = j / limit;
+          const angle = k * 1.257 + 0.32 - 0.84 * t + 0.15 * Math.sin(6 * t + k);
+          const radius = width * (1.24 - 0.59 * Math.sqrt(t) + 0.095 * Math.sin(t * 9 + k))
+            * (1 - 0.8 * t ** 5);
+          flute.push([a + radius * Math.cos(angle), b, c + radius * Math.sin(angle)]);
+        }
+        branch(flute, width * (k % 2 ? 0.39 : 0.33), 0.01, 0, 22);
+      }
+    }
   }
   function arch(from, to, mat, bulk = 0.068, fol = 0.43, bend = 0.38) {
     const [x, y, z] = from,
@@ -383,6 +400,19 @@ function grove(id, chapter, layer, portable) {
     }
     seed = save;
   }
+  // Botanical extensions are separate from genealogical edges. Use plain
+  // wood and a forked tip, with the two leaf masses at different depths.
+  function oliveFork(start, end, tint, size, dir) {
+    const saved = seed;
+    const [x,y,z] = end, [a,b,c] = start;
+    const elbow = branch(run(start, [a + (x-a)*.24,b + (y-b)*.84,c - .23],
+      [x - dir*.36,y - .43,z + .26],end,22), size*.115,.013,0,10);
+    foliage(end,tint,size,7);
+    const fork = [x - dir*.36, y + .24, z - .62];
+    branch(run(elbow[12],elbow[15],[x - dir*.23,y + .17,z - .28],fork,14),size*.062,.009,0,7);
+    foliage(fork,tint,size*.78,5);
+    seed = saved;
+  }
   function gospels(start, finish, solo) {
     const joint = [finish[0], finish[1] - 0.49, finish[2] - 0.06];
     sequences.forEach((l, i) => {
@@ -424,6 +454,10 @@ function grove(id, chapter, layer, portable) {
       }
       if (!solo) {
         const saved = seed;
+        // A broken skyline on either side of the crown. Leave the central
+        // opening free for Joseph and the two final stretches of the lists.
+        oliveFork(path[113], [dir * 2.9, i ? 2.49 : 2.28, dir * 1.41], mat, .69, dir);
+        oliveFork(path[132], [dir * 1.95, i ? 2.36 : 2.62, -dir * .75], 2, .54, dir);
         const to = [dir * 1.35, 2.79, i ? 0.32 : -0.32];
         const flow = arch(path[135], to, mat, 0.029, 0.33, 0.23);
         foliage(flow[18], mat, 0.31, 4);
@@ -497,7 +531,7 @@ function grove(id, chapter, layer, portable) {
         }
       });
     });
-    trunk(spine, 0.515, 0.125);
+    trunk(spine, 0.59, 0.138);
     function spray(key, start, tip, mat, width, span, children, rank) {
       const path = arch(start, tip, mat, width * 1.88, 0.69);
 
@@ -561,6 +595,8 @@ function grove(id, chapter, layer, portable) {
       }
       bud(v, bend[36], 5, 0.078, 5);
       const saved = seed;
+      oliveFork(bend[19], [x - dir*.68,y + (dir > 0 ? .43 : .23),z - .87], 2, .65, dir);
+      oliveFork(bend[31], [x + dir*.79,y - .31,z + .51], 5, .61, dir);
       foliage(bend[36], 5, 0.59);
       for (const [i, dx, dy, dz] of [
         [15, -0.61, dir > 0 ? 0.15 : -0.59, -0.76],
@@ -717,19 +753,20 @@ function grove(id, chapter, layer, portable) {
     const upper = rel.filter((t) => t.e.from === id && t.e.kind !== 'spouse');
     const wives = rel.filter((t) => t.e.kind === 'spouse');
     rootSystem([0, -2.69, 0]);
-    trunk(run([0, -2.74, 0], [0.67, -2.34, -0.7], [-0.65, -1.37, 0.68], P), 0.337, 0.116);
+    trunk(run([0, -2.74, 0], [0.67, -2.34, -0.7], [-0.65, -1.37, 0.68], P), 0.409, 0.143);
     bud(id, P, 1, 0.209, 20, '');
     lower.forEach(({ id: v, e }, i) => {
       const q = [(i ? 1 : -1) * (lower.length === 1 ? 1.98 : 2.66), -2.18, (i ? -1 : 1) * 1.25];
       const mat = e.kind === 'legal-parent' ? 4 : 3;
-      const descent = arch(P, q, mat, 0.107, 0.64, -0.94);
+      const descent = arch(P, q, mat, 0.129, 0.72, -0.94);
+      oliveFork(descent[17], [q[0] * .92, q[1] + .42, q[2] - .83], mat, .55, i ? 1 : -1);
       foliage(descent[20], mat, 0.37, 4);
       bud(v, q, e.kind === 'legal-parent' ? 4 : 3, 0.112, 10, interpretation(e) ? 'Толкование' : label(e, v));
     });
     wives.forEach(({ id: v, e }, i) => {
       const q = [(i ? 1 : -1) * 3.25, 0.04, 1.8];
       const tint = v === 'leah' ? 3 : v === 'rachel' ? 2 : 4;
-      const marriage = arch(P, q, tint, 0.086, 0.56);
+      const marriage = arch(P, q, tint, 0.104, 0.66);
       foliage(marriage[22], tint, 0.41, 4);
       bud(v, q, tint, 0.122, 10, label(e, v));
     });
@@ -754,7 +791,11 @@ function grove(id, chapter, layer, portable) {
         base[0] = centered ? 1.76 : t * 4.47;
         base[1] = centered ? 2.34 : 0.92;
       }
-      const bearing = arch(P, base, mat, 0.152, 0);
+      const bearing = arch(P, base, mat, 0.179, 0);
+      if (clusters.length > 1 || children.length > 1) {
+        const dir = t > 0 ? 1 : -1;
+        oliveFork(bearing[20], [base[0] + dir*.31,base[1] + .29,depth - 1.11], mat, .58, dir);
+      }
       // A shoot on the back of the main fork, leaving its front open for the name.
       if (!tiers && upper.length < 6) {
         const [x, y, z] = bearing[19];
@@ -804,8 +845,8 @@ function grove(id, chapter, layer, portable) {
           origin,
           q,
           mat,
-          0.073,
-          tiers ? 0.39 : children.length < 5 ? 0.68 : 0.46,
+          0.085,
+          tiers ? 0.47 : children.length < 5 ? 0.73 : 0.53,
           tiers ? 0.08 : 0.38,
         );
         if (clusters.length < 3 || j % 3 === 1) foliage(path[13], mat, 0.31, 4);
@@ -842,32 +883,17 @@ function grove(id, chapter, layer, portable) {
       });
     });
     if (!upper.length) {
-      // No recorded child in this slice. Continue the wood into a single
-      // olive spray instead of drawing seven unlabelled gold family edges.
+      // Without a recorded child, an asymmetric olive canopy continues the
+      // stem. It has no family colours on the wood and no interactive buds.
       const leader = branch(
-        run(P, [0.42, 0.28, -0.45], [-0.65, 0.88, -0.73], [0.15, 1.64, -0.42]),
-        0.122,
-        0.023,
-        0,
-        14,
-      );
-      foliage(leader[36], 2, 0.83, 9);
-      for (const [j, x, y, z] of [
-        [15, -1.23, 0.86, -0.77],
-        [21, 1.32, 1.1, 0.12],
-        [24, -0.56, 1.52, 0.47],
-        [30, 0.92, 1.71, -0.92],
-      ]) {
-        const p = leader[j];
-        const sprig = branch(
-          run(p, [p[0] + x * 0.26, p[1] + 0.41, p[2]], [x * 0.86, y - 0.4, z], [x, y, z], 16),
-          0.026,
-          0.007,
-          0,
-        );
-        foliage(sprig[16], 2, 0.66, 8);
-        foliage(sprig[11], 2, 0.45, 5);
-      }
+        run(P,[.56,.54,-.58],[-.85,1.08,-.85],[.22,1.92,-.42]), .169,.038,0,18);
+      for (const [j,x,y,z,size] of [
+        [11,-1.96,.79,-.56,.84], [15,1.83,.63,-.25,.78],
+        [18,-.83,1.34,1.43,.67], [19,1.1,1.51,-1.62,.79],
+        [22,-1.33,1.65,-1.28,.72], [24,1.64,1.47,.74,.72],
+        [29,-.77,1.98,.12,.76], [33,.76,2.14,-.38,.71],
+      ]) oliveFork(leader[j],[x,y,z],2,size,Math.sign(x));
+      foliage(leader[36],2,.68,8);
     }
   }
   // The label anchors end well inside the foliage. Cache a small set of
@@ -1068,7 +1094,7 @@ function tessellate(model) {
           // Low frequency torsion carries the broad ribs, curls and fine fibres together.
           const twist =
             a +
-            (bole ? 1.86 : 0.61) * along +
+            (bole ? 1.21 : 0.54) * along +
             0.148 * Math.sin(11 * along + a * 2) +
             0.052 * Math.sin(23 * along - a * 3);
           let scar = 0,
@@ -1087,9 +1113,9 @@ function tessellate(model) {
           grainAngle = twist + curl;
           const cleft = Math.max(0, Math.sin(6 * grainAngle + 2 * Math.cos(twist + along * 8)));
           const folds =
-            0.098 * Math.cos(4 * grainAngle) +
+            0.123 * Math.cos(4 * grainAngle) +
             0.05 * Math.sin(9 * grainAngle + along * 7) -
-            0.087 * cleft ** 5;
+            0.116 * cleft ** 5;
           const relief = folds + scar + 0.024 * Math.cos(13 * grainAngle + along * 13);
           radius *= 1 + (bole ? 1 : 0.74) * relief;
           kind = -1.52 - 2.85 * Math.max(-0.25, Math.min(0.24, relief));
@@ -1428,9 +1454,9 @@ function getUnitLeaf() {
   const stations = [
     [0, 0, 0, 0],
     [0.09, 0.038, 0.017, 0.026],
-    [0.28, 0.153, 0.038, 0.085],
-    [0.54, 0.192, 0.042, 0.116],
-    [0.77, 0.158, 0.012, 0.064],
+    [0.28, 0.17, 0.045, 0.094],
+    [0.54, 0.223, 0.049, 0.127],
+    [0.77, 0.175, 0.014, 0.072],
     [0.92, 0.084, -0.037, -0.012],
     [1, 0, -0.073, -0.073],
   ];
@@ -1999,7 +2025,15 @@ void main(){
    color=mix(color,family*(.51+.36*high+.21*windowLight),.13+.18*small);
    color*=.82+.19*windowLight;
    color+=vec3(1.,.75,.34)*(.055+.21*night)*windowLight*fringe*open;
-   color+=night*vec3(.062,.092,.055)*high*(1.-sun);
+   // The cool underside of olive leaves is visible through pools of sun.
+   // Shade entire sprays together and limit specular noise at phone scale.
+   float canopy=clamp(.14+.55*windowLight+.31*sun,0.,1.);
+   vec3 sage=mix(vec3(.29,.375,.145),vec3(.115,.30,.23),night);
+   vec3 silver=mix(vec3(.65,.72,.48),vec3(.43,.64,.59),night);
+   vec3 olive=mix(sage*.57,silver,canopy*(.45+.55*high));
+   color=mix(color,olive,.26+.14*small);
+   color*=mix(vec3(.61,.74,.81),vec3(1.09,1.06,.96),canopy);
+   color+=vec3(.95,.78,.32)*fringe*windowLight*sun*(.14+.09*night);
  } else if(limb) {
    // Preserve the family colour inside a warm wooden surface, with a
    // cool sky reflection in shadow and a narrow polished shoulder.
@@ -2021,7 +2055,10 @@ void main(){
      color+=vec3(.185,.103,.057)*face*(.45+.55*open)*surf;
      color+=vec3(.28,.155,.069)*pow(max(0.,dot(n,normalize(vec3(-.84,.12,.43)))),4.)*open;
    }
-   else color=mix(color,vec3(.34,.17,.073)*surf,.19*(1.-skyward));
+   else color=mix(color,vec3(.34,.17,.073)*surf,.26*(1.-skyward));
+   float exposedWood=smoothstep(.04,.87,.57*sun+.34*skyward+.22*open);
+   color*=mix(vec3(.62,.67,.73),vec3(1.08,1.05,1.),exposedWood);
+   color+=vec3(.085,.041,.013)*glint*sun;
  } else if(metal<7.5) {
    vec3 refl=reflect(vec3(0.,0.,-1.),n);
    float shine=smoothstep(.72,.99,dot(refl,normalize(vec3(-.44,.47,.77))));
@@ -2033,7 +2070,7 @@ void main(){
  if(!leaf && metal>1.5 && metal<5.5){
    float vein=abs(leafCoord.x+2.);
    float strip=1.-smoothstep(.025,.069+min(.3,fwidth(vein)),vein);
-   color+=strip*mix(vec3(.94,.65,.27),vec3(.86,.95,.87),step(metal,3.5))*(.22+.33*d);
+   color+=strip*mix(vec3(.94,.65,.27),vec3(.86,.95,.87),step(metal,3.5))*(.14+.24*d);
  }
  // Directional light clings to the selected wood, including the hidden side
  // when the tree revolves. No new lines are drawn over unrelated branches.

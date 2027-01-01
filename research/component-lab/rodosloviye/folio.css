@@ -3148,6 +3148,12 @@ a.action.mapBridge {
   box-shadow:0 0 0 1px var(--header);
 }
 .phase { color:var(--wine); font:600 13px/1.4 var(--ui) }
+.royalEvent[aria-current=true] {
+  background:color-mix(in srgb,var(--wine) 9%,var(--surface));
+  box-shadow:inset 3px 0 var(--wine);
+  padding-inline:10px;
+}
+.royalEvent[aria-current=true] b { color:var(--wine) }
 .royalDates {
   font: 600 17px/1.4 var(--serif);
   margin: 5px 0 12px;
