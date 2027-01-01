@@ -95,9 +95,9 @@ let closeActive: (() => void) | undefined;
 
 for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
   const full = host.querySelector<HTMLButtonElement>('[data-full]')!;
-  const clip = host.querySelector<HTMLButtonElement>('[data-clip]');
-  const auto = host.querySelector<HTMLButtonElement>('[data-auto]');
-  if(auto && engine && document.createElement('video').canPlayType('application/vnd.apple.mpegurl')){
+  const clip = host.querySelector<HTMLButtonElement>('[data-clip]')!;
+  const auto = host.querySelector<HTMLButtonElement>('[data-auto]')!;
+  if(engine && document.createElement('video').canPlayType('application/vnd.apple.mpegurl')){
     engine.availability(pair).then(mode=>{
       if (['available','downloadable','downloading'].includes(mode)) auto.parentElement!.hidden=false;
     }).catch(()=>{});
@@ -105,9 +105,8 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
   const stage = host.querySelector<HTMLElement>('.recording-screen')!;
   const privacy = host.querySelector('small')!;
   const frame = host.querySelector<HTMLTemplateElement>('[data-iframe]')!;
-  const film = host.querySelector<HTMLTemplateElement>('[data-film]');
-  // Full recordings can stand alone without a hosted clip or transcript.
-  const cues: Caption[] = clip ? JSON.parse(clip.dataset.clip!) : [];
+  const film = host.querySelector<HTMLTemplateElement>('[data-film]')!;
+  const cues: Caption[] = JSON.parse(clip.dataset.clip!);
   const jumps = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-cue]'));
   let returnTo: HTMLButtonElement | undefined;
   let seekClip: ((time: number) => void) | undefined;
@@ -127,9 +126,7 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
     closeActive = undefined;
   }
 
-  function playClip(automatic: boolean, initial?: number) {
-    if (!clip || !film || !cues.length) return;
-    initial ??= cues[0][0];
+  function playClip(automatic: boolean, initial = cues[0][0]) {
     const from = automatic ? 0 : cues[0][0];
     let to = automatic ? 0 : cues[cues.length-1][1];
     stage.append(film.content.cloneNode(true));
@@ -344,7 +341,6 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
       stage.scrollIntoView({block:'center',behavior:'instant'});
   }
   for (const btn of [clip,full,auto]) {
-    if (!btn) continue;
     btn.hidden=false;
     btn.addEventListener('click', () => {
       if (active===btn) { close(); return; }
@@ -353,7 +349,6 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
     });
   }
   for (const jump of jumps) {
-    if (!clip) break;
     const [time] = cues[Number(jump.dataset.cue)];
     jump.disabled = false;
     jump.addEventListener('click', () => {

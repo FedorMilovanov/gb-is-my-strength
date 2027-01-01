@@ -858,12 +858,11 @@ async function g44RouteWitness(page, js, name, controlOnly=false) {
       const films=page.locator('#g3-record-2018 a[href], #g3-record-2019 a[href]');
       assert.deepEqual(await films.evaluateAll(items=>items.map(a=>[a.closest('aside').id,a.getAttribute('tabindex')])),
         [['g3-record-2018','0'],['g3-record-2019','0']]);
-      // No request to the external provider before an explicit action.
-      const piper = page.locator('#g3-record-2019');
-      assert.equal(await piper.locator('iframe').count(), 0);
-      assert.equal(await films.last().getAttribute('href'), 'https://www.youtube.com/watch?v=XBdXKAKwb1g&t=3003s');
-      assert.equal(await piper.locator('template[data-iframe]').evaluate(t =>
-        t.content.querySelector('iframe').getAttribute('src')), 'https://www.youtube-nocookie.com/embed/XBdXKAKwb1g?start=3003');
+      // A citation can go to the publisher, but playback must remain local.
+      const story = page.locator('#g3-record-2019');
+      assert.equal(await story.locator('iframe, a[href*="youtu.be"], a[href*="youtube"]').count(), 0);
+      assert.ok(await story.locator('audio[src], video[src], source[src], track[src]').evaluateAll(nodes =>
+        nodes.every(n => new URL(n.src).origin === location.origin)), 'G3 media must be served by the site');
       await page.keyboard.press('Tab');
       assert.ok(await films.first().evaluate(a=>a===document.activeElement&&a.matches(':focus-visible')),
         'Tab after the final 2018 citation must reach the film');

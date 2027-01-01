@@ -9,14 +9,17 @@ import G3SpeakerMatrix from './g3-visual/G3SpeakerMatrix.astro';
 import JournalCompactDocumentIndex from './editorial/JournalCompactDocumentIndex.astro';
 import G3HistoricalPanorama from './g3-graphics/G3HistoricalPanorama.astro';
 import { adoptedMatrixData, adoptedMatrixClaim } from './g3-visual/adopted-visual-inputs';
-// Full Desiring God upload. Start just before the application on its own
-// YouTube clock. The SermonIndex audio has a different time base.
-const piperId = 'XBdXKAKwb1g';
-const piperStart = 3003;
-const piperStamp = new Date(piperStart * 1000).toISOString().slice(14, 19);
-const piperEmbed = `https://www.youtube-nocookie.com/embed/${piperId}?start=${piperStart}`;
-const piperWatch = `https://www.youtube.com/watch?v=${piperId}&t=${piperStart}s`;
-function recording(id: 'challies-2018-video') {
+// Only an approved, complete local asset set may ship. Missing media
+// leaves the article readable, with no player, poster or external requests.
+const assets = import.meta.glob<string>('/src/assets/journal/g3/piper-2019-ru.{mp4,webp,vtt}', {
+  eager: true, import: 'default', query: '?url&no-inline',
+});
+const stem = '/src/assets/journal/g3/piper-2019-ru';
+const [film, poster, captions] = ['mp4', 'webp', 'vtt'].map(ext => assets[stem + '.' + ext]);
+if (Object.keys(assets).length && !(film && poster && captions)) {
+  throw new Error('G3 Piper requires a local MP4, WebP poster and Russian WebVTT together');
+}
+function recording(id: 'challies-2018-video' | 'piper-2019') {
   const entry = G3_HISTORY_SOURCES.find(source => source.id === id);
   if (!entry) throw new Error('Missing G3 recording source ' + id);
   return entry.url;
@@ -202,28 +205,22 @@ function recording(id: 'challies-2018-video') {
           Стивен Лоусон и Тим Чаллис.</p>
         <p>В опубликованных записях 2019 года видны разные грани миссионерской темы. У Стивена Лоусона есть сессия о Божьем суверенном избрании и миссии, у Водди Бокама — о миссионерском характере Авраамова завета, у Марка Девера — о Великом поручении и основании церквей. Конрад Мбеве представлен темой создания здоровых новых общин, Пол Вошер — обсуждением определения миссии.</p>
         <p data-history-expansion-claim="G3-HIST-PUB-10">17 января 2019 года Джон Пайпер проповедовал на G3 в Атланте по Флп. 2:17–18. В опубликованном им тексте проповеди речь идёт о страхе, ненасытном потреблении и привычке к обеспеченной жизни как о препятствиях для всемирной миссии. Он призывал к радости, готовой на жертву ради других, и отдельно обращался к старшему поколению и семьям миссионеров.</p>
-        <aside id="g3-record-2019" class="news-record news-recording" tabindex="-1"
-          aria-labelledby="piper-question" data-reader-exclude>
+        <aside id="g3-record-2019" class="news-record" tabindex="-1" aria-labelledby="piper-question">
           <span>Джон Пайпер · Атланта · 17 января 2019</span>
           <strong id="piper-question">Когда уезжают дети и внуки</strong>
-          <p>Сын или дочь собирается служить в опасной стране. Поедет вся семья.
-            А что, если дедушка и бабушка боятся за внуков и просят их остаться?</p>
-          <button type="button" data-full hidden aria-expanded="false"
-            aria-controls="piper-screen" aria-describedby="piper-privacy">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-              <path class="open-player" d="M3 1l11 7L3 15Z"/>
-              <path class="close-player" d="M2 2l12 12M2 14L14 2" stroke="currentColor" stroke-width="2"/>
-            </svg>
-            <span class="open-player">Смотреть с {piperStamp}</span>
-            <span class="close-player">Закрыть видео</span>
-          </button>
-          <small id="piper-privacy" hidden>После нажатия загрузится плеер YouTube. Проповедь на английском.</small>
-          <div class="recording-screen" id="piper-screen" hidden></div>
-          <template data-iframe>
-            <iframe title="Джон Пайпер о миссии · G3, 2019" src={piperEmbed}
-              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-          </template>
-          <a tabindex="0" href={piperWatch}>Открыть на YouTube с {piperStamp} ↗</a>
+          Сын или дочь собирается служить в опасной стране. Поедет вся семья.
+          А что, если дедушка и бабушка боятся за внуков и просят их остаться?
+          {film && (
+            <figure class="g3-excerpt">
+              <video controls playsinline preload="none" poster={poster} width="640" height="360"
+                aria-label="Джон Пайпер о решении семьи миссионера" aria-describedby="piper-credit">
+                <source src={film} type="video/mp4" />
+                <track kind="subtitles" src={captions} srclang="ru" label="Русский" default />
+              </video>
+              <figcaption id="piper-credit">Джон Пайпер · Desiring God · 11,5 секунды · Русские субтитры</figcaption>
+            </figure>
+          )}
+          <a tabindex="0" href={recording('piper-2019')}>Источник · Текст проповеди на Desiring God</a>
         </aside>
         <p>В Флп. 2:17 Павел представляет своё служение как возлияние на жертву,
           которую приносят филиппийцы своей верой. Он радуется вместе с ними.
@@ -310,7 +307,3 @@ function recording(id: 'challies-2018-video') {
     <div><dt>Gloria Deo</dt><dd>Богословский журнал</dd></div>
   </dl>
 </section>
-
-<script>
-  import './editorial/newsPlayback';
-</script>

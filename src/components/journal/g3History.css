@@ -97,21 +97,18 @@
 .journal-edition .news-record span { color:var(--je-gold); font:600 .875rem/1.45 var(--je-ui); }
 .journal-edition .news-record strong { font:600 1.65rem/1.25 var(--je-serif); text-wrap:balance; }
 .journal-edition .news-record a { display:flex; align-items:center; min-height:44px; font:600 1rem/1.45 var(--je-ui); text-underline-offset:.2em; }
-.journal-edition .news-recording { min-width: 0; grid-template-columns: minmax(0, 1fr); }
-.journal-edition .news-recording p { margin: 0; }
-.journal-edition .news-recording small { color: var(--je-muted); font: .9rem/1.5 var(--je-ui); }
-.journal-edition .news-recording button:not([hidden]) {
-  display: inline-flex; gap: .65rem; align-items: center; justify-self: start;
-  border: 0; border-radius: 3px; margin-top: .5rem; min-height: 46px; padding: .65rem 1rem;
-  background: var(--je-ink); color: var(--je-paper, #fff); cursor: pointer;
+.journal-edition .g3-excerpt { min-width: 0; margin: .6rem 0 0; }
+.journal-edition .g3-excerpt video {
+  display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: 16/9;
+  background: #101923; border-radius: 3px;
 }
-.journal-edition .news-recording button span { color: inherit; font-size: 1rem; }
-.journal-edition .news-recording button:focus-visible { outline: 2px solid var(--je-gold); outline-offset: 4px; }
-.journal-edition .news-recording [aria-expanded=false] .close-player,
-.journal-edition .news-recording [aria-expanded=true] .open-player { display: none; }
-.journal-edition .news-recording iframe { display: block; width: 100%; aspect-ratio: 16/9; min-height: 200px; border: 0; }
+.journal-edition .g3-excerpt video::cue {
+  color: #fffdf6; background-color: rgb(9 20 33 / 88%); font-family: system-ui, sans-serif;
+  font-weight: 600;
+}
+.journal-edition .g3-excerpt figcaption { margin-top: .5rem; color: var(--je-muted); font: .9rem/1.45 var(--je-ui); }
 @media print {
-  .journal-edition .news-recording :is(button:not([hidden]), small, .recording-screen) { display: none; }
+  .journal-edition .g3-excerpt { display: none; }
 }
 @media print {
   /* A year containing a film and its printed URL can exceed a Letter page.

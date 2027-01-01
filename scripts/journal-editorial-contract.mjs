@@ -564,17 +564,28 @@ if (!process.argv.includes('--source-only')) {
         assert.equal(all(parse(read('dist'+target+'index.html')), n => attr(n,'id') === fragment).length, 1, href);
       }
     }
-    // A rendered iframe alone does not prove that the browser can navigate it.
-    const policies = nodes.filter(n => n.tagName === 'meta' &&
-      attr(n, 'http-equiv')?.toLowerCase() === 'content-security-policy');
-    assert.equal(policies.length, 1, 'one Journal document policy');
-    const directives = attr(policies[0], 'content').split(';').map(d => d.trim());
-    const frame = directives.find(d => d.startsWith('frame-src '));
-    assert.ok(frame, 'explicit frame policy');
-    const provider = 'https://www.youtube-nocookie.com/embed/XBdXKAKwb1g';
-    const approved = route === historyRoute ? [provider] : [];
-    assert.deepEqual(frame.split(/\s+/).filter(v => v.includes('youtube')), approved, route);
-    assert.deepEqual(directives.filter(d => d.includes('youtube')), approved.length ? [frame] : []);
+    if (route === historyRoute) {
+      const segment = byId(doc, 'g3-record-2019');
+      assert.ok(segment, 'Piper section is addressable');
+      assert.doesNotMatch(html, /(?:youtube(?:-nocookie)?\.com|youtu\.be)\//i,
+        'No YouTube link, player, consent placeholder or policy exception in G3 history');
+      assert.equal(all(segment, n => n.tagName === 'iframe').length, 0, 'No remote player');
+      const videos = all(segment, n => n.tagName === 'video');
+      assert.ok(videos.length <= 1);
+      for (const video of videos) {
+        assert.equal(attr(video, 'preload'), 'none');
+        assert.equal(attr(video, 'autoplay'), undefined);
+        assert.notEqual(attr(video, 'controls'), undefined);
+        const [media] = all(video, n => n.tagName === 'source');
+        const [captions] = all(video, n => n.tagName === 'track');
+        assert.equal(attr(captions, 'srclang'), 'ru');
+        assert.notEqual(attr(captions, 'default'), undefined);
+        for (const url of [attr(media, 'src'), attr(video, 'poster'), attr(captions, 'src')]) {
+          assert.match(url, /^\/(?!\/)/, 'only local media assets');
+          assert.ok(fs.existsSync(path.join(root, 'dist', url)), 'missing local media: '+url);
+        }
+      }
+    }
     const covers = nodes.filter((node) => node.tagName === 'source' && attr(node, 'type') === 'image/avif');
     assert.equal(covers.length, 1, `exactly one responsive AVIF cover at ${route}`);
     const fontHints = nodes.filter((node) => node.tagName === 'link' && attr(node, 'rel') === 'preload' && attr(node, 'as') === 'font');
