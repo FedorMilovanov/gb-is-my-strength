@@ -200,6 +200,7 @@ const MapEngine = (function() {
       const badge=Number.isInteger(region.badge)&&region.badge>=1&&region.badge<=12?region.badge:undefined;
       out.push({
         id,name:typeof region.name==='string'?region.name:'',d,tint,labelPos,labelSize,badge,
+        dossierId:typeof region.dossierId==='string' && /^[a-z0-9_-]+$/.test(region.dossierId) ? region.dossierId : undefined,
         border:region.border==='kingdom'?'kingdom':'tribe',
         era:region.era==='united'||region.era==='divided'?region.era:undefined,
       });
@@ -231,6 +232,18 @@ const MapEngine = (function() {
     if(!active.has('layers'))projected.layers=[];
     if(!active.has('timeline'))projected.timeline=[];
     if(!active.has('regions'))delete projected.regions;
+    else if(Array.isArray(projected.regions)){
+      // Regional x/y values belong to the historic placement registry. On this
+      // surface the outline owns selection, camera and the regional label.
+      const linked=new Set(projected.regions.map(r=>r?.dossierId).filter(Boolean));
+      if(linked.size)projected.places=places.map(place=>{
+        if(!place?.asRegion||!linked.has(place.id))return place;
+        const dossier={...place,renderSinglePoint:false};
+        delete dossier.x;
+        delete dossier.y;
+        return dossier;
+      });
+    }
     if(!active.has('signature'))delete projected.signature;
     if(!withInterpretations){delete projected.scientific_variants;delete projected.variants}
     return projected;
@@ -497,7 +510,16 @@ const MapEngine = (function() {
     }
     const state = getStoryState(route, storyId);
     const ids = new Set(state?.placeIds || []);
-    const places = (route.places || []).filter(p => ids.has(p.id) && hasRenderablePoint(p));
+    const places = (route.places || []).filter(p => ids.has(p.id) && !p.asRegion && hasRenderablePoint(p));
+    if(Array.isArray(route.regions) && hasRouteCapability(route,'regions')){
+      for(const area of route.regions){
+        if(!area?.dossierId || !ids.has(area.dossierId) || typeof area.d!=='string' || area.d.length>65536 || !REGION_RUNTIME_PATH.test(area.d))continue;
+        for(const m of area.d.matchAll(new RegExp('[ML]\\s*('+REGION_NUMBER+'),('+REGION_NUMBER+')','g'))){
+          const x=Number(m[1]),y=Number(m[2]);
+          if(Number.isFinite(x)&&Number.isFinite(y))places.push({x,y});
+        }
+      }
+    }
     if (!places.length && route.meta?.viewport_init) {
       const v = route.meta.viewport_init;
       return [v.cx, v.cy, v.w];
@@ -941,7 +963,11 @@ const MapEngine = (function() {
 .me-map *{box-sizing:border-box}
 .me-canvas{position:absolute;inset:0;cursor:grab;will-change:transform;touch-action:none}.me-canvas svg{will-change:transform;filter:var(--me-svg-filter,none);transition:filter .35s ease}
 .me-canvas:active{cursor:grabbing}
-/* Regions layer (v0.62, capability regions) - regions sit under the routes; non-interactive */
+/* Regions remain decorative unless explicitly linked to an area dossier. */
+.me-regions [role="button"]{cursor:pointer;pointer-events:visiblePainted}
+.me-regions [data-map-match] .region-border,.me-regions [role="button"]:focus-visible .region-border,.me-regions [aria-expanded="true"] .region-border{stroke:var(--me-text,#fff);stroke-width:3px;stroke-dasharray:none}
+.me-regions [role="button"]:hover .region-fill,.me-regions [aria-expanded="true"] .region-fill{fill-opacity:.94}
+.me-regions [data-story-active="0"]{opacity:.16;pointer-events:none}
 .me-regions path.region-fill{fill-opacity:.62;transition:fill-opacity .25s ease}
 .me-regions path.region-border{fill:none;stroke-opacity:.75;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .me-regions path.region-border-k{stroke-width:1.8px;stroke-opacity:.9}
@@ -1649,6 +1675,8 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
     const REGION_LABEL_SCALE = 1.4; // labelSize авторится в печатной шкале листа; в рантайме 1900×1430 применяем ×1.4 — при boot-viewport карт (w≈400) даёт ≈23px, при полном обзоре ≈6px
     const regionsG=document.createElementNS('http://www.w3.org/2000/svg','g');
     regionsG.id='me-regions';
+    regionsG.setAttribute('class','me-regions');
+    const regionControls=new Map();
     regionsG.setAttribute('data-layer','regions');
     regionsG.setAttribute('role','group');
     regionsG.setAttribute('aria-label','Территории карты: уделы, царства и их названия');
@@ -1659,6 +1687,26 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
         const group=document.createElementNS('http://www.w3.org/2000/svg','g');
         group.setAttribute('class','region');
         group.setAttribute('data-rid',region.id);
+        const dossier=region.dossierId && route.places.find(p=>p?.asRegion && p.id===region.dossierId);
+        if(dossier && !regionControls.has(dossier.id)){
+          regionControls.set(dossier.id, group);
+          group.setAttribute('data-place-id',dossier.id);
+          group.setAttribute('aria-label',dossier.name||region.name||region.id);
+          group.setAttribute('aria-haspopup','dialog');
+          group.setAttribute('data-map-search-id',dossier.id);
+          group.setAttribute('data-map-search-terms',[dossier.name,region.name,dossier.he,dossier.kick,dossier.id2].filter(Boolean).join(' '));
+          const activate=event=>{
+            if(measuring||group.getAttribute('role')!=='button'||group.getAttribute('data-me-layer-hidden')==='1')return;
+            event.preventDefault();
+            event.stopPropagation();
+            group.focus({preventScroll:true});
+            open(dossier.id);
+          };
+          _on(group,'click',activate);
+          _on(group,'keydown',event=>{
+            if(!event.repeat && (event.key==='Enter'||event.key===' '))activate(event);
+          });
+        }
         if(region.era)group.setAttribute('data-era',region.era);
         const fill=document.createElementNS('http://www.w3.org/2000/svg','path');
         fill.setAttribute('d',region.d);
@@ -2717,6 +2765,19 @@ container.appendChild(panel);
       const visIds=new Set(vis.map(p=>p.id));
       const allPlaces=route.places||[];
 
+      const showAreas=[...regionControls.keys()].some(id=>visIds.has(id));
+      for(const [id,group] of regionControls){
+        const inStory=visIds.has(id);
+        const place=allPlaces.find(p=>p.id===id);
+        applyRouteLayerMembership(group,getPlaceLayerMembership(route,place));
+        group.setAttribute('data-story-active',inStory?'1':'0');
+        group.style.display=showAreas?'':'none';
+        group.setAttribute('role',inStory?'button':'presentation');
+        group.setAttribute('tabindex',inStory?'0':'-1');
+        if(inStory)group.setAttribute('aria-expanded',String(id===activePlaceId));
+        else group.removeAttribute('aria-expanded');
+      }
+
       // Stage paths — authored SVG geometry is authoritative when valid.
       function normalizeAuthoredStagePaths(stage={}){
         return (Array.isArray(stage.paths)?stage.paths:[]).map((entry,index)=>{
@@ -2821,6 +2882,7 @@ container.appendChild(panel);
       const stagePaths=Array.from({length:(route.stages||[]).length},()=>[]);
       allPlaces.forEach(p=>{
         if(!hasRenderablePoint(p)||!Number.isInteger(p.stage)||p.stage<0||p.stage>=stagePaths.length)return;
+        if(p.noRoute)return;
         stagePaths[p.stage].push(p);
       });
       stagePaths.forEach((places,i)=>{
@@ -3702,7 +3764,7 @@ container.appendChild(panel);
       saveState();
       renderMarkers();
       if(closeOptions.restoreFocus!==false&&restoreMarkerOnClose&&closingPlaceId){
-        _tm(()=>focusSpecialTarget(markersG.querySelector(`[data-place-id="${CSS.escape(closingPlaceId)}"]`)),0);
+        _tm(()=>focusSpecialTarget(regionControls.get(closingPlaceId)||markersG.querySelector(`[data-place-id="${CSS.escape(closingPlaceId)}"]`)),0);
       }
     }
 
