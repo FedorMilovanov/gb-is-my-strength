@@ -26,6 +26,12 @@ check -> result
 - Failed or unavailable checks affecting confidence: `none | ...`
 - Production evidence, only if claimed:
 
+## Статьи, серии и книги — удалить для других изменений
+
+- По [правилам приёмки](https://github.com/FedorMilovanov/gb-is-my-strength/blob/main/docs/EDITORIAL-EDITION-GUIDE.md) укажите вопрос, место ответа, объём основной прозы и остаток работ по каждой части.
+- Укажите обложки, источники и права. Для Reader приложите SHA основы и сборки, проверку запуска, обе темы и мобильный вид.
+- Разделите готовность текста, приёмку издания и статус выпуска.
+
 ## Merge safety
 
 - [ ] The diff matches the lane scope and required checks cover the final PR head.
