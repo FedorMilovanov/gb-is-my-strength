@@ -564,6 +564,17 @@ if (!process.argv.includes('--source-only')) {
         assert.equal(all(parse(read('dist'+target+'index.html')), n => attr(n,'id') === fragment).length, 1, href);
       }
     }
+    // A rendered iframe alone does not prove that the browser can navigate it.
+    const policies = nodes.filter(n => n.tagName === 'meta' &&
+      attr(n, 'http-equiv')?.toLowerCase() === 'content-security-policy');
+    assert.equal(policies.length, 1, 'one Journal document policy');
+    const directives = attr(policies[0], 'content').split(';').map(d => d.trim());
+    const frame = directives.find(d => d.startsWith('frame-src '));
+    assert.ok(frame, 'explicit frame policy');
+    const provider = 'https://www.youtube-nocookie.com/embed/XBdXKAKwb1g';
+    const approved = route === historyRoute ? [provider] : [];
+    assert.deepEqual(frame.split(/\s+/).filter(v => v.includes('youtube')), approved, route);
+    assert.deepEqual(directives.filter(d => d.includes('youtube')), approved.length ? [frame] : []);
     const covers = nodes.filter((node) => node.tagName === 'source' && attr(node, 'type') === 'image/avif');
     assert.equal(covers.length, 1, `exactly one responsive AVIF cover at ${route}`);
     const fontHints = nodes.filter((node) => node.tagName === 'link' && attr(node, 'rel') === 'preload' && attr(node, 'as') === 'font');
