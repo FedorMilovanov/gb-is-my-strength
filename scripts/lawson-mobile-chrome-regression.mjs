@@ -306,6 +306,39 @@ async function checkDesktopReader(page) {
   await panel.locator('#npUFold[aria-expanded="true"]').waitFor();
 }
 
+// Exercise the real consent boundary and URL policy. This offline test intercepts
+// network requests and deliberately makes no claim about third-party playback.
+async function checkRecordings(page) {
+  const sources = JSON.parse(await readFile(new URL('../src/data/journal/sermonPlayers.json', import.meta.url), 'utf8'));
+  const cards = page.locator('.news-recording');
+  const frames = cards.locator('iframe');
+  const requests = () => page.requests().then(items => items.filter(r => r.url().startsWith('https://www.sermonaudio.com/')));
+  if (await cards.count() !== 2 || await frames.count() || (await requests()).length)
+    throw new Error('Expected two recordings with no preloaded provider');
+  const visited = new Set();
+  for (const card of await cards.all()) {
+    const source = await card.locator('a').getAttribute('href');
+    if (!sources[source] || visited.has(source)) throw new Error('Unknown or repeated recording');
+    visited.add(source);
+    const button = card.locator('button');
+    const request = page.waitForRequest(r => r.url() === sources[source], {timeout:5000});
+    await Promise.all([request, button.click()]);
+    const fits = await card.locator('iframe').evaluate(video => {
+      const box = video.getBoundingClientRect();
+      return box.left >= 0 && box.right <= innerWidth + 1 && box.width > 180 &&
+        Math.abs(box.height - box.width * 9/16) < 2;
+    });
+    if (!fits || await frames.count() !== 1 || await frames.getAttribute('src') !== sources[source] ||
+        await button.getAttribute('aria-expanded') !== 'true')
+      throw new Error('Incorrect player, duplicate playback or clipped frame');
+  }
+  const button = cards.last().locator('button');
+  await button.press('Escape');
+  if (await frames.count() || await button.getAttribute('aria-expanded') !== 'false' ||
+      !await button.evaluate(el => document.activeElement === el))
+    throw new Error('Recording should close and return focus');
+}
+
 async function main() {
   const failures = [];
   if (EVIDENCE_DIR) await mkdir(EVIDENCE_DIR, { recursive: true });
@@ -319,6 +352,7 @@ async function main() {
         await desktop.route('**/*', r => r.request().url().startsWith(origin + '/') ? r.continue() : r.abort());
         await desktop.goto(origin + ROUTES[0]);
         await checkDesktopReader(desktop);
+        await checkRecordings(desktop);
         console.log('PASS Lawson integrated desktop Reader ' + width);
       } finally { await desktop.close(); }
     }
@@ -352,6 +386,7 @@ async function main() {
             result.cards = await inspectLawsonCards(page, EVIDENCE_DIR
               ? kind => page.screenshot({ path: join(EVIDENCE_DIR, `lawson-${vp.w}x${vp.h}-${kind}.png`) })
               : null);
+            if (vp.w === 390) await checkRecordings(page);
             console.log('Lawson native card evidence ' + JSON.stringify({viewport:vp,cards:result.cards}));
           }
           if (result.errors.length>0) {

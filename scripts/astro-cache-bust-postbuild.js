@@ -224,7 +224,16 @@ function cspHasScriptSource(tag, source) {
   const directive = content && content[2].match(/(?:^|;)\s*script-src\s+([^;]*)/i);
   return Boolean(directive && directive[1].trim().split(/\s+/).includes(source));
 }
-function hardenCsp(html) {
+// Only this edition may open the two reviewed, user-activated video frames.
+// Retain the site policy for all other origins, resources and documents.
+const lawsonRoute = path.join(DIST, 'articles', 'steven-lawson-samoobman-i-publichnyy-golos', 'index.html');
+const sermonPlayers = require('../src/data/journal/sermonPlayers.json');
+for (const [source, player] of Object.entries(sermonPlayers)) {
+  const match = /^https:\/\/www\.sermonaudio\.com\/sermons\/(\d+)$/.exec(source);
+  if (!match || player !== 'https://www.sermonaudio.com/embed/classic/player/v/' + match[1])
+    throw new Error('Unexpected external player: ' + player);
+}
+function hardenCsp(html, file) {
   const unchanged = { html, changed: false, injected: false, formFixed: false, wasmFixed: false };
   if (!/<html\b/i.test(html) || !/<head\b/i.test(html)) return unchanged;
   const current = cspMetaTag(html);
@@ -233,7 +242,10 @@ function hardenCsp(html) {
     const next = addFormAction(withWasm);
     return next === current ? unchanged : { html: html.replace(current, next), changed: true, injected: false, formFixed: next !== withWasm, wasmFixed: withWasm !== current };
   }
-  const meta = `<meta http-equiv="Content-Security-Policy" content="${DEFAULT_DIST_CSP}">`;
+  const policy = file === lawsonRoute
+    ? DEFAULT_DIST_CSP.replace("frame-src 'self'", "frame-src 'self' " + Object.values(sermonPlayers).join(' '))
+    : DEFAULT_DIST_CSP;
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
   return /<meta\s+charset=/i.test(html)
     ? { html: html.replace(/(<meta\s+charset=[^>]*>)/i, `$1\n${meta}`), changed: true, injected: true, formFixed: false, wasmFixed: false }
     : { html: html.replace(/(<head\b[^>]*>)/i, `$1\n${meta}`), changed: true, injected: true, formFixed: false, wasmFixed: false };
@@ -247,7 +259,7 @@ let cspWasmVerified = 0;
 const cspFailures = [];
 for (const file of htmlFiles) {
   const source = fs.readFileSync(file, 'utf8');
-  const result = hardenCsp(source);
+  const result = hardenCsp(source, file);
   if (result.changed) {
     cspFilesTouched += 1;
     if (result.injected) cspInjected += 1;

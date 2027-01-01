@@ -12,7 +12,7 @@ export const LAWSON_TOC: LawsonTocItem[] = [
   { href: '#discovery', label: "Как это было обнаружено: две версии одного события", level: 2 },
   { href: '#macarthur', label: "МакАртур: здравое богословие и нравственная квалификация", level: 2 },
   { href: '#self-deception', label: "Лоусон сам учил о самообмане и совести", level: 2 },
-  { href: '#six-roots', label: "Шесть причин книги и прежний язык Лоусона", level: 2 },
+  { href: '#six-roots', label: "Шесть тем книги в свете прежних проповедей", level: 2 },
   { href: '#autobiography', label: "Как проверить воспоминания автора", level: 2 },
   { href: '#repentance', label: "Покаяние и реальная подотчётность после 2024 года", level: 2 },
   { href: '#accountability', label: "Подотчётность, которую можно проверить", level: 2 },

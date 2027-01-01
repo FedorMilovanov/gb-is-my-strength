@@ -1,0 +1,109 @@
+---
+import players from '@/data/journal/sermonPlayers.json';
+
+interface Props {
+  source: string;
+  id: string;
+  event: string;
+  title: string;
+  duration: string;
+  passage: string;
+  note?: string;
+}
+const { source, id, event, title, duration, passage, note } = Astro.props;
+const player = new Map(Object.entries(players)).get(source);
+if (!player) throw new Error('Review recording and allowed player before use: ' + id);
+---
+<aside class="news-recording" id={id} tabindex="-1" aria-labelledby={id+'-title'} data-reader-exclude>
+  <div class="recording-meta"><span>{event}</span><span>{duration}</span></div>
+  <strong id={id+'-title'}>{title}</strong>
+  <div class="recording-note">{passage} · На английском{note && <>. {note}</>}</div>
+  <div class="recording-actions">
+    <button type="button" hidden aria-expanded="false" aria-controls={id+'-screen'} aria-describedby={id+'-privacy'}>
+      <svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 20 20" fill="currentColor">
+        <path class="open-player" d="M4 2l13 8L4 18Z"/>
+        <path class="close-player" d="M4 4l12 12M4 16L16 4" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <span>Смотреть здесь</span>
+    </button>
+    <a href={source} rel="noreferrer noopener" aria-label={'Открыть на SermonAudio — '+title}>Открыть на SermonAudio</a>
+  </div>
+  <small id={id+'-privacy'} hidden>Плеер SermonAudio подключится после нажатия.</small>
+  <div id={id+'-screen'} class="recording-screen" hidden></div>
+  <template>
+    <iframe title={title+' · '+event} src={player} allow="fullscreen; picture-in-picture"
+      referrerpolicy="no-referrer" allowfullscreen></iframe>
+  </template>
+</aside>
+<script>
+  // A template has no browsing context. Mount only the selected source on demand.
+  let stopPrevious: (() => void) | undefined;
+  for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
+    const button = host.querySelector('button')!;
+    const label = button.querySelector('span')!;
+    const screen = host.querySelector<HTMLElement>('.recording-screen')!;
+    const privacy = host.querySelector('small')!;
+    const template = host.querySelector('template')!;
+    const stop = () => {
+      screen.replaceChildren();
+      screen.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+      label.textContent = 'Смотреть здесь';
+      privacy.hidden = false;
+      stopPrevious = undefined;
+    };
+    button.addEventListener('click', () => {
+      if (!screen.hidden) { stop(); return; }
+      stopPrevious?.();
+      screen.append(template.content.cloneNode(true));
+      screen.hidden = false;
+      privacy.hidden = true;
+      label.textContent = 'Закрыть видео';
+      button.setAttribute('aria-expanded','true');
+      stopPrevious = stop;
+      // Preserve the surrounding text unless the player would be below the fold.
+      if (screen.getBoundingClientRect().bottom > window.innerHeight - 80)
+        host.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+    host.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || screen.hidden) return;
+      stop();
+      button.focus({preventScroll:true});
+    });
+    button.hidden = false;
+    privacy.hidden = false;
+  }
+  window.addEventListener('pagehide', () => stopPrevious?.());
+</script>
+<style>
+  .news-recording {
+    margin:1.75rem 0; padding:1.15rem 0; display:grid; gap:.68rem;
+    border-block:1px solid var(--border); min-width:0;
+    font:1rem/1.48 var(--f-ui,system-ui,sans-serif);
+    scroll-margin-block:5.5rem; color:var(--text); text-align:start;
+  }
+  .news-recording > * { min-width:0; }
+  .news-recording .recording-meta, .recording-actions {
+    display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center;
+  }
+  .news-recording .recording-meta {
+    justify-content:space-between; color:var(--accent); font-size:.86rem;
+    font-weight:650; font-variant-numeric:tabular-nums;
+  }
+  .news-recording > strong { font:600 1.52rem/1.23 var(--font-serif,Lora,Georgia,serif); }
+  .recording-actions button:not([hidden]), .news-recording .recording-actions a {
+    display:inline-flex; align-items:center; gap:.5rem; min-height:44px;
+    font:600 .94rem/1.4 var(--f-ui,system-ui,sans-serif); cursor:pointer;
+  }
+  .news-recording .recording-actions a { color:var(--accent); text-underline-offset:.2em; }
+  .recording-actions button { padding:.65rem .95rem; color:var(--bg); background:var(--accent); border:0; border-radius:4px; }
+  .news-recording :is(a,button):focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  .news-recording [hidden], [aria-expanded=false] .close-player, [aria-expanded=true] .open-player { display:none!important; }
+  .news-recording small { font-size:.83rem; color:var(--muted); }
+  .recording-screen { aspect-ratio:16/9; width:100%; background:#101e2c; }
+  .recording-screen :global(iframe) { display:block; width:100%; height:100%; border:0; margin:0; }
+  @media print {
+    .news-recording { break-inside:avoid; display:block; }
+    .news-recording :is(button,small,.recording-screen) { display:none!important; }
+  }
+</style>

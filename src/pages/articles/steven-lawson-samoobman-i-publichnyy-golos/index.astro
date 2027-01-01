@@ -13,6 +13,9 @@ if (!entry) {
   throw new Error(`Missing article content entry: ${slug}`);
 }
 
+const { ogImage, ogImageAlt } = entry.data;
+if (!ogImage || !ogImageAlt) throw new Error('Lawson requires a cover and description');
+
 const canonical = `${SITE.url}/articles/${slug}/`;
 ---
 
@@ -34,5 +37,9 @@ const canonical = `${SITE.url}/articles/${slug}/`;
     <a href="/journal/"><span aria-hidden="true">←</span> В журнал</a>
     <span class="lawson-journal-kind">Документальное исследование</span>
   </nav>
+  <figure class="article-figure lawson-cover" data-reader-cover-fit="contain">
+    <img src={ogImage} alt={ogImageAlt} width="1200" height="630" loading="eager" decoding="async" fetchpriority="high" />
+    <figcaption>Редакционная иллюстрация к исследованию о Стивене Лоусоне.</figcaption>
+  </figure>
   <Content />
 </ArticleLayout>
