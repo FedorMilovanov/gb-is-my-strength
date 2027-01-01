@@ -178,7 +178,11 @@ assert((wrap.match(/<h1\b/g) || []).length === 1, 'I7 обёртка: ровно
 assert(/application\/ld\+json/.test(wrap), 'I7 обёртка: JSON-LD', 'I7 обёртка: нет JSON-LD');
 assert(/name="theme-color"/.test(wrap), 'I7 обёртка: theme-color', 'I7 обёртка: нет theme-color');
 assert(/frame-src 'self'/.test(wrap), 'I7 обёртка: CSP frame-src self', 'I7 обёртка: CSP без frame-src self');
-assert(/<iframe[^>]+id="appframe"[^>]+src="\.\/_app\/index\.html"/.test(wrap), 'I2 iframe → ./_app/index.html', 'I2 iframe src не указывает на ./_app/index.html');
+assert(/<iframe[^>]+id="appframe"[^>]*\ssrc="\.\/_app\/index\.html"/.test(wrap),
+  'I2 legacy iframe → ./_app/index.html', 'I2 старый iframe потерял путь приложения');
+const nativeFrame = nativeBody.match(/<iframe\b[^>]*\sid="appframe"[^>]*>/)?.[0] || '';
+assert(/\sdata-app-src="\.\/_app\/index\.html"/.test(nativeFrame) && !/\ssrc\s*=/i.test(nativeFrame),
+  'I2 native iframe откладывает загрузку до проверки WebGL 2', 'I2 неверный или преждевременный src');
 
 // SEO fallback must never become a visible flex sibling when JS is enabled.
 for (const [label, source] of [['legacy', wrap], ['native', nativeBody]]) {
@@ -310,6 +314,61 @@ if (src) {
   assert(/d3VelocityDecay\?\.\(0\.26\)/.test(src) && /d3AlphaTarget\?\.\(0\.10\)/.test(src) && /\* 0\.006/.test(src), 'I14 source: soft rubber drag/release constants present', 'I14 source: rubber drag constants missing');
 }
 
+// Exercise the built shell even on a runner with WebGL 2. A WebGL 1-only
+// browser must never download the Three.js renderer either.
+async function checkTextVersions(browser, url) {
+  const appUrl = new URL('./_app/index.html', url).href;
+  for (const [mode, width] of [['no-js', 320], ['no-webgl', 1366], ['webgl1-only', 390]]) {
+    const js = mode !== 'no-js';
+    const page = await browser.newPage({ viewport: { width, height: 640 }, javaScriptEnabled: js, serviceWorkers: 'block' });
+    const label = 'I15 [' + mode + ']';
+    const errors = [];
+    let requests = 0;
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('request', request => { if (request.url().split('?')[0] === appUrl) requests++; });
+    try {
+      if (js) await page.addInitScript(legacy => {
+        const get = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+          if (type === 'webgl2') return null;
+          if (type === 'webgl' || type === 'experimental-webgl') return legacy ? {} : null;
+          return get.call(this, type, ...args);
+        };
+      }, mode === 'webgl1-only');
+      const response = await page.goto(url, { waitUntil: 'load' });
+      const text = page.locator(js ? '#nowebgl-fallback' : '.noscript-fallback');
+      assert(response?.ok() && await text.isVisible() && await text.locator('.seo-fallback').isVisible(),
+        label + ' видна текстовая версия');
+      assert(await page.locator('#appframe').isHidden() && (await page.locator('#appframe').getAttribute('src')) === null,
+        label + ' фрейм не активирован');
+      if (js) {
+        const skip = page.locator('a.skip');
+        await skip.focus();
+        await page.keyboard.press('Enter');
+        assert(await text.evaluate(el => document.activeElement === el), label + ' фокус на тексте');
+        const freeScroll = await text.evaluate(el => {
+          el.closest('.stage').dispatchEvent(new MouseEvent('mouseenter'));
+          const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 100 });
+          const pinch = new Event('touchmove', { bubbles: true, cancelable: true });
+          Object.defineProperty(pinch, 'touches', { value: [{}, {}] });
+          return el.dispatchEvent(wheel) && el.dispatchEvent(pinch);
+        });
+        assert(freeScroll, label + ' прокрутка и масштабирование не заблокированы');
+      } else {
+        assert(await page.locator('#loader').isHidden(), label + ' загрузчик не закрывает текст');
+      }
+      await page.emulateMedia({ media: 'print' });
+      assert(await page.locator('.seo-fallback:visible').count() === 1 &&
+        await page.locator(js ? '.baptizm-print-projection' : '.noscript-fallback').isVisible(),
+        label + ' одна печатная версия');
+      assert(requests === 0 && !errors.length, label + ' нет запросов приложения и ошибок',
+        label + ' requests=' + requests + ' errors=' + errors.join(' | '));
+    } finally {
+      await page.close();
+    }
+  }
+}
+
 let chromium;
 try {
   ({ chromium } = require('playwright'));
@@ -354,6 +413,8 @@ if (chromium) (async () => {
   const selectedViewports = viewportFilter ? viewports.filter((vp) => vp.label === viewportFilter) : viewports;
   if (!selectedViewports.length) throw new Error(`Unknown KONFESSII_AUDIT_VIEWPORT: ${viewportFilter}`);
 
+  if (liveRoot !== ROOT) await checkTextVersions(browser, wrapUrl);
+  const appUrl = new URL('./_app/index.html', wrapUrl).href;
   for (const vp of selectedViewports) {
     const context = await browser.newContext(vp.mobile ? {
       viewport: { width: vp.w, height: vp.h }, isMobile: true, hasTouch: true,
@@ -361,6 +422,8 @@ if (chromium) (async () => {
     const page = await context.newPage();
     const errors = [];
     const networkErrors = [];
+    let appRequests = 0;
+    page.on('request', request => { if (request.url().split('?')[0] === appUrl) appRequests++; });
     page.on('pageerror', (error) => errors.push(`pageerror ${error.message}`));
     page.on('response', (browserResponse) => {
       const status = browserResponse.status();
@@ -426,7 +489,9 @@ if (chromium) (async () => {
     });
     assert(loaderHidden, `I3 [${vp.label}] лоадер скрыт`, `I3 [${vp.label}] лоадер завис`);
 
-    const frame = page.frames().find((candidate) => candidate.url().includes('/_app/'));
+    const frame = page.frames().find(candidate => candidate.url().split('?')[0] === appUrl);
+    assert(appRequests === 1, 'I2 [' + vp.label + '] одна загрузка приложения',
+      'I2 [' + vp.label + '] запросов приложения ' + appRequests);
     if (!frame) {
       bad(`I2 [${vp.label}] iframe-приложение не загрузилось`);
     } else {
@@ -545,10 +610,9 @@ if (chromium) (async () => {
         await frame.evaluate(() => [...document.querySelectorAll('button,a')].find((node) => /Войти в 3D/i.test(node.textContent))?.click());
         await page.waitForTimeout(6000);
         const webgl = await frame.evaluate(() => {
-          const canvas = document.querySelector('canvas');
-          if (!canvas) return false;
-          try { return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl')) || canvas.width > 100; }
-          catch { return canvas.width > 100; }
+          const canvas = document.querySelector('#konfessii-mindmap-overlay canvas');
+          const gl = canvas?.getContext('webgl2');
+          return !!gl && !gl.isContextLost() && gl.drawingBufferWidth > 0 && gl.drawingBufferHeight > 0;
         });
         assert(webgl, `I5 [${vp.label}] 3D WebGL canvas активируется`, `I5 [${vp.label}] 3D canvas не создан`);
         await frame.evaluate(() => [...document.querySelectorAll('button,a')].find((node) => /Начать исследование/i.test(node.textContent))?.click());

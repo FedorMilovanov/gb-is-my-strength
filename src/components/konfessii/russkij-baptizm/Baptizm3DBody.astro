@@ -3,7 +3,7 @@ import AppSearchSurface from '@/components/search/AppSearchSurface.astro';
 import Baptizm3DStaticProjection from '@/components/konfessii/russkij-baptizm/Baptizm3DStaticProjection.astro';
 ---
 
-<a class="skip" href="#appframe">Перейти к интерактивной карте</a>
+<a class="skip" href="#main-content">Перейти к содержанию карты</a>
 
 <header class="bar">
   <a class="back" href="/konfessii/"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Конфессии и Деноминации</a>
@@ -11,14 +11,14 @@ import Baptizm3DStaticProjection from '@/components/konfessii/russkij-baptizm/Ba
   <div class="crumb"><a href="/">Главная</a> · <a href="/konfessii/">Конфессии</a> · <a href="/baptisty-rossii/">Серия</a> · Карта Русского Баптизма</div>
   <AppSearchSurface mode="baptizm" />
 </header>
-<main id="main-content" class="stage">
+<main id="main-content" class="stage" tabindex="-1">
   <h1 class="sr-only">Карта Русского Баптизма — интерактивная 3D-история движения от истоков к современности</h1>
   <div id="loader"><div class="lring" aria-hidden="true"></div><div class="lt">Загрузка интерактивной 3D-карты…</div></div>
-  <iframe id="appframe" src="./_app/index.html" title="Интерактивная 3D-карта истории русского баптизма: узлы-планеты с орбитами над картой Российской империи, режимы «граф» и «карта», маршруты, инспектор узлов" allow="fullscreen" loading="eager" referrerpolicy="no-referrer"></iframe>
+  <iframe id="appframe" data-app-src="./_app/index.html" title="Интерактивная 3D-карта истории русского баптизма: узлы-планеты с орбитами над картой Российской империи, режимы «граф» и «карта», маршруты, инспектор узлов" allow="fullscreen" referrerpolicy="no-referrer"></iframe>
   <div id="nowebgl-fallback" class="nowebgl-fallback" hidden tabindex="-1" data-pagefind-ignore>
     <div class="nowebgl-notice">
-      <h2>WebGL недоступен — показана текстовая версия карты</h2>
-      <p>Интерактивная 3D-карта требует WebGL; этот браузер его не поддерживает (или аппаратное ускорение отключено). Ниже — полная текстовая проекция экспозиции. Можно также <a href="./_app/index.html" rel="noopener">попробовать открыть 3D-версию в новой вкладке</a>.</p>
+      <h2>Текстовая версия карты</h2>
+      <p>Для интерактивной карты требуется WebGL 2. Сейчас он недоступен. Ниже можно прочитать историю движения или <a href="./_app/index.html" target="_blank" rel="noopener">открыть 3D-версию в новой вкладке</a>.</p>
     </div>
     <Baptizm3DStaticProjection />
   </div>
@@ -26,7 +26,7 @@ import Baptizm3DStaticProjection from '@/components/konfessii/russkij-baptizm/Ba
     <Baptizm3DStaticProjection />
   </div>
   <noscript>
-    <div class="noscript-fallback" data-pagefind-body>
+    <div class="noscript-fallback" tabindex="0" data-pagefind-body>
       <Baptizm3DStaticProjection />
     </div>
   </noscript>
@@ -39,32 +39,26 @@ import Baptizm3DStaticProjection from '@/components/konfessii/russkij-baptizm/Ba
   document.documentElement.classList.add('app-live');
   function hide(){if(l){l.classList.add('hidden');setTimeout(function(){l.style.display='none';},600);}}
 
-  /* GBS-3D-NO-WEBGL-FALLBACK: без WebGL бандл Three.js внутри iframe падал
-     неперехваченным «Error creating WebGL context» на пустом экране.
-     Проверяем поддержку ДО загрузки приложения: без неё iframe уходит на
-     about:blank (бандл не исполняется, ошибки нет), а читатель получает
-     видимую текстовую проекцию с честным объяснением и ссылкой на 3D. */
-  function hasWebGL(){
+  // Three.js requires WebGL 2. Defer the URL itself so that the HTML
+  // parser cannot start a navigation that the text view would cancel.
+  function supports3D(){
     try{
-      var c=document.createElement('canvas');
-      return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')||c.getContext('experimental-webgl')));
+      return !!document.createElement('canvas').getContext('webgl2');
     }catch(e){return false;}
   }
-  if(!hasWebGL()){
+  var sk=document.querySelector('a.skip');
+  if(!f || !supports3D()){
     document.documentElement.classList.add('nowebgl');
-    if(f){f.src='about:blank';}
     var nw=document.getElementById('nowebgl-fallback');
     if(nw){nw.hidden=false;}
-    /* Ссылка «Перейти к карте» ведёт на iframe; в режиме без WebGL iframe
-       скрыт (display:none), и переход в никуда не фокусирует. Переводим
-       ссылку на видимую текстовую проекцию. */
-    var sk=document.querySelector('a.skip');
     if(sk){sk.setAttribute('href','#nowebgl-fallback');sk.textContent='Перейти к текстовой версии карты';}
     hide();
     return;
   }
 
-  if(f){f.addEventListener('load',hide);}
+  if(sk){sk.setAttribute('href','#appframe');sk.textContent='Перейти к интерактивной карте';}
+  f.addEventListener('load',hide,{once:true});
+  f.src=f.dataset.appSrc;
   setTimeout(hide,6000);
 })();
 
@@ -74,7 +68,7 @@ import Baptizm3DStaticProjection from '@/components/konfessii/russkij-baptizm/Ba
    в iframe с non-passive listener, предотвращая scroll страницы. */
 (function(){
   var stage = document.querySelector('.stage');
-  if(!stage) return;
+  if(!stage || document.documentElement.classList.contains('nowebgl')) return;
   
   // Блокируем scroll страницы пока курсор над 3D-сценой
   var isOver = false;
