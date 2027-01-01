@@ -1,3 +1,4 @@
+import { openFamily, familyZoom, motherOf, mothers } from './family.js';
 import { cartography, clamp, mix, ease, spread, stars, dist, order, key } from './map.js';
 import { artist } from './render.js';
 import { spots, paperGrain, daub } from './illumination.js';
@@ -63,7 +64,7 @@ dom.innerHTML = `<style>${style}</style>
  <div class="controls">${ib('out', 'minus', 'Отдалить')}<div id="pct">100%</div>${ib('in', 'plus', 'Приблизить')}<i></i>${btn('fit', 'reset', 'Обзор', 'hide')}</div>
 </footer>
 <aside aria-label="Выбранное имя" id="leaf" hidden><div class="filigree" aria-hidden="true"></div>
- <div class="top">${ib('back', 'back', 'Вернуться').replace('<button', '<button id="back"')}<span class="small">Книга родов</span>${ib('zoom', 'reset', 'Рассмотреть')}${ib('close', 'close', 'Закрыть сведения')}</div>
+ <div class="top">${ib('back', 'back', 'Вернуться').replace('<button', '<button id="back"')}<span class="small">Книга родов</span><button class="sons" data-do="sons" hidden aria-label="Сыновья Иакова по матерям, Быт 35">12 сыновей ${icon('right', 13)}</button>${ib('zoom', 'reset', 'Рассмотреть')}${ib('close', 'close', 'Закрыть сведения')}</div>
  <div id="story"></div>
 </aside>
 <div id="pin" hidden></div>
@@ -180,6 +181,7 @@ function dimensions(initial = false) {
   density = Math.min(Math.max(1.33, devicePixelRatio || 1), 2.25);
   marks.width = Math.round(W * density);
   marks.height = Math.round(H * density);
+  prepareFamily();
   const home = overview();
   if (!initial && !focus && path.length) {
     ({ x, y, z } = pathFrame());
@@ -197,6 +199,7 @@ function dimensions(initial = false) {
     x = center[0] - w * oz * fit;
     y = center[1] - h * oz * fit;
   }
+  if (sheet && z > 2.04) limit();
   if (!engine) engine = artist($('#gpu'), m, renderSoon, entry.get('renderer'));
   renderSoon();
 }
@@ -206,7 +209,33 @@ function overview() {
 function stacked() {
   return W <= 740 && H > W;
 }
+let sheet = null;
+function prepareFamily() {
+  sheet = null;
+  const kin = neighbors(focus);
+  const count = kin.filter(({ e }) => e.kind === 'parent' && e.from === focus).length;
+  leaf.classList.toggle('many', !!focus && count >= 6 && !path.length);
+  if (!focus || path.length || leaf.hidden || (stacked() && fold) || count < 3) return;
+  const rect = leaf.getBoundingClientRect();
+  const left = stacked() ? 0 : rect.right + 9,
+    bottom = stacked() ? rect.top - 10 : H - hi;
+  sheet = openFamily({
+    id: focus,
+    graph: m,
+    book: B,
+    kin,
+    short,
+    measure: width,
+    role: rel,
+    order: sonOrder,
+    left,
+    top: lo,
+    width: W - left,
+    height: bottom - lo,
+  });
+}
 function target() {
+  if (sheet) return sheet.center;
   if (!focus || leaf.hidden) return [W * 0.5, (lo + H - hi) / 2];
   // Put endpoints closer to the edge so the family stays in view.
   const right = W,
@@ -281,7 +310,7 @@ function aim(id, scale = 0, instant = false) {
     const metric = radius[Math.max(0, Math.ceil((radius.length - 1) * 0.86))] || 0.3;
     return clamp(1 / metric, V ? 1.49 : 1.65, V ? 3.5 : 3.05);
   };
-  const n = scale || familyScale();
+  const n = scale || (sheet ? familyZoom : familyScale());
   const [u, v] = m.locate(id, spread(n));
   fly({ x: a - u * fit * n, y: b - v * fit * n, z: n }, instant, id);
 }
@@ -290,6 +319,33 @@ function limit() {
   if (z <= 1.0001) {
     x = o.x;
     y = o.y;
+    return;
+  }
+  if (sheet && z > 2.04) {
+    const origin = m.locate(focus, spread(z)),
+      scale = z / familyZoom;
+    const rect = leaf.getBoundingClientRect();
+    const left = stacked() ? 6 : rect.right + 12,
+      bottom = stacked() ? rect.top - 10 : H - hi;
+    // Keep at least one family member in reach, even after a long flick.
+    let nearest = Infinity,
+      dx = 0,
+      dy = 0;
+    for (const node of sheet.labels) {
+      const k = clamp(scale ** 0.415, 1, 1.63);
+      const px = x + origin[0] * z * fit + scale * node.x,
+        py = y + origin[1] * z * fit + scale * node.y;
+      const u = clamp(px, left + (k * node.w) / 2, W - 6 - (k * node.w) / 2) - px;
+      const v = clamp(py, lo + 3 + (k * node.h) / 2, bottom - 3 - (k * node.h) / 2) - py;
+      const delta = u * u + v * v;
+      if (delta < nearest) {
+        nearest = delta;
+        dx = u;
+        dy = v;
+      }
+    }
+    x += dx;
+    y += dy;
     return;
   }
   const a = Math.min(W * 0.53, (z - 1) * W * 0.55),
@@ -305,8 +361,16 @@ function magnify(k, at, delta = [0, 0], id = '') {
     path = [];
     panel();
   }
-  const p = id && m.locate(id, spread(z)),
-    q = id && m.locate(id, spread(n));
+  // Family arms use local coordinates about a moving anchor. Account for
+  // both offsets so a pinch stays centred on the name under the fingers.
+  const locate = (id, k) => {
+    const sheetNode = sheet && k > 2.03 && z > 2.03 && n > 2.03 && sheet.labels.find((l) => l.id === id);
+    if (!sheetNode) return m.locate(id, spread(k));
+    const a = m.locate(focus, spread(k));
+    return [a[0] + sheetNode.x / (familyZoom * fit), a[1] + sheetNode.y / (familyZoom * fit)];
+  };
+  const p = id && locate(id, z),
+    q = id && locate(id, n);
   if (id) {
     x += delta[0] + fit * (p[0] * z - q[0] * n);
     y += delta[1] + fit * (p[1] * z - q[1] * n);
@@ -569,6 +633,109 @@ function indexPassage() {
       ordered,
   );
 }
+function familyFrame() {
+  if (!sheet || z <= 1.65) return null;
+  const [a, b] = pts[focus],
+    scale = z / familyZoom;
+  const alpha = ease((z - 1.65) / 0.81);
+  return { sheet, scale, alpha, x: a, y: b };
+}
+function paintFamily(f) {
+  const chosen = new Map(),
+    scale = f.scale;
+  const box = leaf.getBoundingClientRect(),
+    left = stacked() ? 0 : box.right + 5,
+    bottom = stacked() ? box.top - 6 : H - hi + 3;
+  const items = sheet.labels.slice().sort((a, b) => Number(b.id === focus) - Number(a.id === focus));
+  for (const node of items) {
+    const x = f.x + scale * node.x,
+      y = f.y + scale * node.y;
+    const k = scale < 1 ? Math.max(0.908, scale) : Math.min(1.63, scale ** 0.415);
+    const rec = { ...node, x, y, w: node.w * k, h: node.h * k, font: node.font * k };
+    pts[node.id] = [x, y];
+    if (x - rec.w / 2 < left + 2 || x + rec.w / 2 > W - 2 || y - rec.h / 2 < lo - 2 || y + rec.h / 2 > bottom)
+      continue;
+    if (
+      [...chosen.values()].some(
+        (t) => Math.abs(t.x - x) * 2 < t.w + rec.w + 3 && Math.abs(t.y - y) * 2 < t.h + rec.h + 3,
+      )
+    )
+      continue;
+    chosen.set(node.id, rec);
+  }
+  ctx.setTransform(density, 0, 0, density, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  spots(ctx, sheet, chosen, { W, H, x: f.x, y: f.y, zoom: scale, z: scale, fit: 1, night });
+  if (scale > 1.04) {
+    // Use real ink at the edge as the anchor, also when the focus itself
+    // has left the screen. Never invent sibling-to-sibling shortcuts.
+    const inset = 7;
+    const margin = (x, y) => Math.min(x - left, W - x, y - lo, bottom - y);
+    // Rank the whole perimeter, so a long column of children cannot
+    // consume every guide before their other relatives get a turn.
+    const empty = sheet.arms.filter((a) => !chosen.has(a.id));
+    const pool = chosen.has(focus) ? empty : sheet.arms.slice();
+    const priority = (arm) => {
+      const [x, y] = pts[arm.id];
+      const distance = Math.min(
+        ...[...chosen.values()].map((q) =>
+          Math.hypot((pts[q.id][0] - x) / (W - left), (pts[q.id][1] - y) / (bottom - lo)),
+        ),
+      );
+      return (
+        (arm.gold ? 4 : arm.kind === 'parent' ? 3 : arm.kind === 'spouse' ? 2 : 0) + Math.min(1, distance)
+      );
+    };
+    let count = 0;
+    const guideLimit = bottom - lo < 420 || W - left < 355 ? 8 : W - left < 610 ? 10 : 12;
+    while (pool.length && count < guideLimit) {
+      const arm = pool.splice(
+        pool.reduce((i, candidate, j) => (priority(candidate) > priority(pool[i]) ? j : i), 0),
+        1,
+      )[0];
+      const toward = chosen.has(arm.id) && !chosen.has(focus);
+      const id = toward ? focus : arm.id;
+      if (chosen.has(id) || !arm.line || margin(...pts[id]) > 45) continue;
+      const h = 32,
+        font = W < 620 ? 16 : 18,
+        w = width(short(id), font) + 33;
+      const [tx, ty] = pts[id];
+      for (let j = 0; j < arm.line.length; j++) {
+        const [u, v] = arm.line[toward ? j : arm.line.length - 1 - j];
+        const x = f.x + scale * u,
+          y = f.y + scale * v;
+        if (margin(x, y) > Math.min(70, W * 0.19)) break;
+        if (
+          x - w / 2 < left + inset ||
+          x + w / 2 > W - inset ||
+          y - h / 2 < lo + inset ||
+          y + h / 2 > bottom - inset
+        )
+          continue;
+        if (
+          [...chosen.values()].some(
+            (t) => Math.abs(t.x - x) * 2 < t.w + w + 10 && Math.abs(t.y - y) * 2 < t.h + h + 10,
+          )
+        )
+          continue;
+        count++;
+        const guide =
+          Math.abs(tx - x) > Math.abs(ty - y) ? (tx < x ? 'left' : 'right') : ty < y ? 'top' : 'bottom';
+        chosen.set(id, { id, x, y, w, h, guide, font, role: '', big: false });
+        break;
+      }
+    }
+  }
+  for (const arm of sheet.arms) {
+    if (!chosen.has(arm.id)) {
+      const [x, y] = pts[arm.id];
+      daub(ctx, x, y, 8, arm.id, night, arm.gold);
+    }
+  }
+  applyLabels(chosen);
+  shown = [...chosen.values()];
+  for (const b of gaps) b.hidden = true;
+}
 function paint() {
   const zoom = z * fit,
     t = spread(z);
@@ -588,7 +755,9 @@ function paint() {
   grain(x, y, z, night);
   page.classList.toggle('detail', z >= 2.9);
   page.classList.toggle('moving', !!flight || (drag && fingers.size > 0));
-  engine.draw({ W, H, x, y, z, fit, night });
+  const family = familyFrame();
+  page.classList.toggle('family', !!family && family.alpha >= 0.45);
+  engine.draw({ W, H, x, y, z, fit, night, family });
   const showLegend = !focus && !path.length && !V && W >= 880 && H >= 535 && z <= 1.16;
   $('#homeText').style.opacity = showLegend ? String(1 - ease((z - 1) * 6.25)) : '0';
   $('#mapKey').hidden = !showLegend || W < 1070 || H < 623 || z > 1.015;
@@ -596,8 +765,9 @@ function paint() {
   $('#pct').textContent = Math.round(z * 100) + '%';
   $('[data-do=out]').disabled = z <= 1.00001;
   $('[data-do=in]').disabled = z >= 41.9999;
+  if (family && family.alpha >= 0.45) return paintFamily(family);
   const kin = new Map(neighbors(focus).map((e) => [e.id, e.e]));
-  const family = [...kin.keys()].sort((a, b) => score(b) - score(a));
+  const household = [...kin.keys()].sort((a, b) => score(b) - score(a));
   const trace = path.length && !focus && threadCode() === 'kin' ? path : [];
   const passage = section >= 0 ? path : [];
   // Put the two Gospel annotations ahead of nearby secondary names.
@@ -615,7 +785,7 @@ function paint() {
       fork && 'nathan_prince',
       path[pos - 1],
       path[pos + 1],
-      ...family,
+      ...household,
       ...defaultSort,
     ].filter(Boolean),
   );
@@ -861,6 +1031,17 @@ function paint() {
       }
     }
   }
+  applyLabels(chosen);
+  shown = taken.slice();
+  intervals(chosen, (r) => {
+    if (!fits(r) || collisions(r)) return false;
+    taken.push({ ...r, id: null });
+    return true;
+  });
+  adorn(chosen, zoom);
+}
+
+function applyLabels(chosen) {
   for (const id of all) {
     const el = nodes[id],
       rec = chosen.get(id);
@@ -878,6 +1059,8 @@ function paint() {
         el.removeAttribute('aria-description');
       }
     }
+    if (rec.role) el.setAttribute('aria-description', rec.role);
+    else if (!rec.guide) el.removeAttribute('aria-description');
     const cls = 'node ' + (big ? 'dark' : 'pale') + (id === focus ? ' chosen' : '');
     if (el.className !== cls) el.className = cls;
     if (el.hidden) el.hidden = false;
@@ -899,13 +1082,6 @@ function paint() {
       h +
       'px';
   }
-  shown = taken.slice();
-  intervals(chosen, (r) => {
-    if (!fits(r) || collisions(r)) return false;
-    taken.push({ ...r, id: null });
-    return true;
-  });
-  adorn(chosen, zoom);
 }
 
 function snapshot() {
@@ -1006,7 +1182,10 @@ function panel() {
   pin.hidden = !path.length;
   leaf.classList.toggle('big', fold);
   labelZoom();
+  $('#leaf .top .small').hidden = focus === 'jacob';
+  $('#leaf .sons').hidden = focus !== 'jacob';
   if (!focus) {
+    sheet = null;
     story.replaceChildren();
     if (section >= 0) {
       const s = m.spans[section];
@@ -1148,6 +1327,7 @@ function panel() {
     $('[data-do=next]').disabled = pos >= path.length - 1;
     pin.innerHTML = btn('allPath', 'path', 'Показать путь', 'edge');
   }
+  prepareFamily();
   $('#status').textContent = name(focus) + ' · ' + (path.length ? routeRow() : d.readingRef(focus));
 }
 function select(id, push = true, immediate = false) {
@@ -1321,7 +1501,7 @@ function showSources() {
 function help() {
   openDialog(
     'Как читать древо',
-    '<p>Ведите по листу, чтобы перемещаться. Разведите пальцы над именем или используйте колесо. Число на золотой ветви показывает, сколько имён свёрнуто. Нажмите на него или приблизьте ветвь. Раскроются промежуточные имена и боковые ветви. Для возврата нажмите «Обзор».</p><h3>Золотая линия</h3><p>Порядок имён в евангельских перечнях. После Давида верхняя ветвь на широком листе и левая на узком идёт через Соломона. Другая проходит через Нафана. Многим поколениям на общем плане соответствует один штрих. Золото не означает биологическое отцовство или статус сверки.</p><h3>Чернильные ветви</h3><p>Семьи и связи в срезе GB. Нажмите на имя. В листке человека видны роли, источник и статус каждой связи. Точки на ветви раскрываются при приближении. У края листа стрелка возле имени ведёт к родственнику за пределами экрана. Толкования не участвуют в поиске пути.</p><h3>Клавиатура</h3><p>Поиск открывается клавишей /. Стрелки сдвигают лист, + и − меняют масштаб. Home возвращает обзор. Escape закрывает окно или возвращает к прежнему месту.</p><div class="acts">' +
+    '<p>Ведите по листу, чтобы перемещаться. Разведите пальцы над именем или используйте колесо. Число на золотой ветви показывает, сколько имён свёрнуто. Нажмите на него или приблизьте ветвь. Раскроются промежуточные имена и боковые ветви. Для возврата нажмите «Обзор».</p><h3>Золотая линия</h3><p>Порядок имён в евангельских перечнях. После Давида верхняя ветвь на широком листе и левая на узком идёт через Соломона. Другая проходит через Нафана. Многим поколениям на общем плане соответствует один штрих. Золото не означает биологическое отцовство или статус сверки.</p><h3>Чернильные ветви</h3><p>Семьи и связи в срезе GB. Нажмите на имя. В листке человека видны роли, источник и статус каждой связи. Точки на ветви раскрываются при приближении. У края листа стрелка возле имени ведёт к родственнику за пределами экрана. Толкования не участвуют в поиске пути.</p><h3>Большая семья</h3><p>Если в книге указаны трое детей или больше, вокруг выбранного имени раскрывается семья. Подписи объясняют родство с человеком в центре. У Иакова кнопка «12 сыновей» показывает, кто родился от каждой матери, и открывает стихи Быт 35. Закройте сведения, чтобы снова увидеть ветвь на общем листе.</p><h3>Клавиатура</h3><p>Поиск открывается клавишей /. Стрелки сдвигают лист, + и − меняют масштаб. Home возвращает обзор. Escape закрывает окно или возвращает к прежнему месту.</p><div class="acts">' +
       btn('lines', 'book', 'Перечни', 'edge') +
       btn('two', 'branch', 'Схема 2D', 'edge') +
       '</div>',
@@ -1407,7 +1587,37 @@ function showPath() {
   fly(pathFrame());
   persist(true);
 }
+function sonsByMother() {
+  const children = neighbors('jacob')
+    .filter(({ e }) => e.from === 'jacob' && e.kind === 'parent')
+    .sort((a, b) => sonOrder.indexOf(a.id) - sonOrder.indexOf(b.id));
+  const content = mothers
+    .map((row) => {
+      const [ref, verse] = d.sources.passages[row.ref];
+      const group = children.filter(({ id }) => motherOf(B, id) === row);
+      return (
+        '<section class="mother"><h3>' +
+        esc(row.name) +
+        '<span>' +
+        esc(ref) +
+        '</span></h3>' +
+        '<div>' +
+        group.map(({ id }) => '<button data-id="' + id + '">' + esc(short(id)) + '</button>').join('') +
+        '</div>' +
+        '<details><summary>Читать стих</summary><p>' +
+        esc(verse) +
+        '</p></details></section>'
+      );
+    })
+    .join('');
+  openDialog(
+    'Сыновья Иакова',
+    content +
+      '<p class="cite">Валла и Зелфа названы в тексте. Отдельных записей о них пока нет. Статус сверки каждой связи указан в семье.</p>',
+  );
+}
 const actions = {
+  sons: sonsByMother,
   passage: indexPassage,
   fit: () => fitAll(),
   two: intoChart,
@@ -1439,7 +1649,8 @@ const actions = {
       leaf.classList.toggle('big', fold);
       labelZoom();
     }
-    aim(focus, z);
+    prepareFamily();
+    aim(focus, sheet ? familyZoom : z);
     persist();
   },
   mt: () => follow(m.M),
@@ -1520,7 +1731,7 @@ function nearby(a, includePoint = false) {
   if (!includePoint) return '';
   let best = 14,
     id = '';
-  for (let k of all) {
+  for (let k of page.classList.contains('family') ? sheet?.labels.map((l) => l.id) || [] : all) {
     const delta = dist(pts[k], a);
     if (delta < best) {
       best = delta;
@@ -1719,5 +1930,6 @@ if (launch) {
 }
 document.fonts.ready.then(() => {
   metrics.clear();
+  if (active && sheet) prepareFamily();
   renderSoon();
 });

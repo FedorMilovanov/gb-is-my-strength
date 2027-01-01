@@ -1301,3 +1301,114 @@ summary:hover {
     padding-bottom: 18px;
   }
 }
+
+@media (max-width: 740px) and (orientation: portrait) {
+  #leaf.many:not(.big) {
+    max-height: clamp(115px, 23%, 208px);
+  }
+}
+#page.family .node.pale small {
+  font-size: clamp(10px, 1vw, 13px);
+  line-height: 1;
+}
+
+.sons:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 36px;
+  color: var(--accent);
+  font: 600 13px/1.2 Inter;
+}
+.sons:hover,
+.mother button:hover {
+  text-decoration: underline;
+}
+.mother {
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+}
+.mother h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 26px/1 var(--title);
+  margin: 0 0 9px;
+}
+.mother h3 span,
+.mother details {
+  font: 500 13px/1.5 Inter;
+  color: var(--accent);
+}
+.mother details {
+  border: 0;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.mother summary {
+  padding: 5px 0;
+  cursor: pointer;
+}
+.mother div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.mother div:has(> :only-child),
+.mother div:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mother button {
+  font: 600 19px/1 var(--title);
+  min-height: 41px;
+  border-radius: 22px;
+  border: 1px solid var(--rule);
+  padding: 4px 5px 6px;
+  background: #a8752221;
+}
+@media (max-width: 380px), (max-height: 430px) {
+  .sons:not([hidden]) {
+    font-size: 11px;
+  }
+  #page.family .node.pale small {
+    font-size: 9px;
+    margin-top: 1px;
+  }
+}
+
+/* The script is always crisp. The light falls across the pigment beneath. */
+@media (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
+  #page:not(.moving):not(.family) #light::after {
+    backdrop-filter: blur(3.2px);
+    mask-image: linear-gradient(
+      167deg,
+      #000 5%,
+      #0007 19%,
+      transparent 38%,
+      transparent 67%,
+      #0006 82%,
+      #000d
+    );
+  }
+  #page:not(.family) #light::before {
+    background:
+      radial-gradient(ellipse 29% 56% at 15% -11%, #fffff6fa, #ffd56869 45%, transparent 86%),
+      linear-gradient(52deg, transparent 36%, #ffe8a719 49%, transparent 51%, #ffeebe42 58%, transparent 67%),
+      radial-gradient(ellipse 70% 75% at 58% 61%, transparent 64%, #602b0630 91%);
+  }
+}
+
+@media (max-width: 390px) {
+  .book:has(.mother) h2 {
+    font-size: 25px;
+  }
+  .mother button {
+    font-size: 17px;
+  }
+  .mother {
+    padding: 7px 0;
+  }
+  .mother div {
+    gap: 5px;
+  }
+}

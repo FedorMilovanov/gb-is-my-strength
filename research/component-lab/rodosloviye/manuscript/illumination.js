@@ -122,10 +122,10 @@ export function spots(ctx, m, chosen, { W, H, x, y, zoom, z, fit, night }) {
       next = arc + 9 + q * 12;
       const px = x + zoom * a,
         py = y + zoom * b;
-      const w = reach * (main ? 29 : 19);
+      const w = reach * (main ? 35 : 21);
       if (px < -w || py < -w || px > W + w || py > H + w) continue;
       const theta = Math.atan2(b - p[1], a - p[0]);
-      pool(ctx, px, py, w * 1.1, w * 0.62, theta, (night ? 0.18 : 0.1) + 0.47 * q);
+      pool(ctx, px, py, w * 1.22, w * 0.74, theta, (night ? 0.19 : 0.13) + 0.56 * q);
       if (q > 0.37) {
         // The core streak follows the tangent. The brightest sparks only
         // appear when there is room to see leaf inclusions.
@@ -148,7 +148,7 @@ export function spots(ctx, m, chosen, { W, H, x, y, zoom, z, fit, night }) {
     }
   }
   const a = chosen.get('adam');
-  if (a?.big) {
+  if (a?.big && m.source) {
     for (let i = 3; i < m.source.length - 1; i += 7) {
       const u = m.source[i],
         px = x + zoom * u[0],
@@ -177,7 +177,7 @@ export function spots(ctx, m, chosen, { W, H, x, y, zoom, z, fit, night }) {
           const u = (0.99 - prev[2]) / (d - prev[2]);
           const cx = prev[0] + u * (px - prev[0]),
             cy = prev[1] + u * (py - prev[1]);
-          pool(ctx, cx, cy, r * 1.25, r * 0.92, a, 0.62);
+          pool(ctx, cx, cy, r * 1.36, r * 0.92, a, 0.68);
           pool(ctx, cx, cy, r * 0.83, r * 0.19, a, 1);
           break;
         }

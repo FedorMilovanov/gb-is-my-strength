@@ -50,22 +50,41 @@ function granulation() {
 }
 // Store folded and open positions once. Ink width is screen-compensated
 // independently of the distance between people.
-function batch(strokes) {
-  let p = [],
-    f = [],
-    e = [],
-    u = [],
-    ix = [];
+function batch(strokes, near) {
+  // Allocate the final buffers once. A second JS copy of every coordinate
+  // is especially expensive during a phone orientation change.
+  const count = strokes.reduce((n, s) => n + s.list.length, 0);
+  const p = new Float32Array(count * 6),
+    f = new Float32Array(count * 6),
+    e = new Float32Array(count * 6),
+    u = new Float32Array(count * 4);
+  const Index = count * 2 >= 65535 ? Uint32Array : Uint16Array;
+  const ix = new Index(6 * (count - strokes.length));
+  let j = 0,
+    k = 0;
   for (const s of strokes) {
-    for (const [i, t] of s.list.entries()) {
-      const j = p.length / 3;
-      for (const side of [-0.5, 0.5]) {
-        p.push(t.a[0], -t.a[1], 0);
-        f.push(t.f[0], -t.f[1], 0);
-        e.push(t.o[0] + t.tangent[0] * t.width * side, -t.o[1] - t.tangent[1] * t.width * side, 0);
-        u.push(t.u, side + 0.5);
+    let start = j;
+    for (const t of s.list) {
+      if (j !== start) {
+        ix[k++] = j - 2;
+        ix[k++] = j - 1;
+        ix[k++] = j;
+        ix[k++] = j;
+        ix[k++] = j - 1;
+        ix[k++] = j + 1;
       }
-      if (i) ix.push(j - 2, j - 1, j, j, j - 1, j + 1);
+      for (let edge = 0; edge < 2; edge++, j++) {
+        const d = t.width * (edge - 0.5),
+          l = j * 3;
+        p[l] = t.a[0];
+        p[l + 1] = -t.a[1];
+        f[l] = t.f[0];
+        f[l + 1] = -t.f[1];
+        e[l] = t.o[0] + t.tangent[0] * d;
+        e[l + 1] = -t.o[1] - t.tangent[1] * d;
+        u[j * 2] = t.u;
+        u[j * 2 + 1] = edge;
+      }
     }
   }
   const g = new T.BufferGeometry();
@@ -75,8 +94,9 @@ function batch(strokes) {
     ['fold', f, 3],
     ['offsetInk', e, 3],
   ])
-    g.setAttribute(name, new T.Float32BufferAttribute(a, size));
-  g.setIndex(ix);
+    g.setAttribute(name, new T.BufferAttribute(a, size));
+  g.setAttribute('family', new T.BufferAttribute(new Float32Array(j).fill(near ? 1 : 0), 1));
+  g.setIndex(new T.BufferAttribute(ix, 1));
   return g;
 }
 export function artist(holder, first, redraw, force) {
@@ -90,6 +110,12 @@ export function artist(holder, first, redraw, force) {
     last,
     ctx,
     queued = 0;
+  let local = null,
+    localStrokes = [];
+  const foreground = [],
+    background = [];
+  const reveal = uniform(0),
+    branchScale = uniform(1);
   const open = uniform(0),
     scale = uniform(1),
     evening = uniform(0),
@@ -107,21 +133,34 @@ export function artist(holder, first, redraw, force) {
     canvas.setAttribute('aria-hidden', 'true');
     holder.replaceChildren(canvas);
   };
-  function loadMeshes() {
-    for (const a of scene.children.slice()) {
+
+  function loadMeshes(near = false) {
+    const pool = near ? foreground : background,
+      list = near ? localStrokes : strokes;
+    for (const a of pool) {
       scene.remove(a);
       a.geometry.dispose();
     }
+    pool.length = 0;
     for (const [pen, material] of mat) {
-      const obj = new T.Mesh(batch(strokes.filter((x) => x.pen === pen)), material);
+      const group = list.filter((x) => x.pen === pen);
+      if (!group.length) continue;
+      const obj = new T.Mesh(batch(group, near), material);
       obj.frustumCulled = false;
-      obj.renderOrder = pens.indexOf(pen);
+      obj.renderOrder = pens.indexOf(pen) + (near ? pens.length : 0);
+      pool.push(obj);
       scene.add(obj);
     }
+    // Mesh attributes now own the geometry. Keep only the centre lines
+    // for navigation. If the device is lost, the seeded nib is reversible.
+    if (near) localStrokes = null;
+    else strokes = null;
   }
   function fallback() {
     if (medium === 'ink') return;
     medium = 'ink';
+    strokes ??= geometry(m);
+    if (local) localStrokes ??= geometry(local);
     holder.dataset.graphics = 'canvas';
     install();
     ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -162,8 +201,9 @@ export function artist(holder, first, redraw, force) {
           depthWrite: false,
           forceSinglePass: true,
         });
+        const near = attribute('family', 'float');
         material.positionNode = mix(attribute('fold', 'vec3'), positionLocal, open).add(
-          attribute('offsetInk', 'vec3').mul(scale),
+          attribute('offsetInk', 'vec3').mul(mix(scale, branchScale, near)),
         );
         const color = base.rgb;
         const gold = ['root', 'mt', 'lk'].includes(pen);
@@ -192,18 +232,37 @@ export function artist(holder, first, redraw, force) {
           const flake = smoothstep(0.33, 0.56, grain).mul(smoothstep(0.115, 0.44, beam).oneMinus());
           const metal = smoothstep(0.08, 0.75, color.r);
           const light = metal.mul(face.mul(0.68).add(0.46).add(grain.mul(0.89))).add(0.43);
-          const burnish = color.mul(light).add(vec3(1, 0.71, 0.22).mul(flash.mul(1.32).add(flake.mul(1.34))));
+          // Torn edges along the beaten gold pick up a fine, intermittent
+          // grazing highlight. Its width is measured across the nib.
+          const seam = abs(
+            beam
+              .sub(0.083)
+              .add(grain.mul(0.036))
+              .add(sin(u.mul(63)).mul(0.014)),
+          );
+          const rim = smoothstep(0.002, 0.021, seam)
+            .oneMinus()
+            .mul(smoothstep(0.2, 0.87, face.add(grain)));
+          const burnish = color
+            .mul(light)
+            .add(vec3(1, 0.74, 0.23).mul(flash.mul(1.52).add(flake.mul(1.52)).add(rim.mul(1.53))));
           const patina = vec3(0.039, 0.017, 0.005).mul(evening);
           material.colorNode = burnish.add(patina);
         } else {
           const tint = pen === 'thread' ? vec3(0.072, 0.032, 0.011) : vec3(0.107, 0.051, 0.018);
           const dark = color.mul(5.6).add(tint);
-          material.colorNode = mix(color.mul(0.68), dark, evening);
+          const fleck = texture(foil, vec2(uv().x.mul(6), uv().y.mul(1.7))).r;
+          const shadow = smoothstep(0.15, 0.83, uv().y).mul(0.46).add(0.44);
+          const rough = fleck.sub(0.5).mul(0.6).add(shadow);
+          material.colorNode = mix(color.mul(0.68), dark, evening).mul(rough);
         }
-        material.opacityNode = base.a.mul(pen === 'thread' ? 0.76 : 1);
+        material.opacityNode = base.a
+          .mul(pen === 'thread' ? 0.76 : 1)
+          .mul(mix(reveal.mul(0.965).oneMinus(), reveal, near));
         mat.set(pen, material);
       }
       loadMeshes();
+      if (local) loadMeshes(true);
       const gpu = engine.backend.isWebGPUBackend;
       canvas = readyCanvas;
       holder.replaceChildren(canvas);
@@ -223,18 +282,19 @@ export function artist(holder, first, redraw, force) {
       fallback();
     }
   }
-  function simple({ x, y, z, fit, night, W, H }, dpr) {
+  function simple({ x, y, z, fit, night, W, H, family }, dpr, near = false) {
     const k = fit * z;
     if (canvas.width !== Math.ceil(W * dpr) || canvas.height !== Math.ceil(H * dpr)) {
       canvas.width = Math.ceil(W * dpr);
       canvas.height = Math.ceil(H * dpr);
     }
     ctx.resetTransform();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!near) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.globalAlpha = near ? family.alpha : 1 - 0.965 * (family?.alpha || 0);
     ctx.setTransform(k * dpr, 0, 0, k * dpr, dpr * x, dpr * y);
     ctx.lineCap = ctx.lineJoin = 'round';
     const t = spread(z);
-    for (const { list, pen } of strokes) {
+    for (const { list, pen } of near ? localStrokes : strokes) {
       const route = ['root', 'mt', 'lk'].includes(pen);
       if (pen === 'thread' && medium === 'starting') continue;
       const compensation = z ** -0.487;
@@ -274,9 +334,16 @@ export function artist(holder, first, redraw, force) {
   function draw(c) {
     const { x, y, z, fit, W, H, night } = c;
     const dpr = Math.min(Math.max(1.25, devicePixelRatio || 1), 2.5, Math.sqrt(2950000 / (W * H)));
+    const f = c.family;
+    if (f && local !== f.sheet) {
+      local = f.sheet;
+      localStrokes = geometry(local);
+      if (scene && mat.size === 5 && medium !== 'ink') loadMeshes(true);
+    }
     const sz = W + ':' + H + ':' + dpr;
     if (medium === 'ink' || medium === 'starting') {
       simple(c, dpr);
+      if (f) simple({ ...c, x: f.x, y: f.y, fit: 1, z: f.scale }, dpr, true);
       return;
     }
     try {
@@ -286,6 +353,14 @@ export function artist(holder, first, redraw, force) {
         last = sz;
       }
       const k = fit * z;
+      reveal.value = f?.alpha || 0;
+      for (const obj of foreground) {
+        obj.visible = !!f;
+        if (!f) continue;
+        obj.position.set((f.x - x) / k, (y - f.y) / k, 0);
+        obj.scale.setScalar(f.scale / k);
+      }
+      branchScale.value = (f?.scale || 1) ** -0.487;
       open.value = spread(z);
       scale.value = z ** -0.487;
       close.value = Math.min(1, Math.log2(z) / 3);

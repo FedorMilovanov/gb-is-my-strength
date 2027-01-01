@@ -129,6 +129,51 @@ async function check(p) {
       await click('dismiss');
       await click('fit');
     }
+    await el('.node[data-id=jacob]').tap();
+    await shot('jacob');
+    const direct = (id) =>
+      [
+        id,
+        ...payload.edges
+          .filter((e) => e.from === id || e.to === id)
+          .map((e) => (e.from === id ? e.to : e.from)),
+      ].sort();
+    assert.deepEqual((await visible()).sort(), direct('jacob'));
+    const rects = await el('#labels').evaluate((c) =>
+      [...c.querySelectorAll('button:not([hidden])')].map((n) => {
+        const r = n.getBoundingClientRect();
+        return { id: n.dataset.id, x: r.left, y: r.top, right: r.right, bottom: r.bottom };
+      }),
+    );
+    for (const [i, r] of rects.entries()) {
+      assert(r.x >= 0 && r.y >= 0 && r.right <= width && r.bottom <= height, r.id);
+      for (const q of rects.slice(i + 1))
+        assert(
+          r.right <= q.x || q.right <= r.x || r.bottom <= q.y || q.bottom <= r.y,
+          r.id + ' overlaps ' + q.id,
+        );
+    }
+    await click('sons');
+    assert.equal(await sr.locator('#inside .mother').count(), 4);
+    assert.equal(await sr.locator('#inside .mother [data-id]').count(), 12);
+    if (width === 390) {
+      await el('#inside .mother summary').click();
+      assert.equal(
+        await el('#inside .mother details p').textContent(),
+        payload.sources.passages['GEN.35.23'][1],
+      );
+      await shot('mothers');
+      await el('#inside .mother [data-id=benjamin]').tap();
+      assert.equal(await title(), 'Вениамин');
+      await click('back');
+      await wait();
+      assert.deepEqual((await visible()).sort(), direct('jacob'));
+      await click('in');
+      await shot('family-zoom');
+      for (const id of ['isaac', 'rebekah', 'judah'])
+        assert((await visible()).includes(id), 'Missing family guide ' + id);
+    } else await click('dismiss');
+    await click('fit');
     await el('.node[data-id=noah]').tap();
     await shot('noah');
     assert.equal(await title(), 'Ной');
@@ -187,6 +232,23 @@ async function check(p) {
   await goto('?mode=manuscript&span=2');
   await click('passage');
   assert.equal(await sr.locator('#inside [data-id]').count(), 12);
+  await goto('?mode=manuscript&person=jacob');
+  await wait();
+  assert.equal((await visible()).length, 17);
+  // A lost graphics device must restore the drawing, not only the labels.
+  if (medium === 'gl') {
+    const loss = await el('#gpu canvas').evaluate((c) => {
+      const ext = c.getContext('webgl2')?.getExtension('WEBGL_lose_context');
+      ext?.loseContext();
+      return !!ext;
+    });
+    if (loss) {
+      await el('#gpu[data-graphics=canvas]').waitFor();
+      await wait();
+      assert.equal((await visible()).length, 17);
+      await shot('recovered');
+    }
+  }
   assert.deepEqual(errors, []);
 }
 (async () => {

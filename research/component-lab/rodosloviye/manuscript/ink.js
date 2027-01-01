@@ -1,4 +1,4 @@
-import { dist, mix, pair } from './map.js';
+import { clamp, dist, mix, pair } from './map.js';
 export function random(seed = 4643) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
@@ -177,13 +177,135 @@ function strip(points, widths, folded, pen, seed, base = null, radius = 1) {
   list.forEach((v, i) => (v.u = seed + steps[i] / period));
   return { list, pen };
 }
+// A stroke brushing a third, unrelated dot reads like a false parent.
+// Bend its centre line away, keeping the endpoints and both zoom states
+// tied to the same spline. Only the cached drawing changes, never the data.
+function keepClear(points, m, edge) {
+  const n = points.length - 1,
+    a = m.P[edge.a],
+    b = m.P[edge.b];
+  const reach = m.v ? 12 : 18;
+  const dx = b.p[0] - a.p[0],
+    dy = b.p[1] - a.p[1];
+  const length = Math.hypot(dx, dy);
+  const x0 = Math.min(a.p[0], b.p[0]) - length * 0.52 - reach,
+    x1 = Math.max(a.p[0], b.p[0]) + length * 0.52 + reach,
+    y0 = Math.min(a.p[1], b.p[1]) - length * 0.52 - reach,
+    y1 = Math.max(a.p[1], b.p[1]) + length * 0.52 + reach;
+  const offsets = points.map((_, i) =>
+    [0, 1].map((k) => (1 - i / n) * (a.f[k] - a.p[k]) + (i / n) * (b.f[k] - b.p[k])),
+  );
+  for (const id of m.S) {
+    if (id === edge.a || id === edge.b || m.main.has(id)) continue;
+    const c = m.P[id];
+    if (c.p[0] < x0 || c.p[0] > x1 || c.p[1] < y0 || c.p[1] > y1) continue;
+    let nearest = reach ** 2,
+      hit = 0,
+      ox,
+      oy;
+    for (let i = 1; i < n; i++) {
+      const p = points[i],
+        o = offsets[i];
+      for (const folded of [false, true]) {
+        const x = folded ? p[0] + o[0] - c.f[0] : p[0] - c.p[0],
+          y = folded ? p[1] + o[1] - c.f[1] : p[1] - c.p[1];
+        const d = x * x + y * y;
+        if (d < nearest) {
+          nearest = d;
+          hit = i;
+          ox = x;
+          oy = y;
+        }
+      }
+    }
+    if (!hit) continue;
+    const normal = nib(points, hit, 5);
+    const side = ox * normal[0] + oy * normal[1] >= 0 ? 1 : -1;
+    const amount = side * (reach - Math.sqrt(nearest));
+    const radius = Math.min(0.48 * n, Math.max(9, (reach * 2.35 * n) / length));
+    for (let i = 1; i < n; i++) {
+      const span = Math.min(radius, i < hit ? hit : n - hit);
+      const u = Math.abs(i - hit) / span;
+      if (u < 1) points[i] = moved(points[i], normal, amount * (0.5 + 0.5 * cos(PI * u)));
+    }
+  }
+}
+
+// Feed the very same nib and materials as the long plate. Endpoints in this
+// close-up are the measured button centres. The grain never restarts at a seal.
+function branches(sheet, write) {
+  const { arms, unit } = sheet,
+    zero = [0, 0];
+  const rng = random(3248);
+  sheet.tracks = [];
+  for (const arm of arms) {
+    const { end, gold, kind, id } = arm;
+    const [x, y] = end,
+      length = Math.hypot(x, y);
+    const side = Math.sign(x) || 1;
+    const vein = kind === 'spouse',
+      up = kind === 'child';
+    const high = up && Math.abs(x) < Math.abs(y) * 0.3;
+    const reach = clamp(length * 0.36, 21, 135 * unit);
+    let b, c;
+    if (high || (!up && !vein)) {
+      b = [x * 0.32 + (up ? -1 : 1) * reach * 0.33, y * 0.46];
+      c = [x * 0.72 - (up ? -1 : 1) * reach * 0.35, y * 0.68];
+    } else {
+      // Vary the takeoff with height so each edge can be followed from the
+      // name even where a whole set of siblings shares the same direction.
+      const rise = vein ? 0.42 : clamp(y / Math.abs(x), -1.42, 0.4);
+      const highBranch = up && rise < -0.37;
+      b = [
+        side * reach * (highBranch ? 0.46 + rng() * 0.18 : 0.59 + rng() * 0.38),
+        reach * rise * (highBranch ? 1.52 : 1.04),
+      ];
+      c = [x * (0.32 + rng() * 0.23), y + reach * (rng() - 0.43) * 0.49];
+    }
+    const base = bezier([zero, b, c, end], Math.max(52, Math.ceil(length / 1.6)));
+    const phase = rng() * turn;
+    const curve = base.map((p, i) => {
+      const t = i / (base.length - 1);
+      return moved(
+        p,
+        nib(base, i, 4),
+        sin(PI * t) *
+          Math.min((gold ? 14 : 21) * unit, length * (gold ? 0.051 : 0.105)) *
+          (sin(phase + t * 8) * 0.72 +
+            0.26 * sin(t * 16 + phase) +
+            0.085 * sin(t * 29 + phase) +
+            0.036 * sin(t * 51 + phase)),
+      );
+    });
+    arm.line = curve;
+    const radius =
+      unit * (gold ? Math.min(83, (length * 0.39) / unit) : vein ? 12 : high ? 36 : 29 + rng() * 16);
+    const width = curve.map((_, i) => {
+      const t = i / (curve.length - 1);
+      return (
+        radius *
+        (gold
+          ? 0.89 + 0.14 * cos(t * 4)
+          : 0.13 +
+            0.89 * (1 - t) ** 1.54 +
+            0.111 * cos(t * 6) +
+            0.13 * sin(PI * t) ** 2 * cos(16 * t + phase)) *
+        (1 + 0.16 * sin(phase + t * 13) + 0.12 * sin(t * 26 + 2 * phase) + 0.058 * sin(t * 45 + phase))
+      );
+    });
+    write(curve, width, zero, zero, gold ? 'root' : 'ink', gold ? 17 : vein ? 3 : 8);
+    if (gold) sheet.tracks.push({ ids: [sheet.id, id], line: curve, pen: 'root', weight: radius });
+  }
+}
+
 export function geometry(m) {
   const { v, P } = m,
     rng = random(59836),
     art = [];
+  const brush = random(739652);
   function write(points, widths, da, db, pen, fibres = 0) {
     const main = points,
-      radius = pen === 'ink' ? 2 : Math.min(16, Math.floor(points.length / 4));
+      radius = pen === 'ink' ? 4 : Math.min(20, Math.floor(points.length / 4));
     // Keep fine strokes tangent to the central nib even at a tight turn.
     // Taking the normal of a displaced hair would turn it back on itself.
 
@@ -220,6 +342,36 @@ export function geometry(m) {
         ),
       );
     }
+    // A clump of bristles separates and joins again under changing pressure.
+    // The thin margin opens up in two or three different places along the
+    // stroke. All of these lines return to the same edge, never to a new dot.
+    if (fibres >= 4) {
+      const branch = pen === 'ink';
+      for (let j = 0; j < (branch ? 3 : 6); j++) {
+        const side = j % 2 ? 1 : -1,
+          pressure = 0.6 + brush() * 0.38;
+        const start = Math.floor((main.length - 1) * brush() * (branch ? 0.38 : 0.7));
+        const count = Math.floor((main.length - 1 - start) * (0.48 + brush() * 0.49));
+        const base = main.slice(start, start + count + 1);
+        const phase = turn * brush();
+        for (let hair = 0; hair < (branch ? 4 : 6); hair++) {
+          const off = (brush() - 0.5) * 0.24;
+          const thickness = hair === 0 ? 0.085 : 0.012 + brush() ** 2 * 0.037;
+          const ws = [];
+          const raised = base.map((a, i) => {
+            const k = i + start,
+              t = i / count,
+              bell = sin(t * PI) ** 1.33;
+            const rich = widths[k] * (1 + bell * 0.097 * cos(16 * t + phase));
+            ws.push(0.012 + rich * thickness * bell * (1 + 0.42 * sin(t * 19 + phase)));
+            const ridge = bell * (pressure + off + 0.09 * sin(t * 8 + phase) + 0.035 * sin(t * 22 + phase));
+            return moved(a, nib(main, k, radius), side * rich * (0.158 + ridge * (branch ? 0.55 : 0.405)));
+          });
+          const fold = raised.map((p, j) => moved(p, pair(da, db, (start + j) / (main.length - 1)), 1));
+          art.push(strip(raised, ws, fold, 'thread', brush(), base, radius));
+        }
+      }
+    }
     art.push(strip(main, widths, getFold(main), pen, rng(), null, radius));
     // A split nib leaves occasional hooked, tapered pen strokes at its sides.
     // Limit their reach to the stroke silhouette; they never mark new people.
@@ -246,6 +398,10 @@ export function geometry(m) {
       const folded = hair.map((p, j) => moved(p, pair(da, db, (start + j) / (main.length - 1)), 1));
       art.push(strip(hair, ws, folded, 'thread', rng(), base));
     }
+  }
+  if (m.arms) {
+    branches(m, write);
+    return art;
   }
   const diff = (id) => P[id].f.map((n, k) => n - P[id].p[k]);
   // Root strokes continue into the page and have no endpoints or interactive IDs.
@@ -347,16 +503,25 @@ export function geometry(m) {
           : [0.91, -0.41];
       if (m.main.has(r.a)) d = v ? [0.1, -1] : [0.9, -0.44];
       const outward = v ? Math.sign(to[0] - from[0]) : Math.sign(to[1] - from[1]);
-      const run = Math.min(l * 0.38, v ? 42 : 88);
+      const run = Math.min(l * 0.45, v ? 44 : 92);
       const fan = v ? [outward * 0.52, -0.22] : [0.12, outward * 0.65];
       c1 = moved(from, [d[0] * 0.85 + fan[0], d[1] * 0.85 + fan[1]], run);
       c2 = moved(pair(from, to, 0.58), n, amp * s * (0.47 + rng() * 0.67));
       if (m.main.has(r.a)) {
         if (v) c2 = [to[0] - outward * l * 0.27, to[1] + (rng() - 0.5) * 34];
         else c2 = [to[0] - l * 0.18, to[1] - outward * run * (rng() - 0.54)];
+      } else {
+        const far = l > 85;
+        // A bough should leave the fork in the direction of growth before
+        // bending toward the name. Use the same tangent for its siblings.
+        const tilt = clamp(((to[0] - from[0]) * d[0]) / l + ((to[1] - from[1]) * d[1]) / l, -1, 1);
+        const handle = run * (0.84 + 0.32 * tilt);
+        c1 = moved(from, d, handle);
+        c2 = moved(pair(from, to, far ? 0.42 : 0.58), n, amp * s * (far ? 0.75 : 0.46));
+        if (tilt < 0.12) c2 = pair(moved(to, d, run * 0.93), from, 0.25);
       }
     }
-    const points = bezier([from, c1, c2, to], Math.max(32, Math.round(l / 2.55)));
+    const points = bezier([from, c1, c2, to], Math.max(36, Math.round(l / 1.65)));
     const q = rng() * turn;
     const p = points.map((a, i) => {
       const u = i / (points.length - 1);
@@ -364,10 +529,11 @@ export function geometry(m) {
         a,
         n,
         sin(PI * u) *
-          Math.min(l * 0.049, 11) *
-          (sin(u * turn * 1.18 + q) + 0.29 * sin(u * turn * 3 + q) + 0.069 * sin(u * turn * 7 + q)),
+          Math.min(l * (thick ? 0.063 : 0.038), 14) *
+          (sin(u * turn * 0.91 + q) + 0.235 * sin(u * turn * 2.72 + q) + 0.052 * sin(u * turn * 6 + q)),
       );
     });
+    if (thick) keepClear(p, m, r);
     r.line = p;
     write(
       p,
@@ -377,7 +543,7 @@ export function geometry(m) {
         return (
           socket *
           radius *
-          (0.21 + 0.79 * (1 - t) ** 1.37 + 0.2 * Math.exp(-(((1 - t) * 10) ** 2))) *
+          (0.13 + 0.93 * (1 - t) ** 1.58 + 0.23 * Math.exp(-(((1 - t) * 10) ** 2))) *
           (1 + 0.19 * sin(11 * t + q) + 0.095 * cos(23 * t + 2 * q) + 0.033 * sin(53 * t + q))
         );
       }),

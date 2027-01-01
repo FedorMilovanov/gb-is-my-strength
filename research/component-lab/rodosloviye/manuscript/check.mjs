@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { cartography, dist, spread, key, stars } from './map.js';
+import { mothers, motherOf, openFamily } from './family.js';
 import { geometry } from './ink.js';
 function payload(path) {
   const src = readFileSync(path, 'utf8');
@@ -18,6 +19,20 @@ const ids = Object.keys(book);
 assert([154, 155].includes(ids.length));
 assert.equal(edges.length, ids.length + 27);
 data.conflict = (e) => !book.nahor_haran && e.from === 'nahor_serug' && e.to === 'bethuel';
+// The two text-only notices must never augment the relationship graph.
+const sons = edges.filter((e) => e.from === 'jacob' && e.kind === 'parent').map((e) => e.to);
+assert.equal(sons.length, 12);
+assert.deepEqual(
+  mothers.map((m) => sons.filter((id) => motherOf(book, id) === m).length),
+  [6, 2, 2, 2],
+);
+for (const id of sons) {
+  const mother = motherOf(book, id);
+  const verse = data.sources.passages[mother.ref];
+  assert(verse[1].includes(book[id].name.ru.split(' (')[0]), 'Check maternal passage for ' + id);
+  if (mother.id) assert(edges.some((e) => e.from === mother.id && e.to === id && e.role === 'mother'));
+  else assert(!book[id].mother);
+}
 const status = edges.filter((e) => e.evidence.refsStatus === 'editorially-reviewed').length;
 for (const shape of [
   [true, 1],
@@ -26,6 +41,32 @@ for (const shape of [
 ]) {
   const layout = cartography(data, ...shape);
   const strokes = geometry(layout);
+  for (const id of ids) {
+    const kin = edges
+      .filter((e) => e.from === id || e.to === id)
+      .map((e) => ({ e, id: e.from === id ? e.to : e.from }));
+    const sheet = openFamily({
+      id,
+      kin,
+      book,
+      graph: layout,
+      left: 0,
+      top: 50,
+      width: shape[0] ? 320 : 750,
+      height: shape[0] ? 312 : 620,
+      measure: (t, n) => t.length * n * 0.58,
+      short: (k) => book[k].name.ru,
+      role: () => '',
+      order: sons,
+    });
+    if (!sheet) continue;
+    assert.deepEqual(sheet.labels.map((n) => n.id).sort(), [id, ...kin.map((k) => k.id)].sort());
+    assert(geometry(sheet).every((s) => s.list.every((n) => n.width > 0 && n.a.every(Number.isFinite))));
+    for (const arm of sheet.arms) {
+      assert(dist(arm.line[0], [0, 0]) < 0.001 && dist(arm.line.at(-1), arm.end) < 0.001);
+      assert.equal(arm.gold, layout.joins.has(key(arm.e.from, arm.e.to)));
+    }
+  }
   const { P, joins, auxiliaries, M, L, missingJoins, spans, tracks } = layout;
   assert.deepEqual(Object.keys(P).sort(), ids.slice().sort());
   assert.equal(M[0], 'abram');

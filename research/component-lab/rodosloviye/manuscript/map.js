@@ -253,10 +253,10 @@ export function cartography(d, portrait, aspect = 1) {
   at(
     'cush mizraim put canaan nimrod',
     [
-      [417, 722],
-      [498, 735],
-      [585, 719],
-      [621, 629],
+      [415, 722],
+      [546, 777],
+      [632, 740],
+      [648, 651],
       [353, 771],
     ],
     [
@@ -270,13 +270,13 @@ export function cartography(d, portrait, aspect = 1) {
   at(
     'gomer magog madai javan tubal_jp meshech tiras',
     [
-      [75, 414],
-      [124, 345],
-      [99, 290],
-      [201, 309],
-      [265, 256],
-      [306, 340],
-      [384, 369],
+      [53, 405],
+      [148, 359],
+      [95, 254],
+      [169, 282],
+      [299, 251],
+      [376, 301],
+      [386, 404],
     ],
     [
       [24, 694],
