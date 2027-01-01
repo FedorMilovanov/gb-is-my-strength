@@ -135,6 +135,7 @@ try {
     await page.setViewportSize({width:1440,height:900});
     await checkEdition(page,slug);
     await checkArticleContext(page,slug);
+    await checkOutlineNavigation(page,slug);
     assert.deepEqual(errors,[]);
     await page.close();
   }
@@ -379,4 +380,61 @@ async function checkLateRail(page){
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))));
   assert.equal(await mid.evaluate(el=>el.scrollTop),0,'manual rail position lost');
   console.log('LATE RAIL PASS',engine.name());
+}
+
+// Recheck a real jump with normal motion. Reading position can cross several
+// headings, but neither visible column should visit them during a TOC click.
+async function checkOutlineNavigation(page,slug){
+  await page.setViewportSize({width:1440,height:840});
+  await page.goto(site+'/articles/'+slug+'/?paper=book',{waitUntil:'domcontentloaded'});
+  await page.waitForSelector('body.np-w57-ready');
+  await page.evaluate(async()=>{await document.fonts.ready;scrollTo({top:0,behavior:'instant'})});
+  if(slug===pages[0]){
+    const pane=page.locator('.gbs2-tocscroll');
+    await page.waitForFunction(()=>document.querySelector('#gbs2Toc .gbs2-active')?.hash==='#istoricheskiy-fon');
+    const before=await pane.evaluate(el=>{
+      el.dispatchEvent(new WheelEvent('wheel',{bubbles:true,deltaY:360}));
+      el.scrollTop=360;
+      return el.scrollTop;
+    });
+    assert.ok(before>100);
+    await page.evaluate(()=>scrollBy({top:60,behavior:'instant'}));
+    await page.waitForTimeout(720);
+    assert.equal(await pane.evaluate(el=>el.scrollTop),before,'manual browsing lost inside the same chapter');
+    await page.evaluate(()=>document.getElementById('serdce-istochnik-samoobmana').scrollIntoView({behavior:'instant'}));
+    await page.waitForFunction(()=>{
+      const a=document.querySelector('#gbs2Toc .gbs2-active');
+      const r=a?.getBoundingClientRect(),box=a?.closest('.gbs2-tocscroll').getBoundingClientRect();
+      return a?.hash==='#serdce-istochnik-samoobmana'&&r.top>=box.top-1&&r.bottom<=box.bottom+1;
+    });
+  }else{
+    if(!await page.locator('#npUFollowToggle').isVisible())await page.locator('#npUEdgeToggle:visible').click();
+    await page.waitForSelector('#npUFollowToggle:visible');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    const links=page.locator('#npUChapterList .np-u-major-link');
+    const target=await links.last().getAttribute('data-np-u-goto');
+    const sample=await page.evaluateHandle(()=>{
+      const seen=new Set();
+      const observer=new MutationObserver(()=>{
+        const left=document.querySelector('#npUChapterList .is-current .np-u-major-link')?.dataset.npUGoto;
+        const right=document.querySelector('.np-u-reading-context')?.dataset.npUGoto;
+        seen.add(left+'|'+right);
+      });
+      observer.observe(document.querySelector('#npUChapterList'),{subtree:true,attributes:true,attributeFilter:['aria-current']});
+      return {observer,seen};
+    });
+    await links.last().click();
+    await page.waitForFunction(id=>document.querySelector('#npUHistoryDrawer button')?.dataset.npUGoto===id,target);
+    const visited=await sample.evaluate(({observer,seen})=>{observer.disconnect();return [...seen]});
+    await sample.dispose();
+    assert.deepEqual(visited,[target+'|'+target]);
+    assert.equal(new URL(page.url()).hash,'#'+target);
+    await page.locator('#npUFollowToggle').click();
+    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+    await page.waitForFunction(()=>document.querySelector('#npUChapterList .is-current .np-u-major-link')?.hash==='#sec-definitions');
+    assert.equal(await page.locator('.np-u-reading-context').first().getAttribute('data-np-u-goto'),target);
+    await page.locator('#npUFollowToggle').click();
+    assert.equal(await page.locator('.np-u-reading-context').first().getAttribute('data-np-u-goto'),'sec-definitions');
+  }
+  console.log('NAVIGATION PASS',engine.name(),slug);
 }

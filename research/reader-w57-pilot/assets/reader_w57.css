@@ -1035,11 +1035,26 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
     width:1px;left:var(--toc-axis);
    }
   }
+  & :is(#npUChapterList,#gbs2Toc) {
+   & :is(a,summary):focus-visible {
+    outline:2px solid var(--np-u-red);outline-offset:-2px;border-radius:4px;
+   }
+   & :is(a,summary):active {background:var(--np-u-red-soft)}
+   @media (prefers-reduced-motion:no-preference) {
+    & :is(a,summary) {transition:color .14s ease-out,background-color .16s ease-out}
+    & .gbs2-dot,& > .np-u-group::before {
+     transition:background-color .16s ease-out,border-color .16s ease-out,box-shadow .16s ease-out;
+    }
+   }
+  }
   & #npUniversalDemo #npUChapterList {
    & .np-u-numeral {color:var(--np-u-muted)}
    & .is-current .np-u-major-link {color:var(--np-u-red);background:transparent}
    & .is-current .np-u-numeral {color:inherit}
-   & .np-u-major-link:hover {background:var(--np-u-red-soft)}
+   & :is(.np-u-major-link,.np-u-child,summary):hover {color:var(--np-u-red);background:var(--np-u-red-soft)}
+   & .np-u-child[aria-current=location] {
+    color:var(--np-u-red);font-weight:600;box-shadow:inset 2px 0 var(--np-u-red);
+   }
   }
   & #npUniversalDemo #npUResearch {
    background:var(--np-u-paper);color:var(--np-u-ink);
@@ -1089,7 +1104,7 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
     }
     & .gbs2-sub a {font-size:14px;padding-left:22px;color:var(--np-u-muted)}
     & a.gbs2-hold {color:var(--np-u-red);font-weight:600;background:none}
-    & a:hover {background:var(--np-u-red-soft);color:var(--np-u-red)}
+    & a:hover {background:var(--np-u-red-soft);color:var(--np-u-red);border-radius:5px}
     & a.gbs2-active {color:var(--np-u-red);background:transparent;font-weight:650}
    }
    & .gbs-rail-card {

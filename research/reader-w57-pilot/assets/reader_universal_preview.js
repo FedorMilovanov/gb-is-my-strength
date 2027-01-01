@@ -107,6 +107,7 @@
  tocToggle.addEventListener('click',()=>{
    const closed=tocBody.classList.toggle('np-u-toc-closed');
    tocToggle.setAttribute('aria-expanded',String(!closed));
+   if(!closed)syncOutline(outlineIndex,outlineTarget,true);
    tocToggle.setAttribute('aria-label',closed?'Развернуть разделы оглавления':'Свернуть разделы оглавления');
  });
 
@@ -191,7 +192,7 @@
   event.currentTarget.setAttribute('aria-pressed',String(followEnabled));
   event.currentTarget.lastChild.textContent=followEnabled?' Следует за чтением':' Ручной выбор';
   follow.querySelector('#npUFollowHint').textContent=followEnabled?'Контекст обновляется при чтении. Нажмите, чтобы закрепить текущий раздел.':'Контекст закреплён. Нажмите, чтобы снова следовать за чтением.';
-  if(followEnabled)show(currentGroupIndex());
+  if(followEnabled)show(outlineIndex,false,outlineTarget);
  });
 
  const tocMobile=root.querySelector('#npUOpenToc');
@@ -1844,16 +1845,10 @@
    if(keepAnnotationsOpen)
     for(const card of sectionHost.querySelectorAll('.np-u-research-module > details.np-u-window[open]'))card.open=false;
    root.querySelector('#npUFollowChapter').textContent=ordinal?'Раздел '+ordinal:'Текущий раздел';
-   const peek=tocPeek.querySelector('[data-np-u-toc-peek]');
-   peek.textContent=(ordinal?ordinal+'. ':'')+heading;
-   peek.href='#'+group.id;
-   peek.dataset.npUGoto=group.id;
    syncModuleFocus();
    const scriptureModule=sectionHost.querySelector('.np-u-research-module[data-np-u-module="scripture"]');
    if(scriptureModule!==keptScripture&&scriptureModule&&!pinnedMarkup.has('scripture'))renderScriptureAt(scriptureModule,0);
-   const sourceIndex=sections.length?index:0;
-  $$('.np-u-group',root).forEach((el,i)=>el.classList.toggle('is-current',i===sourceIndex));
-  $$('.np-u-spine-item',root).forEach(el=>el.classList.toggle('is-current',el.dataset.npUGoto===group.id));
+
  }
  function supplemental(){
   let html='';
@@ -1864,35 +1859,74 @@
    $('#npUOtherHost',root).innerHTML=html;
    syncModuleFocus();
   }
- function show(i,preserveStudyFocus=false){
+ // The outline follows the text even when the study pane is pinned.
+ const outlineGroups=$$('.np-u-group',toc);
+ let outlineIndex=-1,outlineTarget='';
+ const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
+ function syncOutline(i,id,refresh=false){
+  const group=outlineGroups[i];
+  if(!group||(!refresh&&outlineIndex===i&&outlineTarget===id))return;
+  const changed=outlineIndex!==i;
+  outlineTarget=id;
+  if(changed){
+   outlineIndex=i;
+   const section=sections[i],ordinal=contextNumber(section);
+   const peek=tocPeek.querySelector('[data-np-u-toc-peek]');
+   peek.textContent=(ordinal?ordinal+'. ':'')+sectionLabel(section);
+   peek.href='#'+section.id;
+   peek.dataset.npUGoto=section.id;
+   outlineGroups.forEach((item,j)=>{
+    item.classList.toggle('is-current',j===i);
+    const branch=item.querySelector('.np-u-sub');
+    if(branch)branch.open=j===i;
+   });
+   $$('.np-u-spine-item',root).forEach(el=>el.classList.toggle('is-current',el.dataset.npUGoto===sections[i].id));
+  }
+  const link=$$('.np-u-sub[open] .np-u-child',group).find(a=>a.dataset.npUGoto===id)||
+    group.querySelector('.np-u-major-link');
+  const previous=toc.querySelector('[aria-current="location"]');
+  if(previous!==link){
+   previous?.removeAttribute('aria-current');
+   link.setAttribute('aria-current','location');
+  }else if(!refresh)return;
+  // Move only the inner list, and only by the distance to the nearest edge.
+  if(nativeSeriesRail||!link.offsetWidth||!tocBody.clientHeight)return;
+  const row=link.getBoundingClientRect(),box=tocBody.getBoundingClientRect();
+  const delta=row.top<box.top+8?row.top-box.top-8:Math.max(0,row.bottom-box.bottom+8);
+  if(delta)tocBody.scrollBy({top:delta,behavior:reducedMotion.matches?'instant':'smooth'});
+ }
+ toc.addEventListener('toggle',event=>{
+  if(!event.target.matches('.np-u-group.is-current > .np-u-sub'))return;
+  syncOutline(outlineIndex,outlineTarget,true);
+ },true);
+ function show(i,preserveStudyFocus=false,id=sections[i]?.id){
   if(i<0||i>=sections.length)return;
+  syncOutline(i,id);
   if(i!==browserStore.active){
    browserStore.active=i;makeSection(i,preserveStudyFocus);
-   if(!preserveStudyFocus)recordHistory(i);
-   // Argon BookTOC: follow the current chapter and collapse unrelated branches.
-   $$('.np-u-group',root).forEach((group,j)=>{
-    const branch=group.querySelector('.np-u-sub');
-    if(branch)branch.open=j===i;
-    const link=group.querySelector('.np-u-major-link');
-    if(link){
-      if(j===i)link.setAttribute('aria-current','location');
-      else link.removeAttribute('aria-current');
-    }
-   });
+   if(!preserveStudyFocus&&!navigating)recordHistory(i);
   }
  }
  // Reconcile cached headings after layout has settled. Use the existing
  // ReaderState subscription, and keep transient chapters out of the trail.
- let settleTimer=0,lastReadingY=null;
+ let settleTimer=0,lastReadingY=null,navigating=false;
  function settleReading(){
   clearTimeout(settleTimer);
   settleTimer=setTimeout(()=>{
+   const explicit=navigating;
+   navigating=false;
    readerState.measure?.();
-   if(followEnabled)recordHistory(browserStore.active);
+   if(followEnabled||explicit)recordHistory(browserStore.active);
   },200);
  }
  function updateScroll(state){
-  if(followEnabled)show(currentGroupIndex(state),true);
+  // A smooth jump can cross many headings. Keep the chosen destination
+  // stable until ReaderState measures where the browser actually stopped.
+  if(!navigating){
+   const i=currentGroupIndex(state);
+   if(followEnabled)show(i,true,state.sectionId);
+   else syncOutline(i,state.sectionId);
+  }
   if(lastReadingY!==state.scrollY){
    lastReadingY=state.scrollY;
    settleReading();
@@ -1906,8 +1940,10 @@
   // which could be clicked on WebKit immediately after a chapter change.
   const sectionIndex=sections.findIndex(group=>group.id===id||
    group.items?.some(item=>item.id===id));
-  if(sectionIndex>=0)show(sectionIndex);
-  el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+  navigating=sectionIndex>=0&&!reducedMotion.matches;
+  if(sectionIndex>=0)show(sectionIndex,false,id);
+  el.scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth',block:'start'});
+  settleReading();
   // Preserve the direct link for copying and bookmarking, without adding a
   // new history entry for every chapter click or resetting scroll position.
   const next='#'+encodeURIComponent(id);
@@ -2070,7 +2106,10 @@
    return;
   }
   const goto=target.dataset.npUGoto;
-  if(goto){event.preventDefault();navigate(goto);return;}
+  if(goto){
+   if(target.matches('a[href]')&&(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return;
+   event.preventDefault();navigate(goto);return;
+  }
   const step=target.dataset.npUScriptureStep;
   if(step!==undefined){
    const module=target.closest('.np-u-research-module');
@@ -2349,7 +2388,7 @@
   if(deferredScripture?.live.contains(event.target))requestAnimationFrame(()=>flushDeferredScripture());
  });
  window.addEventListener('pagehide',event=>{
-  clearTimeout(settleTimer);
+  clearTimeout(settleTimer);navigating=false;
   if(lexiconFrame)cancelAnimationFrame(lexiconFrame);
   lexiconFrame=0;
   if(!event.persisted){unsubscribeReadingState();glossaryReady.disconnect();}

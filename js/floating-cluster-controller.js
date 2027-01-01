@@ -3028,6 +3028,14 @@
       }
     }
 
+    // A scroll inside the outline belongs to the reader until the next
+    // section. Invalidate delayed corrections from the previous selection.
+    var followedLink = null, followRevision = 0, followHeight = 0;
+    var outlineScroll = qs('.gbs2-tocscroll');
+    ['wheel', 'pointerdown', 'keydown'].forEach(function (type) {
+      addCleanListener(outlineScroll, type, function () { followRevision++; }, { passive: true });
+    });
+
     function renderReaderState(reader) {
       if (!reader) return;
       var pct = Math.max(0, Math.min(100, Math.round(Number(reader.progress) || 0)));
@@ -3186,6 +3194,8 @@
 
         var activeRow = activeIdx >= 0 ? represented[activeIdx] : null;
         var scroller = qs('.gbs2-tocscroll');
+        var integrated = document.body.classList.contains('np-u-native-series-rail');
+        var revision = followRevision;
         function railFollowTarget() {
           // .gbs2-tocscroll is the scroll container, .gbs2-toc is the offsetParent of a
           // row: offsetTop is therefore measured from the list box, i.e. 2px padding of
@@ -3210,6 +3220,7 @@
             // место в оглавлении. Доводим позицию детерминированно, если строка
             // всё ещё вне видимой области.
             window.setTimeout(function () {
+              if (revision !== followRevision && document.body.classList.contains('np-u-native-series-rail')) return;
               if (!activeRow.a.classList.contains('gbs2-active')) return;
               var ar2 = activeRow.a.getBoundingClientRect();
               var sr2 = scroller.getBoundingClientRect();
@@ -3219,13 +3230,19 @@
             }, 420);
           }
         }
-        if (activeRow && scroller) {
-          keepActiveRowVisible('smooth');
+        if (activeRow && scroller && (!integrated || activeRow.a !== followedLink ||
+            scroller.clientHeight !== followHeight)) {
+          followedLink = integrated ? activeRow.a : null;
+          followHeight = scroller.clientHeight;
+          revision = ++followRevision;
+          var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          keepActiveRowVisible(reduced ? 'instant' : 'smooth');
           // Expanding the new sub-group and collapsing the previous one can
           // move the active row after the immediate scroll has completed.
           // Re-check once the 560ms rail follow loop has settled, but only
           // if this row is still the canonical active row.
           if (activeGroupChanged) window.setTimeout(function () {
+            if (revision !== followRevision && document.body.classList.contains('np-u-native-series-rail')) return;
             if (activeRow.a.classList.contains('gbs2-active')) keepActiveRowVisible('auto');
           }, 620);
         }
