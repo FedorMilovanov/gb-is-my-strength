@@ -114,10 +114,13 @@ function readState() {
   };
 }
 function writeState(push = false) {
+  if (!push && history.state?.readingPanel) return;
   if (page) return writePlace(push);
   const url = new URL(location.href);
   const set = (k, v) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
   for (const k of [
+    'plate',
+    'spot',
     'guide',
     'chapter',
     'birth',
@@ -183,7 +186,7 @@ function move(data, push = true) {
   // Within a family, stay in the chosen workspace. An explicit search starts a fresh card.
   const changeMode = same && data.mode && data.mode !== view.mode;
   const cameras = same ? { ...view.cameras, [view.mode]: view.cam } : {};
-  const from = same ? view.from : current && target && push && !dialog.open ? current : null;
+  const from = data.fromPanel ? null : same ? view.from : current && target && push && !dialog.open ? current : null;
   const panel =
     changeMode && view.panel?.place === 'read'
       ? { ...view.panel, place: 'split' }
@@ -302,6 +305,7 @@ function move(data, push = true) {
     cam: data.cam || (changeMode
       ? { ...(cameras[data.mode] || originalCam()), layer: view.cam.layer || '' }
       : originalCam()),
+    fromPanel: data.fromPanel || (!push && same ? view.fromPanel : null),
     depth: view.depth + Number(push),
   };
   delete view.familyOnly;
@@ -338,6 +342,7 @@ function back() {
   else move({ id: null, ring: false, atlas: false, kings: false, selectedKing: null }, false);
 }
 addEventListener('popstate', () => {
+  if (readingPanels.returned()) return;
   const destination = history.state?.folio;
   const landing =
     destination?.mode === '3d' &&
@@ -441,6 +446,7 @@ addEventListener('popstate', () => {
     openSpread(history.state.sheet);
     dialog.querySelector('.sheetScroll').scrollLeft = history.state.scroll || 0;
   }
+  readingPanels.restore();
 });
 const button = (act, k, name) =>
   '<button data-act="' + act + '" title="' + name + '" aria-label="' + name + '">' + icon(k) + '</button>';
@@ -457,6 +463,8 @@ const compactPanel = matchMedia('screen and (max-width: 780px)');
 const sheetLayout = matchMedia('screen and (max-width: 780px) and (orientation: portrait)');
 
 function returnButton(id) {
+  if (id && view.fromPanel) return '<button class="back" data-act="back" aria-label="Вернуться к схеме · ' +
+    escapeHTML(view.fromPanel) + '">' + icon('back') + '<span>К схеме</span></button>';
   const origin = id && known(view.from);
   const link = origin && index.get(id).find(({ id: v, e }) => origin === v && !conflict(e));
   const role = link ? label(link.e, origin) : '';
@@ -1587,7 +1595,7 @@ function branchProof() {
   modalOpen(short(view.id) + ' → ' + short(id), family
     ? '<div class="edgeParents">' + familyEvidence(selection).map((text) =>
         '<p>' + escapeHTML(text) + '</p>').join('') + '</div>' +
-      familySource(selection) + (verified(e) ? proof(e, false) :
+      readingPanels.link('births', id) + familySource(selection) + (verified(e) ? proof(e, false) :
         '<p class="recordNote">Этот стих помогает найти имя в перечне. Связь с Иаковом ещё ожидает редакторской сверки.</p>')
     : '<p>' + relation + ' · ' + status(e) + '</p>' + proof(e, true), 'info');
 }
@@ -1735,6 +1743,7 @@ function essay(id) {
     '</p><p class="refs">' +
     escapeHTML(readingRef(id)) +
     '</p>' +
+    readingPanels.person(id) +
     (gospelEntries
       ? '<div class="witnessBox"><div class="caps">Упоминание в Евангелиях</div>' +
         gospelEntries +
@@ -2302,6 +2311,7 @@ function gospel(source = false, position) {
         shared.size +
         '</span></div>'
       : parallelReading(offset)) +
+      readingPanels.link('josephs', view.id, 'Иосиф, Каинан и другие тёзки') +
       '<p>После Давида Матфей называет Соломона, а Лука — Нафана. В Лк 3:23 стоят имена Иосифа и Илия. Связь через Марию относится к толкованию.</p>' +
       '<button class="action" data-guide="gap">Мф 1:8 · Почему пропущены три царя Иудеи? →</button>' +
       (source && sharedBar
@@ -2489,6 +2499,7 @@ function printSelection(path) {
   return header + rows(ids.map((id) => [title(id), reference(id) + ' · ' + escapeHTML(reading(id))]));
 }
 addEventListener('beforeprint', () => {
+  if (readingPanels.printTo($('#paper'))) return;
   if (page && page.name !== 'book' && !dialog.open) {
     $('#paper').className = 'guidePrint ' + page.name;
     $('#paper').innerHTML = page.name === 'explore' ? explore.handout() : handout();
@@ -3798,6 +3809,7 @@ tint();
 startBook();
 if (initialStory) storybook(initialStory);
 else if (['matthew-1', 'luke-3'].includes(initialCluster) && !view.id) gospel(true);
+readingPanels.restore(true);
 addEventListener('resize', () => {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => {

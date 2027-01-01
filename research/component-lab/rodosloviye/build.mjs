@@ -136,16 +136,19 @@ for (const row of input.persons) anchors[row.v1Id] = add(row.firstRef.osis);
 for (const [prefix, list] of Object.entries({
   'GEN.35': [18, 23, 24, 25, 26],
   'GEN.29': [32, 33, 34, 35],
-  'GEN.30': [6, 8, 11, 13, 18, 20, 24],
+  'GEN.30': [6, 8, 11, 13, 18, 20, 21, 24],
+  'GEN.41': [51, 52],
+  'GEN.48': [13, 14, 17, 18, 19, 20],
+  'GEN.10': [6, 7, 26, 27, 28, 29],
   'RUT.1': [16, 22],
   'RUT.2': [2, 3, 12],
   'RUT.4': [13, 17, 21, 22],
-  'MAT.1': [3, 5, 6, 8, 16],
+  'MAT.1': [3, 5, 6, 8, 11, 12, 13, 16],
   '1CH.3': [11, 12],
   '2KI.11': [1, 2, 3, 21],
   '2KI.14': [21],
   '2CH.26': [1],
-  'LUK.3': [23, 31, 36],
+  'LUK.3': [23, 24, 25, 26, 27, 30, 31, 35, 36, 37, 38],
 }))
   for (const v of list) add(prefix + '.' + v);
 const rawPeople = repositoryJSON('genealogy/v2/persons.json');
@@ -193,7 +196,7 @@ const css = (
   '\n' +
   file('explore.css') +
   '\n' +
-  file('valley.css') + '\n' + file('kinship.css') + '\n' + file('weave.css')
+  file('valley.css') + '\n' + file('kinship.css') + '\n' + file('weave.css') + '\n' + file('panels.css')
 ).replace(
   /url\((\w+\.webp)\)/g,
   (_, name) => 'url(data:image/webp;base64,' + readFileSync(join(dir, name)).toString('base64') + ')',
@@ -211,6 +214,7 @@ const js = [
   'garden',
   'explore',
   'guide',
+  'panels',
   'app',
 ]
   .map((k) => file(k + '.js'))

@@ -121,6 +121,7 @@ function familyText(g) {
     : 'В этом издании родословия мать не указана в связях этих сыновей. Здесь её имя взято из текста Бытия.';
   return `<div class="asideTitle shade${g}">${f.key ? portrait(f.key, 54) : glyph('book', 31)}<h2>${f.name}</h2></div>
  ${scripture(f.keyVerse)}<p>${f.note}</p>
+ ${readingPanels.link('births', f.ids[0])}
  <div class="childLinks">${f.ids
    .map((id) => {
      const link = f.key && index.get(id).find((q) => q.id === f.key);
@@ -208,6 +209,7 @@ function birthText(which) {
    ${namedVerse(sources.anchors[id], id, which + 1, 'По рождению')}
    ${namedVerse(f.keyVerse, id, right, 'По матерям')}</div>
    <p>${note}</p>
+   ${readingPanels.link('births', id)}
    <p class="studyNote">Синодальный перевод. ${proof}${page.flat ? '' : '<br>Чем выше цветок, тем позднее рождение в рассказе. Высота не обозначает возраст.'}</p>
    <div class="readActions"><button class="textAction" data-enter="${id}">Семья · ${short(id)} ${glyph('next')}</button>
    <button class="textAction" data-up>${page.flat ? 'К схеме' : 'К кроне'} ↑</button></div>`;

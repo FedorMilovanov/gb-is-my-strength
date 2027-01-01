@@ -713,7 +713,9 @@ const explore = (() => {
         ),
       )
       .join('')}</div>
- <div class="nationPlot" aria-label="Число записей по ветвям">${bars}</div><div class="xNations">${nations
+ <div class="nationPlot" aria-label="Число записей по ветвям">${bars}</div>
+ ${readingPanels.link('twins', n.id)}
+ <div class="xNations">${nations
    .filter((r) => !r.parent)
    .map(
      (r) => `<section data-root="${r.id}"><div><h2>${H(r.ru)}</h2><small>${H(r.region)}</small></div>

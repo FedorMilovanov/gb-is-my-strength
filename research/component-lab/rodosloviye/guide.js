@@ -39,6 +39,7 @@ function fresh(name) {
   };
 }
 function writePlace(push = false) {
+  if (!push && history.state?.readingPanel) return;
   if (!page) return;
   const url = new URL(location.href);
   url.search = '';
@@ -175,7 +176,7 @@ function cover() {
        `<button ${action}><span class="coverArt">${art}</span><span class="coverChapter"><small>${tag}</small><strong>${title}</strong><span>${caption}</span></span>${glyph('right', 19)}</button>`,
    )
    .join('')}</nav>
- <nav class="coverNotes" aria-label="Заметки и разборы"><span>Разборы</span>${readingsIndex.map(([key, title]) => `<button data-guide="${key}">${title}</button>`).join('')}</nav></div>`;
+ <nav class="coverNotes" aria-label="Заметки и разборы"><span>Разборы</span><button data-rp="josephs" aria-haspopup="dialog">Схемы по стихам</button>${readingsIndex.map(([key, title]) => `<button data-guide="${key}">${title}</button>`).join('')}</nav></div>`;
 }
 function lesson() {
   const { name, flat, group, step, reveal, sort } = page;

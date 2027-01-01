@@ -2235,6 +2235,20 @@ svg.weave {
   .coverNotes {font-size:12px;gap:0 14px;padding-block:3px}
   .coverNotes span{display:none}
 }
+@media (max-width: 550px) and (orientation: portrait) {
+  #bookGuide[data-chapter="book"] {
+    grid-template-rows: minmax(clamp(385px, 57dvh, 530px), 1fr) auto;
+  }
+  .bookIndex .exhibits { padding-block: 6px }
+  .coverNotes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 8px;
+    padding-block: 2px;
+    font-size: 13px;
+  }
+  .coverNotes button { min-height: 44px; line-height: 1.25 }
+}
 @media (max-height:520px) and (orientation:landscape){
  #bookGuide[data-chapter="book"]{grid-template-rows:minmax(274px,1fr) auto}
 }
