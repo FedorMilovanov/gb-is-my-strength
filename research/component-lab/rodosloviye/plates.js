@@ -141,7 +141,7 @@ const textAt = (x, y, t, cls = '', size, fit = 0) =>
   '>' +
   t +
   '</text>';
-const hit = (attrs, x, y, w, h, body, aria) =>
+const hit = (attrs, x, y, w, h, body, aria, inset = '') =>
   '<g aria-hidden="true">' +
   body +
   '</g><g role="button" tabindex="0" ' +
@@ -156,8 +156,16 @@ const hit = (attrs, x, y, w, h, body, aria) =>
   w +
   '" height="' +
   h +
-  '"/></g>';
-const kid = (id, x, y, w = 100, fs = 15, sub = '', color = 'var(--ink)', height = 34, fit = 0) =>
+  '"/>' + inset + '</g>';
+// Keep the full cell tappable. On the first row, its upper edge can
+// coincide with the mother's heading. Draw the focus inside the cell.
+function cellOutline(x, y, w, h) {
+  const width = w - 4;
+  const height = Math.min(32, h - 4);
+  return `<path class="cellOutline" pointer-events="none" d="M${x - width / 2 + 4} ${y - height / 2}
+    h${width - 8} q4 0 4 4 v${height - 8} q0 4 -4 4 h-${width - 8} q-4 0 -4 -4 v-${height - 8} q0 -4 4 -4Z"/>`;
+}
+const kid = (id, x, y, w = 100, fs = 15, sub = '', color = 'var(--ink)', height = 34, fit = 0, cell = false) =>
   hit(
     'data-person="' + id + '"',
     x,
@@ -171,6 +179,7 @@ const kid = (id, x, y, w = 100, fs = 15, sub = '', color = 'var(--ink)', height 
       (sub ? textAt(x, y + 13, escapeHTML(sub), 'note', 11) : '') +
       '</g>',
     book[id].name.ru + ' · ' + book[id].first,
+    cell ? cellOutline(x, y, w, height) : '',
   );
 const green = 'var(--green)',
   wine = 'var(--wine)',
@@ -732,7 +741,7 @@ function family(w, h, id, layer = null) {
           key === 'unknown'
             ? layerName(key, id)
             : short(key) + (span > 1 ? ' · ' + sortedGroups.get(key).length : '');
-        const yy = first - Math.min(25, (first - bus) * 0.57);
+        const yy = first - Math.min(27, (first - bus) * 0.68);
         const fsHead = Math.min(
           13,
           (slot * 0.78) / (caption.length * 0.58),
@@ -772,6 +781,7 @@ function family(w, h, id, layer = null) {
                 : green,
           gap,
           splitFamily && slot < 89 && ['naphtali', 'benjamin'].includes(t.id) ? slot - 16 : 0,
+          true,
         );
       }
     }

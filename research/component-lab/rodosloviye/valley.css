@@ -2187,3 +2187,11 @@ body.branchStudy.detail #mast .branchWalk h1 {
   #paper.branchPrint figure { margin:6px 0; padding:0 0 0 10px }
   #paper.branchPrint blockquote { margin:0; font:15px/1.5 var(--serif) }
 }
+
+.chart .cellOutline { display:none; fill:var(--shade) }
+:is(#field #stage, #printgraph) .chart g:has(.cellOutline) .hit { stroke:none; fill:transparent }
+:is(#field #stage, #printgraph) .chart g:is(.kinPeer, :focus-visible, :hover) .cellOutline {
+  display:block;
+  stroke:var(--gold);
+  stroke-width:1.6;
+}

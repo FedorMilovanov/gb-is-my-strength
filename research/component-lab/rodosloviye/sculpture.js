@@ -2945,7 +2945,13 @@ function renderer(el, model, w, h, dark, yScale, bare = false) {
     submitted = 0;
   function busy() {
     if (!pending || contextLost) return false;
-    if (performance.now() - submitted < 220 && gl.clientWaitSync(pending, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
+    if (gl.clientWaitSync(pending, 0, 0) === gl.TIMEOUT_EXPIRED) {
+      // Decorative motion gets no slot while the previous frame is late.
+      // Only a camera update may bypass a very slow fence.
+      const age = performance.now() - submitted;
+      if (age >= 82) ambientUntil = 0;
+      if (age < 220) return true;
+    }
     gl.deleteSync(pending);
     pending = null;
     return false;
@@ -2958,7 +2964,10 @@ function renderer(el, model, w, h, dark, yScale, bare = false) {
     moteRaf = 0;
     if (contextLost || !gpu || !lastDrawArgs || document.hidden || reducedMotion) return;
     if (now > ambientUntil) return;
-    if (now - lastMoteDraw >= 82 && !busy()) {
+    if (now - lastMoteDraw >= 82) {
+      // Do not race a gesture for the next free GPU slot. A new interactive
+      // frame can start a fresh ambient cycle when the device catches up.
+      if (busy() || now > ambientUntil) return;
       lastMoteDraw = now;
       drawImpl(lastDrawArgs, now * 0.001, true);
     }
@@ -3760,6 +3769,8 @@ function sculpture(
     stage.removeAttribute('data-arriving');
     if (approach) {
       approach = 0;
+      cancelAnimationFrame(drawId);
+      drawId = 0;
       paintNow();
     }
   }
