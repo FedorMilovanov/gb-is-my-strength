@@ -463,12 +463,8 @@ function sonsEntry(label, cls) {
   return families.filter((f) => !f.key)
     .map((f) => button(motherKeys[families.indexOf(f)], f.name + ' · ' + sources.passages[f.keyVerse][0])).join('');
 }
-function sourceStudy(id) {
-  const key = sources.anchors[id];
-  const link =
-    readingLinks[id] ||
-    (sons.includes(id) ? 'sons' : id.startsWith('king:') && judahLine.includes(id.slice(5)) ? 'gap' : null);
-  if (!key && !link) return '';
+// The printed notes and on-screen reader share the same ordered references.
+function studyKeys(id) {
   const related = {
     jesus: ['MAT.1.16'], arphaxad: ['GEN.10.24'], cainan_2: ['GEN.10.24', 'LUK.3.35'], shelah: ['GEN.10.24', 'LUK.3.35', 'LUK.3.36'],
     japheth: ['GEN.10.2', 'GEN.10.4'], reuben: ['1CH.5.1', '1CH.5.2'],
@@ -478,7 +474,15 @@ function sourceStudy(id) {
     gad: ['GEN.49.19'], asher: ['GEN.49.20'], naphtali: ['GEN.49.21'],
     shem: ['GEN.10.22'], aaron: ['EXO.6.20', 'EXO.6.23'], kohath: ['EXO.6.18'], amram: ['EXO.6.20'],
   };
-  const words = [...new Set([...(related[id] || []), key])].filter((k) => sources.passages[k]).map((k) => {
+  return [...new Set([...(related[id] || []), sources.anchors[id]])].filter(k => sources.passages[k]);
+}
+function sourceStudy(id) {
+  const key = sources.anchors[id];
+  const link =
+    readingLinks[id] ||
+    (sons.includes(id) ? 'sons' : id.startsWith('king:') && judahLine.includes(id.slice(5)) ? 'gap' : null);
+  if (!key && !link) return '';
+  const words = studyKeys(id).map((k) => {
     const topic = id === 'jesus' ? (k === 'MAT.1.16' ? 'Родословие' : 'Пророчество') : 'Читать стих';
     const note = topic === 'Читать стих' && k === key ? '<p class="studyNote">Ссылка из указателя имён. Имя в переводе может отличаться.</p>' : '';
     return `<details><summary>${glyph('book', 17)} ${topic} · ${escapeHTML(sources.passages[k][0])}</summary>${scripture(k)}${note}</details>`;

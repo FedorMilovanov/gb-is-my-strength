@@ -2445,6 +2445,11 @@ function explain() {
   );
 }
 let singlePrintSheet = -1;
+function familyPrintRank(step, id) {
+  if (step.e.kind === 'spouse') return 1;
+  if (step.e.to === id) return 0;
+  return 2 + (id === 'jacob' ? sons.indexOf(step.id) : 0);
+}
 function printSheet(one = false) {
   allPrint = !one && dialog.open && modal === 'spread';
   singlePrintSheet = one && dialog.open && modal === 'spread' ? Number(dialog.dataset.sheet || 0) : -1;
@@ -2613,15 +2618,21 @@ addEventListener('beforeprint', () => {
         (branchSelection().family ? familySource(branchSelection()) : '') +
         '<p>' + escapeHTML(reading(view.child)) + '</p></section>'
       : id
-      ? '<section><h2>' +
+      ? '<section class="familyNotes"><div class="pageHead"><span>Книга родов</span><span>Семья и источники</span></div><h2>' +
         title(id) +
-        '</h2><p>' +
-        escapeHTML(reading(id)) +
-        '</p>' +
+        '</h2><p class="familyIntro">' + escapeHTML(reading(id)) +
+        '</p><div class="noteColumns"><div><h3>Синодальный перевод</h3>' +
+        studyKeys(id).map(k => {
+          const [ref, verse] = sources.passages[k];
+          return '<blockquote><b>' + escapeHTML(ref) + (k === sources.anchors[id] ? ' · Из указателя' : '') +
+            '</b>' + escapeHTML(verse) + '</blockquote>';
+        }).join('') +
+        '</div><div><h3>Связи на схеме</h3>' +
         index
           .get(id)
           .filter((t) => !conflict(t.e) && (!view.cam.layer || t.e.kind === 'spouse' ||
             t.e.to === id || otherParent(id, t) === view.cam.layer))
+          .sort((a,b) => familyPrintRank(a,id) - familyPrintRank(b,id))
           .map(
             (t) =>
               '<p><b>' +
@@ -2635,7 +2646,7 @@ addEventListener('beforeprint', () => {
               '</p>',
           )
           .join('') +
-        '</section>'
+        '</div></div></section>'
       : '');
   const graph = $('#printgraph');
   if (view.child) markBranch(graph);

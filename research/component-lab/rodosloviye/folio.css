@@ -1015,6 +1015,20 @@ dialog .route-start button {
   #paper p {
     font: 13px/1.8 var(--serif);
   }
+  #paper .familyNotes { padding:5mm 9mm; color:#202d29 }
+  .familyNotes h2 { font:600 24pt/1.1 var(--serif); margin:7mm 0 3mm }
+  #paper .familyIntro { font:13pt/1.45 var(--serif); max-width:76ch; margin:0 0 6mm }
+  .noteColumns { display:grid; grid-template-columns:1fr 1fr; gap:12mm; border-top:1px solid #b39765 }
+  .noteColumns h3 { font:600 12pt var(--ui); margin:4mm 0 3mm; color:#17584c }
+  .noteColumns blockquote { margin:0 0 3mm; font:12pt/1.36 var(--serif); break-inside:avoid }
+  .noteColumns blockquote b { display:block; margin-bottom:1mm; color:#75461c; font:600 10pt var(--ui) }
+  #paper .noteColumns p { font:11pt/1.35 var(--serif); margin:0; padding:1.55mm 0; border-bottom:1px solid #ded9ce; break-inside:avoid }
+  #paper .noteColumns:has(p:nth-of-type(12)) { grid-template-columns:34% 1fr; gap:8mm }
+  #paper .noteColumns > div:has(p:nth-of-type(12)) {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; column-gap:6mm
+  }
+  #paper .noteColumns:has(p:nth-of-type(12)) h3 { grid-column:1 / -1 }
+  #paper .noteColumns:has(p:nth-of-type(12)) p { font-size:10pt; padding:1mm 0 }
 }
 #legend {
   color: var(--ink);
