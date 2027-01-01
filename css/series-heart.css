@@ -52,3 +52,17 @@ html:is(.dark, [data-reader-theme="dark"]) body[data-series-theme="heart"] {
     --np-u-w40-canvas: #191516;
   }
 }
+
+/* В широком кадре Reader верх и низ фотографии обрезаются.
+   У портретов сохраняем глаза, у подножия Синая и скалы — людей. */
+[data-series-theme="heart"]:is([data-gill-v16="dorozhki"], [data-gill-v16="telo"]) .gbs2-hero img {
+  object-position: 50% 5%;
+}
+[data-series-theme="heart"]:is([data-gill-v16="sovest"], [data-gill-v16="religioznoe"],
+  [data-gill-v16="svoboda"], [data-gill-v16="hrista"]) .gbs2-hero img {
+  object-position: 50% 17%;
+}
+[data-series-theme="heart"]:is([data-gill-v16="idoly"], [data-gill-v16="skorb"],
+  [data-gill-v16="strah"]) .gbs2-hero img {
+  object-position: 50% 90%;
+}
