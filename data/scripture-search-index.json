@@ -14,10 +14,10 @@
     "manifestItems": 106,
     "indexedRoutes": 105,
     "scannedSourceFiles": 572,
-    "references": 1406,
-    "occurrences": 3583,
+    "references": 1413,
+    "occurrences": 3590,
     "canonicalTextRecords": 148,
-    "referencesWithoutCanonicalText": 1258,
+    "referencesWithoutCanonicalText": 1265,
     "chapterRanges": 45,
     "manifestOccurrences": 32,
     "kartyHubOccurrences": 1,
@@ -31257,6 +31257,33 @@
       ]
     },
     {
+      "id": "luki:3:10–14",
+      "bookId": "luki",
+      "testament": "NT",
+      "key": "3:10–14",
+      "kind": "verse-range",
+      "label": "Луки 3:10–14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/goneniya-i-sovest/",
+          "title": "Свобода совести и военный вопрос — Баптисты России",
+          "context": "году союзный журнал сделал его за всех читателей. Есть ли в Писании место, где сами воины спрашивают, что им делать? Лука передаёт их разговор с Иоанном Крестителем (Лк. 3:10–14). Иоанн требует от пришедших плодов покаяния. Сборщикам податей он запрещает брать лишнее. Воинам велит довольствоваться жалованьем и запрещает обижать людей и клеветать. Указания…",
+          "anchor": "postwar-line",
+          "raw": "Лк. 3:10–14",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiGoneniyaISovestBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "luki:3:23–38",
       "bookId": "luki",
       "testament": "NT",
@@ -37782,6 +37809,60 @@
       ]
     },
     {
+      "id": "deyaniya:13:1–3",
+      "bookId": "deyaniya",
+      "testament": "NT",
+      "key": "13:1–3",
+      "kind": "verse-range",
+      "label": "Деяния 13:1–3",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/dva-sezda-1884/",
+          "title": "Петербург и Ново-Васильевка: две развилки 1884 года — Баптисты России",
+          "context": "ечне прочитанного им рядом стоят два эпизода из путешествий Павла и Варнавы. В Антиохии братья молятся, постятся и возлагают руки на обоих перед тем, как отпустить их на служение (Деян. 13:1–3). На обратном пути уже сами Павел и Варнава заботятся о том, чтобы в каждой из молодых церквей были поставлены пресвитеры (Деян. 14:21–23). В первом рассказе двое у…",
+          "anchor": "ordination",
+          "raw": "Деян. 13:1–3",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiDvaSezda1884Body.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "deyaniya:13:3",
+      "bookId": "deyaniya",
+      "testament": "NT",
+      "key": "13:3",
+      "kind": "verse",
+      "label": "Деяния 13:3",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/dva-sezda-1884/",
+          "title": "Петербург и Ново-Васильевка: две развилки 1884 года — Баптисты России",
+          "context": "перечень мест Писания, прочитанных Вилером при обсуждении рукоположения, и решения о Вечере и омовении ног. Два рассказа из Деяний рассмотрены здесь в контексте. В перечне названы Деян. 13:3 и 14:23. В. Г. Павлов. «Правда о баптистах» . В абзаце о конференции Вилера в 1884 году упомянуты присутствие Пашк",
+          "anchor": null,
+          "raw": "Деян. 13:3",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiDvaSezda1884Body.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "deyaniya:13:13–41",
       "bookId": "deyaniya",
       "testament": "NT",
@@ -37952,6 +38033,33 @@
       ]
     },
     {
+      "id": "deyaniya:14:21–23",
+      "bookId": "deyaniya",
+      "testament": "NT",
+      "key": "14:21–23",
+      "kind": "verse-range",
+      "label": "Деяния 14:21–23",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/dva-sezda-1884/",
+          "title": "Петербург и Ново-Васильевка: две развилки 1884 года — Баптисты России",
+          "context": "их перед тем, как отпустить их на служение (Деян. 13:1–3). На обратном пути уже сами Павел и Варнава заботятся о том, чтобы в каждой из молодых церквей были поставлены пресвитеры (Деян. 14:21–23). В первом рассказе двое уходят из города. Во втором служители останутся на месте, когда апостолы уйдут. Для общин, которые только что договорились содержать разъ…",
+          "anchor": "ordination",
+          "raw": "Деян. 14:21–23",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiDvaSezda1884Body.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "deyaniya:14:23",
       "bookId": "deyaniya",
       "testament": "NT",
@@ -38069,6 +38177,33 @@
             "справочник"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-spravochnik/SerdceSpravochnikBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "deyaniya:15:22–31",
+      "bookId": "deyaniya",
+      "testament": "NT",
+      "key": "15:22–31",
+      "kind": "verse-range",
+      "label": "Деяния 15:22–31",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/vsehib-1944/",
+          "title": "ВСЕХиБ в 1944 году. Один союз под надзором — Баптисты России",
+          "context": "свой вопрос к этой почте. Могло ли дело, за которое подняли руки в Москве, остаться только постановлением? Составитель обзора вспомнил письмо, посланное из Иерусалима в Антиохию (Деян. 15:22–31). К верующим из язычников пришли люди с требованиями, которых апостолы им не поручали. В Иерусалиме избрали Иуду и Силу и отправили их с письмом, чтобы и устно под…",
+          "anchor": "letters-unity",
+          "raw": "Деян. 15:22–31",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiVsehib1944Body.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -46828,6 +46963,33 @@
       ]
     },
     {
+      "id": "rimlyanam:12:17–21",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "12:17–21",
+      "kind": "verse-range",
+      "label": "Римлянам 12:17–21",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/goneniya-i-sovest/",
+          "title": "Свобода совести и военный вопрос — Баптисты России",
+          "context": "с покаянием. А как быть с запретом мстить? В конце двенадцатой главы Послания к Римлянам Павел велит накормить голодного врага и запрещает христианину мстить за себя (Рим. 12:17–21). Через несколько строк он говорит о мече, вверенном начальнику для наказания делающего зло (Рим. 13:4). Защитник военной службы различает здесь личную месть и порученную власт…",
+          "anchor": null,
+          "raw": "Рим. 12:17–21",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiGoneniyaISovestBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "rimlyanam:12:20",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -47009,6 +47171,33 @@
           "context": ". Авторы ссылались на тринадцатую главу Послания к Римлянам. Павел учит повиноваться власти по совести, говорит о податях и о том, что каждому следует отдать должное (Рим. 13:1–7). Вопрос, из-за которого разделились верующие, заключался в том, входит ли в это должное участие в войне. Послание отвечало утвердительно и осуждало агитацию за отказ от службы и…",
           "anchor": "ogpu-1923",
           "raw": "Рим. 13:1–7",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiGoneniyaISovestBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:13:4",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "13:4",
+      "kind": "verse",
+      "label": "Римлянам 13:4",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/goneniya-i-sovest/",
+          "title": "Свобода совести и военный вопрос — Баптисты России",
+          "context": "велит накормить голодного врага и запрещает христианину мстить за себя (Рим. 12:17–21). Через несколько строк он говорит о мече, вверенном начальнику для наказания делающего зло (Рим. 13:4). Защитник военной службы различает здесь личную месть и порученную властью защиту другого. Его собеседник вправе спросить, следует ли из признания власти начальника об…",
+          "anchor": null,
+          "raw": "Рим. 13:4",
           "topics": [
             "баптисты",
             "Баптисты России",

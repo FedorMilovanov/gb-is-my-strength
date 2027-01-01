@@ -64,14 +64,21 @@ mustNotContain('route retires flat body from production', page, 'BaptistyRossiiB
 mustContain('route explicit body class', page, 'class="gbs-world"');
 // Read the finished HTML with --dist. Raw Astro contains component calls,
 // while the rendered text also includes evidence and captions from imports.
-function measureArticle(slug) {
+function checkBuiltArticle(slug) {
   const { parse } = require('parse5');
   const doc = parse(read('dist/baptisty-rossii/' + slug + '/index.html'));
   const attr = (node, key) => node.attrs?.find(a => a.name === key)?.value;
-  const articles = [];
-  function collect(node) {
-    if (node.tagName === 'article' && attr(node, 'data-pagefind-body') !== undefined) articles.push(node);
-    for (const child of node.childNodes || []) collect(child);
+  const articles = [], headings = [], sections = [];
+  function collect(node, inArticle = false, inContents = false) {
+    if (node.tagName === 'article' && attr(node, 'data-pagefind-body') !== undefined) {
+      articles.push(node);
+      inArticle = true;
+    }
+    if (attr(node, 'id') === 'gbs2PartToc') inContents = true;
+    if (inArticle && ['h2', 'h3'].includes(node.tagName) && attr(node, 'id')) headings.push(node);
+    // Links to other articles in the accordion have a path before the fragment.
+    if (inContents && node.tagName === 'a' && attr(node, 'href')?.startsWith('#')) sections.push(node);
+    for (const child of node.childNodes || []) collect(child, inArticle, inContents);
   }
   collect(doc);
   if (articles.length !== 1) throw new Error(slug + ': expected one article[data-pagefind-body]');
@@ -85,6 +92,18 @@ function measureArticle(slug) {
     const inner = (node.childNodes || []).map(prose).join('');
     return block.test(node.tagName) ? ' ' + inner + ' ' : inner;
   }
+  // Compare the entire sequence. Checking only link targets misses omitted sections.
+  const label = node => prose(node).replace(/\s+/g, ' ').trim();
+  const ids = headings.map(node => attr(node, 'id'));
+  if (!ids.length || new Set(ids).size !== ids.length) bad(slug + ': missing or duplicate section IDs');
+  const mismatch = headings.findIndex((heading, i) => !sections[i] ||
+    attr(sections[i], 'href') !== '#' + ids[i] || label(sections[i]) !== label(heading));
+  if (mismatch >= 0 || headings.length !== sections.length) {
+    const i = mismatch < 0 ? headings.length : mismatch;
+    const expected = headings[i] ? '#' + ids[i] + ' ' + label(headings[i]) : '(end)';
+    const actual = sections[i] ? attr(sections[i], 'href') + ' ' + label(sections[i]) : '(end)';
+    bad(slug + ': TOC entry ' + (i + 1) + ' expected ' + expected + ', found ' + actual);
+  } else if (ids.length) ok(slug + ': TOC matches ' + ids.length + ' sections');
   // Core prose and expandable explanations, without reference lists or reader UI.
   const words = (prose(articles[0]).match(/[\p{L}\p{N}]+(?:[-‑][\p{L}\p{N}]+)*/gu) || []).length;
   return { words, minutes: Math.ceil(words / 200) };
@@ -126,7 +145,7 @@ function checkBookTime() {
       if (!chrome?.includes('readingProgress' + key + 'Min: ' + count + ',')) bad(slug + ': wrong ' + key + ' progress');
     }
     if (checkDist) {
-      const { words, minutes } = measureArticle(slug);
+      const { words, minutes } = checkBuiltArticle(slug);
       if (minutes !== readingTime) bad(slug + ': expected ' + minutes + ' min for ' + words + ' words, found ' + readingTime);
       else ok(slug + ': ' + words + ' words, ' + minutes + ' min');
     }
