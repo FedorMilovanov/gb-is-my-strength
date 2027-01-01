@@ -23,6 +23,7 @@ interface Props {
    *  фиксированные мобильные панели; намеренно без класса article-main,
    *  чтобы не тянуть его ширину и паддинги из site.css. */
   mainClass?: string;
+  eyebrow?: string;
   /** Route-owned reader chrome can replace the generic site header. */
   hideHeader?: boolean;
   extraFontPreloads?: string[];
@@ -64,7 +65,7 @@ const articleCanonical = intendedCanonical || data.canonicalOverride || `${SITE.
 const sectionMeta = SECTION_META[data.section];
 const articleSectionName = sectionMeta?.label || data.section;
 const articleSectionUrl = sectionMeta?.url || `${SITE.url}/${data.section}/`;
-const articleEyebrow = sectionMeta?.eyebrow || articleSectionName;
+const articleEyebrow = Astro.props.eyebrow || sectionMeta?.eyebrow || articleSectionName;
 const effectiveRobots = robots || (data.noindex ? 'noindex, follow' : 'index, follow');
 
 // --- Series navigation ---

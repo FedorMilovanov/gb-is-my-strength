@@ -115,7 +115,14 @@ function createDesktopDelivery(contract) {
   }
 
   var stopped = false, started = false, cssReady = false, domReady = document.readyState !== 'loading';
-  var deadline = setTimeout(function(){ fallback('mount timeout'); }, 12000);
+  // Measure inactivity, not time spent parsing a long article. A healthy
+  // sequence of downloads can exceed one timeout without a single stall.
+  var deadline;
+  function progress() {
+    if (stopped || !domReady) return;
+    clearTimeout(deadline);
+    deadline = setTimeout(function(){ fallback('mount timeout'); }, 12000);
+  }
   var poll;
   function fallback(reason) {
     if (stopped) return;
@@ -156,7 +163,7 @@ function createDesktopDelivery(contract) {
     // The onload chain is the sole ordering authority. Avoid the browser
     // ordered dynamic-script queue, which can stall in WebKit.
     script.async = true;
-    script.onload = function(){ load(index+1); };
+    script.onload = function(){ progress(); load(index+1); };
     script.onerror = function(){ fallback('required script failed: '+scripts[index]); };
     document.body.appendChild(script);
   }
@@ -180,10 +187,11 @@ function createDesktopDelivery(contract) {
   }
   if (links.length !== ${contract.styles.length}) { fallback('required styles missing'); return; }
   links.forEach(function(link){
-    link.addEventListener('load',stylesReady,{once:true});
+    link.addEventListener('load',function(){ progress(); stylesReady(); },{once:true});
     link.addEventListener('error',function(){ fallback('required stylesheet failed: '+link.href); },{once:true});
   });
-  if (!domReady) document.addEventListener('DOMContentLoaded',function(){ domReady = true; mount(); },{once:true});
+  if (!domReady) document.addEventListener('DOMContentLoaded',function(){ domReady = true; progress(); mount(); },{once:true});
+  else progress();
   stylesReady();
 })();`;
   const bootstrap = { code, sha256: sha256(code) };

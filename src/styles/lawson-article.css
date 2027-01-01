@@ -9,8 +9,8 @@
  * оставался тёмным. Здесь Astro-токены мостятся к тем же семантическим токенам,
  * которыми управляет reader-preferences: light, dark и sepia меняются атомарно.
  */
-:root { --lawson-article-accent: #795c2b; }
-html.dark { --lawson-article-accent: #d0b97a; }
+:root { --lawson-article-accent: #215675; }
+html.dark { --lawson-article-accent: #a4d3e6; }
 html[data-reader-theme="sepia"] { --lawson-article-accent: #765726; }
 
 html[data-reader-theme] {
@@ -159,16 +159,7 @@ html[data-reader-theme] {
 }
 .lawson-root-card h3,
 .lawson-glossary-card h3 { margin: 0 0 .55rem; font-size: 1rem; }
-.lawson-root-card .lawson-strength {
-  display: inline-block;
-  margin: .15rem 0 .45rem;
-  padding: .14rem .42rem;
-  border-left: 2px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 6%, var(--bg));
-  color: color-mix(in srgb, var(--muted) 75%, var(--text));
-  font: 700 .72rem/1.4 var(--font-body, Inter, sans-serif);
-  letter-spacing: .01em;
-}
+
 
 .lawson-timeline {
   list-style: none;
@@ -213,10 +204,7 @@ html[data-reader-theme] {
   position: relative;
   margin: 1.6rem 0 2.2rem;
   padding: 1rem 1.1rem 1.05rem;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 5%, var(--bg)), var(--bg) 72%);
+  border-block: 1px solid var(--border);
 }
 .lawson-timeline-overview figcaption {
   margin: 0;
@@ -225,20 +213,37 @@ html[data-reader-theme] {
   letter-spacing: .075em;
   text-transform: uppercase;
 }
-.lawson-timeline-overview__track { display: block; width: 100%; color: var(--accent); }
-.lawson-timeline-overview__track--desktop { height: 2.4rem; margin: .45rem 0 .15rem; }
-.lawson-timeline-overview__track--mobile { display: none; }
 .lawson-timeline-overview__items {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: .65rem;
-  margin: 0;
+  margin: 1.4rem 0 0;
   padding: 0;
   list-style: none;
 }
-.lawson-timeline-overview__items li { display: flex; min-width: 0; flex-direction: column; gap: .2rem; text-align: center; }
-.lawson-timeline-overview__items time { color: var(--accent); font: 700 .67rem/1.3 var(--font-body, Inter, sans-serif); font-variant-numeric: tabular-nums; }
-.lawson-timeline-overview__items span { color: var(--text); font-size: .8rem; line-height: 1.4; text-wrap: balance; }
+.lawson-timeline-overview__items li {
+  position: relative; min-width: 0; margin: 0; padding: 0; text-align: center;
+}
+/* Each stop follows the text height, including at the largest reading size. */
+.lawson-timeline-overview__items li::before {
+  content: ""; position: absolute; inset: 0 0 auto; border-top: 1px solid var(--accent);
+}
+.lawson-timeline-overview__items li:first-child::before { left: 50%; }
+.lawson-timeline-overview__items li:last-child::before { right: 50%; }
+.lawson-timeline-overview__items li::after {
+  content: ""; position: absolute; top: 0; left: 50%; width: .55rem; height: .55rem;
+  transform: translate(-50%, -50%); background: var(--accent); border-radius: 50%;
+}
+.lawson-timeline-overview__items a[href] {
+  display: flex; flex-direction: column; min-height: 44px; padding: .8rem .35rem .4rem;
+  gap: .28rem; text-decoration: none; overflow-wrap: anywhere;
+}
+.lawson-timeline-overview__items a[href]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.lawson-phase-date { color: var(--accent); font: 700 .76rem/1.35 var(--font-body, Inter, sans-serif); font-variant-numeric: tabular-nums; }
+.lawson-phase-label {
+  color: var(--text); font-size: .88rem; line-height: 1.4; text-wrap: balance;
+  text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--accent);
+}
+.lawson-timeline-overview__items a:hover .lawson-phase-label { color: var(--accent); }
 
 .lawson-findings {
   margin: 1.4rem 0 2.5rem;
@@ -339,7 +344,8 @@ html[data-reader-theme] {
 
 .lawson-bibliography { margin-top: 3rem; }
 .lawson-bibliography__intro { color: var(--muted); }
-.lawson-bibliography ol { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 0; }
+.lawson-news-edition .lawson-bibliography > ol { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 0; }
+.lawson-news-edition .lawson-bibliography > ol > li { display: block; list-style: none; }
 .lawson-bibliography li { scroll-margin-top: 5rem; padding: 1.1rem 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; }
 .lawson-bibliography__head { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .7rem; align-items: start; }
 .lawson-bibliography__num { display: grid; place-items: center; min-width: 1.75rem; min-height: 1.75rem; border-radius: 0; border: 1px solid var(--border); background: transparent; color: var(--accent); font: 700 .72rem/1 var(--font-body, Inter, sans-serif); }
@@ -360,32 +366,16 @@ html[data-reader-theme] {
     padding-left: .85rem;
   }
   .lawson-timeline-overview { padding: .9rem .9rem 1rem; }
-  .lawson-timeline-overview__track--desktop { display: none; }
-  .lawson-timeline-overview__track--mobile {
-    position: absolute;
-    top: 2.4rem;
-    left: .55rem;
-    display: block;
-    width: 2.25rem;
-    height: 22rem;
+  .lawson-timeline-overview__items { grid-template-columns: minmax(0, 1fr); margin-top: .55rem; }
+  .lawson-timeline-overview__items li { text-align: left; padding-left: 1.4rem; }
+  .lawson-timeline-overview__items li::before {
+    inset: 0 auto 0 .35rem; border-top: 0; border-left: 1px solid var(--accent);
   }
-  .lawson-timeline-overview__items {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    margin-top: .55rem;
-    padding-left: 2.25rem;
-  }
-  .lawson-timeline-overview__items li {
-    min-height: 4.375rem;
-    justify-content: center;
-    align-items: flex-start;
-    gap: .16rem;
-    padding: .3rem 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--accent) 12%, var(--border));
-    text-align: left;
-  }
-  .lawson-timeline-overview__items li:last-child { border-bottom: 0; }
-  .lawson-timeline-overview__items span { max-width: 34ch; font-size: .82rem; }
+  .lawson-timeline-overview__items li:first-child::before { left: .35rem; top: 50%; }
+  .lawson-timeline-overview__items li:last-child::before { right: auto; bottom: 50%; }
+  .lawson-timeline-overview__items li::after { top: 50%; left: .35rem; }
+  .lawson-timeline-overview__items a[href] { padding-block: .7rem; }
+  .lawson-phase-label { max-width: 34ch; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -493,6 +483,36 @@ html[data-reader-theme] {
   text-decoration: underline;
   text-underline-offset: .18em;
 }
+.lawson-news-edition .lawson-passage-return { display: none; }
+@media screen {
+  .lawson-news-edition :target > .lawson-passage-return {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 44px;
+    margin-block-end: .4rem;
+    color: var(--accent);
+    font: 600 .925rem/1.35 var(--font-body, system-ui, sans-serif);
+    text-decoration: underline;
+    text-underline-offset: .22em;
+  }
+  .lawson-news-edition .lawson-passage-return::before {
+    content: "";
+    width: .48rem;
+    height: .48rem;
+    margin-inline-start: .25rem;
+    border-block-start: 1.5px solid currentColor;
+    border-inline-start: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+  }
+  .lawson-news-edition :is(.lawson-source-ref > button, .lawson-term-label)[id] {
+    scroll-margin-block-start: clamp(5rem, 26vh, 12rem);
+  }
+  .lawson-news-edition :is(.lawson-source-ref > button:target, .lawson-term-label:target, .lawson-passage-return:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
 /* Standalone editorial navigation, not running-copy links. Screen-only:
    retain the existing native anchors and print typography. */
 @media screen {
@@ -564,3 +584,107 @@ html[data-reader-theme] {
   .lawson-news-edition .lawson-statement__source,
   .lawson-news-edition .lawson-bibliography__head { break-after: avoid; }
 }
+
+/* The article supplies the same colors during loading, on mobile and in
+   native recovery mode. Respect an explicit sepia choice on every surface. */
+@media screen {
+  html:not([data-reader-theme="sepia"]) body:has(.lawson-news-edition) {
+    --lawson-paper:#edf2f5;
+    --lawson-raised:#f7fafb;
+    --lawson-ink:#142d40;
+    --lawson-muted:#455f72;
+    --lawson-rule:#bdced7;
+    --lawson-soft:#dce8ee;
+  }
+  html:is(.dark,[data-reader-theme="dark"]) body:has(.lawson-news-edition) {
+    --lawson-paper:#14202b;
+    --lawson-raised:#1b2b38;
+    --lawson-ink:#e0edf4;
+    --lawson-muted:#b0c6d4;
+    --lawson-rule:#42596a;
+    --lawson-soft:#233e51;
+  }
+  html:not([data-reader-theme="sepia"]) body:has(.lawson-news-edition) .hrail {
+    --rail-surface:var(--lawson-paper);
+    --rail-surface-raised:var(--lawson-raised);
+    --rail-surface-deep:var(--lawson-soft);
+    --rail-text:var(--lawson-ink);
+    --rail-muted:var(--lawson-muted);
+    --rail-subtle:var(--lawson-muted);
+    --rail-accent:var(--lawson-article-accent);
+    --rail-accent-strong:var(--lawson-ink);
+    --rail-border:var(--lawson-rule);
+    --rail-line:var(--lawson-rule);
+    --rail-soft:var(--lawson-soft);
+    --rail-active:var(--lawson-soft);
+    --rail-hover:var(--lawson-soft);
+    --rail-glow:transparent;
+    --rail-dot-border:var(--lawson-rule);
+    --rail-dot-surface:var(--lawson-paper);
+    --rail-dot-halo:var(--lawson-paper);
+    --rail-track-fill:var(--lawson-article-accent);
+  }
+  html:not([data-reader-theme="sepia"]) body:has(.lawson-news-edition) .mobile-chrome--ink-gold {
+    --lawson-chrome-surface:var(--lawson-paper);
+    --lawson-chrome-surface-raised:var(--lawson-raised);
+    --lawson-chrome-text:var(--lawson-ink);
+    --lawson-chrome-muted:var(--lawson-muted);
+    --lawson-chrome-accent:var(--lawson-article-accent);
+    --lawson-chrome-accent-ink:var(--lawson-raised);
+    --lawson-chrome-border:var(--lawson-rule);
+    --lawson-chrome-track:var(--lawson-rule);
+    --lawson-chrome-soft:var(--lawson-soft);
+  }
+}
+
+/* The document owns its palette. Geometry, actions and collapse belong to Reader. */
+@media screen and (min-width:1121px) {
+  html:not(.dark,[data-reader-theme="dark"],[data-reader-theme="sepia"]) body:has(.lawson-news-edition) #npUniversalDemo #npUOutline {
+    --np-u-paper:var(--lawson-paper);
+    --np-u-ink:var(--lawson-ink);
+    --np-u-muted:var(--lawson-muted);
+    --np-u-red:var(--lawson-article-accent);
+    --np-u-red-soft:var(--lawson-soft);
+    --np-u-rule:var(--lawson-rule);
+    --reader-card:var(--lawson-raised);
+    background:var(--np-u-paper)!important;
+  }
+  body.np-u-preview:has(.lawson-news-edition) [data-mobile-bottombar] { display:none!important; }
+}
+@media screen {
+  .lawson-news-edition .astro-article__updates {
+    border-width: 1px 0;
+    border-radius: 0;
+    padding: 14px 0;
+    background: transparent;
+  }
+  .lawson-news-edition .astro-article__updates p {
+    font: 400 .94rem/1.5 var(--f-ui,system-ui,sans-serif) !important;
+    margin: .55rem 0 0 !important;
+  }
+  .lawson-news-edition .astro-article__eyebrow {
+    color: var(--lawson-article-accent) !important;
+    font: 600 .8rem/1.5 var(--f-ui,system-ui,sans-serif) !important;
+  }
+}
+
+.lawson-news-edition .lawson-cover { margin: 0 0 1.65rem; }
+.lawson-news-edition .lawson-cover img { width:100%; height:auto; display:block; object-fit:contain; }
+.lawson-news-edition .lawson-cover figcaption { margin-top:.5rem; color:var(--muted); font: .85rem/1.45 var(--f-ui,system-ui,sans-serif); }
+.lawson-news-edition .lawson-root-card h3 {
+  font:600 1.35rem/1.3 var(--font-serif,Lora,Georgia,serif);
+  color:var(--accent); scroll-margin-top:6rem; text-wrap:balance;
+}
+.lawson-news-edition .lawson-transcript {
+  padding: .55rem 0 .55rem 1.1rem; margin: 1.25rem 0;
+  border-inline-start: 3px solid var(--accent); scroll-margin-top: 6rem;
+  background: transparent; break-inside: avoid;
+}
+.lawson-news-edition .lawson-transcript p { margin: 0 0 .55rem; color:var(--text); }
+.lawson-news-edition .lawson-transcript-source > span { white-space:nowrap; }
+.lawson-news-edition .lawson-transcript-source {
+  font: 500 .9rem/1.55 var(--f-ui,system-ui,sans-serif); font-variant-numeric: tabular-nums;
+  color: var(--muted); text-align:start;
+}
+
+.lawson-news-edition .lawson-root-card > p { color:var(--text); }

@@ -14,7 +14,7 @@ const { controls } = Astro.props;
   aria-label="Другие действия чтения"
   title="Другие действия"
   aria-haspopup="menu"
-  aria-controls={'reader-rail-more-' + controls}
+  data-reader-more-id={'reader-rail-more-' + controls}
   aria-expanded="false"
 >
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -34,11 +34,11 @@ const { controls } = Astro.props;
     {label:'Поделиться',selector:'.gbs2-rfoot > [data-gbs2-share]'},
   ];
   const CHAPTER_ACTIONS:ActionSource[]=[
-    {label:'Разделы сайта',selector:'.gbs-rail-foot > #hMobileMenuBtn'},
+    {label:'Разделы сайта',selector:'[data-reader-rail-bar=actions] > #hMobileMenuBtn'},
     {label:'Дневная или ночная тема',selector:'.gbs-theme-corner > [data-fc-action="theme"]'},
     {label:'Вернуться наверх',selector:'.gbs-theme-corner > [data-fc-action="scroll-top"]'},
-    {label:'Сохранить как PDF',selector:'.gbs-rail-foot > [data-action="print"]'},
-    {label:'Поделиться',selector:'.gbs-rail-foot > [data-action="share"]'},
+    {label:'Сохранить как PDF',selector:'[data-reader-rail-bar=actions] > [data-action="print"]'},
+    {label:'Поделиться',selector:'[data-reader-rail-bar=actions] > [data-action="share"]'},
   ];
   const initRailOverflow=()=>{
     for(const rail of document.querySelectorAll<HTMLElement>('[data-reader-integrated-rail]')){
@@ -52,12 +52,13 @@ const { controls } = Astro.props;
       const isBook=rail.classList.contains('gbs2-rail');
       const actions=isBook?BOOK_ACTIONS:CHAPTER_ACTIONS;
       const popup=document.createElement('div');
-      popup.id=trigger.getAttribute('aria-controls')||'';
+      popup.id=trigger.dataset.readerMoreId!;
       popup.className='reader-rail-more-sheet';
       popup.hidden=true;
       popup.setAttribute('role','menu');
       popup.setAttribute('aria-label',isBook?'Действия с книгой':'Действия с чтением');
       document.body.appendChild(popup);
+      trigger.setAttribute('aria-controls',popup.id);
       let open=false;
       const close=(restoreFocus=false)=>{
         if(!open)return;
@@ -69,7 +70,10 @@ const { controls } = Astro.props;
         if(open){close(true);return}
         popup.replaceChildren();
         for(const action of actions){
-          const original=rail.querySelector<HTMLElement>(action.selector);
+          // The full Reader moves the same theme button to the right edge.
+          const original=rail.querySelector<HTMLElement>(action.selector) ??
+            (action.selector.endsWith('[data-fc-action="theme"]')
+              ? document.querySelector<HTMLElement>('body.np-u-preview #gbFcTheme') : null);
           if(!original)continue;
           if(original.matches('[data-action="print"]')){
             const api=(window as any).GBReaderActions?.export;
@@ -127,6 +131,7 @@ const { controls } = Astro.props;
       rail.querySelector<HTMLButtonElement>('[data-reader-rail-toggle]')?.addEventListener('click',()=>close());
     }
   };
+  document.addEventListener('gb:reader-frame-mounted',initRailOverflow);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initRailOverflow,{once:true});
   else initRailOverflow();
 </script>

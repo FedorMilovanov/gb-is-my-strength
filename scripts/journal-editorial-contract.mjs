@@ -29,6 +29,31 @@ const byId = (doc, id) => all(doc, (node) => attr(node, 'id') === id)[0];
 const text = (node) => node.nodeName === '#text' ? node.value : (node.childNodes || []).map(text).join('');
 const normalize = (value) => value.replace(/\s+/gu, '');
 
+// Checked translations remain plain text for both the transcript and the
+// media clock. A fourth field marks a unique, verbatim emphasis, if present.
+function assertRecordingCues(cues, label) {
+  assert.ok(Array.isArray(cues) && cues.length, label + ': missing translation');
+  let previousEnd = 0;
+  for (const [start, end, line, focus] of cues) {
+    assert.ok(Number.isFinite(start) && Number.isFinite(end) && start >= previousEnd && start < end,
+      label + ': overlapping or invalid interval at ' + start);
+    previousEnd = end;
+    assert.ok(typeof line === 'string' && !/[<>]/u.test(line) &&
+      line.split(/\r?\n/u).length <= 2 && line.split(/\r?\n/u).every(part => part.trim()),
+      label + ': expected one or two plain-text lines at ' + start);
+    if (focus !== undefined) {
+      assert.ok(typeof focus === 'string' && focus.trim() && line.split(focus).length === 2,
+        label + ': emphasis must occur exactly once at ' + start);
+    }
+  }
+}
+for (const [source, recording] of Object.entries(JSON.parse(read('src/data/journal/sermonPlayers.json')))) {
+  assertRecordingCues(recording.cues, source);
+}
+assert.throws(() => assertRecordingCues([[0, 2, 'А'], [1, 3, 'Б']], 'test'), /overlapping/);
+assert.throws(() => assertRecordingCues([[0, 2, 'А\nБ\nВ']], 'test'), /plain-text/);
+assert.throws(() => assertRecordingCues([[0, 2, 'А', 'Б']], 'test'), /emphasis/);
+
 // Journal narration imports shared runtime directly. The workflow's deliberately
 // explicit quoted path lists must cover those inputs on both PR and main push.
 function assertNarrationWorkflowPaths(workflow, runtimeSource) {
@@ -198,7 +223,8 @@ function assertG44Dist(doc) {
   assert.equal(attr(origin,'data-editorial-measure'),'feature','atlas explicit wide admission');
   const grid=one(doc,n=>attr(n,'data-editorial-layout')==='wide','one existing wide editorial grid');
   assert.deepEqual(all(grid,n=>attr(n,'data-editorial-measure')==='feature').map(n=>attr(n,'id')),['g3-history','g3-year-2018'],'only the first two approved feature chapters');
-  assert.equal(all(grid,n=>attr(n,'data-editorial-measure')==='wide').length,0,'no premature additional wide modules');
+  assert.deepEqual(all(grid,n=>attr(n,'data-editorial-measure')==='wide').map(n=>attr(n,'id')),
+    ['g3-catalogue-matrix'],'the catalogue alone uses the intermediate measure');
   assert.equal(paragraphs[2],(prose.childNodes||[]).filter(n=>n.tagName).at(-2),'index follows reordered complete narrative');
   assert.equal(g44VisibleText(text(one(index,n=>n.tagName==='h3','index heading'))),g44VisibleText('Две линии одного года'));
   const groups=all(index,n=>hasClass(n,'jcdi-group'));
@@ -318,6 +344,19 @@ const after = sourceDoc(current);
 const factualModules = ['overview', 'timeline', 'finance', 'governance', 'buice', 'buck', 'wind-down', 'unknowns', 'documents', 'corrections'];
 let paragraphCount = 0;
 const proseHashes = {};
+// Exact copy edits against the original handoff. No new facts or free-form exceptions.
+const copyEdits = new Map([
+  ['timeline', ['отставка Buice с поста президента', 'отставка Бьюса с поста президента']],
+  ['documents', [
+    'Это позволяют проверять числа и формальный статус, но не являются самостоятельными выводами о преступлении или чьих-либо мотивах.',
+    'По этим документам можно проверить суммы и статус организации на указанную дату. Сами по себе они не доказывают совершения преступления и не раскрывают ничьих мотивов.',
+  ]],
+]);
+const dossierGrid = all(after, node => attr(node, 'data-editorial-layout') === 'wide');
+assert.equal(dossierGrid.length, 1, 'one grid for the full dossier');
+assert.deepEqual(all(dossierGrid[0], node => attr(node,'data-editorial-measure') !== undefined)
+  .map(node => [attr(node,'id'), attr(node,'data-editorial-measure')]),
+  [['finance','feature'],['wind-down','feature']], 'only illustrated sections may expand');
 for (const id of factualModules) {
   const paragraphs = (doc) => {
     const section = byId(doc, id);
@@ -329,6 +368,10 @@ for (const id of factualModules) {
     assert.ok(a[0].includes(normalize('В мае 2025 года G3 опубликовала заявление')));
     assert.deepEqual(b,[normalize(r6Crisis.readerSafeText),...a.slice(1)],'only approved R6 replacement in crisis narrative');
     assert.equal(all(byId(after,id),node=>attr(node,'data-publication-claims')===r6Crisis.id).length,1);
+  } else if (copyEdits.has(id)) {
+    const [from, to] = copyEdits.get(id).map(normalize);
+    assert.equal(a.reduce((n, p) => n + p.split(from).length - 1, 0), 1, 'one exact baseline phrase in ' + id);
+    assert.deepEqual(b, a.map(p => p.replace(from, to)), 'only the pinned copy edit in ' + id);
   } else assert.deepEqual(b, a, `factual narrative changed in #${id}`);
   paragraphCount += a.length;
   proseHashes[id] = digest(b.join('\n'));
@@ -453,7 +496,7 @@ for (const name of ['data/route-search-policy.json', 'data/search-manifest.json'
   assert.ok(read(name).includes(historyRoute), `${name} must register public historical article`);
   assert.ok(!read(name).includes('/_review/g3-history/'), 'review route may not leak');
 }
-const css = read('src/components/journal/journalEditorial.css') + read('src/components/journal/g3History.css');
+const css = read('src/components/journal/journalEditorial.css') + read('src/components/journal/g3History.css') + read('src/components/journal/editorial/newsCaptions.css');
 assert.ok(!css.includes('!important'), 'route-local cascade must not rely on important patches');
 
 let literalParagraphs = 0;
@@ -534,6 +577,41 @@ if (!process.argv.includes('--source-only')) {
         const id=href.split('#history-source-')[1];
         assert.ok(historySources.some(source=>source.id===id),'cross-route source must be in history registry');
         assert.ok(byId(parse(read('dist'+historyRoute+'index.html')),'history-source-'+id),'cross-route source must exist in built history');
+      }
+    }
+    if (route === '/journal/') {
+      const paths = nodes.filter(n => hasClass(n, 'news-reading-paths'));
+      assert.equal(paths.length, 1);
+      const targets = all(paths[0], n => n.tagName === 'a').map(n => attr(n,'href'));
+      assert.deepEqual(targets, [historyRoute+'#g3-catalogue-matrix', '/journal/dossiers/g3/#finance', '/journal/dossiers/g3/#wind-down']);
+      for (const href of targets) {
+        const [target, fragment] = href.split('#');
+        assert.equal(all(parse(read('dist'+target+'index.html')), n => attr(n,'id') === fragment).length, 1, href);
+      }
+    }
+    if (route === historyRoute) {
+      const segment = byId(doc, 'g3-record-2019');
+      assert.ok(segment, 'Piper section is addressable');
+      const discussion = byId(doc, 'g3-piper-philippians');
+      assert.ok(discussion && text(discussion).includes('Флп. 2:17'),
+        'scripture search must target the discussion even when the optional film is absent');
+      assert.doesNotMatch(html, /(?:youtube(?:-nocookie)?\.com|youtu\.be)\//i,
+        'No YouTube link, player, consent placeholder or policy exception in G3 history');
+      assert.equal(all(segment, n => n.tagName === 'iframe').length, 0, 'No remote player');
+      const videos = all(segment, n => n.tagName === 'video');
+      assert.ok(videos.length <= 1);
+      for (const video of videos) {
+        assert.equal(attr(video, 'preload'), 'none');
+        assert.equal(attr(video, 'autoplay'), undefined);
+        assert.notEqual(attr(video, 'controls'), undefined);
+        const [media] = all(video, n => n.tagName === 'source');
+        const [captions] = all(video, n => n.tagName === 'track');
+        assert.equal(attr(captions, 'srclang'), 'ru');
+        assert.notEqual(attr(captions, 'default'), undefined);
+        for (const url of [attr(media, 'src'), attr(video, 'poster'), attr(captions, 'src')]) {
+          assert.match(url, /^\/(?!\/)/, 'only local media assets');
+          assert.ok(fs.existsSync(path.join(root, 'dist', url)), 'missing local media: '+url);
+        }
       }
     }
     const covers = nodes.filter((node) => node.tagName === 'source' && attr(node, 'type') === 'image/avif');
@@ -805,12 +883,12 @@ const productionProbes = args.has('--probe-publication') ? probePublishedRoute()
 const report = { baseline, head: execFileSync('git', ['rev-parse','HEAD'], {cwd:root,encoding:'utf8'}).trim(),
   literalParagraphs, pagefind, productionProbes,
   note: 'Built Journal and G3 history publication contract; not a completed live GitHub Pages deployment',
-  dossierSourceSha256: digest(current), factualParagraphsUnchanged: paragraphCount, proseHashes,
+  dossierSourceSha256: digest(current), factualParagraphsChecked: paragraphCount, copyEditedSections: [...copyEdits.keys()], proseHashes,
   approvedClaims: claimIds.length, approvedSourceObjects: sources.length, historySourceLinks: historySources.length,
   historyApprovedClaims: history.approvedClaimIds.length, historyResearchHandoff: history.researchHandoffUrl, historyPublished: true, built };
 const outputDirectory = process.argv.find((arg) => arg.startsWith('--output='))?.slice('--output='.length) || 'reports/g3-editorial-local-20261118';
 const output = path.resolve(root, outputDirectory, 'contract.json');
 fs.mkdirSync(path.dirname(output), { recursive: true });
 fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
-console.log(`PASS: ${paragraphCount} crisis factual paragraphs unchanged; ${claimIds.length}/21 reader-visible crisis claim/source projection (Q020 withdrawal preserved; 16-ID historical handoff unchanged), 9 approved historical groups, ${historySources.length} historical sources; ${built.length} built routes.`);
+console.log(`PASS: ${paragraphCount} crisis factual paragraphs verified against the handoff and pinned edits; ${claimIds.length}/21 reader-visible crisis claim/source projection (Q020 withdrawal preserved; 16-ID historical handoff unchanged), 9 approved historical groups, ${historySources.length} historical sources; ${built.length} built routes.`);
 console.log(path.relative(root, output));

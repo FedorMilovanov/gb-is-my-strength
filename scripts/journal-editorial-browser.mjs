@@ -66,6 +66,7 @@ const witnessFiles = [
   ...['G3HistoricalPanorama.astro','G3ExpenseWaterfall.astro','G3EcosystemSpread.astro','finance-model.mjs','graphics.css'].map(name => 'src/components/journal/g3-graphics/'+name),
   'src/components/journal/journalDocumentMetadata.ts', 'src/pages/journal/index.astro', 'src/pages/journal/dossiers/g3/index.astro', 'src/pages/journal/dossiers/g3/history/index.astro',
   'src/components/journal/editorial/JournalCompactDocumentIndex.astro',
+  'src/components/journal/newsLanding.css', 'src/components/journal/editorial/NewsStoryCard.astro',
   'src/styles/editorial-edition.css',
   'src/components/article-pilots/_shared/MobileChromePage.astro',
   'src/components/reader-platform/ReaderPreferencesHead.astro',
@@ -220,6 +221,51 @@ const assertPublishedHistory = async (page, response) => {
   assert.equal(await page.locator('.g3g-history').count(),1);
   assert.equal(await page.locator('.g3g-history [data-journal-citation]').count(),18);
 };
+// A named side column can still collapse underneath the lead without overflowing.
+async function assertEditorialSpread(page, kind) {
+  const shape = await page.evaluate(kind => {
+    const box = s => document.querySelector(s).getBoundingClientRect().toJSON();
+    if (kind === 'journal') return {
+      split: matchMedia('(min-width: 851px)').matches,
+      lead: box('.journal-featured > .news-story-card'), aside: box('.news-side-column'),
+      links: [...document.querySelectorAll('.news-reading-paths a')].map(a => a.getBoundingClientRect().height),
+      recordings: [...document.querySelectorAll('.news-audio-index a')].map(a => [a.hash, a.getBoundingClientRect().height]),
+      ledger: [...document.querySelectorAll('.news-ledger tbody tr')].map(row => [...row.querySelectorAll('rect:nth-child(2)')].map(r => r.getBoundingClientRect().width)),
+    };
+    if (!matchMedia('(min-width: 1440px)').matches) return null;
+    const rail = box('.je-editorial-rail');
+    return kind === 'history' ? { rail, prose: box('#g3-meaning'), figure: box('.g3-matrix') } : {
+      rail, prose: box('#finance .prose'), figure: box('.g3g-finance'),
+      chart: box('.g3g-chart'), table: box('.g3g-finance-table'),
+      years: [...document.querySelectorAll('.g3g-institution-rail > li > time')].map(el => el.getBoundingClientRect().top),
+    };
+  }, kind);
+  if (!shape) return;
+  if (kind === 'journal') {
+    const { lead, aside, split, links } = shape;
+    assert.ok(split ? lead.right < aside.left && Math.abs(lead.top - aside.top) < 2 : lead.bottom <= aside.top,
+      'the analysis belongs beside the lead on desktop and below it on mobile');
+    assert.ok(links.length === 3 && links.every(height => height >= 44), 'three visible direct reading paths');
+    assert.deepEqual(shape.recordings.map(([hash]) => hash), ['#self-deception','#g3-record-2018','#g3-record-2019']);
+    assert.ok(shape.recordings.every(([,height]) => height >= 44), 'recording links have touch targets');
+    assert.equal(shape.ledger.length, 4);
+    for (const [i, bars] of shape.ledger.entries()) {
+      assert.equal(bars.length, 2);
+      assert.ok(bars.every(value => value > 0) && (i === 0 ? bars[0] > bars[1] : bars[0] < bars[1]), '2022 surplus followed by deficits');
+    }
+  } else {
+    const { rail, prose, figure } = shape;
+    assert.ok(prose.width <= 741 && figure.width > prose.width * 1.25 && figure.right <= rail.left - 16,
+      'the visual must expand without widening prose or overlapping the sticky contents');
+    if (kind === 'dossier') {
+      assert.ok(shape.chart.width > 0 && shape.chart.right < shape.table.left && shape.table.right <= figure.right + 1);
+      assert.equal(shape.years.length, 4);
+      assert.ok(Math.max(...shape.years) - Math.min(...shape.years) < 2, 'four stops on one horizontal timeline');
+    }
+  }
+  return shape;
+}
+
 const assertAdoptedFinance = async (page) => {
   const annual=page.locator('.g3-annual-finance[data-publication-claims="G3-PUB-017"]');
   assert.equal(await annual.count(),1);
@@ -807,6 +853,21 @@ async function g44RouteWitness(page, js, name, controlOnly=false) {
       if(step)step.settled=await trace();
     }
     if(!controlOnly){
+      // Check the boundary as well as the seven citations. WebKit skips
+      // ordinary external links with its default keyboard preferences.
+      const films=page.locator('#g3-record-2018 a[href], #g3-record-2019 a[href]');
+      assert.deepEqual(await films.evaluateAll(items=>items.map(a=>[a.closest('aside').id,a.getAttribute('tabindex')])),
+        [['g3-record-2018','0'],['g3-record-2019','0']]);
+      // A citation can go to the publisher, but playback must remain local.
+      const story = page.locator('#g3-record-2019');
+      assert.equal(await story.locator('iframe, a[href*="youtu.be"], a[href*="youtube"]').count(), 0);
+      assert.ok(await story.locator('audio[src], video[src], source[src], track[src]').evaluateAll(nodes =>
+        nodes.every(n => new URL(n.src).origin === location.origin)), 'G3 media must be served by the site');
+      await page.keyboard.press('Tab');
+      assert.ok(await films.first().evaluate(a=>a===document.activeElement&&a.matches(':focus-visible')),
+        'Tab after the final 2018 citation must reach the film');
+      await page.keyboard.press('Shift+Tab');
+      await focusState(ids.at(-1));
       for(const id of ids.slice(0,-1).reverse()){
         await page.keyboard.press('Shift+Tab');result.backward.push(await focusState(id));
       }
@@ -1383,6 +1444,7 @@ try {
       if (route.kind === 'history') await assertPublishedHistory(page, response);
       else if (route.kind === 'dossier') await assertAdoptedFinance(page);
       item.layout = await inspect(page);
+      item.spread = await assertEditorialSpread(page, route.kind);
       await shot(page, `${route.kind}-${width}-${theme}`);
       assert.equal(item.layout.documentOverflow, 0);
       assert.deepEqual(item.layout.overflow, [], 'visible elements must fit; root overflow:clip alone is not a pass');
@@ -1746,6 +1808,7 @@ try {
           paper: getComputedStyle(el).getPropertyValue('--je-paper').trim() }));
         try {
           await ready(page, route.url);
+          item.spread = await assertEditorialSpread(page, route.kind);
           // Reuse one existing short-desktop case per engine. Measure the
           // 540px finance table at normal and doubled root text before keyboard QA.
           if (route.kind === 'dossier' && javaScriptEnabled && theme === 'light' &&

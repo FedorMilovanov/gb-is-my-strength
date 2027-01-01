@@ -1,0 +1,167 @@
+---
+import './newsCaptions.css';
+import players from '@/data/journal/sermonPlayers.json';
+
+interface Props {
+  source: string;
+  id: string;
+  event: string;
+  title: string;
+  duration: string;
+  passage: string;
+  note?: string;
+}
+const { source, id, event, title, duration, passage, note } = Astro.props;
+const recording = new Map(Object.entries(players)).get(source);
+if (!recording) throw new Error('Review recording and allowed player before use: ' + id);
+const {player,stream,subject,cues} = recording;
+const stamp = (n: number) => new Date(Math.floor(n)*1000).toISOString().slice(n>=3600?11:14,19).replace(/^0(?=\d:)/,'');
+const first=Number(cues[0][0]), last=Number(cues[cues.length-1][1]);
+---
+<aside class="news-recording" id={id} tabindex="-1" aria-labelledby={id+'-title'} data-reader-exclude>
+  <div class="recording-meta"><span>{event}</span><span>{passage}</span></div>
+  <strong id={id+'-title'}>{subject}</strong>
+  <div class="recording-range">Отрывок из проповеди «{title}» · {stamp(first)}–{stamp(last)}</div>
+  <div class="recording-actions">
+    <button type="button" class="clip-primary" data-clip={JSON.stringify(cues)} data-media={stream}
+      hidden aria-expanded="false" aria-controls={id+'-screen'} aria-describedby={id+'-privacy'}>
+      <svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 20 20" fill="currentColor">
+        <path class="open-player" d="M4 2l13 8L4 18Z"/>
+        <path class="close-player" d="M4 4l12 12M4 16L16 4" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <span class="open-player">С русскими субтитрами</span><span class="close-player">Закрыть отрывок</span>
+      <span class="clip-time">{stamp(Math.round(last-first))}</span>
+    </button>
+    <button type="button" data-full hidden aria-expanded="false" aria-controls={id+'-screen'} aria-describedby={id+'-privacy'}>
+      <span class="open-player">Полная запись · EN · {duration}</span>
+      <span class="close-player">Закрыть запись</span>
+    </button>
+  </div>
+  <div class="recording-screen" id={id+'-screen'} hidden></div>
+  <small id={id+'-privacy'} hidden>Видео с SermonAudio загружается по нажатию. Звук на английском.</small>
+  <details class="recording-transcript">
+    <summary>Прочитать перевод отрывка</summary>
+    <div class="recording-lines">
+      {cues.map(([start,,text],index)=>(
+        <div>
+          <button type="button" disabled data-cue={index} aria-controls={id+'-screen'}
+            aria-label={'Смотреть с '+stamp(Number(start))} aria-describedby={id+'-line-'+index}>
+            <time>{stamp(Number(start))}</time>
+          </button>
+          <span id={id+'-line-'+index}>{String(text).replace(/\n/g,' ')}</span>
+        </div>
+      ))}
+    </div>
+  </details>
+  <div class="recording-more">
+    <a href={source} rel="noreferrer noopener" aria-label={'Открыть на SermonAudio — '+title}>Открыть на SermonAudio ↗</a>
+    {note && <span>{note}</span>}
+  </div>
+  <div class="recording-auto" hidden>
+    <button type="button" data-auto aria-expanded="false" aria-controls={id+'-screen'} aria-describedby={id+'-auto-note'}>
+      <span class="open-player">Вся проповедь с автопереводом</span>
+      <span class="close-player">Закрыть автоперевод</span>
+    </button>
+    <span id={id+'-auto-note'}>Браузер переводит речь по английским субтитрам. Возможны ошибки. При первом запуске может понадобиться загрузка языкового пакета.</span>
+  </div>
+  <template data-iframe>
+    <iframe title={title+' · '+event} src={player} allow="fullscreen; picture-in-picture"
+      referrerpolicy="no-referrer" allowfullscreen></iframe>
+  </template>
+  <template data-film>
+    <div class="clip-canvas">
+      <video playsinline preload="none" aria-label={subject+' · '+event} disablepictureinpicture></video>
+      <div class="clip-caption" lang="ru" aria-hidden="true"></div>
+      <div class="clip-message" role="status">Загрузка…</div>
+    </div>
+    <div class="clip-controls">
+      <button type="button" data-toggle aria-label="Воспроизвести">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="clip-play" d="M6 3l14 9L6 21Z"/><path class="clip-pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+      </button>
+      <output aria-live="off"></output>
+      <input type="range" min="0" step="0.1" value="0" aria-label="Перемотка видео"/>
+      <button type="button" data-sound aria-label="Выключить звук" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="clip-loud" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="clip-silent" d="m15 9 6 6m0-6-6 6"/></svg>
+      </button>
+      <button type="button" data-cc aria-label="Русские субтитры" aria-pressed="true"><span>RU</span></button>
+      <button type="button" data-wide aria-label="На весь экран">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+      </button>
+    </div>
+    <div class="clip-notice" role="status"></div>
+  </template>
+</aside>
+<script>
+  import './newsPlayback';
+</script>
+<style>
+.news-recording{
+  margin:1.75rem 0; padding:1.25rem 0 .95rem;display:grid;gap:.62rem;
+  border-block:1px solid var(--border);min-width:0;grid-template-columns:minmax(0,1fr);
+  font:1rem/1.48 var(--f-ui,system-ui,sans-serif);scroll-margin-block:5.5rem;color:var(--text);text-align:start;
+}
+.news-recording > *{min-width:0}
+.recording-meta,.recording-actions,.recording-more{display:flex;flex-wrap:wrap;gap:.25rem .95rem;align-items:center}
+.recording-meta{justify-content:space-between;color:var(--accent);font-size:.86rem;font-weight:650}
+.news-recording > strong{font:600 1.52rem/1.23 var(--font-serif,Lora,Georgia,serif);text-wrap:balance}
+.recording-range{font-size:.94rem;font-variant-numeric:tabular-nums}
+.recording-actions button,.recording-auto button,.recording-transcript summary,.recording-more a{
+  display:inline-flex;align-items:center;gap:.42rem;min-height:44px;
+  font:600 .92rem/1.38 var(--f-ui,system-ui,sans-serif);cursor:pointer;max-width:100%;
+  border:0;background:transparent;color:var(--accent);padding:0;text-align:start
+}
+.recording-actions .clip-primary{padding:.68rem .83rem;border-radius:6px;color:var(--bg);background:var(--accent)}
+.clip-primary svg{flex-shrink:0}
+.clip-time{font-size:.85em;font-variant-numeric:tabular-nums;border-inline-start:1px solid currentColor;padding-inline-start:.5rem}
+.news-recording :is(a,button,summary,input):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.news-recording [hidden], [aria-expanded=false] .close-player, [aria-expanded=true] .open-player{display:none!important}
+.news-recording small,.recording-more,.recording-auto{color:var(--muted);font:400 .84rem/1.46 var(--f-ui,system-ui,sans-serif)}
+.recording-auto{display:grid;justify-items:start}
+.recording-transcript summary{display:flex;list-style:none}
+.recording-transcript summary::-webkit-details-marker{display:none}
+.recording-transcript summary:before{content:"＋";font-size:1.15rem}
+.recording-transcript[open] summary:before{content:"−"}
+.recording-lines{display:grid;gap:.2rem;padding:.6rem 0 1rem}
+.recording-lines>div{display:grid;grid-template-columns:max(4.7em,76px) minmax(0,1fr);gap:.45em;align-items:baseline;border-inline-start:3px solid transparent;padding-inline:.35rem}
+.recording-lines button{background:none;border:0;text-align:start;padding:0;min-height:44px;font:inherit;color:var(--accent);cursor:pointer}
+.recording-lines time{font-size:.85em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.recording-lines button:enabled time{text-decoration:underline;text-underline-offset:.2em}
+.recording-lines button:disabled{opacity:1;cursor:default}
+.recording-lines span{padding-block:.42rem;overflow-wrap:anywhere}
+.recording-lines>div:has([aria-current=time]),.recording-lines>div:has(button:enabled:is(:hover,:focus-visible)){
+  border-inline-start-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)
+}
+.recording-lines [aria-current=time]{font-weight:700}
+.recording-more{border-top:1px solid var(--border);padding-top:.25rem}
+.recording-more a{font-size:.84rem;text-underline-offset:.2em}
+.recording-screen{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;container-type:inline-size;background:#08121c;color:white;width:100%;border-radius:8px;overflow:hidden;scroll-margin-block:5rem}
+.recording-screen :global(iframe),.clip-canvas{display:block;width:100%;aspect-ratio:16/9;border:0;margin:0}
+.clip-canvas{position:relative;max-height:calc(100dvh - 100px);background:#040b11;overflow:hidden}
+.clip-canvas video{display:block;width:100%;height:100%;object-fit:contain;cursor:pointer;margin:0}
+.clip-caption:empty,.clip-message:empty,.clip-notice:empty{display:none}
+.clip-message{position:absolute;pointer-events:none;text-align:center;inset:0;color:white;display:grid;place-items:center;padding:1rem;background:#08121ce0;font:500 1rem/1.4 system-ui}
+.clip-controls{display:flex;align-items:center;padding:0 5px;flex-wrap:wrap;min-height:46px;color:white}
+.clip-controls button{flex:0 0 44px;display:grid;place-items:center;color:white;background:none;border:0;height:44px;padding:0;cursor:pointer}
+.clip-controls button:hover{background:#1d3448}
+.clip-controls svg{width:20px;height:20px}
+.clip-controls button:focus-visible,.clip-controls input:focus-visible{outline:2px solid #ace0ff;outline-offset:-3px}
+.clip-controls [data-playing=true] .clip-play,.clip-controls [data-playing=false] .clip-pause,.clip-controls [aria-pressed=true] .clip-silent,.clip-controls [aria-pressed=false] .clip-loud{display:none}
+.clip-controls output{font:500 13px/1.1 system-ui;font-variant-numeric:tabular-nums}
+.clip-controls input{flex:1;min-width:40px;height:28px;accent-color:#a4d8fa;cursor:pointer;margin:0 12px}
+.clip-controls [data-cc] span{font:700 12px/1.25 system-ui;border-radius:4px;padding:2px 4px;border:1px solid #93b4c8;color:#bcd3de}
+.clip-controls [data-cc][aria-pressed=true] span{color:#102b41;background:#bae5fa}
+.clip-notice{padding:.6rem 1rem;color:#d4e4ee;font:500 .9rem/1.35 system-ui}
+.recording-screen:fullscreen{height:100%;border-radius:0}
+.recording-screen:fullscreen .clip-canvas{height:calc(100dvh - 54px);max-height:none;aspect-ratio:auto}
+@container(max-width:440px){
+  .clip-controls input{order:-1;flex:0 0 calc(100% - 16px);margin:0 8px}
+  .clip-controls output{margin-right:auto;font-size:12px}
+  .clip-controls{padding:0}
+}
+@media print{
+  .recording-lines button{min-height:0}
+  .recording-lines button:enabled time{text-decoration:none}
+  .news-recording{break-inside:avoid;display:block}
+  .news-recording :is(.recording-actions,small,.recording-screen,.recording-auto){display:none!important}
+}
+</style>

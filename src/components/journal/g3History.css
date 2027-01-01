@@ -1,3 +1,4 @@
+@import './editorial/newsCaptions.css';
 /* Published G3 historical article: inherits Journal typography and theme owners. */
 .journal-edition .je-history-chapter { margin: 0; }
 .journal-edition .je-history-heading { margin-bottom: 28px; }
@@ -86,4 +87,39 @@
   .journal-edition .je-history-article #g3-epilogue { break-inside: avoid; }
   .journal-edition .je-history-article #g3-epilogue > :is(.module-label, h2, .prose, .je-next-story) { break-inside: avoid; }
   .journal-edition .je-history-article .dossier-footer { break-inside: avoid; }
+}
+
+.journal-edition .news-record {
+  display:grid; gap:.55rem; margin:1.6rem 0; padding:1.3rem 0;
+  border-block:1px solid var(--je-rule);
+  color:var(--je-ink); font:1.08rem/1.55 var(--je-body);
+  scroll-margin-top:100px;
+}
+.journal-edition .news-record span { color:var(--je-gold); font:600 .875rem/1.45 var(--je-ui); }
+.journal-edition .news-record strong { font:600 1.65rem/1.25 var(--je-serif); text-wrap:balance; }
+.journal-edition .news-record a { display:flex; align-items:center; min-height:44px; font:600 1rem/1.45 var(--je-ui); text-underline-offset:.2em; }
+.journal-edition .g3-excerpt { container-type: inline-size; min-width: 0; margin: .6rem 0 0; }
+.journal-edition .g3-excerpt video {
+  display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: 16/9;
+  background: #101923; border-radius: 3px;
+}
+.journal-edition .g3-excerpt figcaption { margin-top: .5rem; color: var(--je-muted); font: .9rem/1.45 var(--je-ui); }
+@media print {
+  .journal-edition .g3-excerpt { display: none; }
+}
+@media print {
+  /* A year containing a film and its printed URL can exceed a Letter page.
+     Let the narrative flow between paragraphs, keeping its opening and the
+     recording together as separate units. Grid rows otherwise move as a unit. */
+  .journal-edition .je-history-year:has(.news-record) { display: block; break-inside: auto; }
+  .journal-edition .je-history-year:has(.news-record) .je-history-year-mark {
+    flex-direction: row; align-items: baseline; margin-bottom: 10px; break-after: avoid;
+  }
+  .journal-edition .news-record {
+    display: block; break-inside: avoid; margin: 12pt 0; padding: 8pt 0;
+    font-size: 11pt; line-height: 1.45;
+  }
+  .journal-edition .news-record :is(span, strong, a) { display: block; }
+  .journal-edition .news-record strong { margin: 4pt 0; font-size: 15pt; }
+  .journal-edition .news-record a { min-height: 0; margin-top: 5pt; font-size: 10pt; overflow-wrap: anywhere; }
 }

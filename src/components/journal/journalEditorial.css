@@ -63,6 +63,8 @@ body[data-journal-surface] > a.skip-link { color: var(--color-canvas); }
 .journal-edition .journal-feature-grid--text-first > .je-editorial-rail { grid-row: 1 / span 2; }
 .journal-edition .journal-feature-grid--text-first > .journal-story-column { grid-row: 2; }
 .journal-edition .journal-opening-column > .reader-framing { margin: 24px 0 0; }
+.journal-edition .reader-framing a { color: var(--je-ink); text-underline-offset: .2em; text-decoration: underline; }
+.journal-edition .reader-framing a:focus-visible { outline: 2px solid var(--je-gold); outline-offset: 3px; }
 .journal-edition .je-contents-jump { display: none; }
 .journal-edition .je-contents > .je-contents-return { display: none; }
 .journal-edition .je-contents { border-top: 2px solid var(--je-gold); background: var(--je-paper); }
@@ -229,20 +231,11 @@ body[data-journal-surface] > a.skip-link { color: var(--color-canvas); }
   /* Native focus in a short viewport must reveal the *painted* 7px focus
      outline, including the inline reference links at the very end. Reserve
      physical scrolling room instead of forcing document/root scroll. */
-  .journal-edition .je-editorial-rail__scrollport { max-height: calc(100svh - 2 * var(--je-rail-clearance) - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overflow-anchor: none; padding: 8px 8px 26px; margin-inline: -8px; scroll-padding-block: 18px; }
-  /* A symmetric scroll-margin regressed native Chromium Tab on both routes:
-     it moved the article even when the focused link was already on-screen.
-     Reserve below the focused link without changing the root's top alignment. */
-  .journal-edition .je-editorial-rail__scrollport :is(summary, a[href]) { scroll-margin-block-end: 16px; }
-  /* Native Chromium at 1440x390/480: a 16px scroll margin moves root
-     scrollY by 6px on summary.focus() even before the first Tab.
-     Keep focus within the nested scrollport without moving the reader. */
-  .journal-edition .journal-dossier-shell:not(.je-history-article) .je-editorial-rail__scrollport :is(summary, a[href]) { scroll-margin-block-start: 0; }
-  /* History: keep the Firefox start clearance but provide physical room for
-     that margin. The previous 8px padding + 2px disclosure border let native
-     Chromium/WebKit summary focus move the root when the margin was 12px. */
-  .journal-edition .je-history-article .je-editorial-rail__scrollport { padding-block-start: 14px; }
-  .journal-edition .je-history-article .je-editorial-rail__scrollport :is(summary, a[href]) { scroll-margin-block-start: 12px; }
+  .journal-edition .je-editorial-rail__scrollport { max-height: calc(100svh - 2 * var(--je-rail-clearance) - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overflow-anchor: none; padding: 14px 8px 26px; margin-inline: -8px; scroll-padding-block: 18px; }
+  /* Reserve physical space above the first summary on both routes. A
+     focus margin alone can move the page in Chromium. With no start
+     margin Firefox can clip the summary when Shift+Tab returns to it. */
+  .journal-edition .je-editorial-rail__scrollport :is(summary, a[href]) { scroll-margin-block: 12px 16px; }
   /* A clear 3px focus outline fits short-window scroll edges better than a
      detached 3px+4px ring; unlike clipping, this remains fully painted. */
   .journal-edition .je-editorial-rail__scrollport :is(summary, a[href]):focus-visible { outline-offset: 0; }
@@ -366,7 +359,7 @@ body[data-journal-surface] > a.skip-link { color: var(--color-canvas); }
      within the full text measure when the reader enlarges the text. */
   .journal-edition .journal-lead-phrase { display: inline-block; max-inline-size: 100%; }
 }
-/* The history route explicitly admits two feature chapters. Prose remains
+/* Only explicitly marked graphics can use the wider tracks. Prose remains
    the default measure; the TOC owns a separate grid track at every width. */
 @media screen and (min-width: 1440px) {
   .journal-edition .journal-dossier-shell:has(> [data-editorial-layout="wide"]) {
@@ -379,15 +372,16 @@ body[data-journal-surface] > a.skip-link { color: var(--color-canvas); }
     max-width: none; grid-template-columns: minmax(0, 1fr) clamp(220px, 13vw, 248px);
     column-gap: clamp(32px, 2.1vw, 40px);
   }
-  .journal-edition [data-editorial-layout="wide"] > .journal-story-column {
+  .journal-edition [data-editorial-layout="wide"] > :is(.journal-story-column, .journal-opening-column) {
     --je-prose-measure: 740px; --je-wide-measure: 1000px; --je-feature-measure: 1500px;
   }
-  .journal-edition [data-editorial-layout="wide"] > .journal-story-column > .module {
+  .journal-edition [data-editorial-layout="wide"] > .journal-opening-column,
+  .journal-edition [data-editorial-layout="wide"] > .journal-story-column > :is(.module, .research-disclosure) {
     width: 100%; max-width: var(--je-prose-measure);
   }
   .journal-edition [data-editorial-layout="wide"] > .journal-story-column > [data-editorial-measure="wide"] { max-width: var(--je-wide-measure); }
   .journal-edition [data-editorial-layout="wide"] > .journal-story-column > [data-editorial-measure="feature"] { max-width: var(--je-feature-measure); }
-  .journal-edition [data-editorial-layout="wide"] [data-editorial-measure="feature"] > :is(.je-history-heading, .je-history-origin, .prose),
+  .journal-edition [data-editorial-layout="wide"] [data-editorial-measure="feature"] > :is(.je-history-heading, .je-history-origin, .module-label, .prose),
   .journal-edition [data-editorial-layout="wide"] [data-editorial-measure="feature"] > .je-history-text > p {
     max-width: var(--je-prose-measure);
   }

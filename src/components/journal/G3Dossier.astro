@@ -186,11 +186,11 @@ const sourceReaderView = (entry: G3SourceBibliographyEntry) => {
     readingTime={G3_PRODUCT_METADATA.readingTimeMinutes} narration
     publishedAt={G3_PRODUCT_METADATA.publishedAt} modifiedAt={G3_PRODUCT_METADATA.modifiedAt}
   >
-    <p>Отставка основателя, попытка обновления и новый конфликт.
-      Что документы говорят о руководстве, финансах и завершении работы служения —
-      и где заканчиваются доказательства.</p>
+    <p>В мае 2025 года совет G3 принял отставку Джоша Бьюса и отменил национальную конференцию.
+      Издательство и платформа G3+ должны были продолжить работу.
+      Как G3 дошла от отмены одной конференции до объявления о сворачивании работы в августе 2026 года?</p>
   </JournalArticleHeader>
-  <div class="journal-feature-grid journal-feature-grid--text-first">
+  <div class="journal-feature-grid journal-feature-grid--text-first" data-editorial-layout="wide">
     <div class="journal-opening-column">
   <section id="overview" class="module intro-module" tabindex="-1">
     <div class="module-label je-opening-label">
@@ -237,10 +237,10 @@ const sourceReaderView = (entry: G3SourceBibliographyEntry) => {
     </div>
   </section>
 
-      <p class="reader-framing">Здесь мы восстанавливаем события, а не выносим приговор людям.
-        Заявление стороны, финансовая форма и юридическое решение — разные свидетельства.
-        Документальная база ограничена срезом 9 сентября 2026 года; позднейшие изменения
-        требуют отдельной проверки.</p>
+      <p class="reader-framing">В <a href="#buice">заявлении совета</a> названа дата отставки.
+        По <a href="#finance">налоговым декларациям</a> можно проследить, на что G3 тратила деньги.
+        А <a href="#wind-down">запись в реестре</a> показывает, какой статус имела организация в день проверки.
+        В досье учтены сведения по 9 сентября 2026 года.</p>
     </div>
     <JournalEditorialRail label="Содержание документального досье G3">
       <JournalContents entries={contents} summaryId="journal-g3-toc" initialCompactClosed returnHref="#overview" />
@@ -262,7 +262,7 @@ const sourceReaderView = (entry: G3SourceBibliographyEntry) => {
       </li>
       <li>
         <time datetime="2025-05-08">8–12 мая 2025</time>
-        <div><h3>Кризис Джоша Бьюса</h3><p>По заявлению G3, отставка Buice с поста президента была принята 8 мая; 12 мая организация публично рассказала об анонимных интернет-аккаунтах руководителя, разговоре с ним, признании и отставке. Конференция 2025 года была отменена.</p><a id="cite-timeline-G3-S008" data-journal-citation class="claim-ref" href="#src-G3-S008" data-publication-claims="G3-PUB-005 G3-PUB-006">Заявление G3, 12 мая 2025 года</a></div>
+        <div><h3>Кризис Джоша Бьюса</h3><p>По заявлению G3, отставка Бьюса с поста президента была принята 8 мая; 12 мая организация публично рассказала об анонимных интернет-аккаунтах руководителя, разговоре с ним, признании и отставке. Конференция 2025 года была отменена.</p><a id="cite-timeline-G3-S008" data-journal-citation class="claim-ref" href="#src-G3-S008" data-publication-claims="G3-PUB-005 G3-PUB-006">Заявление G3, 12 мая 2025 года</a></div>
       </li>
       <li>
         <time datetime="2025-07-09">9 июля 2025</time>
@@ -283,7 +283,7 @@ const sourceReaderView = (entry: G3SourceBibliographyEntry) => {
     </ol>
   </section>
 
-  <section id="finance" class="module" tabindex="-1">
+  <section id="finance" class="module" data-editorial-measure="feature" tabindex="-1">
     <div class="module-label">03 · Финансы</div>
     <div class="prose">
       <h2>Что изменилось в расходах G3</h2>
@@ -324,7 +324,7 @@ const sourceReaderView = (entry: G3SourceBibliographyEntry) => {
   <section id="governance" class="module" tabindex="-1">
     <div class="module-label">04 · Управление</div>
     <div class="prose">
-      <h2>Почему важны люди, входившие в руководство</h2>
+      <h2>Как руководство G3 было связано с церковью Pray’s Mill</h2>
       <p>
         Перед событиями 2026 года G3 и баптистская церковь Pray’s Mill были тесно
         связаны через конкретных служителей: некоторые пасторы одновременно преподавали
@@ -403,10 +403,10 @@ const sourceReaderView = (entry: G3SourceBibliographyEntry) => {
     </div>
   </section>
 
-  <section id="wind-down" class="module" tabindex="-1">
+  <section id="wind-down" class="module" data-editorial-measure="feature" tabindex="-1">
     <div class="module-label">07 · Что завершилось</div>
     <div class="prose">
-      <h2>Что означает объявление о завершении деятельности G3</h2>
+      <h2>Что стало с конференцией, церковной сетью и правами на книги</h2>
       <p>
         После кризиса 2026 года было объявлено о завершении церковной сети G3 Church Network
         и сворачивании более широкой деятельности организации. Отдельно на сайте
@@ -469,9 +469,9 @@ const sourceReaderView = (entry: G3SourceBibliographyEntry) => {
       <p>
         Для финансовых выводов использованы налоговые формы американской
         некоммерческой организации, а для юридического статуса —
-        запись реестра штата Джорджия на конкретную дату. Это позволяют
-        проверять числа и формальный статус, но не являются самостоятельными
-        выводами о преступлении или чьих-либо мотивах.
+        запись реестра штата Джорджия на конкретную дату. По этим документам можно проверить
+        суммы и статус организации на указанную дату. Сами по себе они не доказывают
+        совершения преступления и не раскрывают ничьих мотивов.
       </p>
       <p>
         Даты смены руководства и отмены конференций сверены с официальными
@@ -492,8 +492,9 @@ const sourceReaderView = (entry: G3SourceBibliographyEntry) => {
     <details class="research-disclosure">
       <summary>Об источниках и границах доказательств</summary>
       <p>
-        Досье опирается на перечисленные ниже источники; ограничения документов
-        и свидетельств оговорены в тексте.
+        Если несколько изданий перепечатали одно письмо, перед нами по-прежнему одно свидетельство.
+        Сравнение перепечаток помогает проверить формулировку. Для проверки самого события
+        нужны и другие свидетельства.
       </p>
     </details>
 
@@ -502,8 +503,8 @@ const sourceReaderView = (entry: G3SourceBibliographyEntry) => {
     <div class="prose">
       <h2>Источники и материалы для проверки</h2>
       <p>
-        Официальные записи, налоговые формы, сообщения организаций и архивные материалы.
-        Сведения о документе и доступные ссылки раскрываются по нажатию.
+        Откройте «Локатор и доступ», чтобы найти нужное место в документе и доступные копии.
+        Под каждой записью есть ссылка для возврата к тексту.
       </p>
       <ol class="bibliography-list">
         {G3_SOURCE_BIBLIOGRAPHY.map((entry) => {

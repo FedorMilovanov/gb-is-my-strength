@@ -95,6 +95,31 @@
   }
   return indexes.map(index=>({...groups[index],sourceIndex:index}));
  }
+ // Respect an explicitly authored, ordered article outline. A partial or
+ // stale outline falls back as a whole, so no heading silently disappears.
+ function authoredGroups(root,anchors,kind){
+  const nav=root.querySelector('nav[data-reader-outline="authored"]');
+  if(!nav)return null;
+  const starts=[];
+  for(const link of nav.querySelectorAll('a[href]')){
+   const href=link.getAttribute('href');
+   if(!href.startsWith('#'))return null;
+   const id=href.slice(1);
+   const target=root.ownerDocument.getElementById(id);
+   if(!target||!root.contains(target))return null;
+   const headingId=target.matches('section[aria-labelledby]')?target.getAttribute('aria-labelledby'):id;
+   const start=anchors.findIndex(h=>h.id===headingId);
+   const title=normalize(link.textContent);
+   if(!title||start<0||start<=(starts.at(-1)?.start??-1))return null;
+   starts.push({id,title,start});
+  }
+  if(!starts.length||starts[0].start!==0)return null;
+  return starts.map(({id,title,start},i)=>{
+   const items=anchors.slice(start,starts[i+1]?.start);
+   items[0]={...items[0],id,label:title};
+   return {id,title,items,kind,numeral:String(i+1),grouped:false,primaryIds:[id]};
+  });
+ }
  function getContent(doc,root){
   const refUses=[...root.querySelectorAll('button.bref[data-ref]')].map(x=>normalize(x.dataset.ref)).filter(Boolean);
   const refs=[...new Set(refUses)];
@@ -105,7 +130,8 @@
     .map(h=>entry(h));
   const path=doc.location?.pathname||'';
   const kind=inferKind(doc,path,anchors);
-  const groups=(/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/.test(path)?hermeneuticsGroups(anchors):null)
+  const authored=authoredGroups(root,anchors,kind);
+  const groups=authored||(/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/.test(path)?hermeneuticsGroups(anchors):null)
    ||buildGroups(anchors,kind);
   const articleLinks=[...root.querySelectorAll('a[href]')].filter(a=>a.closest('.series-nav,.book-chapter-nav,.related-series,[data-reader-series]'));
   const relations=articleLinks.map(a=>({href:a.getAttribute('href'),title:normalize(a.textContent)}))
@@ -140,7 +166,7 @@
     figures:figures.length,captionedFigures:captionedFigures.length,uncaptionedFigures:figures.length-captionedFigures.length,
     images:imgs.length,imagesWithAlt:imageWithAlt.length,tables:embeddedTables,blockquotes:directQuotes,
     hLevels:hLevelCounts},
-   groups,compactOutline:compactNodes(groups),appendices:sourceSections,refs:refs.slice(0,200),relations,
+   groups,compactOutline:compactNodes(groups),appendices:authored?[]:sourceSections,refs:refs.slice(0,200),relations,
    recommendedWindows: [
      {id:'context',show:true,label:'У этого абзаца'},
      {id:'section',show:groups.length>0,label:'В этом разделе'},
