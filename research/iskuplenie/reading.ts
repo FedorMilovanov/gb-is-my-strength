@@ -38,12 +38,27 @@ function prepareTable(table: Element) {
   }
 }
 
+// Keep the manuscript number in the heading, including in its accessible
+// name and in copied text. The generated id and the TOC stay unchanged.
+function markSectionNumber(h:Element) {
+  const first = h.childNodes[0];
+  if (first?.nodeName !== '#text' || !('value' in first)) return;
+  const number = first.value.match(/^\d+\.(?=\s)/)?.[0];
+  if (!number) return;
+  const mark = elements(parseFragment('<span class="at-section-number"></span>'))[0];
+  mark.childNodes.push({nodeName:'#text', value:number, parentNode:mark});
+  mark.parentNode=h;
+  first.value=first.value.slice(number.length);
+  h.childNodes.unshift(mark);
+}
+
 export function prepareReading(code:string, paths:ReadonlyMap<string,string>, filename:string) {
   const document = parseFragment(code);
   const links: {heading:string, url:string}[] = [];
   let heading = '';
   function walk(node:Element) {
     if (['h2','h3'].includes(node.tagName)) heading = attr(node,'id')?.value ?? '';
+    if (node.tagName==='h2') markSectionNumber(node);
     if (node.tagName==='table') prepareTable(node);
     const href = attr(node,'href');
     if (node.tagName==='a' && href) {

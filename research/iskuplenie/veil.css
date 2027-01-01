@@ -143,8 +143,44 @@ html.dark body[data-series-theme="veil"] .gbs-theme-corner :is(.gb-icon,.gb-them
 [data-series-theme="veil"] #article-content table { width:100%; max-width:100%; border-collapse:collapse; }
 [data-series-theme="veil"] #article-content :is(th,td) { text-align:left; vertical-align:top; padding:.7em; }
 [data-series-theme="veil"] #article-content a { text-decoration:underline; text-underline-offset:.2em; }
-.at-neighbours { margin:2em auto; padding:1.2em 0; border-block:1px solid var(--at-rule); display:flex; flex-wrap:wrap; gap:1em; justify-content:space-between; }
-.at-neighbours a { padding: .6em 0; }
+/* Number and rule belong to the book. Reader owns type size and measures. */
+[data-series-theme="veil"] #article-content h2 .at-section-number {
+  color:var(--at-wine);
+  font-variant-numeric:lining-nums;
+  font-weight:500;
+  margin-inline-end:.12em;
+}
+[data-series-theme="veil"] #article-content h2:not(:first-child) {
+  border-block-start:1px solid var(--at-rule);
+  padding-block-start:.9em;
+}
+[data-series-theme="veil"] #article-content h3 { color:var(--at-wine); }
+[data-series-theme="veil"] #article-content blockquote {
+  border-inline-start:.15em solid var(--at-wine);
+  padding-inline-start:1.1em;
+  color:var(--at-ink);
+}
+[data-series-theme="veil"] #main-content a:focus-visible {
+  outline:2px solid currentColor;
+  outline-offset:3px;
+}
+.at-neighbours {
+  margin:2em auto; padding:1em 0; border-block:1px solid var(--at-rule);
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1em;
+}
+[data-series-theme="veil"] .at-neighbours a {
+  padding:.6em 0; color:var(--at-ink); overflow-wrap:anywhere; text-decoration:none;
+}
+.at-neighbours a:last-child { text-align:end; }
+.at-neighbours span {
+  display:block; font:600 12px/1.5 Inter,sans-serif; text-transform:uppercase;
+  letter-spacing:.09em; color:var(--at-wine); margin-bottom:.3em;
+}
+.at-neighbours a:is(:hover,:focus-visible) span { text-decoration:underline; text-underline-offset:.25em; }
+@media (max-width:480px) {
+  .at-neighbours { grid-template-columns:1fr; gap:.3em; }
+  .at-neighbours a:last-child { text-align:start; }
+}
 @media (max-width:760px) {
   .at-focus,.at-group { display:block; }
   .at-group ol { margin-top:24px; }

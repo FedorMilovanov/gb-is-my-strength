@@ -62,8 +62,14 @@ const next = chapters[index+1], previous = chapters[index-1];
           <a href={prompt.href}>{prompt.target} <span aria-hidden="true">↑</span></a>
         </aside>
         <nav class="at-neighbours" aria-label="Продолжение чтения">
-          <a href={previous?.href ?? '/'}>← {previous ? 'Глава '+previous.roman : 'К оглавлению'}</a>
-          <a href={next?.href ?? '/'}>{next ? 'Глава '+next.roman : 'К оглавлению'} →</a>
+          <a href={previous?.href ?? '/#contents'} rel={previous ? 'prev' : undefined}>
+            <span>← {previous ? 'Глава '+previous.roman : 'К оглавлению'}</span>
+            {previous?.subject ?? series.seriesTitle}
+          </a>
+          <a href={next?.href ?? '/#contents'} rel={next ? 'next' : undefined}>
+            <span>{next ? 'Глава '+next.roman : 'К оглавлению'} →</span>
+            {next?.subject ?? series.seriesTitle}
+          </a>
         </nav>
         <section class="author-card">
           <div class="author-card-body">

@@ -55,6 +55,14 @@ try {
     assert.equal(new Set(links).size,18);
     const cards = await page.locator('.at-group li img').evaluateAll(nodes=>nodes.map(n=>n.src));
     assert.equal(new Set(cards).size,18);
+    assert.equal(await page.locator('[data-reader-cover-fit] img').count(),1);
+    const book = await page.locator('.at-print').evaluate(async img=>{
+      await img.decode();
+      return {url:img.src, alt:img.alt};
+    });
+    assert(book.alt.trim());
+    assert.equal(new URL(book.url).pathname,
+      new URL(await page.locator('meta[property="og:image"]').getAttribute('content')).pathname);
     assert(!cards.includes(await page.locator('.at-print').evaluate(n=>n.src)));
     const authors = page.locator('.at-focus nav a');
     assert.equal(await authors.count(),5);
@@ -210,7 +218,14 @@ try {
       const body = page.locator('#article-content');
       assert(await body.locator('h2[id]').count());
       assert.doesNotMatch(await body.textContent(), /Научное приложение|PUBLICATION_HOLD|RIGHTS_HOLD|publicationEligible/);
-      assert.equal(await page.locator('.at-neighbours a').count(),2);
+      const neighbours = await page.locator('.at-neighbours a').evaluateAll(nodes=>nodes.map(a=>a.href));
+      const contents = new URL('#contents', url.href).href;
+      assert.deepEqual(neighbours,[links[index-1] ?? contents,links[index+1] ?? contents]);
+      assert(await body.locator('h2[id]').evaluateAll(nodes=>nodes.every(h=>{
+        const number = h.querySelector('.at-section-number')?.textContent;
+        return number && h.textContent.startsWith(number + ' ') &&
+          h.id.startsWith(number.slice(0,-1) + '-');
+      })), 'Нумерация разделов и адреса расходятся в ' + path);
       assert.equal(await page.locator('#kosmos').count(),index===8?1:0);
       const reference = page.locator('.at-discuss a');
       const question = questions[index];
