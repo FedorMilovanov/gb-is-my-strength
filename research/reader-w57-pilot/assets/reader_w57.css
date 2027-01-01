@@ -949,6 +949,135 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
  }
 }
 
+/* Edition-neutral desktop surfaces. Respect explicit themes on either host.
+   An edition can supply --reader-edition-ink (dark) and --reader-edition-light
+   (light) on body. The integrated rail palette is the next source. */
+@media screen and (min-width:1121px) and (forced-colors:none) {
+ html:not([data-reader-theme=sepia]) body.np-u-preview.np-w57-ready.np-u-argon-shell:not([data-gbs2-series="dzhon-gill"]):not([data-series-theme]):not(:has([data-reader-engine=series][data-series-theme])) {
+  --np-w57-edition-ink:var(--reader-edition-ink,var(--rail-surface,#255677));
+  --np-w57-edition-light:var(--reader-edition-light,var(--rail-action,#a2d9fa));
+  --np-u-paper:color-mix(in srgb,var(--np-w57-edition-ink) 5%,white);
+  --np-u-white:#fff;
+  --np-u-deep:color-mix(in srgb,var(--np-w57-edition-ink) 3%,white);
+  --np-u-ink:color-mix(in srgb,var(--np-w57-edition-ink) 28%,#141b25);
+  --np-u-muted:color-mix(in srgb,var(--np-w57-edition-ink) 28%,#576573);
+  --np-u-rule:color-mix(in srgb,var(--np-w57-edition-ink) 21%,white);
+  --np-u-red:var(--np-w57-edition-ink);
+  --np-u-red-soft:color-mix(in srgb,var(--np-w57-edition-ink) 10%,white);
+  &:is(.dark *,[data-reader-theme=dark] *) {
+   --np-u-paper:color-mix(in srgb,var(--np-w57-edition-ink) 20%,#10141a);
+   --np-u-deep:color-mix(in srgb,var(--np-w57-edition-ink) 26%,#191e25);
+   --np-u-white:color-mix(in srgb,var(--np-w57-edition-ink) 24%,#21262d);
+   --np-u-ink:#edf2f6;
+   --np-u-muted:color-mix(in srgb,var(--np-w57-edition-light) 30%,#b1bbc4);
+   --np-u-rule:color-mix(in srgb,var(--np-w57-edition-light) 23%,var(--np-u-paper));
+   --np-u-red:var(--np-w57-edition-light);
+   --np-u-red-soft:color-mix(in srgb,var(--np-w57-edition-light) 11%,var(--np-u-paper));
+  }
+  & #npUniversalDemo {
+   --np-w57-settings-ink:var(--np-u-ink);
+   --np-w57-settings-muted:var(--np-u-muted);
+   --np-w57-settings-rule:var(--np-u-rule);
+   --np-w57-settings-accent:var(--np-u-red);
+   --np-w57-settings-selected:var(--np-u-red-soft);
+   --np-w57-settings-panel:var(--np-u-paper);
+   --np-w57-settings-card:var(--np-u-white);
+  }
+  & > :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float) {
+   --rate-tip:var(--np-w57-edition-ink);--rate-paper:var(--np-u-white);
+   --rate-text:var(--np-u-ink);--rate-edge:var(--np-u-rule);
+   --rate-hover:var(--np-u-red-soft);--rate-active:var(--np-w57-edition-ink);
+  }
+  & #npUniversalDemo #npUChapterList {
+   & .np-u-major-link {font-size:14px;line-height:1.35}
+   & .np-u-child {font-size:13px;line-height:1.4}
+   & .is-current .np-u-major-link {color:var(--np-u-red);background:var(--np-u-red-soft)}
+  }
+  & #npUniversalDemo #npUResearch {
+   background:var(--np-u-paper);color:var(--np-u-ink);
+   & .np-u-research-module .np-u-window>summary strong,
+   & #npW57NotesDetails>summary {font-size:14px;line-height:1.35}
+   & .np-u-instrument-number,& .np-u-window-meta {font-size:12px}
+   & .np-u-reading-context {font-size:16px;line-height:1.4;text-wrap:pretty}
+   & :is(button,a,summary):focus-visible {outline-color:var(--np-u-red)}
+  }
+
+  /* Keep the native series navigation and its progress measurements. */
+  & .gbs2-world[data-reader-engine=series] > .gbs-rail[data-reader-integrated-rail=series] {
+   --gbs2-rail:var(--np-u-paper);--gbs2-rail2:var(--np-u-white);
+   --gbs2-rtext:var(--np-u-ink);--gbs2-rmuted:var(--np-u-muted);
+   --gbs2-rline:var(--np-u-rule);--gbs2-accent2:var(--np-u-red);
+   --rail-font:"Source Sans 3",system-ui,sans-serif;
+   background:var(--np-u-paper);color:var(--np-u-ink);
+   border-right-color:var(--np-u-rule);box-shadow:none;
+   & :is(.gbs-rail-topbar,.gbs-rail-foot,.gbs2-rprogress,.gbs2-toch) {
+    background:transparent;border-color:var(--np-u-rule);
+   }
+   & :is(.gbs-rail-back,.gbs-rail-home,.reader-rail-fold-toggle,.gbs-rail-foot__btn,.gbs2-toch-toggle,.gbs-rail-card__chevron) {color:var(--np-u-red)}
+   & :is(button,a):focus-visible {outline:2px solid var(--np-u-red);outline-offset:-2px}
+   & :is(.gbs-rail-topbar,.gbs-rail-foot) :is(button,a):hover {color:var(--np-u-red);background:var(--np-u-red-soft)}
+   & .gbs2-ring .t {stroke:var(--np-u-rule)}
+   & .gbs2-ring .f {stroke:var(--np-u-red)}
+   & .gbs2-ring b {color:var(--np-u-red);background:var(--np-u-paper);font:650 13px/1 var(--rail-font)}
+   & :is(.gbs2-rprogress small,.gbs2-current-label,.gbs2-toch>span:first-child,.gbs2-sats-lab) {
+    color:var(--np-u-muted);font:650 11.5px/1.35 var(--rail-font);letter-spacing:.075em;
+   }
+   & #gbs2Meta {color:var(--np-u-ink);font:500 14px/1.4 var(--rail-font)}
+   & .gbs2-current-body {background:var(--np-u-white);border-radius:8px;box-shadow:inset 0 0 0 1px var(--np-u-rule)}
+   & :is(.gbs2-current-label,.gbs2-current-title) {text-shadow:none}
+   & .gbs2-current-title {color:var(--np-u-ink);font-size:18px;line-height:1.3;text-wrap:pretty}
+   & .gbs2-curbar {background:var(--np-u-rule)}
+   & .gbs2-curbar i {background:var(--np-u-red)}
+   & .gbs2-count {color:var(--np-u-red);background:var(--np-u-red-soft);font:600 12px/1.4 var(--rail-font)}
+   & :is(.gbs2-tocscroll,.gbs2-rmid) {scrollbar-color:var(--np-u-rule) transparent}
+   & #gbs2Toc {
+    --toc-base:var(--np-u-paper);--toc-future:var(--np-u-muted);
+    --toc-line:var(--np-u-rule);--toc-past:var(--np-u-red);--toc-now:var(--np-u-red);
+    & a {
+     color:var(--np-u-ink);font:450 15px/1.35 var(--rail-font);
+     padding:8px 9px 8px 10px;overflow-wrap:anywhere;letter-spacing:normal;
+    }
+    & .gbs2-sub a {font-size:14px;padding-left:22px;color:var(--np-u-muted)}
+    & a.gbs2-hold {color:var(--np-u-red);font-weight:600;background:none}
+    & a:hover {background:var(--np-u-red-soft);color:var(--np-u-red)}
+    & a.gbs2-active {color:var(--np-u-red);background:var(--np-u-red-soft);font-weight:650;border-radius:6px}
+   }
+   & .gbs-rail-card {
+    display:grid;grid-template-columns:37px minmax(0,1fr) 12px;gap:8px;
+    align-items:center;padding:10px 6px;min-height:0;height:auto;color:var(--np-u-ink);
+   }
+   & .gbs-rail-card__info {min-width:0}
+   & .gbs-rail-card:hover {background:var(--np-u-red-soft)}
+   & .gbs-rail-card__num {
+    width:auto;height:auto;min-width:0;background:none;color:var(--np-u-red);
+    border:0;box-shadow:none;text-shadow:none;-webkit-text-fill-color:currentColor;
+    font:600 16px/1.3 var(--rail-font);text-align:center;
+   }
+   & .gbs-rail-card__info small {color:var(--np-u-muted);font:600 11px/1.4 var(--rail-font);letter-spacing:.055em}
+   & .gbs-rail-card__info b {
+    color:var(--np-u-ink);font:550 14px/1.35 var(--rail-font);
+    display:block;white-space:normal;overflow-wrap:anywhere;max-height:none;overflow:visible;
+   }
+   /* The label is text. The original decorative SVG belongs to the leather edition. */
+   & .gbs-rail-card:has(.gblr-ribbon) {grid-template-columns:auto minmax(0,1fr) 12px}
+   & .gblr-ribbon {filter:none;min-width:38px;max-width:84px;transform:none}
+   & .gb-series-mark--label {padding:4px 5px;background:var(--np-u-red-soft);border-radius:5px}
+   & .gblr-ribbon :is(svg,.gblr-ribbon__orn,.gblr-ribbon__div) {display:none}
+   & .gblr-ribbon__text {position:static;transform:none;padding:0}
+   & .gblr-ribbon__word {
+    background:none;color:var(--np-u-red);-webkit-text-fill-color:currentColor;
+    filter:none;text-shadow:none;font:600 12px/1.4 var(--rail-font);
+    letter-spacing:0;text-transform:none;white-space:normal;overflow-wrap:anywhere;
+   }
+   & .gbs2-satrow:hover {background:var(--np-u-red-soft)}
+   & .gbs2-satrow {color:var(--np-u-ink);font:450 14px/1.35 var(--rail-font)}
+   & .gbs2-satrow-t {white-space:normal;overflow-wrap:anywhere}
+   & .gbs2-satrow-min {font-size:12px;color:var(--np-u-muted)}
+   & .gbs2-satrow.is-here {background:var(--np-u-red-soft);color:var(--np-u-red);font-weight:650}
+  }
+ }
+}
+
 /* Saved fragments use the same rail in standalone articles and series. */
 #npUniversalDemo #npW57NotesDetails .np-w57-find {margin-bottom:10px}
 #npUniversalDemo #npW57NotesDetails .np-w57-order:not([hidden]){

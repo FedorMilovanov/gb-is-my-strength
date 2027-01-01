@@ -89,6 +89,8 @@ try {
       await menu.waitFor({state:'hidden'});
       assert.equal(await play.getAttribute('aria-expanded'),'false');
     }
+    await page.setViewportSize({width:1440,height:900});
+    await checkEdition(page,slug);
     await checkArticleContext(page,slug);
     assert.deepEqual(errors,[]);
     await page.close();
@@ -227,4 +229,45 @@ async function checkArticleContext(page,slug) {
     assert.equal(await question.getAttribute('aria-expanded'),'true');
   }
   console.log('CONTEXT PASS',engine.name(),slug);
+}
+
+// Scope, metrics and colour are checked on actual routes. The two injected
+// properties exercise the optional edition inputs, not an article-specific CSS file.
+async function checkEdition(page,slug){
+  const series=slug===pages[0];
+  const sample=()=>page.evaluate(()=>{
+    const rail=document.querySelector('[data-reader-integrated-rail=series]');
+    const toc=rail?'#gbs2Toc a':'#npUChapterList .np-u-major-link';
+    const items=[...document.querySelectorAll(toc)].filter(e=>e.getBoundingClientRect().height>0);
+    const panel=document.querySelector('#npUResearch');
+    const style=getComputedStyle(panel);
+    return {
+      series:!!rail,
+      ink:style.getPropertyValue('--np-w57-edition-ink').trim(),
+      panel:style.backgroundColor,
+      size:Math.min(...items.map(e=>parseFloat(getComputedStyle(e).fontSize))),
+      count:items.length,
+      overflow:items.some(e=>e.scrollWidth>e.clientWidth+1),
+      width:document.querySelector('main article').getBoundingClientRect().width
+    };
+  });
+  const first=await sample();
+  assert.equal(first.series,series,slug);
+  assert.ok(first.ink&&first.count>0&&!first.overflow,slug+' '+JSON.stringify(first));
+  assert.ok(first.size>=(series?15:14),slug+' '+first.size);
+  await page.evaluate(()=>document.body.style.setProperty('--reader-edition-ink','#1b5053'));
+  const custom=await sample();
+  assert.equal(custom.ink,'#1b5053');
+  assert.notEqual(custom.panel,first.panel);
+  assert.equal(custom.width,first.width);
+  await page.evaluate(()=>document.body.style.removeProperty('--reader-edition-ink'));
+  assert.equal((await sample()).panel,first.panel);
+  // A declared edition, whether on body or the series root, owns its colours.
+  for(const host of series?['body','[data-reader-engine=series]']:['body']){
+    await page.evaluate(s=>document.querySelector(s).setAttribute('data-series-theme','test-edition'),host);
+    assert.equal((await sample()).ink,'',host);
+    await page.evaluate(s=>document.querySelector(s).removeAttribute('data-series-theme'),host);
+  }
+  assert.equal((await sample()).ink,first.ink);
+  console.log('EDITION PASS',slug,first.size);
 }
