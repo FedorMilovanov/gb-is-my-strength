@@ -23,7 +23,12 @@ function collect(dir){
  }
  return all;
 }
-const srcFiles=collect(path.join(ROOT,'src')).filter(p=>/\.(?:astro|mdx|ts|tsx|js|mjs|json|css)$/.test(p));
+const pilot=path.join(ROOT,'research/iskuplenie');
+const pilotFiles=fs.existsSync(pilot) ? [
+ ...collect(path.join(pilot,'pages')),
+ ...fs.readdirSync(pilot,{withFileTypes:true}).filter(x=>x.isFile()).map(x=>path.join(pilot,x.name)),
+] : [];
+const srcFiles=collect(path.join(ROOT,'src')).concat(pilotFiles).filter(p=>/\.(?:astro|mdx|ts|tsx|js|mjs|json|css)$/.test(p));
 const styleFiles=collect(path.join(ROOT,'css')).filter(p=>p.endsWith('.css'));
 /* Current publication shadows are deployed HTML, not archival audit snapshots. */
 // Legacy HTML snapshots are hash-locked and exempt from modern cover scans.
@@ -35,7 +40,32 @@ const publishedFiles=publishedSources.flatMap(rel=>{
 });
 const forbiddenBaptist=/baptisty-rossii\/cover-(?:landing|\d\d-[a-z0-9-]+)\.(?:svg|webp)/;
 const forbiddenHeart=/og-chto-bibliya-nazyvaet-serdcem(?:-600w)?\.(?:jpg|webp)/;
-let heroSvgInspected=0;
+// Static bindings only. Bound props, image contents and crops need rendered review.
+function checkArtwork(txt,rel){
+ const vector=/\.svg(?:[?#\s'"]|$)|data:image\/svg\+xml/i;
+ const src=/\b(?:src|srcset|href)\s*=\s*\{?\s*["']([^"']+)["']/gi;
+ const reject=why=>errors.push(rel+': '+why);
+ for(const prop of txt.matchAll(/\b(?:railCover|heroImage|coverImage|ogImage|coverSrc|heroSrc)\b["']?\s*[:=]\s*\{?\s*["']([^"']+)["']/gi)){
+  if(vector.test(prop[1]))reject('SVG cover metadata');
+ }
+ for(const tag of txt.matchAll(/<(?:GillSeriesHero|img|meta)\b[^>]*>/gi)){
+  if(!/^<GillSeriesHero\b/i.test(tag[0])&&!/\b(?:class|property|name)=["'][^"']*(?:hero|cover|at-print|og:image|twitter:image)/i.test(tag[0]))continue;
+  if(vector.test(tag[0]))reject('SVG cover image');
+ }
+ for(const match of txt.matchAll(/<(figure|picture|header)\b[^>]*\bclass\s*=\s*["'][^"']*(?:hero|cover|at-title)[^"']*["'][^>]*>([\s\S]*?)<\/\1>/gi)){
+  const content=match[2];
+  const images=[...content.matchAll(/<(?:img|source)\b[^>]*>/gi)];
+  const hasPhoto=images.some(([tag])=>/<img\b/i.test(tag)&&!vector.test(tag));
+  for(const image of images){
+   if(hasPhoto && /\bclass=["'][^"']*\bicon\b/i.test(image[0]))continue;
+   for(const binding of image[0].matchAll(src)){
+    if(vector.test(binding[1]))reject('SVG hero source');
+   }
+  }
+  if(!images.length && !/<(?:Image|Picture|GillSeriesHero|ResponsiveImage)\b/.test(content) &&
+    /<(?:svg|canvas)\b/i.test(content))reject('inline drawing in place of a cover');
+ }
+}
 for(const p of srcFiles.concat(styleFiles,publishedFiles)){
  const txt=fs.readFileSync(p,'utf8');
  const rel=path.relative(ROOT,p);
@@ -59,20 +89,7 @@ for(const p of srcFiles.concat(styleFiles,publishedFiles)){
    }
  }
 
- if(!p.endsWith('.astro'))continue;
- for(const match of txt.matchAll(/<figure\b[^>]*\bclass="[^"]*(?:hero|cover)[^"]*"[^>]*>[\s\S]*?<\/figure>/g)){
-  for(const img of match[0].matchAll(/<img\b[^>]*\bsrc="([^"]+\.svg)"[^>]*>/g)){
-   const src=img[1].split(/[?#]/)[0];
-   const asset=src.match(/(?:^|\/)(images\/[A-Za-z0-9_./-]+\.svg)$/);
-   const abs=asset?path.resolve(ROOT,asset[1]):path.resolve(path.dirname(p),src);
-   if(!abs.startsWith(ROOT+path.sep)||!fs.existsSync(abs)){
-     errors.push(rel+': unresolved SVG hero '+src);
-     continue;
-   }
-   heroSvgInspected++;
-   if(/<text(?:\s|>)/i.test(fs.readFileSync(abs,'utf8')))errors.push(rel+': SVG text-rendered hero '+src);
-  }
- }
+ checkArtwork(txt,rel);
 }
 const cfg=fs.readFileSync(path.join(ROOT,'src/components/article-pilots/_shared/series/baptistFlatSeriesConfig.ts'),'utf8');
 const used=[...cfg.matchAll(/railCover:\s*['"][^'"]*\/([^/'"]+\.webp)['"]/g)].map(x=>x[1]);
@@ -83,5 +100,5 @@ if(errors.length){
  console.error('EDITORIAL COVER POLICY FAIL ('+errors.length+')\n'+errors.map(e=>' - '+e).join('\n'));
  process.exitCode=1;
 }else{
- console.log('EDITORIAL COVER POLICY PASS: 11 archive records, 10 series chapters, '+srcFiles.length+' sources scanned, '+heroSvgInspected+' SVG hero cases inspected.');
+ console.log('EDITORIAL COVER POLICY PASS: 11 archive records, 10 series chapters, '+srcFiles.length+' sources scanned for prohibited cover references.');
 }

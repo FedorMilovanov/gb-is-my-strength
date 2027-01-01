@@ -1,0 +1,37 @@
+---
+import { wordStudy } from './corpus';
+import { heading } from './review';
+
+const { rows, verseCount, useCount } = wordStudy;
+const explanation = heading(9,3,'Можно ли узнать значение');
+const witnesses = heading(9,2,'Кто говорит «мы»');
+---
+<figure class="at-lex" id="kosmos" aria-labelledby="lex-title">
+  <figcaption>
+    <div class="at-lex-top">Первое послание Иоанна <span lang="grc">κόσμος</span></div>
+    <strong id="lex-title">Где Иоанн говорит о мире?</strong>
+    <span class="at-lex-intro">В {verseCount} стихах слово «мир» встречается {useCount} раза. Каждая точка отмечает одно употребление. Номер стиха открывает греческий текст.</span>
+  </figcaption>
+  <div class="at-lex-rows">
+    {rows.map(row=>
+      <div class="at-lex-row">
+        <a class="at-lex-chapter" href={row.source} aria-label={'1 Ин. ' + row.chapter + ' на греческом'}>Глава {row.chapter}</a>
+        {row.hits.length ? <div class="at-lex-verses">
+          {row.hits.map(hit=>
+            <a href={'https://biblehub.com/text/1_john/'+row.chapter+'-'+hit.verse+'.htm'}
+              aria-label={'1 Ин. '+row.chapter+':'+hit.verse+'. Употреблений — '+hit.forms.length+'. Греческий текст.'}
+              title={hit.forms.join(' · ')}>
+              <span aria-hidden="true">{hit.forms.map(()=><i />)}</span>{hit.verse}
+            </a>)}
+        </div> : <span class="at-lex-empty">Слово не встречается</span>}
+      </div>
+    )}
+  </div>
+  <div class="at-lex-note"><strong>Почему у стиха 4:5 три точки?</strong>
+    <p>Лжепророки принадлежат миру. Мир определяет, что они говорят. И мир слушает их. Дважды <span lang="grc">ἐκ τοῦ κόσμου</span> указывает на источник. В третий раз <span lang="grc">ὁ κόσμος</span> сам становится слушателем.</p>
+  </div>
+  <nav aria-label="Аргументы по Первому посланию Иоанна">
+    <a href={explanation.href}>Как проверить довод о предлоге <span aria-hidden="true">↑</span></a>
+    <a href={witnesses.href}>Кто говорит «мы» <span aria-hidden="true">↑</span></a>
+  </nav>
+</figure>

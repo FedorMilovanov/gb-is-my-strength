@@ -1,0 +1,126 @@
+---
+import { covers } from '../media';
+import { chapters, groups, series, sourceFor } from '../corpus';
+import { assetUrl } from '@/lib/asset-version';
+import '../veil.css';
+import { heading, questions } from '../review';
+const cover = covers[0];
+const comparison = heading(15,3,'Дело или цена');
+const discussion = heading(16,2,'Три ответа');
+const selections = [
+  [16, 'Алексей Прокопенко', 'prok-article', 'За кого умер Христос?', '«Цели жертвы Христовой» и заключение'],
+  [16, 'Брюс Уэр', 'ware-five-purposes', 'Пять целей смерти Христа', 'Очерк · с. 5', 5],
+  [16, 'Гэри Шульц', 'shultz-sbts-images', 'Входит ли в уплату само неверие?', 'Диссертация · с. 179, прим. 50', 193],
+  [8, 'Рэнди Алкорн', 'alcorn-answer', 'Овцы и Пастырь', 'Ответ читателю · Ин. 10'],
+  [9, 'Дэниел Эйкин', 'akin-1john', 'Иисус Христос как Ходатай', 'Проповедь · с. 7–8', 7],
+] as const;
+const authors = selections.map(([n, name, key, topic, locator, page]) => {
+  const {chapter, section, href} = heading(n,3,name + '. ');
+  const source = sourceFor(key, chapter, section.href.slice(1),page);
+  return { name, roman:chapter.roman, question:section.label.slice(name.length+2),
+    href, topic, locator, source };
+});
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow,noarchive" />
+  <title>{series.seriesTitleFull}</title>
+  <meta property="og:image" content={new URL(cover.src,Astro.url).href} />
+  <meta property="og:image:alt" content={cover.alt} />
+  <meta property="og:image:width" content={String(cover.width)} />
+  <meta property="og:image:height" content={String(cover.height)} />
+  <link rel="stylesheet" href={assetUrl('fonts/fonts.css')} />
+</head>
+<body class="at-cover" data-series-theme="veil">
+<main>
+  <header class="at-title" data-reader-cover-fit="cover">
+    <img class="at-print" alt={cover.alt} src={cover.src} srcset={cover.srcset} sizes="100vw" width={cover.width} height={cover.height} fetchpriority="high" />
+    <div>
+      <p class="at-imprint">Господь Бог — Сила Моя</p>
+      <h1>Искупление</h1>
+      <p class="at-deck">Что совершил Христос на кресте<br/>и за кого Он отдал Свою жизнь?</p>
+      <div class="at-actions">
+        <a class="at-begin" href={chapters[0].href}>Начать чтение <span aria-hidden="true">→</span></a>
+        <a href="#contents">Оглавление <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </header>
+  <div class="at-book">
+    <p class="at-colophon">Фёдор Милованов <span>Рукопись · {chapters.length} глав</span></p>
+    <aside class="at-focus" aria-labelledby="discussion">
+      <div>
+        <p class="at-kicker">Разбор позиций</p>
+        <h2 id="discussion">Что Христос совершил для того, кто так и не уверовал?</h2>
+        <a class="at-study" href={discussion.href}>Сопоставить доводы в главе XVI <span aria-hidden="true">→</span></a>
+      </div>
+      <nav aria-label="Разборы по авторам">{authors.map(row=>
+        <a href={row.href}>
+          <span class="at-author">{row.name}<small>{row.question}</small></span>
+          <span class="at-position"><span class="at-sr">Глава </span>{row.roman}
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M3 13 13 3M4 3h9v9"/></svg>
+          </span>
+        </a>)}</nav>
+    </aside>
+    <details class="at-library" id="sources">
+      <summary>
+        <svg aria-hidden="true" width="25" height="22" viewBox="0 0 25 22" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M12.5 5Q8 2 1.5 3V18Q8 17 12.5 20Q17 17 23.5 18V3Q17 2 12.5 5V20M4.5 7Q7 7 9.5 8M4.5 11Q7 11 9.5 12M15.5 8Q18 7 20.5 7M15.5 12Q18 11 20.5 11"/></svg>
+        Сверить с первоисточниками
+        <span aria-hidden="true" class="at-sign"></span>
+      </summary>
+      <ul>{authors.map(row=>
+        <li>
+          <a class="at-source" href={row.source}>
+            <span class="at-who">{row.name}</span>
+            <span>{row.topic}&nbsp;<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M7 3H2v11h11V9M8.5 2H14v5.5M14 2 6.5 9.5"/></svg><small>{row.locator}</small></span>
+          </a>
+          <a class="at-return" href={row.href}>К разбору<span class="at-sr"> · {row.name}</span> <span aria-hidden="true">→</span></a>
+        </li>)}
+      </ul>
+      <a class="at-parallel at-word-link" href={chapters[8].href + '#kosmos'}>
+        <span class="at-kicker">Глава IX</span>
+        <span>Кого Иоанн называет миром?<small>Найти слово κόσμος во всех пяти главах послания</small></span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <a class="at-parallel" href={comparison.href}>
+        <span class="at-kicker">Глава XV</span>
+        <span>«Дело искупления» или «цена искупления»?<small>Сравнить два исповедания по трём пунктам</small></span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </details>
+    <details class="at-library at-review" id="review">
+      <summary>
+        <svg aria-hidden="true" width="25" height="22" viewBox="0 0 25 22" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M12 3H3v17h17v-8M8 15l1-4L19 1l4 4-10 10-5 1ZM16 4l4 4"/></svg>
+        Для рецензента · {questions.length} вопросов
+        <span aria-hidden="true" class="at-sign"></span>
+      </summary>
+      <p>Для каждого вывода назовите его сильнейшее основание и самое серьёзное возражение. Если нужна поправка, укажите место, приведите источник и предложите точную формулировку.</p>
+      <ol>{questions.map(q=>
+        <li><a href={q.href}>
+          <span class="at-kicker">Глава {q.roman}</span>
+          <span><strong>{q.title}</strong><span class="at-inquiry">{q.question}</span></span>
+          <span aria-hidden="true">→</span>
+        </a></li>)}</ol>
+    </details>
+    <h2 id="contents">Оглавление</h2>
+    {groups.map(group=>(
+      <section class="at-group">
+        <header>
+          <p class="at-kicker">{group.passage}</p>
+          <h3>{group.title}</h3>
+          <p>{group.blurb}</p>
+        </header>
+        <ol start={group.start}>{chapters.filter(c=>c.group === group).map(c=>(
+          <li><a href={c.href}>
+            <img src={c.cover.thumb} width="600" height="315" loading="lazy" decoding="async" alt="" />
+            <span class="at-entry"><small>Глава {c.roman} · {c.minutes} мин</small>{c.title}</span>
+          </a></li>
+        ))}</ol>
+      </section>
+    ))}
+  </div>
+</main>
+</body>
+</html>
