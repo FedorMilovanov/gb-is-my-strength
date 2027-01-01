@@ -310,6 +310,12 @@ async function checkDesktopReader(page) {
 // network requests and deliberately makes no claim about third-party playback.
 async function checkRecordings(page) {
   const sources = JSON.parse(await readFile(new URL('../src/data/journal/sermonPlayers.json', import.meta.url), 'utf8'));
+  const palette = await page.evaluate(() => {
+    const color = (selector, property) => getComputedStyle(document.querySelector(selector)).getPropertyValue(property).trim();
+    return [color('.hrail','--rail-accent'),color('.mobile-chrome--ink-gold','--lawson-chrome-accent')];
+  });
+  if (palette.some(color => color.toLowerCase() !== '#215675'))
+    throw new Error('Lawson native recovery and mobile controls should share the article palette: ' + palette);
   const cards = page.locator('.news-recording');
   const frames = cards.locator('iframe');
   const requests = () => page.requests().then(items => items.filter(r => r.url().startsWith('https://www.sermonaudio.com/')));

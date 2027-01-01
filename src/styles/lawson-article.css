@@ -585,16 +585,68 @@ html[data-reader-theme] {
   .lawson-news-edition .lawson-bibliography__head { break-after: avoid; }
 }
 
+/* The article supplies the same colors during loading, on mobile and in
+   native recovery mode. Respect an explicit sepia choice on every surface. */
+@media screen {
+  html:not([data-reader-theme="sepia"]) body:has(.lawson-news-edition) {
+    --lawson-paper:#edf2f5;
+    --lawson-raised:#f7fafb;
+    --lawson-ink:#142d40;
+    --lawson-muted:#455f72;
+    --lawson-rule:#bdced7;
+    --lawson-soft:#dce8ee;
+  }
+  html:is(.dark,[data-reader-theme="dark"]) body:has(.lawson-news-edition) {
+    --lawson-paper:#14202b;
+    --lawson-raised:#1b2b38;
+    --lawson-ink:#e0edf4;
+    --lawson-muted:#b0c6d4;
+    --lawson-rule:#42596a;
+    --lawson-soft:#233e51;
+  }
+  html:not([data-reader-theme="sepia"]) body:has(.lawson-news-edition) .hrail {
+    --rail-surface:var(--lawson-paper);
+    --rail-surface-raised:var(--lawson-raised);
+    --rail-surface-deep:var(--lawson-soft);
+    --rail-text:var(--lawson-ink);
+    --rail-muted:var(--lawson-muted);
+    --rail-subtle:var(--lawson-muted);
+    --rail-accent:var(--lawson-article-accent);
+    --rail-accent-strong:var(--lawson-ink);
+    --rail-border:var(--lawson-rule);
+    --rail-line:var(--lawson-rule);
+    --rail-soft:var(--lawson-soft);
+    --rail-active:var(--lawson-soft);
+    --rail-hover:var(--lawson-soft);
+    --rail-glow:transparent;
+    --rail-dot-border:var(--lawson-rule);
+    --rail-dot-surface:var(--lawson-paper);
+    --rail-dot-halo:var(--lawson-paper);
+    --rail-track-fill:var(--lawson-article-accent);
+  }
+  html:not([data-reader-theme="sepia"]) body:has(.lawson-news-edition) .mobile-chrome--ink-gold {
+    --lawson-chrome-surface:var(--lawson-paper);
+    --lawson-chrome-surface-raised:var(--lawson-raised);
+    --lawson-chrome-text:var(--lawson-ink);
+    --lawson-chrome-muted:var(--lawson-muted);
+    --lawson-chrome-accent:var(--lawson-article-accent);
+    --lawson-chrome-accent-ink:var(--lawson-raised);
+    --lawson-chrome-border:var(--lawson-rule);
+    --lawson-chrome-track:var(--lawson-rule);
+    --lawson-chrome-soft:var(--lawson-soft);
+  }
+}
+
 /* The document owns its palette. Geometry, actions and collapse belong to Reader. */
 @media screen and (min-width:1121px) {
   html:not(.dark,[data-reader-theme="dark"],[data-reader-theme="sepia"]) body:has(.lawson-news-edition) #npUniversalDemo #npUOutline {
-    --np-u-paper:#edf2f5;
-    --np-u-ink:#142d40;
-    --np-u-muted:#455f72;
-    --np-u-red:#195777;
-    --np-u-red-soft:#dce8ee;
-    --np-u-rule:#bdced7;
-    --reader-card:#f7fafb;
+    --np-u-paper:var(--lawson-paper);
+    --np-u-ink:var(--lawson-ink);
+    --np-u-muted:var(--lawson-muted);
+    --np-u-red:var(--lawson-article-accent);
+    --np-u-red-soft:var(--lawson-soft);
+    --np-u-rule:var(--lawson-rule);
+    --reader-card:var(--lawson-raised);
     background:var(--np-u-paper)!important;
   }
   body.np-u-preview:has(.lawson-news-edition) [data-mobile-bottombar] { display:none!important; }

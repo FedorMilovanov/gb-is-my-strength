@@ -65,6 +65,7 @@ try {
     if(ready!=='loading')state();
     vm.runInContext(plan.bootstrap.code,ctx);
     const before=scripts.length;
+    if(ready==='loading')assert.equal(timers.size,0,'HTML parsing must not spend the Reader timeout');
     state(); listeners.DOMContentLoaded?.();
     vm.runInContext(plan.bootstrap.code,ctx);
     return {links,scripts,before,listeners,media,printMedia,screenMedia,errors,redirects,timers,reloads:()=>reloads,
@@ -143,6 +144,15 @@ try {
   const repeated=run({search:'?reader-pilot=0&reader-pilot=1'});assert.deepEqual(repeated.scripts.map(s=>s.src),expected);
   let css=run({missingCss:2,search:'?paper=space&panel=open&reader-pilot=1'});assert.equal(css.scripts.length,0);css.links[2].events.error();fallbackState(css);assert.equal(new URL(css.redirects[0]).searchParams.get('paper'),'space');assert.equal(new URL(css.redirects[0]).searchParams.get('panel'),'open');
   let js=run({missingJs:4});assert.equal(js.scripts.length,5);fallbackState(js);
+  const slow=run({manualLoad:true});
+  for(let i=0;i<6;i++) {
+    const current=[...slow.timers.keys()];
+    assert.equal(current.length,1,'one inactivity timer per stage');
+    slow.completeScript(i);
+    assert.ok(!slow.timers.has(current[0]),'receiving a script resets the timer');
+  }
+  assert.equal(slow.timers.size,0);
+  assert.equal(slow.redirects.length,0);
   let stall=run({stallJs:3});assert.equal(stall.scripts.length,4);stall.timeout();fallbackState(stall);
   let unready=run({notReady:true});unready.timeout();fallbackState(unready);
   let cssStall=run({missingCss:1});cssStall.timeout();fallbackState(cssStall);
