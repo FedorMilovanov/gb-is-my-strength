@@ -1,5 +1,5 @@
 """Detailed W13 land plates. Height colour and projection are shared with Samaria.
-Render over the original W13 water. The shoreline is the full GSHHG land/lake mask.
+Canaan keeps W13 base water. The two floodplains use ESA WorldCover 2021.
 Run: python canaan.py CACHE EMPTY_OUTPUT [--plate NAME]
 """
 import argparse
@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from worldcover import TILES, water_grid, shore_fields
 from samaria import shape_for, blur, heights, light_field, render, digest, tile_xy
 
 # One geographic index feeds both the builder and the published study.
@@ -102,7 +103,8 @@ def validate(name,bounds,z,land):
              (35.58,31.86,True),(35.10,31.53,True),(34.79,31.25,True),
              (34.77,31.10,True),(34.52,31.64,False),(35.65,31.27,True),
              (39.0328,36.8644,True),(38.7919,37.1578,True),(46.1044,30.9622,True),
-             (34.4222,30.6483,True),(34.3333,30.6875,True),(31.39,29.89,True)]
+             (34.4222,30.6483,True),(34.3333,30.6875,True),(31.39,29.89,True),
+             (35.42,33.90,False),(35.65,33.25,True),(35.85,33.38,True),(36.30,33.51,True)]
     for x,y,dry in samples:
         if w<x<e and s<y<n:
             j=math.floor((x-w)*land.shape[1]/(e-w))
@@ -139,10 +141,14 @@ def suppress_impulses(z):
 def make(name,cache,dest):
     bounds=PLATES[name]
     h,w=shape_for(bounds)
-    land=land_mask(cache,bounds,(h,w))
-    z=heights(cache,bounds,LOCK,land)
-    validate(name,bounds,z,land)
-    if name in ('nile','ur'):
+    wet=water_grid(cache,name,bounds) if name in TILES else None
+    if wet is None:
+        land=land_mask(cache,bounds,(h,w))
+        z=heights(cache,bounds,LOCK,land)
+        validate(name,bounds,z,land)
+    else:
+        validate(name,bounds,None,(~wet).astype('uint8')*255)
+        z=heights(cache,bounds,LOCK)
         shaded = suppress_impulses(z)
         print(name,'isolated samples suppressed for shading',np.count_nonzero(z!=shaded),flush=True)
         z = shaded
@@ -168,25 +174,35 @@ def make(name,cache,dest):
         fade=np.minimum(margin,np.minimum(y,h-y-1)).astype('f')
         fade=np.clip(fade/240,0,1)
         fade *= fade*(3-2*fade)
-        # Reuse the water and coastal colour of the underlying atlas at the
-        # exact same coordinates. Negative dry land is never treated as water.
-        surface=land[lo:hi].astype('f')/255
-        cover=surface[take]*np.clip(2*blur(surface,5)[take]-.81,0,1)
-        alpha=np.rint(255*fade*cover).astype('uint8')
-        assert not np.any(alpha[land[begin:end]==0])
+        if wet is None:
+            # The original atlas supplies Canaan lakes and coastal colour.
+            surface=land[lo:hi].astype('f')/255
+            cover=surface[take]*np.clip(2*blur(surface,5)[take]-.81,0,1)
+            alpha=np.rint(255*fade*cover).astype('uint8')
+            assert not np.any(alpha[land[begin:end]==0])
+        else:
+            # A single opaque surface over both old river and old water tint.
+            # Only the outer border of the sheet fades into the overview.
+            alpha=np.rint(255*fade).astype('uint8')
+            np.save(spool,shore_fields(wet,(h,w),begin,end),allow_pickle=False)
         np.save(spool,fields,allow_pickle=False)
         np.save(spool,alpha,allow_pickle=False)
         del fields,alpha
-    del z,land,surface,cover,fade
+    del z,fade
+    measured=wet is not None
+    if not measured:
+        del land,surface,cover
+    del wet
     files={}
     for i in [7,5,0,1,2,3,4,6]:
         image=Image.new('RGBA',(w,h))
         spool.seek(0)
         for lo in range(0,h,192):
+            shore=np.load(spool,allow_pickle=False) if measured else None
             fields=np.load(spool,allow_pickle=False)
             alpha=np.load(spool,allow_pickle=False)
-            image.paste(render(i,*fields,alpha),(0,lo))
-            del fields,alpha
+            image.paste(render(i,*fields,alpha,shore=shore),(0,lo))
+            del fields,alpha,shore
         out=io.BytesIO()
         image.save(out,format='WEBP',quality=89,method=5)
         image.close()
@@ -209,6 +225,8 @@ if __name__=='__main__':
     if args.dest.exists() and any(args.dest.iterdir()):
         raise ValueError('Use an empty output directory')
     args.dest.mkdir(parents=True,exist_ok=True)
-    coast_data(args.cache)
-    for key in ([args.plate] if args.plate else PLATES):
+    selected=[args.plate] if args.plate else PLATES
+    if any(key not in TILES for key in selected):
+        coast_data(args.cache)
+    for key in selected:
         make(key,args.cache,args.dest)

@@ -153,7 +153,7 @@ def light_field(z, bounds=(WEST, NORTH, EAST, SOUTH), rows=None, cols=None, *, p
     return mid, light, crest
 
 
-def render(index, mid, light, crest, alpha):
+def render(index, mid, light, crest, alpha, *, shore=None):
     levels, colors = zip(*PALETTES[index])
     pixels = np.empty((*mid.shape, 4), dtype=np.uint8)
     for channel, ramp in enumerate(zip(*colors)):
@@ -170,6 +170,9 @@ def render(index, mid, light, crest, alpha):
             if index in (3,4):
                 value += crest*6 + np.maximum(0,-light)*[-12,8,35][channel]
         pixels[:,:,channel] = np.clip(value,0,255)
+    if shore is not None:
+        from worldcover import pigment
+        pigment(pixels,index,shore)
     pixels[:,:,3] = alpha
     return Image.fromarray(pixels)
 

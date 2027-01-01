@@ -36,7 +36,7 @@ async function open(width,height,broken=false,deviceScaleFactor=1) {
   page.on('pageerror',err=>errors.push(err.message))
   page.requested=[]
   page.on('request',req=>{
-    if(/\/(samaria|galilee|judea|negev|harran|nile|ur|kadesh)\d-/.test(req.url()))page.requested.push(req.url().split('/').pop())
+    if(/\/(samaria|galilee|judea|negev|harran|nile|ur|kadesh|hermon)\d-/.test(req.url()))page.requested.push(req.url().split('/').pop())
   })
   if(broken)await page.route('**/*',route=>{
     const url=route.request().url()
@@ -62,18 +62,27 @@ async function witness(page,width,index,plate='samaria',region=plate) {
   const stage=page.locator('#stage'),layer=page.locator('#'+plate+'Dem')
   assert(await layer.isVisible())
   const box=await view(page)
-  if(['harran','ur','nile','kadesh'].includes(region)){
-    const [cols,rows]={harran:[3670,3299],ur:[3495,2882],nile:[3670,3126],kadesh:[3554,3230]}[region]
+  if(['harran','ur','nile','kadesh','hermon'].includes(plate)){
+    const [cols,rows]={harran:[3670,3299],ur:[3495,2882],nile:[3670,3126],kadesh:[3554,3230],hermon:[4020,3126]}[plate]
     const rect=await layer.boundingBox(),crop=await stage.boundingBox()
     const dx=rect.width*240/cols,dy=rect.height*240/rows
     assert(rect.x+dx<=crop.x+1&&rect.y+dy<=crop.y+1&&
       rect.x+rect.width-dx>=crop.x+crop.width-1&&rect.y+rect.height-dy>=crop.y+crop.height-1,
       'Frame exposes a blurred edge of '+region+' at '+width)
   }
+  if(plate==='ur'||plate==='nile'){
+    assert.match(await page.locator('footer span:last-child').last().textContent(),/ESA WorldCover 2021/)
+    assert(await layer.evaluate(el=>{
+      const g=el.parentNode, old=document.querySelector('#modern-hydrography')
+      return g.dataset.terrainPlate==='surface'&&g.parentNode===old.parentNode&&
+        Boolean(old.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING)&&
+        old.querySelectorAll('path').length===521&&Number(g.getAttribute('opacity'))===1
+    }),'Both land and water must cover the old GMT lines at full zoom')
+  }
   const label=(region==='samaria'?'':region+'-')+width+'-'+'ABCDEFGH'[index]
   const shot=part=>stage.screenshot({path:out+'/'+label+'-'+part+'.png',animations:'disabled'})
   const after=await shot('detail')
-  // Only for the reference shot. Keep the two W13 rasters, water, projection and camera unchanged.
+  // Only for the reference shot. Keep the overview, projection and camera unchanged. The two floodplains include water.
   await layer.evaluate(el=>el.style.display='none')
   const before=await shot('base')
   await layer.evaluate(el=>el.style.removeProperty('display'))
@@ -198,8 +207,8 @@ async function screen(width,height) {
       await status(p,'samaria')
       assert((await p.locator('#samariaDem').getAttribute('href')).includes('samaria1-'))
     }
-    for(const region of ['galilee','judea','dead-sea','negev','harran','nile','ur','kadesh']){
-      const plate=region==='dead-sea'?'judea':region
+    for(const region of ['galilee','judea','dead-sea','negev','harran','nile','ur','kadesh','hermon','damascus']){
+      const plate=region==='dead-sea'?'judea':region==='damascus'?'hermon':region
       await p.selectOption('#area',region)
       await status(p,plate)
       await witness(p,width,7,plate,region)
@@ -231,7 +240,7 @@ async function highDensity() {
 async function stops() {
   const page=await open(320,568)
   try {
-    const visits=new Map([[1,'ur'],[2,'harran'],[3,'samaria'],[6,'nile'],[9,'judea'],[12,'judea'],[16,'negev'],[18,'negev'],[19,'judea']])
+    const visits=new Map([[1,'ur'],[2,'harran'],[3,'samaria'],[6,'nile'],[9,'judea'],[10,'hermon'],[11,'damascus'],[12,'judea'],[16,'negev'],[18,'negev'],[19,'judea']])
     for(let i=1;i<=19;i++){
       await page.locator(i===1?'#begin':'#next').click()
       if(!visits.has(i))continue
@@ -240,12 +249,13 @@ async function stops() {
       const region=await view(page)
       assert(ref.startsWith(i+' / 19'))
       await page.selectOption('#area',plate)
-      await status(page,plate)
+      await status(page,plate==='damascus'?'hermon':plate)
       await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
       assert.equal(await page.locator('#stepRef').textContent(),ref)
-      if(plate==='nile'){
-        assert.equal(await page.locator('#stage').getAttribute('data-travel'),'egypt')
-        assert.equal(await page.locator('[data-place-id="egypt"],[data-stop]').count(),0)
+      if(plate==='nile'||plate==='damascus'){
+        const regionId=plate==='nile'?'egypt':'hovah'
+        assert.equal(await page.locator('#stage').getAttribute('data-travel'),regionId)
+        assert.equal(await page.locator('[data-place-id="'+regionId+'"],[data-stop]').count(),0)
       }else{
         const pin=await page.locator('[data-stop] .me-marker-dot').boundingBox()
         const frame=await page.locator('#stage').boundingBox()

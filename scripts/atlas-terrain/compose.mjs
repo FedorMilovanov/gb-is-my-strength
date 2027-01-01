@@ -89,7 +89,11 @@ study.terrain=Object.entries(bounds).map(([id,box])=>{
     if(extra.delete(name))writeFileSync(join(output,name),bytes)
     images.push(base+name)
   }
-  return {id,bounds:box,size,images}
+  // A measured sheet contains its own water as well as land. The browser
+  // composites it above the GMT overview without painting a second axis.
+  const plate={id,bounds:box,size,images}
+  if(id==='ur'||id==='nile')plate.water={source:'ESA WorldCover',year:2021,version:'v200',classCode:80}
+  return plate
 })
 assert.equal(extra.size,0,'Unexpected terrain WebP')
 const url=emit('study','json',JSON.stringify(study)+'\n')

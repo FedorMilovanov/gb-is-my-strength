@@ -59,10 +59,12 @@ const study = JSON.parse(readFileSync(join(folder, registry.package, studyFile))
 // Derive the projected z12 dimensions independently from the renderer.
 const bounds = JSON.parse(readFileSync('scripts/atlas-terrain/plates.json'));
 assert.deepEqual(study.terrain.map(t=>t.id), Object.keys(bounds));
-assert.equal(study.terrain.length, 8);
-assert.equal(Object.keys(entries).length, 97);
-for (const {id:region, bounds:box, size, images} of study.terrain) {
+assert.equal(study.terrain.length, 9);
+assert.equal(Object.keys(entries).length, 105);
+for (const {id:region, bounds:box, size, images, water} of study.terrain) {
   assert.deepEqual(box, bounds[region]);
+  assert.deepEqual(water, ['nile','ur'].includes(region)
+    ? {source:'ESA WorldCover',year:2021,version:'v200',classCode:80} : undefined);
   const [west,north,east,south] = box;
   const width = Math.round((east-west)*2**12*256/360);
   assert.deepEqual(size, [width, Math.round(width*(north-south)/(east-west)/Math.cos(33*Math.PI/180))]);

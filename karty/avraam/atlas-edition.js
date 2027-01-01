@@ -44,11 +44,20 @@ function mountTerrain(main,study,plates) {
   const sourceDensity=1456/canaan.width.baseVal.value
   const svg=name=>document.createElementNS('http://www.w3.org/2000/svg',name)
   // Composite first, then fade the result once, so overlaps don't brighten on zoom.
-  const group=svg('g')
-  group.setAttribute('data-terrain-plate','')
-  group.setAttribute('pointer-events','none')
-  group.setAttribute('aria-hidden','true')
-  canaan.after(group)
+  function stack(anchor,kind){
+    const stack=svg('g')
+    stack.setAttribute('data-terrain-plate',kind)
+    stack.setAttribute('pointer-events','none')
+    stack.setAttribute('aria-hidden','true')
+    anchor.after(stack)
+    return stack
+  }
+  // An opaque WorldCover sheet supplies both banks and channels. The GMT
+  // overview remains underneath and automatically returns on a failed load.
+  const land=stack(canaan,'land')
+  const surface=stack(base.querySelector('#modern-hydrography'),'surface')
+  const credit=document.querySelector('.map-document > footer span:last-child')
+  const baseCredit=credit.textContent
   const sheets=plates.map(plate=>{
     const [west,north,east,south]=plate.bounds
     const [left,top]=project(west,north),[right,bottom]=project(east,south)
@@ -57,7 +66,8 @@ function mountTerrain(main,study,plates) {
       id:plate.id+'Dem',x:left,y:top,width:right-left,height:bottom-top,
       preserveAspectRatio:'none',visibility:'hidden'
     }))image.setAttribute(key,value)
-    group.append(image)
+    const stack=plate.water?surface:land
+    stack.append(image)
     return {plate,image,left,top,right,bottom,state:'idle',ticket:0}
   })
   const status=document.createElement('div')
@@ -86,6 +96,14 @@ function mountTerrain(main,study,plates) {
     const state=visible.some(s=>s.state==='failed')?'unavailable':
       visible.some(s=>s.state!=='ready')?'loading':visible[0]?.plate.id||'base'
     if(main.dataset.terrainDetail!==state)main.dataset.terrainDetail=state
+    const water=visible.find(s=>s.state==='ready'&&s.plate.water)?.plate.water
+    const year=String(water?.year||'')
+    if((main.dataset.waterYear||'')!==year){
+      if(year)main.dataset.waterYear=year
+      else delete main.dataset.waterYear
+    }
+    const source=water?'Рельеф · Mapzen / USGS / NOAA · Вода и каналы · '+water.source+' '+water.year:baseCredit
+    if(credit.textContent!==source)credit.textContent=source
   }
   function request(sheet) {
     const {plate,image}=sheet
@@ -120,7 +138,9 @@ function mountTerrain(main,study,plates) {
     // Crossfade around the native resolution of the regional sheet. A
     // high-DPI phone reading the whole region should not fetch every inset.
     const opacity=Math.min(1,Math.max(0,(zoom/sourceDensity-.8)/.3))
-    group.setAttribute('opacity',opacity*opacity*(3-2*opacity))
+    const blend=opacity*opacity*(3-2*opacity)
+    land.setAttribute('opacity',blend)
+    surface.setAttribute('opacity',blend)
     const cx=view.x+view.width/2,cy=view.y+view.height/2
     visible=[]
     for(const s of sheets) {
@@ -234,7 +254,7 @@ function attachEdition(map, data, study) {
    const btn=document.createElement('button');btn.textContent=p.name;btn.onclick=()=>{dlg.close();endJourney();leaveComparison();collection.revealLayers(p.id);area.selectedIndex=5;map.open(p.id)};block.append(btn)}
    document.querySelector('#steps').append(block)}
   const sourceNote=document.createElement('details')
-  sourceNote.innerHTML='<summary>Как читать карту</summary><p>Обзор и фрагмент Ханаана рассчитаны по современным высотам. Показаны места рассказа, а не траектория древней дороги. Синие и зелёные точки дают исторический контекст. Остановка у каждого из них не предполагается. Подпись области не указывает точного места.</p><p><a target="_blank" rel="noopener" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles · источники высот</a> · USGS, NASA, NOAA. Берега GSHHG, реки GMT. Проекция с основной параллелью 33° с. ш.</p>';dlg.append(sourceNote)
+  sourceNote.innerHTML='<summary>Как читать карту</summary><p>Рельеф карты рассчитан по современной модели высот. Показаны места рассказа, а не траектория древней дороги. Синие и зелёные точки дают исторический контекст. Остановка у каждого из них не предполагается. Подпись области не указывает точного места.</p><p><a target="_blank" rel="noopener" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles · источники высот</a> · USGS, NASA, NOAA. Берега GSHHG, реки GMT. Проекция с основной параллелью 33° с. ш.</p><p>На крупных планах Нила и нижнего Евфрата синим показана постоянная вода по спутниковым данным 2021 года. Здесь видны и современные каналы. По ним нельзя судить о руслах времени Авраама. Для масштаба карты мелкие детали обобщены.</p><p>Вода · <a target="_blank" rel="noopener" href="https://doi.org/10.5281/zenodo.7254221">Zanaga et al. · ESA WorldCover 2021 v200</a> · Sentinel-1 и Sentinel-2 · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Адаптация для атласа включает отбор, проекцию и окраску водных поверхностей.</p>';dlg.append(sourceNote)
   const info=document.createElement("details");info.innerHTML="<summary>Города у Евфрата · источники</summary><p>Бытие 11:31 называет Ур и Харран. Три дополнительных памятника показывают географию региона. Остановки семьи Фарры в этих городах не установлены.</p>";for(const q of data.verified_waypoints){const a=document.createElement("a");a.textContent=q.source+" ↗";a.href=q.url;a.target="_blank";a.rel="noopener noreferrer";const p=document.createElement("p");p.append(a);info.append(p)}document.querySelector("#steps section").append(info)
   let context=document.createElement('h2');context.textContent='Исторический контекст';dlg.append(context)
   for(const q of data.backgroundReading){const d=document.createElement('details'),head=document.createElement('summary'),p=document.createElement('p');head.textContent=q.n+' · '+q.per;p.textContent=q.d;d.append(head,p);dlg.append(d)}
@@ -242,6 +262,8 @@ function attachEdition(map, data, study) {
   sites.onchange=()=>{if(sites.value==="versions")compare("ur",sites);else if(sites.value)map.open(sites.value);sites.selectedIndex=0}
   function closeDossier(){if(main.querySelector('.me-panel--open'))map.close()}
   const areas=[
+    {key:'damascus',sheet:'hermon',title:'Дамаск',center:[36.18,33.50],stops:['hovah']},
+    {key:'hermon',title:'Дан · Ермон',center:[35.87,33.42],stops:['dan']},
     {key:'galilee',title:'Хиннереф',center:[35.565,32.805]},
     {key:'samaria',title:'Сихем · Иордан',center:[35.435,32.21],stops:['shechem']},
     {key:'judea',title:'Хеврон',center:[35.225,31.54],stops:['hebron']},
@@ -257,17 +279,30 @@ function attachEdition(map, data, study) {
     if(id==='ur'||id==='harran')return 1
     return id==='egypt'?3:2
   }
-  function detailFrame({center,key},aspect) {
+  function detailFrame({center,key,sheet=key,stops},aspect) {
     const [x,y]=project(...center)
     let width=72
     // Keep portrait frames inside the opaque core of isolated sheets. The
     // four adjoining Canaan sheets already meet above a regional relief.
-    if(['harran','nile','ur','kadesh'].includes(key)){
-      const {bounds:[west,north,east,south],size:[cols,rows]}=study.terrain.find(p=>p.id===key)
+    if(['harran','nile','ur','kadesh','hermon'].includes(sheet)){
+      const {bounds:[west,north,east,south],size:[cols,rows]}=study.terrain.find(p=>p.id===sheet)
       const [left,top]=project(west,north),[right,bottom]=project(east,south)
       const dx=Math.min(x-left,right-x)-240*(right-left)/cols
       const dy=Math.min(y-top,bottom-y)-240*(bottom-top)/rows
       width=Math.max(24,Math.min(width,2*dx,2*dy*aspect))
+      // At phone widths the landmark may be outside a mountain-centred
+      // frame. Keep the actual place inside its central 60% where possible.
+      const pin=data.places.find(p=>stops?.includes(p.id)&&Number.isFinite(p.x)&&Number.isFinite(p.y))
+      if(pin&&aspect>0){
+        const fit=(focus,anchor,span,start,end,fade)=>{
+          const lo=start+fade+span/2,hi=end-fade-span/2
+          if(lo>hi)return focus
+          const next=Math.max(anchor-.30*span,Math.min(anchor+.30*span,focus))
+          return Math.max(lo,Math.min(hi,next))
+        }
+        return [fit(x,pin.x,width,left,right,240*(right-left)/cols),
+          fit(y,pin.y,width/aspect,top,bottom,240*(bottom-top)/rows),width]
+      }
     }
     return [x,y,width]
   }
@@ -487,16 +522,19 @@ function attachEdition(map, data, study) {
    const phi=latitude*Math.PI/180
    const kmPerDegree=6378.137*Math.PI/180*Math.cos(phi)/Math.sqrt(1-0.0066943799901413165*Math.sin(phi)**2)
    const pxPerKm=m.a*1900/23/kmPerDegree
-   const km=[500,250,200,100,50,25,20,10,5,2,1].find(k=>pxPerKm*k<=122)||1
+   const year=main.dataset.waterYear
+   const showDate=year&&!document.querySelector('.map-document > footer').getClientRects().length
+   const km=[500,250,200,100,50,25,20,10,5,2,1].find(k=>pxPerKm*k<=(showDate?57:122))||1
    const bar=document.querySelector('#ruler')
    const parent=getComputedStyle(document.querySelector("#rail")).display==="none"?main:document.querySelector(".railEnd")
    if(bar.parentElement!==parent)parent.append(bar)
    bar.title="Масштаб по широте центра карты"
    bar.querySelector('i').style.width=km*pxPerKm+'px'
-   bar.querySelector('output').textContent=km+' км'
+   bar.querySelector('output').textContent=km+' км'+(showDate?' · Вода '+year:'')
    bar.dataset.latitude=latitude.toFixed(5)
   }
   new MutationObserver(ruler).observe(camera,{attributes:true,attributeFilter:['viewBox']})
+  new MutationObserver(ruler).observe(main,{attributes:true,attributeFilter:['data-water-year','data-travel']})
   new ResizeObserver(()=>{room();ruler()}).observe(main)
   ruler()
   // Locator uses the same projection, art and live camera as the main SVG.
