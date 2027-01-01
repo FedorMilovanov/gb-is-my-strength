@@ -12,7 +12,8 @@ function familyGrove() {
     points: [],
   };
   const polar = (a, r, y) => [Math.sin(a) * r, y, Math.cos(a) * r];
-  const bud = (name, p, mat, size, rank) => m.points.push({ name, p, mat, size, rank });
+  const bud = (name, p, mat, size, rank, route = []) =>
+    m.points.push({ name, p, mat, size, rank, approach: new Map(route.map((arr) => [arr, arr.length - 1])) });
   let seed = 903;
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   function bough(a, b, c, d, mat, width, end = 0.009, n = 24) {
@@ -54,8 +55,8 @@ function familyGrove() {
   families.forEach(({ name, ids, mat }, g) => {
     const a = (g * Math.PI) / 2,
       neck = polar(a, 1.55, -1.87);
-    bough(center, polar(a - 0.33, 0.78, -2.23), polar(a + 0.16, 1.23, -2.15), neck, mat, 0.175, 0.1);
-    bud(name, neck, mat, 0.143, 8);
+    const arm = bough(center, polar(a - 0.33, 0.78, -2.23), polar(a + 0.16, 1.23, -2.15), neck, mat, 0.175, 0.1);
+    bud(name, neck, mat, 0.143, 8, [arm]);
     ids.forEach((v, i) => {
       const dx = i / (ids.length - 1) - 0.5,
         b = a + dx * (ids.length > 2 ? 1.27 : 0.66);
@@ -72,7 +73,9 @@ function familyGrove() {
         0.082,
         0.028,
       );
-      bud(v, tip, mat, 0.109, 5);
+      // The Bézier sampler returns new points. Keep the two sampled stems by
+      // identity so both renderers can light the correct fork even when it crosses another.
+      bud(v, tip, mat, 0.109, 5, [arm, stem]);
       for (let j = 0; j < 8; j++) {
         const side = j % 2 ? -1 : 1,
           base = stem[7 + j * 2],
@@ -149,7 +152,7 @@ function orbitMount(node, kind, position) {
       tipList.innerHTML = mother.ids
         .map(
           (id) =>
-            `<button data-enter="${id}" data-dimension="3d"><small>${sons.indexOf(id) + 1}</small>${short(id)}</button>`,
+            `<button data-tip="${id}" aria-label="${short(id)}. Показать по рождению"><small>${sons.indexOf(id) + 1}</small>${short(id)}</button>`,
         )
         .join('');
       focusLine.innerHTML = mother.ids.map(() => '<g><path/><circle r="7"/><circle r="10"/></g>').join('');
@@ -181,7 +184,10 @@ function orbitMount(node, kind, position) {
   }
   const scaleBox = document.createElement('div');
   const pointer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const stemName = document.createElement('button');
   if (!intro) {
+    stemName.className = 'stemName';
+    node.append(stemName);
     scaleBox.className = 'orderScale';
     scaleBox.setAttribute('role', 'group');
     scaleBox.setAttribute('aria-label', 'Порядок рождения снизу вверх');
@@ -190,8 +196,43 @@ function orbitMount(node, kind, position) {
       .join('');
     pointer.setAttribute('class', 'orbitLeaders readingRay');
     pointer.setAttribute('aria-hidden', 'true');
-    pointer.innerHTML = '<path/><circle r="12"/><circle r="15"/>';
+    pointer.innerHTML = '<path/><circle r="11"/>';
     node.append(scaleBox, pointer);
+  }
+  function placeName(tip, project, startX, rayY) {
+    // A turn can put another son's flower directly beside this one. Prefer free
+    // space to the right, but keep both the selected bud and the scale exposed.
+    const tw = stemName.offsetWidth;
+    const points = buds.map(({ p }) => project(p));
+    const maxY = h - 92;
+    const candidates = [
+      [tip.x + 14, tip.y - 22],
+      [tip.x - tw / 2, tip.y - 58],
+      [tip.x - tw / 2, tip.y + 14],
+      [tip.x - tw - 14, tip.y - 22],
+      [tip.x + 7, tip.y - 56],
+      [tip.x + 7, tip.y + 12],
+    ];
+    let best = Infinity, chosen;
+    for (const [i, [rawX, rawY]] of candidates.entries()) {
+      const left = clamp(rawX, startX + 3, w - tw);
+      const top = clamp(rawY, 0, maxY);
+      const overlaps = left < tip.x + 11 && left + tw > tip.x - 11 &&
+        top < tip.y + 11 && top + 44 > tip.y - 11;
+      const edgeX = Math.min(left + tw, tip.x);
+      const lineY = rayY + (tip.y - rayY) * (edgeX - startX) / Math.max(1, tip.x - startX);
+      let cost = (overlaps ? 2000 : 0) + i * 2 + Math.abs(left - rawX) + Math.abs(top - rawY);
+      if (left < tip.x && Math.abs(lineY - top - 22) < 14) cost += 30;
+      for (const p of points) {
+        if (p.x > left - 5 && p.x < left + tw + 5 && Math.abs(p.y - top - 22) < 19)
+          cost += p.x === tip.x && p.y === tip.y ? 1000 : 55;
+      }
+      if (cost < best) {
+        best = cost;
+        chosen = [left, top];
+      }
+    }
+    stemName.style.transform = 'translate(' + chosen[0] + 'px,' + chosen[1] + 'px)';
   }
   function markBirth(project) {
     const key = position.birth;
@@ -210,6 +251,13 @@ function orbitMount(node, kind, position) {
       circle.setAttribute('cx', location.x);
       circle.setAttribute('cy', location.y);
     }
+    if (stemName.dataset.enter !== sons[key]) {
+      stemName.dataset.enter = sons[key];
+      stemName.textContent = short(sons[key]);
+      stemName.className = 'stemName shade' + position.group;
+      stemName.setAttribute('aria-label', 'Открыть семью · ' + short(sons[key]));
+    }
+    placeName(location, project, x, y);
     return location;
   }
 
@@ -288,8 +336,9 @@ function orbitMount(node, kind, position) {
     yaw = position.yaw;
   const dark = document.documentElement.dataset.theme === 'dark';
   function focusTargetName(lateral) {
+    if (lateral) return sons[position.birth];
     if (hoverName) return hoverName;
-    return intro ? null : lateral ? sons[position.birth] : families[position.group]?.name;
+    return intro ? null : families[position.group]?.name;
   }
   function paint(labelsOnly = false) {
     const ca = Math.cos(yaw),
@@ -322,7 +371,7 @@ function orbitMount(node, kind, position) {
         oy,
         project,
         focus: focusPt,
-        traceName: intro ? hoverName : null,
+        traceName: intro ? hoverName : lateral ? sons[position.birth] : hoverName,
       });
       syncBackdrop();
     }
@@ -425,7 +474,7 @@ function orbitMount(node, kind, position) {
   function resolveHover(target) {
     const b = target?.closest?.('button');
     if (!b || !node.contains(b)) return null;
-    if (b.dataset.enter) return b.dataset.enter;
+    if (b.dataset.tip || b.dataset.enter) return b.dataset.tip || b.dataset.enter;
     if (b.dataset.group !== undefined) return families[+b.dataset.group]?.name || null;
     if (b.dataset.birth !== undefined) return sons[+b.dataset.birth] || null;
     return null;
@@ -457,8 +506,14 @@ function orbitMount(node, kind, position) {
     e.preventDefault();
     const a = e.key;
     if (!intro && ['ArrowUp', 'ArrowDown'].includes(a)) {
-      if (position.lateral) selectBirth(clamp(position.birth + (a === 'ArrowUp' ? 1 : -1), 0, 11));
-      else updateGroup((position.group + (a === 'ArrowUp' ? 1 : 3)) % 4);
+      if (position.lateral) {
+        selectBirth(clamp(position.birth + (a === 'ArrowUp' ? 1 : -1), 0, 11));
+        if (scaleBox.contains(e.target)) scaleBox.children[position.birth].focus(focusOptions);
+      } else {
+        const child = tipList.contains(e.target);
+        updateGroup((position.group + (a === 'ArrowUp' ? 1 : 3)) % 4);
+        if (child || e.target.matches('[data-group]')) controls[position.group][0].focus(focusOptions);
+      }
       return;
     }
     const t = position.tilt;

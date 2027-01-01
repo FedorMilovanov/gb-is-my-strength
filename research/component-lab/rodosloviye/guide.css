@@ -1367,6 +1367,204 @@
 .weave.compact text.number {
   font-size: 12px;
 }
+/* Two readings of the same name. The thin keyline separates the active
+   ribbon from the other curves without moving either endpoint. */
+.studyArt:has(.orderCaption) {
+  grid-template-rows: auto minmax(0, 1fr) 44px auto;
+}
+svg.weave {
+  display: block;
+  padding-top: 0;
+}
+.weave .orderRule {
+  stroke: var(--rule);
+}
+.weave .rank {
+  font-variant-numeric: tabular-nums;
+}
+.weave .picked .rank {
+  fill: currentColor;
+  font-weight: 800;
+  font-size: 16px;
+}
+.weave .picked .rim {
+  stroke: var(--sky);
+  stroke-width: 8;
+}
+.weave .picked .ribbon {
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 1;
+}
+.weave .picked rect {
+  fill: currentColor;
+  fill-opacity: .12;
+}
+.weave .picked[role=button]:hover rect {
+  fill: currentColor;
+}
+.weave [role=button]:focus-visible rect {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.weave [role=button]:focus-visible {
+  outline: none;
+}
+.weave [data-strand] {
+  cursor: pointer;
+}
+.weave [data-strand] path {
+  stroke: transparent;
+  stroke-width: 13;
+}
+.weave [data-strand] rect {
+  fill: transparent;
+}
+.weave [data-trace], .weave [data-strand] {
+  touch-action: manipulation;
+}
+.orderCaption, .orderCaption button, .pairTitle, .pairTitle button, .readActions {
+  display: flex;
+  align-items: center;
+}
+.orderCaption {
+  font: 500 13px var(--ui);
+  color: var(--muted);
+  justify-content: center;
+  gap: 7%;
+}
+.orderCaption button, .pairTitle button {
+  gap: 7px;
+  min-height: 44px;
+  color: var(--green);
+  font: 600 14px var(--ui);
+}
+.orderCaption + .transforms {
+  padding-top: 2px;
+}
+.pairTitle, .parallelText, .readActions {
+  width: 100%;
+}
+.pairTitle, .readActions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+}
+.pairTitle button {
+  color: inherit;
+  min-height: 40px;
+  gap: 2px;
+}
+.pairTitle h2:focus {
+  outline: none;
+}
+.parallelText {
+  display: grid;
+  gap: clamp(17px, 2.8vh, 30px);
+}
+.parallel {
+  padding: 0;
+  border: 0;
+}
+.parallel figcaption {
+  font: 600 14px var(--ui);
+  display: flex;
+  align-items: baseline;
+  color: currentColor;
+  gap: 9px;
+  margin: 0 0 7px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 4px;
+}
+.parallel figcaption b {
+  font: 600 21px/1.1 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.parallel figcaption span {
+  margin-left: auto;
+  font: 500 13px var(--ui);
+  color: var(--muted);
+}
+.parallel blockquote {
+  --emphasis: var(--green);
+}
+.shade0 .parallel blockquote { --emphasis: var(--blue); }
+.shade2 .parallel blockquote { --emphasis: var(--wine); }
+.shade3 .parallel blockquote { --emphasis: var(--purple); }
+.parallel mark {
+  color: var(--emphasis);
+  font-weight: 700;
+  background: linear-gradient(transparent 62%, color-mix(in srgb, currentColor 14%, transparent) 62% 97%, transparent 97%);
+}
+.readActions button {
+  min-height: 44px;
+}
+.readActions [data-up] {
+  display: none;
+}
+.orbit:not(.lateral) .stemName {
+  display: none;
+}
+.stemName {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 44px;
+  font: 600 clamp(17px, 1.6vw, 25px) var(--serif);
+  z-index: 4;
+  padding: 0 7px;
+  text-shadow: 0 1px 3px var(--sky), 0 0 3px var(--sky), 0 0 6px var(--sky);
+  background: radial-gradient(ellipse at center, var(--sky) 40%, transparent 74%);
+}
+.stemName:hover {
+  text-decoration: underline;
+}
+@media (max-width: 780px), (max-aspect-ratio: 9/11), (max-height: 510px) {
+  .studyArt:has(.orderCaption) {
+    height: clamp(475px, 137vw, 660px);
+  }
+  .studyArt:has(.orbit.lateral) {
+    min-height: 448px;
+  }
+  .readActions [data-up] {
+    display: flex;
+  }
+  .orderCaption button { font-size: 13px; }
+  .orderCaption { font-size: 12px; }
+  .weave.compact .picked .rank { font-size: 14px; }
+}
+@media (max-height: 510px) and (orientation: landscape) and (min-width: 641px) {
+  #bookGuide[data-chapter='sons'] .studyArt:has(.orderCaption) {
+    height: 482px;
+  }
+  #bookGuide[data-chapter='sons'] .studyRead { min-width: 0; }
+}
+@media (min-height: 511px) and (max-height: 750px) and (min-width: 781px) {
+  #bookGuide[data-chapter='sons'] .studyHead {
+    padding: 8px 4%;
+  }
+  #bookGuide[data-chapter='sons'] .studyHead h1 {
+    font-size: 30px;
+  }
+  #bookGuide[data-chapter='sons'] :is(.geneTabs, .transforms) {
+    padding: 2px 3px;
+  }
+  #bookGuide[data-chapter='sons'] .studyArt:has(.orderCaption) {
+    min-height: 450px;
+  }
+}
+@media (max-width: 360px) {
+  .studyArt:has(.orderCaption) {
+    height: clamp(450px, calc(100dvh - 118px), 480px);
+  }
+  .studyArt:has(.orderCaption) :is(.transforms, .geneTabs) {
+    padding-block: 2px;
+  }
+  .orderCaption, .orderCaption button { font-size: 12px; }
+  .orderCaption { gap: 4%; }
+  .parallel figcaption { font-size: 13px; }
+  .pairTitle button { font-size: 13px; }
+}
 .studyArt .medal {
   bottom: calc(3% + 46px);
 }
@@ -1408,6 +1606,12 @@
   min-height: 44px;
   font: 600 clamp(14px, 1.38vw, 22px) var(--display);
   min-width: 3em;
+}
+.tips:has(> button:nth-child(2):last-child) {
+  gap: clamp(24px, 9vw, 136px);
+}
+.tips:has(> button:nth-child(2):last-child) button {
+  font-size: clamp(17px, 1.42vw, 24px);
 }
 .tips button:hover {
   text-decoration: underline;

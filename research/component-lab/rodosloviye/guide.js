@@ -47,10 +47,10 @@ function writePlace(push = false) {
   else if (page.name !== 'book') {
     url.searchParams.set('guide', page.name);
     if (page.name === 'sons') {
-      url.searchParams.set('mother', ['leah', 'rachel', 'bilhah', 'zilpah'][page.group]);
+      url.searchParams.set('mother', motherKeys[page.group]);
       if (page.flat) url.searchParams.set('plane', '2d');
       if (page.sort) url.searchParams.set('order', 'family');
-      if (page.lateral && !page.flat) url.searchParams.set('birth', page.birth + 1);
+      if (page.lateral) url.searchParams.set('birth', page.birth + 1);
     }
     if (page.name === 'ruth') url.searchParams.set('step', page.step);
     if (page.reveal) url.searchParams.set('reveal', 1);
@@ -87,36 +87,30 @@ function begin(name, add = true, from = null, chapterQuery = {}) {
     dispose = scene = null;
   }
   if (dialog.open) dialog.close();
+  // Only cards carry an active family lens. The cover and other chapters open the default view.
+  const fromCard = !page && view.id && from && name === 'sons';
+  if (fromCard && from === 'jacob' && motherKeys.includes(view.cam.layer)) from = view.cam.layer;
   page = fresh(name);
+  if (fromCard) page.flat = view.mode === '2d';
   if (!add) {
     const q = initial.searchParams;
     page.flat = q.get('plane') === '2d';
     page.sort = q.get('order') === 'family';
-    page.group = Math.max(0, ['leah', 'rachel', 'bilhah', 'zilpah'].indexOf(q.get('mother')));
+    page.group = Math.max(0, motherKeys.indexOf(q.get('mother')));
     page.tilt = page.name === 'sons' ? 1.525 : page.tilt;
     if (page.name === 'sons') page.yaw = (page.group * Math.PI) / 2;
-    if (page.name === 'sons' && !page.flat && q.has('birth')) {
-      page.lateral = true;
-      page.birth = clamp((Number.parseInt(q.get('birth'), 10) || 1) - 1, 0, 11);
-      page.group = families.findIndex((m) => m.ids.includes(sons[page.birth]));
-      page.tilt = 0;
-      page.yaw = angleForBirth();
-    }
+    if (page.name === 'sons' && /^(?:[1-9]|1[0-2])$/.test(q.get('birth')))
+      focusSon(Number(q.get('birth')) - 1);
     page.step = clamp(parseInt(q.get('step'), 10) || 0, 0, 3);
     page.reigns = page.name === 'gap' && q.get('reigns') === '1';
     page.reveal = page.name === 'gap' && (page.reigns || q.get('reveal') === '1');
   }
   if (from) {
     if (name === 'sons') {
-      if (sons.includes(from)) {
-        page.lateral = true;
-        page.birth = sons.indexOf(from);
-        page.group = families.findIndex((m) => m.ids.includes(from));
-        page.tilt = 0;
-        page.yaw = angleForBirth();
-      } else if (from === 'rachel') {
-        page.group = 1;
-        page.yaw = Math.PI / 2;
+      if (sons.includes(from)) focusSon(sons.indexOf(from));
+      else if (motherKeys.includes(from)) {
+        page.group = motherKeys.indexOf(from);
+        page.yaw = (page.group * Math.PI) / 2;
       }
     }
     if (name === 'ruth') page.step = Math.max(0, ruthTrail.indexOf(from));
@@ -193,9 +187,10 @@ function lesson() {
     tabs = '';
   if (k === 0) {
     tabs = `<button data-go="tree" class="fullTree" aria-label="Всё древо — общее древо поколений">${glyph('branch', 17)} <span>Всё древо</span></button>`;
-    art = `${familyButtons(group)}${flat ? weave(group, sort) : `<div class="sky"><div class="medal">${meridian()}</div><div class="orbit" tabindex="0" role="group" aria-label="Четыре ветви. Влево и вправо — поворот. Вверх и вниз — выбор."></div><div class="birthStrip" ${page.lateral ? '' : 'hidden'}>${birthStrip(page.birth)}</div></div>`}
+    art = `${familyButtons(group)}${flat ? weave(group, sort, false, page.lateral ? sons[page.birth] : null) +
+        '<div class="orderCaption">' + orderCaption() + '</div>' : `<div class="sky"><div class="medal">${meridian()}</div><div class="orbit" tabindex="0" role="group" aria-label="Четыре ветви. Влево и вправо — поворот. Вверх и вниз — выбор."></div><div class="birthStrip" ${page.lateral ? '' : 'hidden'}>${birthStrip(page.birth)}</div></div>`}
    <div class="transforms">${flat ? `<button data-plane="3d">${glyph('cube')} Крона</button><button data-sort aria-pressed="${sort}">${glyph('path')} ${sort ? 'В порядке рождения' : 'Собрать по матерям'}</button>` : `<button data-lift>${glyph('turn')} ${page.lateral ? 'По матерям' : 'По рождению'}</button><button data-plane="2d">${glyph('branch')} Два порядка</button>`}</div>`;
-    article = page.lateral && !flat ? birthText(page.birth) : familyText(group);
+    article = page.lateral ? birthText(page.birth) : familyText(group);
   } else if (k === 1) {
     art = ruthPlate(step);
     article = ruthText(step);
@@ -247,7 +242,11 @@ function displayGuide(focus = false) {
   document.title = guide.querySelector('h1').innerText.replace(/\s+/g, ' ') + ' · Родословие';
   const box = guide.querySelector('.orbit');
   if (box) orbit = orbitMount(box, page.name, page);
-  if (focus) guide.querySelector('h1').focus(focusOptions);
+  if (focus) {
+    const trigger = page.name === 'sons' && page.returnTo && guide.querySelector(page.returnTo);
+    (trigger || guide.querySelector('h1')).focus(focusOptions);
+    delete page.returnTo;
+  }
   const details = guide.querySelector('.familyBalance details');
   if (details && page.balanceOpen) {
     details.open = true;
@@ -259,11 +258,14 @@ function displayGuide(focus = false) {
 }
 function switchPlane(mode, trigger) {
   page.flat = mode === '2d';
-  page.lateral = false;
-  page.tilt = 1.525;
-  page.yaw = (page.group * Math.PI) / 2;
   refresh(trigger);
-  if (trigger?.isConnected) trigger.focus(focusOptions);
+  const target = trigger?.isConnected ? trigger : guide.querySelector('[data-plane]');
+  target?.focus(focusOptions);
+  if (!trigger?.isConnected) target?.scrollIntoView({ block: 'nearest' });
+  else if (guide.scrollTop && page.lateral) {
+    const current = guide.querySelector(page.flat ? '[data-trace][aria-pressed=true]' : '.stemName');
+    current.scrollIntoView({ block: 'nearest' });
+  }
 }
 function refresh(b) {
   const sel = b?.getAttributeNames().find((s) => s.startsWith('data-'));
@@ -280,42 +282,49 @@ function angleForBirth() {
   const fraction = f.ids.indexOf(sons[page.birth]) / (f.ids.length - 1) - 0.5;
   return (page.group * Math.PI) / 2 + fraction * (f.ids.length > 2 ? 1.27 : 0.66) - 0.51;
 }
-function selectBirth(i) {
-  if (i < 0 || i > 11) return;
-  const strip = guide.querySelector('.birthStrip');
-  const was = strip.contains(document.activeElement)
-    ? [...strip.children].indexOf(document.activeElement)
-    : -1;
+function focusSon(i) {
+  page.lateral = true;
   page.birth = i;
-  page.group = families.findIndex((m) => m.ids.includes(sons[i]));
+  page.group = families.findIndex((f) => f.ids.includes(sons[i]));
   page.yaw = angleForBirth();
   page.tilt = 0;
+}
+function selectBirth(i, keyboard = true) {
+  if (!Number.isInteger(i) || i < 0 || i >= sons.length) return;
+  focusSon(i);
   guide.querySelector('article').innerHTML = birthText(i);
-  strip.innerHTML = birthStrip(i);
-  strip.hidden = false;
-  if (was >= 0) (strip.children[was].disabled ? strip.children[1] : strip.children[was]).focus(focusOptions);
-  guide
-    .querySelectorAll('.geneTabs button')
-    .forEach((b, k) => b.setAttribute('aria-pressed', String(k === page.group)));
+  guide.querySelectorAll('.geneTabs button').forEach((b, k) =>
+    b.setAttribute('aria-pressed', String(k === page.group)));
   guide.querySelector('.studyRead').scrollTop = 0;
-  orbit.fly(page.yaw, page.tilt);
+  if (page.flat) {
+    // The slot below the chart keeps the rows steady as the comparison changes.
+    guide.querySelector('.weave').outerHTML = weave(page.group, page.sort, false, sons[i]);
+    guide.querySelector('.orderCaption').innerHTML = orderCaption();
+    if (keyboard) guide.querySelector('[data-trace="' + sons[i] + '"]').focus(focusOptions);
+  } else {
+    const strip = guide.querySelector('.birthStrip');
+    const was = [...strip.children].indexOf(document.activeElement);
+    strip.innerHTML = birthStrip(i);
+    strip.hidden = false;
+    guide.querySelector('[data-lift]').innerHTML = glyph('turn') + ' По матерям';
+    if (was >= 0)
+      (strip.children[was].disabled ? strip.children[1] : strip.children[was]).focus(focusOptions);
+    orbit.fly(page.yaw, page.tilt);
+  }
   savePlace();
 }
-function toggleBirth(b) {
-  page.lateral = !page.lateral;
-  b.innerHTML = glyph('turn') + (page.lateral ? ' По матерям' : ' По рождению');
-  guide.querySelector('.birthStrip').hidden = !page.lateral;
-  if (page.lateral) {
-    if (!families[page.group].ids.includes(sons[page.birth]))
-      page.birth = sons.indexOf(families[page.group].ids[0]);
-    selectBirth(page.birth);
-  } else {
-    page.tilt = 1.525;
-    updateGroup(page.group);
-  }
+function toggleBirth() {
+  if (page.lateral) return updateGroup(page.group);
+  const branch = families[page.group].ids;
+  selectBirth(branch.includes(sons[page.birth]) ? page.birth : sons.indexOf(branch[0]));
 }
 function updateGroup(group) {
-  if (page.lateral && !page.flat) return selectBirth(sons.indexOf(families[group].ids[0]));
+  if (page.lateral && !page.flat) {
+    guide.querySelector('[data-lift]').innerHTML = glyph('turn') + ' По рождению';
+    guide.querySelector('.birthStrip').hidden = true;
+  }
+  page.lateral = false;
+  page.tilt = 1.525;
   page.group = group;
   page.yaw = (group * Math.PI) / 2;
   if (page.flat) {
@@ -335,14 +344,69 @@ function returnFromChapter() {
   else if (page.name !== 'book') begin('book');
   else if (page.previous) history.back();
 }
+guide.addEventListener('keydown', (e) => {
+  const button = e.target.closest('[data-trace]');
+  if (!button || e.altKey || e.ctrlKey || e.metaKey) return;
+  const rows = [...guide.querySelectorAll('.weave [data-trace]')];
+  const i = rows.indexOf(button);
+  const step = { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: rows.length - 1 }[e.key];
+  if (!Number.isInteger(step)) return;
+  e.stopPropagation();
+  e.preventDefault();
+  selectBirth(sons.indexOf(rows[clamp(step, 0, rows.length - 1)].dataset.trace));
+  document.activeElement.scrollIntoView({ block: 'nearest' });
+});
 guide.addEventListener('click', (e) => {
-  const b = e.target.closest('button,[role=button]');
+  const b = e.target.closest('button,[role=button],[data-strand]');
   if (!b) return;
   e.stopPropagation();
   const d = b.dataset;
   if (d.guide) return begin(d.guide, true, d.from, 'compare' in d ? { d: 'time' } : {});
   if (d.x) return explore.change(d.x, d.val, b);
   if ('back' in d) return returnFromChapter();
+  if (page.name === 'sons') {
+    if (d.tip) {
+      selectBirth(sons.indexOf(d.tip));
+      guide.querySelector('.birthFocus').focus(focusOptions);
+      return;
+    }
+    if (d.trace || d.strand) return selectBirth(sons.indexOf(d.trace || d.strand), !e.detail);
+    if ('verses' in d || 'up' in d) {
+      const target = 'verses' in d ? guide.querySelector('.pairTitle h2') :
+        guide.querySelector(page.flat ? '[data-trace][aria-pressed=true]' : '.birthFocus');
+      target.focus(focusOptions);
+      if ('verses' in d) {
+        guide.querySelector('.studyRead').scrollTop = 0;
+        guide.querySelector('.studyRead').scrollIntoView({ block: 'start' });
+      } else {
+        guide.querySelector('.studyArt').scrollIntoView({ block: 'start' });
+        target.scrollIntoView({ block: 'nearest' });
+      }
+      savePlace();
+      return;
+    }
+    if ('group' in d && b.closest('.pairTitle')) {
+      updateGroup(page.group);
+      const tab = guide.querySelector('.geneTabs [aria-pressed=true]');
+      tab.focus(focusOptions);
+      tab.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (d.enter || 'house' in d) {
+      const mode = page.flat ? '2d' : '3d';
+      // Restore the exact originating action, including a tap which never received focus.
+      if ('house' in d) {
+        page.returnTo = '[data-house]';
+        const layer = families[page.group].key || '';
+        return enter('jacob', mode, { familyOnly: true, cam: { ...originalCam(), layer } });
+      }
+      const region = ['orderCaption', 'birthStrip', 'childLinks', 'readActions', 'orbit']
+        .find((name) => b.closest('.' + name));
+      if (region) page.returnTo = region === 'orbit' ? '.stemName' : '.' + region + ' [data-enter="' + d.enter + '"]';
+      if (b.closest('.childLinks')) page.birth = sons.indexOf(d.enter);
+      return enter(d.enter, mode);
+    }
+  }
   if (d.enter) return enter(d.enter, d.dimension || (page.name === 'book' ? '3d' : '2d'));
   if (d.regal) return enter(null, '2d', { kings: true, selectedKing: d.regal, kingsFilter: 'all' });
   if (d.go === 'kings') return enter(null, '2d', { kings: true, kingsFilter: 'all' });
@@ -351,7 +415,7 @@ guide.addEventListener('click', (e) => {
   if (d.go === 'line') return enter(null);
   if (d.go === 'gap') return enter(null, '2d', { kings: true, kingsFilter: 'gap' });
   if ('group' in d) return updateGroup(+d.group);
-  if ('lift' in d) return toggleBirth(b);
+  if ('lift' in d) return toggleBirth();
   if ('birth' in d) return selectBirth(Number(d.birth));
   if ('answer' in d) {
     page.answer = Number(d.answer);
@@ -389,6 +453,14 @@ const readingLinks = {
   joram: 'gap',
   uzziah: 'gap',
 };
+function sonsEntry(label, cls) {
+  const button = (from, caption) =>
+    `<button class="${cls}" data-guide="sons" data-from="${from}">${caption} ${icon('book', 17)}</button>`;
+  if (view.cam.layer !== 'unknown') return button('jacob', label);
+  // One missing-parent filter in the graph spans two different verses.
+  return families.filter((f) => !f.key)
+    .map((f) => button(motherKeys[families.indexOf(f)], f.name + ' · ' + sources.passages[f.keyVerse][0])).join('');
+}
 function sourceStudy(id) {
   const key = sources.anchors[id];
   const link =
@@ -398,7 +470,9 @@ function sourceStudy(id) {
   const words = key
     ? `<details><summary>${glyph('book', 17)} Читать стих · ${escapeHTML(sources.passages[key][0])}</summary>${scripture(key)}<p class="studyNote">Ссылка из указателя имён. Имя в переводе может отличаться.</p></details>`
     : '';
-  const next = link
+  const next = id === 'jacob' && view.cam.layer === 'unknown'
+    ? sonsEntry('', '')
+    : link
     ? `<button data-guide="${link}" data-from="${id}">${readingsIndex.find((x) => x[0] === link)[2]} ${glyph('next', 16)}</button>`
     : '';
   return '<div class="sourceStudy">' + words + next + '</div>';

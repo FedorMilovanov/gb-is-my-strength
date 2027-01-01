@@ -1984,7 +1984,7 @@ function chooseLayer() {
           : '«Нет записи» означает, что в данных проекта нет связи со вторым родителем.') + '</p>'
         : '') +
       (jacob
-        ? '<button class="action" data-guide="sons">Четыре матери · Быт 35:23–26 ' + icon('book') + '</button>'
+        ? sonsEntry('Четыре матери · Быт 35:23–26', 'action')
         : ''),
     'info',
   );

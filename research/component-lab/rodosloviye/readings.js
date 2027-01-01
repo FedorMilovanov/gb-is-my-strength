@@ -46,51 +46,72 @@ function familyButtons(selected) {
 function svgAction(attrs, x, y, w, label, content) {
   return `<g role="button" tabindex="0" aria-label="${escapeHTML(label)}" ${attrs} transform="translate(${x} ${y})"><rect rx="4" x="${-w / 2}" y="-14" width="${w}" height="28" fill="transparent"/>${content}</g>`;
 }
-function weave(group, sort, printing = false) {
-  const small = !printing && matchMedia('(max-width: 760px), (max-height: 530px)').matches;
-  const order = sort ? families.flatMap((f) => f.ids) : sons;
-  const to = families.flatMap((f) => f.ids),
-    w = small ? 366 : 620,
-    a = small ? 147 : 214,
-    b = w - (small ? 112 : 179);
-  const num = small ? 28 : 37,
-    top = small ? 52 : 63,
-    h = top + 11 * num + 26;
+// The order of the four verses is independent of the graph's parent edges.
+const household = families.flatMap((f) => f.ids);
+const motherKeys = ['leah', 'rachel', 'bilhah', 'zilpah'];
+function weave(group, sort, printing = false, picked = null) {
+  const small = !printing && matchMedia('(max-width: 760px), (max-height: 580px)').matches;
+  const order = sort ? household : sons;
+  const w = small ? 366 : 620,
+    a = small ? 133 : 205,
+    b = w - (small ? 131 : 201),
+    num = small ? 30 : 37,
+    top = small ? 46 : 54,
+    h = top + 11 * num + num / 2;
   const y = (i) => top + i * num;
-  let threads = '',
-    names = '',
-    targets = '';
+  const focused = picked !== null;
+  let threads = '', active = '', names = '', targets = '', hits = '';
   for (const [j, id] of order.entries()) {
-    const idx = to.indexOf(id),
-      g = families.findIndex((f) => f.ids.includes(id));
-    const orderNo = sons.indexOf(id) + 1;
-    threads += `<path class="shade${g} ribbon ${g === group ? 'chosen' : ''}" d="M${a} ${y(j)} C${a + (b - a) * 0.49} ${y(j)} ${b - (b - a) * 0.49} ${y(idx)} ${b} ${y(idx)}"/>`;
-    names += svgAction(
-      `data-enter="${id}" class="shade${g}"`,
-      a / 2,
-      y(j),
-      a,
-      short(id) + ' · ' + book[id].first,
-      `<text x="${-a / 2 + 9}" class="number">${orderNo}</text><text x="${-a / 2 + (small ? 34 : 45)}" class="son">${short(id)}</text><circle cx="${a / 2}" r="3" fill="currentColor"/>`,
-    );
+    const idx = household.indexOf(id),
+      g = families.findIndex((f) => f.ids.includes(id)),
+      first = sons.indexOf(id),
+      chosen = picked === id,
+      path = `M${a} ${y(j)} C${a + (b - a) * .5} ${y(j)} ${b - (b - a) * .5} ${y(idx)} ${b} ${y(idx)}`;
+    const ink = `shade${g} ${chosen ? 'picked' : ''}`;
+    const line = `<g class="${ink}">${chosen ? `<path class="rim" d="${path}"/>` : ''}
+      <path class="ribbon ${!focused && group === g ? 'chosen' : ''}" d="${path}"/>
+      <circle cx="${a}" cy="${y(j)}" r="2.6" fill="currentColor"/>
+      <circle cx="${b}" cy="${y(idx)}" r="2.6" fill="currentColor"/>
+      <text class="number rank" x="${b + 15}" y="${y(idx)}" text-anchor="middle">${idx + 1}</text></g>`;
+    if (!printing) hits += `<g data-strand="${id}" aria-hidden="true">
+      <path d="${path}"/><rect x="${b}" y="${y(idx) - num / 2}" width="28" height="${num}"/></g>`;
+    if (chosen) active = line;
+    else threads += line;
+    const label = `${short(id)}. По рождению ${first + 1}, в Бытии 35 — ${idx + 1}. Мать — ${families[g].name}. Сопоставить стихи`;
+    const action = printing ? '' : `role="button" tabindex="0" data-trace="${id}" aria-pressed="${chosen}" aria-label="${label}"`;
+    names += `<g ${action} class="${ink}" transform="translate(0 ${y(j)})">
+      <rect x="1" y="${-num / 2}" rx="5" width="${a - 3}" height="${num}" fill="transparent"/>
+      <text x="16" class="number rank" text-anchor="middle">${first + 1}</text>
+      <text x="${small ? 33 : 44}" class="son">${short(id)}</text></g>`;
   }
   let k = 0;
   for (const [g, f] of families.entries()) {
-    const start = y(k),
-      end = y(k + f.ids.length - 1);
-    const mid = (start + end) / 2;
-    targets += `<g class="shade${g}"><path class="bracket" d="M${b} ${start}h8V${end}h-8M${b + 8} ${mid}h10"/>${f.ids.map((v, i) => `<circle cx="${b}" cy="${y(k + i)}" r="3" fill="currentColor"/>`).join('')}</g>`;
+    const start = y(k), end = y(k + f.ids.length - 1), mid = (start + end) / 2;
+    const x = b + 30;
+    targets += `<g class="shade${g}"><path class="bracket" d="M${x - 3} ${start}h5V${end}h-5M${x + 2} ${mid}h9"/></g>`;
     targets += svgAction(
       `class="shade${g}" data-group="${g}" aria-pressed="${g === group}"`,
-      (b + w) / 2,
-      mid,
-      w - b - 4,
-      f.name + ', ' + f.ids.length,
-      `<text class="mother" x="${(b - w) / 2 + 23}" y="-7">${f.name}</text><text class="number" x="${(b - w) / 2 + 23}" y="12">${sources.passages[f.keyVerse][0]}</text>`,
+      (x + w) / 2, mid, w - x,
+      f.name + ', ' + f.ids.length + '. ' + sources.passages[f.keyVerse][0],
+      `<text class="mother" x="${(x - w) / 2 + 16}" y="-7">${f.name}</text><text class="number" x="${(x - w) / 2 + 16}" y="12">${sources.passages[f.keyVerse][0]}</text>`,
     );
     k += f.ids.length;
   }
-  return `<svg class="weave ${small ? 'compact' : ''}" viewBox="0 0 ${w} ${h}" role="group" aria-label="Сыновья Иакова в двух порядках"><text class="label" x="9" y="18">${sort ? 'По матерям' : 'По рождению'}</text><text class="label" text-anchor="end" x="${w - 10}" y="18">Бытие 35</text>${threads}${targets}${names}</svg>`;
+  return `<svg class="weave ${small ? 'compact' : ''}" viewBox="0 0 ${w} ${h}" role="group" aria-label="Два порядка сыновей Иакова. Слева номер по рождению, справа место в Бытии 35.">
+    <text class="label" x="6" y="13">По рождению</text>
+    <text class="label" x="${b + 4}" y="13">Бытие 35</text>
+    <path class="orderRule" d="M4 27H${w - 5}"/>${threads}${active}${hits}${names}${targets}</svg>`;
+}
+function orderCaption() {
+  if (!page.lateral) return '<span>Выберите имя, чтобы сопоставить два стиха</span>';
+  const id = sons[page.birth];
+  return `<button data-verses>${glyph('book', 17)} ${short(id)} · Два стиха</button>
+    <button data-enter="${id}" aria-label="Семья · ${short(id)}">Семья ${glyph('next', 16)}</button>`;
+}
+function houseLink(g) {
+  const f = families[g];
+  const label = f.key ? 'Ветвь в родословии' : 'Все сыновья Иакова';
+  return `<button class="textAction" data-house="${g}">${label} ${glyph('next')}</button>`;
 }
 function familyText(g) {
   const f = families[g];
@@ -105,7 +126,7 @@ function familyText(g) {
      return `<button data-enter="${id}"><span>${short(id)}</span><small>${link ? status(link.e) : 'По тексту'}</small>${glyph('right', 13)}</button>`;
    })
    .join('')}</div><p class="studyNote">${memo}</p>
- <button class="textAction" data-enter="jacob" data-dimension="3d">Семья в основном древе ${glyph('next')}</button>`;
+ ${houseLink(g)}`;
 }
 const ruthTrail = episodes.ruth.line;
 const ruthPages = [
@@ -162,15 +183,33 @@ function royalText(reveal) {
  <details><summary>Проверить два имени царя</summary>${scripture('2KI.14.21')}${scripture('2CH.26.1')}</details><button class="studyPrimary" data-go="gap">Открыть летопись ${glyph('next')}</button>`
     : `<h2>Сын или потомок?</h2>${scripture('MAT.1.8')}<p>У Матфея Иорам и Озия названы подряд. Что происходит с этой связью, если прочесть родословие в Первой книге Паралипоменон?</p><button class="studyPrimary" data-reveal>Раскрыть три имени ${glyph('next')}</button>`;
 }
+// Mark whole inflected names in escaped source text. Preserve the wording and punctuation.
+function namedVerse(key, id, rank, caption) {
+  const [ref, words] = sources.passages[key];
+  const name = id === 'benjamin' && key === sources.anchors[id] ? 'Вениамином' : short(id);
+  const verse = escapeHTML(words).split(/(\p{L}+)/u)
+    .map((word) => word === name ? '<mark>' + word + '</mark>' : word).join('');
+  return `<figure class="verse parallel"><figcaption><b>${rank}</b> ${caption} <span>${escapeHTML(ref)}</span></figcaption><blockquote>${verse}</blockquote></figure>`;
+}
 function birthText(which) {
   const id = sons[which],
-    f = families.find((m) => m.ids.includes(id));
-  return `<div class="asideTitle"><h2>${short(id)}</h2><span class="smallCaps">${which + 1} из 12</span></div>
- ${scripture(sources.anchors[id])}
- <p>Мать — ${f.name}. ${f.note}</p>
- <details><summary>Сопоставить с перечнем по матерям</summary>${scripture(f.keyVerse)}</details>
- <div class="studyNote">Чем выше цветок, тем позднее рождение в рассказе Бытия. Расстояние между цветками не обозначает число лет.</div>
- <button class="textAction" data-enter="${id}" data-dimension="3d">Семья · ${short(id)} ${glyph('next')}</button>`;
+    g = families.findIndex((m) => m.ids.includes(id)),
+    f = families[g],
+    right = household.indexOf(id) + 1,
+    link = f.key && index.get(id).find((q) => q.id === f.key);
+  const proof = link ? 'Связь с матерью · ' + status(link.e) : 'Мать названа в тексте. Связи с ней в дереве пока нет.';
+  const note = id === 'benjamin'
+    ? 'Бенони и Вениамин — один сын. Первое имя дала мать, второе — отец. В перечне он стоит рядом с Иосифом среди сыновей Рахили.'
+    : which < 4 ? 'В обоих отрывках имя стоит на том же месте. Перечень в Быт 35 начинается с сыновей Лии.' : f.note;
+  return `<div class="pairTitle shade${g}"><h2 tabindex="-1">${short(id)}</h2>
+   <button data-group="${g}">Мать · ${f.name} ${glyph('right', 13)}</button></div>
+   <div class="parallelText shade${g}">
+   ${namedVerse(sources.anchors[id], id, which + 1, 'По рождению')}
+   ${namedVerse(f.keyVerse, id, right, 'По матерям')}</div>
+   <p>${note}</p>
+   <p class="studyNote">Синодальный перевод. ${proof}${page.flat ? '' : '<br>Чем выше цветок, тем позднее рождение в рассказе. Высота не обозначает возраст.'}</p>
+   <div class="readActions"><button class="textAction" data-enter="${id}">Семья · ${short(id)} ${glyph('next')}</button>
+   <button class="textAction" data-up>${page.flat ? 'К схеме' : 'К кроне'} ↑</button></div>`;
 }
 function birthStrip(i) {
   return `<button data-birth="${i - 1}" aria-label="Предыдущий сын" ${i === 0 ? 'disabled' : ''}>${glyph('back', 20)}</button>
@@ -244,7 +283,7 @@ function handout() {
     illustration = weave(-1, false, true);
     passages = families.map((f) => f.keyVerse);
     caption =
-      'Цифры показывают порядок рождения по Быт 29–30 и 35:18. Справа сыновья собраны по матерям. Сведения о Валле и Зелфе приведены по тексту Писания.';
+      'Слева порядок рождения по Быт 29–30 и 35:18. Справа место в перечне по матерям в Быт 35:23–26. Сведения о Валле и Зелфе приведены по тексту Писания.';
   } else if (page.name === 'ruth') {
     illustration = ruthPlate(3);
     passages = ['RUT.4.13', 'RUT.4.17', 'MAT.1.5', 'RUT.4.22'];

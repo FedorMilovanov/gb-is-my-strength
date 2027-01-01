@@ -135,7 +135,8 @@ async function check(browser, [label, width, height, colorScheme]) {
   if (label === 'day') await print('01-sons');
   await click('[data-sort]');
   await capture('06-sorted');
-  await click('.weave [data-enter="dan"]');
+  await see('.weave [data-trace=dan][aria-pressed=true]');
+  await click('.orderCaption [data-enter=dan]');
   await see('#reader[data-name=dan] .sourceStudy');
   await click('.sourceStudy summary');
   await capture('07-source');
@@ -260,7 +261,9 @@ async function check(browser, [label, width, height, colorScheme]) {
   await see('.birthFocus[data-enter=dan]');
   await page.goto(url + '?guide=sons&plane=2d&order=family&mother=bilhah');
   await see('.geneTabs [data-group="2"][aria-pressed=true]');
-  await l('svg.weave [data-enter=dan]').press('Enter');
+  await l('svg.weave [data-trace=dan]').press('Enter');
+  await see('.pairTitle h2');
+  await l('.orderCaption [data-enter=dan]').press('Enter');
   await see('#reader[data-name=dan]');
   await page.goBack();
   await see('.weave');
