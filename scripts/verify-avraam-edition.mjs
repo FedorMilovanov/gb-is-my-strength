@@ -63,7 +63,22 @@ assert.equal(study.terrain.length, 9);
 const regions=JSON.parse(readFileSync('scripts/atlas-terrain/regional.json'));
 assert.deepEqual(study.regional.map(t=>t.id),Object.keys(regions));
 assert.equal(study.regional.length,10);
-assert.equal(Object.keys(entries).length,105+8*study.regional.length);
+const panoramaFiles = Object.keys(entries).filter(k=>/^panoramas-[a-f0-9]{16}\.json$/.test(k));
+assert.equal(panoramaFiles.length, 1);
+const [panorama] = panoramaFiles;
+assert.equal(panorama, 'panoramas-'+entries[panorama].slice(0,16)+'.json');
+assert.equal(nodes.find(n=>n.attrs.id==='caravanFrame')?.attrs['data-relief'], base+panorama);
+const grids = JSON.parse(readFileSync(join(folder,registry.package,panorama),'utf8'));
+assert.deepEqual(grids.map(g=>g.id),['ur','view-middle','harran','view-bekaa','samaria','negev','view-sinai','nile']);
+for (const grid of grids) {
+  const [west,north,east,south] = grid.bounds;
+  const [w,n,e,s] = regions[grid.source];
+  assert(w<=west && west<east && east<=e && s<=south && south<north && north<=n);
+  assert.deepEqual(grid.size,[768,96]);
+  assert(grid.lo >= -500 && grid.lo < grid.hi && grid.hi <= 3100);
+  assert.equal(Buffer.from(grid.levels, 'base64').length,768*96);
+}
+assert.equal(Object.keys(entries).length,105+8*study.regional.length+panoramaFiles.length);
 const seen=new Set();
 for (const {id:region, bounds:box, size, images, water} of [...study.terrain,...study.regional]) {
   const middle=Object.hasOwn(regions,region);

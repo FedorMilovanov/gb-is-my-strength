@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 
-const [input, rasters, output] = process.argv.slice(2)
+const [input, rasters, output, panoramas] = process.argv.slice(2)
 assert(input && rasters && output, 'Expected original atlas-w13 directory, new plates and empty destination')
 assert(!existsSync(output) || !readdirSync(output).length, 'Refusing to overwrite an existing edition')
 const base = '/karty/avraam/atlas-w13/'
@@ -100,6 +100,10 @@ study.terrain=Object.entries(bounds).map(entry=>collect(entry))
 study.regional=Object.entries(regions).map(entry=>collect(entry,true))
 assert.equal(extra.size,0,'Unexpected terrain WebP')
 const url=emit('study','json',JSON.stringify(study)+'\n')
+// The panorama is opt-in. The main plate catalogue remains byte-identical.
+const strips=readFileSync(panoramas||join(rasters,'panoramas.json'))
+assert.deepEqual(JSON.parse(strips).map(p=>p.id),['ur','view-middle','harran','view-bekaa','samaria','negev','view-sinai','nile'])
+console.log(emit('panoramas','json',strips))
 const sorted=Object.fromEntries(Object.keys(inventory).sort().map(k=>[k,inventory[k]]))
 writeFileSync(join(output,'integrity.json'),JSON.stringify(sorted,null,2)+'\n')
 console.log(url,study.base,study.terrain.length,'local',study.regional.length,'regional')
