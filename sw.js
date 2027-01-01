@@ -52,7 +52,7 @@ const PRECACHE_ASSETS = [
   '/js/floating-cluster-controller.js?v=e18b5dc0',
   '/js/reader-preferences-head.js?v=dd2cf999',
   '/js/reader-preferences.js?v=f7880f37',
-  '/js/reader-state.js?v=cd716078',
+  '/js/reader-state.js?v=c306164c',
   '/pagefind/pagefind.js',
   '/favicon.ico',
   '/favicon-48.png',

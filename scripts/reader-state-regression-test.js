@@ -260,6 +260,20 @@ const measured = loadMeasuredApi({
 });
 assert.strictEqual((measured.windowListeners.get('scroll') || []).length, 1, 'measured ReaderState must install exactly one scroll listener');
 
+const restricted = loadMeasuredApi();
+for (const name of ['localStorage', 'sessionStorage']) {
+  Object.defineProperty(restricted.window, name, { get() { throw new Error('Storage denied'); } });
+}
+restricted.window.scrollY = restricted.window.pageYOffset = 900;
+restricted.api.measure();
+assert.ok(restricted.api.getProgress() > 0, 'progress remains live when storage is denied');
+assert.strictEqual(restricted.api.getSaved(), null);
+assert.doesNotThrow(() => restricted.api.saveSnapshot(true));
+assert.doesNotThrow(() => restricted.api.markResumeAcknowledged());
+assert.equal(restricted.api.isResumeAcknowledged(), false);
+assert.equal(restricted.storage.size + restricted.session.size, 0);
+restricted.api.destroy();
+
 const forcedAtTop = loadMeasuredApi();
 forcedAtTop.api.saveSnapshot(true);
 assert.strictEqual(

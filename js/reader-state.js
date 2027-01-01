@@ -84,6 +84,11 @@
     try { return JSON.parse(value); } catch (_) { return null; }
   }
 
+  // The property getter itself can throw before getItem/setItem ever run.
+  function browserStorage(name) {
+    try { return window[name]; } catch (_) { return null; }
+  }
+
   function storageGet(storage, key) {
     try { return storage && storage.getItem ? storage.getItem(key) : null; } catch (_) { return null; }
   }
@@ -435,13 +440,13 @@
   }
 
   function loadSaved() {
-    var canonical = canonicalizeSaved(safeJsonParse(storageGet(window.localStorage, getCanonicalKey())), 'canonical');
+    var canonical = canonicalizeSaved(safeJsonParse(storageGet(browserStorage('localStorage'), getCanonicalKey())), 'canonical');
     if (canonical) return canonical;
-    var bookmark = safeJsonParse(storageGet(window.localStorage, legacyBookmarkKey()));
+    var bookmark = safeJsonParse(storageGet(browserStorage('localStorage'), legacyBookmarkKey()));
     var seriesKey = legacySeriesKey();
-    var series = seriesKey ? safeJsonParse(storageGet(window.localStorage, seriesKey)) : null;
+    var series = seriesKey ? safeJsonParse(storageGet(browserStorage('localStorage'), seriesKey)) : null;
     var migrated = migrateLegacyValues(bookmark, series);
-    if (migrated) storageSet(window.localStorage, getCanonicalKey(), JSON.stringify(migrated));
+    if (migrated) storageSet(browserStorage('localStorage'), getCanonicalKey(), JSON.stringify(migrated));
     return migrated;
   }
 
@@ -481,7 +486,7 @@
     options = options || {};
     var snapshot = makeSnapshot();
     if (!shouldPersist(snapshot, options)) return snapshot;
-    storageSet(window.localStorage, getCanonicalKey(), JSON.stringify(snapshot));
+    storageSet(browserStorage('localStorage'), getCanonicalKey(), JSON.stringify(snapshot));
     return snapshot;
   }
 
@@ -547,18 +552,18 @@
   }
 
   function isResumeAcknowledged() {
-    return storageGet(window.sessionStorage, resumeSessionKey()) === '1';
+    return storageGet(browserStorage('sessionStorage'), resumeSessionKey()) === '1';
   }
 
   function markResumeAcknowledged() {
-    storageSet(window.sessionStorage, resumeSessionKey(), '1');
+    storageSet(browserStorage('sessionStorage'), resumeSessionKey(), '1');
   }
 
   function dismissResumeForDay() {
     var saved = loadSaved();
     if (!saved) return;
     saved.dismissedAt = Date.now();
-    storageSet(window.localStorage, getCanonicalKey(), JSON.stringify(saved));
+    storageSet(browserStorage('localStorage'), getCanonicalKey(), JSON.stringify(saved));
   }
 
   function configure(next) {
