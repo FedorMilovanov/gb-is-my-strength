@@ -23,7 +23,7 @@ function statistics(){
    }
  }
  const desk=q.get('desk')||'',fromDesk=q.get('from');
- const viaDesk=['synopsis','texts'].includes(fromDesk)&&/^#(?:synopsis|texts)(?:\?|$)/.test(desk)&&desk.split('?')[0]==='#'+fromDesk&&desk.length<=1000;
+ const viaDesk=['synopsis','texts','memory'].includes(fromDesk)&&/^#(?:synopsis|texts|memory)(?:\?|$)/.test(desk)&&desk.split('?')[0]==='#'+fromDesk&&desk.length<=1000;
  const viaCatalog=q.get('from')==='library';
  const backWords=q.get('backWords')||'';
  const viaWords=q.get('from')==='words'&&/^#words(?:\?|$)/.test(backWords)&&backWords.length<=2500;
@@ -51,7 +51,7 @@ function statistics(){
  const card=i=>'<article class="volume">'+(i?'<button id="swap" aria-label="Поменять книги местами" title="Поменять местами">'+swap+'</button>':'')+'<div class="book-row">'+
    '<div class="book-picker"><h2 aria-hidden="true"></h2>'+down+'<select aria-label="'+(i?'Вторая книга':'Первая книга')+'" id="book'+i+'">'+options+'</select></div>'+
    '<div class="totals"></div></div><div id="chart'+i+'"></div></article>';
- main.innerHTML=(previous?'<a class="return-link" href="'+e(previous)+'"'+result+'>← '+e(from?.title||(viaDesk?(fromDesk==='texts'?'К переводам':'К Евангелиям'):viaWords?'К найденным стихам':'К подборке схем'))+'</a>':'')+
+ main.innerHTML=(previous?'<a class="return-link" href="'+e(previous)+'"'+result+'>← '+e(from?.title||(viaDesk?(fromDesk==='texts'?'К переводам':fromDesk==='memory'?'К иллюстрации':'К Евангелиям'):viaWords?'К найденным стихам':'К подборке схем'))+'</a>':'')+
  '<section class="study"><div class="intro"><div class="kicker">Синодальный перевод · 66 книг</div>'+
  '<h1>Сравнение книг</h1><p class="lead">Каждый столбец — глава. Высота показывает число стихов.</p></div>'+
  '<div class="row examples"><div class="preset-list">'+presets.map(([n],i)=>'<button data-pair="'+i+'">'+n+'</button>').join('')+'</div>'+

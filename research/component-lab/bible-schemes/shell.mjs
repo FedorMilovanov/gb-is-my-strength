@@ -48,6 +48,7 @@ ${styles}</style>
 <a href="#texts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12M8 3v2m3 0q-1 7-8 12M5 9q2 4 6 6m1 6 5-13 5 13m-8-4h6"/></svg><span>Переводы</span></a>
 </nav>
 <div class="utilities">
+<a href="#memory" class="memo-jump" title="Запомнить по образу" aria-label="Запомнить по образу"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Zm3 6 2 2 4-4"/></svg><span>Запомнить</span></a>
 <button type="button" id="lookup" aria-label="Найти стих" title="Поиск по Библии (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>Найти стих</span></button>
 <button id="theme" class="theme-toggle" type="button" aria-label="Тёмная тема" aria-pressed="false" title="Тема">
 ${themeGlyphs}

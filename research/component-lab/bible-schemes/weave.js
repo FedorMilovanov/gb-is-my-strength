@@ -39,10 +39,11 @@ function weaveDesk(work,q){
    const compare=weaveStudies[k]?'#synopsis?mode=dates&case='+weaveStudies[k]:[45,51].includes(k)?'#synopsis?mode=mount':null;
    const notes=compare?'<a class="textlink" href="'+e(compare)+'">Разбор и источники →</a>':'';
    const cross={16:'bread',14:'voice',195:'garments',198:'cry',45:'poor',51:'poor',1:'begin',8:'sign'}[k];
+   const imageKey={22:'temple',150:'temple',75:'bread',209:'fire',51:'house'}[k];
    const columns=row.all.map((s,i)=>'<span style="--hue:var(--'+synTones[s[0]]+')">'+deskRef(weaveRef(s))+'</span>').join('');
    return '<article class="woven" id="unit-'+k+'"><div class="kicker">'+e(parts[row.part].name)+' · '+k+' / '+rows.length+'</div>'+
     '<h2>'+e(row.title)+'</h2>'+weaveBar(list)+
-    '<aside class="thread-why"><strong>'+(row.all.length>1?'Как соединены тексты':'Место в рассказе')+'</strong><p>'+e(why)+'</p><div>'+columns+'</div>'+notes+
+    '<aside class="thread-why"><strong>'+(row.all.length>1?'Как соединены тексты':'Место в рассказе')+'</strong><p>'+e(why)+'</p><div>'+columns+'</div>'+notes+(imageKey?' <a class="textlink" href="'+memoryLink(imageKey)+'">Запомнить по образу →</a>':'')+
     (cross?'<a class="textlink" href="#texts?case='+cross+'">Сверить перевод →</a>':'')+'</aside>'+
     list.map(rangeText).join('')+
     (row.all.length>1?'<button class="textlink thread-both" data-flip="'+k+'">'+(all?'Вернуться к своду':'Все отрывки этой темы · '+row.all.length)+'</button>':'')+

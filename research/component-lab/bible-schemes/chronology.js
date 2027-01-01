@@ -13,12 +13,7 @@ const dateCases=[
  'Лука не указывает, сколько времени прошло между призванием Иоанна и крещением Иисуса. Нельзя просто вычесть ровно тридцать лет и получить год рождения.',
  ['Лк 3:1–3','Лк 3:21–23','Ин 3:22–24','Мк 1:14–15'],
  [['Э. Стайнман · Tyndale Bulletin 73','https://www.tyndalebulletin.org/api/v1/articles/37789-reckoning-tiberius-s-reign-and-jesus-s-baptism-first-and-second-century-evidence-concerning-tiberius-s-fifteenth-year-luke-3-1.pdf'],['Расчёт от смерти Августа','https://answersingenesis.org/jesus/crucifixion/placing-the-cross-in-history/']]],
- ['temple','Храм','Сколько раз Иисус изгнал торговцев?',22,
- 'Иоанн после Каны и краткой остановки в Капернауме называет близкую Пасху. У Марка Иисус осматривает храм после входа в город, возвращается из Вифании на следующий день и изгоняет торгующих.',
- 'В Ин 2 есть волы и овцы, бич из верёвок и вопрос о знамении. В ответе о трёх днях Иоанн видит указание на тело Христа. У Марка звучат слова о доме молитвы для всех народов и разбойничьем притоне. Сравните Ис 56 и Иер 7.',
- 'Матфей отдельно упоминает исцеления и возгласы детей. Лука сообщает, что Иисус учил ежедневно. Эти различия важны для чтения каждой книги, но сами по себе не определяют число очищений.',
- ['Ин 2:12–22','Мк 11:11–19','Мф 21:10–17','Лк 19:45–48','Ис 56:7','Иер 7:11','Ин 20:30–31'],
- [['Августин · Согласие евангелистов II, 67, § 129','https://www.newadvent.org/fathers/1602267.htm'],['Р. Т. Фрэнс · Themelios 1.1','https://media.thegospelcoalition.org/documents/themelios/Themelios1.1.pdf#page=16'],['Джон МакАртур · GTY115','https://www.gty.org/sermons/GTY115/defending-the-jesus-of-the-bible']]],
+ ['temple','Храм'],
  ['feasts','Праздники','Сколько Пасх назвал Иоанн?',75,
  'Три указания на Пасху относятся к разным местам рассказа. Первое сопровождает посещение храма, второе — насыщение пяти тысяч, третье — последние дни. Ин 11:55, 12:1 и 13:1 говорят о приближении одного и того же праздника.',
  'Следом за шестой главой названы осенний праздник Кущей и зимнее обновление. В Ин 5:1 имя праздника не дано. Добавлять в этой точке ещё одну Пасху можно только как предположение.',
@@ -71,11 +66,6 @@ function timeRibbon(events){
 }
 function dateModel(key,option){
  const two=option===0;
- if(key==='temple')return timeRibbon(two?
-   [['После Каны','Ин 2:13–16','Очищение I'],['Позднее','Ин 6:4','Другая Пасха'],['После входа','Мк 11:15–17','Очищение II']]:
-   [['В начале книги','Ин 2:13–16','Рассказ Иоанна'],['Одна сцена','Мк 11:15–17','Последняя неделя'],['Параллели','Мф 21:12–13','Матфей и Лука']])+
-   (two?'<p><b>Два события · Августин.</b> Прямое чтение последовательности сохраняет оба временных контекста. Торговля могла возобновиться. Ни один из четырёх авторов не называет это действие повторным.</p>':
-   '<p><b>Одно событие · версия Фрэнса.</b> Публичное столкновение хорошо вписывается в последнюю неделю. Тогда у Иоанна оно вынесено вперёд ради темы храма и личности Христа. Сам Иоанн о такой перестановке не говорит.</p>');
  if(key==='year')return timeRibbon([['Начало','Лк 3:1','Год Тиверия'],['Промежутки','Ин 6:4','Пасхи у Иоанна'],['Реконструкция','Мк 15:42',two?'7 апреля 30 г.':'3 апреля 33 г.']])+
   (two?'<p>Эту часто предлагаемую дату рассматривает Бонд. При крещении в 29 году до весны 30 года три последовательные Пасхи не помещаются. Для ранней датировки требуется пересмотреть одну из предпосылок.</p>':
   '<p>Хамфрис и Уоддингтон защищают эту дату с опорой на расчёт еврейского календаря и лунное затмение. Она оставляет больше времени для служения. Сам расчёт затмения не датирует евангельское событие.</p>');
@@ -88,9 +78,20 @@ function datesDesk(work,q){
  function draw(save){
    const [key,title,question,n,facts,pro,limit,refs,urls]=dateCases[index];
    const menu='<div class="time-nav noprint">'+dateCases.map(([id,label],j)=>'<button data-when="'+j+'" aria-pressed="'+(j===index)+'">'+label+'</button>').join('')+'</div>';
+   if(save)deskState('synopsis',{mode:'dates',case:key,viewpoint:option||null});
    if(key==='path'){work.innerHTML=menu+dateOverview();return}
-   const options=key==='temple'?['Два очищения','Одно очищение']:key==='year'?['30 год','33 год']:null;
-   if(save)deskState('synopsis',{mode:'dates',case:key,viewpoint:option});
+   if(key==='temple'){
+     work.innerHTML=menu+templeArticle(option);
+     const more=$('#other-reading');
+     more.ontoggle=()=>{
+       if(!more.isConnected||option===Number(more.open))return;
+       option=Number(more.open);
+       deskState('synopsis',{mode:'dates',case:key,viewpoint:option||null});
+     };
+     $('#both-temples').onclick=()=>readTogether([{book:books[42],no:2},{book:books[40],no:11}],false,[[43,2,'Ин 2:13–22'],[41,11,'Мк 11:11–19']]);
+     return;
+   }
+   const options=key==='year'?['30 год','33 год']:null;
    const line=key==='tree'?[['Вечер','Мк 11:11','Осмотр храма'],['На другой день','Мк 11:12–14','Дерево'],['В городе','Мк 11:15–19','Храм'],['Утром','Мк 11:20–21','Дерево']]:
     key==='feasts'?[['Пасха','Ин 2:13','Храм'],['Пасха','Ин 6:4','Хлебы'],['Осень','Ин 7:2','Кущи'],['Зима','Ин 10:22','Обновление'],['Пасха','Ин 12:1','Вифания']]:null;
    work.innerHTML=menu+
@@ -98,9 +99,7 @@ function datesDesk(work,q){
     (options?'<div class="date-choice">'+options.map((t,i)=>'<button data-theory="'+i+'" aria-pressed="'+(option===i)+'">'+t+'</button>').join('')+'</div>'+dateModel(key,option):line?timeRibbon(line):'')+
     '<div class="time-pair"><section><h3>Как сопоставить</h3><p>'+pro+'</p></section><section><h3>Что остаётся открытым</h3><p>'+limit+'</p></section></div>'+
     '<div class="time-proofs">'+refs.map(s=>deskRef([0,0,s])).join('')+'</div><div class="time-links">'+urls.map(([name,url])=>studyUrl(url,name)).join('')+'</div>'+
-    '<div class="time-links">'+(key==='temple'?'<button class="btn" id="both-temples">Ин 2 и Мк 11 рядом</button><a class="textlink" href="'+e(weaveHref(150))+'">Последняя неделя →</a>':'')+
-    '<a class="textlink" href="'+e(weaveHref(n))+'">'+(key==='temple'?'После Каны':'К своду')+' →</a></div></article>';
-   if(key==='temple')$('#both-temples').onclick=()=>readTogether([{book:books[42],no:2},{book:books[40],no:11}],false,[[43,2,'Ин 2:13–22'],[41,11,'Мк 11:11–19']]);
+    '<div class="time-links"><a class="textlink" href="'+e(weaveHref(n))+'">К своду →</a></div></article>';
  }
  work.onclick=ev=>{
    const button=ev.target.closest('button');

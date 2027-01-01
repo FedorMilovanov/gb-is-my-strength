@@ -92,22 +92,24 @@ with sync_playwright() as pw:
     p.tap('[data-landmark]:visible >> nth=0')
     assert 'Ин 2' in p.inner_text('#dialog-title')
     close()
-    p.click('[data-theory="1"]')
+    assert not p.locator('#other-reading').evaluate('e=>e.open')
+    p.click('#other-reading summary')
+    p.wait_for_function("location.hash.includes('viewpoint=1')")
     assert 'Фрэнса' in p.inner_text('.time-page')
     p.reload()
-    assert p.get_attribute('[data-theory="1"]','aria-pressed')=='true'
+    assert p.locator('#other-reading').evaluate('e=>e.open')
     p.click('#both-temples')
     assert p.locator('.paired [data-v].emphasis').count()==19
     close()
     print('All chapter endpoints, reading, search, pins and both accounts verified',flush=True)
     p.evaluate("()=>{window.one=s=>document.querySelector(s); window.many=s=>[...document.querySelectorAll(s)]; window.data=JSON.parse(one('#source').textContent)}")
     refs=p.evaluate("""()=>{
-      const ids=new Set();
+      const ids=new Map();
       const seq=many('[data-when]').length;
       for(let j=0;j<seq;j++){
         one('[data-when="'+j+'"]').click();
         if(j===0&&many('.path-stage').length!==13)throw Error('overview');
-        for(const b of many('.time-page [data-book-open]'))ids.add(b.dataset.bookOpen);
+        for(const b of many('.time-page [data-book-open]'))ids.set(b.dataset.bookOpen,j);
         for(const a of many('.time-page a[href*="mode=full"]')){
           const q=new URLSearchParams(a.hash.split('?')[1]),id=+q.get('unit');
           if(!data.weave.rows[id-1])throw Error(a.hash);
@@ -115,11 +117,15 @@ with sync_playwright() as pw:
       }
       return [...ids];
     }""")
-    for ref in refs:
-        p.evaluate("""t=>{
-          let b=document.createElement('button');b.dataset.bookOpen=t;
-          one('#syn-work').append(b);b.click();b.remove();
-        }""",ref)
+    assert len(refs)>=69
+    # Exercise the actual navigation, labels, focus and handlers of each source link.
+    for ref,section in refs:
+        tab=p.locator(f'[data-when="{section}"]')
+        if tab.get_attribute('aria-pressed')!='true':
+            tab.click()
+        while p.locator('.time-page details:not([open])').count():
+            p.locator('.time-page details:not([open]) summary').first.click()
+        p.locator(f'.time-page [data-book-open="{ref}"]').first.click()
         assert p.locator('dialog').is_visible(),ref
         assert p.inner_text('#dialog-title')==ref,(ref,p.inner_text('#dialog-title'))
         close()

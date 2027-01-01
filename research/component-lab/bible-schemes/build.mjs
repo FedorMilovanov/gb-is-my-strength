@@ -1,3 +1,4 @@
+import { memoryData } from './memory-data.mjs';
 import { weaveData } from './weave-data.mjs';
 /** Build the review copy from GB repositories only. No public mutations or HTTP. */
 import { readFileSync,writeFileSync } from 'node:fs';
@@ -71,7 +72,7 @@ for(const [i,{occurrences}] of sequences.entries()){
  }
 }
 const {lanes}=readData('atlas/generated/timeline-kings-prophets');
-const input={books,book,weave:weaveData(books,readings),synopsis:synopsisData(books,readings),parallel:parallelData(books,readings),harmony:harmonyData(books,readings),echoes:echoData(books,readings),psalm:psalmData(readings),meals:mealSources(books,readings),research:{nations,dates},sequences,timeline:{lanes}};
+const input={books,book,memory:memoryData(books,readings),weave:weaveData(books,readings),synopsis:synopsisData(books,readings),parallel:parallelData(books,readings),harmony:harmonyData(books,readings),echoes:echoData(books,readings),psalm:psalmData(readings),meals:mealSources(books,readings),research:{nations,dates},sequences,timeline:{lanes}};
 const sheets=folios(input);
 input.witnesses=witnesses(sheets,books,readings);
 const slug=new Set();
@@ -124,8 +125,8 @@ const header=readFileSync(join(root,'src/components/ui/Header.astro'),'utf8');
 const themeGlyphs=header.match(/<button\b[^>]*\bid="themeToggle"[^>]*>([\s\S]*?)<\/button>/)?.[1]?.trim();
 assert(themeGlyphs?.includes('class="icon-moon"')&&themeGlyphs.includes('class="icon-sun"')&&
   themeGlyphs.match(/<svg\b/g)?.length===2,'Check Header.astro theme artwork');
-const styles=['page.css','psalm.css','echoes.css','harmony.css','desks.css','weave.css'].map(read).join('\n').replaceAll('@hills@',()=>image('hills'));
-const modules=['sequence','lengths','statistics','lookup','words','word-pair','churches','names','verse-guide','psalm-study','meal-study','echoes','harmony','relief','weave','chronology','synopsis','mount','texts','app'];
+const styles=['page.css','psalm.css','echoes.css','harmony.css','desks.css','weave.css','memory.css'].map(read).join('\n').replaceAll('@hills@',()=>image('hills'));
+const modules=['sequence','lengths','statistics','lookup','words','word-pair','churches','names','verse-guide','psalm-study','meal-study','echoes','harmony','still-life','relief','weave','temple','chronology','memory','synopsis','mount','texts','app'];
 const code=[mealIcon.toString(),folios.toString(),...modules.map(name=>read(name+'.js'))].join('\n');
 const output=documentShell({fonts:fonts.join('\n'),styles,themeGlyphs,data,volumes,code,art1:image('cameos'),art2:image('family')});
 writeFileSync(dest,output);

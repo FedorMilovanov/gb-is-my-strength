@@ -1,15 +1,15 @@
 // The new desks share the existing Bible, dialog, theme, history and statistics.
 let disposeRelief;
-function deskScene(isText,court=false){
+function deskScene(isText,court=false,illustration=''){
  const glyphs={left:['Повернуть влево','M7 4L2 9l5 5M3 9h11a6 6 0 0 1 0 12h-4'],
    right:['Повернуть вправо','M17 4l5 5-5 5M21 9H10a6 6 0 0 0 0 12h4'],
    top:['Изменить наклон','M2 12l10-6 10 6-10 6zM2 16l10 6 10-6'],
    minus:['Отдалить','M5 12h14'],plus:['Приблизить','M5 12h14M12 5v14'],
    reset:['Вернуть исходный вид','M5 8a8 8 0 1 1-1 7M5 3v6h6']};
- const title=court?'Храмовый двор с колоннадами и торговыми столами':isText?'Свиток с выбранной строкой':'Холмы, селение и лодки у берега';
- const pins=isText?'':(court?[['Столы','Ин 2:14–16'],['Храм','Мк 11:15–17'],['Двор','Мф 21:14–16']]:[['Гора','Мф 5:1–2'],['Дом','Мк 2:1–5'],['Лодка','Мк 4:35–41']]).map(([label,addr])=>'<button hidden data-landmark data-book-open="'+addr+'" aria-label="Образ · '+label+' · '+addr+'" title="'+addr+'">'+label+'</button>').join('');
+ const title=illustration?e(illustration):court?'Храмовый двор с колоннадами и торговыми столами':isText?'Свиток с выбранной строкой':'Холмы, селение и лодки у берега';
+ const pins=isText||illustration?'':(court?[['Столы','Ин 2:14–16'],['Храм','Мк 11:15–17'],['Двор','Мф 21:14–16']]:[['Гора','Мф 5:1–2'],['Дом','Мк 2:1–5'],['Лодка','Мк 4:35–41']]).map(([label,addr])=>'<button hidden data-landmark data-book-open="'+addr+'" aria-label="Образ · '+label+' · '+addr+'" title="'+addr+'">'+label+'</button>').join('');
  return '<figure class="desk-scene"><div class="relief-art"><canvas width="840" height="420" tabindex="0" role="img" aria-label="'+title+'. Поворот стрелками, возврат клавишей Home."></canvas>'+pins+'</div>'+
- '<figcaption><span>'+(court?'Храмовый двор · условная модель':isText?'Свиток · художественная модель':'Образы Галилеи · условный рельеф')+'</span><div class="orbit">'+
+ '<figcaption><span>'+(illustration?'Поверните модель':court?'Храмовый двор · условная модель':isText?'Свиток · художественная модель':'Образы Галилеи · условный рельеф')+'</span><div class="orbit">'+
  Object.entries(glyphs).map(([id,[label,path]])=>'<button data-orbit="'+id+'" title="'+label+'" aria-label="'+label+'"><svg viewBox="0 0 24 24" class="button-icon" aria-hidden="true"><path d="'+path+'"/></svg></button>').join('')+'</div></figcaption></figure>';
 }
 function studyUrl(url,text){
@@ -98,13 +98,13 @@ function synopsis(){
  const full=mode==='full',dates=mode==='dates',sermon=mode==='mount',reader=mode==='read';
  const start=pages.findIndex(p=>p.key===q.get('event'));
  let n=start<0?(reader?0:pages.findIndex(r=>r.key==='mount')):start;
- const menu=[['#synopsis?event='+pages[n].key,'Лента событий'],['#synopsis?mode=full','Сводный текст'],['#synopsis?mode=dates','Хронология'],['#synopsis?mode=read&event='+(start>=0?pages[n].key:'word'),'42 пересказа'],['#synopsis?mode=mount','Нагорная проповедь'],['#harmony','25 вопросов →']];
+ const menu=[['#synopsis?event='+pages[n].key,'Лента событий'],['#synopsis?mode=full','Сводный текст'],['#synopsis?mode=dates','Хронология'],['#synopsis?mode=read&event='+(start>=0?pages[n].key:'word'),'Кратко'],['#synopsis?mode=mount','Нагорная проповедь'],['#harmony','Сравнить детали →']];
  const activeTab=full?1:dates?2:sermon?4:reader?3:0;
  const hero=full?['Четыре Евангелия · 89 глав','Сводный текст','Откройте любой стих в общей истории. Цвет и подпись показывают автора, а номер стиха ведёт к тексту в его собственной главе.']:
- dates?['От Вифлеема до воскресения','Хронология','Порядок событий, даты и спорные места. Сопоставьте слова евангелистов, а затем проверьте, на каких предположениях держится каждая версия.']:
+ dates?['От Вифлеема до воскресения','Хронология','Выберите вопрос под иллюстрацией. Нажмите на ссылку со стихом, чтобы проверить ход событий в самой главе.']:
  sermon?['Мф 5–7  ·  Лк 6:17–49','Одна проповедь <br>или две?','Матфей говорит о горе, Лука о ровном месте. Что ещё сближает эти речи и что мешает уверенно назвать их одним событием?']:
  reader?['От пролога до воскресения','Общее чтение','Одна тема — один короткий рассказ. В каждой главке можно раскрыть отрывок из Евангелия и проверить, что добавляют другие авторы.']:
- ['Четыре Евангелия  ·  3 779 стихов','Синхронизация <br>Евангелий','Начните с 42 тем на ленте или откройте сводный текст всех четырёх книг. В хронологии можно сравнить разные версии порядка событий.'];
+ ['Матфей · Марк · Лука · Иоанн','Синхронизация <br>Евангелий','Выберите событие на ленте и откройте два рассказа рядом. Чтобы читать историю подряд, перейдите в «Сводный текст».'];
  main.innerHTML='<div class="desk" id="syn"><div class="desk-hero"><div><div class="kicker">'+hero[0]+'</div><h1>'+hero[1]+'</h1><p class="lead">'+hero[2]+'</p>'+
  '<button class="textlink" id="desk-start">'+(full?'К своду':dates?'К разбору':sermon?'Сопоставить тексты':reader?'К чтению':'Перейти к рассказам')+' ↓</button></div>'+deskScene(false,dates)+'</div>'+
  '<div class="desk-tabs noprint">'+menu.map(([href,t],i)=>'<a href="'+e(href)+'"'+(i===activeTab?' aria-current="true"':'')+'>'+t+'</a>').join('')+'</div>'+
@@ -212,10 +212,10 @@ function synResearch(row){
  const oil=['oil','bethany'].includes(row.key);
  const questions=temple?[
    'Одно очищение храма или два?',
-   'Если Иисус совершил это дважды, оба места рассказа могут следовать порядку событий. Джон МакАртур относит первое очищение к началу служения, второе к концу. Сравните также слова о доме Отца в Ин 2 и о доме молитвы в Мк 11.',
-   'Ричард Фрэнс считает повторение такой публичной акции менее вероятным. Он обсуждает возможность, что Иоанн поставил рассказ в начале ради темы Евангелия. Эта версия требует объяснить положение эпизода у Иоанна, а первая — почему никто прямо не говорит о втором очищении.',
+   'В своде приняты два очищения. У Иоанна Иисус приходит в храм после Каны. У Марка Он возвращается туда из Вифании после входа в Иерусалим. Сравните также слова о доме Отца в Ин 2 и о доме молитвы в Мк 11.',
+   'Обратите внимание, когда у Иоанна упомянуто заключение Крестителя. Почему некоторые толкователи связывают оба рассказа с последней неделей, разбираем в хронологии.',
    [['Ин 2:13–22'],['Мк 11:11–19'],['Мф 21:10–17'],['Лк 19:45–48']],
-   [['Джон МакАртур · два очищения','https://www.gty.org/sermons/GTY115/defending-the-jesus-of-the-bible'],['Р. Т. Фрэнс · порядок рассказа','https://www.thegospelcoalition.org/themelios/article/inerrancy-and-new-testament-exegesis/']]
+   [['Кальвин · Ин 2',templeWorks[2][3]],['Спроул · Ин 2',templeWorks[4][3]]]
  ]:oil?[
    'Кто помазал ноги Иисуса?',
    'У Луки женщина плачет, хозяин размышляет о её прошлом, а Иисус говорит о прощении. Иоанн называет Марию. За столом есть Лазарь. Спор идёт о цене мира и помощи нищим.',
@@ -233,5 +233,5 @@ function synResearch(row){
  if(!questions)return compare?'<div class="syn-actions">'+compare+'</div>':'';
  const [title,a,b,proofs,notes]=questions;
  return '<section class="syn-investigation"><div class="kicker">Сопоставление · трудное место</div><h2>'+title+'</h2><div class="syn-reasons"><p>'+a+'</p><p>'+b+'</p></div>'+
-   '<div class="syn-actions">'+compare+proofs.map(([ref])=>deskRef([0,0,ref])).join('')+'</div><div class="syn-actions">'+notes.map(([label,url])=>studyUrl(url,label)).join('')+'</div></section>';
+   '<div class="syn-actions">'+compare+(temple?'<a class="textlink" href="#synopsis?mode=dates&case=temple">Почему два очищения? →</a>'+templeRef('Ин 3:22–24'):'')+proofs.map(([ref])=>deskRef([0,0,ref])).join('')+'</div><div class="syn-actions">'+notes.map(([label,url])=>studyUrl(url,label)).join('')+'</div></section>';
 }

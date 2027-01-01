@@ -1,7 +1,7 @@
 // Offline orthographic renderer. Mesh vertices carry (x, height, z, u, v).
 // Both the ink on the rolled surface and the carved landscape use a depth buffer.
 // A separate projection towards the light gives occlusion on the sunlit slopes.
-function reliefView(host,scroll,getInk,temple=false){
+function reliefView(host,scroll,getInk,temple=false,scene=''){
  const canvas=host.querySelector('canvas'),out=canvas.getContext('2d');
  if(!out){host.hidden=true;return ()=>{}}
  const {PI,cos,sin,abs,max,min,sqrt,exp,floor,hypot}=Math;
@@ -23,7 +23,13 @@ function reliefView(host,scroll,getInk,temple=false){
    let color=tex?[255,255,255]:emits?[255,219,129]:Array.isArray(material)?material:rgb(material);
    let bright=emits?1:tex?.8+.23*light:.60+.51*light;
    if(night&&!emits)color=mix(color,scroll?[140,108,76]:[15,57,79],scroll?.15:.34);
-   faces.push([a,b,c,paint(color,bright),tex,emits]);
+   const shaded=paint(color,bright);
+   if(night&&!emits&&['lamp','path','fire','shore'].includes(scene)){
+     const lantern=scene==='lamp'||scene==='path';
+     const heat=1/(1+2*hypot(u[0]-(lantern?3:scene==='fire'?0:-1),u[1]-(lantern?1.52:.34),u[2])**2);
+     shaded[0]+=heat*145;shaded[1]+=heat*49;
+   }
+   faces.push([a,b,c,shaded,tex,emits]);
  }
  function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}
  function grid(m,n,at,color){
@@ -135,7 +141,7 @@ function reliefView(host,scroll,getInk,temple=false){
    for(const [y,w,h,c] of [[2.77,2.52,.1,brass],[2.87,2.65,.094,pale],[2.97,2.72,.07,ivory],[3.04,2.56,.075,brass]])box(0,y,-.94,w,h,1.78,c);
    for(let j=-9;j<=9;j++)round(j*.135,3.11,-.129,.052,.007,.123,brass,6);
    // Coin trays, pottery, baskets and folded linen awnings.
-   for(const [x,z] of [[-2.52,.58],[-2.15,1.65],[1.34,1.84],[2.67,.78]]){
+   if(scene!=='prayer')for(const [x,z] of [[-2.52,.58],[-2.15,1.65],[1.34,1.84],[2.67,.78]]){
      for(const u of [-.33,.33])for(const v of [-.14,.14])box(x+u,.035,z+v,.05,.34,.05,oak);
      box(x,.36,z,.83,.052,.39,oak);
      box(x-.17,.414,z,.33,.015,.32,red);
@@ -390,14 +396,15 @@ function reliefView(host,scroll,getInk,temple=false){
      }
    }
  }
- const baseYaw=scroll?-.13:temple?-.43:.23,baseTilt=scroll?1.01:temple?.42:.49;
+ const baseYaw=scene==='prayer'?.54:scene?-.24:scroll?-.13:temple?-.43:.23,baseTilt=scene?(['bread','seven','twelve','baskets','shore','fire'].includes(scene)?.76:.46):scroll?1.01:temple?.42:.49;
  let yaw=baseYaw,tilt=baseTilt,zoom=1,dirty=true;
  function draw(){
    frame=0;if(stopped||!canvas.isConnected||!canvas.clientWidth)return;
    const dark=document.documentElement.dataset.theme==='dark';
    if(night!==dark){
      seed=81231;night=dark;faces=[];vtx=[];
-     if(scroll)scrollMesh();else if(temple)court();else country();
+     if(scene&&!temple)Object.assign(canvas.dataset,stillLife(scene,{box,bulb,grid,paint,rand,rgb,night}));
+     else if(scroll)scrollMesh();else if(temple)court();else country();
      lightXY=project(-1.058,.932,sw,sw,.98);
      shadow=new Float32Array(sw*sw);
      raster(lightXY,sw,sw,shadow,null);

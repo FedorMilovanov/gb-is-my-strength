@@ -67,7 +67,7 @@ const params=()=>new URLSearchParams(location.hash.slice(1).split('?')[1]||'');
 function replace(name,data){
  const url=anchor(name,data);
  history.replaceState(history.state,'',url);
- if(['books','library','words','synopsis','texts'].includes(name))remembered['#'+name]=url;
+ if(['books','library','words','synopsis','texts','memory'].includes(name))remembered['#'+name]=url;
 }
 let active=null,highlight=-1,filter=0,search='',sourceBook='',view='';
 const topics=['','numbers','family','gospels','structure'];
@@ -138,15 +138,14 @@ function metrics() {
  return '<div class="metrics">'+[[books.length,'книг'],[books.flatMap(b=>b.chapters).length,'глав'],[sum(books.flatMap(b=>b.chapters)),'стихов'],[sheets.length,'схем']].map(([n,s],i)=>'<a href="'+(i===3?'#library':i===2?'#home?n=15585':i===1?'#books?panel=lengths':'#books')+'"><b class="num">'+fmt(n)+'</b>'+s+'</a>').join('')+'</div>';
 }
 function front(){
- main.innerHTML='<div class="front"><div class="kicker">Синодальный перевод</div><h1>Библия <span>в схемах и числах</span></h1><p class="lead">Проследите родство, сопоставьте два рассказа или посмотрите, как устроена каждая книга.</p><div class="center"><a class="cta" href="#library">Выбрать схему  →</a><a class="textlink" href="#books">Сравнить книги</a></div></div>'+metrics()+
- '<div class="explore-pair"><a href="#synopsis"><svg aria-hidden="true" viewBox="0 0 68 64"><path d="M2 44Q14 31 27 9L46 37M37 24l9-10 20 30M10 44h48M18 51h32M27 58h14"/><circle cx="56" cy="8" r="5"/><path d="m18 23 10-1 10 5"/></svg><div><h2>Синхронизация Евангелий</h2><p>89 глав · 3 779 стихов · Хронология</p></div><i>→</i></a><a href="#texts"><svg aria-hidden="true" viewBox="0 0 68 64"><path d="M16 8h36v48H16zM9 5h7v54H9zm43 0h7v54h-7zM24 37l10-17 10 17m-15-6h10M23 45h22"/></svg><div><h2>Текст и переводы</h2><p>Септуагинта, Вульгата и нумерация псалмов</p></div><i>→</i></a></div>'+
- '<div class="row section-head"><h2>С чего начать</h2><div class="home-routes"><a class="textlink" href="#library?view=verses">Схемы по стихам →</a><a class="textlink" href="#library">Все схемы →</a></div></div><div class="feature">'+['camp','echoes','harmony'].map(x=>tile(bySlug(x))).join('')+'</div>'+
- '<section id="sequence"></section>'+
+ main.innerHTML=startHere()+
+ '<div class="row section-head"><h2>Схемы для чтения</h2><div class="home-routes"><a class="textlink" href="#library?view=verses">Схемы по стихам →</a><a class="textlink" href="#library">Все схемы →</a></div></div><div class="feature">'+['camp','echoes','harmony'].map(x=>tile(bySlug(x))).join('')+'</div>'+
+ metrics()+'<section id="sequence"></section>'+
  '<a class="word-portal" href="'+anchor('words',{q:'свят',double:1})+'"><div><div class="kicker">Слова в Писании</div><h2>Трижды «Свят» в одном стихе</h2><p>Слово «свят» встречается 36 раз в 30 стихах. Найдите стихи, где оно звучит несколько раз.</p><span class="textlink">Посмотреть по книгам →</span></div><blockquote><span>«Свят, Свят, Свят</span> Господь Саваоф!<br>вся земля полна славы Его!»<cite>Исаия 6:3</cite></blockquote></a>'+
 
  '<section id="ps-preview"></section>'+
  '<div class="row section-head"><h2>Читаем по темам</h2><a class="textlink" href="#books">По всем 66 книгам →</a></div><div class="feature">'+['loaves','gospels','churches'].map(x=>tile(bySlug(x))).join('')+'</div>';
- sequence();psalmPreview();
+ sequence();psalmPreview();studyMount($('.showcase'),'bread');
 }
 // A valid Scripture address remains readable even when no diagram cites it.
 function libraryReading(ref,offerGuide=false){
@@ -409,7 +408,7 @@ function statsFor(code,ch,wordUrl=location.hash,verse=0){
    if($('#ord-chart'))return $('#ord-chart').getAttribute('href');
    const b=latestPair[1];
    const origin=target()==='library'?{...criteria(),from:'library'}:
-     ['synopsis','texts'].includes(target())?{from:target(),desk:location.hash}:
+     ['synopsis','texts','memory'].includes(target())?{from:target(),desk:location.hash}:
      target()==='words'?{from:'words',backWords:wordUrl,verse:verse||null}:{};
    return anchor('books',{a:code+'.'+ch,b:b===code+'.'+ch?latestPair[0]:b,...origin});
  }
@@ -467,21 +466,22 @@ const remembered={};
 let latestPair=['MAT.1','LUK.3'];
 function render(){
  if(disposeRelief){disposeRelief();disposeRelief=null}
- const hash=target(),p=bySlug(hash),area=p?'library':['books','library','words','synopsis','texts'].includes(hash)?hash:'home',q=params();
+ const hash=target(),p=bySlug(hash),area=p?'library':['books','library','words','synopsis','texts','memory'].includes(hash)?hash:'home',q=params();
  filter=Math.max(0,topics.indexOf(q.get('topic')));
  search=(q.get('q')||'').slice(0,120);
  view=['list','verses'].includes(q.get('view'))?q.get('view'):'';
  sourceBook=cited.find(b=>b.code===q.get('in'))?.code||'';
  if(view==='verses'){filter=0;sourceBook=''}
  if(dialog.open)dialog.close();
- if(['books','library','words','synopsis','texts'].includes(hash))remembered['#'+hash]=location.hash;
- document.querySelectorAll('nav a').forEach(el=>{if(el.hash==='#'+area)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+ if(['books','library','words','synopsis','texts','memory'].includes(hash))remembered['#'+hash]=location.hash;
+ document.querySelectorAll('nav a,.memo-jump').forEach(el=>{if(el.hash==='#'+area)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  active=null;highlight=-1;
- if(area==='synopsis')synopsis();else if(area==='texts')textsDesk();else if(p)plate(p);else if(area==='library')library();else if(area==='books')statistics();else if(area==='words')wordExplorer();else front();
+ if(area==='memory')memoryDesk();else if(area==='synopsis')synopsis();else if(area==='texts')textsDesk();else if(p)plate(p);else if(area==='library')library();else if(area==='books')statistics();else if(area==='words')wordExplorer();else front();
  document.title=main.querySelector('h1').innerText.replaceAll('\n',' ')+' · Господь Бог';
  const state=history.state,back=state?.tile&&Array.from(document.querySelectorAll('[data-sheet]')).find(el=>el.dataset.sheet===state.tile);
  window.scrollTo(0,state?.y||0);(back||main).focus({preventScroll:true});
  if(back&&state.y==null)back.scrollIntoView({block:'center'});
+ if(state?.y==null&&area==='memory'&&q.get('review')==='1')$('.memo-test')?.scrollIntoView({block:'start'});
  if(state?.y==null&&p&&highlight>=0){
    if(p.slug==='churches'){
      if(matchMedia('(max-width:920px)').matches)$('#letter-proof').scrollIntoView({block:'start'});
@@ -543,9 +543,9 @@ document.addEventListener('click',ev=>{
  const viaDialog=dialog.open&&history.state?.overlay;
  if(!viaDialog)history.replaceState({y:scrollY,tile:a.dataset.sheet},'');
  const raw=a.getAttribute('href'),here=target();
- if(['library','books','home','words','synopsis','texts'].includes(here))remembered['#'+here]=location.hash;
+ if(['library','books','home','words','synopsis','texts','memory'].includes(here))remembered['#'+here]=location.hash;
  // Only a section tab resumes a selection. Explicit links and resets retain their exact targets.
- const url=a.closest('nav')&&remembered[raw]?remembered[raw]:raw;
+ const url=(a.closest('nav')||a.matches('.memo-jump'))&&remembered[raw]?remembered[raw]:raw;
  if(viaDialog&&location.hash===url){closeReading();return}
  const next={tile:a.dataset.return,wordResult:a.dataset.wordResult};
  if(viaDialog)history.replaceState(next,'',url);
