@@ -419,6 +419,7 @@ async function captureBestPair(files, maxAttempts, threshold, captureAttempt, io
     let chosenFiles = null;
     let lastError = null;
     let attempts = 0;
+    const attemptFailures = [];
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       attempts++;
       const attemptDir = path.join(scratch, String(attempt));
@@ -434,12 +435,18 @@ async function captureBestPair(files, maxAttempts, threshold, captureAttempt, io
           chosenFiles = candidateFiles;
         }
         if (diagnostic || d.diffPct <= threshold) break;
-      } catch (error) { lastError = error; }
+      } catch (error) {
+        lastError = error;
+        if (diagnostic) attemptFailures.push({
+          attempt,
+          message: String(error?.message || error).split('\n', 1)[0].slice(0, 300),
+        });
+      }
     }
     if (!best) throw lastError || new Error('screenshot failed');
     for (const [index, file] of files.entries()) io.copyFileSync(chosenFiles[index], file);
     io.rmSync(scratch, { recursive: true, force: true });
-    return { ...best, attempts };
+    return { ...best, attempts, ...(attemptFailures.length ? { attemptFailures } : {}) };
   } catch (error) {
     const cleanupErrors = [];
     for (const file of files) {

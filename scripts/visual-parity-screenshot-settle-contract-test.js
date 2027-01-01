@@ -139,11 +139,17 @@ async function testCapturePublication(captureBestPair) {
     });
     assert.deepEqual(first, { diffPct: 2, selectedAttempt: 1, attempts: 2 });
     assert.deepEqual(files.map(file => fs.readFileSync(file, 'utf8')), ['1:0', '1:1', '1:2']);
+    const immediate = await captureBestPair(files, 3, 1, writeAttempt, fs, true);
+    assert.deepEqual(immediate, { diffPct: 2, selectedAttempt: 1, attempts: 1 },
+      'stop after the first valid diagnostic pair even above threshold');
     const diagnostic = await captureBestPair(files, 3, 1, async (candidateFiles, attempt) => {
       if (attempt === 1) throw new Error('transient capture failure');
       return writeAttempt(candidateFiles, 1);
     }, fs, true);
-    assert.deepEqual(diagnostic, { diffPct: 2, selectedAttempt: 2, attempts: 2 },
+    assert.deepEqual(diagnostic, {
+      diffPct: 2, selectedAttempt: 2, attempts: 2,
+      attemptFailures: [{ attempt: 1, message: 'transient capture failure' }],
+    },
       'retry a failed capture, never retry a valid diagnostic difference');
     for (const failAt of [1, 2, 3]) {
       let copies = 0;
@@ -192,7 +198,16 @@ function testDiagnosticCapture() {
     for (const viewport of ['desktop', 'mobile']) {
       const changed = summary.routes[0].viewports[viewport];
       assert.equal(changed.distCoveragePct, 50);
-      assert.equal(changed.attempts, 1);
+      // A real browser may recover from a capture error. A valid difference
+      // must still stop immediately, with evidence for every earlier failure.
+      assert.ok(Number.isInteger(changed.attempts) && changed.attempts >= 1 && changed.attempts <= 3);
+      assert.equal(changed.selectedAttempt, changed.attempts);
+      const failures = changed.attemptFailures ?? [];
+      assert.equal(failures.length, changed.attempts - 1);
+      failures.forEach((failure, index) => {
+        assert.equal(failure.attempt, index + 1);
+        assert.ok(failure.message.trim());
+      });
       assert.equal(changed.withinThreshold, false);
       assert.equal(changed.pass, true);
       assert.match(summary.routes[1].viewports[viewport].error, /HTTP 404 .*\/missing\//);
