@@ -94,6 +94,41 @@ try{
     console.log(width,height,'22 views, start/end checked. Issues so far',bad.length)
   }
   if(bad.length)console.error(JSON.stringify(bad))
+  // Previous overview lost the whole northern road whenever the current
+  // account used a stationary anchor. Verify real ink, not just controls.
+  for(const [width,height] of views){
+    await p.setViewportSize({width,height})
+    await p.waitForTimeout(140)
+    await p.click('#wholeBook')
+    for(const cue of [14.5,15.5,16.5,18.5,21.5]){
+      await at(cue*120)
+      const m=await p.evaluate(()=>{
+        const road=document.getElementById('routeInk')
+        const {width:w,height:h}=road
+        const data=road.getContext('2d').getImageData(0,0,w,h).data
+        let gold=0
+        for(let i=0;i<data.length;i+=4){
+          if(data[i]===239&&data[i+1]===179&&data[i+2]===99&&data[i+3]===255)gold++
+        }
+        const controls=[...document.querySelectorAll('#journeyPlaces button')].filter(el=>getComputedStyle(el).visibility==='visible')
+        const bad=controls.filter(el=>{
+          const r=el.getBoundingClientRect()
+          return r.width<44||r.height<44||!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+        })
+        return {gold,names:controls.map(el=>el.textContent),bad:bad.map(el=>el.textContent)}
+      })
+      assert(m.gold>40&&!m.bad.length&&m.names.includes('Харран')&&m.names.includes('Ур'),JSON.stringify([width,cue,m]))
+    }
+    await p.screenshot({path:resolve(out,width+'-overview.jpg'),quality:92})
+    await p.tap('#journeyPlaces [data-cue="2"]')
+    assert.equal(await p.inputValue('#bookTime'),'240')
+    assert.equal(await p.getAttribute('#centerBook','aria-pressed'),'true')
+    assert(await p.evaluate(()=>document.activeElement===document.getElementById('playBook')))
+  }
+  await p.click('#wholeBook')
+  await p.locator('#journeyPlaces [data-cue="7"]').press('Enter')
+  assert.equal(await p.inputValue('#bookTime'),'840')
+  console.log('PASS 40 overviews, 8 Harran taps and keyboard to Egypt')
   // The regional layer used to fade out here at 1x, even in follow mode.
   await p.setViewportSize({width:360,height:800})
   for(const n of [111,120,136]){

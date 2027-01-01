@@ -215,6 +215,35 @@ body.book-open #expedition #openContents span{color:#f4cd8a;letter-spacing:.14em
 body.book-open .map-search-rail,body.book-open #stage .me-stories{display:none}
 body.book-open #stage{border:0}
 body.book-open #caravanLayer{display:block;position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+#terrainActors{z-index:1}
+#journeyPlaces {position:absolute;inset:0;pointer-events:none}
+body.book-open #journeyPlaces button{
+  position:absolute;visibility:hidden;pointer-events:auto;cursor:pointer;background:none;
+  min-width:44px;height:44px;padding:0;border:0;border-radius:6px;white-space:nowrap;
+  font:700 clamp(16px,1.45vw,22px)/1.12 alegreya,Georgia,serif;color:#fff4d8
+}
+#journeyPlaces button span{display:inline-block;padding:3px 7px 4px;background:#102430e6;border:1px solid #e8c78880;border-radius:6px;box-shadow:0 2px 6px #09182345}
+#journeyPlaces button:is(:hover,:focus-visible) span{background:#ffdf9f;border-color:#ffc970;color:#182830}
+body.quiet-book #journeyPlaces button{pointer-events:none}
+body.quiet-book #journeyPlaces button span{background:transparent;box-shadow:none;border-color:transparent;text-shadow:0 0 4px #071625,0 1px 3px #071625}
+#journeyKey{display:none}
+body.book-open:not(.quiet-book) #journeyPlaces:not([hidden])~#journeyKey{
+  display:flex;align-items:center;gap:14px;position:absolute;left:var(--pad);bottom:87px;
+  color:#fff1d2;background:#0d202bea;padding:8px 11px;border:1px solid #e8c78844;border-radius:7px;
+  font:14px/1.35 pt-sans,Arial,sans-serif
+}
+#journeyKey span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#journeyKey span:before{content:'';width:19px;border-top:3px solid #efb363}
+#journeyKey span:nth-child(2):before{border-color:#83d8d1}
+#journeyKey span:last-child:before{border-top:2px dashed #ffe2ac}
+body.book-open #stage #journeyPlaces:not([hidden])~#conditional:before{display:none}
+@media (max-width:680px){
+  body.book-open:not(.quiet-book) #journeyPlaces:not([hidden])~#journeyKey{bottom:75px;gap:10px;font-size:12px;padding:6px 9px}
+}
+@media (max-height:640px),(max-width:355px){
+  body.book-open:not(.quiet-book) #journeyPlaces:not([hidden])~#journeyKey{display:none}
+}
+body.book-open #stage[data-journey-scene="21"] #journeyKey span:last-child{display:none}
 #terrainActors,#routeInk{position:absolute;inset:0;width:100%;height:100%;display:block}
 body.book-open #expedition{gap:7px;padding:0 var(--pad)}
 #expedition .brand{margin-right:auto;white-space:nowrap}
@@ -544,8 +573,8 @@ body.quiet-book #conditional{bottom:9px;opacity:.8}
   <h2 id="bookHeading">Как читать панорамы</h2>
   <p>Первые главы пути охватывают Бытие 11:31–12:10. В этих стихах патриарх ещё носит имя Аврам. Восемь видов помогают представить разные ландшафты. Выбор самих видов и порядок переходов между ними условны.</p>
   <p>В сценах с пометкой «География» показаны примеры местности. Точная дорога и промежуточные стоянки неизвестны. Для Ура выбрана южная локализация. В Египте место пребывания семьи не указано. Путь продолжается через Негев до Мамре. Дальше показаны погоня до Ховы, история Лота, дорога в землю Мория и поле Махпела. Нажмите «Все главы», чтобы перейти к любому из 24 эпизодов.</p>
-  <p>Пунктир намечает условный путь, золотая линия показывает пройденную часть. При смене действующих лиц карта переносит взгляд к новому месту без соединительной линии. Фигурки показывают, кто участвует в событии. Число фигур условно. Кружками отмечены Ур, Харран, Сихем, Хеврон и Дан. Пунктирные кольца указывают на области и ориентиры. Линия служит иллюстрацией. По ней нельзя установить направление древней дороги, расстояния или время в пути.</p>
-  <p>Нажмите на название, чтобы прочесть пояснение. Кнопка с картой показывает весь путь. Прицел возвращает камеру к каравану. Нижняя кнопка скрывает ленту. В режиме без панелей касание карты останавливает и возобновляет движение.</p>
+  <p>Пунктир намечает условный путь, золотая линия показывает пройденную часть пути Авраама. При смене действующих лиц карта переносит взгляд к новому месту без соединительной линии. Фигурки показывают, кто участвует в событии. Число фигур условно. Кружками отмечены Ур, Харран, Сихем, Хеврон и Дан. Пунктирные кольца указывают на области и ориентиры. Линия служит иллюстрацией. По ней нельзя установить направление древней дороги, расстояния или время в пути.</p>
+  <p>Нажмите на название, чтобы прочесть пояснение. Кнопка с картой показывает весь путь. В обзоре нажмите на подпись места, чтобы приблизить его и открыть главу. Дорога Лота выделена бирюзовым. Прицел возвращает камеру к каравану. Нижняя кнопка скрывает ленту. В режиме без панелей касание карты останавливает и возобновляет движение.</p>
   <p>Для дальних планов повторно используются восемь профилей современных высот Mapzen Terrarium. Они передают характер местности. Точный вид с места стоянки неизвестен. Рельеф показан с юга, вертикальный масштаб усилен. Путники, одежда, растения, вода и освещение в панорамах — художественные детали. Карта показывает выбранный район. Её можно передвигать и увеличивать.</p>
   <p>На карте у Ура и Нила видны современные русла и каналы по ESA WorldCover 2021. Источники и пояснения доступны в атласе, в разделе «8 этапов».</p>
   <p>Пробел запускает или останавливает показ. Стрелки переключают панорамы. В режиме уменьшения движения кнопка меняет кадры по одному. Escape возвращает к карте.</p>
@@ -554,6 +583,8 @@ body.quiet-book #conditional{bottom:9px;opacity:.8}
 <div id="caravanLayer">
   <canvas id="routeInk" aria-hidden="true"></canvas>
   <canvas id="terrainActors" aria-hidden="true"></canvas>
+  <div id="journeyPlaces" role="group" aria-label="Открыть место на пути" hidden></div>
+  <div id="journeyKey"><span>Авраам</span><span>Лот</span><span>Впереди</span></div>
   <span id="conditional">Условный путь</span>
 </div>
 <div id="cleanTools">

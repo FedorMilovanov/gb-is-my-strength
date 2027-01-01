@@ -232,6 +232,37 @@ try{
   await page.waitForTimeout(650)
   const m=await snap()
   assert(m.time===739&&m.count===1)
+  // Pausing in a camera-only transfer used to rewind the map and restore
+  // a party that had already left the frame. Check each cut and its resume.
+  for(const cut of [14,15,17,21]){
+    const result=await page.evaluate(async cut=>{
+      const clock=document.getElementById('bookTime'),play=document.getElementById('playBook')
+      const map=document.querySelector('#stage .me-canvas svg')
+      const actors=document.getElementById('terrainActors')
+      const next=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+      const read=()=>[clock.value,map.getAttribute('viewBox'),actors.style.opacity,
+        document.getElementById('routeInk').style.opacity,document.getElementById('caravanFrame').toDataURL()]
+      clock.value=cut*120-20;clock.dispatchEvent(new Event('input'))
+      play.click()
+      while(+clock.value<cut*120-12)await next()
+      const before=read()
+      play.click()
+      await next()
+      const frozen=read()
+      play.click()
+      await next()
+      const resumed=read()
+      play.click()
+      clock.value=cut*120;clock.dispatchEvent(new Event('input'))
+      play.click()
+      await next()
+      const start=actors.style.opacity
+      play.click()
+      return [before[2],before.every((x,i)=>frozen[i]===x),before.every((x,i)=>resumed[i]===x),start]
+    },cut)
+    assert.deepEqual(result,['0',true,true,'1'],'Freeze or resume snapped at '+cut+' '+result)
+  }
+  console.log('PASS 4 paused transfers, identical viewBox, ink, actors and panorama, 4 direct starts')
   // Simulate one stalled requestAnimationFrame without blocking the CPU.
   await page.clock.install()
   await page.evaluate(()=>document.getElementById('playBook').click())

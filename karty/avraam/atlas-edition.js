@@ -1861,7 +1861,7 @@ function ensureScene(layout,sheets,index,warm=false){
   return entry.data
 }
 
-function drawJourney(canvas,scene,sheets,blend,preheat,clock) {
+function drawJourney(canvas,scene,sheets,blend,preheat,clock,castAlpha) {
   const layout=journeyLayout(canvas)
   const {W,H,span,scale,frames}=layout
   const {from,to,alpha}=blend
@@ -1936,7 +1936,7 @@ function drawJourney(canvas,scene,sheets,blend,preheat,clock) {
   const stations=new Map([[0,-12],[-49,53],[-140,135],[-213,227],[-268,279],[-324,341]])
   const origin=role==='pair'?W*.5-62*span+drift:role==='field'?W*.5-64*span:headX
   c.save()
-  c.globalAlpha=preheat?castVisibility(clock):1
+  c.globalAlpha=castAlpha
   drawCompany(c,beat,span,(offset,base)=>[origin+stations.get(offset)*span,base,orientation(clock,offset)],-1,false,role,clock)
   c.restore()
   function foreground(plates,weight){
@@ -2037,10 +2037,10 @@ function footfall(beat,cycles,offset,size,duty,height,rest=0) {
   return {x:a+(b-a)*mix-x0+rest,y:-rise,phase,swing,reach}
 }
 
-function castVisibility(clock){
+function castVisibility(clock,origin=-1){
   // Successive parties never overlap, including at a change of viewpoint.
-  const gap=Math.min(...[12,14,15,16,17,19,19.72,20.28,21].map(t=>Math.abs(clock-t)))
-  return Math.min(1,gap/.036)
+  const boundaries=[12,14,15,16,17,19,19.72,20.28,21]
+  return Math.min(1,...boundaries.map(t=>t<=origin?1:Math.abs(clock-t)/Math.min(.036,t-origin)))
 }
 function drawCompany(c,beat,span,pose,facing,mini=false,role='family',clock=beat) {
   const {sin,cos,PI,max,min,abs,pow}=Math, tau=2*PI
@@ -2539,7 +2539,7 @@ function formation(route,scene,clock,pixels,scale,mini){
   return group
 }
 
-function drawMapCompany(canvas,camera,route,scene,overview,clock,visibility) {
+function drawMapCompany(canvas,camera,route,scene,overview,clock,visibility,atlas,stops) {
   const box=canvas.getBoundingClientRect(),m=camera.getScreenCTM()
   if(!box.width||!box.height||!m||m.a<=0)return
   const ratio=Math.min(2,window.devicePixelRatio||1)
@@ -2549,11 +2549,13 @@ function drawMapCompany(canvas,camera,route,scene,overview,clock,visibility) {
     if(sheet.width!==width||sheet.height!==height){sheet.width=width;sheet.height=height}
     const ctx=sheet.getContext('2d')
     ctx.setTransform(ratio,0,0,ratio,0,0)
+    ctx.globalAlpha=1
     ctx.clearRect(0,0,box.width,box.height)
     ctx.lineJoin=ctx.lineCap='round'
   }
   const c=road.getContext('2d'),actors=canvas.getContext('2d')
-  canvas.style.opacity=road.style.opacity=String(visibility)
+  canvas.style.opacity=String(visibility)
+  road.style.opacity=overview?'1':String(visibility)
   const screen=p=>[m.a*p.x+m.e-box.left,m.d*p.y+m.f-box.top]
   const here=route.at(scene),[x,y]=screen(here)
   const compact=box.width<570||box.height<350
@@ -2569,12 +2571,12 @@ function drawMapCompany(canvas,camera,route,scene,overview,clock,visibility) {
   const begin=scene<8?0:scene<11?8:scene<12?11:scene<14?12:scene<20?route.start:scene<21?20:21
   const end=begin===0?8:begin===8?11:begin===11?12:begin===17?20:route.end
   const start=route.at(begin),finish=route.at(end)
-  const roadPath=new Path2D(),past=new Path2D(),history=new Path2D()
+  const roadPath=new Path2D(),past=new Path2D()
   roadPath.moveTo(...screen(start));past.moveTo(...screen(start))
   for(let i=0;i<route.points.length;i++){
     const p=route.points[i]
     if(scene<route.start)break
-    if(p.d<start.d){if(overview)history.lineTo(...screen(p));continue}
+    if(p.d<start.d)continue
     if(p.d>finish.d)break
     roadPath.lineTo(...screen(p))
     if(i<=here.i)past.lineTo(...screen(p))
@@ -2584,12 +2586,33 @@ function drawMapCompany(canvas,camera,route,scene,overview,clock,visibility) {
     c.setLineDash(dash);c.strokeStyle=tint;c.lineWidth=w;c.stroke(path);c.setLineDash([])
   }
   const fine=overview?.72:1
-  if(overview&&begin&&scene>=route.start)stroke(history,'#ffdea693',2.4)
+  // Several accounts can share the same ground. Start a fresh path for
+  // each, even at small scales. Never draw a road to the next narrator.
+  if(overview){
+    for(const track of atlas.tracks){
+      if(!track.length)continue
+      const time=track===route&&scene>=track.start?begin:scene
+      const seen=new Path2D(),later=new Path2D()
+      const split=track.at(time)
+      seen.moveTo(...screen(track.points[0]))
+      later.moveTo(...screen(split))
+      for(const point of track.points){
+        if(point.d<=split.d)seen.lineTo(...screen(point))
+        else later.lineTo(...screen(point))
+      }
+      seen.lineTo(...screen(split))
+      const lot=track.start===16
+      stroke(later,'#121d26be',3.5,[3,5])
+      stroke(later,lot?'#a2e8e4':'#f9e3bba3',1.65,[3,5])
+      stroke(seen,'#17202ad9',4.4)
+      stroke(seen,lot?'#83d8d1':'#efb363',2.35)
+    }
+  }
   stroke(roadPath,'#231c19cd',5*fine,[5,7])
   stroke(roadPath,'#fff2cb',2.2*fine,[5,7])
   stroke(past,'#261907e0',6*fine)
-  stroke(past,'#ec9e37',3.6*fine)
-  stroke(past,'#ffe096',1.45*fine)
+  stroke(past,route.start===16?'#48b9b1':'#ec9e37',3.6*fine)
+  stroke(past,route.start===16?'#c3fff4':'#ffe096',1.45*fine)
   function dot(u,v,r,fill,line,w){
     c.fillStyle=fill;c.strokeStyle=line;c.lineWidth=w
     c.beginPath();c.arc(u,v,r,0,2*Math.PI);c.fill();c.stroke()
@@ -2598,17 +2621,59 @@ function drawMapCompany(canvas,camera,route,scene,overview,clock,visibility) {
     const [u,v]=pose(offset,180)
     return [u-61*scale,v-136*scale,u+61*scale,v+24*scale]
   })
-  for(const el of document.querySelectorAll('#ruler,#conditional,#stage .me-zoom,#whereBook,#legendBook,#restoreBook')){
+  for(const el of document.querySelectorAll('#ruler,#conditional,#journeyKey,#stage .me-zoom,#whereBook,#legendBook,#restoreBook')){
     if(!el.getClientRects().length)continue
     const r=el.getBoundingClientRect()
     busy.push([r.left-box.left-4,r.top-box.top-4,r.right-box.left+4,r.bottom-box.top+4])
   }
   const font=compact?16:21
-  if(overview)busy.push([0,box.height-80,compact?152:201,box.height])
-  for(const a of [...route.labels].sort((a,b)=>Number(b.site)-Number(a.site)||Math.abs(a.t-scene)-Math.abs(b.t-scene))){
+  // Stable landmarks in overview. Neither the progress line nor a passing
+  // party should make the buttons swap sides under a finger.
+  if(overview){
+    const bounds=busy.slice(offsets.size)
+    const {width:w,height:h}=box
+    const short=h<280
+    const line=new Path2D()
+    const marks=stops.map(s=>({...s,xy:screen(s.point),size:s.button.offsetWidth}))
+    for(const {xy:[u,v]} of marks)bounds.push([u-8,v-10,u+8,v+8])
+    for(const {button,xy:[u,v],size,side,point} of marks){
+      const half=size/2
+      const left=[u-half-14,v+4],right=[u+half+14,v+4]
+      const top=[u,v-52],bottom=[u,v+(point.t===7&&!short?45:38)]
+      const options=side==='lowerLeft'?[[left[0],v+17],[right[0],v+18],left,right,bottom,top]:
+        side==='upperLeft'?[[left[0],v-27],left,top,right,bottom]:
+        side==='right'?[right,[left[0],v-5],[left[0],v-6],[left[0],v+5],left,top,bottom]:side==='top'?[top,right,left,bottom]:[bottom,left,right,top]
+      const shifts=short?[0,-15,15]:[0,16,-19,32]
+      let spot
+      for(const shift of shifts){
+        for(const [a,b] of options){
+          const l=Math.max(4,Math.min(w-size-4,a-half)),t=b-22+shift
+          if(t<1||t+44>h-1||Math.abs(l+half-u)>half+24)continue
+          if(bounds.some(([xa,ya,xb,yb])=>l<xb&&l+size>xa&&t<yb&&t+44>ya))continue
+          spot=[Math.round(l),Math.round(t)]
+          break
+        }
+        if(spot)break
+      }
+      if(button.style.visibility!==(spot?'visible':'hidden'))button.style.visibility=spot?'visible':'hidden'
+      if(!spot)continue
+      const [l,t]=spot
+      bounds.push([l-3,t,l+size+3,t+44])
+      if(button.style.left!==l+'px')button.style.left=l+'px'
+      if(button.style.top!==t+'px')button.style.top=t+'px'
+      line.moveTo(u,v)
+      line.lineTo(Math.max(l+6,Math.min(l+size-6,u)),Math.max(t+13,Math.min(t+31,v)))
+    }
+    stroke(line,'#0c18229c',2.75)
+    stroke(line,'#ffe0abbe',1)
+    for(const {xy:[u,v],point} of marks){
+      if(point.site)dot(u,v,compact?4:5,'#ffdea2','#312315',1.8)
+    }
+  }
+  const labels=overview?[]:[...route.labels]
+  for(const a of labels.sort((a,b)=>Number(b.site)-Number(a.site)||Math.abs(a.t-scene)-Math.abs(b.t-scene))){
     if(scene<route.start&&a.t>route.start)continue
-    if(a.t>end||a.t<begin&&(!overview||a.t>4&&a.t!==8))continue
-    if(overview&&a.t<12&&!a.site&&![1,3,7,8].includes(a.t))continue
+    if(a.t>end||a.t<begin)continue
     const [u,v]=screen(a)
     if(u<5||u>box.width-5||v<6||v>box.height-6)continue
     if(a.t===14&&route.end===14){
@@ -2650,6 +2715,7 @@ function drawMapCompany(canvas,camera,route,scene,overview,clock,visibility) {
     }
     c.textAlign='start'
   }
+  if(overview)c.globalAlpha=visibility
   const role=cast(scene)
   for(const offset of offsets.keys()){
     if(role==='lot'&&!mini&&offset===-268)continue
@@ -2711,7 +2777,36 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
  const narrative=journeyPath(places)
  const overview=el('wholeBook')
  const quiet=el('quietBook'),restore=el('restoreBook')
+ const landmarks=el('journeyPlaces')
+ const stops=[
+   [0,0,'bottom'],[2,2,'top'],[7,7,'bottom'],[12,11.45,'lowerLeft'],
+   [13,12,'upperLeft'],[4,4,'right'],[1,1,'bottom']
+ ].map(([mark,cue,side])=>{
+   const point=narrative.tracks[0].labels.find(a=>a.t===mark)
+   const button=document.createElement('button')
+   button.type='button'
+   button.dataset.cue=String(cue)
+   const title=cue===11.45?'Мамре у Хеврона':leaves[cue][2]
+   button.title=title
+   button.setAttribute('aria-label',point.text+' · '+title)
+   const caption=document.createElement('span')
+   caption.textContent=point.text
+   button.append(caption)
+   button.onclick=()=>{
+     if(!active||!wide)return
+     describe(false)
+     jumpTo(cue)
+     region()
+     play.focus({preventScroll:true})
+   }
+   return {point,side,button}
+ })
+ for(const {button} of stops.slice().sort((a,b)=>a.button.dataset.cue-b.button.dataset.cue))landmarks.append(button)
  let wide=false,free=false,manualZoom=1,lastView='',story=-1
+ // A paused frame retains its original timeline, including a cut or fade.
+ // An explicit chapter selection or seek starts with a fully visible cast.
+ let origin=0
+ function opacity(){return reduced.matches?1:castVisibility(position/segment,origin)}
  function currentScene(){return storyBeat(position/segment)}
  function placeGroup(){
    if(!active||last<0)return
@@ -2723,8 +2818,9 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
      p.width+=8*Math.cos(u*Math.PI)
    }
    const clock=position/segment
-   const cut=playing&&sceneCuts.find(t=>clock<t&&t-clock<.20)
-   let visibility=playing?castVisibility(clock):1
+   const cut=!reduced.matches&&sceneCuts.find(t=>clock<t&&t-clock<.20)
+   const phase=cut?1-(cut-clock)/Math.min(.20,cut-origin):0
+   let visibility=opacity()
    const w=main.clientWidth,h=main.clientHeight
    if(!w||!h)return
    const aspect=w/h
@@ -2737,8 +2833,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
      // A camera move links separate accounts. Clear the figures and ink
      // before panning, so they cannot appear to travel through the gap.
      if(cut&&!wide){
-       const u=(clock-cut+.20)/.20
-       const t=Math.max(0,(u-1/6)*1.2),f=t*t*(3-2*t)
+       const t=Math.max(0,(phase-1/6)*1.2),f=t*t*(3-2*t)
        const next=narrative.track(cut),q=next.at(cut)
        const look=next.sample(q.d+Math.min(q.width*.16,q.width/aspect*.17))
        if(stationary(cut))q.width+=8
@@ -2751,8 +2846,8 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
      const key=[x.toFixed(2),y.toFixed(2),visible.toFixed(2),w,h].join('/')
      if(lastView!==key){lastView=key;map.flyTo(x,y,visible,0)}
    }
-   if(cut)visibility=Math.max(0,1-6*(clock-cut+.20)/.20)
-   drawMapCompany(actors,camera,route,scene,wide,clock,visibility)
+   if(cut&&!free)visibility=Math.max(0,1-6*phase)
+   drawMapCompany(actors,camera,route,scene,wide,clock,visibility,narrative,stops)
  }
  function frameMap(){
    if(!active)return
@@ -2761,6 +2856,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
  }
  function follow(all=false){
    wide=all;free=false;manualZoom=1
+   landmarks.hidden=!wide
    overview.setAttribute('aria-pressed',String(wide))
    overview.title=wide?'Следовать за караваном':'Весь путь'
    overview.setAttribute('aria-label',overview.title)
@@ -2772,8 +2868,10 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
  // Respect manual exploration. The crosshair resumes tracking where the
  // visitor left off. Do not trap pointer or wheel input in a second engine.
  function explore(){
-   if(!active)return
+   if(!active||free)return
    free=true;wide=false
+   landmarks.hidden=true
+   placeGroup()
    overview.setAttribute('aria-pressed','false')
    overview.title='Весь путь'
    overview.setAttribute('aria-label',overview.title)
@@ -2781,7 +2879,12 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    pause()
  }
  const viewport=main.querySelector('.me-canvas')
- viewport.addEventListener('pointermove',ev=>{if(ev.buttons&&!free)explore()},{passive:true})
+ let press
+ viewport.addEventListener('pointerdown',e=>{press=[e.clientX,e.clientY]},{passive:true})
+ viewport.addEventListener('pointermove',e=>{
+   if(press&&e.buttons&&!free&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>=5)explore()
+ },{passive:true})
+ viewport.addEventListener('touchstart',e=>{if(e.touches.length===2)explore()},{passive:true})
  viewport.addEventListener('wheel',explore,{passive:true})
  main.addEventListener('click',e=>{
    const button=e.target.closest('[data-zoom]')
@@ -2795,6 +2898,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
  },true)
  function clean(on){
    body.classList.toggle('quiet-book',on)
+   landmarks.inert=on
    if(active){
      if(free)region()
      const control=on?restore:quiet
@@ -2830,7 +2934,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    if(!active||last<0)return
    const scene=currentScene()
    const blend=passageBlend(scene,last,!reduced.matches)
-   if(!terrainOnly&&paper.clientWidth&&paper.clientHeight)drawJourney(paper,scene,grids,blend,playing,position/segment)
+   if(!terrainOnly&&paper.clientWidth&&paper.clientHeight)drawJourney(paper,scene,grids,blend,playing,position/segment,opacity())
    placeGroup()
    time.value=Math.round(position)
    time.style.setProperty('--pos',(position/total*100)+'%')
@@ -2852,8 +2956,9 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    el('nextBook').disabled=chapter===chapters.length-1
    el('pauseClean').textContent=playing?'Ⅱ':'▶'
  }
- function move(next,initial=false){
+ function move(next,initial=false,continuous=false){
    position=Math.min(total,Math.max(0,next))
+   if(!continuous)origin=position/segment
    const i=Math.min(leaves.length-1,Math.floor(position/segment))
    const camp=i===4&&position>=segment*4.45
    const mamre=i===11&&position>=segment*11.45
@@ -2868,6 +2973,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
      chapter=chapters.findLastIndex(([t])=>position>=t*segment)
      story=event
      last=i
+     lookup.querySelector('span').textContent='Все главы · '+pad(chapter+1)+'/'+chapters.length+' ▾'
      const [key,,title,origin,mapName,note]=leaves[i]
      selector.value=key
      el('conditional').textContent=i<8?'Условный путь':i<11?'Обратно · условно':
@@ -2903,7 +3009,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    const dt=Math.max(0,Math.min(160,now-lastTick))
    if(now-painted>=1000/60-1){
      lastTick=painted=now
-     move(position+dt*speed/100)
+     move(position+dt*speed/100,false,true)
    }
    if(position>=total)pause()
    else frame=requestAnimationFrame(tick)
@@ -3084,6 +3190,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
  window.addEventListener('beforeprint',()=>{if(active)pause()})
  new ResizeObserver(paint).observe(paper)
  new ResizeObserver(frameMap).observe(main)
+ new ResizeObserver(()=>{if(active&&wide)placeGroup()}).observe(el('legendBook'))
  new MutationObserver(()=>{if(active&&free)placeGroup()}).observe(camera,{attributes:true,attributeFilter:['viewBox']})
 }
 
