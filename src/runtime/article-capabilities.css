@@ -389,11 +389,11 @@ html[data-reader-theme="sepia"] .article-body table thead th {
 /* Numbered references already draw their own numbers. Give the list a
    single gutter and keep continuation lines aligned with the first line. */
 @media screen {
-  .article-body .sources-block > .sources-list:has(> li[data-num]) {
+  :is(main, .article-body) .sources-block > .sources-list:has(> li[data-num]) {
     padding-inline-start: 0;
   }
 
-  .article-body .sources-block > .sources-list > li[data-num] {
+  :is(main, .article-body) .sources-block > .sources-list > li[data-num] {
     padding-inline-start: 2rem;
     font-size: .875rem;
     line-height: 1.55;
@@ -402,7 +402,7 @@ html[data-reader-theme="sepia"] .article-body table thead th {
     text-align: start;
   }
 
-  .article-body .sources-block > .sources-list > li[data-num]::before {
+  :is(main, .article-body) .sources-block > .sources-list > li[data-num]::before {
     inset-inline-start: 0;
     width: 1.45rem;
     text-align: end;
@@ -412,12 +412,12 @@ html[data-reader-theme="sepia"] .article-body table thead th {
     line-height: inherit;
   }
 
-  .article-body .sources-block > .sources-list > li[data-num] + li[data-num] {
+  :is(main, .article-body) .sources-block > .sources-list > li[data-num] + li[data-num] {
     padding-block-start: .625rem;
     border-block-start: 1px solid var(--color-border);
   }
 
-  .article-body .sources-block > .sources-list a[href] {
+  :is(main, .article-body) .sources-block > .sources-list a[href] {
     color: var(--color-accent);
     text-underline-offset: .18em;
     text-decoration: underline;
@@ -426,12 +426,12 @@ html[data-reader-theme="sepia"] .article-body table thead th {
     overflow-wrap: anywhere;
   }
 
-  .article-body .sources-block > .sources-list a[href]:is(:focus-visible, :hover) {
+  :is(main, .article-body) .sources-block > .sources-list a[href]:is(:focus-visible, :hover) {
     text-decoration-color: currentColor;
     text-decoration-thickness: 2px;
   }
 
-  .article-body .sources-block > :is(.section-title, .source-list-title) {
+  :is(main, .article-body) .sources-block > :is(h2, .section-title, .source-list-title) {
     font: 600 1.125rem/1.35 Lora, Georgia, serif;
     color: var(--color-text);
     text-transform: none;
@@ -441,24 +441,60 @@ html[data-reader-theme="sepia"] .article-body table thead th {
     margin-bottom: .875rem;
   }
 
-  .article-body .sources-block > .section-title::after {
+  :is(main, .article-body) .sources-block > .section-title::after {
     content: none;
   }
 
-  .article-body .sources-block > ul.reading-list {
+  :is(main, .article-body) .sources-block > ul.reading-list {
     margin-top: 0;
     color: var(--color-text);
   }
 
-  .article-body .sources-block > ul.reading-list > li {
+  :is(main, .article-body) .sources-block > ul.reading-list > li {
     font-size: .9375rem;
     text-wrap: pretty;
     color: inherit;
     overflow-wrap: anywhere;
   }
 
-  .article-body .sources-block > ul.reading-list > li:first-child {
+  :is(main, .article-body) .sources-block > ul.reading-list > li:first-child {
     padding-top: 0;
+  }
+
+  :is(main, .article-body) .sources-block > p {
+    font-size: .9375rem;
+    line-height: 1.6;
+    text-align: start;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* Plain biographies have no avatar column. */
+  :is(main, .article-body) .author-card:has(> h2:first-child + p:last-child) {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  :is(main, .article-body) .author-card > h2:first-child:has(+ p:last-child) {
+    margin: 0 0 .625rem;
+    padding: 0;
+    border: 0;
+    font: 600 1.125rem/1.35 Lora, Georgia, serif;
+    text-wrap: balance;
+  }
+
+  :is(main, .article-body) .author-card > h2:first-child + p:last-child {
+    margin: 0;
+    font: .9375rem/1.55 'Source Sans 3', system-ui, sans-serif;
+    text-align: start;
+    text-wrap: pretty;
+  }
+
+  /* The global site.css rule forces 24px below article paragraphs with !important.
+     Edge spacing in these two structures belongs to the card padding. */
+  .author-card > .author-card-body > p.author-card-desc:last-child,
+  .author-card > h2:first-child + p:last-child {
+    margin-bottom: 0 !important;
   }
 
   /* The quotation already includes its own guillemets. */
@@ -486,42 +522,52 @@ html[data-reader-theme="sepia"] .article-body table thead th {
   }
 }
 
-/* Keep initials beside the byline without narrowing the biography. */
+/* Some templates put the card after the article. Its own children define
+   the layout. Reserve the narrow byline for cards with a profile link. */
 @media screen and (max-width: 480px) {
-  .article-body .author-card:has(> .author-card-icon + .author-card-body > .author-card-name) {
+  :is(main, .article-body) .author-card:has(> .author-card-icon + .author-card-body > .author-card-name) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: .125rem .75rem;
     padding: 1rem;
+    overflow-wrap: anywhere;
   }
 
-  .article-body .author-card > .author-card-icon + .author-card-body:has(> .author-card-name) {
+  :where(main, .article-body) .author-card:has(> .author-card-body > .author-card-desc > a[href$="/about/"]) {
+    --byline-icon-row: 1 / 3;
+    --byline-label-align: end;
+    --byline-name-column: 2;
+    --byline-name-gap: 0;
+  }
+
+  :where(main, .article-body) .author-card > .author-card-icon + .author-card-body:has(> .author-card-name) {
     display: contents;
   }
 
-  .article-body .author-card > .author-card-icon:has(+ .author-card-body > .author-card-name) {
-    grid-area: 1 / 1 / 3;
+  :where(main, .article-body) .author-card > .author-card-icon:has(+ .author-card-body > .author-card-name) {
+    grid-row: var(--byline-icon-row, auto);
     align-self: center;
   }
 
-  .article-body .author-card > .author-card-icon + .author-card-body:has(> .author-card-name) > .author-card-label {
-    align-self: end;
+  :where(main, .article-body) .author-card > .author-card-icon + .author-card-body:has(> .author-card-name) > .author-card-label {
+    align-self: var(--byline-label-align, center);
     margin: 0;
     font-size: .6875rem;
     letter-spacing: .08em;
-  }
-
-  .article-body .author-card > .author-card-icon + .author-card-body:has(> .author-card-name) > .author-card-name {
-    font-size: 1.0625rem;
-    line-height: 1.3;
-    margin: 0;
-    overflow-wrap: anywhere;
     text-wrap: balance;
   }
 
-  .article-body .author-card > .author-card-icon + .author-card-body:has(> .author-card-name) > .author-card-desc {
+  :where(main, .article-body) .author-card > .author-card-icon + .author-card-body > .author-card-name {
+    grid-column: var(--byline-name-column, 1 / -1);
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    margin: var(--byline-name-gap, .5rem) 0 0;
+    text-wrap: balance;
+  }
+
+  :where(main, .article-body) .author-card > .author-card-icon + .author-card-body:has(> .author-card-name) > .author-card-desc {
     grid-column: 1 / -1;
-    margin-top: .625rem;
+    margin: .625rem 0 0;
     text-wrap: pretty;
   }
 }
