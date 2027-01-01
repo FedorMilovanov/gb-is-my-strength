@@ -1198,46 +1198,6 @@ body.np-u-preview .np-u-central-contents li a:hover span:last-child{
    visually doubles the new ARGON disclosure when intentionally relocated. */
 body.np-u-preview article[data-reader-projection] > .summary-card[hidden]{display:none!important}
 
-/* Product-wide search and theme stay in the ARGON LEFT rail on desktop.
-   Moving the SAME DOM buttons retains native Product event handlers. */
-@media(min-width:1121px){
- #npUniversalDemo.np-u-argon #npUOutline>#npUNativeResearchActions{
-  box-sizing:border-box;display:grid!important;grid-template-columns:1fr 1fr;
-  flex:none;align-items:center;gap:7px;min-height:51px;
-  width:100%!important;padding:7px 11px!important;
-  background:var(--np-u-paper)!important;
-  border-bottom:1px solid var(--np-u-rule)!important;
- }
- #npUniversalDemo.np-u-argon #npUOutline>#npUNativeResearchActions button{
-  display:flex!important;justify-content:center;align-items:center;
-  width:100%!important;min-width:0!important;height:34px!important;
-  margin:0!important;padding:5px 7px!important;
-  background:var(--np-u-white)!important;
-  border:1px solid var(--np-u-rule)!important;
-  color:var(--np-u-ink)!important;
- }
- #npUniversalDemo.np-u-argon #npUOutline>#npUNativeResearchActions button:hover{
-  background:var(--np-u-red-soft)!important;
-  border-color:var(--np-u-red)!important;color:var(--np-u-red)!important;
- }
- #npUniversalDemo.np-u-argon #npUOutline>#npUNativeResearchActions button:focus-visible{
-  border-color:transparent!important;
- }
- body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon #npUOutline>#npUNativeResearchActions{
-  grid-template-columns:1fr;gap:4px;padding:5px 6px!important;
-  min-height:80px;
- }
- body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon #npUOutline>#npUNativeResearchActions button{
-  width:35px!important;height:32px!important;padding:5px!important;
-  overflow:hidden!important;gap:0!important;
- }
- body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon #npUOutline>#npUNativeResearchActions button::after{
-  content:none!important;display:none!important;
- }
- body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon #npUOutline>#npUNativeResearchActions #gbFcTheme :is(.theme-icon-sun,.theme-icon-moon){
-  width:17px!important;min-width:17px!important;flex-basis:17px!important;
- }
-}
 /* The native Bible citation tooltip is appended directly to BODY. On mobile,
    the ARGON context sheet z-index=19000 was covering its z-index=15000. */
 @media(max-width:1120px){

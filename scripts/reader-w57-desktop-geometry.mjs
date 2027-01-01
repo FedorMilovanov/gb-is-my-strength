@@ -479,6 +479,7 @@ async function sharedFrame(page, engine, route) {
   for(const expanded of ['false','true']){
     await toggle.click();
     assert.equal(await toggle.getAttribute('aria-expanded'),expanded,route);
+    assert.equal(await rail.locator('#npUNativeResearchActions:empty:visible').count(),0,route+' empty toolbar');
   }
   const settings=rail.locator('[data-reader-rail-settings]');
   await settings.click();
