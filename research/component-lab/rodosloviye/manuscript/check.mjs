@@ -1,0 +1,75 @@
+// Compare the projected genealogy with the book actually supplied at build time.
+import { readFileSync } from 'node:fs';
+import { strict as assert } from 'node:assert';
+import { cartography, dist, spread, key, stars } from './map.js';
+import { geometry } from './ink.js';
+function payload(path) {
+  const src = readFileSync(path, 'utf8');
+  const raw = src.match(/<script id="book" type="application\/json">([\s\S]*?)<\/script>/);
+  assert(raw, 'Missing folio payload in ' + path);
+  return raw[1];
+}
+const [source, preview] = process.argv.slice(2);
+const input = payload(source);
+assert.equal(payload(preview), input, 'The preview must not modify the source');
+const data = JSON.parse(input);
+const { book, edges } = data;
+const ids = Object.keys(book);
+assert([154, 155].includes(ids.length));
+assert.equal(edges.length, ids.length + 27);
+data.conflict = (e) => !book.nahor_haran && e.from === 'nahor_serug' && e.to === 'bethuel';
+const status = edges.filter((e) => e.evidence.refsStatus === 'editorially-reviewed').length;
+for (const shape of [
+  [true, 1],
+  [false, 1],
+  [false, 1.56],
+]) {
+  const layout = cartography(data, ...shape);
+  const strokes = geometry(layout);
+  const { P, joins, auxiliaries, M, L, missingJoins, spans, tracks } = layout;
+  assert.deepEqual(Object.keys(P).sort(), ids.slice().sort());
+  assert.equal(M[0], 'abram');
+  assert.equal(L[0], 'adam');
+  for (const list of [M, L]) {
+    assert.equal(list.at(-1), 'jesus');
+    for (let i = 1; i < list.length; i++) assert(joins.has(key(list[i - 1], list[i])));
+  }
+  assert.deepEqual(missingJoins.slice().sort(), ['cainan_2>shelah', 'heli_lk>joseph_nt']);
+  const rendered = new Set([...joins].filter((x) => !missingJoins.includes(x)));
+  for (const link of auxiliaries) {
+    assert(!rendered.has(link.k));
+    rendered.add(link.k);
+    if (link.qualified) assert.equal(link.line, undefined);
+    else {
+      assert(dist(link.line[0], P[link.a].p) < 1e-5);
+      assert(dist(link.line.at(-1), P[link.b].p) < 1e-5);
+    }
+  }
+  assert.deepEqual(rendered, new Set(edges.map((e) => key(e.from, e.to))));
+  assert.equal(rendered.size, edges.length);
+  assert.deepEqual(
+    spans.map((x) => [x.from, x.to]),
+    [...stars.slice(1).map((id, i) => [stars[i], id]), ['david', 'jesus']],
+  );
+  for (const z of [1, 1.42, 2, 2.9, 11, 42]) {
+    const points = ids.map((id) => layout.locate(id, spread(z)));
+    assert(points.flat().every(Number.isFinite));
+    for (let i = 0; i < points.length; i++) {
+      for (let j = 0; j < i; j++) assert(dist(points[i], points[j]) > 0.001, ids[i] + ' vs ' + ids[j]);
+    }
+  }
+  for (const r of tracks) {
+    assert(dist(r.line[0], P[r.ids[0]].p) < 1e-4);
+    assert(dist(r.line.at(-1), P[r.ids.at(-1)].p) < 1e-4);
+  }
+  for (const stroke of strokes)
+    for (const t of stroke.list) {
+      assert(t.width > 0 && [...t.a, ...t.f, ...t.o, ...t.tangent, t.width, t.u].every(Number.isFinite));
+    }
+}
+console.log('Verified source identity, list order, folds and geometry.', {
+  people: ids.length,
+  edges: edges.length,
+  reviewed: status,
+  pending: edges.length - status,
+});
