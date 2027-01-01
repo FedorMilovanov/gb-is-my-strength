@@ -15,8 +15,8 @@
 html.dark [data-series-theme="reformation"],html.dark .rf[data-era] {
   --rf-ink:#f2eada; --rf-quiet:#c9beac; --rf-paper:#1d1b19; --rf-rule:#51463b; --rf-accent:#eda6a4;
 }
-html.dark [data-era="ancient"] { --rf-accent:#88d5c6 }
-html.dark [data-era="hope"] { --rf-accent:#aec7eb }
+html.dark [data-series-theme="reformation"][data-era="ancient"],html.dark .rf[data-era="ancient"] { --rf-accent:#88d5c6 }
+html.dark [data-series-theme="reformation"][data-era="hope"],html.dark .rf[data-era="hope"] { --rf-accent:#aec7eb }
 body[data-series-theme="reformation"] { background-color:var(--rf-paper) }
 .rf-index { width:100%; margin:0; padding:0 }
 .rf,.rf * { box-sizing:border-box }
@@ -89,7 +89,8 @@ html.dark .rf .rf-end { --rf-accent:#e4c990 }
 .rf .rf-sources small { display:block; margin:8px 0 12px }
 .rf .rf-sources p { font:normal 18px/1.56 Georgia,serif }
 .rf .rf-next { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1em; border-block:1px solid var(--rf-rule); padding:1.2em 0 }
-.rf .rf-next :last-child { text-align:right }
+.rf .rf-next>a:first-child { text-align:left }
+.rf .rf-next>a:last-child { text-align:right }
 .rf .rf-next .rf-label { display:block; margin:0 0 .5em }
 @media (max-width:760px) {
   .rf .rf-grid { grid-template-columns:1fr }

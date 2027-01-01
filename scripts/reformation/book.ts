@@ -6,6 +6,7 @@ import {
 } from '../../src/components/article-pilots/_shared/series/seriesConfig';
 
 export type Witness = { title: string; locator: string; url: string; note: string };
+export type Cycle = { mark: string; dates: string; title: string; chapters: Part[] };
 export type Section = { id: string; title: string; level: 2 | 3; paragraphs: string[] };
 export type Part = {
   id: string; title: string; short: string; number: number; era: 'ancient' | 'press' | 'hope';
@@ -68,8 +69,8 @@ const entries: [string, string, string, string, Link[]][] = [
   ]],
 ];
 
-const marks = ['I', 'II', 'III', 'IV'];
-const label = (n: number) => n === 0 ? 'Введение' : n === 13 ? 'Эпилог' : 'Эпизод ' + n;
+const marks = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const label = (n: number) => n === 0 ? 'Введение' : n === 13 ? 'Эпилог' : 'Глава ' + n;
 
 function cover(era: Part['era'], number: number) {
   const bg = {ancient:'#194641', press:'#712636', hope:'#223754'}[era];
@@ -118,8 +119,8 @@ export function loadBook(checkout = process.env.GB_REFORMATION_RESEARCH) {
   if (!checkout) throw Error('Укажите корень локального Research в GB_REFORMATION_RESEARCH.');
   const read = (file: string) => readFileSync(join(checkout, 'docs/research/reformation', file), 'utf8').replace(/\r\n/g, '\n');
   const blueprint = read('04_series_blueprint.md');
-  const cycles = Array.from(blueprint.matchAll(/^## Цикл ([IV]+)\. ([^:]+): (.+)$/gm));
-  if (cycles.length!==4 || cycles.some((m,i)=>m[1]!==marks[i])) throw Error('Сверьте циклы с планом книги.');
+  const groups = Array.from(blueprint.matchAll(/^## Цикл ([IV]+)\. ([^:]+): (.+)$/gm));
+  if (groups.length!==4 || groups.some((m,i)=>m[1]!==marks[i])) throw Error('Сверьте циклы с планом книги.');
   const rows = Array.from(read('README.md').matchAll(/^\| (Введение|\d\d|Эпилог) \| \[[^\]]+\]\(([\w-]+\.md)\) \|/gm));
   if (rows.length!==14 || rows.some((row,i)=>row[1] !== (i===0||i===13?label(i):String(i).padStart(2,'0')))) {
     throw Error('Сверьте 14 рукописей с оглавлением Research.');
@@ -127,23 +128,23 @@ export function loadBook(checkout = process.env.GB_REFORMATION_RESEARCH) {
   const registry: {sources: {id:string;url:string}[]} = JSON.parse(read('source-registry-v1.json'));
   const urls = new Map(registry.sources.map(s=>[s.id,s.url] as const));
   const parts = rows.map((row,n)=>asPart(n,read(row[2]),rows[n+1]?.[2],urls));
+  // The manuscript numbers chapters continuously (1–12), including its
+  // cross-references. Cycles are editorial groupings on the contents page,
+  // not reader steps. Each historical chapter gets a direct address in the rail.
+  const cycles: Cycle[] = groups.map((group,i)=>({
+    mark:group[1], dates:group[2], title:group[3][0].toUpperCase()+group[3].slice(1),
+    chapters:parts.slice(1+i*3,4+i*3),
+  }));
   const pages: Record<string, SeriesPageChromeData> = {};
   const items: SeriesItem[] = [];
   const total = parts.reduce((m,p)=>m+p.minutes,0);
   let done = 0;
   for (const p of parts) {
     const {id, number:n, minutes, title, short} = p;
-    const c = Math.floor((n-1)/3);
-    const group = cycles[c];
-    const parent = group ? 'cycle-'+(c+1) : undefined;
     const href = root+id+'/';
-    if (group && n%3===1) {
-      const length = parts.slice(n,n+3).reduce((m,a)=>m+a.minutes,0);
-      items.push({id:parent!, mark:{kind:'roman',value:group[1]}, title:group[3][0].toUpperCase()+group[3].slice(1),
-        shortTitle:group[2], href, readingTime:'3 статьи · '+length+' мин', tier:'chapter'});
-    }
-    const mark: SeriesItem['mark'] = group ? {kind:'arabic', value:String((n-1)%3+1)} : {kind:'label',value:label(n)};
-    items.push({id,mark,title:short,shortTitle:p.date,href,readingTime:minutes+' мин',tier:'core',parent});
+    const mark: SeriesItem['mark'] = n > 0 && n <= marks.length
+      ? {kind:'roman', value:marks[n-1]} : {kind:'label',value:label(n)};
+    items.push({id,mark,title:short,shortTitle:p.date,href,readingTime:minutes+' мин',tier:'core'});
     pages[id] = {id, title, label:short, mobileSection:label(n),partLabel:label(n),
       readingProgressDoneMin:done, readingProgressPartMin:minutes, readingProgressTotalMin:total,
       railNowTitle:short,railCover:cover(p.era,n),partDialogLabel:'Оглавление · '+short,
@@ -151,9 +152,9 @@ export function loadBook(checkout = process.env.GB_REFORMATION_RESEARCH) {
     done+=minutes;
   }
   const config: SeriesConfig = defineSeriesConfig({
-    seriesId:'reformation', shape:'book', theme:'reformation', seriesTitle:'Реформация',
+    seriesId:'reformation', shape:'flat', theme:'reformation', seriesTitle:'Реформация',
     seriesTitleFull:'Реформация XVI века', railBackHref:root, quiz:[], pages, items,
     breadcrumbParent:{label:'Реформация',href:root},
   });
-  return {config, parts};
+  return {config, parts, cycles};
 }

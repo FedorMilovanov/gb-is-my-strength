@@ -20,7 +20,7 @@ export async function getStaticPaths() {
   if (book.parts.length !== 14 || ids.size !== 14 || book.parts.some(({ id }, index) =>
     !/^[a-z0-9-]+$/.test(id) || !book.config.pages[id] || book.parts[index].number !== index
   )) {
-    throw new Error('Нужны введение, двенадцать эпизодов и эпилог с уникальными адресами и оглавлениями.');
+    throw new Error('Нужны введение, двенадцать глав и эпилог с уникальными адресами и оглавлениями.');
   }
   return [
     { params: { id: undefined }, props: { book } },
@@ -28,7 +28,7 @@ export async function getStaticPaths() {
   ];
 }
 
-const { book: { config, parts }, part } = Astro.props;
+const { book: { config, parts, cycles }, part } = Astro.props;
 const page = part ? config.pages[part.id] : undefined;
 const total = config.pages[parts[0].id].readingProgressTotalMin;
 const styles = ['fonts/fonts.css', 'css/site.css', 'css/command-palette.css',
@@ -70,7 +70,7 @@ const styles = ['fonts/fonts.css', 'css/site.css', 'css/command-palette.css',
         <ReaderFloatingControlsRuntime />
         <a class="skip-link" href="#main-content">Перейти к содержимому</a>
         <main class="rf-index" id="main-content" tabindex="-1">
-          <Fragment set:html={renderHub(parts, config)} />
+          <Fragment set:html={renderHub(parts, cycles)} />
         </main>
         <ReaderActionsRuntime />
       </>

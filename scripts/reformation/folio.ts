@@ -1,5 +1,4 @@
-import {root, type Part} from './book';
-import type {SeriesConfig} from '../../src/components/article-pilots/_shared/series/seriesConfig';
+import {root, type Cycle, type Part} from './book';
 
 const esc = (s: string) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
   .replaceAll('"','&quot;').replaceAll("'",'&#39;');
@@ -7,7 +6,7 @@ const prose = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong
 const paras = (a: string[]) => a.map(s=>'<p>'+prose(s)+'</p>').join('');
 const number = (p: Part) => String(p.number).padStart(2,'0');
 const link = (p: Part) => root + p.id + '/';
-const kind = (p: Part) => p.number === 0 || p.number===13 ? p.date : 'Эпизод '+number(p)+' · '+p.date;
+const kind = (p: Part) => p.number === 0 || p.number===13 ? p.date : 'Глава '+number(p)+' · '+p.date;
 
 // Original type ornament. It neither depicts nor reproduces an archival object.
 function device(era: Part['era'], large=false) {
@@ -28,18 +27,17 @@ function device(era: Part['era'], large=false) {
     '<text text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="28" y="10">'+sign+'</text></svg>';
 }
 
-export function renderHub(parts: Part[], config: SeriesConfig) {
-  const cycles = config.items.filter(i=>i.tier==='chapter');
+export function renderHub(parts: Part[], cycles: Cycle[]) {
   const end = (p: Part) => '<a class="rf-end" data-era="'+p.era+'" href="'+link(p)+'"><span class="rf-label">'+p.date+'</span><span>'+esc(p.short)+'</span><span aria-hidden="true">→</span></a>';
-  const list = cycles.map((cycle,i)=>
-    '<section class="rf-cycle"><header><span class="rf-numeral">'+cycle.mark.value+'</span><div><span class="rf-label">'+esc(cycle.shortTitle)+'</span><h3>'+esc(cycle.title)+'</h3></div></header>'+
-    parts.slice(1+i*3,4+i*3).map(p=>'<a class="rf-line" href="'+link(p)+'"><span>'+number(p)+'</span><span>'+esc(p.short)+'</span><small>'+p.minutes+' мин</small></a>').join('')+
+  const list = cycles.map(cycle=>
+    '<section class="rf-cycle"><header><span class="rf-numeral">'+cycle.mark+'</span><div><span class="rf-label">'+esc(cycle.dates)+'</span><h3>'+esc(cycle.title)+'</h3></div></header>'+
+    cycle.chapters.map(p=>'<a class="rf-line" href="'+link(p)+'"><span>'+number(p)+'</span><span>'+esc(p.short)+'</span><small>'+p.minutes+' мин</small></a>').join('')+
     '</section>').join('');
   return '<div class="rf rf-hub"><div class="rf-mast"><span>Господь Бог — Сила Моя</span><span>Редакторский просмотр</span></div>'+
     '<header class="rf-cover"><div class="rf-copy"><div class="rf-label">История церкви</div><h1>Реформация <i>XVI века</i></h1>'+
     '<p>Как спор о покаянии дошёл до императорского суда? Почему реформаторы не смогли договориться о Вечере Господней? Что изменилось в школе, в церкви и дома?</p>'+
     '<a href="'+link(parts[0])+'">Читать с введения <span aria-hidden="true">→</span></a></div>'+device('press',true)+'</header>'+
-    '<section class="rf-contents"><header><h2>Оглавление</h2><span>4 цикла · 12 эпизодов</span></header>'+
+    '<section class="rf-contents"><header><h2>Оглавление</h2><span>4 цикла · 12 глав</span></header>'+
     end(parts[0])+'<div class="rf-grid">'+list+'</div>'+end(parts.at(-1)!)+
     '</section><footer>Рукопись для чтения и сверки · Указатели к документам есть в каждой части</footer></div>';
 }
@@ -49,7 +47,7 @@ export function renderPart(p: Part, parts: Part[]) {
   const step = (other: Part|undefined, caption: string) => '<a href="'+(other?link(other):root)+'">'+
     '<span class="rf-label">'+caption+'</span>'+esc(other?.short??'Оглавление')+'</a>';
   const witnesses = '<aside class="rf-sources" id="'+p.id+'-docs" aria-label="Чтение источников"><div class="rf-label">Читаем документ</div>'+
-    p.sources.map(s=>'<section><a target="_blank" rel="noopener noreferrer" href="'+esc(s.url)+'">'+esc(s.title)+' <span aria-hidden="true">↗</span></a><small>'+
+    p.sources.map(s=>'<section><a target="_blank" rel="noopener noreferrer" href="'+esc(s.url)+'">'+esc(s.title)+' <span aria-hidden="true">↗︎</span></a><small>'+
       esc(s.locator)+'</small><p>'+esc(s.note)+'</p></section>').join('')+'</aside>';
   const body = p.sections.map(s=>'<h'+s.level+' id="'+s.id+'">'+esc(s.title)+'</h'+s.level+'>'+paras(s.paragraphs)).join('');
   return '<div class="rf rf-leaf" data-era="'+p.era+'"><div class="rf-mast"><a href="'+root+'">← Реформация</a><span>Рукопись · '+p.minutes+' мин</span></div>'+

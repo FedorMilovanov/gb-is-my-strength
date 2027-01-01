@@ -21,7 +21,7 @@ const output = join(workspace, 'site');
 // production service worker on the preview origin.
 function checkPage(file, pathname) {
   let html = readFileSync(file, 'utf8');
-  const nodes = [parse(html, { sourceCodeLocationInfo: true })];
+  const nodes = [parse(html, { sourceCodeLocationInfo: true, scriptingEnabled: false })];
   const edits = [];
   let titles = 0, engines = 0, witnesses = 0;
   const local = new URL(pathname, 'https://gospod-bog.ru');
