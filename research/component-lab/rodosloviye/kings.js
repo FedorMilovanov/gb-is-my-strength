@@ -184,10 +184,40 @@ function kingEssay(id) {
     'для пророков — годы служения. Датировки приблизительны. Совпадение лет само по себе ' +
     'не свидетельствует о встрече или родстве.</p>';
 }
-function reignRow(r, active) {
-  const { start, end } = timeline.range;
-  const pct = (n) => (100 * n / (end - start)).toFixed(3) + '%';
-  const position = '--from:' + pct(r.start - start) + ';--span:' + pct(r.end - r.start);
+// One shared scale per selection. Keep the scale fixed while searching within it.
+function reignScale(rows, event) {
+  let {start, end} = timeline.range;
+  if (rows.length && rows.length < royalRows.length) {
+    const first = Math.min(...rows.map(r => r.start));
+    const last = Math.max(...rows.map(r => r.end));
+    const step = last - first > 180 ? 25 : last - first > 40 ? 10 : 5;
+    start = Math.floor(first / step) * step - step;
+    end = Math.ceil(last / step) * step + step;
+    // A selected year at either extreme still needs room for its label.
+    if (event) {
+      const room = Math.ceil((end - start) / (4 * step)) * step;
+      start = Math.min(start, event.year - room);
+      end = Math.max(end, event.year + room);
+    }
+  }
+  const position = year => (100 * (year - start) / (end - start)).toFixed(4) + '%';
+  const ticks = [start, end];
+  if (event) ticks.push(event.year);
+  const step = [2,5,10,20,25,50,100,150,200].find(n => n >= (end - start) / 5);
+  for (let year = Math.ceil(start / step) * step; year < end; year += step) {
+    if (ticks.every(t => Math.abs(t - year) >= (end - start) * .17)) ticks.push(year);
+  }
+  const axis = ticks.sort((a,b) => a - b).map(y =>
+    '<span style="left:' + position(y) + '"' + (event?.year === y ? ' class="yearMark"' : '') + '>' + -y + '</span>').join('');
+  return {position, axis, event};
+}
+function reignRow(r, active, {position, event}) {
+  const limits = '--from:' + position(r.start) + ';--until:' + position(r.end);
+  const period = r.group === 'prophets' ? 'Служение' : 'Правление';
+  const what = r.group === 'prophets' ? 'служения' : 'правления';
+  const phase = !event || r.start === r.end ? '' :
+    event.year === r.start ? 'Начало ' + what :
+    event.year === r.end ? 'Конец ' + what : 'Во время ' + what;
   const isGap = intervening.includes(r.id);
   const inMatt = Boolean(r.tree && occurrence(sequences[0], r.tree));
   const tag = isGap
@@ -197,56 +227,51 @@ function reignRow(r, active) {
       : '';
   return '<button class="reign" data-lane="' + r.lane + '" data-king="' + r.id +
     '"' + (isGap ? ' data-gap="true"' : '') + (inMatt ? ' data-matthew="true"' : '') +
-    ' aria-current="' + (r.id === active) + '"><span class="reignRealm">' + escapeHTML(r.realm) +
-    tag + '</span><strong>' + escapeHTML(r.label) + '</strong><span class="reignDates">' + spanBC(r) +
-    '<span class="sr"> до Рождества Христова</span></span><span class="timeRule" aria-hidden="true" style="' +
-    position + '"><i></i></span>' + icon('right', 16) + '</button>';
+    ' aria-current="' + (r.id === active) + '"><span class="reignPerson"><strong>' + escapeHTML(r.label) +
+    '</strong><span class="reignRealm">' + escapeHTML(r.realm) + tag + '</span></span>' +
+    '<span class="reignDates">' + period + '<b>' + spanBC(r) + '<span class="sr"> до Рождества Христова</span></b></span>' +
+    '<span class="timeRule" aria-hidden="true" style="' + limits + '"><i></i></span>' +
+    (event ? '<span class="phase">' + (phase || period) + '</span>' : '') + icon('right', 16) + '</button>';
 }
-// Each tick keeps the source year. Neighbouring ticks share a named picker
-// when their controls would overlap, including events in the same year.
 function chronicleMilestones(chart) {
-  const width = chart.clientWidth;
-  if (!width || chart.dataset.width === String(width)) return;
-  chart.dataset.width = width;
-  const { start, end } = timeline.range;
-  const left = year => 38 + (year - start) * (width - 76) / (end - start);
-  const groups = [];
-  for (const event of [...timeline.events].sort((a,b) => a.year - b.year)) {
-    const last = groups.at(-1);
-    if (!last || left(event.year) - last.x >= 76) groups.push({ events: [event], x: left(event.year) });
-    else {
-      last.events.push(event);
-      last.x = (left(last.events[0].year) + left(event.year)) / 2;
+  const rail = chart.querySelector('.eventRail');
+  rail.innerHTML = [...timeline.events].sort((a,b) => a.year - b.year).map(e =>
+    '<button class="kEvent" data-kfilter="' + e.id + '" title="' + -e.year + ' · ' + escapeHTML(e.label) +
+    '" aria-pressed="' + (view.kingsFilter === e.id) + '"><b>' + -e.year + ' до Р. Х.</b>' +
+    escapeHTML(e.label) + '</button>').join('');
+  const chosen = rail.querySelector('[aria-pressed=true]');
+  let lastWidth = 0;
+  const [prev,next] = chart.querySelectorAll('.eventStep');
+  const sync = () => {
+    // When the reader closes or the phone turns, the previously hidden
+    // rail can acquire a width for the first time.
+    if (chosen?.offsetWidth && lastWidth !== rail.clientWidth) {
+      const slots = Math.round(rail.clientWidth / chosen.offsetWidth);
+      rail.scrollLeft = chosen.offsetLeft - Math.floor(slots / 2) * chosen.offsetWidth;
     }
-  }
-  chart.replaceChildren();
-  for (const {x, events} of groups) {
-    const first = events[0], a = -first.year, b = -events.at(-1).year;
-    const years = a === b ? String(a) : a + '–' + b;
-    const names = events.map(e => -e.year + ' · ' + e.label).join('\n');
-    const active = events.some(e => e.id === view.kingsFilter);
-    const pin = document.createElement('button');
-    pin.className = 'kEvent';
-    pin.type = 'button';
-    pin.style.left = x + 'px';
-    pin.title = names;
-    pin.setAttribute('aria-label', events.length === 1 ? names + ' до Р. Х.' :
-      years + ' до Р. Х. · Событий в группе ' + events.length + '. Выбрать событие');
-    pin.setAttribute('aria-pressed', String(active));
-    pin.innerHTML = '<span>' + (events.length > 1 ? events.length : '') + '</span>' + years;
-    if (events.length === 1) pin.dataset.kfilter = first.id;
-    else {
-      pin.setAttribute('aria-haspopup','dialog');
-      pin.addEventListener('click', () => {
-        modalOpen(years + ' до Р. Х.', events.map(e =>
-          '<button class="entry kEventChoice" data-kfilter="' + e.id + '" aria-pressed="' +
-          (e.id === view.kingsFilter) + '"><b>' + -e.year + '</b><span>' +
-          escapeHTML(e.label) + '</span>' + icon('right', 16) + '</button>').join(''), 'info');
-        (dialog.querySelector('.kEventChoice[aria-pressed=true]') || dialog.querySelector('.kEventChoice')).focus();
-      });
+    lastWidth = rail.clientWidth;
+    prev.disabled = rail.scrollLeft < 1;
+    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1;
+  };
+  const page = direction => {
+    const stride = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
+    rail.scrollBy({left: direction * Math.max(1, Math.floor(rail.clientWidth / stride)) * stride});
+  };
+  prev.onclick = () => page(-1);
+  next.onclick = () => page(1);
+  rail.addEventListener('scroll', sync);
+  rail.addEventListener('keydown', e => {
+    if (!e.target.matches('.kEvent')) return;
+    const dest = {ArrowRight:e.target.nextElementSibling, ArrowLeft:e.target.previousElementSibling,
+      Home:rail.firstElementChild, End:rail.lastElementChild}[e.key];
+    if (dest instanceof HTMLElement) {
+      e.preventDefault();
+      dest.focus({preventScroll:true});
+      dest.scrollIntoView({block:'nearest',inline:'nearest'});
     }
-    chart.append(pin);
-  }
+  });
+  sync();
+  return sync;
 }
 let chronicleResize;
 function showChronicle(changed) {
@@ -262,20 +287,20 @@ function showChronicle(changed) {
     '<option value="' + e.id + '">' + -e.year + ' · ' + escapeHTML(e.label) + '</option>').join('');
   stage.innerHTML = '<div class="chronicle"><div class="royalControls">' +
     '<select aria-label="Раздел или событие" id="reignFilter">' + options +
-    '<optgroup label="Кто жил в год события">' + events + '</optgroup></select>' +
+    '<optgroup label="Правление и служение в год события">' + events + '</optgroup></select>' +
     '<input type="search" id="reignSearch" aria-label="Поиск по летописи" placeholder="Имя или царство" maxlength="75">' +
-    '<button data-kfilter="gap" class="compareJump">Мф 1:8</button></div>' +
-    '<div class="chronicleCaption"><span role="status" id="reignCount"></span>' +
-    '<span class="chronicleNote">Даты приблизительные · до Р. Х.</span><span class="rulerDates" aria-hidden="true">' +
-    '<span>' + -timeline.range.start + '</span><span>' + -timeline.range.end + '</span></span></div>' +
-    '<div class="kingsChart" role="group" aria-label="События до Рождества Христова"></div>' +
-    '<button class="gapLink" data-guide="gap">Мф 1:8 · Почему пропущены три царя Иудеи? →</button>' +
+    '<button data-kfilter="gap" class="compareJump">Пропуски <span>Мф 1:8</span></button></div>' +
+    '<div class="kingsChart" role="group" aria-label="Выберите событие">' +
+    '<button class="eventStep" aria-label="Более ранние события">' + icon('prev',18) + '</button>' +
+    '<div class="eventRail"></div><button class="eventStep" aria-label="Более поздние события">' + icon('next',18) + '</button></div>' +
     '<div class="chronicleList" aria-label="Хронология" role="region"></div></div>';
   const chart = stage.querySelector('.kingsChart');
   chronicleResize?.disconnect();
-  chronicleResize = new ResizeObserver(() => chronicleMilestones(chart));
+  const sync = chronicleMilestones(chart);
+  chronicleResize = new ResizeObserver(sync);
   chronicleResize.observe(chart);
-  chronicleMilestones(chart);
+  const event = timeline.events.find(e => e.id === view.kingsFilter);
+  const scale = reignScale(royalSelection(view.kingsFilter, ''), event);
   const list = stage.querySelector('.chronicleList');
   const input = $('#reignSearch');
   const select = $('#reignFilter');
@@ -283,10 +308,23 @@ function showChronicle(changed) {
   input.value = view.royalQuery || '';
   const updateRows = () => {
     const rows = royalSelection(view.kingsFilter, input.value);
-    const count = $('#reignCount');
-    count.textContent = 'Имён · ' + rows.length;
+    const title = event ? 'Кто правил или служил в ' + -event.year + ' году до Р. Х.?' :
+      view.kingsFilter === 'all' ? 'Годы правления и служения' : royalFilters.get(view.kingsFilter);
+    const gap = view.kingsFilter === 'gap';
+    const intro = '<div class="reignIntro"><div><h2>' + escapeHTML(title) + '</h2>' +
+      '<span id="reignCount" role="status">Показано имён — ' + rows.length + '</span>' +
+      (event ? ' · Совпадение по времени не означает участия в событии.' : ' · Выберите событие, чтобы увидеть современников.') +
+      '</div>' + (view.kingsFilter !== 'all' ? '<button data-kfilter="all">Вся летопись</button>' : '') + '</div>' +
+      (gap ? '<button class="gapLink" data-guide="gap">Мф 1:8 · Почему пропущены три царя Иудеи? →</button>' : '') +
+      '<div class="chronicleNote"></div>';
+    list.classList.toggle('hasEvent', !!event);
+    if (event) list.style.setProperty('--year', scale.position(event.year));
+    list.innerHTML = intro + (rows.length ?
+      '<div class="reignScale"><span>Годы до Р. Х. · даты приблизительны</span><div aria-hidden="true">' +
+      scale.axis + '</div>' + (event ? '<b>В ' + -event.year + ' году</b>' : '') + '</div>' +
+      rows.map(r => reignRow(r, view.selectedKing, scale)).join('') :
+      '<p class="emptyReign">Имён с таким сочетанием нет. <button data-kfilter="all">Сбросить поиск</button></p>');
     const note = stage.querySelector('.chronicleNote');
-    note.textContent = 'Даты приблизительные · до Р. Х.';
     if (view.selectedKing && !rows.some(r => r.id === view.selectedKing)) {
       const reveal = document.createElement('button');
       reveal.className = 'showKing';
@@ -300,8 +338,6 @@ function showChronicle(changed) {
       });
       note.replaceChildren(kingById.get(view.selectedKing).label + ' вне поиска. ', reveal);
     }
-    list.innerHTML = rows.length ? rows.map((r) => reignRow(r, view.selectedKing)).join('') :
-      '<p class="emptyReign">Имён с таким сочетанием нет. <button data-kfilter="all">Сбросить поиск</button></p>';
   };
   select.addEventListener('change', () => {
     filterChronicle(select.value);
@@ -323,8 +359,10 @@ function showChronicle(changed) {
   const revealRow = () => {
     if (!row?.isConnected || !list.clientHeight || input.value) return;
     const bounds = list.getBoundingClientRect(), item = row.getBoundingClientRect();
-    if (item.top < bounds.top || item.bottom > bounds.bottom)
-      list.scrollTop += item.top - bounds.top - (bounds.height - item.height) / 2;
+    const ruler = list.querySelector('.reignScale');
+    const inset = ruler && getComputedStyle(ruler).position === 'sticky' ? ruler.offsetHeight : 0;
+    if (item.top < bounds.top + inset || item.bottom > bounds.bottom)
+      list.scrollTop += item.top - bounds.top - inset - Math.max(0, (bounds.height - inset - item.height) / 2);
   };
   if (changed || wasHidden || !top) requestAnimationFrame(revealRow);
   if (!changed && previous) {

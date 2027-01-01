@@ -3310,9 +3310,13 @@ document.addEventListener('click', (ev) => {
   if (d.sheet !== undefined) return openSpread(+d.sheet);
   if (d.act) return action(d.act);
   if (d.kfilter) {
-    const milestone = el.matches('.kEvent,.kEventChoice');
+    const milestone = el.matches('.kEvent');
     filterChronicle(milestone && view.kingsFilter === d.kfilter ? 'all' : d.kfilter);
-    if (milestone) $('#reignFilter')?.focus(focusOptions);
+    if (milestone) {
+      const pin = stage.querySelector('.kEvent[data-kfilter="' + d.kfilter + '"]');
+      pin?.focus(focusOptions);
+      pin?.scrollIntoView({block:'nearest',inline:'nearest'});
+    } else $('#reignFilter')?.focus(focusOptions);
     return;
   }
   if (d.king) return openKing(d.king);

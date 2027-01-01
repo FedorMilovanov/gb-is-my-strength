@@ -46,14 +46,35 @@ async function run(file) {
           els.findIndex(el => el.title.split('\n').includes(name)), label);
         assert(i >= 0, label);
         const pin = pins.nth(i);
-        const grouped = await pin.getAttribute('aria-haspopup');
         await choose(pin);
-        if (grouped) await choose(q('#dialog [data-kfilter="' + id + '"]'));
+        assert.equal(await pin.getAttribute('aria-pressed'),'true');
+        assert.equal(await q('.yearMark').textContent(),label.split(' · ')[0]);
         assert.equal(param('kfilter'),id,label);
         assert.equal(await q('#reignFilter').inputValue(),id);
       }
     }
+    await go('mode=kings&kfilter=gilboa-battle');
+    for (const [w,h] of [[1280,792],[390,844],[568,320],[320,568]]) {
+      await screen(w,h);
+      const chart = await p.evaluate(() => {
+        const axis = document.querySelector('.yearMark').getBoundingClientRect();
+        const mid = axis.x + axis.width / 2;
+        return [...document.querySelectorAll('.reign')].map(row => {
+          const bar = row.querySelector('.timeRule i').getBoundingClientRect();
+          return [row.dataset.king,row.querySelector('.phase').textContent,
+            Math.abs((row.dataset.king === 'saul' ? bar.right : bar.left) - mid) < 1,
+            bar.width / row.querySelector('.timeRule').clientWidth > .3];
+        });
+      });
+      assert.deepEqual(chart,[['saul','Конец правления',true,true],['david','Начало правления',true,true]]);
+    }
     await screen(390,844);
+    await q('.kEvent[aria-pressed=true]').press('ArrowRight');
+    await q('.kEvent:focus').press('Enter');
+    await tick();
+    assert.equal(await q('.yearMark').textContent(),'1003');
+    await q('.reignIntro button').tap();
+    assert.equal(await q('#reignFilter').inputValue(),'all');
     await go('mode=2d');
     await q('header [data-act=search]').tap();
     const input = q('#searchComboInput');

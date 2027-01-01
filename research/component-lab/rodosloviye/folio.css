@@ -2936,52 +2936,42 @@ svg.atlas .dim {
   min-width: 0;
   margin: auto;
   display: grid;
-  grid-template-rows: auto auto auto auto minmax(0, 1fr);
-  --columns: 16% minmax(0, 26%) 15% 1fr 18px;
-  --gutter: clamp(10px, 2cqi, 25px);
+  grid-template: auto auto minmax(0,1fr) / minmax(0,1fr);
 }
 .kingsChart {
-  position: relative;
-  height: 49px;
-  margin: 3px 0;
-  background: linear-gradient(var(--rule),var(--rule)) center 14px / calc(100% - 64px) 1px no-repeat;
+  display: grid;
+  grid-template-columns: 40px minmax(0,1fr) 40px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
 }
-.kingsChart .kEvent {
-  position:absolute;
-  transform:translateX(-50%);
-  display:grid;
-  place-items:center;
-  grid-template-rows:28px 18px;
-  width:74px;
-  height:48px;
-  padding:0;
-  color:var(--ink);
-  font:600 12px var(--ui);
-  font-variant-numeric:tabular-nums;
-  border-radius:6px;
+.eventStep { color:var(--green) }
+.eventStep:disabled { opacity:.28; cursor:default }
+.eventRail {
+  position:relative;
+  display:flex;
+  overflow:auto hidden;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x proximity;
+  scrollbar-width:thin;
+  scrollbar-color:var(--rule) transparent;
 }
-.kEvent span {
-  display:grid;
-  place-items:center;
-  height:24px;
-  width:24px;
-  border:1px solid var(--gold);
-  border-radius:50%;
-  color:var(--green);
-  background:var(--header);
+.kEvent {
+  flex:0 0 calc(100% / var(--visible-events,5));
+  text-align:left;
+  padding:7px 14px;
+  border-inline-start:1px solid var(--rule);
+  font:500 13px/1.35 var(--ui);
+  scroll-snap-align:start;
 }
-.kEvent span:empty { width:11px; height:11px; background:var(--gold) }
-.kEvent:is(:hover,:focus-visible,[aria-pressed=true]) span {
-  background:var(--green);
-  color:var(--header);
-  border-color:var(--green);
+.kEvent b { display:block; font-size:12px; color:var(--green); margin-bottom:3px }
+.kEvent:is(:hover,:focus-visible) { background:var(--surface); outline-offset:-3px }
+.kEvent[aria-pressed=true] {
+  background:color-mix(in srgb,var(--wine) 9%,var(--surface));
+  box-shadow:inset 0 -3px var(--wine);
 }
-.kEvent[aria-pressed=true],.kEventChoice[aria-pressed=true],.showKing { color:var(--green) }
-.showKing { text-align:left; text-decoration:underline; text-underline-offset:3px; padding:4px; min-height:40px }
-.chronicleNote:has(.showKing) { grid-column:2 / -1; line-height:1.55 }
-.chronicleNote:has(.showKing) + .rulerDates { display:none }
-.kEventChoice b { color:var(--green); min-width:3em }
-.kEventChoice span { flex:1; text-align:left }
+.kEvent[aria-pressed=true] b, .kEvent[aria-pressed=true] { color:var(--wine); font-weight:700 }
+.chronicleNote:not(:empty) { padding:8px; line-height:1.55 }
+.showKing { color:var(--green); font-weight:600; text-decoration:underline }
 a.action.mapBridge {
   text-decoration: none;
   color: var(--green);
@@ -3008,10 +2998,6 @@ a.action.mapBridge {
 @media (max-width: 389px) {
   .space.detail #legend .familyStats { max-width: 73px; padding: 2px 3px; justify-content: center; }
   .space.detail #legend .familyStats svg { display: none; }
-}
-@media (max-height: 480px) {
-  .kingsChart { display: none; }
-  .chronicle { grid-template-rows:auto auto auto minmax(0,1fr) }
 }
 .royalControls {
   display: grid;
@@ -3043,43 +3029,63 @@ a.action.mapBridge {
   outline: 2px solid var(--wine);
   outline-offset: -2px;
 }
-.chronicleCaption,
-.reign {
-  display: grid;
-  grid-template-columns: var(--columns);
-  align-items: center;
-  padding: 0 var(--gutter);
-}
-.chronicleCaption {
-  font: 600 12px/1.35 var(--ui);
-  min-height: 43px;
-  color: var(--muted);
-  border-bottom: 1px solid var(--line);
-}
-.chronicleCaption > :nth-child(2) {
-  grid-column: span 2;
-}
-.rulerDates {
-  display: flex;
-  justify-content: space-between;
-  padding-right: 22px;
-}
 .chronicleList {
-  overflow: auto;
-  overscroll-behavior: contain;
-  scroll-padding: 6px;
-  scrollbar-color: var(--line) transparent;
-  border-bottom: 1px solid var(--rule);
-  background-color: color-mix(in srgb, var(--header) 66%, transparent);
+  --columns: minmax(164px,23%) minmax(102px,13%) 1fr 18px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scroll-padding:42px 0 6px;
+  scrollbar-color:var(--line) transparent;
+  font-variant-numeric:tabular-nums;
 }
+.chronicleList.hasEvent { --columns:minmax(150px,21%) 112px 1fr 135px 18px }
+.reignIntro {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  justify-content:space-between;
+  color:var(--muted);
+  font:400 13px/1.5 var(--ui);
+  padding:18px 12px;
+}
+.reignIntro h2 { font:600 clamp(19px,2.1cqi,26px)/1.25 var(--serif); margin:0 0 6px; color:var(--ink) }
+.reignIntro button, .gapLink { color:var(--green); font-weight:600; min-height:40px; padding:6px 12px }
+.reignIntro button { border:1px solid var(--rule); border-radius:6px; flex:none }
+.reignIntro button:hover,.gapLink:hover { text-decoration:underline }
+.reignScale, .reign {
+  display:grid;
+  grid-template-columns:var(--columns);
+  align-items:center;
+  column-gap:10px;
+  padding-inline:14px;
+  text-align:left;
+  border-bottom:1px solid var(--rule);
+}
+.reignScale {
+  position:sticky;
+  z-index:1;
+  top:0;
+  background:var(--header);
+  min-height:38px;
+  color:var(--muted);
+  font:600 12px/1.25 var(--ui);
+  box-shadow:0 3px 8px var(--shade);
+}
+.reignScale > span { grid-column:1/3 }
+.reignScale div, .timeRule { position:relative; margin-inline:20px }
+.reignScale div span {
+  position:absolute;
+  top:50%;
+  transform:translate(-50%,-50%);
+}
+.reignScale b { color:var(--wine) }
+.yearMark { background:var(--wine); color:var(--paper); padding:4px 6px; border-radius:4px }
 .reign {
-  --accent: var(--gold);
-  text-align: left;
-  width: 100%;
-  min-height: 62px;
-  padding-block: 8px;
-  color: var(--ink);
-  border-bottom: 1px solid var(--rule);
+  --accent:var(--gold);
+  width:100%;
+  min-height:74px;
+  color:var(--ink);
+  background:color-mix(in srgb,var(--header) 66%,transparent);
+  padding-block:0;
 }
 .reign[data-lane='israel'] { --accent: var(--blue); }
 .reign[data-lane='judah'] { --accent: var(--wine); }
@@ -3093,24 +3099,9 @@ a.action.mapBridge {
 .reign:focus-visible {
   outline-offset: -3px;
 }
-.reign strong {
-  font: 600 clamp(17px, 2.2cqi, 22px)/1.3 var(--serif);
-  padding-right: 8px;
-  overflow-wrap: anywhere;
-}
-.reignRealm,
-.reignDates {
-  font: 600 13px/1.4 var(--ui);
-  font-variant-numeric: tabular-nums;
-}
-.reignRealm {
-  color: var(--accent);
-  padding-right: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-}
+.reignPerson { padding-block:12px; overflow-wrap:anywhere }
+.reign strong { display:block; font:600 clamp(17px,1.8cqi,21px)/1.25 var(--serif) }
+.reignRealm { display:flex; align-items:center; flex-wrap:wrap; gap:4px; color:var(--accent); margin-top:4px; font-size:12px; font-weight:600 }
 .reignTag {
   font: 600 10.5px/1.2 var(--ui);
   padding: 2px 6px;
@@ -3126,41 +3117,37 @@ a.action.mapBridge {
   color: var(--wine);
   background: color-mix(in srgb, var(--wine) 9%, transparent);
 }
-.reign[data-gap='true'] .timeRule i {
-  background: repeating-linear-gradient(
-    90deg,
-    var(--wine) 0 4px,
-    transparent 4px 7px
-  );
-}
-.reignDates {
-  white-space: nowrap;
-}
-.timeRule {
-  margin-right: 20px;
-  background: var(--rule);
-  height: 1px;
-  position: relative;
+.reignDates { font:500 12px/1.45 var(--ui); color:var(--muted) }
+.reignDates b { display:block; color:var(--ink); font-size:14px }
+.timeRule { align-self:stretch }
+.timeRule::before, .timeRule i {
+  content:"";
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  left:0;
+  right:0;
+  height:2px;
+  background:var(--rule);
 }
 .timeRule i {
-  position: absolute;
-  top: -3px;
-  left: var(--from);
-  width: max(6px, var(--span));
-  height: 7px;
-  background: var(--accent);
-  border-radius: 1px;
+  left:var(--from);
+  right:calc(100% - var(--until));
+  min-width:4px;
+  border-radius:3px;
+  height:11px;
+  background:var(--accent);
 }
-.timeRule i::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -3px;
-  width: 7px;
-  height: 7px;
-  background: var(--accent);
-  transform: rotate(45deg);
+.hasEvent .timeRule::after {
+  content:"";
+  position:absolute;
+  inset:-1px auto -1px var(--year);
+  width:2px;
+  transform:translateX(-1px);
+  background:var(--wine);
+  box-shadow:0 0 0 1px var(--header);
 }
+.phase { color:var(--wine); font:600 13px/1.4 var(--ui) }
 .royalDates {
   font: 600 17px/1.4 var(--serif);
   margin: 5px 0 12px;
@@ -3211,46 +3198,53 @@ a.action.mapBridge {
   text-align: center;
   padding: 15px;
 }
-@container (max-width: 730px) {
-  .chronicle {
-    --columns: 1fr auto 18px;
-  }
-  .chronicleCaption {
-    grid-template-columns: auto auto;
-    justify-content: space-between;
-    font-size: 11px;
-    min-height: 34px;
-    padding-inline: 5px;
-  }
-  .chronicleCaption > :nth-child(2) { grid-column: 2; }
-  .rulerDates { display: none; }
-  .reign { row-gap: 3px; }
-  .reignRealm { font-size: 11px; }
-  .reign strong { grid-column: 1; grid-row: 2; }
-  .reignDates {
-    grid-column: 2;
-    grid-row: 1 / 3;
-    padding-right: 6px;
-    font-size: 12px;
-  }
-  .reign > svg,
-  .reign > i { grid-column: 3; grid-row: 1 / 3; }
-  .timeRule {
-    grid-row: 3;
-    grid-column: 1 / -1;
-    margin: 6px 4px 3px;
-  }
+@container (max-width: 1010px) { .eventRail { --visible-events:4 } }
+@container (max-width: 860px) { .eventRail { --visible-events:3 } }
+@container (max-width: 620px) { .eventRail { --visible-events:2 } }
+@container (max-width: 430px) { .eventRail { --visible-events:1 } }
+@container (max-width: 790px) {
+  .chronicleList { scroll-padding-top:63px }
+  .reignIntro { padding:12px 6px; flex-wrap:wrap; gap:5px; font-size:12px }
+  .reignIntro h2 { margin-bottom:4px }
+  .reignIntro button { min-height:34px; padding:3px 9px }
+  .reignScale, .reign { grid-template-columns:1fr auto 16px; column-gap:6px; padding-inline:8px }
+  .reignScale { padding-top:5px; font-size:11.5px }
+  .reignScale > span { grid-column:1 / -1; grid-row:1 }
+  .reignScale b { display:none }
+  .reignScale div, .timeRule { grid-column:1 / -1; grid-row:2; height:36px }
+  .timeRule { height:26px }
+  .timeRule i { height:8px }
+  .reignPerson { padding-block:10px 0 }
+  .reignDates { text-align:right; padding-top:10px }
+  .reign > svg { grid-column:3; grid-row:1; margin-top:10px }
+  .phase { grid-column:1/-1; grid-row:3; padding-bottom:8px; font-size:12px }
+  .kingsChart { grid-template-columns:34px minmax(0,1fr) 34px; padding-block:6px }
+  .kEvent { padding:5px 9px; font-size:12px }
+  .eventRail { scrollbar-width:none }
 }
 @container (max-width: 520px) {
-  .kingsChart { display: none; }
-  .chronicle { grid-template-rows:auto auto auto minmax(0,1fr) }
-  .royalControls {
-    grid-template-columns: 1fr auto;
-    gap: 6px;
-  }
-  .royalControls select { grid-column: 1 / -1; }
-  .royalControls > * { min-height: 40px; padding: 6px 10px; }
-  .royalControls input { font-size: 16px; }
+  .royalControls { grid-template-columns:1fr auto; gap:6px }
+  .royalControls select { grid-column:1 / -1 }
+  .royalControls > * { min-height:40px; padding:6px 10px }
+  .royalControls input { font-size:16px }
+  .royalControls .compareJump { font-size:12px }
+}
+@media (max-height: 610px) {
+  .kingsChart { display:none }
+  .chronicle { grid-template-rows:auto minmax(0,1fr) }
+  .reignIntro { padding-block:6px }
+}
+@media (max-height: 440px) {
+  .reignIntro { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); padding:0 }
+  .reignIntro button { display:none }
+  .reignScale { position:relative }
+  .reignScale div, .timeRule { height:26px }
+  .reignPerson { padding-block:4px 0 }
+  .reignDates { padding-top:4px }
+  .phase { padding-bottom:4px }
+  .chronicleList { scroll-padding-top:0 }
+  .royalControls .compareJump { font-size:0 }
+  .compareJump span { font-size:12px }
 }
 @media (max-width: 780px), (max-aspect-ratio: 9/11) {
   .kingsMode.detail #field { display: none; }
@@ -3275,7 +3269,6 @@ a.action.mapBridge {
   }
   .kingsMode .royalControls select { grid-column: 1; }
   .kingsMode .royalControls > * { padding: 4px 7px; min-height: 36px; }
-  .kingsMode .chronicleCaption { min-height: 25px; }
 }
 
 @media (max-width: 355px) {
@@ -3331,8 +3324,6 @@ a.action.mapBridge {
   #paper .parallelKings { break-before: auto; }
 }
 
-.chronicle>.gapLink {justify-self:start;text-align:left;color:var(--green);font:600 13px/1.3 var(--ui);padding:6px var(--gutter);min-height:36px}
-.chronicle>.gapLink:hover {text-decoration:underline}
 
 @media print {
   #paper.selectionPrint { padding: 2mm 7mm; text-align: left; }
