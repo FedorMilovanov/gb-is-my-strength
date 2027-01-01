@@ -9,6 +9,7 @@ function statistics(){
  const origin=from?{...criteria(),pick:inRange(q.get('pick'),0,from.spots.length)||null,
    line:from.slug==='gospels'?namePositions(q.get('line'))?.join('.'):null,
    side:from.slug==='gospels'&&/^[01]$/.test(q.get('side'))?q.get('side'):null}:{};
+ if(from?.slug==='harmony')Object.assign(origin,harmonyParams(q));
  if(from?.slug==='echoes')Object.assign(origin,echoParams(q));
  if(from?.slug==='psalms'){
    origin.pss=inRange(q.get('pss'),1,2);
@@ -52,7 +53,7 @@ function statistics(){
  '<section class="study"><div class="intro"><div class="kicker">Синодальный перевод · 66 книг</div>'+
  '<h1>Сравнение книг</h1><p class="lead">Каждый столбец — глава. Высота показывает число стихов.</p></div>'+
  '<div class="row examples"><div class="preset-list">'+presets.map(([n],i)=>'<button data-pair="'+i+'">'+n+'</button>').join('')+'</div>'+
- '<div class="study-links"><a id="length-link" class="textlink">'+icon('M4 20v-6m5 6V7m5 13V3m5 17v-9')+'Распределение глав</a><button id="go-rank" class="textlink">К списку книг ↓</button></div></div>'+
+ '<div class="study-links"><a href="#harmony" class="textlink">Четыре Евангелия</a><a id="length-link" class="textlink">'+icon('M4 20v-6m5 6V7m5 13V3m5 17v-9')+'Распределение глав</a><button id="go-rank" class="textlink">К списку книг ↓</button></div></div>'+
  '<div class="comparison"><div class="stats">'+card(0)+
  card(1)+'</div>'+
  '<div class="report"><div class="difference" role="status"></div><button id="read-pair" class="cta">'+readIcon+'Читать рядом</button></div></div>'+
@@ -109,8 +110,9 @@ function statistics(){
    });
    const paired=latestPair[0]!==latestPair[1];
    const echo=paired&&source.echoes.find(row=>[row.left,row.right].every(({ref:[id,ch]})=>slots.some(s=>s.book===books[id-1]&&s.no===ch)));
-   const shared=paired&&[from,bySlug('gospels'),...catalog].find(p=>p&&(p.slug==='echoes'?echo:slots.every(s=>citations.get(p).some(r=>r.code===s.book.code&&r.ch===s.no))));
-   const address=!shared?'':shared.slug==='echoes'?(origin.link===echo.key?previous:anchor('echoes',{link:echo.key})):
+   const harmony=paired&&harmonyAddress(slots,from?.slug==='harmony'?origin:null);
+   const shared=paired&&[from,bySlug('gospels'),...catalog].find(p=>p&&(p.slug==='echoes'?echo:p.slug==='harmony'?harmony:slots.every(s=>citations.get(p).some(r=>r.code===s.book.code&&r.ch===s.no))));
+   const address=!shared?'':shared.slug==='harmony'?harmony:shared.slug==='echoes'?(origin.link===echo.key?previous:anchor('echoes',{link:echo.key})):
      shared.slug==='loaves'?mealAddress(slots,shared===from?origin:null):shared===from?previous:'#'+shared.slug;
    $('#related').innerHTML=shared?'<a href="'+e(address)+'">Схема «'+e(shared.title)+'» →</a>':'<span>Общая шкала высоты · от нуля</span>';
    $('#read-pair').innerHTML=readIcon+(paired?'Читать рядом':'Читать главу');

@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     page.evaluate('document.fonts.ready')
     print(page.title(),flush=True)
     slugs=page.evaluate('qa.sheets.map(p=>p.slug)')
-    assert len(set(slugs))==28
+    assert len(set(slugs))==29
     problems=[]
     for width,height in [(320,568),(390,844),(844,390),(1366,930)]:
         page.set_viewport_size(dict(width=width,height=height))
@@ -124,6 +124,8 @@ with sync_playwright() as pw:
                       }
                       if(slug==='loaves'){
                         if(document.querySelectorAll('.meal-fact').length!==4||document.querySelectorAll('.meal-text mark').length!==2)bad.push('missing meal proof');
+                      }else if(slug==='harmony'){
+                        if(document.querySelectorAll('.four-bars i').length!==89||document.querySelectorAll('.four-verse').length!==4)bad.push('gospel charts');
                       }else if(slug==='echoes'){
                         if(document.querySelectorAll('.echo-proof blockquote mark').length!==2)bad.push('echo map');
                       }else if(slug==='psalms'){
@@ -138,7 +140,7 @@ with sync_playwright() as pw:
                       return bad;
                     }""")
                     if issues:problems.append((slug,width,issues))
-                    if os.getenv('FRAMES') and mode=='light' and width in [390,1366]:page.locator({'gospels':'#name-study','loaves':'#meal-study','psalms':'#ps-study','echoes':'#echo-study'}.get(slug,'.canvas')).screenshot(path=dest/(str(width)+'-'+slug+'.png'))
+                    if os.getenv('FRAMES') and mode=='light' and width in [390,1366]:page.locator({'gospels':'#name-study','loaves':'#meal-study','psalms':'#ps-study','echoes':'#echo-study','harmony':'#four-study'}.get(slug,'.canvas')).screenshot(path=dest/(str(width)+'-'+slug+'.png'))
                 if mode=='light' and width==1366 and slug=='books':
                     page.select_option('#book0','PSA');page.select_option('#book1','JON')
                     page.locator('#chart0 .scrub').fill('118')
@@ -154,7 +156,7 @@ with sync_playwright() as pw:
                     page.fill('input','Иосиф')
                     assert page.locator('[data-sheet="josephs"]').count()==1
                     page.click('#clear')
-                    assert page.locator('.tile').count()==28
+                    assert page.locator('.tile').count()==29
             page.evaluate('window.gc?.()')
             print(width,mode,'tested',flush=True)
     # Book names, content, native selectors and layout near the header breakpoints.
@@ -528,7 +530,7 @@ with sync_playwright() as pw:
             for(let v=a;v<=b;v++){
               const ref=book.short+' '+ch+':'+v;
               let direct=witnesses.some(w=>w.verse[2]===ref);
-              if(['psalms','echoes'].includes(p.slug))direct=true;
+              if(['psalms','echoes','harmony'].includes(p.slug))direct=true;
               if(p.slug==='loaves')direct=id===40&&ch===16?[9,10].includes(v):id===41&&ch===8&&v>=14?[19,20].includes(v):true;
               if(p.slug==='gospels')direct=data.sequences.some(s=>s.occurrences.some(o=>o.ref===ref));
               if(p.slug==='churches')direct=p.spots.some(([,,,r])=>ch===r.ch&&
@@ -567,7 +569,7 @@ with sync_playwright() as pw:
             if(slug==='churches'&&+ch!==1){
               const letter=qa.sheets.find(p=>p.slug===slug).spots[pick-1][3];
               if(letter.ch!==+ch||i+1<letter.first||i+1>letter.last)throw Error('church '+ref);
-            }else if(!['gospels','loaves','psalms','echoes'].includes(slug)&&quoted&&data.witnesses[slug]?.[pick-1]?.verse[2]!==ref)throw Error('target '+ref);
+            }else if(!['gospels','loaves','psalms','echoes','harmony'].includes(slug)&&quoted&&data.witnesses[slug]?.[pick-1]?.verse[2]!==ref)throw Error('target '+ref);
           }
           for(const a of document.querySelectorAll('.alternative')){
             const [slug,q]=a.hash.slice(1).split('?'),args=new URLSearchParams(q);
@@ -583,8 +585,8 @@ with sync_playwright() as pw:
       return {total,slots,links,quotes,extras,chapters:byChapter.size,drawings:drawings.size};
     }""")
     print('Independent concordance of drawings',mapping,flush=True)
-    assert mapping['chapters']==83 and mapping['total']==712 and mapping['drawings']==28 and mapping['extras']==30
-    assert mapping['quotes']==407 and mapping['links']==840 and mapping['slots']==2777
+    assert mapping['chapters']==95 and mapping['total']==779 and mapping['drawings']==29 and mapping['extras']==30
+    assert mapping['quotes']==488 and mapping['links']==921 and mapping['slots']==3332
     assert page.evaluate("""()=>{
       const original=window.print;
       let calls=0;
@@ -596,7 +598,7 @@ with sync_playwright() as pw:
         }
       }finally{window.print=original}
       return calls;
-    }""")==28
+    }""")==29
     page.evaluate("history.replaceState(null,'','#library?view=verses');qa.render()")
     page.set_viewport_size(dict(width=1366,height=940))
     for sample in ['Мф 1:6','Быт 10:7','Лк 3:30','Мк 8:19','Откр 2:17']:
@@ -644,7 +646,7 @@ with sync_playwright() as pw:
               return bad;
             }""")
             if bad:problems.append(('guide',code,width,bad))
-    print('Guide navigation, 26 layouts and 28 print triggers tested',flush=True)
+    print('Guide navigation, 26 layouts and 29 print triggers tested',flush=True)
     # Each source can be read on either side. Check every ordered pair and every topic.
     page.evaluate("history.replaceState(null,'','#loaves');qa.render()")
     pairs=page.evaluate("""()=>{
@@ -886,6 +888,102 @@ with sync_playwright() as pw:
     }""")
     page.emulate_media(media='screen')
     print('All 27 pairs, 54 marked excerpts and 21 groups tested, including curve alignment at 32 widths',flush=True)
+    # Each source is an exact verse, or the complete passage with an explicit omission.
+    page.evaluate("history.replaceState(null,'','#harmony');qa.render()")
+    page.set_viewport_size(dict(width=1366,height=930))
+    assert page.evaluate("""()=>{
+      const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+      const {books,harmony}=JSON.parse($('#source').textContent),volumes=books.slice(39,43);
+      const max=Math.max(...volumes.flatMap(b=>b.chapters));
+      let proofs=0,absent=0,steps=0,columns=0;
+      const save=history.replaceState;
+      try{
+        history.replaceState=()=>{};
+        for(const [i,scene] of harmony.entries()){
+          all('[data-scene]')[i].click();
+          if($('.four-scenes [aria-pressed=true]').dataset.scene!==scene.key)throw Error('scene');
+          for(const [j,row] of scene.rows.entries()){
+            all('[data-part]')[j].click();steps++;
+            if($('.four-title h2').textContent!==row.question)throw Error('question');
+            all('.four-grid section').forEach((el,k)=>{
+              const hit=row.hits[k],b=volumes[k],ch=scene.refs[k][1];
+              if(!el.querySelector('.four-range').textContent.includes(scene.refs[k][2]))throw Error('range');
+              const text=el.querySelector('blockquote');
+              if(!hit){
+                if(text||!el.querySelector('.four-missing')||el.querySelector('.four-verse'))throw Error('silence');
+                absent++;
+              }else{
+                const verse=qa.chapterText(b,ch)[hit.v-1];
+                if(text.textContent!==verse||!Array.from(text.querySelectorAll('mark')).some(m=>m.textContent===hit.phrase)||
+                 !el.querySelector('.four-verse').textContent.includes(b.short+' '+ch+':'+hit.v))throw Error(hit.ref[2]);
+                proofs++;
+              }
+              const bars=el.querySelectorAll('.four-bars i');
+              if(bars.length!==b.chapters.length||!bars[ch-1].classList.contains('four-marker'))throw Error('markers');
+              bars.forEach((bar,n)=>{
+                if(Math.abs(parseFloat(bar.style.height)-100*b.chapters[n]/max)>.001)throw Error('height');
+                columns++;
+              });
+            });
+          }
+        }
+        for(const el of all('[data-four-range]')){
+          const col=el.closest('section'),b=volumes[+el.dataset.fourRange];
+          for(let n=1;n<=b.chapters.length;n++){
+            el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}));
+            if(!col.querySelectorAll('i')[n-1].classList.contains('four-hot')||
+              !col.querySelector('.four-chapter').textContent.includes('Глава '+n+' · '+b.chapters[n-1]+' '))throw Error(b.code+' '+n);
+          }
+        }
+      }finally{history.replaceState=save}
+      return [proofs,absent,steps,columns];
+    }""")==[91,9,25,2225]
+    page.click('#four-reset')
+    page.focus('[data-scene="tomb"]')
+    page.keyboard.press('Home')
+    page.keyboard.press('Enter')
+    assert page.get_attribute('[data-scene=bread]','aria-pressed')=='true'
+    page.focus('[data-part=food]')
+    page.keyboard.press('ArrowRight')
+    page.keyboard.press('Enter')
+    assert page.locator('.four-missing').count()==3
+    page.focus('[data-four-range="3"]')
+    page.keyboard.press('End')
+    page.keyboard.press('Enter')
+    assert page.locator('#passage [data-v]').count()==25
+    page.keyboard.press('Escape')
+    page.wait_for_selector('dialog',state='hidden')
+    for theme in ['light','dark']:
+        page.evaluate("v=>document.documentElement.dataset.theme=v",theme)
+        for width in guide_widths+[469,470,471,620,621,950,951,1140,1141]:
+            page.set_viewport_size(dict(width=width,height=920))
+            bad=page.evaluate("""()=>{
+              const nodes=[...document.querySelectorAll('.four-grid section,.four-scenes,.four-scenes button,.four-steps,.four-name,.four-body,.four-tools,.four-chart,.four-jump')];
+              const bad=nodes.filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.className||n.textContent);
+              if(document.documentElement.scrollWidth>innerWidth+1)bad.push('document');
+              const bars=[...document.querySelectorAll('.four-bars i')].map(x=>x.getBoundingClientRect().width);
+              if(Math.max(...bars)-Math.min(...bars)>.15)bad.push('unequal chapter widths');
+              return bad;
+            }""")
+            if bad:problems.append(('harmony',width,theme,bad))
+    page.set_viewport_size(dict(width=1024,height=718))
+    page.emulate_media(media='print')
+    assert page.evaluate("""()=>{
+      const state=history.replaceState;
+      try{
+        history.replaceState=()=>{};
+        for(const scene of document.querySelectorAll('[data-scene]')){
+          scene.click();
+          for(const step of document.querySelectorAll('[data-part]')){
+            step.click();
+            if(document.querySelector('.four-sheet').offsetHeight>716||document.querySelector('.four-grid').offsetHeight===0)throw Error('paper '+step.dataset.part);
+          }
+        }
+      }finally{history.replaceState=state}
+      return true;
+    }""")
+    page.emulate_media(media='screen')
+    print('Gospel comparison: 25 questions, 91 verbatim highlights, 9 absences, 89 chapters, 35 widths and all 25 print layouts tested',flush=True)
     browser.close()
     browser=launch()
     # Use the deliverable (no test hooks) for a touch flow, including browser history.
@@ -942,14 +1040,14 @@ with sync_playwright() as pw:
     touch.select_option('#book-filter','LUK')
     tap('[data-layout=list]')
     found=touch.locator('.tile').evaluate_all('xs=>xs.map(el=>el.dataset.sheet)')
-    assert len(found)==7 and 'loaves' in found
+    assert len(found)==8 and 'loaves' in found
     tap('.tile')
     tap('[rel=next]')
     assert touch.evaluate('location.hash.split("?")[0]')=='#'+found[1]
     touch.keyboard.press('ArrowLeft')
     assert touch.evaluate('location.hash.split("?")[0]')=='#'+found[0]
     tap('[data-return]')
-    assert touch.locator('.grid.list .tile').count()==7
+    assert touch.locator('.grid.list .tile').count()==8
     assert touch.evaluate("document.activeElement.dataset.sheet")==found[0]
     tap('[data-sheet=josephs]')
     touch.go_back()
@@ -1686,6 +1784,69 @@ with sync_playwright() as pw:
     touch.fill('#phrase','')
     assert 'Введите' in touch.inner_text('#word-totals')
     print('Cross references, context, reload, return from statistics and search prompts tested',flush=True)
+    touch.goto(file.as_uri()+'#harmony?scene=bread&part=boy')
+    tap('[data-four-jump="3"]')
+    assert touch.evaluate('document.activeElement.dataset.fourRead')=='3'
+    tap('[data-four-read="3"]')
+    assert touch.locator('.emphasis[data-v="9"] mark').inner_text()=='у одного мальчика'
+    tap('#close')
+    touch.wait_for_selector('dialog',state='hidden')
+    tap('#four-open')
+    assert touch.locator('.paired [data-column="0"] .emphasis').count()==9
+    assert touch.locator('.paired [data-column="1"] .emphasis').count()==15
+    tap('#pair-jump')
+    assert not touch.locator('.paired .emphasis').count()
+    tap('#close')
+    touch.wait_for_selector('dialog',state='hidden')
+    tap('[data-scene=cross]')
+    tap('[data-part=title]')
+    touch.select_option('#four-book-1','2')
+    tap('#four-open')
+    assert touch.locator('.parallel-text mark').all_text_contents()==['Сей есть Иисус, Царь Иудейский','Сей есть Царь Иудейский']
+    tap('#pair-full')
+    assert touch.locator('.paired .emphasis mark').count()==2
+    tap('#close')
+    touch.wait_for_selector('dialog',state='hidden')
+    touch.locator('[data-four-range="0"]').fill('1')
+    chosen=touch.url
+    touch.reload()
+    assert touch.input_value('[data-four-range="0"]')=='1'
+    tap('#four-stats')
+    assert touch.input_value('#book0')=='MAT' and touch.input_value('#book1')=='LUK'
+    assert touch.locator('#chart0 .scrub').input_value()=='1' and touch.locator('#chart1 .scrub').input_value()=='23'
+    tap('.return-link')
+    assert touch.url==chosen
+    tap('#four-reset')
+    assert touch.input_value('[data-four-range="0"]')=='27'
+    tap('#four-stats')
+    tap('#swap')
+    tap('#related a')
+    assert touch.input_value('#four-book-0')=='2' and touch.input_value('#four-book-1')=='0'
+    assert touch.get_attribute('[data-part=title]','aria-pressed')=='true'
+    touch.goto(file.as_uri()+'#books?a=MAT.14&b=JHN.19')
+    assert not touch.locator('#related a').count()
+    touch.goto(file.as_uri()+'#library?view=verses&q=Ин+18:10')
+    tap('[data-sheet=harmony]')
+    assert touch.locator('[data-four-card="3"] mark').inner_text()=='Имя рабу было Малх'
+    tap('[data-return=harmony]')
+    assert touch.inner_text('#guide-ref')=='Ин 18:10'
+    touch.goto(file.as_uri()+'#harmony?scene=constructor&part=bad&duo=11&bars=0.999.3.invalid')
+    assert touch.locator('.four-bars i').count()==89 and touch.input_value('#four-book-1')=='3'
+    touch.goto(file.as_uri()+'#library')
+    for term,ref in [('Малх','Ин 18:10'),('мальчик','Ин 6:9'),('воскресение','Мф 28:6'),('надпись','Мф 27:37'),('Краеугольный камень','Пс 117:22')]:
+        touch.fill('.toolbar input',term)
+        assert touch.get_attribute('#verse-link','title').endswith(ref),term
+        tap('#verse-link')
+        assert touch.inner_text('#guide-ref')==ref
+        if term=='мальчик':
+            tap('[data-sheet=harmony]')
+            assert touch.get_attribute('[data-part=boy]','aria-pressed')=='true'
+            tap('[data-return=harmony]')
+        tap('#back-catalog')
+    touch.fill('.toolbar input','воскресение')
+    tap('[data-sheet=harmony]')
+    assert touch.get_attribute('[data-scene=tomb]','aria-pressed')=='true' and touch.get_attribute('[data-part=news]','aria-pressed')=='true'
+    print('Gospel selection, pair reading, passage boundaries, statistics, reload, malformed addresses and touch tested',flush=True)
     browser.close()
     print('All verse positions and touch paths tested',flush=True)
     print('geometry:',problems,'errors:',errors,flush=True)
@@ -1700,6 +1861,7 @@ with sync_playwright() as pw:
     assert page.locator('#meal-study').is_hidden() and page.locator('.loaves-sheet .canvas svg').is_visible()
     assert page.locator('#ps-study').is_hidden() and page.locator('.ps-sheet .canvas svg').is_visible()
     assert page.locator('#echo-study').is_hidden() and page.locator('.echo-sheet .canvas svg').is_visible()
+    assert page.locator('.four-sheet .canvas svg').is_visible() and not page.locator('.four-grid').count()
     assert page.locator('.letter-work').is_hidden()
     assert page.locator('.letters .canvas svg').is_visible()
     assert page.locator('.letters .print-caption').is_visible()

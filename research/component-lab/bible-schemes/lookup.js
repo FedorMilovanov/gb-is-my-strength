@@ -13,7 +13,7 @@ function chapterRef(book,no,part=''){
 function verseLine(book,ch,v,text,selected=false,phrase=''){
  return '<p data-v="'+v+'"'+(selected?' class="emphasis"':'')+'><sup title="'+e(book.short+' '+ch+':'+v)+'">'+v+'</sup>'+highlightWords(text,phrase)+'</p>';
 }
-function readTogether(slots,context=false){
+function readTogether(slots,context=false,passages=null){
  const pinpoint=slots.every(s=>s.verse);
  const names=slots.map(({book,no,verse})=>book.short+' '+no+(pinpoint?':'+verse:''));
  if(pinpoint&&!context){
@@ -26,7 +26,7 @@ function readTogether(slots,context=false){
  const tabs=names.map((s,i)=>'<button data-side="'+i+'" aria-pressed="'+(i===0)+'">'+s+'</button>').join('');
  const together=slots.map(s=>s.book.code+'.'+s.no).sort().join('/');
  const meals=mealPair(slots);
- const guide=together==='LUK.3/MAT.1'?['К родословиям','gospels']:
+ const guide=passages?['К отрывкам','harmony']:together==='LUK.3/MAT.1'?['К родословиям','gospels']:
    meals?
      [meals[0].episode===meals[1].episode?'К насыщению народа':'К двум насыщениям','loaves']:null;
  const jump=pinpoint?'<button id="pair-jump">← Только два стиха</button>':guide?'<button id="pair-jump">'+guide[0]+'</button>':'';
@@ -51,7 +51,7 @@ function readTogether(slots,context=false){
      const focus=!btn.hasAttribute('data-on');
      document.querySelectorAll('.paired section').forEach((col,i)=>{
        const s=slots[i],ref=citations.get(bySlug(guide[1])).find(r=>r.code===s.book.code&&r.ch===s.no);
-       const nums=new Set(ref.nums);
+       const nums=new Set(passages?verseNumbers(passages[i][2]):ref.nums);
        col.querySelectorAll('[data-v]').forEach(p=>p.classList.toggle('emphasis',focus&&nums.has(+p.dataset.v)));
        col.scrollTop=0;
        if(focus)align(col);
@@ -59,6 +59,7 @@ function readTogether(slots,context=false){
      btn.toggleAttribute('data-on',focus);
      btn.textContent=focus?'К началу глав':guide[0];
    };
+   if(passages)btn.click();
  }
  $('.pair-switch').onclick=ev=>{
    const b=ev.target.closest('button');

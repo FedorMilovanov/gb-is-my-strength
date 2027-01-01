@@ -22,6 +22,16 @@ function guideStart(book,ch){
 }
 function guideTarget(list,ref){
  if(ref?.book)return ref;
+ if(list.some(p=>p.slug==='harmony')){
+   const detail=harmonyByWord(search),h=detail?.row.hits[detail.index];
+   if(h&&(!sourceBook||books[h.ref[0]-1].code===sourceBook))return parseReference(h.ref[2]);
+ }
+ if(list[0]?.slug==='echoes'&&simplify(search)){
+   const key=simplify(search);
+   const item=source.echoes.find(r=>[r.topic,r.left.phrase,r.right.phrase].some(text=>simplify(text).includes(key)));
+   if(item&&(!sourceBook||sourceBook==='PSA'||books[item.right.ref[0]-1].code===sourceBook))
+     return parseReference((sourceBook&&sourceBook!=='PSA'?item.right:item.left).ref[2]);
+ }
  const namedBook=getBook(sourceBook)||books.find(b=>bookAliases(b).some(n=>bookKey(n)===bookKey(search)));
  if(namedBook){
    const chapters=list.flatMap(p=>citations.get(p)).filter(c=>c.code===namedBook.code).sort((a,b)=>a.ch-b.ch||a.nums[0]-b.nums[0]);
@@ -61,6 +71,11 @@ function catalogReturn(){
  });
 }
 function guideBranches(p,book,ch,v){
+ if(p.slug==='harmony'){
+   const label=book.short+' '+ch+':'+v;
+   const hit=harmonyHit({book,ch,a:v,b:v});
+   return hit?[{label:hit.scene.title+' · '+hit.row.label,passage:label,direct:true}]:[];
+ }
  if(p.slug==='echoes'){
    const label=book.short+' '+ch+':'+v;
    const hit=source.echoes.find(r=>r.left.ref[2]===label||r.right.ref[2]===label);

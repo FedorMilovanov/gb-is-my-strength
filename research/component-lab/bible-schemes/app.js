@@ -12,10 +12,10 @@ const tags=p=>{
  if(['От Адама до Ноя','Семья Авраама','Дом Израиля','Дом Давида','Два родословия'].includes(p.section))topics.push(2);
  if(p.slug==='echoes'||['Два родословия','Чтение Евангелий'].includes(p.section))topics.push(3);
  if(['Устройство книги','Откровение','Два родословия'].includes(p.section))topics.push(4);
- if(['lifetimes','nations','overlap','births','gospels','camp','silver','jeremiah','jonah','psalms','loaves','echoes','churches'].includes(p.slug))topics.push(1);
+ if(['lifetimes','nations','overlap','births','gospels','camp','silver','jeremiah','jonah','psalms','loaves','echoes','harmony','churches'].includes(p.slug))topics.push(1);
  return topics;
 };
-const order=['camp','jacob','loaves','echoes','gospels','psalms','jeremiah','churches','nations','jonah','silver','blessing','josephs','david'];
+const order=['camp','jacob','loaves','echoes','harmony','gospels','psalms','jeremiah','churches','nations','jonah','silver','blessing','josephs','david'];
 const featured=order.map(bySlug);
 const catalog=[...featured,...sheets.filter(q=>!featured.includes(q))];
 const supporting=p=>(source.witnesses[p.slug]||[]).flatMap(w=>w.links);
@@ -39,6 +39,7 @@ const index=new Map(sheets.map(p=>{
    ...tags(p).map(i=>labels[i]),
    p.slug==='loaves'?'насыщение чудо умножение хлеба хлебов хлебами 12 5000 4000 пять тысяч четыре тысячи мальчик ячменные рыбы рыба рыбки корзины короба остаток остатки филипп андрей мужей женщин детей ячменных':'',
    p.slug==='psalms'?['акростих алфавит буквы иврит еврейский строфы строфа 22 8 псалом светильник',...source.psalm.terms.flatMap(t=>t.words),...source.psalm.groups.map(g=>g.name)].join(' '):'',
+   p.slug==='harmony'?['параллели сравнить евангелисты синопсис',...Object.values(harmonyTerms),...source.harmony.flatMap(s=>[s.title,...s.rows.flatMap(r=>[r.question,r.label,...r.hits.filter(Boolean).map(h=>h.phrase)])])].join(' '):'',
    p.slug==='echoes'?['псалтирь цитата цитаты параллели новый завет писание связь камень строители',...source.echoes.flatMap(r=>[r.topic,r.left.phrase,r.right.phrase])].join(' '):'',
    p.slug==='churches'?'семь церквей апокалипсис':''];
  return [p,new Set(simplify(keywords.join(' ')).split(' ').map(catalogWord))];
@@ -129,7 +130,7 @@ function matchedSheet(p,options){
 }
 function tile(p,filtered=false){
  const summary=distinct(allRefs(p).map(([,,ref])=>ref.split(':')[0]));
- const key=p.slug==='echoes'?echoCounts():p.slug==='loaves'?'Мф 14–16 · Мк 6 и 8 · Лк 9 · Ин 6':summary.join(' · ');
+ const key=p.slug==='harmony'?'5 событий · 25 вопросов · 89 глав':p.slug==='echoes'?echoCounts():p.slug==='loaves'?'Мф 14–16 · Мк 6 и 8 · Лк 9 · Ин 6':summary.join(' · ');
  return '<a class="tile" data-sheet="'+p.slug+'" href="'+e(filtered?matchedSheet(p,criteria()):'#'+p.slug)+'"><figure><svg class="cover" viewBox="0 0 360 164" aria-hidden="true">'+p.cover()+'</svg></figure>'+
    '<div class="tile-copy"><div class="tag">'+e(p.section)+'<svg viewBox="0 0 24 24" class="button-icon" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></div><h3>'+e(p.title)+'</h3><p>'+e(p.slug==='echoes'?'Как Иоанн и Павел цитируют разные части одного стиха? Сопоставьте слова псалма с обоими отрывками.':p.deck)+'</p><span class="byline">'+e(key)+'</span></div></a>';
 }
@@ -138,7 +139,7 @@ function metrics() {
 }
 function front(){
  main.innerHTML='<div class="front"><div class="kicker">Синодальный перевод</div><h1>Библия <span>в схемах и числах</span></h1><p class="lead">Проследите родство, сопоставьте два рассказа или посмотрите, как устроена каждая книга.</p><div class="center"><a class="cta" href="#library">Выбрать схему  →</a><a class="textlink" href="#books">Сравнить книги</a></div></div>'+metrics()+
- '<div class="row section-head"><h2>С чего начать</h2><div class="home-routes"><a class="textlink" href="#library?view=verses">Схемы по стихам →</a><a class="textlink" href="#library">Все схемы →</a></div></div><div class="feature">'+['camp','echoes','jacob'].map(x=>tile(bySlug(x))).join('')+'</div>'+
+ '<div class="row section-head"><h2>С чего начать</h2><div class="home-routes"><a class="textlink" href="#library?view=verses">Схемы по стихам →</a><a class="textlink" href="#library">Все схемы →</a></div></div><div class="feature">'+['camp','echoes','harmony'].map(x=>tile(bySlug(x))).join('')+'</div>'+
  '<section id="sequence"></section>'+
  '<a class="word-portal" href="'+anchor('words',{q:'свят',double:1})+'"><div><div class="kicker">Слова в Писании</div><h2>Трижды «Свят» в одном стихе</h2><p>Слово «свят» встречается 36 раз в 30 стихах. Найдите стихи, где оно звучит несколько раз.</p><span class="textlink">Посмотреть по книгам →</span></div><blockquote><span>«Свят, Свят, Свят</span> Господь Саваоф!<br>вся земля полна славы Его!»<cite>Исаия 6:3</cite></blockquote></a>'+
 
@@ -320,6 +321,8 @@ function primaryReference(p){
  return source.witnesses[p.slug]?.[highlight]?.links[0]||p.refs[0];
 }
 function sheetBody(p,m){
+ if(p.slug==='harmony')return '<article class="sheet four-sheet"><div class="kicker">'+e(p.section)+'</div><h1>'+e(p.title)+'</h1><p class="lead">'+e(p.deck)+'</p>'+
+   '<figure class="canvas">'+diagram(p,m)+'</figure><p class="caption">'+e(p.caption)+'</p><div id="four-study"></div></article>';
  if(p.slug==='echoes')return '<article class="sheet echo-sheet"><div class="kicker">'+e(p.section)+'</div><h1>'+e(p.title)+'</h1><p class="lead">'+e(p.deck)+'</p>'+
    '<figure class="canvas">'+diagram(p,m)+'</figure><p class="caption">'+e(p.caption)+'</p><div id="echo-study" class="noprint"></div></article>';
  if(['psalms','loaves'].includes(p.slug))return '<article class="sheet '+(p.slug==='psalms'?'ps-sheet':'loaves-sheet')+'"><div class="kicker">'+e(p.section)+'</div><h1>'+e(p.title)+'</h1><p class="lead">'+e(p.deck)+'</p>'+
@@ -350,6 +353,7 @@ function plate(p){
  (solo?'<a class="textlink" href="#library">Все схемы →</a>':'<a class="textlink" href="'+e(routed(next))+'">'+e(next.title)+' →</a>')+'</div>';
 
  $('#print').onclick=()=>window.print();
+ if(p.slug==='harmony'){bindHarmony();return}
  if(p.slug==='echoes'){bindEchoes();return}
  if(['psalms','loaves'].includes(p.slug)){
    $('.refs').onclick=ev=>{
@@ -391,7 +395,7 @@ function redrawPaper(print){
  if(!active)return;
  $('.canvas').innerHTML=diagram(active,!print&&compact.matches);
  if(print&&active.slug==='psalms')$('#ps-study')?.printSelection?.();
- if(!['churches','loaves','psalms','echoes'].includes(active.slug))showSpot(print?-1:highlight);
+ if(!['churches','loaves','psalms','echoes','harmony'].includes(active.slug))showSpot(print?-1:highlight);
 }
 compact.addEventListener('change',()=>redrawPaper(false));
 let before;
@@ -404,6 +408,16 @@ function statsFor(code,ch,wordUrl=location.hash,verse=0){
    const origin=target()==='library'?{...criteria(),from:'library'}:
      target()==='words'?{from:'words',backWords:wordUrl,verse:verse||null}:{};
    return anchor('books',{a:code+'.'+ch,b:b===code+'.'+ch?latestPair[0]:b,...origin});
+ }
+ if(active.slug==='harmony'&&$('#four-study')?.dataset.mode){
+   const state=JSON.parse($('#four-study').dataset.mode);
+   const item=source.harmony.find(s=>s.key===state.scene);
+   const chapters=state.bars?.split('.');
+   const ids=state.duo.split('').map(i=>{
+     const [id,n]=item.refs[+i];return books[id-1].code+'.'+(chapters?.[i]||n);
+   });
+   const a=code+'.'+ch,b=ids.find(k=>!k.startsWith(code+'.'));
+   return anchor('books',{a,b,from:'harmony',...criteria(),...state});
  }
  if(active.slug==='echoes'&&$('#echo-study')?.dataset.mode){
    const state=JSON.parse($('#echo-study').dataset.mode);
@@ -467,6 +481,10 @@ function render(){
    if(p.slug==='churches'){
      if(matchMedia('(max-width:920px)').matches)$('#letter-proof').scrollIntoView({block:'start'});
    }else if(parseReference(search)?.a)$('.explanation').scrollIntoView({block:'nearest'});
+ }
+ if(state?.y==null&&p?.slug==='harmony'&&$('#four-study').dataset.focus){
+   const card=$('[data-four-card="'+$('#four-study').dataset.focus+'"]');
+   card.scrollIntoView({block:'nearest'});
  }
  if(state?.y==null&&p?.slug==='echoes'&&compactEchoes()&&(parseReference(search)?.a||q.has('link'))){
    $('.echo-proof').scrollIntoView({block:'start'});

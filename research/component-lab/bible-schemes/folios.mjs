@@ -4,7 +4,7 @@
  * Each spot includes a textual reading and a Scripture reference.
  */
 import { mealIcon } from './meals.mjs';
-export function folios({book, research, sequences, books, timeline, meals, echoes}) {
+export function folios({book, research, sequences, books, timeline, meals, echoes, harmony}) {
   const clean = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 
   const n = k => book[k]?.name.ru.replace(/ \(.+\)$/, '') || k;
@@ -658,7 +658,34 @@ export function folios({book, research, sequences, books, timeline, meals, echoe
       });
       return [39+step*links.length,s];
     }));
+  // The printed key is an index to the passages, not a reconstruction of a chronology.
+  const narrativeRefs=harmony.flatMap(s=>s.rows.flatMap(r=>r.hits.filter(Boolean).map(h=>h.ref)));
+  const gospelBooks=books.slice(39,43),palette=[blue,green,red,plum];
+  const unit=Math.max(...gospelBooks.flatMap(b=>b.chapters));
+  const skyline=(book,x,y,step,h,c)=>row(book.chapters,(count,j)=>
+    '<rect x="'+(x+step*j)+'" y="'+(y-count*h/unit)+'" width="'+step*.77+'" height="'+count*h/unit+'" fill="var(--'+c+')"/>');
+  all.push(page('harmony',gospelTitle,'Четыре Евангелия',
+    'Что заметил каждый евангелист? Выберите событие и сравните одну подробность в четырёх рассказах.',
+    'Каждый столбец обозначает главу, высота показывает число стихов. В таблице приведены границы выбранных отрывков.',
+    [...new Map(narrativeRefs.map(ref=>[ref[2],ref])).values()],[],m=>{
+      if(m)return [570,row(harmony,(scene,i)=>t(180,23+i*110,scene.title,19,ink)+
+        row(scene.refs,(ref,j)=>note(95+170*(j%2),56+26*Math.floor(j/2)+i*110,ref[2],14,palette[j])))];
+      return [420,row(gospelBooks,(b,i)=>{
+        const x=298+192*i;
+        return t(x,31,b.name,22,palette[i])+skyline(b,x-75,136,5.4,83,palette[i])+
+          note(x,157,b.chapters.length+' гл. · '+b.chapters.reduce((a,b)=>a+b,0)+' ст.',15);
+      })+row(harmony,(scene,i)=>{
+        const y=206+i*46;
+        return rail(12,y-23,988,y-23,'rule',1)+t(16,y,scene.title,18,ink,'face','start')+
+          row(scene.refs,(ref,j)=>note(298+192*j,y,ref[2],17,palette[j]));
+      })];
+    }));
   const covers={
+    harmony:()=>row(gospelBooks,(b,i)=>{
+      const x=101+158*(i%2),y=66+68*Math.floor(i/2);
+      return skyline(b,x-60,y,4.35,34,palette[i])+rail(x-60,y+2,x+60,y+2,'line',.8)+
+        note(x,y-42,b.name,13,palette[i]);
+    })+rose(180,81,7),
     echoes:()=>{
       const ps=['Пс 68:10','Пс 90:11','Пс 109:1','Пс 117:22'];
       const ids=ntIds.filter(id=>echoes.some(r=>ps.includes(r.left.ref[2])&&r.right.ref[0]===id));

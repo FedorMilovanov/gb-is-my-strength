@@ -73,6 +73,7 @@ function mealScreen(){
    '<div class="meal-compare"><label>Сопоставить <select id="meal-topic" aria-label="Что сопоставить">'+Object.entries(mealTopics).map(([k,label])=>'<option value="'+k+'">'+label+'</option>').join('')+
      '<option value="custom" disabled>Свои стихи</option></select></label><button class="btn" id="meal-together">Читать рядом</button></div>'+
    '<div class="meal-quotes" aria-live="polite">'+half(0)+half(1)+'</div><div class="meal-foot"><p id="meal-note"></p><button class="textlink" id="to-board">К схеме ↑</button></div></section>'+
+   '<a class="four-route" href="#harmony?scene=bread&part=boy">У кого были хлебы? <span>Четыре Евангелия →</span></a>'+
    '<section class="meal-memory"><div class="memory-head"><h2 tabindex="-1">Что Иисус просил вспомнить?</h2>'+
    '<div role="group" aria-label="Разговор с учениками"><button data-recall="boat">Марк</button><button data-recall="mt16">Матфей</button></div></div>'+
    '<p></p><div class="memory-pair"></div><div class="memory-end"><button class="textlink" id="read-dialogue"></button>'+
