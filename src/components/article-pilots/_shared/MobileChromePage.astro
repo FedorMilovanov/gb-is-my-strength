@@ -8,16 +8,13 @@
  * страницам чтения, а не полке книги.
  *
  * Принципы:
- *  - Поиск НЕ создаёт второй поиск: клик по кнопке обрабатывает СОБСТВЕННЫЙ
- *    скрипт адаптера — он вызывает GBSearch.open() напрямую, если палитра уже
- *    загружена, иначе диспатчит синтетический Ctrl/⌘+K. Оба сайтовых
- *    lazy-loader'а слушают именно keydown Ctrl/⌘+K → лениво грузят js/search.js
- *    и открывают палитру.
+ *  - Клик по .mcp-search и загрузку палитры обслуживает ReaderPreferencesHead.
+ *    Адаптер передаёт пути к ассетам и использует общую подпись Ctrl/⌘+K.
  *  - Без «двойной шапки»: у страниц v20 родной fixed-navbar (#hNavbar, 58px)
  *    с автоскрытием (.nav-hidden при скролле вниз). Бар движка спрятан, пока
  *    navbar виден, и выезжает, когда navbar уехал. Фолбэк без #hNavbar —
  *    после 160px скролла.
- *  - Самодостаточен: scoped-стили на сайтовых токенах; floating-cluster.css
+ *  - Стили адаптера на сайтовых токенах; floating-cluster.css
  *    не требуется.
  */
 import MobileChromeShell from './MobileChromeShell.astro';
@@ -54,31 +51,37 @@ const paletteCss = assetUrl('css/command-palette.css');
 
   <!-- Клик обрабатывает скрипт адаптера, а не класс/атрибут-хук конкретного
        лоадера: так один поиск работает на page и series landing. -->
-  <button class="mcp-search" type="button" title="Поиск по сайту (Ctrl+K)" data-search-src={searchSrc} data-palette-css={paletteCss} slot="top-primary">
+  <button class="mcp-search" type="button" aria-haspopup="dialog"
+    data-search-shortcut data-search-shortcut-label={searchLabel.replace(/…$/, '')}
+    data-search-src={searchSrc} data-palette-css={paletteCss} slot="top-primary">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
     <span>{searchLabel}</span>
-    <kbd aria-hidden="true">Ctrl K</kbd>
+    <kbd aria-hidden="true" data-search-shortcut-value>Ctrl+K</kbd>
   </button>
 </MobileChromeShell>
 
 <style is:global>
   /* Лёгкий landing chrome живёт только на мобильной ширине. */
   .mcp-top { display: none; }
-  @media (max-width: 63.99em) {
+  @media screen and (max-width: 63.99em) {
     .mcp-top {
       display: flex;
       align-items: center;
-      gap: 6px;
+      --mcp-target: 44px;
+      --mcp-accent: var(--accent, var(--gold, var(--color-accent, #7a2e2e)));
+      --mcp-edge: var(--border, var(--line, #e5e2dc));
+      gap: 4px;
       position: fixed;
       left: 0; right: 0; top: 0;
       z-index: 1000;
-      min-height: 52px;
-      padding: calc(env(safe-area-inset-top, 0px) + 7px) 10px 7px;
+      /* Retain the 53px header and existing anchor clearance at default zoom. */
+      padding: calc(env(safe-area-inset-top, 0px) + 4px) max(10px, env(safe-area-inset-right, 0px))
+        4px max(10px, env(safe-area-inset-left, 0px));
       /* Solid paper avoids legibility loss when WebKit/Firefox composite
          a fixed header over article text; blur behind an opaque surface has
          no visual benefit and varies across engines. */
       background: var(--bg, #faf7f2);
-      border-bottom: 1px solid var(--border, #e5e2dc);
+      border-bottom: 1px solid var(--mcp-edge);
       transform: translateY(-110%);
       /* Уведённый за экран бар оставался в порядке Tab: три контроля Back/Home/Search
          получали последовательный фокус, не появляясь на экране. `visibility:hidden`
@@ -94,37 +97,52 @@ const paletteCss = assetUrl('css/command-palette.css');
     }
 
     .mcp-icon {
-      width: 38px; height: 38px; flex-shrink: 0;
+      width: var(--mcp-target); min-height: var(--mcp-target); padding: 0; flex-shrink: 0;
       display: grid; place-items: center;
       border: 0; border-radius: 50%;
       background: none; color: var(--muted, #6a6a6a);
       cursor: pointer; -webkit-tap-highlight-color: transparent;
     }
-    .mcp-icon:active { background: color-mix(in srgb, var(--accent, #7a2e2e) 10%, transparent); }
-    .mcp-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .mcp-icon:active { background: color-mix(in srgb, var(--mcp-accent) 10%, transparent); }
+    .mcp-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
     .mcp-search {
-      flex: 1; min-width: 0; height: 38px;
+      flex: 1; min-width: 0; min-height: var(--mcp-target);
       display: flex; align-items: center; gap: 8px;
       padding: 0 12px;
-      border: 1px solid var(--border, #e5e2dc);
+      border: 1px solid var(--mcp-edge);
       border-radius: 999px;
-      background: color-mix(in srgb, var(--accent, #7a2e2e) 5%, transparent);
+      background: color-mix(in srgb, var(--mcp-accent) 5%, transparent);
       color: var(--muted, #6a6a6a);
-      font: 13px/1 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
+      font: 15px/1.3 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
       cursor: pointer; text-align: left;
       -webkit-tap-highlight-color: transparent;
     }
-    .mcp-search svg { width: 15px; height: 15px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .mcp-search svg { width: 17px; height: 17px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
     .mcp-search span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mcp-search kbd {
       flex-shrink: 0; padding: 2px 6px;
-      border: 1px solid var(--border, #e5e2dc); border-radius: 5px;
-      font: 600 9.5px/1.3 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
+      border: 1px solid var(--mcp-edge); border-radius: 5px;
+      font: 600 12px/1.3 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
       color: var(--muted, #6a6a6a); background: transparent;
       display: none;
     }
-    @media (hover: hover) and (pointer: fine) { .mcp-search kbd { display: inline-block; } }
+    .mcp-top :is(.mcp-icon, .mcp-search):focus-visible {
+      outline: 2px solid var(--mcp-accent);
+      outline-offset: 1px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .mcp-top :is(.mcp-icon, .mcp-search):hover {
+        color: var(--mcp-accent);
+        background: color-mix(in srgb, var(--mcp-accent) 9%, transparent);
+      }
+    }
+    @media (min-width: 26em) and (hover: hover) and (pointer: fine) {
+      .mcp-search kbd { display: inline-block; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mcp-top, .mobile-chrome.is-shown .mcp-top { transition: none; }
+    }
   }
 </style>
 
@@ -143,12 +161,13 @@ const paletteCss = assetUrl('css/command-palette.css');
       }
     });
 
-
-
     const navbar = document.getElementById('hNavbar');
     let ticking = false;
     function sync() {
       ticking = false;
+      // A locked body reports scrollY = 0 while search is open. Keep the
+      // trigger visible so the palette can restore focus before the next frame.
+      if (document.documentElement.matches('[data-scroll-locked="1"], .cp-scroll-lock')) return;
       const shown = navbar
         ? navbar.classList.contains('nav-hidden')
         : window.scrollY > 160;
