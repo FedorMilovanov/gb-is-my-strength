@@ -206,12 +206,103 @@ async function check(browser, scope) {
         await measure();
         await capture('mobile-94-restored');
       }
+      if (scope === 'fallback') await tap('.branchKey [data-branch=rachel]');
       await tap('[data-mode="2d"]');
       assert.deepEqual(
         await page.evaluate(() => [!!stage.querySelector('canvas'), !!residentMesh, firstCanvas.width]),
         [false, false, 0],
       );
+      const group = async (key) => {
+        const result = await page.evaluate(() => {
+          const visible = [...stage.querySelectorAll('[data-person]')].map((e) => e.dataset.person);
+          return [
+            view.cam.layer || '',
+            document.querySelector('.branchKey [aria-pressed=true]')?.dataset.branch,
+            sons.filter((s) => visible.includes(s)),
+            document.documentElement.scrollWidth > innerWidth + 1,
+          ];
+        });
+        const ids = await page.evaluate(
+          (k) => (k ? sons.filter((s) => layersFor('jacob').get(k).includes(s)) : sons),
+          key,
+        );
+        assert.deepEqual(result, [key, key, ids, false]);
+        assert.equal(new URL(page.url()).searchParams.get('layer') || '', key);
+      };
+      await group('rachel');
       if (scope === 'visit') await capture('mobile-95-plate');
+      await tap('#legend [data-act=layers]');
+      assert.equal(await page.locator('dialog .layerChoice').count(), 3);
+      assert.deepEqual(await page.locator('dialog .layerChoice b').allTextContents(), [
+        '6 из 12',
+        '4 из 12',
+        '2 из 12',
+      ]);
+      if (scope === 'visit') await capture('mobile-97-compare');
+      await tap('dialog [data-layer=leah]');
+      await group('leah');
+      if (scope === 'visit') await capture('mobile-98-leah');
+      await tap('header [data-act=theme]');
+      await tap('.branchKey [data-branch=""]');
+      await group('');
+      if (scope === 'visit') await capture('phone-99-sons');
+      if (scope === 'fallback') {
+        // Reproduce the delayed compatibility click independently of CPU load.
+        const target = page.locator('#stage [data-person=benjamin]:visible').first();
+        const rect = await target.boundingBox();
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchStart',
+          touchPoints: [{ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }],
+        });
+        await page.locator('#kinPreview[data-peer=benjamin]').waitFor();
+        await page.evaluate(() => {
+          window.addEventListener(
+            'click',
+            (e) => {
+              if (e.isTrusted) e.stopImmediatePropagation();
+            },
+            { capture: true, once: true },
+          );
+        });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await tick();
+        await target.dispatchEvent('click', { detail: 1, bubbles: true });
+        await tick();
+        assert.equal(await page.evaluate(() => view.id), 'jacob');
+        assert.equal(await page.locator('#kinPreview').count(), 0);
+        await target.tap();
+        await tick();
+        assert.equal(await page.evaluate(() => view.id), 'benjamin');
+        await page.goBack();
+        await tick();
+        await group('');
+      }
+      await tap('#legend [data-act=layers]');
+      if (scope === 'visit') await capture('phone-100-compare');
+      await tap('dialog [data-layer=unknown]');
+      await group('unknown');
+      await tap('[data-mode="3d"]');
+      await group('unknown');
+      await tap('[data-mode="2d"]');
+      await page.reload();
+      await tick();
+      await group('unknown');
+      await page.setViewportSize({ width: 320, height: 568 });
+      await tick();
+      assert(await page.locator('#legend [data-act=layers]').isVisible());
+      await tap('#legend [data-act=layers]');
+      await tap('dialog [data-layer=""]');
+      await group('');
+      if (scope === 'visit') await capture('compact-101-sons');
+      await tap('#legend [data-act=layers]');
+      assert.equal(await page.locator('dialog .witness').count(), 2);
+      await tap('dialog [data-guide=sons]');
+      assert.equal(await page.evaluate(() => page?.name), 'sons');
+      assert.equal(await page.locator('#stage canvas').count(), 0);
+      await page.goBack();
+      await tick();
+      assert.equal(await page.evaluate(() => view.id), 'jacob');
     }
     assert.deepEqual(errors, []);
   } finally {

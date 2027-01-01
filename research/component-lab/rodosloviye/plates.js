@@ -561,7 +561,7 @@ function overview(w, h) {
   }
   return s + '</svg>' + faces;
 }
-function family(w, h, id) {
+function family(w, h, id, layer = null) {
   const mobile = w < 670,
     mid = w / 2,
     y = h * 0.435;
@@ -572,7 +572,10 @@ function family(w, h, id) {
   const parents = related.filter((t) => t.e.to === id && t.e.kind !== 'spouse');
   const mates = related.filter((t) => t.e.kind === 'spouse');
   let children = related.filter((t) => t.e.from === id && t.e.kind !== 'spouse');
-  const multiMother = children.length > 1 && layersFor(id).size > 1;
+  const groups = layersFor(id);
+  const filtered = groups.size > 1 && groups.has(layer);
+  if (filtered) children = children.filter((step) => otherParent(id, step) === layer);
+  const multiMother = !filtered && children.length > 1 && groups.size > 1;
   if (multiMother) {
     const rankOrder = (t) => {
       const op = otherParent(id, t);
@@ -687,10 +690,13 @@ function family(w, h, id) {
     sortedGroups.get(key).push(t);
   }
   const splitFamily = id === 'jacob' && multiMother;
+  // Three stems leave enough room for names on narrow portrait screens.
+  // Reserve six rows only when each touch target can keep its own baseline.
+  const shortPortrait = splitFamily && w < 380 && h >= 352 && h < 500;
   const perColumn = splitFamily
     ? capacity >= 6
       ? 2
-      : h >= 500
+      : h >= 500 || shortPortrait
         ? 6
         : 4
     : Math.max(1, Math.ceil(children.length / capacity));
@@ -703,7 +709,7 @@ function family(w, h, id) {
   const columns = Math.max(1, stems.length);
   const rows = Math.max(1, ...stems.map((group) => group.length));
   const slot = Math.min((w - 12) / columns, 196),
-    first = h * (rows > 3 ? 0.665 : 0.69),
+    first = h * (shortPortrait ? 0.62 : rows > 3 ? 0.665 : 0.69),
     gap = Math.min(48, rows > 3 ? (h * 0.96 - first) / (rows - 1) : (h * 0.325) / rows);
   if (rows > 1) {
     const bus = y + d * 0.5 + (first - h * 0.02 - y - d * 0.5) * 0.32;
@@ -713,7 +719,7 @@ function family(w, h, id) {
     for (const [col, group] of stems.entries()) {
       const ax = axes[col],
         x = ax + slot * 0.44;
-      const key = multiMother ? otherParent(id, group[0]) : null;
+      const key = filtered ? layer : multiMother ? otherParent(id, group[0]) : null;
       const tone = key === 'leah' ? blue : key === 'rachel' ? green : gold;
       s += line('M' + ax + ' ' + bus + ' V' + (first + gap * (group.length - 1)), tone, 'twig');
       if (multiMother && h > 255 && (col === 0 || key !== otherParent(id, stems[col - 1][0]))) {
@@ -739,7 +745,7 @@ function family(w, h, id) {
       }
       for (const [row, t] of group.entries()) {
         const yy = first + gap * row;
-        const motherKey = multiMother ? otherParent(id, t) : null;
+        const motherKey = filtered ? layer : multiMother ? otherParent(id, t) : null;
         const wireTone = motherKey === 'leah' ? blue : motherKey === 'rachel' ? green : gold;
         s +=
           line('M' + ax + ' ' + yy + 'h' + Math.max(7, slot * 0.102), wireTone, connection(id, t.id)) +
@@ -770,7 +776,8 @@ function family(w, h, id) {
     children.forEach((t, i) => {
       let xx = mid + (i - (columns - 1) / 2) * slot;
       const showRole = !mobile || columns < 3;
-      twig(t, xx, h * 0.803, xx, h * 0.803 - (showRole ? 29 : 19), wine, slot, 'down', showRole);
+      const tone = !filtered ? wine : layer === 'leah' ? blue : layer === 'unknown' ? gold : green;
+      twig(t, xx, h * 0.803, xx, h * 0.803 - (showRole ? 29 : 19), tone, slot, 'down', showRole);
     });
   if (!parents.length && h > 350) s += textAt(mid, h * 0.14, 'РОДИТЕЛИ В СРЕЗЕ НЕ УКАЗАНЫ', 'rubric', 10);
   if (!children.length && h > 205) {

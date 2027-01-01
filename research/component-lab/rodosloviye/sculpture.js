@@ -2936,10 +2936,11 @@ function renderer(el, model, w, h, dark, yScale, bare = false) {
 
   // Poll without blocking: dragging must not enqueue obsolete views behind a
   // busy GPU. A forced paint for export, recovery or a new scene still wins.
-  let pending = null;
+  let pending = null,
+    submitted = 0;
   function busy() {
     if (!pending || contextLost) return false;
-    if (gl.clientWaitSync(pending, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
+    if (performance.now() - submitted < 72 && gl.clientWaitSync(pending, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
     gl.deleteSync(pending);
     pending = null;
     return false;
@@ -3053,6 +3054,7 @@ function renderer(el, model, w, h, dark, yScale, bare = false) {
     gl.bindVertexArray(null);
     if (pending) gl.deleteSync(pending);
     pending = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    submitted = performance.now();
     // One animation chain. A static reading surface stops consuming frames after the introduction.
     if (!ambient && !reducedMotion) {
       lastMoteDraw = performance.now();
@@ -3147,33 +3149,40 @@ function renderer(el, model, w, h, dark, yScale, bare = false) {
   };
 }
 
+function layerButton(id, c, w) {
+  const groups = layersFor(id);
+  const compact = matchMedia('(max-height: 700px)').matches;
+  const label = compact && c.layer && groups.has(c.layer)
+    ? layerName(c.layer) + ' · ' + groups.get(c.layer).length
+    : w < 730 ? 'Сравнить' : 'Сравнить ветви';
+  const chart = '<svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15">' +
+    '<path d="M2 3H15M2 8H11M2 13H7" stroke="currentColor" stroke-width="2"/></svg>';
+  return '<button data-act="layers" aria-haspopup="dialog" class="layerNote familyStats" ' +
+    'title="Сравнить ветви" aria-label="' + (label.startsWith('Сравнить') ? 'Сравнить ветви' : 'Сравнить ветви · ' + label) + '">' +
+    chart + '<span>' + label + '</span></button>';
+}
+
 function familyKey(id, c) {
   const groups = layersFor(id);
   if (groups.size <= 1) return;
+  const total = [...groups.values()].flat().length;
+  const label = id === 'jacob' ? 'Сыновья' : 'Дети';
+  const reset = '<button aria-pressed="' + !c.layer + '" data-branch="" title="Показать всех" ' +
+    'aria-label="' + label + ' · показать всех, ' + total + '">' + label + '<b>' + total + '</b></button>';
   const strip = [...groups]
     .sort(([a], [b]) => layerRank(a) - layerRank(b))
-    .map(
-      ([k, ids]) =>
-        '<button aria-pressed="' +
-        (k === c.layer) +
-        '" data-branch="' +
-        k +
-        '" title="' +
-        (c.layer === k
-          ? 'Вернуть все ветви'
-          : k === 'unknown'
-            ? 'Второй родитель не указан в данных'
-            : layerName(k)) +
-        '">' +
-        layerName(k) +
-        '<b>' +
-        ids.length +
-        '</b></button>',
-    )
+    .map(([k, ids]) => {
+      const current = k === c.layer;
+      const name = k === 'unknown' ? 'Второй родитель не указан в данных' : layerName(k);
+      const action = current ? 'Показать всех' : 'Показать отдельно';
+      return '<button aria-pressed="' + current + '" data-branch="' + k + '" title="' + name + ' · ' +
+        action + '" aria-label="' + name + ', ' + ids.length + ' из ' + total + '. ' + action + '">' +
+        layerName(k) + '<b>' + ids.length + '</b></button>';
+    })
     .join('');
   $('#mast').insertAdjacentHTML(
     'beforeend',
-    '<div class="branchKey" role="group" aria-label="Дети по второму родителю">' + strip + '</div>',
+    '<div class="branchKey" role="group" aria-label="Дети по второму родителю">' + reset + strip + '</div>',
   );
 }
 
@@ -3422,24 +3431,8 @@ function sculpture(
     if (alternate) trace(alternate, true);
     return ink.join('') + beads.join('') + '</g>';
   }
-  if (id) {
-    const groups = layersFor(id);
-    if (groups.size > 1) {
-      $('#legend').insertAdjacentHTML(
-        'afterbegin',
-        '<button data-act="layers" class="layerNote">' +
-          (c.layer
-            ? layerName(c.layer) + ' · ' + groups.get(c.layer).length
-            : w < 360
-              ? 'Ветви'
-              : h < 290 || w < 730
-                ? 'Ветви семьи'
-                : 'По второму родителю') +
-          ' ' +
-          icon('info', 15) +
-          '</button>',
-      );
-    }
+  if (id && layersFor(id).size > 1) {
+    $('#legend').insertAdjacentHTML('afterbegin', layerButton(id, c, w));
   }
   if (!id && !c.chapter) {
     $('#legend').insertAdjacentHTML(

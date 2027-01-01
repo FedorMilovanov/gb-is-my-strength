@@ -55,7 +55,10 @@ function readState() {
     cam.chapter = 1;
     cam.position = clamp(parseInt(q.get('step') || '1', 10) || 0, 0, 42);
   }
-  if (person && mode === '3d' && layersFor(person).has(q.get('layer'))) cam.layer = q.get('layer');
+  if (person && q.has('layer')) {
+    const groups = layersFor(person);
+    if (groups.size > 1 && groups.has(q.get('layer'))) cam.layer = q.get('layer');
+  }
   const rawPath = (q.get('atlasPath') || '').split(',').map((s) => known(s.trim()));
   const atlasPath =
     !person &&
@@ -287,7 +290,10 @@ function move(data, push = true) {
     panel,
     from,
     cameras,
-    cam: data.cam || (changeMode && cameras[data.mode]) || originalCam(),
+    // Geometry belongs to each projection. The selected family belongs to both.
+    cam: data.cam || (changeMode
+      ? { ...(cameras[data.mode] || originalCam()), layer: view.cam.layer || '' }
+      : originalCam()),
     depth: view.depth + Number(push),
   };
   delete view.familyOnly;
@@ -904,6 +910,7 @@ function draw(changed = false, landing = null) {
     );
     $('#field').classList.toggle('mapOpen', !!view.pathMap);
   }
+  if (id && !expanded) familyKey(id, view.cam);
   const w = stage.clientWidth,
     h = stage.clientHeight;
   // A zoomed portrait plate can clip both outer columns when the phone turns.
@@ -1019,7 +1026,17 @@ function draw(changed = false, landing = null) {
         '</span></button>',
     )
     .join('');
-  if (id && space && !expanded) familyKey(id, view.cam);
+  if (id && !expanded && !space && layersFor(id).size > 1) {
+    if (innerWidth <= 780) {
+      // Preserve the meaning of dotted lines beside the comparison control.
+      const pending = $('#legend .key.pending');
+      if (pending) {
+        pending.textContent = 'На сверке';
+        $('#legend .key.married')?.remove();
+      }
+    }
+    $('#legend').insertAdjacentHTML('afterbegin', layerButton(id, view.cam, w));
+  }
   if (passage && !space) revealSegment(passage);
   if ((!w || !h) && !showKings) {
     retained?.destroy();
@@ -1149,7 +1166,7 @@ function draw(changed = false, landing = null) {
     stage.innerHTML =
       '<div class="world">' +
       (id
-        ? family(width, height, id)
+        ? family(width, height, id, view.cam.layer)
         : ring
           ? fan(width, height)
           : atlasOut
@@ -1932,27 +1949,43 @@ function renderBranch(id) {
 }
 function chooseLayer() {
   const groups = layersFor(view.id);
+  const total = [...groups.values()].flat().length;
+  const jacob = view.id === 'jacob';
   const options = [...groups]
-    .map(
-      ([key, ids]) =>
-        '<button class="layerChoice" data-layer="' +
-        key +
-        '"><strong>' +
-        layerName(key) +
-        ' · ' +
-        ids.length +
-        '</strong><span>' +
-        ids.map(short).join(', ') +
-        '</span></button>',
-    )
+    .sort(([a], [b]) => layerRank(a) - layerRank(b))
+    .map(([key, ids]) => {
+      const selected = view.cam.layer === key;
+      const label = key === 'unknown' ? 'Нет записи' : layerName(key);
+      // The graph and the list in Genesis are separate witnesses. Text-only
+      // mothers explain the gap without creating any inferred parent edges.
+      const ordered = jacob ? [...ids].sort((a, b) => sons.indexOf(a) - sons.indexOf(b)) : ids;
+      const notes = jacob && key === 'unknown'
+        ? families.filter((f) => !f.key && f.ids.some((id) => ids.includes(id)))
+        : [];
+      const names = notes.length && ordered.every((id) => notes.some((f) => f.ids.includes(id)))
+        ? notes.map((f) => '<span class="witness">' + f.name + ' · ' +
+            f.ids.filter((id) => ids.includes(id)).map(short).join(', ') +
+            ' <small>Быт 35:' + f.keyVerse.split('.').pop() + '</small></span>').join('')
+        : '<span>' + ordered.map(short).join(', ') + '</span>';
+      return '<button class="layerChoice" data-layer="' + key + '" aria-pressed="' + selected +
+        '"><strong>' + label + '</strong><b>' + ids.length + ' из ' + total +
+        '</b><i aria-hidden="true" style="--share:' + (100 * ids.length / total) +
+        '%"></i>' + names + '</button>';
+    })
     .join('');
   modalOpen(
-    'Второй родитель',
-    '<p>Поверните древо, чтобы увидеть ветви на разной глубине. Можно оставить одну из них. Группа «Нет записи» включает детей, у которых второй родитель в срезе не указан.</p>' +
+    jacob ? 'Сыновья Иакова' : 'Дети по второму родителю',
+    '<p>Выберите ветвь. Она останется открытой и в 2D, и в 3D.</p>' +
       options +
-      '<button class="action" data-layer="">Вернуть все ветви ' +
-      icon('branch') +
-      '</button>',
+      '<button class="action" data-layer="">Показать всех ' + icon('branch') + '</button>' +
+      (groups.has('unknown')
+        ? '<p class="recordNote">' + (jacob
+          ? 'В Быт 35:25–26 названы обе матери. «Нет записи» относится только к связям в дереве.'
+          : '«Нет записи» означает, что в данных проекта нет связи со вторым родителем.') + '</p>'
+        : '') +
+      (jacob
+        ? '<button class="action" data-guide="sons">Четыре матери · Быт 35:23–26 ' + icon('book') + '</button>'
+        : ''),
     'info',
   );
 }
@@ -2262,7 +2295,9 @@ function easeCam(target) {
   function step(now) {
     const t = Math.min(1, (now - t0) / dur);
     const e = 1 - Math.pow(1 - t, 3);
-    for (const k of Object.keys(target)) {
+    // Only numeric camera axes interpolate. Chapter and selection are categorical.
+    for (const k of Object.keys(start)) {
+      if (!(k in target)) continue;
       const delta =
         k === 'yaw'
           ? ((((target[k] - start[k] + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI
@@ -2274,6 +2309,7 @@ function easeCam(target) {
       camAnim = requestAnimationFrame(step);
     } else {
       camAnim = 0;
+      Object.assign(c, target);
       writeState();
     }
   }
@@ -2580,7 +2616,7 @@ function action(a) {
       }
       if (scene) return easeCam({ ...originalCam(), chapter: c.chapter });
       if (view.atlas && !view.id && view.mode === '2d') return move({ cam: originalCam() }, false);
-      return move({ cam: { ...originalCam(), chapter: c.chapter } }, false);
+      return move({ cam: { ...originalCam(), chapter: c.chapter, layer: c.layer } }, false);
     case 'plus':
       return zoom(1.24);
     case 'minus':
@@ -2594,8 +2630,16 @@ function action(a) {
   writeState();
 }
 document.addEventListener('click', (ev) => {
+  // A compatibility click can arrive several tasks after touchend. Consume
+  // the gesture, not a time window. Keyboard/assistive clicks have detail 0.
+  pointerClicking = false;
+  if (ev.detail && clickOff && stage.contains(ev.target)) {
+    if (!fingers.size) clickOff = false;
+    ev.preventDefault();
+    return;
+  }
   const el = ev.target.closest('button,[role=button]');
-  if (!el && scene && ev.target === stage && !clickOff) {
+  if (!el && scene && ev.target === stage) {
     const rect = stage.getBoundingClientRect();
     const hit = scene.pickRoute(ev.clientX - rect.left, ev.clientY - rect.top);
     if (hit) return hit.other ? switchTrack(hit.index) : advancePath(hit.index);
@@ -2603,7 +2647,7 @@ document.addEventListener('click', (ev) => {
     if (person && person === fullFamily) return setPanel('split', true);
     if (person && person !== view.id) return move({ id: person, ring: false });
   }
-  if (!el || (clickOff && stage.contains(el))) return;
+  if (!el) return;
   const d = el.dataset;
   if (d.segment !== undefined) {
     const r = pathReading();
@@ -2635,7 +2679,7 @@ document.addEventListener('click', (ev) => {
     return enter(null, d.mode === 'kings' ? '2d' : d.mode, { kings: d.mode === 'kings', kingsFilter: 'all' });
   if (d.story) return storybook(d.story);
   if (d.family) return renderBranch(d.family);
-  if (d.branch) {
+  if (d.branch !== undefined) {
     move({ cam: { ...originalCam(), layer: view.cam.layer === d.branch ? '' : d.branch } }, false);
     document.querySelectorAll('.branchKey button').forEach((button) => {
       if (button.dataset.branch === d.branch) button.focus(focusOptions);
@@ -2839,6 +2883,7 @@ dialog.addEventListener('click', (e) => {
   }
 });
 document.addEventListener('keydown', (e) => {
+  pointerClicking = false;
   if (e.target.matches('[role=button]') && [' ', 'Enter'].includes(e.key)) {
     e.preventDefault();
     e.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -3066,6 +3111,7 @@ function releaseBranch() {
   heldBranch = false;
 }
 stage.addEventListener('pointerdown', (e) => {
+  if (!fingers.size) clickOff = false;
   if (view.kings) return;
   const mm = e.target.closest('#atlasMinimap');
   if (mm) {
@@ -3144,10 +3190,9 @@ for (const event of ['pointerup', 'pointercancel'])
     else {
       writeState();
       if (scene) runInertia();
-      setTimeout(() => {
-        clickOff = false;
-        pointerClicking = false;
-      }, 0);
+      // A fresh primary pointerdown starts a new gesture even if the previous
+      // hold, pinch or drag generated no click at all.
+      if (event === 'pointercancel') pointerClicking = false;
     }
   });
 stage.addEventListener('pointerleave', () => {
