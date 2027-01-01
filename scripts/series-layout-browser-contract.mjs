@@ -90,7 +90,7 @@ async function checkDirectory(browser, engine) {
   const chapters = contract.seriesRoutes.filter(route => route.startsWith(overview)).sort();
   const related = ['/nagornaya/seriya/', '/nagornaya/nakhodki/', '/nagornaya/istochniki/'];
   assert.equal(chapters.length, 5);
-  for (const width of [390, 1440]) {
+  for (const width of [390, 1440, 2550]) {
     const page = await browser.newPage({ viewport:{ width, height:844 }, serviceWorkers:'block', reducedMotion:'reduce' });
     page.setDefaultTimeout(7500);
     const errors = [];
@@ -109,6 +109,17 @@ async function checkDirectory(browser, engine) {
         assert.equal(await rail.locator('[aria-current=page]').evaluate(x=>x.pathname),route);
         assert.equal(await page.locator('#npUResearch,#gbs2Ring,.nag-sidebar-controls').count(),0);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),route);
+        if (route === '/nagornaya/seriya/' && width >= 1121) {
+          await page.evaluate(() => document.fonts.ready);
+          const layout = await page.evaluate(() => {
+            const start = document.querySelector('[data-reader-directory] #mobileMenu').getBoundingClientRect().right;
+            const main = document.querySelector('main#main-content').getBoundingClientRect();
+            const available = document.documentElement.clientWidth - start;
+            return { width: main.width, available, offset: main.x + main.width / 2 - start - available / 2 };
+          });
+          assert.ok(layout.width >= Math.min(720, layout.available * .8), JSON.stringify(layout));
+          assert.ok(Math.abs(layout.offset) <= 3, JSON.stringify(layout));
+        }
         if (route === overview) {
           await rail.locator('[data-directory-theme=sepia]').click();
           await rail.locator('#nagFontInc').click();
