@@ -245,13 +245,170 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <script src={assetUrl('js/sw-register.js')} defer is:inline></script>
 
 <style is:global>
-  .breadcrumb__link,
-  footer a {
+  /* The shared controls need a free side margin while scrolling. On narrow
+     screens use the space above both states of the consent panel instead. */
+  @media screen and (max-width: 930px) {
+    body:has(.about-page) .gb-floating-controls {
+      position: absolute;
+      inset: 14px auto auto 50%;
+      transform: translateX(-50%);
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+    body:has(.about-page) .gb-fc-btn {
+      width: 44px;
+      height: 44px;
+    }
+    body:has(.about-page) .gb-fc-search::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      height: 16px;
+      border-left: 1px solid var(--color-border);
+      pointer-events: none;
+    }
+    body:has(.about-page):not(:has(> .gb-consent, > .gb-consent__manage)) .page-wrap {
+      padding-top: 76px;
+    }
+  }
+  @media screen and (931px <= width <= 1100px) {
+    body:has(.about-page) .gb-floating-controls {
+      right: max(calc(25vw - 218px), env(safe-area-inset-right, 0px));
+    }
+  }
+
+  .page-wrap:has(.about-page) :is(.breadcrumb__link, footer a) {
     display: inline-flex;
     align-items: center;
-    min-height: 28px;
-    padding-block: 4px;
-    margin-block: -4px;
+    min-height: 44px;
+    padding-block: 0;
+    margin-block: min(0px, .5lh - 22px);
+  }
+  .about-page :is(.about-resources, .about-contact-card) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+  }
+  .about-page :is(a.about-resources__item, a.about-contact-item) {
+    padding: 14px;
+    column-gap: 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    text-align: left;
+    line-height: 1.35;
+    transform: none;
+    box-shadow: none;
+    transition: border-color .16s, background-color .16s;
+  }
+  .about-page .about-contact-item {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    row-gap: 3px;
+  }
+  .about-page .about-contact-icon {
+    grid-row: 1 / 3;
+    justify-self: center;
+  }
+  .about-page .about-resources__text {
+    gap: 3px;
+    line-height: inherit;
+  }
+  .about-page :is(.about-contact-label, .about-resources__name) {
+    min-width: 0;
+    font-size: .9375rem;
+    overflow-wrap: anywhere;
+  }
+  .about-page :is(.about-contact-handle, .about-resources__handle) {
+    color: var(--color-text-secondary);
+    font: 400 .8125rem/1.4 system-ui, sans-serif;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .about-page :is(a.about-resources__item, a.about-contact-item):is(:hover, :focus-visible) {
+    border-color: var(--color-accent);
+  }
+
+  @media (max-width: 359px) {
+    .about-page :is(a.about-resources__item, a.about-contact-item) {
+      padding-inline: 10px;
+      column-gap: 8px;
+    }
+  }
+
+  /* Keep the copy action on the first line even when a heading wraps. */
+  .about-page h2:has(.heading-anchor) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    text-align: left;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .about-page h2 a.heading-anchor {
+    flex: 0 0 44px;
+    height: 44px;
+    margin: -5px -10px -5px 4px;
+    justify-content: center;
+    color: var(--color-text-secondary);
+    opacity: 1;
+    transform: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .about-page h2:not(:hover) a.heading-anchor:not(:focus, .copied) {
+      opacity: 0;
+    }
+  }
+  .about-page h2 a.heading-anchor:is(:hover, :focus-visible, .copied) {
+    color: var(--color-accent);
+  }
+
+  .about-page + .breadcrumb {
+    display: block;
+    padding-right: 0;
+    margin-bottom: 0;
+  }
+  .about-page + .breadcrumb .breadcrumb__list {
+    justify-content: center;
+  }
+  .about-page + .breadcrumb .breadcrumb__link {
+    text-align: center;
+    color: var(--color-accent);
+    font-weight: 600;
+    font-size: .875rem;
+    text-wrap: balance;
+    line-height: 1.4;
+    margin-block: 0;
+    padding-block: 8px;
+  }
+  .about-page ~ .gb-accuracy-block {
+    padding-inline: 0;
+  }
+  @media (max-width: 480px) {
+    .about-page ~ .gb-accuracy-block .gb-accuracy-inner {
+      padding: 24px 16px;
+    }
+  }
+  .about-page ~ .gb-accuracy-block .gb-accuracy-desc {
+    text-wrap: balance;
+  }
+  .about-page ~ .gb-accuracy-block .gb-accuracy-btn {
+    min-height: 44px;
+    min-width: min(9rem, 100%);
+    color: var(--color-accent);
+    transform: none;
+  }
+  .about-page ~ .article-end-sdg-wrap .article-end-sdg svg {
+    filter: none;
+  }
+  .page-wrap:has(.about-page) :is(.breadcrumb__link, .about-resources__item, .about-contact-item, .gb-accuracy-btn, footer a):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .about-page :is(a.about-resources__item, a.about-contact-item, a.heading-anchor) {
+      transition: none;
+    }
   }
 </style>
 
