@@ -14,10 +14,10 @@
     "manifestItems": 106,
     "indexedRoutes": 105,
     "scannedSourceFiles": 572,
-    "references": 1413,
-    "occurrences": 3590,
+    "references": 1415,
+    "occurrences": 3592,
     "canonicalTextRecords": 148,
-    "referencesWithoutCanonicalText": 1265,
+    "referencesWithoutCanonicalText": 1267,
     "chapterRanges": 45,
     "manifestOccurrences": 32,
     "kartyHubOccurrences": 1,
@@ -38195,7 +38195,7 @@
           "url": "/baptisty-rossii/vsehib-1944/",
           "title": "ВСЕХиБ в 1944 году. Один союз под надзором — Баптисты России",
           "context": "свой вопрос к этой почте. Могло ли дело, за которое подняли руки в Москве, остаться только постановлением? Составитель обзора вспомнил письмо, посланное из Иерусалима в Антиохию (Деян. 15:22–31). К верующим из язычников пришли люди с требованиями, которых апостолы им не поручали. В Иерусалиме избрали Иуду и Силу и отправили их с письмом, чтобы и устно под…",
-          "anchor": "letters-unity",
+          "anchor": null,
           "raw": "Деян. 15:22–31",
           "topics": [
             "баптисты",
@@ -54061,6 +54061,33 @@
       ]
     },
     {
+      "id": "efesyanam:4:1–6",
+      "bookId": "efesyanam",
+      "testament": "NT",
+      "key": "4:1–6",
+      "kind": "verse-range",
+      "label": "Ефесянам 4:1–6",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/vsehib-1944/",
+          "title": "ВСЕХиБ в 1944 году. Один союз под надзором — Баптисты России",
+          "context": "Пресвитер из станицы отослал читателей к тринадцатому стиху четвёртой главы Послания к Ефесянам. В начале главы Павел просит верующих сохранять единство духа (Еф. 4:1–6). Зачем же дальше он говорит о единстве веры и познания Сына Божия как о цели, к которой всем ещё предстоит прийти (Еф. 4:11–16)? У христиан уже один Господь. А вот учиться терпеть друг др…",
+          "anchor": "letters-unity",
+          "raw": "Еф. 4:1–6",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiVsehib1944Body.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "efesyanam:4:5",
       "bookId": "efesyanam",
       "testament": "NT",
@@ -54132,6 +54159,33 @@
             "Сперджен"
           ],
           "sourceOwner": "src/components/article-pilots/gill-part3/GillPart3ArticleBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "efesyanam:4:11–16",
+      "bookId": "efesyanam",
+      "testament": "NT",
+      "key": "4:11–16",
+      "kind": "verse-range",
+      "label": "Ефесянам 4:11–16",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/vsehib-1944/",
+          "title": "ВСЕХиБ в 1944 году. Один союз под надзором — Баптисты России",
+          "context": "главы Павел просит верующих сохранять единство духа (Еф. 4:1–6). Зачем же дальше он говорит о единстве веры и познания Сына Божия как о цели, к которой всем ещё предстоит прийти (Еф. 4:11–16)? У христиан уже один Господь. А вот учиться терпеть друг друга им приходится сейчас. Христос дал церкви пастырей и учителей, чтобы она возрастала и её не увлекало то…",
+          "anchor": null,
+          "raw": "Еф. 4:11–16",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiVsehib1944Body.astro",
           "sourceKind": "astro-source"
         }
       ]
