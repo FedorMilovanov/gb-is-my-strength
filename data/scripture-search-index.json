@@ -14,10 +14,10 @@
     "manifestItems": 106,
     "indexedRoutes": 105,
     "scannedSourceFiles": 572,
-    "references": 1665,
-    "occurrences": 3825,
-    "canonicalTextRecords": 147,
-    "referencesWithoutCanonicalText": 1518,
+    "references": 1684,
+    "occurrences": 3842,
+    "canonicalTextRecords": 148,
+    "referencesWithoutCanonicalText": 1536,
     "chapterRanges": 46,
     "manifestOccurrences": 32,
     "kartyHubOccurrences": 1,
@@ -278,45 +278,6 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/chto-bibliya-nazyvaet-serdcem/ChtoBibliyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "ию, чем к безмолвной пустоте; יֵצֶר ( йецер , Быт. 6:5) — «помысел, формирование», от יָצַר ( яцар , «лепить, формировать», ср. Быт. 2:7) — основа позднейшего иудейского понятия «йецер ха-ра», хотя сам термин в тексте Торы не встречается; λογίζεσθε (от λογίζομαι , Флп. 4:8) — «вменять, засчитывать, целенаправленно обд",
-          "anchor": "istochniki",
-          "raw": "Быт. 2:7",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "ь. Источники и сверка Писание: Притч. 23:7; Пс. 1:2; 62:7 (=63:6 евр./англ. нумерации); Флп. 4:8; Быт. 2:7; 6:5; 8:21; Рим. 4:3; Лк. 6:45. Лексика (оригинал): הָגָה ( хага , Пс. 1:2; 62:7) — «размышлять», в первичном смысле «рычать, стонать, ворковать, бормотать» (ср. Ис. 31:",
-          "anchor": "istochniki",
-          "raw": "Быт. 2:7",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "йецер ), от глагола יָצַר ( яцар ), «формировать, лепить», того самого, которым описано, как Бог «создал» ( йацар ) человека из праха земного (Быт. 2:7). Сердце не просто иногда ошибается в мыслях — оно активно формирует , лепит их, как гончар лепит сосуд, и приговор Быт. 6:5 звучит тройным усилением: всякое помышление (без исключения), только",
-          "anchor": "obekty-meditatsii",
-          "raw": "Быт. 2:7",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
           "sourceKind": "astro-source"
         },
         {
@@ -1729,45 +1690,6 @@
           "sourceKind": "astro-source"
         },
         {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "л» ( йацар ) человека из праха земного (Быт. 2:7). Сердце не просто иногда ошибается в мыслях — оно активно формирует , лепит их, как гончар лепит сосуд, и приговор Быт. 6:5 звучит тройным усилением: всякое помышление (без исключения), только зло (без примеси), во всякое время (без перерыва) — один из самых суровых диагнозов сердца во всём Ветхом Завете.…",
-          "anchor": null,
-          "raw": "Быт. 6:5",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "ть» (ср. Ис. 31:4 — рычание льва; Ис. 59:11 — воркование горлицы): медитация ближе к негромкому проговариванию, чем к безмолвной пустоте; יֵצֶר ( йецер , Быт. 6:5) — «помысел, формирование», от יָצַר ( яцар , «лепить, формировать», ср. Быт. 2:7) — основа позднейшего иудейского понятия «йецер ха-ра», хотя сам термин в тексте Торы не встречается;",
-          "anchor": "istochniki",
-          "raw": "Быт. 6:5",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "Контраст с падшим состоянием сердца тем острее. «И увидел Господь, что велико развращение человеков на земле, и что все мысли и помышления сердца их были зло во всякое время» (Быт. 6:5). Еврейское слово «помышление» — יֵצֶר ( йецер ), от глагола יָצַר ( яцар ), «формировать, лепить», того самого, которым описано, как Бог «создал» ( йацар ) чел",
-          "anchor": "obekty-meditatsii",
-          "raw": "Быт. 6:5",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/articles/serdce-spravochnik/",
           "title": "Сердце: библейский справочник",
           "context": "Бог требует всё сердце: Втор. 6:4–5; 10:12–16; Иис. Нав. 22:5; 1 Цар. 12:20–24; Мф. 22:37–40. Падшее сердце — обман, ожесточение, нечистота: Быт. 6:5; 8:21; Исх. 7–14; Втор. 29:4; Иер. 17:9; Мк. 7:21–23; Рим. 1:21; Еф. 4:17–19; Евр. 3:12–13. Бог обещает новое сердце: Втор. 30:6; Иер. 24:7; 31:31–34; Иез. 11:19–20; 36:25–27; Деян. 16:14; Рим.",
@@ -1810,6 +1732,44 @@
           ],
           "sourceOwner": "src/content/articles/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "bytie:6:5–6",
+      "bookId": "bytie",
+      "testament": "OT",
+      "key": "6:5–6",
+      "kind": "verse-range",
+      "label": "Бытие 6:5–6",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "е и собственное желание. Иак. 1:13–15 , Евр. 4:14–16 , Быт. 6:5–6 и 8:20–22 . Майкл Эмлет, ответ человеку, которого пугают навязчивые мыс",
+          "anchor": null,
+          "raw": "Быт. 6:5–6",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "я успел обдумать и одобрить. Перед потопом Господь видит глубину развращения людей. После потопа, у жертвенника Ноя, Он говорит о зле, которое в человеческом сердце уже с юности (Быт. 6:5–6, 8:20–22). Если я способен припомнить день, когда впервые согласился оклеветать брата, сумею ли я указать тот день, когда решил родиться человеком, которому клевета пр…",
+          "anchor": null,
+          "raw": "Быт. 6:5–6",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -1869,31 +1829,6 @@
             "справочник"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-spravochnik/SerdceSpravochnikBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "bytie:8:21",
-      "bookId": "bytie",
-      "testament": "OT",
-      "key": "8:21",
-      "kind": "verse",
-      "label": "Бытие 8:21",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "о (без примеси), во всякое время (без перерыва) — один из самых суровых диагнозов сердца во всём Ветхом Завете. Позднее иудейское богословие построило на этом стихе (и на Быт. 8:21) целое учение о йецер ха-ра , «злом помысле» — хотя сам этот технический термин в тексте Торы ещё не встречается, корень уже здесь предельно ясен: сердце не пассивный сосуд для…",
-          "anchor": null,
-          "raw": "Быт. 8:21",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -7882,6 +7817,56 @@
       ]
     },
     {
+      "id": "iisus-navin:1:6–11",
+      "bookId": "iisus-navin",
+      "testament": "OT",
+      "key": "1:6–11",
+      "kind": "verse-range",
+      "label": "Иисус Навин 1:6–11",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": ". День и ночь. Пс. 1:1–3 , Пс. 2:1–3 , Нав. 1:6–11 , Пс. 62:7–8 . В статье еврейского словаря Брауна, Драйвера и Бриггса см. значения глагола הָגָה . Сопоста",
+          "anchor": null,
+          "raw": "Нав. 1:6–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iisus-navin:1:6–9",
+      "bookId": "iisus-navin",
+      "testament": "OT",
+      "key": "1:6–9",
+      "kind": "verse-range",
+      "label": "Иисус Навин 1:6–9",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "но, которое мне было бы легче понять, если бы речь шла о человеке, вышедшем в отставку. Книга закона должна быть постоянно на его устах, поучаться в ней ему предстоит день и ночь (Нав. 1:6–9). Для чего понадобилось напомнить об этом именно сейчас, когда у него на берегу целый народ и в ближайшие дни предстоит переход через реку? Господь объясняет, что Иис…",
+          "anchor": null,
+          "raw": "Нав. 1:6–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "iisus-navin:1:8",
       "bookId": "iisus-navin",
       "testament": "OT",
@@ -7915,6 +7900,32 @@
             "Чау"
           ],
           "sourceOwner": "src/components/article-pilots/hermenevtika/HermenevtikaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "Обязательно ли произносить слова вслух? Еврейский глагол הָגָה может обозначать и звук, и обдумывание, и замысел. В Нав. 1:8 упомянуты уста, так что у чтения вслух здесь есть хорошее основание. Но если я захочу доказать, что Бог предписал мне говорить вполголоса, когда я размышляю над Писанием, мне придётся принести в первый псалом подробност",
+          "anchor": null,
+          "raw": "Нав. 1:8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "Пс. 1:2 , Пс. 2:1 и Нав. 1:8 . Светильник и память. Пс. 118:15–16, 97, 105–112 . Томас Мэнтон,",
+          "anchor": null,
+          "raw": "Нав. 1:8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -11851,6 +11862,19 @@
           ],
           "sourceOwner": "src/components/article-pilots/hermenevtika/HermenevtikaBody.astro",
           "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "памятку Национальной службы здравоохранения Великобритании . День и ночь. Пс. 1:1–3 , Пс. 2:1–3 , Нав. 1:6–11 , Пс. 62:7–8 . В статье",
+          "anchor": null,
+          "raw": "Пс. 1:1–3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -11867,7 +11891,7 @@
         {
           "url": "/articles/myslennaya-zhizn-serdca/",
           "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "Автор-редактор: Фёдор Милованов 12 июля 2026 ⏱ 10 мин Богословие Пс 1:2 За день можно никому не сказать резкого слова и всё же до вечера вести с кем-нибудь сердитый спор. Собеседник давно ушёл, а мы ещё подыскиваем ответ, который задел бы его побольнее. В чём тут",
+          "context": "Автор-редактор: Фёдор Милованов 12 июля 2026 ⏱ 22 мин Богословие Пс 1:2 Представим себе воскресный день. У нас есть добрый знакомый, которого я с удовольствием приглашаю после собрания к нам на обед. Дома его любят, детям нравится слушать, как он рассказывает, и за",
           "anchor": null,
           "raw": "Пс 1:2",
           "topics": [
@@ -11880,8 +11904,8 @@
         {
           "url": "/articles/myslennaya-zhizn-serdca/",
           "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "ьно отличается и от восточного опустошения сознания, и от техник позитивного мышления. «Блажен муж... в законе Господа воля его, и о законе Его размышляет он день и ночь» (Пс. 1:2). Еврейский глагол «размышляет» — הָגָה ( хага ) — в своём первичном, буквальном значении вовсе не про тихое созерцание: тот же корень описывает рычание льва над добычей (Ис. 31…",
-          "anchor": "bibleiskaya-meditatsiya",
+          "context": "еврейского словаря Брауна, Драйвера и Бриггса см. значения глагола הָגָה . Сопоставьте его формы в Пс. 1:2 , Пс. 2:1 и Нав. 1:8 . Светильник и память.",
+          "anchor": null,
           "raw": "Пс. 1:2",
           "topics": [
             "Богословие",
@@ -11893,35 +11917,72 @@
         {
           "url": "/articles/myslennaya-zhizn-serdca/",
           "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "мо, без принуждения, начинает думать, желать и говорить. Источники и сверка Писание: Притч. 23:7; Пс. 1:2; 62:7 (=63:6 евр./англ. нумерации); Флп. 4:8; Быт. 2:7; 6:5; 8:21; Рим. 4:3; Лк. 6:45. Лексика (оригинал): הָגָה ( хага , Пс. 1:2; 62:7) — «размышлять», в первичном смыс",
-          "anchor": "istochniki",
-          "raw": "Пс. 1:2",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "Пс. 1:2; 62:7 (=63:6 евр./англ. нумерации); Флп. 4:8; Быт. 2:7; 6:5; 8:21; Рим. 4:3; Лк. 6:45. Лексика (оригинал): הָגָה ( хага , Пс. 1:2; 62:7) — «размышлять», в первичном смысле «рычать, стонать, ворковать, бормотать» (ср. Ис. 31:4 — рычание льва; Ис. 59:11 — воркование горлицы): медитация ближе к негромкому проговариванию, чем к безмолвной пустоте;",
-          "anchor": "istochniki",
-          "raw": "Пс. 1:2",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "ёдор Милованов 10 Богословие Пс 1:2 Серия «Тайны человеческого сердца» · Глава I · Диагноз сердца",
+          "context": "ёдор Милованов 22 Богословие Пс 1:2 Серия «Тайны человеческого сердца» · Глава I · Диагноз сердца",
           "anchor": "main-content",
           "raw": "Пс 1:2",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:2:1",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "2:1",
+      "kind": "verse",
+      "label": "Псалтирь 2:1",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "ачения глагола הָגָה . Сопоставьте его формы в Пс. 1:2 , Пс. 2:1 и Нав. 1:8 . Светильник и память. Пс. 118:15–16, 97, 105–112 . Томас Мэнтон,",
+          "anchor": null,
+          "raw": "Пс. 2:1",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "м было бы легче узнать в первом стихе второго псалма глагол, которым только что описано любимое занятие блаженного мужа. В нашем переводе сказано, что племена «замышляют тщетное» (Пс. 2:1). Вот с кем, оказывается, мне придётся сравнить себя, если я хочу выяснить, способен ли я долго и сосредоточенно о чём-нибудь думать. Цари земли собрались на совет, и ря…",
+          "anchor": "bibleiskaya-meditatsiya",
+          "raw": "Пс. 2:1",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:2:1–3",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "2:1–3",
+      "kind": "verse-range",
+      "label": "Псалтирь 2:1–3",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "циональной службы здравоохранения Великобритании . День и ночь. Пс. 1:1–3 , Пс. 2:1–3 , Нав. 1:6–11 , Пс. 62:7–8 . В статье еврейского словаря Брауна, Драйвера и Бриггса с",
+          "anchor": null,
+          "raw": "Пс. 2:1–3",
           "topics": [
             "Богословие",
             "сердце"
@@ -12977,6 +13038,44 @@
       ]
     },
     {
+      "id": "psaltir:49:1–8",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "49:1–8",
+      "kind": "verse-range",
+      "label": "Псалтирь 49:1–8",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "собрания и семейные обстоятельства придуманы для разбора. Мысли толкователей переданы в пересказе. Когда Бог молчит. Пс. 49:1–8, 16–23 , Рим. 8:5–9 . Стивен Чарнок, «О бытии и свойствах Бога» , рассуждение о практи",
+          "anchor": "istochniki",
+          "raw": "Пс. 49:1–8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "что Он судит, перед нами человек, который берёт в уста завет Божий и проповедует Его уставы. Дальше у псалмопевца можно узнать, о чём он любит поговорить, когда кончит проповедь (Пс. 49:1–8, 16–20). Он сидит и клевещет на брата. Бог молчит. Какой вывод из этого можно сделать? Я на месте клеветника был бы рад, если бы мне удалось уверить себя, что Господь…",
+          "anchor": "voobrazhenie-fabrika-boga",
+          "raw": "Пс. 49:1–8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "psaltir:49:16–21",
       "bookId": "psaltir",
       "testament": "OT",
@@ -13061,6 +13160,31 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-chto-delat-tserkvi.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:49:17",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "49:17",
+      "kind": "verse",
+      "label": "Псалтирь 49:17",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "асстаться с тем, что так дорого сердцу? Проповеднику в псалме понадобился весь закон, чтобы наставлять нас с вами. Когда Бог обратился к нему самому, он бросил Его слова за спину (Пс. 49:17). Кому в доме приготовлена постель У Иеремии есть обращение к целому городу, которое английский пастор Томас Гудвин поставил в начале своей книги о суетности помыслов.…",
+          "anchor": null,
+          "raw": "Пс. 49:17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -13523,46 +13647,34 @@
       ]
     },
     {
-      "id": "psaltir:62:7",
+      "id": "psaltir:62:7–8",
       "bookId": "psaltir",
       "testament": "OT",
-      "key": "62:7",
-      "kind": "verse",
-      "label": "Псалтирь 62:7",
+      "key": "62:7–8",
+      "kind": "verse-range",
+      "label": "Псалтирь 62:7–8",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/myslennaya-zhizn-serdca/",
           "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "ой пустоте ума, а к негромкому, повторяемому проговариванию — словам, которые задерживают перед сердцем и повторяют вслух или почти вслух, пока истина не осядет. Тот же глагол и в Пс. 62:7 (по церковнославянско-синодальному счёту; в еврейской и большинстве современных нумераций — Пс. 63:6): «на постели моей вспоминаю о Тебе, размышляю о Тебе в ночные стра…",
-          "anchor": "bibleiskaya-meditatsiya",
-          "raw": "Пс. 62:7",
+          "context": "Пс. 1:1–3 , Пс. 2:1–3 , Нав. 1:6–11 , Пс. 62:7–8 . В статье еврейского словаря Брауна, Драйвера и Бриггса см. значения глагола הָגָה . Сопоставьте его формы в",
+          "anchor": null,
+          "raw": "Пс. 62:7–8",
           "topics": [
             "Богословие",
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
           "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "psaltir:63:6",
-      "bookId": "psaltir",
-      "testament": "OT",
-      "key": "63:6",
-      "kind": "verse",
-      "label": "Псалтирь 63:6",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
+        },
         {
           "url": "/articles/myslennaya-zhizn-serdca/",
           "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "ем и повторяют вслух или почти вслух, пока истина не осядет. Тот же глагол и в Пс. 62:7 (по церковнославянско-синодальному счёту; в еврейской и большинстве современных нумераций — Пс. 63:6): «на постели моей вспоминаю о Тебе, размышляю о Тебе в ночные стражи» — молитвенник вспоминает Бога не в особый час служения, а в бессонные часы, когда мысли обычно те…",
-          "anchor": "bibleiskaya-meditatsiya",
-          "raw": "Пс. 63:6",
+          "context": "ть, о которой он умалчивает. Во втором псалме меня ведь тоже занимает прежде всего то, что затеяли цари, и едва ли я стану расспрашивать, громко ли они при этом говорили. В Пс. 62:7–8 Давид вспоминает на постели о Боге. Прежде чем учиться у него проводить ночные часы, я бы узнал, какое из воспоминаний ему особенно дорого. В следующей строке он говорит о п…",
+          "anchor": null,
+          "raw": "Пс. 62:7–8",
           "topics": [
             "Богословие",
             "сердце"
@@ -13763,6 +13875,56 @@
             "справочник"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-spravochnik/SerdceSpravochnikBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:76:2–21",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "76:2–21",
+      "kind": "verse-range",
+      "label": "Псалтирь 76:2–21",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "файла с проповедями о ст. 9–16 помещены конец разбора ст. 15 и начало проповеди на ст. 16. Ночной разговор Асафа с собственным сердцем см. в Пс. 76:2–21 . Еводия и Синтихия. Флп. 2:1–11 , Флп. 4:1–20 . Марк Киоун,",
+          "anchor": null,
+          "raw": "Пс. 76:2–21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:76:4",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "76:4",
+      "kind": "verse",
+      "label": "Псалтирь 76:4",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "ание, которое мне особенно трудно было бы объяснить, если бы я только что пообещал человеку, что, едва он начнёт размышлять о Боге, ему станет легче. «Вспоминаю о Боге и трепещу» (Пс. 76:4). Дальше Асаф пишет, что дух его изнемогает, сна нет, а сам он настолько потрясён, что не может говорить. Пока он перебирает в памяти давние годы и вспоминает, как пел…",
+          "anchor": "protokol",
+          "raw": "Пс. 76:4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -14524,6 +14686,56 @@
       ]
     },
     {
+      "id": "psaltir:118:15–16",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "118:15–16",
+      "kind": "verse-range",
+      "label": "Псалтирь 118:15–16",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "Пс. 2:1 и Нав. 1:8 . Светильник и память. Пс. 118:15–16, 97, 105–112 . Томас Мэнтон, проповеди н",
+          "anchor": null,
+          "raw": "Пс. 118:15–16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:118:105",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "118:105",
+      "kind": "verse",
+      "label": "Псалтирь 118:105",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "тихо, чтобы не разбудить жену. Светильник у ног человека, попавшего в беду «Слово Твоё — светильник ноге моей и свет стезе моей» (Пс. 118:105). Какой прекрасный стих, чтобы написать его на закладке и положить в Библию. А что мы прочтём, когда откроем её в том месте, где лежит закладка? Человек, у которого в руках светильник, сильно угнетён и просит Господ…",
+          "anchor": "obekty-meditatsii",
+          "raw": "Пс. 118:105",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "psaltir:118:136",
       "bookId": "psaltir",
       "testament": "OT",
@@ -14570,6 +14782,31 @@
           ],
           "sourceOwner": "src/content/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:119",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "119",
+      "kind": "chapter",
+      "label": "Псалтирь 119",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "проповеди на псалом 119 по английской нумерации, собрание трудов, т. VI. На с. 65 файла с проповедями о ст. 9–16 помещены конец разбора ст. 15 и начало проповеди на ст. 16. Ночной разговор Асафа с собственным сердцем см. в",
+          "anchor": null,
+          "raw": "псалом 119",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -16088,6 +16325,56 @@
       ]
     },
     {
+      "id": "pritchi:23",
+      "bookId": "pritchi",
+      "testament": "OT",
+      "key": "23",
+      "kind": "chapter",
+      "label": "Притчи 23",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "Почему в Притч. 23 мне предлагают посмотреть на человека, который угощает меня обедом? Злая мысл",
+          "anchor": "summary-title-auto",
+          "raw": "Притч. 23",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "pritchi:23:6–8",
+      "bookId": "pritchi",
+      "testament": "OT",
+      "key": "23:6–8",
+      "kind": "verse-range",
+      "label": "Притчи 23:6–8",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "Источники и сверка Хозяин и гость. Библейские цитаты даны по Синодальному переводу. Притч. 23:6–8 . Случай у вешалки, разговоры после собрания и семейные обстоятельства придуманы для разбора. Мысли толкователей переданы в пересказе. Когда Бог молчит. П",
+          "anchor": "istochniki",
+          "raw": "Притч. 23:6–8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "pritchi:23:7",
       "bookId": "pritchi",
       "testament": "OT",
@@ -16100,20 +16387,7 @@
         {
           "url": "/articles/myslennaya-zhizn-serdca/",
           "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "сердце уже само, без принуждения, начинает думать, желать и говорить. Источники и сверка Писание: Притч. 23:7; Пс. 1:2; 62:7 (=63:6 евр./англ. нумерации); Флп. 4:8; Быт. 2:7; 6:5; 8:21; Рим. 4:3; Лк. 6:45. Лексика (оригинал): הָגָה ( хага , Пс. 1:2; 62:7) — «размышлять», в перви",
-          "anchor": "istochniki",
-          "raw": "Притч. 23:7",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "ысль, когда за рулём, в очереди, перед сном, никто не спрашивает и ничего не требует. Это не праздное наблюдение, а библейский принцип: то, что человек «помышляет в сердце своём» (Притч. 23:7), и есть подлинное направление личности — не декларации, а привычный внутренний адрес, куда возвращается ум сам, без понукания. Отсюда следует практический вывод, ко…",
+          "context": "ть за это время. Я успел пожелать, чтобы он отказался. Чего ждал хозяин, пока гость ел «Каковы мысли в душе его, таков и он» (Притч. 23:7). Эту строчку мне доводилось слышать отдельно от всей остальной притчи. Из неё легко заключить, что самый верный способ узнать человека состоит в том, чтобы захватить его врасплох, когда он думает, что за ним никто не н",
           "anchor": "potok-myslej-sledy-serdca",
           "raw": "Притч. 23:7",
           "topics": [
@@ -17367,44 +17641,6 @@
       ]
     },
     {
-      "id": "isaiya:31:4",
-      "bookId": "isaiya",
-      "testament": "OT",
-      "key": "31:4",
-      "kind": "verse",
-      "label": "Исаия 31:4",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "л «размышляет» — הָגָה ( хага ) — в своём первичном, буквальном значении вовсе не про тихое созерцание: тот же корень описывает рычание льва над добычей (Ис. 31:4) и воркование, стон горлицы (Ис. 59:11). Библейская медитация ближе не к безмолвной пустоте ума, а к негромкому, повторяемому проговариванию — словам, которые задерживают перед сердцем и повторя…",
-          "anchor": "bibleiskaya-meditatsiya",
-          "raw": "Ис. 31:4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "Лексика (оригинал): הָגָה ( хага , Пс. 1:2; 62:7) — «размышлять», в первичном смысле «рычать, стонать, ворковать, бормотать» (ср. Ис. 31:4 — рычание льва; Ис. 59:11 — воркование горлицы): медитация ближе к негромкому проговариванию, чем к безмолвной пустоте; יֵצֶר ( йецер , Быт. 6:5) — «помысел, формирование», от יָצ",
-          "anchor": "istochniki",
-          "raw": "Ис. 31:4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "isaiya:42:3",
       "bookId": "isaiya",
       "testament": "OT",
@@ -17972,44 +18208,6 @@
       ]
     },
     {
-      "id": "isaiya:59:11",
-      "bookId": "isaiya",
-      "testament": "OT",
-      "key": "59:11",
-      "kind": "verse",
-      "label": "Исаия 59:11",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "( хага ) — в своём первичном, буквальном значении вовсе не про тихое созерцание: тот же корень описывает рычание льва над добычей (Ис. 31:4) и воркование, стон горлицы (Ис. 59:11). Библейская медитация ближе не к безмолвной пустоте ума, а к негромкому, повторяемому проговариванию — словам, которые задерживают перед сердцем и повторяют вслух или почти вслу…",
-          "anchor": "bibleiskaya-meditatsiya",
-          "raw": "Ис. 59:11",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "ригинал): הָגָה ( хага , Пс. 1:2; 62:7) — «размышлять», в первичном смысле «рычать, стонать, ворковать, бормотать» (ср. Ис. 31:4 — рычание льва; Ис. 59:11 — воркование горлицы): медитация ближе к негромкому проговариванию, чем к безмолвной пустоте; יֵצֶר ( йецер , Быт. 6:5) — «помысел, формирование», от יָצַר ( яцар , «л",
-          "anchor": "istochniki",
-          "raw": "Ис. 59:11",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "isaiya:60:3",
       "bookId": "isaiya",
       "testament": "OT",
@@ -18233,6 +18431,69 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-chto-govorit-bibliya.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "ieremiya:4:3–4",
+      "bookId": "ieremiya",
+      "testament": "OT",
+      "key": "4:3–4",
+      "kind": "verse-range",
+      "label": "Иеремия 4:3–4",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "ных представлениях о Боге, с. 51 файла. Сопоставление с клеветником из псалма дано в этой главе. Те, кому дают ночлег. Иер. 4:3–4, 11–18 . Томас Гудвин, «Су",
+          "anchor": "istochniki",
+          "raw": "Иер. 4:3–4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "ieremiya:4:14",
+      "bookId": "ieremiya",
+      "testament": "OT",
+      "key": "4:14",
+      "kind": "verse",
+      "label": "Иеремия 4:14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "«Суетность помыслов» , собрание трудов, т. III, с. 509–510, начало разбора Иер. 4:14. Образ дома и его постояльцев взят оттуда. Искушение и собственное желание. Иак. 1:13–15 , Евр. 4:14–16 ,",
+          "anchor": "istochniki",
+          "raw": "Иер. 4:14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "мии есть обращение к целому городу, которое английский пастор Томас Гудвин поставил в начале своей книги о суетности помыслов. «Доколе будут гнездиться в тебе злочестивые мысли?» (Иер. 4:14). Издали уже несётся весть о неприятеле, скоро осаждающие окружат Иерусалим. Сколько, должно быть, в таком городе было разговоров о том, как неприятель подойдёт к стен…",
+          "anchor": "myslednye-pomysly",
+          "raw": "Иер. 4:14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -20308,6 +20569,32 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/krajne/KrajneBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "» , ч. I, гл. III, с. 282–283, сравнение с потоком после дождя и следующее за ним уточнение. Обещание нового завета и его исполнение см. в Иер. 31:31–34 , Лк. 22:20 и Евр. 10:11–25 .",
+          "anchor": null,
+          "raw": "Иер. 31:31–34",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "ремии, который спрашивал, доколе злые мысли будут гнездиться в Иерусалиме, я читаю обещание нового завета. Сам Господь напишет на сердцах людей Свой закон и простит их беззакония (Иер. 31:31–34). Перед смертью Иисус, подавая ученикам чашу, заговорил об этом завете и назвал кровь, которую собирался за них пролить (Лк. 22:20). В Послании к Евреям слова Иере…",
+          "anchor": "vyhod",
+          "raw": "Иер. 31:31–34",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
           "sourceKind": "astro-source"
         },
         {
@@ -34082,45 +34369,6 @@
           "sourceKind": "astro-source"
         },
         {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "Источники и сверка Писание: Притч. 23:7; Пс. 1:2; 62:7 (=63:6 евр./англ. нумерации); Флп. 4:8; Быт. 2:7; 6:5; 8:21; Рим. 4:3; Лк. 6:45. Лексика (оригинал): הָגָה ( хага , Пс. 1:2; 62:7) — «размышлять», в первичном смысле «рычать, стонать, ворковать, бормотать» (ср. Ис. 31:4 — рычание льва; Ис. 59:11 — в",
-          "anchor": "istochniki",
-          "raw": "Лк. 6:45",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "λογίζομαι , Флп. 4:8) — «вменять, засчитывать, целенаправленно обдумывать», тот же глагол, что и «вменена в праведность» (Рим. 4:3); θησαυρός (Лк. 6:45) — «сокровищница, хранилище» (сам корень слова «тезаурус»). Значения сверены поиском по стандартным лексиконам (BDB, HALOT, BDAG) и общедоступным комментариям. Прямые цитаты (сверены по нескольким независ",
-          "anchor": "istochniki",
-          "raw": "Лк. 6:45",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "Выход: сокровищница прежде, чем слово «Добрый человек из доброго сокровища сердца своего выносит доброе... ибо от избытка сердца говорят уста его» (Лк. 6:45). Прежде чем эти слова становятся о речи, они уже говорят о сокровищнице: то, что выходит наружу, — лишь то, чем сердце уже было наполнено внутри, задолго до того, как открылся рот. Сама мысль об этом…",
-          "anchor": "vyhod",
-          "raw": "Лк. 6:45",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/articles/serdce-spravochnik/",
           "title": "Сердце: библейский справочник",
           "context": "отрывке. Сердце мыслит (Мк. 2:8), решает (Дан. 1:8), любит и доверяет (Прит. 3:5), чувствует (Пс. 4:8), говорит и действует (Лк. 6:45), свидетельствует как совесть (1 Ин. 3:20) и верует (Рим. 10:10). Оно — источник : «из него источники жизни» (Прит. 4:23); поэтому изменить жизнь, не тронув сердца, невозможно.",
@@ -35775,6 +36023,54 @@
             "Никея"
           ],
           "sourceOwner": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionFaq.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "luki:22:20",
+      "bookId": "luki",
+      "testament": "NT",
+      "key": "22:20",
+      "kind": "verse",
+      "label": "Луки 22:20",
+      "canonicalText": "Также и чашу после вечери, говоря: эта чаша есть новый завет в крови Моей, за вас изливаемой.",
+      "canonicalSource": {
+        "translation": "Перевод еп. Кассиана (Безобразова)",
+        "source": "сверено по открытым публикациям перевода через веб-поиск, 2026-07",
+        "sourceUrl": null,
+        "rights": null,
+        "rightsState": "RIGHTS_UNKNOWN",
+        "publicationState": "BLOCKED",
+        "holds": [],
+        "completeness": "full",
+        "file": "data/bible/kassian/luki.json"
+      },
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "ле дождя и следующее за ним уточнение. Обещание нового завета и его исполнение см. в Иер. 31:31–34 , Лк. 22:20 и Евр. 10:11–25 .",
+          "anchor": null,
+          "raw": "Лк. 22:20",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "ах людей Свой закон и простит их беззакония (Иер. 31:31–34). Перед смертью Иисус, подавая ученикам чашу, заговорил об этом завете и назвал кровь, которую собирался за них пролить (Лк. 22:20). В Послании к Евреям слова Иеремии приведены, чтобы объяснить, что совершил Христос, однажды принеся Себя в жертву. Удивительно, как близко друг к другу стоят здесь д…",
+          "anchor": "vyhod",
+          "raw": "Лк. 22:20",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -42808,8 +43104,8 @@
         {
           "url": "/articles/myslennaya-zhizn-serdca/",
           "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "ается; λογίζεσθε (от λογίζομαι , Флп. 4:8) — «вменять, засчитывать, целенаправленно обдумывать», тот же глагол, что и «вменена в праведность» (Рим. 4:3); θησαυρός (Лк. 6:45) — «сокровищница, хранилище» (сам корень слова «тезаурус»). Значения сверены поиском по стандартным лексиконам (BDB, HALOT, BDAG) и общедоступным комментариям. Прям",
-          "anchor": "istochniki",
+          "context": "Значения глагола, переведённого словом «помышляйте» , приведены в словаре Тейера. Сравните с Рим. 4:3 . После проповеди. Джон Оуэн, «О благодати и обязанности помышлять о духовном» , ч. I, гл. III, с. 282–",
+          "anchor": null,
           "raw": "Рим. 4:3",
           "topics": [
             "Богословие",
@@ -42821,21 +43117,8 @@
         {
           "url": "/articles/myslennaya-zhizn-serdca/",
           "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "Источники и сверка Писание: Притч. 23:7; Пс. 1:2; 62:7 (=63:6 евр./англ. нумерации); Флп. 4:8; Быт. 2:7; 6:5; 8:21; Рим. 4:3; Лк. 6:45. Лексика (оригинал): הָגָה ( хага , Пс. 1:2; 62:7) — «размышлять», в первичном смысле «рычать, стонать, ворковать, бормотать» (ср. Ис. 31:4 — рычание льва; Ис.",
-          "anchor": "istochniki",
-          "raw": "Рим. 4:3",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "ение мысли, а деятельный, почти бухгалтерский подсчёт: тот же самый глагол Павел использует, когда говорит, что вера Авраама была «вменена ( λογίζομαι ) ему в праведность» (Рим. 4:3). Мысль, о которой говорит Павел, — не мимолётный образ, а сознательно избранный, удерживаемый в уме предмет — деятельность настолько же волевая, как бухгалтер, ведущий счёт.…",
-          "anchor": "obekty-meditatsii",
+          "context": "нное Павлом. Если я скажу, что здесь апостол требует вести бухгалтерский учёт своих мыслей, на том основании, что тем же глаголом он говорит о вменении веры Аврааму в праведность (Рим. 4:3), я принесу в Филиппы вопрос, который Павел решает в письме к римлянам. Гораздо труднее заметить другое повторение. В Флп. 4:2 просьба к Еводии и Синтихии «мыслить» и в…",
+          "anchor": null,
           "raw": "Рим. 4:3",
           "topics": [
             "Богословие",
@@ -47605,45 +47888,6 @@
       "canonicalSource": null,
       "occurrences": [
         {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "источника. Значения ключевых слов сверены поисковым прогоном по общедоступным лексиконам; спорные утверждения не превращаются в уверенное суждение без проверки локатора. Экзегеза Рим. 8:5–6 не повторяется здесь — она принадлежит статье «Сердце и Дух»; здесь она используется только как практическое продолжение.",
-          "anchor": null,
-          "raw": "Рим. 8:5–6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "навязчивой мысли с согласием воли; John Owen, The Grace and Duty of Being Spiritually Minded — устойчивое направление мыслей как признак перемены сердца (подробный разбор Рим. 8:5–6 — см. «Сердце и Дух» ). Все библейские цитаты — по Синодальному переводу; иноязычные названия трудов даны как идентификатор источника. Значения ключевых слов сверены поисковым…",
-          "anchor": null,
-          "raw": "Рим. 8:5–6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "обнаруживается лукавство сердца ? И что значит для такой незаметной минуты призыв помышлять о духовном (Рим. 8:5–6)? Поток мыслей — не шум, а следы сердца Сердце редко выдаёт себя в момент кризиса — там человек, как правило, уже готов держаться. Оно выдаёт себя в «свободную минуту»: к",
-          "anchor": null,
-          "raw": "Рим. 8:5–6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/articles/serdce-i-duh/",
           "title": "Сердце и Дух: как Бог живёт в том, что Сам оживил",
           "context": ". У сердца теперь новый строй мыслей (Рим. 8:5–6) и новое родство — Дух усыновления, а не рабства (Рим. 8:15). Но усыновление ведёт не только к «Авва, Отче» — оно ведёт и в наследие через страдание, разделённое со Христом (Рим. 8:17).",
@@ -47699,6 +47943,32 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "едовал закон, а другой, сидя в собрании, вспоминал, что ему ещё предстоит раздобыть к обеду хлеба, я, пожалуй, безошибочно определил бы, кто из них помышляет о духовном. У Павла в Рим. 8:5–9 есть для этого испытания одно условие, о котором я позабыл. Как обходятся с законом Божиим, когда он велит расстаться с тем, что так дорого сердцу? Проповеднику в пса…",
+          "anchor": null,
+          "raw": "Рим. 8:5–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "ысли толкователей переданы в пересказе. Когда Бог молчит. Пс. 49:1–8, 16–23 , Рим. 8:5–9 . Стивен Чарнок, «О бытии и свойствах Бога» , рассуждение о практическом безбожии, раздел о недостойных представлениях о Боге,",
+          "anchor": "istochniki",
+          "raw": "Рим. 8:5–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
         {
           "url": "/articles/serdce-i-telo/",
           "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
@@ -60729,6 +60999,31 @@
       ]
     },
     {
+      "id": "filippiytsam:2:1–11",
+      "bookId": "filippiytsam",
+      "testament": "NT",
+      "key": "2:1–11",
+      "kind": "verse-range",
+      "label": "Филиппийцам 2:1–11",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "й разговор Асафа с собственным сердцем см. в Пс. 76:2–21 . Еводия и Синтихия. Флп. 2:1–11 , Флп. 4:1–20 . Марк Киоун, толкование Послания к Филиппийцам , разделы о 4:1–9 и 4:10–20. Джен Поллок М",
+          "anchor": null,
+          "raw": "Флп. 2:1–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "filippiytsam:2:5–8",
       "bookId": "filippiytsam",
       "testament": "NT",
@@ -60973,6 +61268,69 @@
       ]
     },
     {
+      "id": "filippiytsam:4:1–20",
+      "bookId": "filippiytsam",
+      "testament": "NT",
+      "key": "4:1–20",
+      "kind": "verse-range",
+      "label": "Филиппийцам 4:1–20",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "Пс. 76:2–21 . Еводия и Синтихия. Флп. 2:1–11 , Флп. 4:1–20 . Марк Киоун, толкование Послания к Филиппийцам , разделы о 4:1–9 и 4:10–20. Джен Поллок Мишель,",
+          "anchor": null,
+          "raw": "Флп. 4:1–20",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "filippiytsam:4:2",
+      "bookId": "filippiytsam",
+      "testament": "NT",
+      "key": "4:2",
+      "kind": "verse",
+      "label": "Филиппийцам 4:2",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "оворит о вменении веры Аврааму в праведность (Рим. 4:3), я принесу в Филиппы вопрос, который Павел решает в письме к римлянам. Гораздо труднее заметить другое повторение. В Флп. 4:2 просьба к Еводии и Синтихии «мыслить» и в ст. 10 слова о том, что филиппийцы «заботились» о Павле, переданы формами одного глагола φρονέω . В русском переводе слышно, как разл…",
+          "anchor": null,
+          "raw": "Флп. 4:2",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "оступков. Мы не знаем, в чём именно разошлись эти женщины. Два глагола. Сопоставьте греческий текст Флп. 4:2 , 4:8 и 4:10 . Значения глагола, переведённого сло",
+          "anchor": null,
+          "raw": "Флп. 4:2",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "filippiytsam:4:2–3",
       "bookId": "filippiytsam",
       "testament": "NT",
@@ -61100,8 +61458,8 @@
         {
           "url": "/articles/myslennaya-zhizn-serdca/",
           "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": ", ср. Быт. 2:7) — основа позднейшего иудейского понятия «йецер ха-ра», хотя сам термин в тексте Торы не встречается; λογίζεσθε (от λογίζομαι , Флп. 4:8) — «вменять, засчитывать, целенаправленно обдумывать», тот же глагол, что и «вменена в праведность» (Рим. 4:3); θησαυρός (Лк. 6:45) — «сокровищница, хранилище» (сам корень слова «тезаурус»). Значения",
-          "anchor": "istochniki",
+          "context": "ворить с Господом, даже когда я совершенно не понимаю, каким путём Он меня ведёт. Две сестры, о которых Павел помнил доброе Я подолгу читал Флп. 4:8 как наставление человеку, который сидит один в комнате и решает, о чём ему сегодня думать. Научиться бы выбирать из всего, что приходит на ум, только истинное, чистое, справедливое и достойное похвалы. И вот,…",
+          "anchor": "tverdo-ne-dubinkoy",
           "raw": "Флп. 4:8",
           "topics": [
             "Богословие",
@@ -61109,26 +61467,25 @@
           ],
           "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
           "sourceKind": "astro-source"
-        },
+        }
+      ]
+    },
+    {
+      "id": "filippiytsam:4:9",
+      "bookId": "filippiytsam",
+      "testament": "NT",
+      "key": "4:9",
+      "kind": "verse",
+      "label": "Филиппийцам 4:9",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
         {
           "url": "/articles/myslennaya-zhizn-serdca/",
           "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "и говорить. Источники и сверка Писание: Притч. 23:7; Пс. 1:2; 62:7 (=63:6 евр./англ. нумерации); Флп. 4:8; Быт. 2:7; 6:5; 8:21; Рим. 4:3; Лк. 6:45. Лексика (оригинал): הָגָה ( хага , Пс. 1:2; 62:7) — «размышлять», в первичном смысле «рычать, стонать, ворковать, бормотать» (с",
-          "anchor": "istochniki",
-          "raw": "Флп. 4:8",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/myslennaya-zhizn-serdca/",
-          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
-          "context": "е, а предметное направление: «что́ только истинно, что́ честно, что́ справедливо, что́ чисто, что́ любезно, что́ достославно, что́ только добродетель и похвала, о том помышляйте» (Флп. 4:8). Глагол «помышляйте» — λογίζεσθε (от λογίζομαι ) — не пассивное, случайное течение мысли, а деятельный, почти бухгалтерский подсчёт: тот же самый глагол Павел использу…",
-          "anchor": "obekty-meditatsii",
-          "raw": "Флп. 4:8",
+          "context": "в чём она неправа. Почему Павел поправил себя, поблагодарив за подарок «Чему вы научились, что приняли и слышали и видели во мне, то исполняйте» (Флп. 4:9). Если бы нам на этом месте пришлось закрыть письмо, я, пожалуй, стал бы вспоминать о том, с какой отвагой Павел проповедовал под угрозой смерти. Откроем его снова и дадим апостолу договорить. Сразу пос…",
+          "anchor": "kak-otlichit",
+          "raw": "Флп. 4:9",
           "topics": [
             "Богословие",
             "сердце"
@@ -68967,6 +69324,32 @@
           "sourceKind": "astro-source"
         },
         {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "и его постояльцев взят оттуда. Искушение и собственное желание. Иак. 1:13–15 , Евр. 4:14–16 , Быт. 6:5–6 и 8:20–22 . Майкл Эмлет,",
+          "anchor": null,
+          "raw": "Евр. 4:14–16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "из всего сказанного о Сыне Божием выводит приглашение с дерзновением приступить к престолу благодати, где мы получим милость и найдём помощь как раз тогда, когда в ней нуждаемся (Евр. 4:14–16). Выйдет, что мы оба можем идти к Нему сегодня. Один со своим страхом, другой с обидой, которой успел всласть насладиться. Если грех начинается в сердце, достаточно…",
+          "anchor": null,
+          "raw": "Евр. 4:14–16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/serdce-i-iskushenie/",
           "title": "Когда сердце ведёт переговоры с искушением",
           "context": "усу, Который в пустыне взалкал и остался без греха, я могу рассказать о своей немощи, пока меня ещё искушают. За своевременной помощью Сам Господь зовёт меня к престолу благодати (Евр. 4:14–16). Я беру телефон. Как там рука? Что сказали? Тебя завтра подвезти? И вот о чём я хочу попросить Господа, пока жду ответа. Дай мне, Отче, ещё раз услышать, как поёт…",
@@ -70313,6 +70696,31 @@
       ]
     },
     {
+      "id": "evreyam:10:11–25",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "10:11–25",
+      "kind": "verse-range",
+      "label": "Евреям 10:11–25",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "завета и его исполнение см. в Иер. 31:31–34 , Лк. 22:20 и Евр. 10:11–25 .",
+          "anchor": null,
+          "raw": "Евр. 10:11–25",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "evreyam:10:14",
       "bookId": "evreyam",
       "testament": "NT",
@@ -70333,6 +70741,31 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-ot-very-iuda-evreyam-6.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "evreyam:10:14–18",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "10:14–18",
+      "kind": "verse-range",
+      "label": "Евреям 10:14–18",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "Христос, однажды принеся Себя в жертву. Удивительно, как близко друг к другу стоят здесь две строки. Бог напишет Свои законы в наших мыслях. Наших грехов Он больше не воспомянет (Евр. 10:14–18). Когда меня мучает совесть, я охотно начал бы разбираться с первой строкой, понемногу исправляя свои мысли, чтобы когда-нибудь дождаться исполнения второй. А посла…",
+          "anchor": null,
+          "raw": "Евр. 10:14–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -71735,6 +72168,32 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "влекает и обольщает его. Апостол показывает родословную греха до того самого конца, о котором мне меньше всего хочется думать, пока я наслаждаюсь придуманной расправой над братом (Иак. 1:13–15). Я ещё никому не сделал зла, как мне кажется. А любовь к злу, которое я сделал бы с удовольствием, если бы мне позволили, уже здесь. Спрашивая о происхождении этой…",
+          "anchor": null,
+          "raw": "Иак. 1:13–15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/myslennaya-zhizn-serdca/",
+          "title": "Мысленная жизнь сердца: поток мыслей и библейская медитация",
+          "context": "III, с. 509–510, начало разбора Иер. 4:14. Образ дома и его постояльцев взят оттуда. Искушение и собственное желание. Иак. 1:13–15 , Евр. 4:14–16 , Быт. 6:5–6 и 8:20–22 . Майкл Эмлет,",
+          "anchor": null,
+          "raw": "Иак. 1:13–15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        },
         {
           "url": "/articles/serdce-i-iskushenie/",
           "title": "Когда сердце ведёт переговоры с искушением",
