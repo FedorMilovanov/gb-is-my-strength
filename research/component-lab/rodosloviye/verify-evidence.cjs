@@ -151,6 +151,27 @@ async function run(file) {
       const pdf = await p.pdf({ preferCSSPageSize: true });
       assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length, 1);
     }
+    await size(320, 620);
+    await go('person=joshua_lk');
+    await tap('.witnessRow');
+    assert.equal(await p.locator('.wordStudy mark').innerText(), 'Иосиев');
+    await tap('.wordCompare');
+    assert.equal(await p.locator('.wordStudy mark').innerText(), 'Иосифов');
+    await tap('.wordStudy summary');
+    assert.equal(await p.locator('.wordTable button').count(), 19);
+    assert.deepEqual(await p.evaluate(() => {
+      const bad = [];
+      sequences.forEach((s, i) => s.occurrences.forEach((o, n) => {
+        openWord(i + ':' + n);
+        const box = document.querySelector('.wordStudy');
+        const text = Object.values(sources.passages).find(([ref]) => ref === o.ref)[1];
+        if (box.querySelector('blockquote').textContent !== text ||
+            box.querySelectorAll('mark').length !== 1 || box.querySelector('mark').textContent !== o.sourceForm ||
+            box.querySelector('dd button').dataset.person !== o.sourcePersonId ||
+            box.scrollWidth > box.clientWidth + 1) bad.push(o.occurrenceId);
+      }));
+      return bad;
+    }), []);
     assert.deepEqual(errors, []);
     console.log(file, checks);
   } finally {

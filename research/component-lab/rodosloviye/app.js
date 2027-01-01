@@ -1515,6 +1515,48 @@ function familyLinks(id, links) {
   <small class="kinKey">${family.some(({ e }) => !verified(e)) ? 'Пунктир — на сверке · ' : ''}Удерживайте имя ${view.mode === '3d' ? 'на дереве' : 'на схеме'}, чтобы увидеть связь</small>
   </nav>`;
 }
+
+// A position in the printed list is distinct from a person and from a parent edge.
+const differentName = (o) => normalize(o.name) !== normalize(short(o.sourcePersonId));
+function openWord(key) {
+  const [i, n] = key.split(':').map(Number);
+  const items = sequences[i]?.occurrences;
+  const o = items?.[n];
+  if (!o) return;
+  const id = o.sourcePersonId;
+  const passage = Object.values(sources.passages).find(([ref]) => ref === o.ref);
+  const verse = passage?.[1].split(/(\p{L}+)/gu).map((w) =>
+    w === o.sourceForm ? '<mark>' + escapeHTML(w) + '</mark>' : escapeHTML(w)).join('');
+  const neighbour = (j, label) => {
+    const row = items[j];
+    return row ? `<button data-word="${i}:${j}"><small>${label} · ${row.ref}</small>
+      <strong>${escapeHTML(row.name)}</strong></button>` : '<span></span>';
+  };
+  const variants = sequences.flatMap(({ occurrences }, lane) => occurrences.flatMap((row, j) =>
+    differentName(row) ? [`<button data-word="${lane}:${j}" ${row === o ? 'aria-current="true"' : ''}>
+      <small>${row.ref}</small><span>${short(row.sourcePersonId)}</span>
+      <strong>${escapeHTML(row.name)}</strong></button>`] : []));
+  const other = { josech_lk: 'joshua_lk', joshua_lk: 'josech_lk',
+    shealtiel: 'shealtiel_lk', shealtiel_lk: 'shealtiel' }[id];
+  const lane = other && sequences.findIndex((s) => occurrence(s, other));
+  const alt = lane >= 0 && occurrence(sequences[lane], other);
+  const compare = alt ? `<button class="wordCompare" data-word="${lane}:${sequences[lane].occurrences.indexOf(alt)}">
+    Другая запись · ${alt.ref} «${escapeHTML(alt.sourceForm)}» ${icon('right', 14)}</button>` : '';
+  modalOpen(o.ref, `<article class="wordStudy">
+    <div class="caps">Синодальный перевод</div>
+    <blockquote>${verse || 'Текст стиха недоступен'}</blockquote>
+    <dl><div><dt>В перечне</dt><dd>${escapeHTML(o.name)}</dd></div>
+      <div><dt>В карточке</dt><dd><button data-person="${id}">${title(id)} ${icon('right', 14)}</button></dd></div></dl>
+    ${sources.supplement.includes(id) ? '<small>Греческая форма имени ожидает сверки.</small>' : ''}
+    ${compare}
+    <div class="wordProgress">${i ? 'Лука' : 'Матфей'} · ${n + 1} из ${items.length} · по порядку текста</div>
+    <nav aria-label="Соседние имена в тексте">${neighbour(n - 1, '← Ранее')}${neighbour(n + 1, 'Далее →')}</nav>
+    <details><summary>Различия имён · ${variants.length}</summary>
+      <small>Здесь сопоставлены названия из двух списков проекта. Причину каждого различия нужно сверять отдельно.</small>
+      <div class="wordTable"><div><span>Стих</span><span>Карточка</span><span>Перечень</span></div>
+      ${variants.join('')}</div></details>
+    </article>`, 'info');
+}
 function essay(id) {
   const p = book[id],
     he = p.name.he || p.name.greek;
@@ -1528,16 +1570,10 @@ function essay(id) {
     .map((line, i) => {
       const occ = occurrence(line, id);
       if (!occ) return '';
-      return (
-        '<div class="witnessRow"><b>' +
-        (i ? 'Лк 3' : 'Мф 1') +
-        '</b><span>' +
-        escapeHTML(occ.ref) +
-        ' · «' +
-        escapeHTML(occ.sourceForm) +
-        '»' + (normalize(occ.name) === normalize(short(id)) ? '' :
-          '<small>Имя в перечне · ' + escapeHTML(occ.name) + '</small>') + '</span></div>'
-      );
+      return `<button class="witnessRow" data-word="${i}:${line.occurrences.indexOf(occ)}">
+        <b>${escapeHTML(occ.ref)}</b><span>«${escapeHTML(occ.sourceForm)}»
+        ${differentName(occ) ? '<small>В перечне · ' + escapeHTML(occ.name) + '</small>' : ''}</span>
+        ${icon('book', 17)}</button>`;
     })
     .filter(Boolean)
     .join('');
@@ -2886,6 +2922,7 @@ document.addEventListener('click', (ev) => {
   }
   if (!el) return;
   const d = el.dataset;
+  if (d.word) return openWord(d.word);
   if (d.segment !== undefined) {
     const r = pathReading();
     if (r?.companion && d.lane && (d.lane === 'b') !== !!view.trackB) {

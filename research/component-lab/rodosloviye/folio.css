@@ -2505,9 +2505,12 @@ dialog.spread {
 .witnessRow {
   display: flex;
   gap: 8px;
-  align-items: baseline;
-  font: 13px/1.45 var(--serif);
-  padding: 2px 0;
+  align-items: center;
+  font: 14px/1.45 var(--serif);
+  text-align: left;
+  min-height: 46px;
+  padding: 5px 0;
+  width: 100%;
 }
 .witnessRow b {
   font: 600 11.5px var(--ui);
@@ -3343,3 +3346,27 @@ a.action.mapBridge {
   .paperGospel .paperRow { padding-block: 3px; grid-template-columns: 41% 1fr; }
   .paperGospel u { text-underline-offset: 3px; text-decoration-color: var(--gold); }
 }
+
+.witnessRow svg { margin-left:auto; color:var(--green) }
+.witnessRow + .witnessRow { border-top:1px solid var(--rule) }
+.wordStudy { max-width:38rem; margin:auto; font:14px/1.5 var(--ui); color:var(--ink) }
+.wordStudy blockquote { margin:12px 0 18px; font:clamp(17px, 4vw, 21px)/1.8 var(--serif); text-wrap:pretty }
+.wordStudy mark { background:color-mix(in srgb,var(--gold) 24%,transparent); color:inherit; border-bottom:2px solid var(--gold); font-weight:600 }
+.wordStudy dl, .wordStudy dd { margin:0 }
+.wordStudy dl div, .wordStudy nav { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:12px }
+.wordStudy dl div { border-top:1px solid var(--rule); min-height:44px }
+.wordStudy dt, .wordStudy small { color:var(--muted); font:12px/1.45 var(--ui) }
+.wordStudy dd, .wordStudy strong { font:600 16px/1.4 var(--serif); overflow-wrap:anywhere }
+.wordStudy button { min-height:44px; color:var(--green); text-align:left }
+.wordStudy dd button { font:inherit }
+.wordProgress { margin:20px auto 8px; color:var(--muted); font-size:12px }
+.wordStudy nav button { padding:9px; border:1px solid var(--rule); border-radius:10px; height:100% }
+.wordStudy nav button:last-child { text-align:right }
+.wordStudy nav small { display:block; margin-bottom:5px }
+.wordStudy summary { cursor:pointer; padding:16px 0; color:var(--green); font-weight:600 }
+.wordTable > * { display:grid; width:100%; align-items:center; grid-template-columns:62px 1fr 1fr; gap:6px; border-top:1px solid var(--rule); overflow-wrap:anywhere; font-size:13px }
+.wordTable > div { color:var(--muted); font-size:12px; padding:10px 0 }
+.wordTable strong { font-size:14px }
+.wordTable span { color:var(--ink) }
+.wordTable [aria-current] { background:color-mix(in srgb,var(--gold) 14%,transparent) }
+.wordStudy button:hover, .witnessRow:hover { text-decoration:underline }
