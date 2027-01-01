@@ -14,7 +14,7 @@ P = Path(__file__).resolve().parent
 ARENA = P.parent
 REPO = ARENA.parent
 MAIN_SHA = "432063d607300a99597cfe74584b48e1426ab8ce"
-CANTUS_SOURCE_SHA = "2cd0eaf93088774a0dfbb61fcf7d5aa93a9d1bad"
+CANTUS_SOURCE_SHA = "dd07d789f260a821395bed6269d00202f89444e6"
 ARTICLES = {
     "iustin": "IustinArticleBody.astro",
     "veni-emmanuel": "VeniArticleBody.astro",
