@@ -2,9 +2,7 @@
 /**
  * KodDaVinchiSectionCanon — Рефакторинг 6.0 shadow-breakout section.
  *
- * Promoted from legacy 08-sec-canon.html to hand-authored Astro,
- * preserving the legacy DOM/classes byte-for-byte in rendered shape (same
- * one-section-at-a-time pattern as SectionIntro / SectionPhenomenon).
+ * The chart uses one shared scale, with dates outside the plotted area.
  */
 ---
 <h2 id="sec-canon">Как на самом деле формировался канон</h2>
@@ -31,88 +29,84 @@
 <div class="ctw-body" role="region" aria-labelledby="canon-timeline-region-label" tabindex="0">
 <div class="ctw-track">
 <div class="ctw-axis-row">
-<div class="ctw-spacer"></div>
 <div class="ctw-axis">
-<span>30 г.</span><span>100</span><span>200</span><span>300</span><span>400 г.</span>
+<!-- Same domain as the bars: 30 CE + 400 years. -->
+<span style="left:0">30</span>
+<span style="left:17.5%">100</span>
+<span style="left:42.5%">200</span>
+<span style="left:67.5%">300</span>
+<span style="left:92.5%">400</span>
 </div>
 </div>
 <!-- Канонические Евангелия: 44–96 → left=3.5%, width=13% -->
 <div class="ctw-row">
 <div class="ctw-rlabel">Канонические Евангелия</div>
+<span class="ctw-date">44–96 г.</span>
 <div class="ctw-bwrap">
-<div class="ctw-bar" style="left:3.5%;width:13%;background:#2e7d32" title="Написаны ок. 44–96 г. н.э.">
-<span class="ctw-bin">44–96 г.
-</span></div>
+<div class="ctw-bar" style="left:3.5%;width:13%;background:#2e7d32" title="Написаны ок. 44–96 г. н.э."></div>
 </div>
 </div>
-<!-- Послания Павла: 50–65 → left=5%, width=3.75% — узкий, метка снаружи -->
+<!-- Послания Павла: 50–65 → left=5%, width=3.75% -->
 <div class="ctw-row">
 <div class="ctw-rlabel">Послания Павла</div>
+<span class="ctw-date">50–65 г.</span>
 <div class="ctw-bwrap">
-<div class="ctw-bar" style="left:5%;width:3.75%;background:#2e7d32" title="Написаны ок. 50–65 г. н.э."></div>
-<span class="ctw-bout" style="left:calc(5% + 3.75% + 6px)">50–65 г.
-</span></div>
+<div class="ctw-bar" style="left:5%;width:3.75%;background:#2e7d32" title="Написаны ок. 50–65 г. н.э."></div></div>
 </div>
 <!-- Евангелие от Фомы: II–IV вв (100–400) → left=17.5%, width=75% -->
 <div class="ctw-row">
 <div class="ctw-rlabel">Евангелие от Фомы</div>
+<span class="ctw-date">II–IV вв.</span>
 <div class="ctw-bwrap">
-<div class="ctw-bar" style="left:17.5%;width:75%;background:#c62828" title="II–IV вв. — гностический текст">
-<span class="ctw-bin">II–IV вв.
-</span></div>
+<div class="ctw-bar" style="left:17.5%;width:75%;background:#c62828" title="II–IV вв. — гностический текст"></div>
 </div>
 </div>
 <!-- Евангелие от Филиппа: III–IV вв (200–400) → left=42.5%, width=50% -->
 <div class="ctw-row">
 <div class="ctw-rlabel">Евангелие от Филиппа</div>
+<span class="ctw-date">III–IV вв.</span>
 <div class="ctw-bwrap">
-<div class="ctw-bar" style="left:42.5%;width:50%;background:#c62828" title="III–IV вв. — гностический текст">
-<span class="ctw-bin">III–IV вв.
-</span></div>
+<div class="ctw-bar" style="left:42.5%;width:50%;background:#c62828" title="III–IV вв. — гностический текст"></div>
 </div>
 </div>
-<!-- Мураториев фрагмент: ок. 170 → left=35%, width=5% — узкий, метка снаружи -->
+<!-- Мураториев фрагмент: ок. 170 → left=35%, width=5% -->
 <div class="ctw-row">
 <div class="ctw-rlabel">Мураториев фрагмент</div>
+<span class="ctw-date">ок. 170 г.</span>
 <div class="ctw-bwrap">
-<div class="ctw-bar" style="left:35%;width:5%;background:#1565c0" title="Ок. 170 г. — 22 из 27 книг НЗ"></div>
-<span class="ctw-bout" style="left:calc(35% + 5% + 6px)">ок. 170 г.
-</span></div>
+<div class="ctw-bar" style="left:35%;width:5%;background:#1565c0" title="Ок. 170 г. — 22 из 27 книг НЗ"></div></div>
 </div>
-<!-- Ириней Лионский: ок. 180 → left=37.5%, width=3.5% — узкий, метка снаружи -->
+<!-- Ириней Лионский: ок. 180 → left=37.5%, width=3.5% -->
 <div class="ctw-row">
 <div class="ctw-rlabel">Ириней Лионский</div>
+<span class="ctw-date">180 г.</span>
 <div class="ctw-bwrap">
-<div class="ctw-bar" style="left:37.5%;width:3.5%;background:#1565c0" title="Ок. 180 г. — четыре Евангелия закреплены"></div>
-<span class="ctw-bout" style="left:calc(37.5% + 3.5% + 6px)">180 г.
-</span></div>
+<div class="ctw-bar" style="left:37.5%;width:3.5%;background:#1565c0" title="Ок. 180 г. — четыре Евангелия закреплены"></div></div>
 </div>
 <!-- Первый Никейский собор: 325 → пин, отдельная строка с нужной высотой -->
 <div class="ctw-row ctw-pin-row">
 <div class="ctw-rlabel">Первый Никейский собор</div>
+<span class="ctw-date">325 г.</span>
 <div class="ctw-bwrap">
 <div class="ctw-pin ctw-pin--responsive" style="--ctw-pin-left:73.75%" title="325 г. — арианский спор, не канон">
 <div class="ctw-pin-line"></div>
-<div class="ctw-pin-yr">325</div>
+</div>
+</div>
 <div class="ctw-pin-lbl">Никея — НЕ обсуждала канон</div>
 </div>
-</div>
-</div>
-<!-- 39-е послание Афанасия: 367 → left=84.25%, width=1.5% — узкий, метка снаружи -->
+<!-- 39-е послание Афанасия: 367 → left=84.25%, width=1.5% -->
 <div class="ctw-row">
 <div class="ctw-rlabel">39-е послание Афанасия</div>
+<span class="ctw-date">367 г.</span>
 <div class="ctw-bwrap">
-<div class="ctw-bar" style="left:84.25%;width:1.5%;background:#1565c0" title="367 г. — первый полный список 27 книг"></div>
-<span class="ctw-bout ctw-bout--anchored ctw-bout--edge" style="--ctw-label-left:calc(84.25% + 1.5% + 6px)">367 г.
-</span></div>
+<div class="ctw-bar" style="left:84.25%;width:1.5%;background:#1565c0" title="367 г. — первый полный список 27 книг"></div></div>
 </div>
-<!-- Соборы в Гиппоне и Карфагене: 393–397 → left=90.75%, width=1% — узкий, метка снаружи -->
+<!-- Соборы в Гиппоне и Карфагене: 393–397 → left=90.75%, width=1% -->
 <div class="ctw-row">
 <div class="ctw-rlabel">Соборы в Гиппоне и Карфагене</div>
+<span class="ctw-date">393–397 г.</span>
 <div class="ctw-bwrap">
-<div class="ctw-bar" style="left:90.75%;width:1%;background:#1565c0" title="393–397 г. — подтверждение консенсуса"></div>
-<span class="ctw-bout ctw-bout--anchored ctw-bout--edge" style="--ctw-label-left:calc(90.75% + 1% + 6px)">393–397 г.
-</span></div>
+<div class="ctw-bar" style="left:90.75%;width:1%;background:#1565c0" title="393–397 г. — подтверждение консенсуса"></div></div>
 </div>
 </div>
 </div>
@@ -136,8 +130,7 @@
 <!-- КУМРАН И НАГ-ХАММАДИ -->
 
 <style>
-  /* WCAG 2.1.1: the canon timeline is a horizontally scrollable region with no
-     focusable descendants, so the scroll port itself owns the tab stop. */
+  /* Retain the labelled focusable region and its keyboard navigation. */
   .ctw-body:focus-visible {
     outline: 2px solid var(--color-accent, #8a5a2b);
     outline-offset: 3px;
@@ -147,62 +140,182 @@
     outline-color: var(--color-accent-strong, #e8b878);
   }
 
-  #canonTimeline .ctw-bout--anchored {
-    left: var(--ctw-label-left);
+  #canonTimeline.ctw {
+    padding: clamp(.85rem, 3.5vw, 1.5rem);
+    background-color: var(--color-surface-muted);
+    font-family: "Source Sans 3", system-ui, sans-serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    text-align: start;
+  }
+
+  #canonTimeline .ctw-title {
+    text-wrap: balance;
+    line-height: 1.25;
+    color: var(--color-text);
+  }
+
+  #canonTimeline .ctw-sub {
+    color: var(--color-text-muted);
+    font-size: .9rem;
+    line-height: 1.4;
+    font-style: normal;
+    text-wrap: pretty;
+  }
+
+  #canonTimeline .ctw-legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(46%, 10rem)), 1fr));
+    gap: .35rem .75rem;
+    margin-bottom: .75rem;
+  }
+
+  #canonTimeline .ctw-leg {
+    color: var(--color-text);
+    font-size: .8125rem;
+    line-height: 1.35;
+    gap: .5rem;
+  }
+
+  #canonTimeline .ctw-dot {
+    width: .5rem;
+    height: .5rem;
+  }
+
+  #canonTimeline .ctw-body {
+    container-type: inline-size;
+    overflow-x: auto;
+  }
+
+  #canonTimeline .ctw-track {
+    min-width: 0;
+  }
+
+  #canonTimeline .ctw-track .ctw-row,
+  #canonTimeline .ctw-axis-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: baseline;
+    gap: .35rem .65rem;
+    min-height: 0;
+    margin: 0;
+    padding: .5rem 0;
+    line-height: 1.28;
+  }
+
+  #canonTimeline .ctw-axis-row {
+    padding-top: 0;
+  }
+
+  #canonTimeline .ctw-axis {
+    display: block;
+    grid-column: 1 / -1;
+    position: relative;
+    height: 1.25em;
+    font-size: .75rem;
+    color: var(--color-text-muted);
+  }
+
+  #canonTimeline .ctw-axis span {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+
+  #canonTimeline .ctw-axis span:first-child {
+    transform: none;
+  }
+
+  #canonTimeline .ctw-row .ctw-rlabel {
+    padding: 0;
+    max-width: none;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    font-size: .875rem;
+    text-align: start;
+    color: var(--color-text);
+    line-height: inherit;
+  }
+
+  #canonTimeline .ctw-date {
+    font-size: .8125rem;
+    font-weight: 600;
+    color: var(--color-text);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  #canonTimeline .ctw-row .ctw-bwrap {
+    grid-column: 1 / -1;
+    align-self: center;
+    min-height: 0;
+    height: .45rem;
+    border-radius: .25rem;
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+
+  #canonTimeline .ctw-bar {
+    top: 0;
+    height: 100%;
+    min-width: 3px;
   }
 
   #canonTimeline .ctw-pin--responsive {
     left: var(--ctw-pin-left);
+    top: 50%;
+    transform: translate(-50%, -50%);
   }
 
-  :global(html[data-reader-theme="sepia"]) #canonTimeline .ctw-pin-yr,
-  :global(html[data-reader-theme="sepia"]) #canonTimeline .ctw-pin-lbl {
-    color: #7b4111;
+  #canonTimeline .ctw-pin-line {
+    width: 3px;
+    height: .9rem;
+    border-radius: 2px;
   }
 
-  @media (max-width: 640px) {
-    #canonTimeline .ctw-bout--edge {
-      left: auto;
-      right: 0;
+  :global(html.dark) #canonTimeline .ctw-pin-line {
+    background: #ffb74d;
+  }
+
+  #canonTimeline .ctw-track .ctw-row.ctw-pin-row .ctw-pin-lbl {
+    grid-column: 1 / -1;
+    white-space: normal;
+    text-align: start;
+    font-size: .8125rem;
+    color: var(--color-text-muted);
+  }
+
+  #canonTimeline .ctw-note {
+    padding: .7rem;
+    margin-top: .75rem;
+    font-size: .875rem;
+    line-height: 1.45;
+    color: var(--color-text);
+  }
+
+  #canonTimeline .ctw-note strong {
+    color: inherit;
+  }
+
+  #canonTimeline .ctw-warn-icon {
+    margin-top: .2em;
+  }
+
+  /* Use the actual available column, including when a side panel is open. */
+  @container (min-width: 31rem) {
+    #canonTimeline .ctw-track .ctw-row,
+    #canonTimeline .ctw-axis-row {
+      grid-template-columns: 32% minmax(0, 1fr) 4.5rem;
     }
 
-    #canonTimeline .ctw-pin-row {
-      min-height: 72px;
+    #canonTimeline .ctw-axis,
+    #canonTimeline .ctw-row .ctw-bwrap {
+      grid-column: 2;
+      grid-row: 1;
     }
 
-    #canonTimeline .ctw-pin-row .ctw-pin--responsive {
-      left: 0;
-      right: 0;
-      width: 100%;
-      height: 72px;
-      transform: none;
-      align-items: initial;
-    }
-
-    #canonTimeline .ctw-pin-row .ctw-pin--responsive .ctw-pin-line,
-    #canonTimeline .ctw-pin-row .ctw-pin--responsive .ctw-pin-yr {
-      position: absolute;
-      left: var(--ctw-pin-left);
-      transform: translateX(-50%);
-    }
-
-    #canonTimeline .ctw-pin-row .ctw-pin--responsive .ctw-pin-line {
-      top: 0;
-    }
-
-    #canonTimeline .ctw-pin-row .ctw-pin--responsive .ctw-pin-yr {
-      top: 20px;
-    }
-
-    #canonTimeline .ctw-pin-row .ctw-pin--responsive .ctw-pin-lbl {
-      position: absolute;
-      top: 34px;
-      left: 0;
-      right: 0;
-      max-width: 100%;
-      white-space: normal;
-      text-align: center;
-      overflow-wrap: anywhere;
+    #canonTimeline .ctw-date {
+      grid-column: 3;
+      grid-row: 1;
     }
   }
 </style>

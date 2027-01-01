@@ -165,3 +165,223 @@ html[data-reader-theme="sepia"] .article-body table thead th {
   pointer-events: auto;
   transition: none;
 }
+
+/* Keep punctuation inside the gap between adjacent items. At a line start
+   the gap is outside the byline. Never clip a focusable descendant. */
+.article-header .article-byline:has(> .article-byline__sep):not(:has(a, button, [tabindex])) {
+  gap: .4rem 1.125rem;
+  overflow: clip;
+  line-height: 1.45;
+}
+
+.article-header .article-byline:not(:has(a, button, [tabindex])) > .article-byline__sep {
+  display: none;
+}
+
+.article-header .article-byline:not(:has(a, button, [tabindex])) > .article-byline__sep + :is(span, time) {
+  position: relative;
+}
+
+.article-header .article-byline:not(:has(a, button, [tabindex])) > .article-byline__sep + :is(span, time)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -.5625rem;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .6;
+}
+
+.article-header .article-byline__duration {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  white-space: nowrap;
+}
+
+.article-header .article-byline__badge {
+  max-width: 100%;
+  border-radius: .6rem;
+  padding-block: .25rem;
+  text-wrap: balance;
+}
+
+/* Chronology: align years and markers to the first line of each event.
+   The native article has no dependency on legacy .tl-visible observers. */
+.article-body .timeline-anim > li:has(> .tl-year + .tl-dot + .tl-text) {
+  --year-width: 4.125rem;
+  --event-gap: .625rem;
+  --event-line: 1.375rem;
+  display: grid;
+  grid-template-columns: var(--year-width) .5rem minmax(0, 1fr);
+  gap: var(--event-gap);
+  align-items: start;
+  padding: 0 0 1rem;
+  margin: 0;
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.article-body .timeline-anim > li:not(:last-child):has(> .tl-year + .tl-dot + .tl-text)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--year-width) + var(--event-gap) + .25rem);
+  top: calc(var(--event-line) / 2);
+  width: 1px;
+  height: 100%;
+  background: var(--color-border);
+}
+
+.article-body .timeline-anim > li > .tl-dot {
+  align-self: start;
+  margin-block-start: calc((var(--event-line, 1.375rem) - .5rem) / 2);
+  width: .5rem;
+  height: .5rem;
+  border: 0;
+  opacity: 1;
+  transition: none;
+}
+
+.article-body .timeline-anim > li > :is(.tl-year, .tl-text) {
+  min-width: 0;
+  line-height: var(--event-line, 1.375rem);
+  font-size: .9375rem;
+  overflow-wrap: anywhere;
+}
+
+.article-body .timeline-anim > li > .tl-year {
+  font-size: .875rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Base the key/value layout on the space inside an individual card. */
+.article-body .compare-cards > .compare-card {
+  min-width: 0;
+}
+
+.article-body .compare-cards .compare-card__head {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .75rem;
+  line-height: 1.5;
+}
+
+.article-body .compare-cards .compare-card__row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .2rem .5rem;
+  padding-block: .625rem;
+  font-size: .875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.article-body .compare-cards .compare-card__key {
+  flex: 0 1 5rem;
+  font-size: .8125rem;
+  min-width: 0;
+  padding-top: 0;
+}
+
+.article-body .compare-cards .compare-card__detail {
+  display: block;
+  margin-top: .35rem;
+  font-size: .8125rem;
+  color: var(--color-text-muted);
+}
+
+.article-body .compare-cards .compare-card__val:has(> .compare-card__detail) > :is(.badge-no, .badge-yes) {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .8125rem;
+  line-height: 1.35;
+  padding: .2rem .45rem;
+  border-radius: .35rem;
+}
+
+.article-body .compare-cards :is(.badge-no, .badge-yes) svg {
+  flex: none;
+}
+
+.article-body .compare-cards .compare-card__val {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+/* Two three-row comparisons share their baselines. When stacked, each
+   card spans its own five tracks. Other card structures keep natural flow. */
+@supports (grid-template-rows: subgrid) {
+  .article-body .compare-cards > .compare-card:has(> .compare-card__body > .compare-card__row:nth-child(3):last-child) {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 5;
+    row-gap: 0;
+  }
+
+  .article-body .compare-cards > .compare-card > .compare-card__body:has(> .compare-card__row:nth-child(3):last-child) {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: 0;
+  }
+}
+
+.article-body .flip-grid > .flip-card:only-child {
+  grid-column: 1 / -1;
+}
+
+.article-body :is(.flip-card, .error-flip-card) p {
+  text-align: start;
+  text-wrap: pretty;
+}
+
+/* Reserve space for the taller face even before the native handler binds.
+   Static print and reduced-motion layouts must still show both faces. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .article-body :is(.flip-card, .error-flip-card) {
+    animation: none;
+    min-height: 0;
+  }
+
+  .article-body :is(.flip-card-inner, .error-flip-inner) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .article-body :is(.flip-card-front, .flip-card-back, .error-flip-front, .error-flip-back) {
+    position: relative;
+    grid-area: 1 / 1;
+    height: auto;
+    min-height: 0;
+    justify-content: flex-start;
+    padding: 1rem 1.125rem;
+    border-radius: .625rem;
+  }
+
+  .article-body :is(.flip-card-front, .flip-card-back) > div > :is(h3, h4),
+  .article-body :is(.error-flip-label, .error-flip-label-fact) {
+    padding-inline-end: 1.5rem;
+    font-size: .75rem;
+    letter-spacing: .07em;
+    line-height: 1.4;
+  }
+
+  .article-body :is(.flip-card, .error-flip-card)[data-gb-reversible-card-bound] :is(.flip-card-front, .flip-card-back, .error-flip-front, .error-flip-back)::after {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    inset-inline-end: 1.125rem;
+    width: 1.0625rem;
+    height: 1.0625rem;
+    background: var(--color-text-muted);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 5v5h-5M4 19v-5h5M5 9a7.5 7.5 0 0 1 13-2l2 3M4 14l2 3a7.5 7.5 0 0 0 13-2'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
