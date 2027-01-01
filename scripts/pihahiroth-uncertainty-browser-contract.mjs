@@ -181,12 +181,13 @@ async function inspectComparison(browser, base, profile) {
     await page.waitForTimeout(700);
     check(scope, 'no invented waypoint polyline', await page.locator('#me-waypoints > path, #me-waypoints > polyline').count() === 0);
     if (profile.mobile) {
-      check(scope,'separate header controls',await page.evaluate(()=>{
-        const back=document.querySelector('.me-back').getBoundingClientRect();
-        const field=document.querySelector('.me-search').getBoundingClientRect();
-        return back.right+4<=field.left && field.right+4<=document.querySelector('.me-theme-btn').getBoundingClientRect().left
-          && [...document.querySelectorAll('.me-story-chip')].every(button=>button.scrollWidth<=button.clientWidth+1);
-      }));
+      const header = await page.evaluate(()=>{
+        const bounds=selector=>document.querySelector(selector).getBoundingClientRect();
+        return {backGap:bounds('.me-search').left-bounds('.me-back').right,
+          themeGap:bounds('.me-theme-btn').left-bounds('.me-search').right,
+          overflow:[...document.querySelectorAll('.me-story-chip')].map(btn=>btn.scrollWidth-btn.clientWidth)};
+      });
+      check(scope,'separate header controls',header.backGap>=4&&header.themeGap>=4&&header.overflow.every(px=>px<=1),JSON.stringify(header));
     }
     const trigger = page.locator('.ph-open');
     const before = await page.locator('.me-canvas > svg').first().getAttribute('viewBox');
@@ -264,8 +265,28 @@ async function inspectComparison(browser, base, profile) {
     await page.evaluate(()=>document.activeElement.blur());
     await page.keyboard.press('Space');
     await page.waitForFunction(()=>new URL(location.href).searchParams.get('place')==='rameses');
-    await page.waitForFunction(()=>new URL(location.href).searchParams.get('place')==='pihahiroth');
+    await page.waitForFunction(()=>new URL(location.href).searchParams.get('place')==='pihahiroth',null,{timeout:15000});
     check(scope,'tour opens the non-point dossier',await page.locator('.me-panel--open .ph-copy').count()===1);
+    check(scope,'tour controls separated',await page.evaluate(()=>{
+      const bounds=el=>el.getBoundingClientRect();
+      const head=bounds(document.querySelector('.me-panel__head'));
+      const close=bounds(document.querySelector('.me-panel__close'));
+      const buttons=[...document.querySelectorAll('#me-tour-speed button')];
+      return buttons.length===3&&buttons.every(button=>{
+        const r=bounds(button);
+        return r.width>=44&&r.height>=44&&r.bottom<=head.top&&r.right<=close.left&&button.hasAttribute('aria-label');
+      });
+    }));
+    await close();
+    await page.waitForTimeout(2650);
+    check(scope,'Escape cancels the next automatic stop',
+      await page.locator('.me-panel--open').count()===0&&!new URL(page.url()).searchParams.has('place'));
+    await page.evaluate(()=>document.activeElement.blur());
+    await page.keyboard.press('Space');
+    await activate(page.locator('#me-tour-stop'));
+    await page.waitForTimeout(2650);
+    check(scope,'stop keeps the current place',new URL(page.url()).searchParams.get('place')==='rameses' &&
+      !await page.locator('#me-tour-bar').isVisible());
     check(scope,'no script errors',!errors.length,errors.join(' | '));
   } catch (error) {
     await page.screenshot({path:join(REPORTS,scope+'-failure.png')}).catch(()=>{});

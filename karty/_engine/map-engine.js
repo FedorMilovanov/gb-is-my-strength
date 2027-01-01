@@ -1067,8 +1067,13 @@ const MapEngine = (function() {
 .me-map[data-map-theme="light"] #me-scale-line{background:rgba(72,51,27,.56)!important}
 
 /* Tour */
-.me-tour-progress{position:absolute;top:0;left:0;right:0;height:2px;z-index:30;display:none}
-.me-tour-progress__fill{height:100%;background:linear-gradient(90deg,#e8c879,#e0813f,#e8c879);background-size:200% 100%;animation:meProgressFlow 1.5s linear infinite;transition:width .3s ease;width:0%;border-radius:0 2px 2px 0}
+.me-tour-progress{position:relative;flex:0 0 52px;height:52px;display:none;border-bottom:1px solid var(--me-border)}
+.me-tour-progress #me-tour-speed{display:flex;align-items:center;gap:4px;padding:3px 88px 3px 8px}
+.me-tour-progress button{min-width:44px;min-height:44px;padding:0 7px;font:600 16px system-ui;color:var(--me-text);border:1px solid var(--me-border);border-radius:9px;background:transparent;cursor:pointer}
+.me-tour-progress #me-tour-stop{font-size:13px;color:var(--me-accent)}
+.me-tour-step{font:500 12px system-ui;color:var(--me-muted);padding-inline-start:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-panel--open ~ .me-caption{display:none}
+.me-tour-progress__fill{height:2px;background:linear-gradient(90deg,#e8c879,#e0813f,#e8c879);background-size:200% 100%;animation:meProgressFlow 1.5s linear infinite;transition:width .3s ease;width:0%;border-radius:0 2px 2px 0}
 
 /* Share */
 .me-share-btn{position:absolute;top:10px;right:10px;z-index:15;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.5);color:#9aa2ae;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);transition:all .15s}
@@ -2080,7 +2085,7 @@ header.appendChild(shareBtn);
     panel.setAttribute('aria-label','Досье места');
     panel.setAttribute('aria-hidden','true');
     panel.setAttribute('inert','');
-    panel.innerHTML='<button class="me-panel__close" type="button" aria-label="Закрыть досье">×</button><button class="me-panel__scroll-top" type="button" aria-label="К началу досье" style="display:none;position:absolute;top:10px;right:44px;z-index:5;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#9aa2ae;font-size:14px;cursor:pointer;padding:3px 7px;line-height:1">↑</button><div class="me-panel__resize"></div><div class="me-tour-progress" id="me-tour-bar"><div class="me-tour-progress__fill"></div><div id="me-tour-speed" style="display:none;position:absolute;top:4px;right:8px;display:none;gap:4px"><button id="me-tour-faster" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:4px;color:#9aa2ae;font-size:10px;cursor:pointer;padding:1px 6px">▶▶</button><button id="me-tour-slower" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:4px;color:#9aa2ae;font-size:10px;cursor:pointer;padding:1px 6px">▶</button></div></div><div class="me-panel__head"></div><div class="me-tabs"></div><div class="me-content"></div><div class="me-nav"></div>';
+    panel.innerHTML='<button class="me-panel__close" type="button" aria-label="Закрыть досье">×</button><button class="me-panel__scroll-top" type="button" aria-label="К началу досье" style="display:none;position:absolute;top:10px;right:44px;z-index:5;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#9aa2ae;font-size:14px;cursor:pointer;padding:3px 7px;line-height:1">↑</button><div class="me-panel__resize"></div><div class="me-tour-progress" id="me-tour-bar"><div class="me-tour-progress__fill"></div><div id="me-tour-speed" role="group" aria-label="Автоматический тур"><button type="button" id="me-tour-stop" aria-label="Остановить тур">Стоп</button><button type="button" id="me-tour-slower" aria-label="Замедлить тур" title="Медленнее">−</button><button type="button" id="me-tour-faster" aria-label="Ускорить тур" title="Быстрее">+</button><span class="me-tour-step"></span></div></div><div class="me-panel__head"></div><div class="me-tabs"></div><div class="me-content"></div><div class="me-nav"></div>';
     // Scroll-to-top button logic
     const scrollTopBtn = panel.querySelector('.me-panel__scroll-top');
     const contentEl = panel.querySelector('.me-content');
@@ -3671,6 +3676,7 @@ container.appendChild(panel);
     }
 
     function close(reason = 'close', closeOptions = {}){
+      if(touring)stopTour();
       const closingPlaceId=activePlaceId;
       const restoreMarkerOnClose=panelRestoreMarkerOnClose;
       panelRestoreMarkerOnClose=false;
@@ -4006,10 +4012,8 @@ container.appendChild(panel);
     // ── Tour ──
     
     function startTour(){
-      touring=true;tourStepIdx=0;close();runTourStep();
-      // Show speed controls
-      const speedDiv = document.getElementById('me-tour-speed');
-      if (speedDiv) speedDiv.style.display = 'flex';
+      close();
+      touring=true;tourStepIdx=0;runTourStep();
     }
     // Adjust tour speed
     function adjTourSpeed(delta) {
@@ -4017,19 +4021,14 @@ container.appendChild(panel);
       showToast('Тур: ' + (cfg.tourDelay/1000).toFixed(1) + 'с', 1000);
     }
     function stopTour(){
-      touring=false;clearTimeout(tourTimer);
-      const speedDiv = document.getElementById('me-tour-speed');
-      if (speedDiv) speedDiv.style.display = 'none';
-      // Show pause indicator
-      const pauseEl = document.createElement('div');
-      pauseEl.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:31;padding:12px 24px;border-radius:12px;background:rgba(7,10,16,.85);border:1px solid rgba(232,200,121,.3);color:#e8c879;font-size:16px;backdrop-filter:blur(12px);pointer-events:none;opacity:0;transition:opacity .3s';
-      pauseEl.textContent = '⏸ Пауза';
-      container.appendChild(pauseEl);
-      requestAnimationFrame(() => { pauseEl.style.opacity = '1'; });
-      _tm(() => { pauseEl.style.opacity = '0'; _tm(() => pauseEl.remove(), 400); }, 1500);
-    hideCaption();
-    const bar=document.getElementById('me-tour-bar');
-    if(bar){bar.style.display='none';bar.querySelector('.me-tour-progress__fill').style.width='0%';}
+      touring=false;
+      clearTimeout(tourTimer);
+      tourTimer=null;
+      hideCaption();
+      const bar=panel.querySelector('#me-tour-bar');
+      if(bar.contains(document.activeElement))focusSpecialTarget(panel.querySelector('.me-panel__close'));
+      bar.style.display='none';
+      bar.querySelector('.me-tour-progress__fill').style.width='0%';
     }
     function runTourStep(){
       if(!touring)return;
@@ -4038,7 +4037,7 @@ container.appendChild(panel);
       if(tourStepIdx>=stageIds.length){stopTour();return;}
       const sid=stageIds[tourStepIdx];
       const place=firstPlaceForStage(sid);
-      if(place)open(place.id);
+      if(place)open(place.id,true);
       showCaption(route.stages?.[sid], tourStepIdx, stageIds);
       // Elastic animation follows authored stage identity, not sequence index.
       const stageDot = stagesBar.querySelector(`.me-stage-dot[data-stage="${sid}"]`);
@@ -4049,13 +4048,12 @@ container.appendChild(panel);
       }
       tourStepIdx++;
       const pct=Math.round((tourStepIdx/stageIds.length)*100);
-      const bar=document.getElementById('me-tour-bar');
-      if(bar){bar.style.display='block';bar.querySelector('.me-tour-progress__fill').style.width=pct+'%';}
+      const bar=panel.querySelector('#me-tour-bar');
+      bar.style.display='block';
+      bar.querySelector('.me-tour-progress__fill').style.width=pct+'%';
+      bar.querySelector('.me-tour-step').textContent=tourStepIdx+' / '+stageIds.length;
       tourTimer=_tm(runTourStep,cfg.tourDelay);
-      // Pre-fly to next stage's first place for smoother transition
-      const nextSid=stageIds[tourStepIdx];
-      const nextPlace=firstPlaceForStage(nextSid);
-      if(place?.renderSinglePoint!==false&&hasRenderablePoint(nextPlace))flyTo(nextPlace.x,nextPlace.y,Math.min(view.w,800),1200);
+      // Keep the camera on the stop being read. The next open owns its flight.
     }
 
     
@@ -4316,13 +4314,13 @@ container.appendChild(panel);
       return count;
     }
 
-    // Tour speed buttons
-    _tm(() => {
-      const fasterBtn = document.getElementById('me-tour-faster');
-      const slowerBtn = document.getElementById('me-tour-slower');
-      if (fasterBtn) _on(fasterBtn, 'click', (e) => { e.stopPropagation(); adjTourSpeed(-500); });
-      if (slowerBtn) _on(slowerBtn, 'click', (e) => { e.stopPropagation(); adjTourSpeed(500); });
-    }, 100);
+    _on(panel.querySelector('#me-tour-faster'),'click',()=>adjTourSpeed(-500));
+    _on(panel.querySelector('#me-tour-slower'),'click',()=>adjTourSpeed(500));
+    _on(panel.querySelector('#me-tour-stop'),'click',stopTour);
+    // Reading, following a link or choosing a version takes over from autoplay.
+    _on(panel,'click',event=>{
+      if(touring&&!event.target.closest('#me-tour-speed'))stopTour();
+    },true);
 
     function isEditableShortcutTarget(target){
       if(!target||typeof target.closest!=='function')return false;
@@ -4588,7 +4586,12 @@ container.appendChild(panel);
       } catch(e) {}
     }
     const origOpen = open;
-    open = function(id) { origOpen(id); saveState(); return (route.places||[]).find(p => p.id === id); };
+    open = function(id, tourStep=false) {
+      if(touring && !tourStep)stopTour();
+      origOpen(id);
+      saveState();
+      return (route.places||[]).find(p => p.id === id);
+    };
     if(initialPlaceId){
       // A shared link must not open a stale panel above a failed base.
       const showInitial=()=>_tm(()=>open(initialPlaceId),200);
