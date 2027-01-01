@@ -1,0 +1,188 @@
+"""Detailed Canaan land plates. Height colour and projection are shared with Samaria.
+Render over the original W13 water. The shoreline is the full GSHHG land/lake mask.
+Run: python canaan.py CACHE EMPTY_OUTPUT [--plate galilee|judea|negev]
+"""
+import argparse
+import hashlib
+import io
+import json
+import math
+import urllib.request
+import tempfile
+from zipfile import ZipFile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from samaria import shape_for, blur, heights, light_field, render, digest, tile_xy
+
+# Overlap in latitude exceeds both 240-sample feather bands combined.
+PLATES = {
+    'galilee': (34.87, 33.34, 36.03, 32.43),
+    'judea': (34.64, 32.05, 35.87, 31.25),
+    'negev': (34.36, 31.40, 35.74, 30.50),
+}
+LOCK = Path(__file__).with_name('canaan-tiles.json')
+WHEEL = ('https://files.pythonhosted.org/packages/2b/b0/'
+         'b33ae36283180fea2baaeb19ef963685c0b01bb48a0a2350f7b72b0a6a36/'
+         'basemap_data_hires-2.0.0-py3-none-any.whl')
+ARCHIVE_SHA = 'd38c431e9ab348bfda72bc8cfef6b45814c1e5cec69f4aff0754ebb10fedcf43'
+SHORES = {
+    'gshhs_f.dat': 'ad4e7edd7ff820ccb5feee4ffeb66e781fbfacac002c3eafe12a605270585e45',
+    'gshhsmeta_f.dat': '6bc0e4a9c02b8df51fe67077740cfae5493ddfb0a1a285c6d55237b82c4c500e',
+}
+
+
+def tile_names(bounds):
+    w,n,e,s = bounds
+    x,y = tile_xy(w,n)
+    r,b = tile_xy(e,s)
+    return {f'12-{i}-{j}.png' for i in range(int(x),int(r)+1) for j in range(int(y),int(b)+1)}
+
+
+def coast_data(cache):
+    cache.mkdir(parents=True, exist_ok=True)
+    if not all((cache/name).exists() for name in SHORES):
+        with urllib.request.urlopen(WHEEL, timeout=160) as source:
+            data = source.read()
+        if digest(data) != ARCHIVE_SHA:
+            raise ValueError('Unexpected Basemap archive')
+        with ZipFile(io.BytesIO(data)) as archive:
+            for name in SHORES:
+                entry, = [key for key in archive.namelist() if key.endswith('/'+name)]
+                (cache/name).write_bytes(archive.read(entry))
+    for name,checksum in SHORES.items():
+        with (cache/name).open('rb') as stream:
+            if hashlib.file_digest(stream,'sha256').hexdigest() != checksum:
+                raise ValueError('Incorrect shoreline data: '+name)
+
+
+def clip(poly, axis, edge, sign):
+    # Sutherland-Hodgman. Keep distant continents out of the scan converter.
+    if len(poly)<3:
+        return poly
+    inside = (poly[:,axis]-edge)*sign >= 0
+    if not inside.any() or inside.all():
+        return poly[inside]
+    prev = np.roll(inside,1)
+    changes, = np.nonzero(inside!=prev)
+    p = poly[changes-1].astype(float)
+    q = poly[changes].astype(float)
+    points = p + (q-p)*((edge-p[:,axis])/(q[:,axis]-p[:,axis]))[:,None]
+    keep, = np.nonzero(inside)
+    return np.insert(poly[keep], np.searchsorted(keep, changes), points, axis=0)
+
+
+def land_mask(cache, bounds, shape):
+    w,n,e,s = bounds
+    h,width = shape
+    image = Image.new('L',(2*width,2*h))
+    draw = ImageDraw.Draw(image)
+    with (cache/'gshhs_f.dat').open('rb') as stream, (cache/'gshhsmeta_f.dat').open() as meta:
+        for row in meta:
+            level,_,_,bottom,top,start,size,_ = row.split()
+            if float(top)<s or float(bottom)>n:
+                continue
+            stream.seek(int(start))
+            poly=np.frombuffer(stream.read(int(size)),dtype='<f4').reshape(-1,2)
+            if poly[:,0].max()<w or poly[:,0].min()>e:
+                continue
+            for axis,edge,sign in [(1,s-.01,1),(1,n+.01,-1),(0,w-.01,1),(0,e+.01,-1)]:
+                poly=clip(poly,axis,edge,sign)
+            if len(poly)>2:
+                xx=(poly[:,0].astype(float)-w)*2*width/(e-w)
+                yy=(n-poly[:,1].astype(float))*2*h/(n-s)
+                draw.polygon(np.column_stack((xx,yy)).flatten().tolist(),fill=255 if int(level)%2 else 0)
+    return np.asarray(image.resize((width,h),Image.Resampling.LANCZOS))
+
+
+def validate(bounds,z,land):
+    # Test both sides of the waterline and below-sea-level land in the rift.
+    w,n,e,s=bounds
+    samples=[(35.58,32.81,False),(35.49,32.80,True),(35.68,32.82,True),
+             (35.50,31.54,False),(35.46,31.20,False),(35.30,31.52,True),
+             (35.58,31.86,True),(35.10,31.53,True),(34.79,31.25,True),
+             (34.77,31.10,True),(34.52,31.64,False),(35.65,31.27,True)]
+    for x,y,dry in samples:
+        if w<x<e and s<y<n:
+            j=math.floor((x-w)*land.shape[1]/(e-w))
+            i=math.floor((n-y)*land.shape[0]/(n-s))
+            assert bool(land[i,j]>127)==dry, (x,y,int(land[i,j]))
+            if (x,y)==(35.58,31.86):
+                assert z[i,j]<0
+    if land.max()!=255 or land.min()!=0:
+        raise ValueError('Expected water and land')
+
+
+def make(name,cache,dest):
+    bounds=PLATES[name]
+    h,w=shape_for(bounds)
+    land=land_mask(cache,bounds,(h,w))
+    z=heights(cache,bounds,LOCK,land)
+    validate(bounds,z,land)
+    print(name,w,h,round(float(z.min()),2),round(float(z.max()),2),flush=True)
+    # Process bands with a halo wider than the largest Gaussian kernel.
+    # This avoids keeping an entire stack of high resolution arrays in memory.
+    spool=tempfile.TemporaryFile()
+    x=np.arange(w)
+    margin=np.minimum(x,w-x-1)
+    for begin in range(0,h,192):
+        end=min(h,begin+192)
+        lo,hi=max(0,begin-192),min(h,end+192)
+        take=slice(begin-lo,end-lo)
+        fields=np.empty((3,end-begin,w),dtype='f')
+        for start in range(0,w,704):
+            finish=min(w,start+704)
+            cols=slice(max(0,start-192),min(w,finish+192))
+            for k,field in enumerate(light_field(z,bounds,slice(lo,hi),cols)):
+                fields[k,:,start:finish]=field[take,start-cols.start:finish-cols.start]
+            del field
+        y=np.arange(begin,end)[:,None]
+        fade=np.minimum(margin,np.minimum(y,h-y-1)).astype('f')
+        fade=np.clip(fade/240,0,1)
+        fade *= fade*(3-2*fade)
+        # Reuse the water and coastal colour of the underlying atlas at the
+        # exact same coordinates. Negative dry land is never treated as water.
+        surface=land[lo:hi].astype('f')/255
+        cover=surface[take]*np.clip(2*blur(surface,5)[take]-.81,0,1)
+        alpha=np.rint(255*fade*cover).astype('uint8')
+        assert not np.any(alpha[land[begin:end]==0])
+        np.save(spool,fields,allow_pickle=False)
+        np.save(spool,alpha,allow_pickle=False)
+        del fields,alpha
+    del z,land,surface,cover,fade
+    files={}
+    for i in [7,5,0,1,2,3,4,6]:
+        image=Image.new('RGBA',(w,h))
+        spool.seek(0)
+        for lo in range(0,h,192):
+            fields=np.load(spool,allow_pickle=False)
+            alpha=np.load(spool,allow_pickle=False)
+            image.paste(render(i,*fields,alpha),(0,lo))
+            del fields,alpha
+        out=io.BytesIO()
+        image.save(out,format='WEBP',quality=89,method=5)
+        image.close()
+        data=out.getvalue()
+        checksum=digest(data)
+        key=f'{name}{i}-{checksum[:16]}.webp'
+        (dest/key).write_bytes(data)
+        files[key]=checksum
+        print(key,len(data),flush=True)
+    spool.close()
+    (dest/(name+'.json')).write_text(json.dumps(files,indent=2,sort_keys=True)+'\n',encoding='utf8')
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('cache',type=Path)
+    parser.add_argument('dest',type=Path)
+    parser.add_argument('--plate',choices=PLATES)
+    args=parser.parse_args()
+    if args.dest.exists() and any(args.dest.iterdir()):
+        raise ValueError('Use an empty output directory')
+    args.dest.mkdir(parents=True,exist_ok=True)
+    coast_data(args.cache)
+    for key in ([args.plate] if args.plate else PLATES):
+        make(key,args.cache,args.dest)

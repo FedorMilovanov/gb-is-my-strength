@@ -8,22 +8,62 @@
 'use strict';
 
 (() => {
-// The plate is cartographic data in W13's cylindrical projection. Only the
-// existing MapEngine camera moves it. The outer two levels stay underneath.
-const samaria = {
-  bounds: [34.96,32.58,35.92,31.90], // west, north, east, south
-  size: [2796,2361],
-  images: [
-    '/karty/avraam/atlas-w13/samaria0-86d314b9cc6bb4f0.webp',
-    '/karty/avraam/atlas-w13/samaria1-29b530e450e664d6.webp',
-    '/karty/avraam/atlas-w13/samaria2-79b446ca55408f7f.webp',
-    '/karty/avraam/atlas-w13/samaria3-ee72383d515bc191.webp',
-    '/karty/avraam/atlas-w13/samaria4-0ac16fafcf792fea.webp',
-    '/karty/avraam/atlas-w13/samaria5-1860f84f51ab3f84.webp',
-    '/karty/avraam/atlas-w13/samaria6-20d68ac0cf223922.webp',
-    '/karty/avraam/atlas-w13/samaria7-0e2d9f9104d67e42.webp'
-  ]
-}
+// Bounds are west, north, east, south in W13's cylindrical projection.
+// The same MapEngine camera moves all levels, with the original atlas below.
+const terrainPlates=[
+  {
+    id:'samaria',bounds:[34.96,32.58,35.92,31.9],size:[2796,2361],
+    images:[
+      '/karty/avraam/atlas-w13/samaria0-86d314b9cc6bb4f0.webp',
+      '/karty/avraam/atlas-w13/samaria1-29b530e450e664d6.webp',
+      '/karty/avraam/atlas-w13/samaria2-79b446ca55408f7f.webp',
+      '/karty/avraam/atlas-w13/samaria3-ee72383d515bc191.webp',
+      '/karty/avraam/atlas-w13/samaria4-0ac16fafcf792fea.webp',
+      '/karty/avraam/atlas-w13/samaria5-1860f84f51ab3f84.webp',
+      '/karty/avraam/atlas-w13/samaria6-20d68ac0cf223922.webp',
+      '/karty/avraam/atlas-w13/samaria7-0e2d9f9104d67e42.webp'
+    ]
+  },
+  {
+    id:'galilee',bounds:[34.87,33.34,36.03,32.43],size:[3379,3161],
+    images:[
+      '/karty/avraam/atlas-w13/galilee0-1ba0ee660f98a8e6.webp',
+      '/karty/avraam/atlas-w13/galilee1-82a85f605d74fd2b.webp',
+      '/karty/avraam/atlas-w13/galilee2-a340254f00aaf96a.webp',
+      '/karty/avraam/atlas-w13/galilee3-88b832dbf020ba57.webp',
+      '/karty/avraam/atlas-w13/galilee4-129f1eb96c293bbc.webp',
+      '/karty/avraam/atlas-w13/galilee5-38b933d3f7cbd893.webp',
+      '/karty/avraam/atlas-w13/galilee6-ba5b3c94f6ff969f.webp',
+      '/karty/avraam/atlas-w13/galilee7-fa89008dd834d3f7.webp'
+    ]
+  },
+  {
+    id:'judea',bounds:[34.64,32.05,35.87,31.25],size:[3583,2779],
+    images:[
+      '/karty/avraam/atlas-w13/judea0-2fb9aaddd57d2eca.webp',
+      '/karty/avraam/atlas-w13/judea1-89254f9c73fc9aca.webp',
+      '/karty/avraam/atlas-w13/judea2-3bd19cdda0fa53d6.webp',
+      '/karty/avraam/atlas-w13/judea3-2245accb0bacde03.webp',
+      '/karty/avraam/atlas-w13/judea4-db0f8c29648d23f3.webp',
+      '/karty/avraam/atlas-w13/judea5-72ffbf1c90506815.webp',
+      '/karty/avraam/atlas-w13/judea6-2c15db1c07f727f1.webp',
+      '/karty/avraam/atlas-w13/judea7-aad66b7d62d817fa.webp'
+    ]
+  },
+  {
+    id:'negev',bounds:[34.36,31.4,35.74,30.5],size:[4020,3126],
+    images:[
+      '/karty/avraam/atlas-w13/negev0-e9432302c8646764.webp',
+      '/karty/avraam/atlas-w13/negev1-b6b25baeeec3cd5c.webp',
+      '/karty/avraam/atlas-w13/negev2-3cc67d5c5e949c1f.webp',
+      '/karty/avraam/atlas-w13/negev3-3505de5dec9ff10c.webp',
+      '/karty/avraam/atlas-w13/negev4-6b1984bd31e90a1a.webp',
+      '/karty/avraam/atlas-w13/negev5-510f169e6d3eea12.webp',
+      '/karty/avraam/atlas-w13/negev6-26238313f903c42f.webp',
+      '/karty/avraam/atlas-w13/negev7-13cbf69ecdeb6c9f.webp'
+    ]
+  }
+]
 
 function project(lon,lat) {
   const scale=1900/23
@@ -32,7 +72,7 @@ function project(lon,lat) {
 
 async function loadPlate(url,width,height) {
   const image=new Image()
-  // Let the browser sample at the displayed size. Forcing a full 6.6 MP decode
+  // Let the browser sample at the displayed size. Forcing a full resolution decode
   // here can fail on memory-constrained devices even for a valid WebP.
   await new Promise((resolve,reject)=>{
     image.onload=resolve
@@ -51,21 +91,30 @@ async function verifyPair(study,index) {
   ])
 }
 
-function mountTerrain(main,study,plate) {
+function mountTerrain(main,study,plates) {
   const camera=main.querySelector('.me-canvas svg')
   const base=camera.querySelector('#me-base-geo')
   const overview=base.querySelector('#relief'),canaan=base.querySelector('#detailDem')
   if(!overview||!canaan||!base.querySelector('#modern-hydrography path'))
     throw Error('Неполная географическая основа Авраама')
-  const [west,north,east,south]=plate.bounds
-  const [left,top]=project(west,north),[right,bottom]=project(east,south)
-  const inset=document.createElementNS('http://www.w3.org/2000/svg','image')
-  // Attach between the Canaan plate and the shared rivers, never over labels.
-  for(const [key,value] of Object.entries({
-    id:'samariaDem',x:left,y:top,width:right-left,height:bottom-top,
-    preserveAspectRatio:'none','pointer-events':'none','aria-hidden':'true'
-  }))inset.setAttribute(key,value)
-  canaan.after(inset)
+  const svg=name=>document.createElementNS('http://www.w3.org/2000/svg',name)
+  // Composite first, then fade the result once, so overlaps don't brighten on zoom.
+  const group=svg('g')
+  group.setAttribute('data-terrain-plate','')
+  group.setAttribute('pointer-events','none')
+  group.setAttribute('aria-hidden','true')
+  canaan.after(group)
+  const sheets=plates.map(plate=>{
+    const [west,north,east,south]=plate.bounds
+    const [left,top]=project(west,north),[right,bottom]=project(east,south)
+    const image=svg('image')
+    for(const [key,value] of Object.entries({
+      id:plate.id+'Dem',x:left,y:top,width:right-left,height:bottom-top,
+      preserveAspectRatio:'none',visibility:'hidden'
+    }))image.setAttribute(key,value)
+    group.append(image)
+    return {plate,image,left,top,right,bottom,state:'idle',ticket:0}
+  })
   const status=document.createElement('div')
   status.id='terrainNotice'
   status.className='me-toast'
@@ -79,56 +128,69 @@ function mountTerrain(main,study,plate) {
     timeout=setTimeout(()=>status.classList.remove('me-toast--visible'),4400)
   }
 
-  let selected=-1, generation=0, requested=false
-  function clearInset() {
-    generation++
-    inset.onload=inset.onerror=null
-    inset.removeAttribute('href')
-    inset.setAttribute('visibility','hidden')
-    main.dataset.terrainDetail='base'
+  let selected=-1, visible=[]
+  function clear(sheet) {
+    sheet.ticket++
+    sheet.state='idle'
+    const {image}=sheet
+    image.onload=image.onerror=null
+    image.setAttribute('visibility','hidden')
+    image.removeAttribute('href')
+  }
+  function report() {
+    const state=visible.some(s=>s.state==='failed')?'unavailable':
+      visible.some(s=>s.state!=='ready')?'loading':visible[0]?.plate.id||'base'
+    if(main.dataset.terrainDetail!==state)main.dataset.terrainDetail=state
+  }
+  function request(sheet) {
+    const {plate,image}=sheet
+    const ticket=++sheet.ticket
+    sheet.state='pending'
+    const current=()=>ticket===sheet.ticket&&image.isConnected
+    function unavailable() {
+      if(!current())return
+      clear(sheet)
+      sheet.state='failed'
+      report()
+      notify('Часть подробного рельефа недоступна. Под ней сохранена основа Ханаана.')
+    }
+    loadPlate(plate.images[selected],...plate.size).then(loaded=>{
+      if(!current())return
+      image.onload=()=>{
+        if(!current())return
+        image.onload=image.onerror=null
+        image.setAttribute('visibility','visible')
+        sheet.state='ready'
+        report()
+      }
+      image.onerror=unavailable
+      image.setAttribute('href',loaded.src)
+    }).catch(unavailable)
   }
   function update() {
     const view=camera.viewBox.baseVal
     if(!view.width||!view.height||selected<0)return
-    const inside=view.x<right&&view.x+view.width>left&&view.y<bottom&&view.y+view.height>top
     const density=Math.min(camera.clientWidth/view.width,camera.clientHeight/view.height)
-    // Blend in as the display approaches the sampling limit of the Canaan plate.
     const zoom=density*Math.min(2,window.devicePixelRatio||1)
-    const opacity=inside?Math.min(1,Math.max(0,(zoom-2.8)/2.4)):0
-    if(!opacity) {
-      if(requested)clearInset()
-      requested=false
-      return
+    const opacity=Math.min(1,Math.max(0,(zoom-2.8)/2.4))
+    group.setAttribute('opacity',opacity*opacity*(3-2*opacity))
+    const cx=view.x+view.width/2,cy=view.y+view.height/2
+    visible=[]
+    for(const s of sheets) {
+      const w=Math.min(s.right,view.x+view.width)-Math.max(s.left,view.x)
+      const h=Math.min(s.bottom,view.y+view.height)-Math.max(s.top,view.y)
+      if(opacity>0&&w>0&&h>0) {
+        s.distance=Math.hypot(cx-(s.left+s.right)/2,cy-(s.top+s.bottom)/2)
+        visible.push(s)
+      } else if(s.state!=='idle')clear(s)
     }
-    inset.setAttribute('opacity',opacity*opacity*(3-2*opacity))
-    if(requested)return
-    requested=true
-    main.dataset.terrainDetail='loading'
-    const ticket=++generation
-    const url=plate.images[selected]
-    function unavailable() {
-      if(ticket!==generation||!inset.isConnected)return
-      clearInset()
-      main.dataset.terrainDetail='unavailable'
-      notify('Подробный рельеф недоступен. Показана основа Ханаана.')
-    }
-    loadPlate(url,...plate.size).then(loaded=>{
-      if(ticket!==generation||!inset.isConnected)return
-      // Wait for this SVG element to load, including when a dialog hides the map.
-      inset.onload=()=>{
-        if(ticket!==generation||!inset.isConnected)return
-        inset.onload=inset.onerror=null
-        inset.setAttribute('visibility','visible')
-        main.dataset.terrainDetail='samaria'
-      }
-      inset.onerror=unavailable
-      inset.setAttribute('href',loaded.src)
-    }).catch(unavailable)
+    visible.sort((a,b)=>a.distance-b.distance)
+    for(const sheet of visible)if(sheet.state==='idle')request(sheet)
+    report()
   }
   function select(index) {
     if(selected!==index) {
-      clearInset()
-      requested=false
+      sheets.forEach(clear)
       selected=index
       overview.setAttribute('href',study.images[index])
       canaan.setAttribute('href',study.detail[index])
@@ -136,7 +198,7 @@ function mountTerrain(main,study,plate) {
     update()
   }
   function retry() {
-    if(main.dataset.terrainDetail==='unavailable')requested=false
+    for(const sheet of visible)if(sheet.state==='failed')clear(sheet)
     update()
   }
   new MutationObserver(update).observe(camera,{attributes:true,attributeFilter:['viewBox']})
@@ -145,7 +207,7 @@ function mountTerrain(main,study,plate) {
 }
 
 window.abrahamAtlasEdition = {
-  terrain: samaria,
+  terrain: terrainPlates,
   coordinateSpace: {
     status: 'active', mapId: 'avraam', family: 'ane-core-study', maps: ['avraam'],
     viewBox: '0 0 1900 1430', W0: 1900, H0: 1430, pad: {x: 0, y: 0},
@@ -188,7 +250,7 @@ function attachEdition(map, data, study) {
   map.applyMapTheme('light',false,false)
   const main=document.querySelector('#stage'),sites=document.querySelector('#sites'),area=document.querySelector('#area')
   const artwork=document.querySelector('#artwork')
-  const terrain=mountTerrain(main,study,samaria)
+  const terrain=mountTerrain(main,study,terrainPlates)
   let chosen=7,themeRequest=0,screenArt=null
   function art(i) {
     chosen=i
@@ -229,24 +291,32 @@ function attachEdition(map, data, study) {
   for(const p of data.places)sites.add(new Option(p.name,p.id))
   sites.onchange=()=>{if(sites.value==="versions")compare("ur",sites);else if(sites.value)map.open(sites.value);sites.selectedIndex=0}
   function closeDossier(){if(main.querySelector('.me-panel--open'))map.close()}
-  area.add(new Option('Сихем · Иордан','samaria'))
-  const focusFrame=[...project(35.435,32.21),72]
-  function focusSamaria() {
+  const areas=[
+    {key:'galilee',title:'Хиннереф',center:[35.565,32.805]},
+    {key:'samaria',title:'Сихем · Иордан',center:[35.435,32.21],stops:['shechem']},
+    {key:'judea',title:'Хеврон',center:[35.225,31.54],stops:['hebron']},
+    {key:'dead-sea',title:'Мёртвое море',center:[35.46,31.65]},
+    {key:'negev',title:'Беэр-Шева',center:[34.89,31.215],stops:['beersheba','negev']}
+  ]
+  for(const {title,key} of areas)area.add(new Option(title,key))
+  function focusRegion({center}) {
     terrain.retry()
-    map.flyTo(...focusFrame,matchMedia('(prefers-reduced-motion: reduce)').matches?0:450,{avoidControls:true})
+    map.flyTo(...project(...center),72,matchMedia('(prefers-reduced-motion: reduce)').matches?0:450,{avoidControls:true})
   }
   area.onchange=()=>{
-   // A local reading and its regional context are two views of the same stop.
-   if(main.dataset.travel==='shechem'&&(area.value==='samaria'||area.selectedIndex===2)){
+   const local=areas.find(view=>view.key===area.value)
+   // Change the scale of a stop without losing its visit number on a return journey.
+   const stop=main.dataset.travel
+   if(stop&&(local?.stops?.includes(stop)||area.selectedIndex===2&&areas.some(v=>v.stops?.includes(stop)))){
     closeDossier()
-    if(area.value==='samaria')focusSamaria()
-    else frameStop('shechem')
+    if(local)focusRegion(local)
+    else frameStop(stop)
     return
    }
    endJourney();leaveComparison()
    if(main.dataset.activeStory!=='main')map.setStory('main')
    else closeDossier()
-   if(area.value==='samaria')return focusSamaria()
+   if(local)return focusRegion(local)
    const [x,y,w,h]=[[950,715,1900,1430],[1280,694,1050,900],[680,937,396,334],[349,1110,630,435],[525,1130,440,390]][area.selectedIndex]
    map.flyTo(x,y,Math.max(w,h*main.clientWidth/main.clientHeight),450)
   }

@@ -4,6 +4,7 @@ import { readFile, mkdir } from 'node:fs/promises'
 import { resolve, extname, sep } from 'node:path'
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
+const { PNG } = createRequire(import.meta.url)('pngjs')
 const { chromium } = createRequire(import.meta.url)('playwright')
 const dist = resolve('dist')
 const out = resolve(process.argv[2] || 'reports/avraam-terrain')
@@ -35,7 +36,7 @@ async function open(width,height,broken=false) {
   page.on('pageerror',err=>errors.push(err.message))
   page.requested=[]
   page.on('request',req=>{
-    if(req.url().includes('/samaria'))page.requested.push(req.url().split('/').pop())
+    if(/\/(samaria|galilee|judea|negev)\d-/.test(req.url()))page.requested.push(req.url().split('/').pop())
   })
   if(broken)await page.route('**/*',route=>{
     const url=route.request().url()
@@ -49,19 +50,19 @@ async function open(width,height,broken=false) {
 const status=(page,state)=>page.waitForFunction(s=>document.querySelector('#stage').dataset.terrainDetail===s,state)
 const theme=(page,index)=>page.waitForFunction(i=>document.body.dataset.art==='ABCDEFGH'[i],index)
 const view=page=>page.locator('.me-canvas svg').first().getAttribute('viewBox')
-const select=async(page,index)=>{
+const select=async(page,index,plate='samaria')=>{
   await page.selectOption('#artwork',{index})
   await theme(page,index)
-  await status(page,'samaria')
-  const src=await page.locator('#samariaDem').getAttribute('href')
-  assert(src.includes('/samaria'+index+'-'),src)
+  await status(page,plate)
+  const src=await page.locator('#'+plate+'Dem').getAttribute('href')
+  assert(src.includes('/'+plate+index+'-'),src)
 }
-async function witness(page,width,index) {
-  await select(page,index)
-  const stage=page.locator('#stage'),layer=page.locator('#samariaDem')
+async function witness(page,width,index,plate='samaria',region=plate) {
+  await select(page,index,plate)
+  const stage=page.locator('#stage'),layer=page.locator('#'+plate+'Dem')
   assert(await layer.isVisible())
   const box=await view(page)
-  const label=width+'-'+'ABCDEFGH'[index]
+  const label=(region==='samaria'?'':region+'-')+width+'-'+'ABCDEFGH'[index]
   const shot=part=>stage.screenshot({path:out+'/'+label+'-'+part+'.png',animations:'disabled'})
   const after=await shot('detail')
   // Only for the reference shot. Keep the two W13 rasters, water, projection and camera unchanged.
@@ -69,29 +70,20 @@ async function witness(page,width,index) {
   const before=await shot('base')
   await layer.evaluate(el=>el.style.removeProperty('display'))
   assert.equal(await view(page),box)
-  const diff=await page.evaluate(async images=>{
-    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
-    const frames=[]
-    for(const encoded of images){
-      const img=new Image()
-      img.src='data:image/png;base64,'+encoded
-      await img.decode()
-      canvas.width=img.width;canvas.height=img.height
-      ctx.drawImage(img,0,0)
-      frames.push(ctx.getImageData(0,0,img.width,img.height).data)
+  // Decode the two lossless screenshots outside the renderer. Decoding them
+  // as extra data URLs competes with the actual map for phone GPU memory.
+  const a=PNG.sync.read(before),b=PNG.sync.read(after)
+  assert.equal(a.width,b.width)
+  assert.equal(a.height,b.height)
+  let changed=0,all=0
+  for(let y=Math.ceil(.2*a.height);y<.8*a.height;y++){
+    for(let x=Math.ceil(.2*a.width);x<.8*a.width;x++){
+      const i=(y*a.width+x)*4
+      if(Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2])>12)changed++
+      all++
     }
-    const [a,b]=frames
-    let changed=0,all=0
-    // The central 60% of the viewport, away from the editor's edges.
-    for(let y=Math.ceil(.2*canvas.height);y<.8*canvas.height;y++){
-      for(let x=Math.ceil(.2*canvas.width);x<.8*canvas.width;x++){
-        const i=(y*canvas.width+x)*4
-        if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>12)changed++
-        all++
-      }
-    }
-    return changed/all
-  },[before,after].map(buf=>buf.toString('base64')))
+  }
+  const diff=changed/all
   assert(diff>.1,'Inset did not visibly change the terrain: '+label)
   console.log(label,box,'changed pixels in central crop',diff.toFixed(3))
 }
@@ -146,7 +138,7 @@ async function screen(width,height) {
     await status(p,'samaria')
     await p.locator('#museum').click()
     await p.getByText('Только география',{exact:true}).click()
-    await p.addStyleTag({content:'#stage .me-canvas svg> :not(#me-base-geo,defs,desc),#me-base-geo> :not(#relief,#detailDem,#samariaDem,#modern-hydrography),#stage>:not(.me-canvas),#stage:before,#stage:after{display:none!important}'})
+    await p.addStyleTag({content:'#stage .me-canvas svg> :not(#me-base-geo,defs,desc),#me-base-geo> :not(#relief,#detailDem,[data-terrain-plate],#modern-hydrography),#stage>:not(.me-canvas),#stage:before,#stage:after{display:none!important}'})
     await witness(p,width,7)
     await witness(p,width,5)
     if(width>600){
@@ -164,10 +156,58 @@ async function screen(width,height) {
       await status(p,'samaria')
       assert((await p.locator('#samariaDem').getAttribute('href')).includes('samaria1-'))
     }
+    for(const region of ['galilee','judea','dead-sea','negev']){
+      const plate=region==='dead-sea'?'judea':region
+      await p.selectOption('#area',region)
+      await status(p,plate)
+      await witness(p,width,7,plate,region)
+      await witness(p,width,5,plate,region)
+      if(width>600&&region===plate)for(const i of [0,1,2,3,4,6])await select(p,i,plate)
+    }
     await p.selectOption('#area',{index:0})
     await status(p,'base')
-    assert.equal(await p.locator('#samariaDem').getAttribute('href'),null)
+    assert.equal(await p.locator('[data-terrain-plate] image[href]').count(),0)
   } finally {await p.close()}
+}
+async function stops() {
+  const page=await open(320,568)
+  try {
+    const visits=new Map([[3,'samaria'],[9,'judea'],[12,'judea'],[16,'negev'],[18,'negev'],[19,'judea']])
+    for(let i=1;i<=19;i++){
+      await page.locator(i===1?'#begin':'#next').click()
+      if(!visits.has(i))continue
+      const plate=visits.get(i)
+      const ref=await page.locator('#stepRef').textContent()
+      const region=await view(page)
+      assert(ref.startsWith(i+' / 19'))
+      await page.selectOption('#area',plate)
+      await status(page,plate)
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+      assert.equal(await page.locator('#stepRef').textContent(),ref)
+      const pin=await page.locator('[data-stop] .me-marker-dot').boundingBox()
+      const frame=await page.locator('#stage').boundingBox()
+      const x=pin.x+pin.width/2,y=pin.y+pin.height/2
+      assert(x>frame.x&&x<frame.x+frame.width&&y>frame.y&&y<frame.y+frame.height,'Marker at step '+i)
+      const fragments=await page.evaluate(()=>{
+        const frame=document.querySelector('#stage').getBoundingClientRect()
+        const bad=[]
+        for(const label of document.querySelectorAll('#me-markers .me-place-label')){
+          if(!label.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue
+          const box=label.getBoundingClientRect()
+          if(box.right<=frame.left||box.left>=frame.right||box.bottom<=frame.top||box.top>=frame.bottom)continue
+          if(box.left<frame.left-1||box.right>frame.right+1||box.top<frame.top-1||box.bottom>frame.bottom+1)
+            bad.push(label.textContent)
+        }
+        return bad
+      })
+      assert.deepEqual(fragments,[],'Cropped labels, step '+i+' '+fragments.join(', '))
+      await page.screenshot({path:out+'/320-step-'+i+'.png'})
+      await page.selectOption('#area',{index:2})
+      await page.waitForFunction(box=>document.querySelector('.me-canvas svg').getAttribute('viewBox')===box,region)
+      assert.equal(await page.locator('#stepRef').textContent(),ref)
+      console.log('Return to step',i,plate)
+    }
+  } finally {await page.close()}
 }
 async function recovery() {
   failures=['/samaria7-']
@@ -196,10 +236,11 @@ async function recovery() {
 }
 try {
   const mode=process.argv[3]||'all'
-  assert(['all','phone','wide','faults'].includes(mode))
+  assert(['all','phone','wide','faults','stops'].includes(mode))
   if(mode==='all'||mode==='phone')await screen(390,844)
   if(mode==='all'||mode==='wide')await screen(1440,900)
   if(mode==='all'||mode==='faults')await recovery()
+  if(mode==='all'||mode==='stops')await stops()
   assert.deepEqual(errors,[])
 } finally {
   await browser.close()

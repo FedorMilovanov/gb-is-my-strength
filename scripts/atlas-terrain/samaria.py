@@ -1,4 +1,4 @@
-"""Build the inland focus plate from pinned Terrarium heights in the W13 projection.
+"""Build the Samaria plate and provide the common W13 terrain projection, light and palettes.
 Uses the palettes and lighting of AuditRepo #759 relief.py and cedar.py.
 The input directory is a cache, the output directory must be empty.
 """
@@ -34,11 +34,18 @@ def tile_xy(lng, lat):
     return x, y
 
 
-def heights(cache):
+def shape_for(bounds):
+    west, north, east, south = bounds
+    w = round((tile_xy(east, south)[0]-tile_xy(west, north)[0])*256)
+    return round(w * (north-south)*V / ((east-west)*U)), w
+
+
+def heights(cache, bounds=(WEST, NORTH, EAST, SOUTH), lock=LOCK, land=None):
+    west, north, east, south = bounds
     cache.mkdir(parents=True, exist_ok=True)
-    hashes = json.loads(LOCK.read_bytes())
-    x0, y0 = tile_xy(WEST, NORTH)
-    x1, y1 = tile_xy(EAST, SOUTH)
+    hashes = json.loads(lock.read_bytes())
+    x0, y0 = tile_xy(west, north)
+    x1, y1 = tile_xy(east, south)
     cols, rows = range(int(x0), int(x1)+1), range(int(y0), int(y1)+1)
 
     def decode(pair):
@@ -67,40 +74,60 @@ def heights(cache):
             a = np.asarray(im, dtype='f')
         return a[:, :, 0]*256 + a[:, :, 1] + a[:, :, 2]/256 - 32768
 
-    with concurrent.futures.ThreadPoolExecutor(5) as pool:
-        vals = list(pool.map(decode, [(x, y) for y in rows for x in cols]))
-    grid = np.vstack([np.hstack(vals[i:i+len(cols)]) for i in range(0, len(vals), len(cols))])
-    del vals
-    w = round((x1-x0)*256)
-    h = round(w * (NORTH-SOUTH)*V / ((EAST-WEST)*U))
+    grid = np.empty((len(rows)*256, len(cols)*256), dtype='f')
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        for j, y in enumerate(rows):
+            for i, tile in enumerate(pool.map(decode, [(x, y) for x in cols])):
+                grid[j*256:(j+1)*256, i*256:(i+1)*256] = tile
+    h, w = shape_for(bounds)
     # Sample source and destination at pixel centres. Heights may be negative on dry land.
-    px, py = tile_xy(WEST + (np.arange(w)+.5)*(EAST-WEST)/w,
-                     NORTH - (np.arange(h)+.5)*(NORTH-SOUTH)/h)
+    px, py = tile_xy(west + (np.arange(w)+.5)*(east-west)/w,
+                     north - (np.arange(h)+.5)*(north-south)/h)
     xx = (px-cols.start)*256-.5
     yy = (py-rows.start)*256-.5
-    z = map_coordinates(grid, np.broadcast_arrays(yy[:, None], xx), order=1, cval=np.nan)
-    if not np.isfinite(z).all() or z.min() < -500 or z.max() > 1600:
-        raise ValueError('Missing or implausible elevation in Samaria')
+    z = np.empty((h, w), dtype='f')
+    for start in range(0, h, 256):
+        block = yy[start:start+256, None]
+        z[start:start+256] = map_coordinates(grid, np.broadcast_arrays(block, xx), order=1, cval=np.nan)
+    if land is not None and (z.min() < -500 or z.max() > 3100):
+        # Only invalid samples wholly inside masked water can be excluded.
+        # Reject any implausible value on dry ground, including the shoreline.
+        for i,j in zip(*np.where((z < -500) | (z > 3100))):
+            if land[i,j] != 0:
+                raise ValueError(f'Implausible land elevation at pixel {j},{i}')
+            # The neighbouring samples can be affected by the same spike.
+            patch = np.s_[max(i-3,0):i+4, max(j-3,0):j+4]
+            water = land[patch] == 0
+            values = z[patch]
+            values[water] = np.median(values[water])
+    if not np.isfinite(z).all() or z.min() < -500 or z.max() > 3100:
+        raise ValueError('Missing or implausible elevation in W13')
     return z
 
 
-# Only the palette intervals needed within this inland crop.
+# Elevation intervals in metres for the W13 palettes.
 PALETTES = [
-    [(-400,(169,173,136)),(0,(174,179,128)),(200,(204,191,136)),(570,(215,186,134)),(1000,(186,155,111)),(2000,(168,144,122))],
-    [(-400,(188,196,155)),(0,(207,209,163)),(170,(233,218,168)),(600,(238,211,162)),(1250,(218,183,141)),(2000,(208,171,139))],
+    [(-400,(169,173,136)),(0,(174,179,128)),(200,(204,191,136)),(570,(215,186,134)),(1000,(186,155,111)),(2000,(168,144,122)),(3200,(222,209,187))],
+    [(-400,(188,196,155)),(0,(207,209,163)),(170,(233,218,168)),(600,(238,211,162)),(1250,(218,183,141)),(2000,(208,171,139)),(3400,(248,233,208))],
     [(-400,(228,218,189)),(0,(246,234,201)),(700,(240,222,183)),(2200,(232,211,175))],
-    [(-440,(137,163,138)),(0,(178,194,149)),(110,(202,202,151)),(255,(230,211,162)),(610,(241,214,164)),(1000,(223,184,136)),(1650,(201,153,111))],
-    [(-440,(85,133,126)),(0,(126,163,145)),(200,(180,184,143)),(540,(213,190,141)),(1060,(219,159,99)),(1900,(184,122,89))],
+    [(-440,(137,163,138)),(0,(178,194,149)),(110,(202,202,151)),(255,(230,211,162)),(610,(241,214,164)),(1000,(223,184,136)),(1650,(201,153,111)),(2400,(192,148,121)),(3500,(241,225,199))],
+    [(-440,(85,133,126)),(0,(126,163,145)),(200,(180,184,143)),(540,(213,190,141)),(1060,(219,159,99)),(1900,(184,122,89)),(2800,(219,162,119))],
     [(-440,(89,148,132)),(0,(130,167,135)),(75,(174,190,139)),(210,(222,210,153)),(500,(246,218,162)),(800,(238,192,132)),(1350,(207,145,98)),(2050,(180,116,85))],
     [(-440,(25,74,79)),(0,(30,85,89)),(90,(58,94,96)),(250,(82,86,94)),(570,(114,88,83)),(950,(102,77,75)),(1550,(124,88,74)),(2450,(163,120,87))],
     [(-440,(36,57,65)),(0,(42,52,61)),(120,(47,55,64)),(500,(56,62,70)),(1150,(45,49,56)),(2200,(58,63,70))],
 ]
 
 
-def light_field(z):
+def light_field(z, bounds=(WEST, NORTH, EAST, SOUTH), rows=None, cols=None):
+    west, north, east, south = bounds
     h, w = z.shape
-    dy = (NORTH-SOUTH)*111195/h
-    dx = (EAST-WEST)*111195/w * np.cos(np.deg2rad(np.linspace(NORTH,SOUTH,h,dtype='f')[:,None]))
+    dy = (north-south)*111195/h
+    dx = (east-west)*111195/w * np.cos(np.deg2rad(np.linspace(north,south,h,dtype='f')[:,None]))
+    if rows is not None:
+        z, dx = z[rows], dx[rows]
+
+    if cols is not None:
+        z = z[:, cols]
 
     def shade(field, gain):
         y, x = np.gradient(field)
