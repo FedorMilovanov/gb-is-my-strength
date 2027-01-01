@@ -18,11 +18,11 @@ function filled() {
   for (const u of result.pages[0].units) {
     u.review = { kind: 'support', purpose: u.id, basis: 'b', limit: 'l', where: 'w' };
     for (const b of u.blocks) b.review = 'unit';
-    for (const ref of [...u.links, ...u.passages]) ref.review = { locator: 'a', use: 'b' };
+    for (const ref of [...u.links, ...u.passages]) ref.review = { locator: 'a', use: 'b', depth: 'direct' };
   }
   return result;
 }
-const study = { kind: 'argument', claim: 'x', context: 'c', reason: 'r', where: 'w',
+const study = { kind: 'argument', depth: 'medium', whyDepth: 'inference', claim: 'x', context: 'c', reason: 'r', where: 'w',
   limit: 'l', objection: 'o', reply: 'a', readings: [{ work: 'x', locator: 'y', argument: 'z' }] };
 
 test('multiple articles, prose before headings, nested lists, notes and inline Bible references', () => {
@@ -97,4 +97,54 @@ test('Bible buttons expose both the displayed reference and the actual target, w
   const a = checklist([x]);
   a.pages[0].units[0].links[0].label = 'исправлено';
   assert.match(missing([x], a).join(),/links 1 absent/);
+});
+
+test('verse lists and nested labels retain every local use without stealing the next book', () => {
+  const x = inventory('x','<article><p><a href="/j"><i>Ин.</i> 6:37, 39–40; 10:28</a>, 1 Ин. 2:2, 4:10 ' +
+    '<button data-ref="Псалом 79:9"><b>Пс.</b> 79:9, 16<span class="tooltip">контекст</span></button></p></article>');
+  const u = x.articles[0].units[0];
+  assert.deepEqual(u.passages.map(p => p.text), ['Ин. 6:37','39–40','10:28','1 Ин. 2:2','4:10','Пс. 79:9','16']);
+  assert.equal(u.passages[2].follows, 'Ин. 6:37');
+  assert.deepEqual(u.links.map(t => t.label), ['Ин. 6:37, 39–40; 10:28','Пс. 79:9, 16']);
+});
+const complex = () => ({ ...study, depth: 'hard', corpus: 'extensive', alternative: 'rival', decisive: 'syntax',
+  remaining: 'open', study: 'research §2', readings: Array.from({length:10}, (_,i) =>
+    ({ ...study.readings[0], workId: 'ref-' + i, work: 'book-' + i, position: i ? 'one' : 'two' })) });
+test('an inference cannot hide in a caption or borrow an argument from a different block', () => {
+  const n = filled(), u=n.pages[0].units[1], r=u.passages[0].review;
+  delete r.depth;
+  assert.match(missing(pages,n).join(),/missing passage depth/);
+  r.depth='medium'; r.argumentWhere='w';
+  assert.match(missing(pages,n).join(),/no matching/);
+  u.review=study;
+  assert.deepEqual(missing(pages,n),[]);
+  r.depth='hard';
+  assert.match(missing(pages,n).join(),/no matching/);
+  u.blocks[1].review=[complex()];
+  assert.match(missing(pages,n).join(),/duplicated/);
+  u.blocks[1].review[0].where='other';
+  assert.match(missing(pages,n).join(),/no matching/);
+  r.argumentWhere='other';
+  assert.deepEqual(missing(pages,n),[]);
+});
+test('a rich controversy needs independent IDs, rival reading, adjudication and limits', () => {
+  const n=filled(), u=n.pages[0].units[1], r=u.review=complex();
+  assert.deepEqual(missing(pages,n),[]);
+  r.readings[1].workId='  REF-0 ';
+  assert.match(missing(pages,n).join(),/fewer than 10/);
+  r.readings[1].workId='ref-1';
+  for(const key of ['alternative','decisive','remaining','study','whyDepth','corpus']){
+    const v=r[key];delete r[key];assert.ok(missing(pages,n).length);r[key]=v;
+  }
+  r.readings[1].position=' ';
+  assert.match(missing(pages,n).join(),/position/);
+});
+test('limited evidence requires a bounded claim, documented gaps and a search record', () => {
+  const n=filled(), u=n.pages[0].units[1], r=u.review=complex();
+  r.corpus='limited';r.readings.length=1;
+  assert.equal(missing(pages,n).length,3);
+  Object.assign(r,{searched:'catalogues',gap:'leaf unavailable',narrowed:'transcription only'});
+  assert.deepEqual(missing(pages,n),[]);
+  n.version=1;
+  assert.match(missing(pages,n).join(),/scan again/);
 });

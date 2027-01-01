@@ -28,7 +28,33 @@ function roots(n, result = []) {
 
 // A verse range is a lead for the reviewer, not a canonical Bible parser.
 // Unnumbered quotations, shortened references and prose still belong to the unit.
-const possibleVerse = /(?<![\p{L}\d])(?:[1-4]\s*)?[А-ЯЁ][а-яё]{0,20}\.?\s*\d{1,3}\s*:\s*\d{1,3}(?:\s*[-–—]\s*(?:\d{1,3}:)?\d{1,3})?/gu;
+const possibleVerse = /(?<![\p{L}\d])(?:[1-4]\s*)?[А-ЯЁ][а-яё]{0,20}\.?\s*\d{1,3}\s*:\s*\d{1,3}(?:\s*[-–—]\s*(?:\d{1,3}:)?\d{1,3})?(?!\d)/gu;
+// Keep each continuation independent. "Ин. 6:37, 39–40; 10:28" has three uses.
+// Bare numbers after a semicolon may be chapter numbers, so do not infer a verse.
+const nextVerse = /^\s*(?:,\s*|;\s*(?=\d{1,3}\s*:))(?![1-4]\s*[А-ЯЁ][а-яё]*\.?\s*\d+\s*:)((?:\d{1,3}\s*:\s*)?\d{1,3}(?:\s*[-–—]\s*(?:\d{1,3}:)?\d{1,3})?)(?!\d)/u;
+function verseLeads(text, block) {
+  const found = [];
+  for (const match of text.matchAll(possibleVerse)) {
+    const source = match[0];
+    found.push({ block, text: source });
+    let offset = match.index + source.length;
+    for (;;) {
+      const tail = nextVerse.exec(text.slice(offset));
+      if (!tail) break;
+      found.push({ block, text: tail[1], follows: source });
+      offset += tail[0].length;
+    }
+  }
+  return found;
+}
+function visibleLabel(n) {
+  if (ignored.has(n.tagName) || (attr(n, 'class') || '').split(/\s+/).includes('tooltip')) return '';
+  if (n.nodeName === '#text') return n.value;
+  if (n.tagName === 'br') return ' ';
+  if (n.tagName === 'img') return attr(n, 'alt') || '';
+  return children(n).map(visibleLabel).join('');
+}
+
 
 function collect(root, ordinal) {
   const units = [];
@@ -47,9 +73,7 @@ function collect(root, ordinal) {
     if (text || links.length) {
       const index = unit.blocks.push({ line, text });
       for (const link of links) unit.links.push({ block: index, ...link });
-      for (const match of text.matchAll(possibleVerse)) {
-        unit.passages.push({ block: index, text: match[0] });
-      }
+      unit.passages.push(...verseLeads(text, index));
     }
     buffer = '';
     links = [];
@@ -76,12 +100,12 @@ function collect(root, ordinal) {
       const target = attr(n, key);
       if (target === undefined) continue;
       line ??= n.sourceCodeLocation?.startLine;
-      const label = normalized(children(n).filter(c => c.nodeName === '#text').map(c => c.value).join(' '));
+      const label = normalized(children(n).map(visibleLabel).join(''));
       links.push({ kind: key, label, href: target, line: n.sourceCodeLocation?.startLine });
     }
     if (tag === 'a') {
       line ??= n.sourceCodeLocation?.startLine;
-      links.push({ href: attr(n, 'href') ?? '', line: n.sourceCodeLocation?.startLine });
+      links.push({ label: normalized(visibleLabel(n)), href: attr(n, 'href') ?? '', line: n.sourceCodeLocation?.startLine });
     }
     for (const c of children(n)) visit(c);
     if (note) flush();
@@ -111,7 +135,7 @@ export function checklist(pages) {
   if (!pages.length || new Set(pages.map(p => p.file)).size !== pages.length) {
     throw Error('Define each input file exactly once');
   }
-  return { version: 1, pages: pages.map(({ file, sha256, articles }) => ({
+  return { version: 2, pages: pages.map(({ file, sha256, articles }) => ({
     file, sha256,
     units: articles.flatMap(a => a.units.map(u => ({
       id: u.id, heading: u.heading, line: u.blocks[0]?.line,
@@ -129,7 +153,8 @@ export function checklist(pages) {
 export function missing(pages, notes) {
   const problems = [];
   const expected = checklist(pages);
-  if (notes?.version !== expected.version || !Array.isArray(notes.pages)) return ['Invalid review file'];
+  if (notes?.version !== expected.version) return ['Review schema changed. Run scan again and reconcile prior notes.'];
+  if (!Array.isArray(notes.pages)) return ['Invalid review file'];
   const seen = new Set();
   function requireFields(item, fields, path) {
     for (const name of fields) if (!present(item?.[name])) problems.push(path + ' missing ' + name);
@@ -155,6 +180,20 @@ export function missing(pages, notes) {
       if (!match(unit, item, path, ['id', 'heading', 'line'])) return;
       function evaluate(r, path) {
         if (r?.kind === 'argument') {
+          if (!['medium', 'hard'].includes(r.depth)) problems.push(path + ' missing argument depth');
+          requireFields(r, ['whyDepth'], path);
+          if (r.depth === 'hard') {
+            requireFields(r, ['alternative', 'decisive', 'remaining', 'study'], path);
+            if (r.corpus === 'limited') {
+              requireFields(r, ['searched', 'gap', 'narrowed'], path);
+            } else if (r.corpus !== 'extensive') problems.push(path + ' missing corpus scope');
+            const works = new Set();
+            if (Array.isArray(r.readings)) for (const item of r.readings) {
+              requireFields(item, ['workId', 'position'], path);
+              if (present(item?.workId)) works.add(item.workId.normalize('NFKC').trim().toLowerCase());
+            }
+            if (r.corpus === 'extensive' && works.size < 10) problems.push(path + ' fewer than 10 distinct work IDs');
+          }
           requireFields(r, ['claim', 'context', 'reason', 'limit', 'objection', 'reply', 'where'], path);
           if (!Array.isArray(r.readings) || !r.readings.length) problems.push(path + ' no readings');
           else for (const reading of r.readings) requireFields(reading, ['work', 'locator', 'argument'], path);
@@ -187,6 +226,22 @@ export function missing(pages, notes) {
           }
           if (key === 'links' && !present(source.href)) problems.push(which + ' empty target');
           requireFields(ref?.review, ['locator', 'use'], which);
+          if (key === 'passages') {
+            const depth = ref.review?.depth;
+            if (!['direct', 'medium', 'hard', 'false-positive'].includes(depth)) {
+              problems.push(which + ' missing passage depth');
+            } else if (depth === 'medium' || depth === 'hard') {
+              // Explicit block assessments supersede the section default.
+              const block = item.blocks?.[source.block - 1]?.review;
+              const resolved = block === 'unit' ? item.review : block;
+              const candidates = Array.isArray(resolved) ? resolved : [resolved];
+              if (!candidates.some(r => r?.kind === 'argument' &&
+                  (r.depth === depth || r.depth === 'hard') &&
+                  present(r.where) && r.where === ref.review?.argumentWhere)) {
+                problems.push(which + ' no matching argument in block');
+              }
+            }
+          }
         });
       }
     });
