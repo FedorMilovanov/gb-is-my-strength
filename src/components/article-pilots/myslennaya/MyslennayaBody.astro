@@ -1,16 +1,21 @@
 ---
+import covers from '../_shared/heart/heartArticleCovers.json';
 import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
+const cover = covers.myslennaya;
 ---
 
 <SeriesReaderChrome pageId="myslennaya" config={HARD_TEXTS_SERIES}>
 <main class="article-main" id="main-content" tabindex="-1">
 <article data-pagefind-body>
+<span data-pagefind-meta="image" hidden>{cover.image}</span>
 <span data-pagefind-meta="author" hidden>Автор-редактор: Фёдор Милованов</span>
 <span data-pagefind-meta="readTime" hidden>22</span>
 <span data-pagefind-meta="category" hidden>Богословие</span>
 <span data-pagefind-meta="scripture" hidden>Пс 1:2</span>
-<figure class="gbs2-hero gbs2-noimg" data-n="5" id="gbs2Hero"><figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Глава I · Диагноз сердца</figcaption></figure><header class="article-header article-header--no-border gbs2-head"><span aria-hidden="true" class="gbs2-kinetic gbs2-kinetic--compact">5</span>
+<figure class="gbs2-hero" data-n="5" id="gbs2Hero">
+<img src={cover.image} srcset={`${cover.thumb} 600w, ${cover.image} 1200w`} sizes="(max-width: 600px) 100vw, 900px" width="1200" height="630" alt={cover.alt} loading="eager" decoding="async" fetchpriority="high" />
+<figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Глава I · Диагноз сердца</figcaption></figure><header class="article-header article-header--no-border gbs2-head"><span aria-hidden="true" class="gbs2-kinetic gbs2-kinetic--compact">5</span>
 <h1>Мысленная жизнь сердца: поток мыслей и библейская медитация</h1>
 <section class="summary-card" aria-labelledby="summary-title-auto" data-speakable>
 <h2 id="summary-title-auto" class="summary-card__head">Коротко</h2>
@@ -110,8 +115,9 @@ import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/ha
 <p><strong>Еводия и Синтихия.</strong> <a href="https://bible.by/syn/57/2/">Флп. 2:1–11</a>, <a href="https://bible.by/syn/57/4/">Флп. 4:1–20</a>. Марк Киоун, <a href="https://www.thegospelcoalition.org/commentary/philippians/">толкование Послания к Филиппийцам</a>, разделы о 4:1–9 и 4:10–20. Джен Поллок Мишель, <a href="https://www.thegospelcoalition.org/article/think-these-things-true/">о первом слове в перечне Павла</a>, о связи истины, мудрости и поступков. Мы не знаем, в чём именно разошлись эти женщины.</p>
 <p><strong>Два глагола.</strong> Сопоставьте греческий текст <a href="https://biblehub.com/text/philippians/4-2.htm">Флп. 4:2</a>, <a href="https://biblehub.com/text/philippians/4-8.htm">4:8</a> и <a href="https://biblehub.com/text/philippians/4-10.htm">4:10</a>. Значения <a href="https://biblehub.com/greek/3049.htm">глагола, переведённого словом «помышляйте»</a>, приведены в словаре Тейера. Сравните с <a href="https://bible.by/syn/52/4/">Рим. 4:3</a>.</p>
 <p><strong>После проповеди.</strong> Джон Оуэн, <a href="https://ccel.org/ccel/owen/spirituallyminded/spirituallyminded.i.v.iii.html">«О благодати и обязанности помышлять о духовном»</a>, ч. I, гл. III, с. 282–283, сравнение с потоком после дождя и следующее за ним уточнение. Обещание нового завета и его исполнение см. в <a href="https://bible.by/syn/24/31/">Иер. 31:31–34</a>, <a href="https://bible.by/syn/42/22/">Лк. 22:20</a> и <a href="https://bible.by/syn/65/10/">Евр. 10:11–25</a>.</p>
+<p><strong>Обложка.</strong> Человек со светильником видит лишь несколько ступеней перед собой. Кто откроет ему то, что скрыто даже от него самого? С этой просьбой псалмопевец обращается к Богу (Пс. 138:23–24).</p>
 </section>
-<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../krajne-li-isporcheno-serdce/"><span class="gbs2-next-cover" style="background-image:url('../../images/og-krajne-isporcheno-600w.webp')"></span><span><span class="gbs2-next-eyebrow">К части I · ~{HARD_TEXTS_SERIES.pages['krajne'].readingProgressPartMin} мин</span><span class="gbs2-next-title">Крайне ли испорчено сердце верующего?</span><span class="gbs2-next-desc">Иеремия 17: исторический фон, два образа доверия и диагноз сердца, который нельзя выносить за скобки Евангелия.</span></span></a></nav></article>
+<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../krajne-li-isporcheno-serdce/"><span class="gbs2-next-cover" style={'background-image:url(' + HARD_TEXTS_SERIES.pages['krajne'].railCover + ')'}></span><span><span class="gbs2-next-eyebrow">К части I · ~{HARD_TEXTS_SERIES.pages['krajne'].readingProgressPartMin} мин</span><span class="gbs2-next-title">Крайне ли испорчено сердце верующего?</span><span class="gbs2-next-desc">Иеремия 17: исторический фон, два образа доверия и диагноз сердца, который нельзя выносить за скобки Евангелия.</span></span></a></nav></article>
 
 <section class="gb-accuracy-block" aria-label="Обратная связь">
 <div class="gb-accuracy-inner"><h2 class="gb-accuracy-title">Нашли неточность?</h2><p class="gb-accuracy-desc">Богословскую или техническую — напишите, исправим.</p><div class="gb-accuracy-actions"><a href="mailto:viktorcoy2012@gmail.com" class="gb-accuracy-btn gb-accuracy-btn--email" aria-label="Написать на Email">Email</a><a href="https://t.me/fedormilovanov" class="gb-accuracy-btn gb-accuracy-btn--tg" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram">Telegram</a></div></div>

@@ -6,6 +6,7 @@
  * and the reference endpaper. Chapter extras remain available through the book
  * reader navigation. Times and publication state match the active contracts.
  */
+import covers from '@/components/article-pilots/_shared/heart/heartArticleCovers.json';
 import { heartItem } from '@/components/article-pilots/_shared/heartSeriesData';
 ---
 <section class="h-section h-reveal" aria-labelledby="seriesLabel">
@@ -18,8 +19,7 @@ import { heartItem } from '@/components/article-pilots/_shared/heartSeriesData';
         <a href="../articles/chto-bibliya-nazyvaet-serdcem/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
-              <source srcset="../images/og-series-heart-600w.webp" type="image/webp" />
-              <img src="../images/og-series-heart.jpg" alt="Библейская кардиология: что Библия называет сердцем" decoding="async" loading="lazy" width="160" height="108" />
+              <img src={covers['prolog'].thumb} alt={covers['prolog'].alt} decoding="async" loading="lazy" width="160" height="108" />
             </picture>
           </div>
           <div class="h-article-body">
@@ -42,8 +42,7 @@ import { heartItem } from '@/components/article-pilots/_shared/heartSeriesData';
         <a href="../articles/krajne-li-isporcheno-serdce/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
-              <source srcset="../images/og-krajne-isporcheno-600w.webp" type="image/webp" />
-              <img src="../images/og-krajne-isporcheno.jpg" alt="Крайне ли испорчено сердце верующего?" decoding="async" loading="lazy" width="160" height="108" />
+              <img src={covers['krajne'].thumb} alt={covers['krajne'].alt} decoding="async" loading="lazy" width="160" height="108" />
             </picture>
           </div>
           <div class="h-article-body">
@@ -66,8 +65,7 @@ import { heartItem } from '@/components/article-pilots/_shared/heartSeriesData';
         <a href="../articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
-              <source srcset="../images/og-rimlyanam-7-600w.webp" type="image/webp" />
-              <img src="../images/og-rimlyanam-7.jpg" alt="Римлянам 7" decoding="async" loading="lazy" width="160" height="108" />
+              <img src={covers['rimlyanam'].thumb} alt={covers['rimlyanam'].alt} decoding="async" loading="lazy" width="160" height="108" />
             </picture>
           </div>
           <div class="h-article-body">
@@ -90,8 +88,7 @@ import { heartItem } from '@/components/article-pilots/_shared/heartSeriesData';
         <a href="../articles/novoe-serdce/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
-              <source srcset="../images/ieremia-new-heart-600w.webp" type="image/webp" />
-              <img src="../images/ieremia-new-heart-600w.webp" alt="Новое сердце: Божье обетование обновления" decoding="async" loading="lazy" width="160" height="108" />
+              <img src={covers['novoe'].thumb} alt={covers['novoe'].alt} decoding="async" loading="lazy" width="160" height="108" />
             </picture>
           </div>
           <div class="h-article-body">
@@ -114,8 +111,7 @@ import { heartItem } from '@/components/article-pilots/_shared/heartSeriesData';
         <a href="../articles/serdce-i-duh/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
-              <source srcset="../images/og-series-heart-600w.webp" type="image/webp" />
-              <img src="../images/og-series-heart-600w.webp" alt="Жизнь Духом: Римлянам 8" decoding="async" loading="lazy" width="160" height="108" />
+              <img src={covers['serdce-duh'].thumb} alt={covers['serdce-duh'].alt} decoding="async" loading="lazy" width="160" height="108" />
             </picture>
           </div>
           <div class="h-article-body">
@@ -138,8 +134,7 @@ import { heartItem } from '@/components/article-pilots/_shared/heartSeriesData';
         <a href="../articles/serdce-spravochnik/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
-              <source srcset="../images/og-serdce-spravochnik-600w.webp" type="image/webp" />
-              <img src="../images/og-serdce-spravochnik.jpg" alt="Сердце: библейский справочник" decoding="async" loading="lazy" width="160" height="108" />
+              <img src={covers['spravochnik'].thumb} alt={covers['spravochnik'].alt} decoding="async" loading="lazy" width="160" height="108" />
             </picture>
           </div>
           <div class="h-article-body">

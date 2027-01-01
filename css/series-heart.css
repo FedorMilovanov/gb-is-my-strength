@@ -1,0 +1,11 @@
+/* «Тайны человеческого сердца» — киноварь, бронза и бумага. */
+body[data-series-theme="heart"] {
+  --gbs2-accent: #792d32;
+  --gbs2-accent2: #805226;
+  --gbs2-soft: #f3e7df;
+}
+html.dark body[data-series-theme="heart"] {
+  --gbs2-accent: #eeada0;
+  --gbs2-accent2: #e4ba83;
+  --gbs2-soft: rgba(238, 173, 160, .13);
+}

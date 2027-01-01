@@ -8,6 +8,7 @@ const cover = covers.odinochku;
 <SeriesReaderChrome pageId="odinochku" config={HARD_TEXTS_SERIES}>
 <main class="article-main" id="main-content" tabindex="-1">
 <article data-pagefind-body>
+<span data-pagefind-meta="image" hidden>{cover.image}</span>
 <span data-pagefind-meta="author" hidden>Автор-редактор: Фёдор Милованов</span>
 <span data-pagefind-meta="readTime" hidden>22</span>
 <span data-pagefind-meta="category" hidden>Богословие</span>
@@ -137,7 +138,7 @@ const cover = covers.odinochku;
 <p><strong>Помощь при угрозах и насилии.</strong> См. <a href="https://www.churchofengland.org/resources/safeguarding-gateway/safeguarding-church/spiritual-abuse">рекомендации Англиканской церкви о духовном насилии</a>, § 4.2.2, особенно пункт v о применении Мф. 18, и <a href="https://www.churchofengland.org/safeguarding/report-concern-or-abuse">порядок обращения за помощью</a>. Названия служб и контакты в этих документах относятся к Англии.</p>
 <p><strong>Обложка.</strong> Рыбак очищает сеть в Марсашлокке на Мальте. Фотография Kikku33 от 19 марта 2021 года. <a href="https://commons.wikimedia.org/wiki/File:Fisherman%27s_hands.jpg">Снимок в коллекции Викисклада</a>. Снимок и его кадрированные копии в формате WebP распространяются на условиях <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
 </section>
-<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../serdce-i-duh/"><span class="gbs2-next-cover" style="background-image:url('../../images/og-series-heart-600w.webp')"></span><span><span class="gbs2-next-eyebrow">К части IV · ~{HARD_TEXTS_SERIES.pages['serdce-duh'].readingProgressPartMin} мин</span><span class="gbs2-next-title">Закон духа жизни: Римлянам 8</span><span class="gbs2-next-desc">Финал доктринального фундамента — освобождение от закона греха и смерти Духом жизни во Христе.</span></span></a></nav></article>
+<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../serdce-i-duh/"><span class="gbs2-next-cover" style={'background-image:url(' + HARD_TEXTS_SERIES.pages['serdce-duh'].railCover + ')'}></span><span><span class="gbs2-next-eyebrow">К части IV · ~{HARD_TEXTS_SERIES.pages['serdce-duh'].readingProgressPartMin} мин</span><span class="gbs2-next-title">Закон духа жизни: Римлянам 8</span><span class="gbs2-next-desc">Финал доктринального фундамента — освобождение от закона греха и смерти Духом жизни во Христе.</span></span></a></nav></article>
 
 <section class="gb-accuracy-block" aria-label="Обратная связь">
 <div class="gb-accuracy-inner"><h2 class="gb-accuracy-title">Нашли неточность?</h2><p class="gb-accuracy-desc">Богословскую или техническую — напишите, исправим.</p><div class="gb-accuracy-actions"><a href="mailto:viktorcoy2012@gmail.com" class="gb-accuracy-btn gb-accuracy-btn--email" aria-label="Написать на Email">Email</a><a href="https://t.me/fedormilovanov" class="gb-accuracy-btn gb-accuracy-btn--tg" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram">Telegram</a></div></div>

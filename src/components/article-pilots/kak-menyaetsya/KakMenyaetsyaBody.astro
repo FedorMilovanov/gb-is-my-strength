@@ -8,6 +8,7 @@ const cover = covers.menyaetsya;
 <SeriesReaderChrome pageId="menyaetsya" config={HARD_TEXTS_SERIES}>
 <main class="article-main" id="main-content" tabindex="-1">
 <article data-pagefind-body>
+<span data-pagefind-meta="image" hidden>{cover.image}</span>
 <span data-pagefind-meta="author" hidden>Автор-редактор: Фёдор Милованов</span>
 <span data-pagefind-meta="readTime" hidden>24</span>
 <span data-pagefind-meta="category" hidden>Богословие</span>
@@ -127,7 +128,7 @@ const cover = covers.menyaetsya;
 <p><strong>Кого ведёт Дух.</strong> Джон Пайпер, <a href="https://www.desiringgod.org/messages/the-spirit-led-are-the-sons-of-god">проповедь о водительстве Духа и усыновлении</a>. Сопоставление частей Рим. 8:13 и 8:14 помогает понять, почему обещание жизни дано тем, кто Духом умерщвляет дела плоти.</p>
 <p><strong>Обложка.</strong> Живая ветвь разрывает сплетение терний. Это образ новой любви. В притче Христа в Ин. 15 речь идёт о виноградной лозе.</p>
 </section>
-<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../novoe-serdce/"><span class="gbs2-next-cover" style="background-image:url('../../images/ieremia-new-heart-600w.webp')"></span><span><span class="gbs2-next-eyebrow">К части III · ~{HARD_TEXTS_SERIES.pages['novoe'].readingProgressPartMin} мин</span><span class="gbs2-next-title">Новое сердце: замена, а не ремонт</span><span class="gbs2-next-desc">Возрождение — не ремонт старого, а новое рождение: «дам вам сердце новое» (Иез. 36:26). Фундамент всей серии.</span></span></a></nav></article>
+<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../novoe-serdce/"><span class="gbs2-next-cover" style={'background-image:url(' + HARD_TEXTS_SERIES.pages['novoe'].railCover + ')'}></span><span><span class="gbs2-next-eyebrow">К части III · ~{HARD_TEXTS_SERIES.pages['novoe'].readingProgressPartMin} мин</span><span class="gbs2-next-title">Новое сердце: замена, а не ремонт</span><span class="gbs2-next-desc">Возрождение — не ремонт старого, а новое рождение: «дам вам сердце новое» (Иез. 36:26). Фундамент всей серии.</span></span></a></nav></article>
 
 <section class="gb-accuracy-block" aria-label="Обратная связь">
 <div class="gb-accuracy-inner"><h2 class="gb-accuracy-title">Нашли неточность?</h2><p class="gb-accuracy-desc">Богословскую или техническую — напишите, исправим.</p><div class="gb-accuracy-actions"><a href="mailto:viktorcoy2012@gmail.com" class="gb-accuracy-btn gb-accuracy-btn--email" aria-label="Написать на Email">Email</a><a href="https://t.me/fedormilovanov" class="gb-accuracy-btn gb-accuracy-btn--tg" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram">Telegram</a></div></div>

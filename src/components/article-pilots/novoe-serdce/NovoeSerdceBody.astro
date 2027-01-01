@@ -1,18 +1,23 @@
 ---
+import covers from '../_shared/heart/heartArticleCovers.json';
 import NovoeSerdceLivingIllustration from './NovoeSerdceLivingIllustration.astro';
 import HeartSeriesNext from '@/components/article-pilots/_shared/HeartSeriesNext.astro';
 import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
+const cover = covers.novoe;
 ---
 
 <SeriesReaderChrome pageId="novoe" config={HARD_TEXTS_SERIES}>
 <main class="article-main" id="main-content" tabindex="-1">
 <article data-pagefind-body>
+<span data-pagefind-meta="image" hidden>{cover.image}</span>
 <span data-pagefind-meta="author" hidden>Автор-редактор: Фёдор Милованов</span>
 <span data-pagefind-meta="readTime" hidden>21</span>
 <span data-pagefind-meta="category" hidden>Богословие</span>
 <span data-pagefind-meta="scripture" hidden>Иез 36</span>
-<figure class="gbs2-hero gbs2-noimg" data-n="1" id="gbs2Hero"><figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Глава III · Перелом и перемена</figcaption></figure><header class="article-header article-header--no-border gbs2-head"><span aria-hidden="true" class="gbs2-kinetic">1</span>
+<figure class="gbs2-hero" data-n="1" id="gbs2Hero">
+<img src={cover.image} srcset={`${cover.thumb} 600w, ${cover.image} 1200w`} sizes="(max-width: 600px) 100vw, 900px" width="1200" height="630" alt={cover.alt} loading="eager" decoding="async" fetchpriority="high" />
+<figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Глава III · Перелом и перемена</figcaption></figure><header class="article-header article-header--no-border gbs2-head"><span aria-hidden="true" class="gbs2-kinetic">1</span>
 <h1>Новое сердце: как Бог меняет то, что мы не смогли исправить</h1>
 <section class="summary-card" aria-labelledby="summary-title-auto" data-speakable>
 <h2 id="summary-title-auto" class="summary-card__head">Коротко</h2>
@@ -151,6 +156,7 @@ import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/ha
 <p><strong>Письмо Христово.</strong> <a href="https://bible.by/syn/54/3/">2 Кор. 3:1–6</a>, <a href="https://bible.by/syn/53/1/">1 Кор. 1:10–13</a>, <a href="https://bible.by/syn/54/12/">2 Кор. 12:20–21</a>, <a href="https://bible.by/syn/55/2/">Гал. 2:20</a>, <a href="https://bible.by/syn/55/5/">5:13–26</a>. О начале беседы с Никодимом см. <a href="https://bible.by/syn/43/2/">Ин. 2:23–25</a>.</p>
 <p><strong>О чём просить для другого.</strong> Джон Оуэн, <a href="https://www.ccel.org/ccel/owen/pneum.i.vii.v.html">«О Святом Духе», кн. III, гл. V</a>, с. 324–326, два вопроса после разбора Иез. 36:26–27 и Иер. 31:33. Алан Томпсон, <a href="https://www.thegospelcoalition.org/commentary/acts/">комментарий к Деяниям</a>, разделы о пути в Македонию и Деян. 16:11–15. Открытие сердца Лидии описано в ст. 14.</p>
 <p><strong>Завет и прощение.</strong> <a href="https://bible.by/syn/24/17/">Иер. 17:1</a>, <a href="https://bible.by/syn/5/6/">Втор. 6:4–9</a>, <a href="https://bible.by/syn/24/31/">Иер. 31:31–37</a>, <a href="https://bible.by/syn/65/8/">Евр. 8:6–13</a> и <a href="https://bible.by/syn/65/10/">10:11–25</a>. О Лидии и страже см. <a href="https://bible.by/syn/44/16/">Деян. 16:11–40</a>. Разговор с бывшим узником представлен как возможный случай. Библейские цитаты даны по Синодальному переводу.</p>
+<p><strong>Обложка.</strong> В пророчестве Иезекииля Господь обещает омыть Свой народ чистой водой, удалить каменное сердце и дать сердце плотяное. У реки мы видим рядом то, что Бог отнимает, и то, что Он даёт (Иез. 36:25–27).</p>
 </section>
 <div aria-hidden="true" class="gbs2-vignette"></div><HeartSeriesNext pageId="novoe" /></article>
 

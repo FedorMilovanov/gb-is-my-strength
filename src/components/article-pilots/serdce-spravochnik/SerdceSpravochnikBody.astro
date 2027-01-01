@@ -1,19 +1,24 @@
 ---
+import covers from '../_shared/heart/heartArticleCovers.json';
 import HeartSeriesNext from '@/components/article-pilots/_shared/HeartSeriesNext.astro';
 import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 // A single opt-in card presentation owner for two prose comparisons below.
 import '../../../styles/reader-responsive-tables.css';
+const cover = covers.spravochnik;
 ---
 
 <SeriesReaderChrome pageId="spravochnik" config={HARD_TEXTS_SERIES}>
 <main class="article-main" id="main-content" tabindex="-1">
 <article data-pagefind-body data-responsive-prose-owner="heart-guide">
+<span data-pagefind-meta="image" hidden>{cover.image}</span>
 <span data-pagefind-meta="author" hidden>Автор-редактор: Фёдор Милованов</span>
 <span data-pagefind-meta="readTime" hidden>13</span>
 <span data-pagefind-meta="category" hidden>Богословие</span>
 <span data-pagefind-meta="scripture" hidden>Справочник</span>
-<figure class="gbs2-hero" data-n="Справочник" id="gbs2Hero"><img alt="Библейский справочник по сердцу — индекс, словарь, цитаты" loading="lazy" decoding="async" height="315" src="../../images/og-serdce-spravochnik-600w.webp" width="600"/><figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Справочник</figcaption></figure><header class="article-header article-header--no-border gbs2-head">
+<figure class="gbs2-hero" data-n="Справочник" id="gbs2Hero">
+<img src={cover.image} srcset={`${cover.thumb} 600w, ${cover.image} 1200w`} sizes="(max-width: 600px) 100vw, 900px" width="1200" height="630" alt={cover.alt} loading="eager" decoding="async" fetchpriority="high" />
+<figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Справочник</figcaption></figure><header class="article-header article-header--no-border gbs2-head">
 <h1>Сердце: библейский справочник</h1>
 <section class="summary-card" aria-labelledby="summary-title-auto" data-speakable>
 <h2 id="summary-title-auto" class="summary-card__head">Коротко</h2>
@@ -170,6 +175,7 @@ import '../../../styles/reader-responsive-tables.css';
 <p><strong>Где читать дальше.</strong> Генри Скоугал, <em>The Life of God in the Soul of Man</em>, <a href="https://www.ccel.org/s/scougal/life/cache/life.pdf#page=7">о единении души с Богом</a> и <a href="https://www.ccel.org/s/scougal/life/cache/life.pdf#page=17">о предмете любви</a>. Давид Кларксон, <a href="https://www.gracegems.org/SERMONS/Clarkson_soul_idolatry.htm">проповедь об идолопоклонстве души</a>, вступление к <a href="https://bible.by/syn/56/5/">Еф. 5:5</a> и различение внешнего и внутреннего поклонения. См. также <a href="https://www.digitalpuritan.net/Digital%20Puritan%20Resources/Clarkson%2C%20David/Works%20%28vol.2%29%20Ind%20Titles/%5BDC%5D%20Soul%20Idolatry%20Excludes%20Men%20Out%20of%20Heaven.pdf#page=9">ответ о господстве греха, с. 9 файла</a>.</p>
 <p><strong>Второе Лондонское баптистское исповедание.</strong> <a href="https://www.the1689confession.com/1689/chapter-6">Грехопадение</a>, <a href="https://www.the1689confession.com/1689/chapter-9">свобода воли</a>, <a href="https://www.the1689confession.com/1689/chapter-10">действенное призвание</a>, <a href="https://www.the1689confession.com/1689/chapter-13">освящение</a> и <a href="https://www.the1689confession.com/1689/chapter-31">воскресение</a>. Августин, <a href="https://www.newadvent.org/fathers/1513.htm">«Об упрёке и благодати», § 33</a>, о двух видах свободы.</p>
 <p><strong>К главам об избрании и уверенности.</strong> <a href="https://www.the1689confession.com/chapter-3">Глава 3</a>, <a href="https://www.the1689confession.com/chapter-17">глава 17</a>, <a href="https://www.the1689confession.com/chapter-18">глава 18</a> и <a href="https://www.the1689confession.com/chapter-29">глава 29</a> того же исповедания. Сопоставьте <a href="https://bible.by/syn/52/8/">Рим. 8:26–34</a>, <a href="https://bible.by/syn/65/6/">Евр. 6:4–20</a>, <a href="https://bible.by/syn/52/6/">Рим. 6:3–4</a> и <a href="https://bible.by/syn/58/2/">Кол. 2:11–13</a>.</p>
+<p><strong>Обложка.</strong> Бронзовое сердце на раскрытой книге служит знаком справочника. По соседству со словарём читатель найдёт указатель библейских мест, чтобы прочесть каждое из них в контексте.</p>
 </section>
 <div aria-hidden="true" class="gbs2-vignette"></div><HeartSeriesNext pageId="spravochnik" /></article>
 

@@ -123,15 +123,10 @@ const HARD_TEXTS_PART_TOC: Record<HeartPageId, SeriesPartTocItem[]> = {
   ],
 };
 
-/** Обложка карточки «Сейчас читаете» (относительно /articles/<slug>/). */
-const RAIL_COVERS: Record<HeartPageId, string> = {
-  prolog: '../../images/og-series-heart-600w.webp',
-  krajne: '../../images/og-krajne-isporcheno-600w.webp',
-  rimlyanam: '../../images/og-rimlyanam-7-600w.webp',
-  novoe: '../../images/ieremia-new-heart-600w.webp',
-  'serdce-duh': '../../images/og-series-heart-600w.webp',
-  spravochnik: '../../images/og-serdce-spravochnik-600w.webp',
-};
+function railCover(id: string): string {
+  if (!Object.hasOwn(covers, id)) throw new Error(`Missing heart cover for ${id}`);
+  return covers[id as keyof typeof covers].thumb;
+}
 
 /* ============================ СПУТНИКИ (А–Д) ============================ */
 
@@ -530,7 +525,7 @@ function pushLabelPage(pageId: HeartPageId): void {
     readingProgressPartMin: prog.partMin,
     readingProgressTotalMin: prog.totalMin,
     railNowTitle: item.railTitle,
-    railCover: RAIL_COVERS[item.id],
+    railCover: railCover(item.id),
     partDialogLabel: `${partWord} · ${item.railTitle}`,
     partToc: toc,
   };
@@ -574,7 +569,7 @@ for (const ch of HEART_CHAPTERS) {
     readingProgressPartMin: leadProg.partMin,
     readingProgressTotalMin: leadProg.totalMin,
     railNowTitle: `1. ${lead.railTitle}`,
-    railCover: RAIL_COVERS[lead.id],
+    railCover: railCover(lead.id),
     partDialogLabel: `Глава ${ch.roman} · ${lead.railTitle}`,
     partToc: leadToc,
   };
@@ -602,7 +597,7 @@ for (const ch of HEART_CHAPTERS) {
       readingProgressPartMin: sat.minutes,
       readingProgressTotalMin: prog.totalMin,
       railNowTitle: `${n}. ${sat.railTitle}`,
-      railCover: (covers as Partial<Record<string, { thumb: string }>>)[sat.id]?.thumb ?? '../../images/og-series-heart-600w.webp',
+      railCover: railCover(sat.id),
       partDialogLabel: `Глава ${ch.roman} · ${sat.railTitle}`,
       partToc: toc,
     };
@@ -616,6 +611,7 @@ export const HARD_TEXTS_SERIES: SeriesConfig = defineSeriesConfig({
   seriesTitle: 'Тайны человеческого сердца',
   seriesTitleFull: 'Тайны человеческого сердца',
   shape: 'book',
+  theme: 'heart',
   railBackHref: '../../hard-texts/',
   quiz: [],
   breadcrumbParent: { label: 'Публикации', href: '../../articles/' },

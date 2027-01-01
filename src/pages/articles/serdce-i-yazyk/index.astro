@@ -1,4 +1,5 @@
 ---
+import '../../../../css/series-heart.css';
 import SerdceYazykPageHead from '@/components/article-pilots/serdce-yazyk/SerdceYazykPageHead.astro';
 import SerdceYazykBody from '@/components/article-pilots/serdce-yazyk/SerdceYazykBody.astro';
 import covers from '@/components/article-pilots/_shared/heart/heartArticleCovers.json';
@@ -12,7 +13,7 @@ const p = HARD_TEXTS_SERIES.pages['yazyk'];
     <SerdceYazykPageHead />
     <HeartSeriesSocialMeta cover={covers.yazyk} />
   </head>
-  <body class="gbs-world" data-gbs2-series="hard-texts" data-gbs2-done-min={p.readingProgressDoneMin} data-gbs2-part-min={p.readingProgressPartMin} data-gbs2-total-min={p.readingProgressTotalMin}>
+  <body class="gbs-world" data-series-theme={HARD_TEXTS_SERIES.theme} data-gbs2-series="hard-texts" data-gbs2-done-min={p.readingProgressDoneMin} data-gbs2-part-min={p.readingProgressPartMin} data-gbs2-total-min={p.readingProgressTotalMin}>
     <SerdceYazykBody />
   </body>
 </html>

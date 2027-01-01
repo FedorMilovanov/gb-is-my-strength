@@ -1,27 +1,22 @@
 {
   "strah": {
-    "image": "/images/heart-harvest.webp",
-    "thumb": "/images/heart-harvest-600w.webp",
-    "alt": "Под проливным дождём жнец со снопом пшеницы слушает Самуила",
+    "image": "/images/heart-strah.webp",
+    "thumb": "/images/heart-strah-600w.webp",
+    "alt": "У подножия Синая люди остановились перед окутанной дымом горой. Над вершиной сверкает молния",
     "source": {
       "kind": "generated",
-      "subject": "1 Цар. 12:16–24",
-      "originalPngSha256": "676e05576ae50f579d030e0cfd6f497bdc24cddc473470d44bc5edb65ff0a052"
+      "subject": "У подножия Синая люди остановились перед окутанной дымом горой. Над вершиной сверкает молния",
+      "originalWebpSha256": "c002dc059cf3e36956dee150c829e80b3bdb4f140536aa1098782887be52ac2f"
     }
   },
   "sokrovishche": {
-    "image": "/images/heart-raven.webp",
-    "thumb": "/images/heart-raven-600w.webp",
-    "alt": "Чёрный ворон на фоне скал Брайс-Каньона",
+    "image": "/images/heart-sokrovishche.webp",
+    "thumb": "/images/heart-sokrovishche-600w.webp",
+    "alt": "Золотое сердце приковано цепью к сундуку с монетами посреди развалин",
     "source": {
-      "kind": "photograph",
-      "subject": "Corvus corax, Bryce Canyon National Park",
-      "credit": "National Park Service",
-      "rights": "Public domain (PD-USGov-NPS)",
-      "page": "https://commons.wikimedia.org/wiki/File:Corvus_corax_%28NPS%29.jpg",
-      "original": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Corvus_corax_%28NPS%29.jpg",
-      "originalJpegSha256": "759834391443bad1d9327f7709e2549c7e16c181e438d1ef9af6395e6c5280f2",
-      "edit": "Cropped, resized and encoded as WebP"
+      "kind": "generated",
+      "subject": "Золотое сердце приковано цепью к сундуку с монетами посреди развалин",
+      "originalWebpSha256": "49cd017bd93b9354b1521b0aa7af1202ca555f5fddc8d011a9d807502548deef"
     }
   },
   "religioznoe": {
@@ -35,20 +30,13 @@
     }
   },
   "hranit": {
-    "image": "/images/heart-gethsemane.webp",
-    "thumb": "/images/heart-gethsemane-600w.webp",
-    "alt": "Старые маслины Гефсиманского сада, за каменной стеной видны белые кресты",
+    "image": "/images/heart-hranit.webp",
+    "thumb": "/images/heart-hranit-600w.webp",
+    "alt": "Крепостные стены окружают каменное сердце. Из него бьёт родник, и вода по каналу уходит в долину",
     "source": {
-      "kind": "photograph",
-      "rights": "CC BY-SA 4.0",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "edit": "Centre crop, resize, WebP. Derivatives under CC BY-SA 4.0.",
-      "subject": "Jerusalem-Getsemane-Garten-06-2010-gje.jpg",
-      "credit": "Gerd Eichmann",
-      "date": "2010-03-02",
-      "page": "https://commons.wikimedia.org/wiki/File:Jerusalem-Getsemane-Garten-06-2010-gje.jpg",
-      "original": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Jerusalem-Getsemane-Garten-06-2010-gje.jpg",
-      "originalJpegSha256": "cacf1d315be6c25366546dcdffa8d4177951881c74299ddbf9507e6aa70cfd7f"
+      "kind": "generated",
+      "subject": "Крепостные стены окружают каменное сердце. Из него бьёт родник, и вода по каналу уходит в долину",
+      "originalWebpSha256": "8591ba998cb7cc281f8a2b8d13cc27d939504cfb25566debebac57eb2c76086a"
     }
   },
   "odinochku": {
@@ -69,20 +57,13 @@
     }
   },
   "iskushenie": {
-    "image": "/images/heart-qelt.webp",
-    "thumb": "/images/heart-qelt-600w.webp",
-    "alt": "Каменистые склоны Вади-Кельт в Иудейской пустыне под бледным небом",
+    "image": "/images/heart-iskushenie.webp",
+    "thumb": "/images/heart-iskushenie-600w.webp",
+    "alt": "Рука тянется к спелому гранату, за которым в тени видны шипы",
     "source": {
-      "kind": "photograph",
-      "rights": "CC BY-SA 4.0",
-      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "edit": "Centre crop, resize, WebP. Derivatives under CC BY-SA 4.0.",
-      "subject": "Holy Land 2016 P0920 Judean Desert Wadi Qelt.jpg",
-      "credit": "Fallaner",
-      "date": "2016-03-27",
-      "page": "https://commons.wikimedia.org/wiki/File:Holy_Land_2016_P0920_Judean_Desert_Wadi_Qelt.jpg",
-      "original": "https://upload.wikimedia.org/wikipedia/commons/4/45/Holy_Land_2016_P0920_Judean_Desert_Wadi_Qelt.jpg",
-      "originalJpegSha256": "6927bea7bbb535eb57f1f9402c98214a9a912c2b895a6adfc98266d6e7098544"
+      "kind": "generated",
+      "subject": "Рука тянется к спелому гранату, за которым в тени видны шипы",
+      "originalWebpSha256": "cd71d6cbf5c0bd9912e02ee67ca025d11d1913acbcca5685befad8a9c673e59c"
     }
   },
   "telo": {
@@ -96,24 +77,23 @@
     }
   },
   "skorb": {
-    "image": "/images/heart-scales.webp",
-    "thumb": "/images/heart-scales-600w.webp",
-    "alt": "На морском берегу каменное сердце перевешивает полную чашу песка",
+    "image": "/images/heart-skorb.webp",
+    "thumb": "/images/heart-skorb-600w.webp",
+    "alt": "Под тяжестью скалы треснуло огромное сердце. У его подножия один человек склонился к другому, закрывшему лицо руками",
     "source": {
       "kind": "generated",
-      "subject": "Вопль Иова и песок морей. Иов 6:2–3",
-      "originalPngSha256": "07f69a6953bf6b3efe0c53dd631ae6e9f0ab7c654efaf780b965c5a5321c4035"
+      "subject": "Под тяжестью скалы треснуло огромное сердце. У его подножия один человек склонился к другому, закрывшему лицо руками",
+      "originalWebpSha256": "1602400d6814071e4c72cc34e0c9f1b1d246b37c50a95173b34ff80dadf7755b"
     }
   },
   "yazyk": {
-    "image": "/images/heart-shore.webp",
-    "thumb": "/images/heart-shore-600w.webp",
-    "alt": "На рассвете человек стоит в воде, подняв руку. В лодке ученики держат сеть. На берегу видны хлеб и рыба на углях",
+    "image": "/images/heart-yazyk.webp",
+    "thumb": "/images/heart-yazyk-600w.webp",
+    "alt": "Из трещины в тёмном сердце вырывается пламя. По лесистому склону распространяется пожар",
     "source": {
       "kind": "generated",
-      "subject": "Утро у Тивериадского моря. Ин. 21:7–17",
-      "originalPngSha256": "dc9200349642fa34a66f8ae5e403cd1d9e16187d202f35b994a2a9b878c42a8c",
-      "selectedWebpSha256": "cae6ef3dd84094b6790250b6004ed19163edac510b299f722ce7f60a90986b99"
+      "subject": "Из трещины в тёмном сердце вырывается пламя. По лесистому склону распространяется пожар",
+      "originalWebpSha256": "431e799bc24718a68f73ff223d3b3e59333f10b5a52a456bcad3feebdddffcd9"
     }
   },
   "menyaetsya": {
@@ -134,6 +114,134 @@
       "kind": "generated",
       "subject": "Первенец из умерших и посеянное зерно. 1 Кор. 15:20, 35–38",
       "originalPngSha256": "4e232f9c98789ca00b078fec572adff6a27a374375dfb1281c25ba0c1324937f"
+    }
+  },
+  "prolog": {
+    "image": "/images/heart-scales.webp",
+    "thumb": "/images/heart-scales-600w.webp",
+    "alt": "На морском берегу каменное сердце перевешивает полную чашу песка",
+    "source": {
+      "kind": "generated",
+      "subject": "Вопль Иова и песок морей. Иов 6:2–3",
+      "originalPngSha256": "07f69a6953bf6b3efe0c53dd631ae6e9f0ab7c654efaf780b965c5a5321c4035"
+    }
+  },
+  "serdce-duh": {
+    "image": "/images/heart-serdce-duh.webp",
+    "thumb": "/images/heart-serdce-duh-600w.webp",
+    "alt": "Ветер гнёт траву и треплет плащ путника. У основания огромного каменного сердца зеленеют побеги",
+    "source": {
+      "kind": "generated",
+      "subject": "Ветер гнёт траву и треплет плащ путника. У основания огромного каменного сердца зеленеют побеги",
+      "originalWebpSha256": "536f1856faeafec9ba88ea170636e5bb5476811b10c733995072a31f4798bbe3"
+    }
+  },
+  "myslennaya": {
+    "image": "/images/heart-myslennaya.webp",
+    "thumb": "/images/heart-myslennaya-600w.webp",
+    "alt": "Внутри каменного сердца человек со светильником стоит на лестнице среди тёмных переходов",
+    "source": {
+      "kind": "generated",
+      "subject": "Внутри каменного сердца человек со светильником стоит на лестнице среди тёмных переходов",
+      "originalWebpSha256": "363a830fa67d84fbf7f89fcfbf79bf17f60ab0249976a44f51f70ab7f630c00e"
+    }
+  },
+  "novoe": {
+    "image": "/images/heart-novoe.webp",
+    "thumb": "/images/heart-novoe-600w.webp",
+    "alt": "У реки раскололось каменное сердце. Рядом в потоке воды лежит живое сердце",
+    "source": {
+      "kind": "generated",
+      "subject": "У реки раскололось каменное сердце. Рядом в потоке воды лежит живое сердце",
+      "originalWebpSha256": "9c0e127d4ce8846a6e5116819acfb215d58297505b8d9ce616d65e34574bd2f1"
+    }
+  },
+  "hrista": {
+    "image": "/images/heart-hrista.webp",
+    "thumb": "/images/heart-hrista-600w.webp",
+    "alt": "Христос преклонил колено рядом со стариком у стены, поддерживает его за руку и смотрит ему в глаза",
+    "source": {
+      "kind": "generated",
+      "subject": "Христос преклонил колено рядом со стариком у стены, поддерживает его за руку и смотрит ему в глаза",
+      "originalWebpSha256": "86b232e6bef900a0bf33cb1679613bc4fe1cb81e16ec0e334ba9f53959715fcd"
+    }
+  },
+  "spravochnik": {
+    "image": "/images/heart-spravochnik.webp",
+    "thumb": "/images/heart-spravochnik-600w.webp",
+    "alt": "Бронзовая модель человеческого сердца на развороте большой книги в старой библиотеке",
+    "source": {
+      "kind": "generated",
+      "subject": "Бронзовая модель человеческого сердца на развороте большой книги в старой библиотеке",
+      "originalWebpSha256": "457ed7d225eb058cc9c4c14416eae741267f8cb028b48192ff258e816b85a5ca"
+    }
+  },
+  "idoly": {
+    "image": "/images/heart-idoly.webp",
+    "thumb": "/images/heart-idoly-600w.webp",
+    "alt": "На чаше весов перед мастером стоит маленькое серебряное святилище",
+    "source": {
+      "kind": "generated",
+      "subject": "На чаше весов перед мастером стоит маленькое серебряное святилище",
+      "originalPngSha256": "9b25e8076e4e0ecbd36bd9b266a27167a356a22f3d213eb3082f97f2b8a30c78"
+    }
+  },
+  "sovest": {
+    "image": "/images/heart-sovest.webp",
+    "thumb": "/images/heart-sovest-600w.webp",
+    "alt": "За столом один мужчина подносит пищу ко рту, а другой пристально смотрит на него",
+    "source": {
+      "kind": "generated",
+      "subject": "За столом один мужчина подносит пищу ко рту, а другой пристально смотрит на него",
+      "originalPngSha256": "f41bbc9b4f98f1de572656b94a05992fced3835e862482d53e29be587c991544"
+    }
+  },
+  "dorozhki": {
+    "image": "/images/heart-dorozhki.webp",
+    "thumb": "/images/heart-dorozhki-600w.webp",
+    "alt": "Из мешка с зерном показалась серебряная чаша. Двое братьев смотрят на находку",
+    "source": {
+      "kind": "generated",
+      "subject": "Из мешка с зерном показалась серебряная чаша. Двое братьев смотрят на находку",
+      "originalPngSha256": "d9ff205dd954f1bf9b47ce4b30414797ec43660f62009ffc2063457b5c69d607"
+    }
+  },
+  "tma": {
+    "image": "/images/heart-tma.webp",
+    "thumb": "/images/heart-tma-600w.webp",
+    "alt": "В пустыне Илия лежит под кустом. На камнях возле его головы видны лепёшка и кувшин",
+    "source": {
+      "kind": "generated",
+      "subject": "В пустыне Илия лежит под кустом. На камнях возле его головы видны лепёшка и кувшин",
+      "originalPngSha256": "9654ac5651b35d15dc256c3d14121a370d00e3b7c509a659e92405d731a83c85"
+    }
+  },
+  "svoboda": {
+    "image": "/images/heart-svoboda.webp",
+    "thumb": "/images/heart-svoboda-600w.webp",
+    "alt": "Двое мужчин стоят в реке. Один поддерживает другого, поднявшегося из воды при крещении",
+    "source": {
+      "kind": "generated",
+      "subject": "Двое мужчин стоят в реке. Один поддерживает другого, поднявшегося из воды при крещении",
+      "originalPngSha256": "194693f37218b25569bd230029440ed8cca247424b3aa7ad7ced2903d21c7958"
+    }
+  },
+  "krajne": {
+    "image": "/images/og-krajne-isporcheno.webp",
+    "thumb": "/images/og-krajne-isporcheno-600w.webp",
+    "alt": "В тёмном каменном сердце видна глубокая трещина с огненным отблеском",
+    "source": {
+      "kind": "existing",
+      "subject": "В тёмном каменном сердце видна глубокая трещина с огненным отблеском"
+    }
+  },
+  "rimlyanam": {
+    "image": "/images/og-rimlyanam-7.webp",
+    "thumb": "/images/og-rimlyanam-7-600w.webp",
+    "alt": "Человек преклонил колени перед скрижалями закона, протянув руку к свету",
+    "source": {
+      "kind": "existing",
+      "subject": "Человек преклонил колени перед скрижалями закона, протянув руку к свету"
     }
   }
 }

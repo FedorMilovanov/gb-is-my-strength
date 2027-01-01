@@ -1,16 +1,21 @@
 ---
+import covers from '../_shared/heart/heartArticleCovers.json';
 import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
+const cover = covers.tma;
 ---
 
 <SeriesReaderChrome pageId="tma" config={HARD_TEXTS_SERIES}>
 <main class="article-main" id="main-content" tabindex="-1">
 <article data-pagefind-body>
+<span data-pagefind-meta="image" hidden>{cover.image}</span>
 <span data-pagefind-meta="author" hidden>Автор-редактор: Фёдор Милованов</span>
 <span data-pagefind-meta="readTime" hidden>18</span>
 <span data-pagefind-meta="category" hidden>Богословие</span>
 <span data-pagefind-meta="scripture" hidden>Пс 41:6</span>
-<figure class="gbs2-hero gbs2-noimg" data-n="5" id="gbs2Hero"><figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Глава II · Сердце на войне</figcaption></figure><header class="article-header article-header--no-border gbs2-head"><span aria-hidden="true" class="gbs2-kinetic gbs2-kinetic--compact">5</span>
+<figure class="gbs2-hero" data-n="5" id="gbs2Hero">
+<img src={cover.image} srcset={`${cover.thumb} 600w, ${cover.image} 1200w`} sizes="(max-width: 600px) 100vw, 900px" width="1200" height="630" alt={cover.alt} loading="eager" decoding="async" fetchpriority="high" />
+<figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Глава II · Сердце на войне</figcaption></figure><header class="article-header article-header--no-border gbs2-head"><span aria-hidden="true" class="gbs2-kinetic gbs2-kinetic--compact">5</span>
 <h1>Тьма на сердце: всегда ли уныние — это грех?</h1>
 <section class="summary-card" aria-labelledby="summary-title-auto" data-speakable>
 <h2 id="summary-title-auto" class="summary-card__head">Коротко</h2>
@@ -162,8 +167,9 @@ import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/ha
 
 <p><strong>Молитва, которую поёт собрание.</strong> <a href="https://bible.by/syn/19/87/">Пс. 87:1–19</a> по Синодальному переводу, особенно надписание, ст. 2, 9–10, 14 и 19. В еврейской и большинстве английских Библий это псалом 88. Сопоставьте <a href="https://bible.by/syn/19/41/">Пс. 41:6, 12</a>.</p>
 <p>Все библейские цитаты — по Синодальному переводу; иноязычные названия трудов даны как идентификаторы источников. Богословская антропология определяет человека и смысл его тьмы; медицинская классификация остаётся ограниченным техническим свидетелем. Спорные утверждения не превращаются в уверенное суждение без проверки текста и локатора.</p>
+<p><strong>Обложка.</strong> Илия лёг под кустом в пустыне и заснул. Когда ангел разбудил пророка, у его изголовья были хлеб и вода. Впереди у Илии оставался долгий путь (3 Цар. 19:5–7).</p>
 </section>
-<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../rimlyanam-7-veruyushchiy-ili-neveruyushchiy/"><span class="gbs2-next-cover" style="background-image:url('../../images/og-rimlyanam-7-600w.webp')"></span><span><span class="gbs2-next-eyebrow">К части II · ~{HARD_TEXTS_SERIES.pages['rimlyanam'].readingProgressPartMin} мин</span><span class="gbs2-next-title">Римлянам 7: верующий, неверующий или человек под законом?</span><span class="gbs2-next-desc">Три главные позиции, Августин и Ллойд-Джонс, военная метафора Рим. 7:23 и пастырский вывод о войне внутри христианина.</span></span></a></nav></article>
+<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../rimlyanam-7-veruyushchiy-ili-neveruyushchiy/"><span class="gbs2-next-cover" style={'background-image:url(' + HARD_TEXTS_SERIES.pages['rimlyanam'].railCover + ')'}></span><span><span class="gbs2-next-eyebrow">К части II · ~{HARD_TEXTS_SERIES.pages['rimlyanam'].readingProgressPartMin} мин</span><span class="gbs2-next-title">Римлянам 7: верующий, неверующий или человек под законом?</span><span class="gbs2-next-desc">Три главные позиции, Августин и Ллойд-Джонс, военная метафора Рим. 7:23 и пастырский вывод о войне внутри христианина.</span></span></a></nav></article>
 
 <section class="gb-accuracy-block" aria-label="Обратная связь">
 <div class="gb-accuracy-inner"><h2 class="gb-accuracy-title">Нашли неточность?</h2><p class="gb-accuracy-desc">Богословскую или техническую — напишите, исправим.</p><div class="gb-accuracy-actions"><a href="mailto:viktorcoy2012@gmail.com" class="gb-accuracy-btn gb-accuracy-btn--email" aria-label="Написать на Email">Email</a><a href="https://t.me/fedormilovanov" class="gb-accuracy-btn gb-accuracy-btn--tg" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram">Telegram</a></div></div>

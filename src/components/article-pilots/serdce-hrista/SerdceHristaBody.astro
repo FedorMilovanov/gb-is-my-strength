@@ -1,16 +1,21 @@
 ---
+import covers from '../_shared/heart/heartArticleCovers.json';
 import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
+const cover = covers.hrista;
 ---
 
 <SeriesReaderChrome pageId="hrista" config={HARD_TEXTS_SERIES}>
 <main class="article-main" id="main-content" tabindex="-1">
 <article data-pagefind-body>
+<span data-pagefind-meta="image" hidden>{cover.image}</span>
 <span data-pagefind-meta="author" hidden>Автор-редактор: Фёдор Милованов</span>
 <span data-pagefind-meta="readTime" hidden>26</span>
 <span data-pagefind-meta="category" hidden>Богословие</span>
 <span data-pagefind-meta="scripture" hidden>Мф 11:29</span>
-<figure class="gbs2-hero gbs2-noimg" data-n="3" id="gbs2Hero"><figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Глава IV · Жизнь Духом</figcaption></figure><header class="article-header article-header--no-border gbs2-head"><span aria-hidden="true" class="gbs2-kinetic gbs2-kinetic--compact">3</span>
+<figure class="gbs2-hero" data-n="3" id="gbs2Hero">
+<img src={cover.image} srcset={`${cover.thumb} 600w, ${cover.image} 1200w`} sizes="(max-width: 600px) 100vw, 900px" width="1200" height="630" alt={cover.alt} loading="eager" decoding="async" fetchpriority="high" />
+<figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Глава IV · Жизнь Духом</figcaption></figure><header class="article-header article-header--no-border gbs2-head"><span aria-hidden="true" class="gbs2-kinetic gbs2-kinetic--compact">3</span>
 <h1>Сердце Христа: образ Отца, Спаситель врагов, сила немощным</h1>
 <section class="summary-card" aria-labelledby="summary-title-auto" data-speakable>
 <h2 id="summary-title-auto" class="summary-card__head">Коротко</h2>
@@ -220,8 +225,9 @@ import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/ha
 <p><strong>Как был услышан Сын.</strong> <a href="https://bible.by/syn/65/5/">Евр. 5:1–10</a>, <a href="https://bible.by/syn/65/13/">13:20–21</a>. Деннис Джонсон, <a href="https://www.thegospelcoalition.org/commentary/hebrews/">комментарий к Посланию к Евреям</a>, разбор молитвы Первосвященника в Евр. 5:7–10. Дэвид Шрок, <a href="https://cf.sbts.edu/equip/uploads/2015/03/David-Schrock-Resurrection-and-Priesthood.pdf#page=7">«Воскресение и священство»</a>, 2014, сопоставление Евр. 2:9–11, 5:7–10 и 13:20.</p>
 <p><strong>Примирение.</strong> <a href="https://bible.by/syn/52/5/">Рим. 5:1–11</a>, <a href="https://bible.by/syn/58/1/">Кол. 1:19–23</a>. Джон Оуэн, <a href="https://www.ccel.org/ccel/owen/deathofdeath.i.ix.vi.html">«Смерть смерти в смерти Христа»</a>, кн. III, гл. VI, довод XII о двух сторонах примирения. Истории о письме и поездке с братом придуманы для этой главы.</p>
 <p>Библейские цитаты даны по Синодальному переводу. Греческие формы в рассказах о слезах Христа см. в издании Уэсткотта и Хорта (1881) — <a href="https://biblehub.com/text/john/11-33.htm" target="_blank" rel="noopener noreferrer">Ин. 11:33</a>, <a href="https://biblehub.com/text/john/11-35.htm" target="_blank" rel="noopener noreferrer">11:35</a>, <a href="https://biblehub.com/text/john/11-38.htm" target="_blank" rel="noopener noreferrer">11:38</a> и <a href="https://biblehub.com/text/luke/19-41.htm" target="_blank" rel="noopener noreferrer">Лк. 19:41</a>.</p>
+<p><strong>Обложка.</strong> Христос опустился на колено рядом с немощным человеком. Сцена передаёт евангельское свидетельство о Его сострадании. Старик и место встречи изображены условно (Мф. 11:28–30).</p>
 </section>
-<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../serdce-i-duh/"><span class="gbs2-next-cover" style="background-image:url('../../images/og-series-heart-600w.webp')"></span><span><span class="gbs2-next-eyebrow">К части IV · ~{HARD_TEXTS_SERIES.pages['serdce-duh'].readingProgressPartMin} мин</span><span class="gbs2-next-title">Закон духа жизни: Римлянам 8</span><span class="gbs2-next-desc">Финал доктринального фундамента — освобождение от закона греха и смерти Духом жизни во Христе.</span></span></a></nav></article>
+<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../serdce-i-duh/"><span class="gbs2-next-cover" style={'background-image:url(' + HARD_TEXTS_SERIES.pages['serdce-duh'].railCover + ')'}></span><span><span class="gbs2-next-eyebrow">К части IV · ~{HARD_TEXTS_SERIES.pages['serdce-duh'].readingProgressPartMin} мин</span><span class="gbs2-next-title">Закон духа жизни: Римлянам 8</span><span class="gbs2-next-desc">Финал доктринального фундамента — освобождение от закона греха и смерти Духом жизни во Христе.</span></span></a></nav></article>
 
 <section class="gb-accuracy-block" aria-label="Обратная связь">
 <div class="gb-accuracy-inner"><h2 class="gb-accuracy-title">Нашли неточность?</h2><p class="gb-accuracy-desc">Богословскую или техническую — напишите, исправим.</p><div class="gb-accuracy-actions"><a href="mailto:viktorcoy2012@gmail.com" class="gb-accuracy-btn gb-accuracy-btn--email" aria-label="Написать на Email">Email</a><a href="https://t.me/fedormilovanov" class="gb-accuracy-btn gb-accuracy-btn--tg" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram">Telegram</a></div></div>

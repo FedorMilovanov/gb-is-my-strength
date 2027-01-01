@@ -1,16 +1,21 @@
 ---
+import covers from '../_shared/heart/heartArticleCovers.json';
 import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
+const cover = covers.svoboda;
 ---
 
 <SeriesReaderChrome pageId="svoboda" config={HARD_TEXTS_SERIES}>
 <main class="article-main" id="main-content" tabindex="-1">
 <article data-pagefind-body>
+<span data-pagefind-meta="image" hidden>{cover.image}</span>
 <span data-pagefind-meta="author" hidden>Автор-редактор: Фёдор Милованов</span>
 <span data-pagefind-meta="readTime" hidden>20</span>
 <span data-pagefind-meta="category" hidden>Богословие</span>
 <span data-pagefind-meta="scripture" hidden>Рим 6:14</span>
-<figure class="gbs2-hero gbs2-noimg" data-n="6" id="gbs2Hero"><figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Глава III · Перелом и перемена</figcaption></figure><header class="article-header article-header--no-border gbs2-head"><span aria-hidden="true" class="gbs2-kinetic gbs2-kinetic--compact">6</span>
+<figure class="gbs2-hero" data-n="6" id="gbs2Hero">
+<img src={cover.image} srcset={`${cover.thumb} 600w, ${cover.image} 1200w`} sizes="(max-width: 600px) 100vw, 900px" width="1200" height="630" alt={cover.alt} loading="eager" decoding="async" fetchpriority="high" />
+<figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Глава III · Перелом и перемена</figcaption></figure><header class="article-header article-header--no-border gbs2-head"><span aria-hidden="true" class="gbs2-kinetic gbs2-kinetic--compact">6</span>
 <h1>Свобода во Христе: почему освобождённые ещё воюют</h1>
 <section class="summary-card" aria-labelledby="summary-title-auto" data-speakable>
 <h2 id="summary-title-auto" class="summary-card__head">Коротко</h2>
@@ -131,8 +136,9 @@ import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/ha
 <p><strong>Крещение и вера.</strong> <a href="https://bible.by/syn/40/28/">Мф. 28:18–20</a>, <a href="https://bible.by/syn/58/2/">Кол. 2:11–13</a>, <a href="https://bible.by/syn/44/10/">Деян. 10:28, 34–48</a> и <a href="https://bible.by/syn/44/11/">11:1–18</a>. Жан Кальвин, <a href="https://ccel.org/ccel/calvin/calcom38.x.ii.html">комментарий к Рим. 6:3–4</a>, объяснение стиха 3 перед примечанием 184. Донни Рэй Мэтис, <a href="https://www.thegospelcoalition.org/commentary/romans/">Комментарий к Посланию к Римлянам</a>, раздел о Рим. 6:3–11.</p>
 <p><strong>Исповедания о крещении.</strong> <a href="https://www.the1689confession.com/chapter-29">Второе Лондонское баптистское исповедание, гл. 29, §§ 1–4</a>. О значении знака см. § 1, об исповедании веры кандидатом см. § 2, о погружении см. § 4. Для сравнения см. <a href="https://bookofconcord.org/augsburg-confession/of-baptism/">Аугсбургское исповедание, ст. IX</a>.</p>
 <p><strong>Джон Оуэн.</strong> <a href="https://ccel.org/ccel/owen/sin_grace/sin_grace.i.vii.html">«О господстве греха и благодати», гл. III</a>, с. 518–520. В начале главы Оуэн разбирает две возможные ошибки суждения о себе. Особенно важны пункты 4 и 5 о раскаянии и обещаниях.</p>
+<p><strong>Обложка.</strong> Крещение в реке напоминает, как Павел объясняет римлянам свободу от власти греха. Крещённые во Христа соединены с Ним в Его смерти, чтобы ходить в обновлённой жизни (Рим. 6:3–4).</p>
 </section>
-<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../novoe-serdce/"><span class="gbs2-next-cover" style="background-image:url('../../images/ieremia-new-heart-600w.webp')"></span><span><span class="gbs2-next-eyebrow">К части III · ~{HARD_TEXTS_SERIES.pages['novoe'].readingProgressPartMin} мин</span><span class="gbs2-next-title">Новое сердце: замена, а не ремонт</span><span class="gbs2-next-desc">Возрождение — не ремонт старого, а новое рождение: «дам вам сердце новое» (Иез. 36:26). Фундамент всей серии.</span></span></a></nav></article>
+<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../novoe-serdce/"><span class="gbs2-next-cover" style={'background-image:url(' + HARD_TEXTS_SERIES.pages['novoe'].railCover + ')'}></span><span><span class="gbs2-next-eyebrow">К части III · ~{HARD_TEXTS_SERIES.pages['novoe'].readingProgressPartMin} мин</span><span class="gbs2-next-title">Новое сердце: замена, а не ремонт</span><span class="gbs2-next-desc">Возрождение — не ремонт старого, а новое рождение: «дам вам сердце новое» (Иез. 36:26). Фундамент всей серии.</span></span></a></nav></article>
 
 <section class="gb-accuracy-block" aria-label="Обратная связь">
 <div class="gb-accuracy-inner"><h2 class="gb-accuracy-title">Нашли неточность?</h2><p class="gb-accuracy-desc">Богословскую или техническую — напишите, исправим.</p><div class="gb-accuracy-actions"><a href="mailto:viktorcoy2012@gmail.com" class="gb-accuracy-btn gb-accuracy-btn--email" aria-label="Написать на Email">Email</a><a href="https://t.me/fedormilovanov" class="gb-accuracy-btn gb-accuracy-btn--tg" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram">Telegram</a></div></div>

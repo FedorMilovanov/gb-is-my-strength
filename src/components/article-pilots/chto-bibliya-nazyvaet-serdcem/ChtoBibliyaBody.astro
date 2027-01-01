@@ -1,17 +1,22 @@
 ---
+import covers from '../_shared/heart/heartArticleCovers.json';
 import HeartSeriesNext from '@/components/article-pilots/_shared/HeartSeriesNext.astro';
 import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
+const cover = covers.prolog;
 ---
 
 <SeriesReaderChrome pageId="prolog" config={HARD_TEXTS_SERIES}>
 <main class="article-main" id="main-content" tabindex="-1">
 <article data-pagefind-body>
+<span data-pagefind-meta="image" hidden>{cover.image}</span>
 <span data-pagefind-meta="author" hidden>Автор-редактор: Фёдор Милованов</span>
 <span data-pagefind-meta="readTime" hidden>18</span>
 <span data-pagefind-meta="category" hidden>Богословие</span>
 <span data-pagefind-meta="scripture" hidden>Мф 22:37</span>
-<figure class="gbs2-hero" data-n="Пролог" id="gbs2Hero"><img alt="Анатомическое сердце с золотистыми прожилками на древней рукописи, рядом со свечой и книгами" loading="eager" decoding="async" fetchpriority="high" height="508" src="../../images/og-series-heart-900w.webp" width="900"/></figure><header class="article-header article-header--no-border gbs2-head">
+<figure class="gbs2-hero" data-n="Пролог" id="gbs2Hero">
+<img src={cover.image} srcset={`${cover.thumb} 600w, ${cover.image} 1200w`} sizes="(max-width: 600px) 100vw, 900px" width="1200" height="630" alt={cover.alt} loading="eager" decoding="async" fetchpriority="high" />
+<figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Пролог</figcaption></figure><header class="article-header article-header--no-border gbs2-head">
 <h1>Библейская кардиология: что Библия называет сердцем</h1>
 <section class="summary-card" aria-labelledby="summary-title-auto" data-speakable>
 <h2 id="summary-title-auto" class="summary-card__head">Коротко</h2>
@@ -102,6 +107,7 @@ import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/ha
 <p><strong>Писание (опорные тексты, разобраны в статье):</strong> Быт. 2:7; 6:5–6; 8:21; Втор. 6:5; 10:16; 30:6; 1 Цар. 13:14; 16:7; 2 Цар. 24:10; Иов. 27:6; Пс. 4:8; 32:11; 50:19; 56:8; 103:15; 118:11; 138:23–24; Прит. 3:5; 4:23; 14:12; 23:26; Дан. 1:8; Ос. 11:8; Иер. 17:5–10; 31:33; Иез. 36:26; Мф. 6:21; 11:29; 12:34; 22:37; Мк. 2:8; 7:21–23; 12:30; Лк. 1:46–47; 2:19; 6:45; 24:25, 32; Ин. 14:1; Деян. 1:24; 13:22; 15:8; 16:14; Рим. 1:21; 2:15; 9:2; 10:9–10; Кол. 3:2; Евр. 3:12; 4:12; 10:22; Иак. 4:4–8; 1 Ин. 3:20; Отк. 2:23. Полная карта по граням — в разделе «Карта Писания».</p>
 <p><strong>Молитва Анны.</strong> <a href="https://bible.by/syn/9/1/">1 Цар. 1:9–20</a> и <a href="https://bible.by/syn/9/2/">2:1–10</a>. Сопоставьте <a href="https://bible.by/syn/9/16/">1 Цар. 16:6–13</a> и <a href="https://bible.by/syn/24/17/">Иер. 17:5–10</a>. О помышлении и поступке см. <a href="https://bible.by/syn/58/3/">Кол. 3:1–14</a>.</p>
 <p><strong>Значения слов.</strong> Браун, Драйвер и Бриггс, статьи <a href="https://biblehub.com/bdb/3820.htm">לֵב</a>, <a href="https://biblehub.com/bdb/3824.htm">לֵבָב</a>, <a href="https://biblehub.com/bdb/5315.htm">נֶפֶשׁ</a> и <a href="https://biblehub.com/bdb/7307.htm">רוּחַ</a>. См. также <a href="https://biblehub.com/greek/2588.htm">καρδία в словаре Тейера</a>. В каждом случае смысл определяет употребление в данном отрывке. Библейские цитаты приведены по Синодальному переводу.</p>
+<p><strong>Обложка.</strong> У Иова на весах лежит его горе. Оно тяжелее морского песка (Иов 6:2–3). В прологе на чаше весов изображено сердце. Кто из нас возьмётся судить о том, что происходит в душе другого человека?</p>
 </section>
 <div aria-hidden="true" class="gbs2-vignette"></div><HeartSeriesNext pageId="prolog" /></article>
 

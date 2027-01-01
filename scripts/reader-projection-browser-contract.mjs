@@ -347,7 +347,7 @@ async function runPrintPolicyCase(browser, origin, checks) {
     { id: 'teen-bibliography', route: '/articles/podrostok-za-kadrom-dvoynaya-zhizn/', selector: '.sources-block', kind: 'include', warning: 'Источники и сверка' },
     { id: 'apostasy', route: '/articles/otstuplenie-chto-govorit-bibliya/', selector: '.apostasy-correction-boundary', kind: 'include', warning: 'Это не линия экстренной помощи и не пастырская консультация.' },
     { id: 'quiz', route: '/articles/diotrefy-nashego-vremeni/', selector: '#quiz.quiz-wrapper', kind: 'exclude' },
-    { id: 'heart', route: '/articles/sovest-vnutrenniy-sud/', selector: 'figure.gbs2-hero.gbs2-noimg', kind: 'caption' },
+    { id: 'heart', route: '/articles/sovest-vnutrenniy-sud/', selector: 'figure.gbs2-hero:not(.gbs2-noimg)', kind: 'image-caption' },
     { id: 'heart-guard-image', route: '/articles/kak-hranit-serdce/', selector: 'figure.gbs2-hero:not(.gbs2-noimg)', kind: 'image-caption' },
     { id: 'heart-image', route: '/articles/krajne-li-isporcheno-serdce/', selector: 'figure.gbs2-hero:not(.gbs2-noimg)', kind: 'image-caption' },
     { id: 'hard-text-image', route: '/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/', selector: 'figure.gbs2-hero:not(.gbs2-noimg)', kind: 'image-caption' },
