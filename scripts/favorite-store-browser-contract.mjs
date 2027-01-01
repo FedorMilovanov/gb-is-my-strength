@@ -257,8 +257,20 @@ async function favoritesPageCase(browser, origin) {
 
   await addTwo();
   await page.waitForFunction(() => document.querySelectorAll('.izbrannoe-card').length === 2);
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.locator('#izbrannoeClear').focus();
+  const clearBtn = page.locator('#izbrannoeClear');
+  const dialog = page.locator('#izbrannoeDialog');
+  await clearBtn.focus();
+  await page.keyboard.press('Enter');
+  await dialog.waitFor({ state: 'visible' });
+  check('FAV-PAGE-14', 'favorites-page-a11y', 'clear opens a modal with focus on cancel',
+    await dialog.evaluate((node) => node.matches(':modal') && document.activeElement?.id === 'izbrannoeCancel'), null);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  check('FAV-PAGE-15', 'favorites-page-a11y', 'Escape returns focus without changing favorites',
+    await clearBtn.evaluate((node) => document.activeElement === node && window.GBFavoriteStore.list().length === 2), null);
+  await page.keyboard.press('Enter');
+  await dialog.waitFor({ state: 'visible' });
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.GBFavoriteStore.list().length === 0 && document.querySelectorAll('.izbrannoe-card').length === 0);
   const afterClear = await page.evaluate(() => ({

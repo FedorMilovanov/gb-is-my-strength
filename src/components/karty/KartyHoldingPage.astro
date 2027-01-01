@@ -8,6 +8,7 @@ import { assetUrl } from '@/lib/asset-version';
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import AppSearchHead from '@/components/search/AppSearchHead.astro';
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
 
 export interface Props {
@@ -49,6 +50,7 @@ const jsonLd = {
 
 <meta charset="utf-8" />
   <ReaderPreferencesHead />
+  <AppSearchHead />
 
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

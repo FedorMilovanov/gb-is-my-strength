@@ -12,10 +12,18 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
   description={description}
   canonical={`${SITE.url}/updates/`}
   robots="index, follow"
-  mainClass="astro-main astro-main--editorial-updates"
+  bodyClass="page-editorial-updates"
+  mainClass="astro-main astro-main--bare astro-main--editorial-updates"
 >
   <div class="editorial-updates-page" data-pagefind-body>
-    <nav aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true"> / </span><span>Обновления исследований</span></nav>
+    <nav aria-label="Хлебные крошки">
+      <a href="/">Главная</a>
+      <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 16 16"
+        fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 3.5 10.5 8 6 12.5" />
+      </svg>
+      <span aria-current="page">Обновления исследований</span>
+    </nav>
     <header>
       <p class="editorial-updates-page__eyebrow">Редакционная хроника</p>
       <h1>Обновления исследований</h1>
@@ -28,7 +36,19 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       <h2 class="sr-only" id="updates-archive-title">Опубликованные обновления</h2>
       {publishedEditorialUpdates.length ? (
         <>
-          <div class="editorial-updates-page__filters" role="group" aria-label="Типы обновлений">
+          <script is:inline>
+            // Reserve the enhanced layout before any cards arrive. If the
+            // binding below never runs, restore the readable static list.
+            (() => {
+              const archive = document.currentScript?.closest('[data-update-archive]');
+              if (!archive) return;
+              archive.dataset.archiveReady = 'pending';
+              document.addEventListener('DOMContentLoaded', () => {
+                if (archive.dataset.archiveReady === 'pending') delete archive.dataset.archiveReady;
+              }, { once: true });
+            })();
+          </script>
+          <div class="editorial-updates-page__filters" inert role="group" aria-label="Типы обновлений">
             <button type="button" data-update-filter="all" aria-pressed="true">Все</button>
             {updateKinds.map((kind) => (
               <button type="button" data-update-filter={kind} aria-pressed="false">{EDITORIAL_UPDATE_LABELS[kind]}</button>
@@ -42,10 +62,20 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
               </div>
             ))}
           </div>
-          <div class="editorial-updates-page__controls" aria-label="Навигация по архиву">
-            <button type="button" data-update-prev aria-label="Предыдущая запись" disabled>‹</button>
+          <div class="editorial-updates-page__controls" inert aria-label="Навигация по архиву">
+            <button type="button" data-update-prev aria-label="Предыдущая запись" disabled>
+              <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 5 7 12l7 7" />
+              </svg>
+            </button>
             <span data-update-counter aria-live="polite" aria-atomic="true">1 / {publishedEditorialUpdates.length}</span>
-            <button type="button" data-update-next aria-label="Следующая запись">›</button>
+            <button type="button" data-update-next aria-label="Следующая запись">
+              <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 5 17 12l-7 7" />
+              </svg>
+            </button>
           </div>
         </>
       ) : <p>Пока нет опубликованных содержательных обновлений.</p>}
@@ -54,6 +84,12 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
   </div>
 </BaseLayout>
 <style is:global>
+  /* The root already reserves a scrollbar. A second gutter offsets the entire shell. */
+  body.page-editorial-updates { scrollbar-gutter: auto; }
+  body.page-editorial-updates .astro-footer {
+    margin-top: 0;
+    border-top: 0;
+  }
   main.astro-main--editorial-updates {
     --ed-ink: #203038;
     --ed-muted: #53636a;
@@ -82,23 +118,67 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
   }
   .editorial-updates-page {
     box-sizing: border-box;
-    width: min(100%, 1160px);
+    width: min(100%, 992px);
     margin-inline: auto;
-    padding: clamp(110px, 10vw, 144px) clamp(20px, 4.4vw, 58px) clamp(70px, 8vw, 110px);
+    padding: clamp(12px, 1.6vw, 20px) 16px clamp(28px, 3.5vw, 44px);
     color: var(--ed-ink);
     text-align: left;
   }
-  .editorial-updates-page nav { font: 600 13px/1.5 var(--f-ui,system-ui,sans-serif); margin: 0 0 clamp(44px, 5vw, 72px); color:var(--ed-muted); }
-  .editorial-updates-page nav a { display:inline-flex; align-items:center; min-height:32px; padding:4px 2px; margin:-4px -2px; color:var(--ed-accent); }
-  .editorial-updates-page__eyebrow { margin:0; font: 700 12px/1.5 var(--f-ui,system-ui,sans-serif); text-transform:uppercase; letter-spacing:.16em; color:var(--ed-accent); }
-  .editorial-updates-page h1 { margin:15px 0 20px; font-size:clamp(34px,5vw,60px); line-height:1.1; color:var(--ed-ink); text-wrap:balance; }
-  .editorial-updates-page header>p:last-child {
-    max-width:780px; margin: 0 0 clamp(32px,5vw,60px);
-    font: 400 clamp(16px,1.8vw,20px)/1.7 var(--f-body,Georgia,serif);
-    color:var(--ed-muted); text-align:left;
+  .editorial-updates-page nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: clamp(12px, 1.4vw, 18px);
+    color: var(--ed-muted);
+    font: 500 13px/1.45 var(--astro-font-sans);
+  }
+  .editorial-updates-page nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ed-accent);
+    font-weight: 650;
+  }
+  .editorial-updates-page nav svg { flex: none; }
+  .editorial-updates-page nav [aria-current] { text-wrap: balance; }
+  @media (hover: hover) {
+    .editorial-updates-page nav a:hover { text-decoration: underline; text-underline-offset: .24em; }
+  }
+  .editorial-updates-page nav a:focus-visible { border-radius: 4px; }
+  .editorial-updates-page .editorial-updates-page__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 10px;
+    font: 700 11px/1.5 var(--astro-font-sans);
+    text-transform: uppercase;
+    letter-spacing: .15em;
+    color: var(--ed-accent);
+  }
+  .editorial-updates-page__eyebrow::before {
+    content: "";
+    width: 28px;
+    border-top: 1px solid currentColor;
+  }
+  main .editorial-updates-page h1 {
+    margin: 0 0 16px;
+    max-width: none;
+    font: 600 clamp(28px, 4.25vw, 52px)/1.26 Lora, var(--astro-font-serif);
+    letter-spacing: -.025em;
+    color: var(--ed-ink);
+    text-wrap: balance;
+    hyphens: none;
+  }
+  .editorial-updates-page header > p:last-child {
+    max-width: 52rem;
+    margin: 0 0 clamp(18px, 2.6vw, 32px);
+    font: 400 clamp(16px, 1.6vw, 18px)/1.6 var(--astro-font-serif);
+    color: var(--ed-muted);
+    text-align: left;
+    text-wrap: pretty;
   }
   .editorial-updates-page__filters {
-    display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;
+    display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;
   }
   /* Fade only the edge that hides chips; the script writes the data attributes
      from the real scroll geometry, so a row that fits is never faded. */
@@ -118,34 +198,151 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
     color:var(--ed-ink); font:650 12px/1.35 var(--f-ui,system-ui,sans-serif);
     cursor:pointer;
   }
+  @media (hover: hover) {
+    .editorial-updates-page__filters button:hover,
+    .editorial-updates-page__controls button:enabled:hover {
+      border-color: var(--ed-accent);
+      color: var(--ed-accent);
+    }
+  }
   .editorial-updates-page__filters button[aria-pressed="true"] {
     background:var(--ed-ink); border-color:var(--ed-ink); color:var(--ed-card);
   }
   .editorial-updates-page__list {
-    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(46%, 1fr));
     align-items:stretch; gap:clamp(14px,2vw,25px);
   }
   .editorial-updates-page__slide { display:flex; min-width:0; }
   .editorial-updates-page__slide[hidden] { display:none!important; }
   .editorial-updates-page__slide > .editorial-update-card { flex:1; }
   .editorial-updates-page__controls { display:none; }
+
+  /* Keep the separator attached to the gap. If the label wraps to a new line,
+     the dot lands outside the row and is clipped, leaving a clean date. */
+  .editorial-updates-page .editorial-update-card__meta {
+    gap: 4px 17px;
+    overflow: clip;
+  }
+  .editorial-updates-page .editorial-update-card__meta [aria-hidden] { display: none; }
+  .editorial-updates-page .editorial-update-card__meta span:last-child { position: relative; }
+  .editorial-updates-page .editorial-update-card__meta span:last-child::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -10px;
+    width: 3px;
+    height: 3px;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .editorial-updates-page .editorial-update-card h3 { text-wrap: balance; }
+  /* One continuous focus outline, even if a title spans several lines. */
+  .editorial-updates-page .editorial-update-card h3 a {
+    display: block;
+    width: fit-content;
+    border-radius: 5px;
+  }
+  .editorial-updates-page .editorial-update-card h3 a:focus-visible {
+    outline-color: var(--ed-accent);
+  }
+  /* site.css forces article paragraph spacing with !important, even inside cards. */
+  .editorial-updates-page p.editorial-update-card__article { margin-bottom: 14px !important; text-wrap: balance; }
+  .editorial-updates-page p.editorial-update-card__summary { margin-bottom: 12px !important; text-wrap: pretty; }
+  @media (min-width: 761px) {
+    /* Auto-fit collapses the unused column after filtering. Only a slide
+       wider than a normal column can carry the illustration beside the text. */
+    .editorial-updates-page__slide { container-type: inline-size; }
+    @container (min-width: 580px) {
+      .editorial-updates-page .editorial-update-card--illustrated {
+        --art-width: 40%;
+        position: relative;
+        padding-left: calc(var(--art-width) + var(--ed-card-padding));
+      }
+      /* Keep the wax seal inside the portrait crop on tablets. */
+      .editorial-updates-page .editorial-update-card__art img[src$="/archive-01.webp"] {
+        object-position: 60% center;
+      }
+      .editorial-updates-page .editorial-update-card__art {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: var(--art-width);
+        height: 100%;
+        margin: 0;
+      }
+    }
+  }
+  /* Share the six card tracks within each desktop row. Keep the existing
+     single-card layout after filtering and flex fallback in older engines. */
+  @supports (grid-template-rows: subgrid) {
+    @media (min-width: 761px) {
+      .editorial-updates-page__list:has(> :not([hidden]) ~ :not([hidden])) {
+        row-gap: 0;
+      }
+      .editorial-updates-page__list:has(> :not([hidden]) ~ :not([hidden])) .editorial-updates-page__slide:not([hidden]),
+      .editorial-updates-page__list:has(> :not([hidden]) ~ :not([hidden])) .editorial-update-card {
+        display: grid;
+        grid-row: span 6;
+        grid-template-rows: subgrid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+      }
+      .editorial-updates-page__list:has(> :not([hidden]) ~ :not([hidden])) .editorial-updates-page__slide {
+        container-type: normal;
+        align-items: stretch;
+      }
+      .editorial-updates-page__slide:nth-child(n + 3 of :not([hidden])) {
+        margin-top: clamp(14px,2vw,25px);
+      }
+      .editorial-updates-page .editorial-update-card__read { justify-self: start; }
+    }
+  }
   .editorial-updates-page__filters button:focus-visible,
   .editorial-updates-page__controls button:focus-visible,
   .editorial-updates-page__list:focus-visible {
     outline:3px solid var(--ed-accent); outline-offset:3px;
   }
-  .editorial-updates-page__principle { margin:clamp(30px,4vw,50px) 0 0; font:400 14px/1.75 var(--f-ui,system-ui,sans-serif); color:var(--ed-muted); max-width:770px; text-align:left; }
+  .editorial-updates-page .editorial-updates-page__principle {
+    margin: clamp(24px, 3vw, 36px) 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--ed-border);
+    font: 400 14px/1.65 var(--astro-font-sans);
+    color: var(--ed-muted);
+    text-align: left;
+    text-wrap: pretty;
+  }
   .editorial-updates-page a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
   @media (max-width:760px) {
-    .editorial-updates-page { padding-top: clamp(34px, 7vw, 62px); }
-    .editorial-updates-page nav { margin-bottom:38px; }
     .editorial-updates-page__filters {
       flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
-      white-space:nowrap; padding:6px 0 8px; scroll-padding-inline:10px;
+      /* Leave the full outline inside the scrollport without moving the first chip. */
+      white-space:nowrap; padding:6px 6px 8px; margin-inline:-6px; scroll-padding-inline:26px;
       overscroll-behavior-x:contain;
     }
     .editorial-updates-page__filters::-webkit-scrollbar { display:none; }
     .editorial-updates-page__filters::after { content:''; flex:0 0 8px; }
+  }
+  @media (max-width: 440px) {
+    /* Give the current three filters room for their full labels. Longer sets
+       keep the existing horizontally scrollable strip. */
+    .editorial-updates-page__filters:has(> :nth-child(3):last-child) {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1.18fr);
+      gap: 8px;
+      padding-block: 6px;
+      margin-bottom: 10px;
+    }
+    .editorial-updates-page__filters:has(> :nth-child(3):last-child) button {
+      min-width: 44px;
+      padding: 6px;
+      white-space: normal;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      border-radius: 14px;
+    }
+    .editorial-updates-page__filters:has(> :nth-child(3):last-child)::after { content: none; }
+  }
+  @media (max-width: 760px) {
     .editorial-updates-page__list {
       scroll-margin-top:108px;
       display:flex; flex-wrap:nowrap; gap:12px; overflow-x:auto;
@@ -160,10 +357,20 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       display:flex; align-items:center; justify-content:center;
       gap:18px; margin-top:18px;
     }
+    .editorial-updates-page__controls:has([data-update-prev]:disabled):has([data-update-next]:disabled) {
+      /* The live counter remains available to assistive technology. */
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      margin: 0;
+    }
     .editorial-updates-page__controls button {
+      display:grid; place-items:center; padding:0;
       min-width:44px; min-height:44px; border-radius:50%;
       border:1px solid var(--ed-border); background:var(--ed-card);
-      color:var(--ed-ink); font-size:27px; line-height:1; cursor:pointer;
+      color:var(--ed-ink); cursor:pointer;
     }
     .editorial-updates-page__controls button:disabled { opacity:.38; cursor:default; }
     .editorial-updates-page__controls span {
@@ -175,9 +382,16 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
   @media (prefers-reduced-motion:reduce) {
     .editorial-updates-page__list { scroll-behavior:auto!important; }
   }
-  /* Keep all entries readable without JS; hide only inert filter/navigation controls. */
-  .editorial-updates-page [data-update-archive]:not([data-archive-ready="1"]) .editorial-updates-page__filters,
-  .editorial-updates-page [data-update-archive]:not([data-archive-ready="1"]) .editorial-updates-page__controls {
+  /* No script or interrupted binding: expose the complete archive without controls. */
+  @media (max-width: 760px) {
+    .editorial-updates-page [data-update-archive]:not([data-archive-ready]) .editorial-updates-page__list {
+      display: grid;
+      overflow: visible;
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .editorial-updates-page [data-update-archive]:not([data-archive-ready]) .editorial-updates-page__filters,
+  .editorial-updates-page [data-update-archive]:not([data-archive-ready]) .editorial-updates-page__controls {
     display:none!important;
   }
 </style>
@@ -185,7 +399,6 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
   (() => {
     const root = document.querySelector('[data-update-archive]');
     if (!root || root.dataset.archiveReady === '1') return;
-    root.dataset.archiveReady = '1';
 
     const viewport = root.querySelector('[data-update-list]');
     const slides = Array.from(root.querySelectorAll('[data-update-entry]'));
@@ -204,13 +417,12 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       filterStrip.dataset.edgeStart = filterStrip.scrollLeft > 2 ? '1' : '0';
       filterStrip.dataset.edgeEnd = hidden > 2 && filterStrip.scrollLeft < hidden - 2 ? '1' : '0';
     };
-    // A half-visible chip must become fully readable once it is the selected
-    // filter: centre it without moving the page.
+    // Keep the entire label and focus ring clear of the 20px edge fade.
     const revealFilter = (button) => {
       if (!filterStrip) return;
       const strip = filterStrip.getBoundingClientRect();
       const chip = button.getBoundingClientRect();
-      const inset = 10;
+      const inset = 26;
       if (chip.left >= strip.left + inset && chip.right <= strip.right - inset) return;
       filterStrip.scrollLeft += chip.left - strip.left - (strip.width - chip.width) / 2;
       paintFilterEdges();
@@ -383,6 +595,9 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       paint();
     };
     filters.forEach(filter => {
+      filter.addEventListener('focus', () => {
+        if (filter.matches(':focus-visible')) revealFilter(filter);
+      });
       filter.addEventListener('click', () => selectFilter(filter));
       let down = null;
       filter.addEventListener('pointerdown', event => {
@@ -417,5 +632,8 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       paint();
     }, { passive: true });
     paint();
+    root.querySelector('.editorial-updates-page__filters')?.removeAttribute('inert');
+    root.querySelector('.editorial-updates-page__controls')?.removeAttribute('inert');
+    root.dataset.archiveReady = '1';
   })();
 </script>

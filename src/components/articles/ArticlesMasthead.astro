@@ -122,6 +122,11 @@ import { assetUrl } from '@/lib/asset-version';
     .ae-masthead__nav > .ae-masthead__home { margin-left: 0; }
   }
   @media (max-width: 359px) { .ae-masthead__mark { display: none; } .ae-masthead__publication { font-size: 15px; } }
+  @media screen and (max-width: 359px) {
+    .ae-masthead__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ae-masthead__nav > a { justify-self: start; font-size: 12px; }
+    .ae-masthead__nav > a:nth-child(even) { justify-self: end; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .ae-masthead__button--theme .ae-masthead__theme-icon { transition: none; }
     .ae-masthead__button--theme:hover .ae-masthead__theme-icon { transform: translate(-50%, -50%); }

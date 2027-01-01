@@ -37,8 +37,14 @@ const jsonLd = {
     </header>
 
     <div class="izbrannoe-empty" id="izbrannoeEmpty" hidden>
-      <p>Здесь пока пусто.</p>
-      <p class="izbrannoe-empty-hint">Нажимайте кнопку <span class="izbrannoe-save-demo">Сохранить</span> (закладка) на любой статье — и она появится здесь.</p>
+      <svg class="izbrannoe-book" viewBox="0 0 96 66" width="96" height="66" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 15 3 17v39l11-2c13-2 23 0 34 6 11-6 21-8 34-6l11 2V17l-5-2" opacity=".55"/>
+        <path d="M48 54C36 47 23 46 10 49V9c13-3 26-2 38 5 12-7 25-8 38-5v40c-13-3-26-2-38 5Zm0-40v40" stroke-width="1.7"/>
+        <path d="M19 18q11-1 20 4m-20 4q11-1 20 4m-20 4q8-1 14 2m25-14 3-1m-3 9 3-1m-3 9q8-4 18-4" opacity=".55"/>
+        <path d="M66 7q5-1 10-1v22l-5-4-5 5Z" fill="currentColor"/>
+      </svg>
+      <h2>Здесь появятся ваши статьи</h2>
+      <p class="izbrannoe-empty-hint">Нажмите «Сохранить» в статье, чтобы вернуться к ней позже. Подборка хранится в этом браузере.</p>
       <a class="izbrannoe-cta" href="/articles/">Перейти к статьям</a>
     </div>
 
@@ -47,6 +53,15 @@ const jsonLd = {
     <div class="izbrannoe-actions" id="izbrannoeActions" hidden>
       <button type="button" class="izbrannoe-clear" id="izbrannoeClear">Очистить всё</button>
     </div>
+
+    <dialog id="izbrannoeDialog" class="izbrannoe-dialog" aria-labelledby="izbrannoeQuestion" aria-describedby="izbrannoeDetail">
+      <h2 id="izbrannoeQuestion"></h2>
+      <p id="izbrannoeDetail"></p>
+      <div class="izbrannoe-choices">
+        <button type="button" id="izbrannoeCancel" autofocus>Отмена</button>
+        <button type="button" id="izbrannoeConfirm">Очистить</button>
+      </div>
+    </dialog>
   </section>
 
   <script>
@@ -78,6 +93,27 @@ const jsonLd = {
     const actions = document.getElementById('izbrannoeActions');
     const clearBtn = document.getElementById('izbrannoeClear');
     const status = document.getElementById('izbrannoeStatus');
+
+    const dialog = document.querySelector<HTMLDialogElement>('#izbrannoeDialog');
+    const cancel = document.getElementById('izbrannoeCancel');
+    const confirmClear = document.getElementById('izbrannoeConfirm');
+    const question = document.getElementById('izbrannoeQuestion');
+    const detail = document.getElementById('izbrannoeDetail');
+
+    function showNotice(title: string, message: string, destructive = false) {
+      if (!dialog?.showModal || !cancel || !confirmClear || !question || !detail) return false;
+      question.textContent = title;
+      detail.textContent = message;
+      cancel.textContent = destructive ? 'Отмена' : 'Закрыть';
+      confirmClear.hidden = !destructive;
+      dialog.showModal();
+      return true;
+    }
+
+    function showFailure(title: string) {
+      const message = 'Подборка изменилась или браузер не смог сохранить изменения. Проверьте список и попробуйте ещё раз.';
+      if (!showNotice(title, message)) alert(title + ' ' + message);
+    }
 
     // Focus and announcements survive the re-render that removes the row the
     // user was standing on: the live region carries the outcome, the moves
@@ -154,19 +190,23 @@ const jsonLd = {
         );
         const image = document.createElement('div');
         image.className = 'izbrannoe-card__img';
+        // A missing file and a record without an image share the same fallback.
+        image.classList.add('izbrannoe-card__img--empty');
         if (favorite.image) {
           try {
-            const imageUrl = new URL(String(favorite.image), window.location.origin);
-            if (imageUrl.protocol === 'http:' || imageUrl.protocol === 'https:') {
-              image.style.backgroundImage = `url("${imageUrl.href.replace(/"/g, '%22')}")`;
-            } else {
-              image.classList.add('izbrannoe-card__img--empty');
+            const url = new URL(String(favorite.image), window.location.origin);
+            if (url.origin === window.location.origin && /^https?:$/.test(url.protocol)) {
+              const cover = document.createElement('img');
+              cover.alt = '';
+              cover.loading = 'lazy';
+              cover.addEventListener('load', () => image.classList.remove('izbrannoe-card__img--empty'), { once: true });
+              cover.addEventListener('error', () => cover.remove(), { once: true });
+              cover.src = url.href;
+              image.appendChild(cover);
             }
           } catch {
-            image.classList.add('izbrannoe-card__img--empty');
+            // Keep the decorative book for malformed legacy URLs.
           }
-        } else {
-          image.classList.add('izbrannoe-card__img--empty');
         }
         imageLink.appendChild(image);
         card.appendChild(imageLink);
@@ -199,7 +239,7 @@ const jsonLd = {
         const openLink = document.createElement('a');
         openLink.className = 'izbrannoe-card__open';
         openLink.href = href;
-        openLink.textContent = 'Читать →';
+        openLink.textContent = 'Читать';
         const removeButton = document.createElement('button');
         removeButton.type = 'button';
         removeButton.className = 'izbrannoe-card__remove';
@@ -221,7 +261,18 @@ const jsonLd = {
     function bind() {
       const store = favoriteWindow.GBFavoriteStore;
       if (!store || !grid || !clearBtn) return;
-      store.subscribe(render);
+      store.subscribe(() => {
+        // Never apply an open confirmation to a list changed in another tab.
+        const interrupted = dialog?.open && !confirmClear?.hidden;
+        if (dialog?.open) dialog.close();
+        render();
+        if (interrupted) {
+          announce('Подборка изменилась. Очистка отменена.');
+          if (store.list().length) clearBtn.focus();
+          else focusAfterRemoval(0);
+        }
+      });
+      cancel?.addEventListener('click', () => dialog?.close());
       let mutating = false;
       grid.addEventListener('click', async (event) => {
         const target = event.target;
@@ -245,9 +296,8 @@ const jsonLd = {
           // waits for a paint and must never swallow the next intentional click.
           mutating = false;
           if (result?.error) {
-            announce('Не удалось убрать статью из избранного.');
-            alert('Не удалось убрать статью. Данные изменились или хранилище недоступно.');
-            removeButton.focus();
+            focusAfterRemoval(index);
+            showFailure('Не удалось убрать статью');
             return;
           }
           announce(`Убрано из избранного: ${title}.`);
@@ -259,16 +309,26 @@ const jsonLd = {
           removeButton.removeAttribute('aria-busy');
         }
       });
-      clearBtn.addEventListener('click', async () => {
-        if (!confirm('Удалить все статьи из избранного?')) return;
+      clearBtn.addEventListener('click', () => {
+        if (mutating || !store.list().length) return;
+        const title = 'Очистить избранное?';
+        if (showNotice(title, 'Все закладки в этой подборке будут удалены. Сами статьи останутся на сайте.', true)) return;
+        if (confirm(title)) void clearFavorites();
+      });
+      confirmClear?.addEventListener('click', () => {
+        if (!dialog?.open || confirmClear.hidden) return;
+        dialog.close();
+        void clearFavorites();
+      });
+
+      const clearFavorites = async () => {
         if (mutating) return;
         mutating = true;
         try {
           const result = await store.clear({ source: 'favorites-page' });
           mutating = false;
           if (result?.error) {
-            announce('Не удалось очистить избранное.');
-            alert('Не удалось очистить избранное. Данные изменились или хранилище недоступно.');
+            showFailure('Не удалось очистить избранное');
             return;
           }
           announce('Избранное очищено.');
@@ -276,7 +336,7 @@ const jsonLd = {
         } finally {
           mutating = false;
         }
-      });
+      };
       render();
     }
 
@@ -309,44 +369,126 @@ const jsonLd = {
        reads --h-ink for body.page-izbrannoe), so brand, nav links and the
        theme glyph all follow the same token instead of being re-coloured here. */
 
-    .izbrannoe-main{max-width:1080px;width:100%;margin:0 auto;padding:clamp(28px,5vw,56px) clamp(16px,4vw,32px) 72px;flex:1}
-    .izbrannoe-head{margin-bottom:30px}
-    .izbrannoe-kicker{font-family:var(--f-ui,system-ui);font-size:10px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--h-accent,#7c2d2d);margin:0 0 10px}
-    .izbrannoe-head h1{font-family:var(--f-serif,Georgia,serif);font-size:clamp(2rem,4.5vw,3rem);font-weight:700;line-height:1.15;color:var(--h-ink);margin:0}
-    .izbrannoe-sub{font-family:var(--f-ui,system-ui);font-size:13px;color:var(--h-muted,#78716c);margin:10px 0 0;display:inline-flex;align-items:center;gap:.8em}
-    .izbrannoe-sub:not(:empty)::before{content:"";width:26px;height:1px;background:currentColor;opacity:.4}
+    /* The page follows the width of the shared header, including the scrollbar gutter. */
+    html:has(body.page-izbrannoe){background:#f8f5f0;color-scheme:light}
+    html.dark:has(body.page-izbrannoe){background:#171411;color-scheme:dark}
+    html.dark body.page-izbrannoe{background:var(--h-bg);--h-accent:#e8bc83;--h-border:#3d3833;--h-muted:#bfb5a9}
+    .izbrannoe-main{
+      --fav-paper:#fffdfa;
+      --fav-warning:#922e28;
+      max-width:1024px;width:100%;margin-inline:auto;flex:1;
+      padding:clamp(26px,4vw,48px) clamp(16px,4vw,32px) 48px;
+      font:400 14px/1.5 var(--f-ui);
+    }
+    html.dark .izbrannoe-main{--fav-paper:#211e1a;--fav-warning:#ffaea1}
+    .izbrannoe-head{display:grid;grid-template-columns:minmax(min-content,1fr) auto;align-items:baseline;gap:7px 12px;
+      margin-block-end:clamp(20px,3vw,30px);padding-bottom:18px;border-bottom:1px solid var(--h-border)}
+    .izbrannoe-kicker,.izbrannoe-card__section{font:650 11px/1.45 var(--f-ui);
+      color:var(--h-accent);letter-spacing:.11em;text-transform:uppercase}
+    .izbrannoe-kicker{grid-column:1/-1;margin:0;display:flex;align-items:center;gap:10px;letter-spacing:.18em}
+    .izbrannoe-kicker::before{content:"";width:24px;height:1px;background:currentColor}
+    .izbrannoe-head h1{font:700 clamp(32px,5vw,46px)/1.15 var(--f-serif);margin:0;letter-spacing:-.025em}
+    .izbrannoe-sub{margin:0;text-align:end;font:500 14px/1.4 var(--f-ui);font-variant-numeric:tabular-nums;color:var(--h-muted)}
+    .izbrannoe-sub:empty{display:none}
 
-    .izbrannoe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;perspective:1200px}
-    .izbrannoe-card{position:relative;display:flex;flex-direction:column;border:1px solid var(--h-border);border-radius:16px;overflow:hidden;background:var(--h-surface,#f3ede5);box-shadow:0 1px 2px rgba(28,25,23,.05);transform-style:preserve-3d;transform:perspective(1100px) rotateX(var(--home-tilt-x,0deg)) rotateY(var(--home-tilt-y,0deg)) translate3d(0,var(--home-tilt-lift,0px),0);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,border-color .3s ease}
-    .izbrannoe-card:hover{box-shadow:0 18px 44px -20px rgba(28,25,23,.35);border-color:color-mix(in srgb,var(--h-accent) 30%,var(--h-border))}
-    html.dark .izbrannoe-card{background:var(--h-surface,#1e1a16);box-shadow:0 1px 2px rgba(0,0,0,.3)}
-    html.dark .izbrannoe-card:hover{box-shadow:0 18px 48px -18px rgba(0,0,0,.6)}
-    .izbrannoe-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.10) 48%,transparent 62%);opacity:var(--home-tilt-gloss,0);transition:opacity .3s ease}
-    .izbrannoe-card__link{display:block;flex:0 0 auto;text-decoration:none}
-    .izbrannoe-card__img{width:100%;aspect-ratio:1200/630;background-size:cover;background-position:center;border-bottom:1px solid var(--h-border)}
-    .izbrannoe-card__img--empty{background:linear-gradient(135deg,color-mix(in srgb,var(--h-accent) 18%,transparent),transparent)}
-    .izbrannoe-card__body{padding:16px 18px 14px;display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
-    .izbrannoe-card__section{font-family:var(--f-ui,system-ui);font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:var(--h-accent)}
-    .izbrannoe-card__title{font-family:var(--f-serif,Georgia,serif);font-size:17px;font-weight:700;line-height:1.3;color:var(--h-ink);text-decoration:none}
-    .izbrannoe-card__title:hover{color:var(--h-accent);text-decoration:none}
-    .izbrannoe-card__desc{font-family:var(--f-body,Georgia,serif);font-size:13.5px;line-height:1.5;color:var(--h-muted);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .izbrannoe-card__foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--h-border) 60%,transparent)}
-    .izbrannoe-card__open{font-family:var(--f-ui,system-ui);font-size:12.5px;font-weight:600;color:var(--h-accent);text-decoration:none;letter-spacing:.02em}
-    .izbrannoe-card__open:hover{text-decoration:underline;text-underline-offset:3px}
-    .izbrannoe-card__remove{font-family:var(--f-ui,system-ui);font-size:11.5px;color:var(--h-muted);background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:6px;transition:color .2s,background .2s}
-    .izbrannoe-card__remove:hover{color:#b91c1c;background:rgba(185,28,28,.08)}
+    .izbrannoe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,284px),1fr));
+      gap:clamp(16px,2vw,22px);align-items:stretch}
+    .izbrannoe-card{
+      display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;
+      background:var(--fav-paper);border:1px solid var(--h-border);border-radius:15px;
+      box-shadow:0 3px 8px -6px rgba(32,19,6,.16);
+    }
+    .izbrannoe-card__link{display:block;border-radius:14px 14px 0 0;overflow:hidden}
+    .izbrannoe-card__img{position:relative;aspect-ratio:1200/630;background:var(--h-surface)}
+    .izbrannoe-card__img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+    .izbrannoe-card__img--empty{
+      display:grid;place-items:center;
+      background:radial-gradient(ellipse at 50% 120%,#795835,#453725 74%,#332c22);
+      color:#efd3a7;
+    }
+    .izbrannoe-card__img--empty img{visibility:hidden}
+    .izbrannoe-card__img--empty::before{
+      content:"";width:68px;height:68px;background:currentColor;
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M32 50Q21 43 7 47V15Q21 11 32 18Q43 11 57 15V47Q43 43 32 50V18'/%3E%3Cpath d='M3 19V52Q18 47 32 55Q46 47 61 52V19' opacity='.6'/%3E%3Cpath d='M42 13L49 12V32L45.5 29 42 32Z' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;
+    }
+    .izbrannoe-card__img--empty::after{content:"";position:absolute;inset:11px;border:1px solid #efd3a743;border-radius:6px 6px 0 0}
+    .izbrannoe-card__body{
+      display:flex;flex-direction:column;flex:1;min-width:0;gap:9px;padding:18px 18px 8px;
+    }
+    .izbrannoe-main .izbrannoe-card__title{font:700 19px/1.32 var(--f-serif);letter-spacing:-.012em;
+      display:flex;align-items:center;min-height:44px;text-decoration:none;color:var(--h-ink);text-wrap:pretty}
+    .izbrannoe-main .izbrannoe-card__desc{text-align:start;margin:0 0 8px;font:400 14px/1.55 var(--f-ui);color:var(--h-muted);
+      display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .izbrannoe-card__foot{
+      margin-top:auto;padding-top:6px;border-top:1px solid var(--h-border);
+      display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+    }
+    .izbrannoe-main button,.izbrannoe-card__open,.izbrannoe-cta{
+      display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
+      border:1px solid transparent;border-radius:10px;background:transparent;color:var(--h-muted);
+      padding:8px 14px;font:500 14px/1.35 var(--f-ui);letter-spacing:normal;cursor:pointer;
+      text-decoration:none;touch-action:manipulation;
+    }
+    .izbrannoe-main [hidden]{display:none}
+    .izbrannoe-main .izbrannoe-card__open{font-weight:600;color:var(--h-accent);padding-inline:7px;margin-left:-8px}
+    .izbrannoe-card__open::after,.izbrannoe-cta::after{
+      content:"";width:18px;height:18px;background:currentColor;
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16m-6-6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+    }
+    .izbrannoe-main .izbrannoe-card__remove{padding-inline:9px;margin-right:-10px;font-size:13px}
+    .izbrannoe-actions{margin-top:24px;text-align:right}
+    .izbrannoe-main .izbrannoe-clear,.izbrannoe-choices button{border-color:var(--h-border);color:var(--h-ink)}
+    .izbrannoe-main .izbrannoe-clear{color:var(--h-muted)}
+    .izbrannoe-empty{text-align:center;max-width:430px;margin-inline:auto;padding:clamp(16px,5vh,64px) 4px 10px}
+    .izbrannoe-book{color:var(--h-accent);display:block;margin:0 auto 20px}
+    .izbrannoe-empty h2,.izbrannoe-dialog h2{
+      font:700 clamp(23px,3.8vw,28px)/1.23 var(--f-serif);letter-spacing:-.02em;color:var(--h-ink);margin:0;text-wrap:balance;
+    }
+    .izbrannoe-empty-hint,.izbrannoe-dialog p{font:400 15px/1.6 var(--f-ui);color:var(--h-muted);margin:14px 0 24px;text-wrap:pretty}
+    .izbrannoe-empty-hint{text-wrap:balance}
+    .izbrannoe-main .izbrannoe-cta,.izbrannoe-choices #izbrannoeConfirm{
+      background:var(--h-accent);color:var(--h-bg);border-color:transparent;font-weight:600;padding-inline:19px;
+    }
+    .izbrannoe-main .izbrannoe-cta{min-height:48px}
+    .izbrannoe-main .izbrannoe-cta:hover{color:var(--h-bg);text-decoration:none}
+    .izbrannoe-main .izbrannoe-card__open:hover{color:var(--h-accent);text-decoration:none}
+    .izbrannoe-main .izbrannoe-card__title:hover{text-decoration:none}
+    html:has(.izbrannoe-dialog[open]){overflow:hidden}
+    .izbrannoe-dialog{
+      width:min(430px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 28px);
+      margin:auto;padding:clamp(20px,4vw,30px);border:1px solid var(--h-border);border-radius:18px;
+      background:var(--fav-paper);color:var(--h-ink);box-shadow:0 18px 64px #0f0c0833;
+      overflow:auto;overscroll-behavior:contain;
+    }
+    .izbrannoe-dialog::backdrop{background:rgba(18,15,12,.54)}
+    .izbrannoe-dialog h2{font-size:24px}
+    .izbrannoe-choices{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px}
+    .izbrannoe-main :is(a,button):focus-visible{outline:2px solid var(--h-accent);outline-offset:3px}
+    @media (max-width:480px){
+      .izbrannoe-sub{font-size:13px}
+      .izbrannoe-actions{text-align:center}
+      .izbrannoe-choices button{flex:1}
+    }
+    @media (hover:hover) and (pointer:fine){
+      .izbrannoe-card:hover{border-color:color-mix(in srgb,var(--h-accent) 32%,var(--h-border))}
+      .izbrannoe-main .izbrannoe-card__title:hover{color:var(--h-accent)}
+      .izbrannoe-card__open:hover,.izbrannoe-choices #izbrannoeCancel:hover{background:var(--h-surface)}
+      .izbrannoe-main :is(.izbrannoe-card__remove,.izbrannoe-clear):hover{
+        color:var(--fav-warning);background:color-mix(in srgb,var(--fav-warning) 7%,transparent);
+      }
+      .izbrannoe-main .izbrannoe-cta:hover,.izbrannoe-choices #izbrannoeConfirm:hover{
+        background:color-mix(in srgb,var(--h-accent) 90%,var(--h-ink));
+      }
+    }
+    @media (prefers-reduced-motion:no-preference){
+      .izbrannoe-card,.izbrannoe-card__title,.izbrannoe-card__open,.izbrannoe-cta,.izbrannoe-main button{
+        transition:color .16s ease,background-color .16s ease,border-color .16s ease;
+      }
+    }
+    @media (forced-colors:active){
+      .izbrannoe-main :is(a,button):focus-visible{outline-color:Highlight}
+      .izbrannoe-card__img--empty::before,.izbrannoe-card__open::after,.izbrannoe-cta::after{display:none}
+    }
 
-    .izbrannoe-empty{text-align:center;padding:72px 16px;color:var(--h-muted)}
-    .izbrannoe-empty p:first-child{font-family:var(--f-serif,Georgia,serif);font-size:20px;color:var(--h-ink);margin:0 0 6px}
-    .izbrannoe-empty-hint{font-family:var(--f-body,Georgia,serif);font-size:14.5px;margin:10px 0 24px}
-    .izbrannoe-save-demo{display:inline-block;padding:2px 10px;border:1px solid var(--h-border);border-radius:999px;font-size:.85em;background:var(--h-surface)}
-    .izbrannoe-cta{display:inline-block;padding:11px 26px;background:var(--h-accent);color:#fff;border-radius:999px;text-decoration:none;font-family:var(--f-ui,system-ui);font-size:13px;font-weight:600;letter-spacing:.03em;box-shadow:0 8px 22px -10px color-mix(in srgb,var(--h-accent) 70%,transparent);transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
-    .izbrannoe-cta:hover{transform:translateY(-2px);box-shadow:0 14px 30px -10px color-mix(in srgb,var(--h-accent) 70%,transparent)}
-    html.dark .izbrannoe-cta{color:#171411} /* white on dark-accent #d97a6c ≈2.9:1; dark ink ≈5.7:1 */
-
-    .izbrannoe-actions{margin-top:38px;text-align:center}
-    .izbrannoe-clear{font-family:var(--f-ui,system-ui);padding:9px 22px;font-size:12.5px;color:var(--h-muted);background:none;border:1px solid var(--h-border);border-radius:999px;cursor:pointer;letter-spacing:.04em;transition:color .2s,border-color .2s}
-    .izbrannoe-clear:hover{color:#b91c1c;border-color:rgba(185,28,28,.35)}
-    @media (prefers-reduced-motion:reduce){ .izbrannoe-card{transform:none;transition:none} }
   </style>
 </BaseLayout>

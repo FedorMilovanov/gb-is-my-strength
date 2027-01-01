@@ -43,4 +43,24 @@ const groups = catalog.groups.filter(group => group.rows.length);
   .bha-archive-batch p{max-width:76ch;margin:6px 0;font:400 14px/1.65 var(--gb-font-sans,system-ui,sans-serif);color:var(--color-text-muted,#756b60)}
   .bha-archive-time{font-size:12px;color:var(--bha-label-color)}
   @media(max-width:640px){.bha-archive-head{display:grid;gap:8px}.bha-archive-batch h4{font-size:18px}}
+  @media screen{
+    .bha-archive-head>p,.bha-archive-time{font:500 13px/1.5 var(--gb-font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+    .bha-archive-group h3{justify-content:space-between}
+    /* Keep ordered-list numbering and the start offset of every batch. */
+    .bha-archive-batch ol{padding-inline-start:24px;list-style-type:decimal-leading-zero}
+    .bha-archive-batch li{padding:18px 0 18px 8px}
+    .bha-archive-batch li::marker{font:600 11px/1.5 var(--gb-font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+    .bha-archive-batch a{display:block;width:fit-content;padding-block:10px;margin-block:-10px;text-decoration-color:var(--bha-label-color);text-decoration-thickness:1px}
+    .bha-archive-batch p{text-align:start;text-wrap:pretty;margin-bottom:0}
+    .bha-archive-time{display:block;margin-top:8px;white-space:nowrap}
+  }
+  @media screen and (min-width:641px){
+    .bha-archive-batch li:has(.bha-archive-time){padding-right:7em}
+    .bha-archive-time{position:absolute;top:22px;right:0;margin:0}
+  }
+  @media print {
+    .bha-archive{break-before:page;padding-top:0;border-top:0}
+    .bha-archive-head,.bha-archive-group h3{break-after:avoid}
+    .bha-archive-batch li{break-inside:avoid}
+  }
 </style>

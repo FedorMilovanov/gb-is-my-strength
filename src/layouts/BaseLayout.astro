@@ -222,7 +222,6 @@ const routeStylesheets = legacyStylesheets.map(versionedStylesheet);
     border-radius: .75rem;
     background: var(--astro-color-bg, #111);
     color: var(--astro-color-text, #fff);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
     font-weight: 700;
     text-decoration: none;
   }
@@ -230,6 +229,7 @@ const routeStylesheets = legacyStylesheets.map(versionedStylesheet);
   .astro-skip-link:focus,
   .astro-skip-link:focus-visible {
     transform: translate(-50%, 0);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
     outline: 3px solid var(--astro-color-gold, #b8944b);
     outline-offset: 3px;
   }
