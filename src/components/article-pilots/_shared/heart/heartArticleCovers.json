@@ -1,0 +1,37 @@
+{
+  "strah": {
+    "image": "/images/heart-harvest.webp",
+    "thumb": "/images/heart-harvest-600w.webp",
+    "alt": "Под проливным дождём жнец со снопом пшеницы слушает Самуила",
+    "source": {
+      "kind": "generated",
+      "subject": "1 Цар. 12:16–24",
+      "originalPngSha256": "676e05576ae50f579d030e0cfd6f497bdc24cddc473470d44bc5edb65ff0a052"
+    }
+  },
+  "sokrovishche": {
+    "image": "/images/heart-raven.webp",
+    "thumb": "/images/heart-raven-600w.webp",
+    "alt": "Чёрный ворон на фоне скал Брайс-Каньона",
+    "source": {
+      "kind": "photograph",
+      "subject": "Corvus corax, Bryce Canyon National Park",
+      "credit": "National Park Service",
+      "rights": "Public domain (PD-USGov-NPS)",
+      "page": "https://commons.wikimedia.org/wiki/File:Corvus_corax_%28NPS%29.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Corvus_corax_%28NPS%29.jpg",
+      "originalJpegSha256": "759834391443bad1d9327f7709e2549c7e16c181e438d1ef9af6395e6c5280f2",
+      "edit": "Cropped, resized and encoded as WebP"
+    }
+  },
+  "religioznoe": {
+    "image": "/images/heart-temple.webp",
+    "thumb": "/images/heart-temple-600w.webp",
+    "alt": "В храмовом дворе один человек стоит впереди, другой в отдалении склонил голову",
+    "source": {
+      "kind": "generated",
+      "subject": "Лк. 18:9–14",
+      "originalPngSha256": "127eb4bda5877e8dccc832db59831add8411690be31d813c540fbed79be9b987"
+    }
+  }
+}

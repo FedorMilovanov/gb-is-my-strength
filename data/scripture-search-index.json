@@ -14,10 +14,10 @@
     "manifestItems": 106,
     "indexedRoutes": 105,
     "scannedSourceFiles": 572,
-    "references": 1417,
-    "occurrences": 3582,
+    "references": 1458,
+    "occurrences": 3599,
     "canonicalTextRecords": 148,
-    "referencesWithoutCanonicalText": 1269,
+    "referencesWithoutCanonicalText": 1310,
     "chapterRanges": 45,
     "manifestOccurrences": 32,
     "kartyHubOccurrences": 1,
@@ -725,6 +725,56 @@
       ]
     },
     {
+      "id": "bytie:3:8–10",
+      "bookId": "bytie",
+      "testament": "OT",
+      "key": "3:8–10",
+      "kind": "verse-range",
+      "label": "Бытие 3:8–10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "ать о себе Первый человек, который в Библии рассказывает Богу о своём страхе, объясняется довольно подробно. Он слышал голос, обнаружил свою наготу, испугался и спрятался (Быт. 3:8–10). Всё это правда. Можно выслушать весь рассказ и так и не узнать, что он ел от запрещённого дерева. К дереву разговор возвращает Господь. Адам, кто сказал тебе, что ты наг?…",
+          "anchor": "gonit-proch",
+          "raw": "Быт. 3:8–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "bytie:3:8–13",
+      "bookId": "bytie",
+      "testament": "OT",
+      "key": "3:8–13",
+      "kind": "verse-range",
+      "label": "Бытие 3:8–13",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "речь Самуила в 1 Цар. 8:19–20 и 1 Цар. 12:1–25 . Страх Адама в Быт. 3:8–13 . О страхе и надежде см. Пс. 18:10 , Пс. 33:12–15 , Пс. 55:4–5 ,",
+          "anchor": "istochniki",
+          "raw": "Быт. 3:8–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "bytie:3:9",
       "bookId": "bytie",
       "testament": "OT",
@@ -817,34 +867,8 @@
         {
           "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
           "title": "Страх Божий: рабский или сыновний",
-          "context": "он не был. Вспомним ту сцену. Согрешив, Адам слышит голос Божий — и не бежит навстречу, а прячется: «голос Твой я услышал в раю, и убоялся, потому что я наг, и скрылся» (Быт. 3:10). Это и есть страх — но такой, что уводит от Бога, а не к Нему. Тем же страхом двинулся Каин: «и пошёл Каин от лица Господня» (Быт. 4:16). Почему Буньян называет этот страх нече…",
-          "anchor": "gonit-proch",
-          "raw": "Быт. 3:10",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "Источники и сверка Писание: 1 Пет. 2:17; 1 Ин. 4:18; Рим. 8:15; Притч. 9:10; Еккл. 12:13; Пс. 2:11; Быт. 3:10; 4:16; Евр. 12:28–29. Прямые цитаты (верифицированы по первоисточнику, Level A): John Bunyan, A Treatise of the Fear of God — фрагменты о «нечестивом» (рабском) страхе, гонящем от Бога (",
-          "anchor": "istochniki",
-          "raw": "Быт. 3:10",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "ицированы по первоисточнику, Level A): John Bunyan, A Treatise of the Fear of God — фрагменты о «нечестивом» (рабском) страхе, гонящем от Бога (на примере Адама, Быт. 3:10), и о его корне: замыкании совести «на одном лишь чувстве правосудия — и, следовательно, на отчаянии». Переведены с сохранением смысла; оригинал дан как идентификатор источника. Первоис…",
-          "anchor": "istochniki",
+          "context": "Джон Буньян. «О страхе Божием» . О бегстве Адама см. второй пример нечестивого страха в разборе Быт. 3:10. О возвращении страха осуждения см. возражение из опыта и ответ в разборе Рим. 8:15. Оба рассуждения приведены в пересказе. Второе Лондонское баптистское исповедание веры.",
+          "anchor": null,
           "raw": "Быт. 3:10",
           "topics": [
             "Богословие",
@@ -1038,31 +1062,6 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "bytie:4:16",
-      "bookId": "bytie",
-      "testament": "OT",
-      "key": "4:16",
-      "kind": "verse",
-      "label": "Бытие 4:16",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": ", и убоялся, потому что я наг, и скрылся» (Быт. 3:10). Это и есть страх — но такой, что уводит от Бога, а не к Нему. Тем же страхом двинулся Каин: «и пошёл Каин от лица Господня» (Быт. 4:16). Почему Буньян называет этот страх нечестивым? Он объясняет: Я называю его нечестивым страхом, потому что он породил в Адаме нечестивые представления о его Творце; по…",
-          "anchor": "gonit-proch",
-          "raw": "Быт. 4:16",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -4688,6 +4687,81 @@
       ]
     },
     {
+      "id": "ishod:16:14–26",
+      "bookId": "ishod",
+      "testament": "OT",
+      "key": "16:14–26",
+      "kind": "verse-range",
+      "label": "Исход 16:14–26",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "с. 2 Кор. 8:1–15 и 2 Кор. 9:6–12 . Рассказ о манне в Исх. 16:14–26 . О смирении Сына и наследии детей Божиих см. Флп. 2:5–8 и Рим. 8:15–17, 31–32 . Томас Уотсон.",
+          "anchor": "istochniki",
+          "raw": "Исх. 16:14–26",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "ishod:16:16–18",
+      "bookId": "ishod",
+      "testament": "OT",
+      "key": "16:16–18",
+      "kind": "verse-range",
+      "label": "Исход 16:16–18",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "очему в письме о сборе денег Павел заговорил о манне? Кто-то собрал много, кто-то мало. Когда в стане измерили собранное, оказалось, что еды хватило каждому (Исх. 16:16–18). Именно эти слова Павел приводит в 2 Кор. 8:15. Вот чего он добивается, пока одни общины собирают для других. Чтобы там, где вчера недоставало хлеба, сегодня его хватило. Из следующего…",
+          "anchor": null,
+          "raw": "Исх. 16:16–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "ishod:16:19–26",
+      "bookId": "ishod",
+      "testament": "OT",
+      "key": "16:19–26",
+      "kind": "verse-range",
+      "label": "Исход 16:19–26",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "а ночь манной порой выводят запрет откладывать деньги на завтра. Прочти до конца недели. В шестой день Моисей сам велел сохранить часть хлеба до утра. И утром хлеб оказался хорош (Исх. 16:19–26). В один день люди отложили его вопреки слову Господа, в другой сохранили по Его велению. Да и Павел, говоря о нашем избытке, привёл стих о том, сколько досталось…",
+          "anchor": null,
+          "raw": "Исх. 16:19–26",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "ishod:19:9",
       "bookId": "ishod",
       "testament": "OT",
@@ -8062,6 +8136,44 @@
       ]
     },
     {
+      "id": "1tsarstv:8:19–20",
+      "bookId": "1tsarstv",
+      "testament": "OT",
+      "key": "8:19–20",
+      "kind": "verse-range",
+      "label": "1 Царств 8:19–20",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "на горизонте появится неприятель, мы будем знать, кто выведет наше войско. В восьмой главе они и в самом деле говорят, что царь будет выходить перед ними и вести их войны (1 Цар. 8:19–20). В двенадцатой Самуил напоминает, Кто был их Царём, когда они потребовали другого. В желании обеспечить себе защиту обнаружилось, как мало они доверяли своему Избавителю…",
+          "anchor": "dva-straha",
+          "raw": "1 Цар. 8:19–20",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "Источники и сверка Писание. Синодальный перевод. Просьба о царе и речь Самуила в 1 Цар. 8:19–20 и 1 Цар. 12:1–25 . Страх Адама в Быт. 3:8–13 . О страхе и надежде см. Пс. 18:10 ,",
+          "anchor": "istochniki",
+          "raw": "1 Цар. 8:19–20",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1tsarstv:9–31",
       "bookId": "1tsarstv",
       "testament": "OT",
@@ -8162,6 +8274,106 @@
           ],
           "sourceOwner": "src/content/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "1tsarstv:12:1–25",
+      "bookId": "1tsarstv",
+      "testament": "OT",
+      "key": "12:1–25",
+      "kind": "verse-range",
+      "label": "1 Царств 12:1–25",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "Писание. Синодальный перевод. Просьба о царе и речь Самуила в 1 Цар. 8:19–20 и 1 Цар. 12:1–25 . Страх Адама в Быт. 3:8–13 . О страхе и надежде см. Пс. 18:10 , Пс. 33:12–15 ,",
+          "anchor": "istochniki",
+          "raw": "1 Цар. 12:1–25",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1tsarstv:12:6–12",
+      "bookId": "1tsarstv",
+      "testament": "OT",
+      "key": "12:6–12",
+      "kind": "verse-range",
+      "label": "1 Царств 12:6–12",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "пода и попадали в руки врагов, им приходилось звать Его на помощь. И Господь посылал избавителей. Так они жили до тех пор, пока не увидели идущего на них Нааса, царя аммонитского (1 Цар. 12:6–12). Нааса они боялись с полным основанием. А чего им хотелось вместо прежней жизни, когда приходилось взывать к Богу и ждать, кого Он пошлёт? Пусть у нас тоже будет…",
+          "anchor": "dva-straha",
+          "raw": "1 Цар. 12:6–12",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1tsarstv:12:16–24",
+      "bookId": "1tsarstv",
+      "testament": "OT",
+      "key": "12:16–24",
+      "kind": "verse-range",
+      "label": "1 Царств 12:16–24",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "ии и глава 18, § 4, об уверенности в спасении . Обложка. Художественная реконструкция по 1 Цар. 12:16–24, подготовленная для этой главы. Лица и обстановка предположительны.",
+          "anchor": null,
+          "raw": "1 Цар. 12:16–24",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1tsarstv:12:20",
+      "bookId": "1tsarstv",
+      "testament": "OT",
+      "key": "12:20",
+      "kind": "verse",
+      "label": "1 Царств 12:20",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "бе царя, стали просить пророка, чтобы он помолился за них. Они боялись умереть. В ответ Самуил сказал им две вещи, которые я обычно слышу в разных проповедях. «Не бойтесь» (1 Цар. 12:20). И через несколько строк — «только бойтесь Господа» (ст. 24). Мне хотелось бы задержаться возле этих людей под дождём. Я довольно часто слышал объяснение, что бояться Бог…",
+          "anchor": null,
+          "raw": "1 Цар. 12:20",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -10716,70 +10928,6 @@
       ]
     },
     {
-      "id": "psaltir:2:11",
-      "bookId": "psaltir",
-      "testament": "OT",
-      "key": "2:11",
-      "kind": "verse",
-      "label": "Псалтирь 2:11",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "знает Бога как Отца. Это не ужас раба, а трепет любимого ребёнка: благоговение, которое уживается с любовью и даже радостью — «служите Господу со страхом и радуйтесь с трепетом» (Пс. 2:11). Путаница губительна в обе стороны: одни бегут от Бога, к Которому надо бежа",
-          "anchor": null,
-          "raw": "Пс. 2:11",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "Отче». Источники и сверка Писание: 1 Пет. 2:17; 1 Ин. 4:18; Рим. 8:15; Притч. 9:10; Еккл. 12:13; Пс. 2:11; Быт. 3:10; 4:16; Евр. 12:28–29. Прямые цитаты (верифицированы по первоисточнику, Level A): John Bunyan, A Treatise of the Fear of God — фрагменты о «нечестивом» (рабском) страхе, гоняще",
-          "anchor": "istochniki",
-          "raw": "Пс. 2:11",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "ь чуткие души, которые трепещут перед Богом не от рабского ужаса, а от любви и благоговения, — и мучаются: «наверное, это маловерие». Но Писание прямо соединяет трепет с радостью (Пс. 2:11). Их трепет — не болезнь, а признак живого, зрячего сердца; раздавить его окриком «перестань бояться» — значит перепутать сыновнее благоговение с рабским страхом. Твёрд…",
-          "anchor": "tverdo-ne-dubinkoy",
-          "raw": "Пс. 2:11",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "остью и величием Бога — «начало мудрости». И удивительное в нём то, что он не воюет с любовью и радостью, а срастается с ними: «служите Господу со страхом и радуйтесь с трепетом» (Пс. 2:11). Страх и радость здесь в одной строке. Это страх не раба, а любимого ребёнка. Ребёнок, который дорожит отцом, боится — но не наказания, а того, чтобы огорчить любимого…",
-          "anchor": "vlechet-k-bogu",
-          "raw": "Пс. 2:11",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "psaltir:4:8",
       "bookId": "psaltir",
       "testament": "OT",
@@ -11139,8 +11287,8 @@
         {
           "url": "/articles/religioznoe-serdce/",
           "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "Прямые цитаты (верифицированы по первоисточнику): Stephen Charnock, A Discourse of the Existence and Attributes of God (беседа о практическом атеизме, на Пс. 13:1) — «Men may have atheistical hearts without atheistical heads» и «a religious atheist, an atheist masked with religion»; даны в русском переводе, английские оригиналы приведены для сверки. Перво…",
-          "anchor": "istochniki",
+          "context": "а , о практическом безбожии. См. рассуждение о человеке, сделавшем себя конечной целью своих трудов. Текст проповеди в русской нумерации — Пс. 13:1 . Джонатан Эдвардс. «Религиозные чувства», часть II, первый признак и",
+          "anchor": null,
           "raw": "Пс. 13:1",
           "topics": [
             "Богословие",
@@ -11152,20 +11300,7 @@
         {
           "url": "/articles/religioznoe-serdce/",
           "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "ть. Источники и сверка Писание: Ис. 29:13; Мф. 15:8–9; 23:23; Лк. 18:9–14; Отк. 3:17; 2 Тим. 3:5; Пс. 13:1. Оригинал и разночтение: евр. רָחַק ( рахак , «удаляться» — Ис. 29:13); в Мф. 15:8–9 Христос цитирует Ис. 29:13 по Септуагинте, добавляющей μάτην («тщ",
-          "anchor": "istochniki",
-          "raw": "Пс. 13:1",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "дто Бога нет: исповедовать Его существование и при этом устраивать день, решения, деньги и сердце без всякой реальной оглядки на Него. «В сердце своём» безумец говорит «нет Бога» (Пс. 13:1) — не устами, а образом жизни. Религиозное сердце особенно уязвимо здесь: оно закрывает вопрос о Боге правильным вероучением и потому перестаёт искать Его живого — по с…",
+          "context": "Кто распоряжается днём поста Стивен Чарнок посвятил целое рассуждение словам псалма о безумце, который сказал в сердце своём, что Бога нет (Пс. 13:1). Некоторым из его слушателей предстояло узнать в этом человеке себя. Ничего подобного вслух они, конечно, не говорили. Но Чарнок задал вопрос, кого из двоих, Бога или меня, должны в конечном счёте прославлят…",
           "anchor": "prakticheskiy-ateizm",
           "raw": "Пс. 13:1",
           "topics": [
@@ -11267,6 +11402,44 @@
           ],
           "sourceOwner": "src/content/articles/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:18:10",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "18:10",
+      "kind": "verse",
+      "label": "Псалтирь 18:10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "это слушателям? В девятой беседе на Первое послание Иоанна Августин сопоставляет слова апостола с псалмом о чистом страхе Господнем, который пребывает вовек (Пс. 18:10). Чтобы расслышать разницу, он предлагает задать один и тот же вопрос двум женщинам. Обе скажут, что боятся. Одна, нарушающая верность мужу, боится, как бы он не пришёл. Другая любит его и…",
+          "anchor": null,
+          "raw": "Пс. 18:10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "1 Цар. 12:1–25 . Страх Адама в Быт. 3:8–13 . О страхе и надежде см. Пс. 18:10 , Пс. 33:12–15 , Пс. 55:4–5 , Пс. 129 и Иер. 32:37–41",
+          "anchor": "istochniki",
+          "raw": "Пс. 18:10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -11568,6 +11741,31 @@
             "справочник"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-spravochnik/SerdceSpravochnikBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:33:12–15",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "33:12–15",
+      "kind": "verse-range",
+      "label": "Псалтирь 33:12–15",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "трах Адама в Быт. 3:8–13 . О страхе и надежде см. Пс. 18:10 , Пс. 33:12–15 , Пс. 55:4–5 , Пс. 129 и Иер. 32:37–41 . Апостольские послания.",
+          "anchor": "istochniki",
+          "raw": "Пс. 33:12–15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -11971,6 +12169,31 @@
       ]
     },
     {
+      "id": "psaltir:50:12–21",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "50:12–21",
+      "kind": "verse-range",
+      "label": "Псалтирь 50:12–21",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "окаяние и оправдание. 2 Кор. 7:5–13 , Иак. 1:22–27 , Пс. 50:12–21 , Рим. 3:21–26 и Рим. 4:1–8 . Мэтью Мид.",
+          "anchor": "istochniki",
+          "raw": "Пс. 50:12–21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "psaltir:50:14",
       "bookId": "psaltir",
       "testament": "OT",
@@ -12021,6 +12244,31 @@
       ]
     },
     {
+      "id": "psaltir:50:17",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "50:17",
+      "kind": "verse",
+      "label": "Псалтирь 50:17",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "перестать искать в собственной молитве то, что может дать мне один Христос. В псалме покаяния есть просьба, которая теперь особенно дорога мне. «Господи! отверзи уста мои» (Пс. 50:17). Казалось бы, с устами у нас всё в порядке. С них мы и начали. Они прекрасно умеют чтить Бога и тогда, когда сердце далеко от Него. Зачем же просить, чтобы Он Сам открыл их?…",
+          "anchor": "vyhod",
+          "raw": "Пс. 50:17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "psaltir:50:19",
       "bookId": "psaltir",
       "testament": "OT",
@@ -12044,6 +12292,56 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/chto-bibliya-nazyvaet-serdcem/ChtoBibliyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:55:4",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "55:4",
+      "kind": "verse",
+      "label": "Псалтирь 55:4",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "Господом. Порой после этого человек возвращается домой всё ещё со страхом. Тут можно прочесть с ним ещё одну короткую молитву Давида. «Когда я в страхе, на Тебя я уповаю» (Пс. 55:4). Дождался ли Давид, пока пройдёт страх, чтобы начать уповать? А что делать, если мне никак не приходит на память тот проступок, за который, как я опасаюсь, Бог гневается на ме…",
+          "anchor": "kak-otlichit",
+          "raw": "Пс. 55:4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:55:4–5",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "55:4–5",
+      "kind": "verse-range",
+      "label": "Псалтирь 55:4–5",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "8–13 . О страхе и надежде см. Пс. 18:10 , Пс. 33:12–15 , Пс. 55:4–5 , Пс. 129 и Иер. 32:37–41 . Апостольские послания. 1 Ин. 4:7–21 ,",
+          "anchor": "istochniki",
+          "raw": "Пс. 55:4–5",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -13233,6 +13531,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "Пс. 18:10 , Пс. 33:12–15 , Пс. 55:4–5 , Пс. 129 и Иер. 32:37–41 . Апостольские послания. 1 Ин. 4:7–21 , 1 Пет. 1:13–23",
+          "anchor": "istochniki",
+          "raw": "Пс. 129",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
           "title": "Отступление от веры: Иуда, Евреям 6 и предупреждения всей Библии",
           "context": "ваших». Но человек, который сокрушён, ненавидит своё ожесточение, хочет вернуться и спрашивает, есть ли во Христе милость, не должен направляться к отчаянию Иуды. Оуэн, разбирая Пс. 129, делает сильное пастырское наблюдение: само Божье назначение покаяния грешникам открывает, что у Него есть прощение. Евангелие не зовёт кающегося прийти к закрытой двери.…",
@@ -13708,57 +14019,6 @@
           ],
           "sourceOwner": "src/content/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie.mdx",
           "sourceKind": "mdx-source"
-        }
-      ]
-    },
-    {
-      "id": "pritchi:9:10",
-      "bookId": "pritchi",
-      "testament": "OT",
-      "key": "9:10",
-      "kind": "verse",
-      "label": "Притчи 9:10",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "раха Писание ставит рядом два слова, которые кажутся несовместимыми. С одной стороны — прямая заповедь: «Бога бойтесь» (1 Пет. 2:17), «начало мудрости — страх Господень» (Притч. 9:10), «бойся Бога и заповеди Его соблюдай, потому что в этом всё для человека» (Еккл. 12:13). С другой — обещание, что страх будет изгнан : «в любви нет страха, но совершенная лю…",
-          "anchor": "dva-straha",
-          "raw": "Притч. 9:10",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "где можно взывать: «Авва, Отче». Источники и сверка Писание: 1 Пет. 2:17; 1 Ин. 4:18; Рим. 8:15; Притч. 9:10; Еккл. 12:13; Пс. 2:11; Быт. 3:10; 4:16; Евр. 12:28–29. Прямые цитаты (верифицированы по первоисточнику, Level A): John Bunyan, A Treatise of the Fear of God — фрагменты о «нечестивом» (",
-          "anchor": "istochniki",
-          "raw": "Притч. 9:10",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "а суд, а домой. А если ты испугался собственного трепета, приняв его за маловерие, — не бойся его: сыновний страх и радость идут рука об руку. «Начало мудрости — страх Господень» (Притч. 9:10) — и мудрость эта ведёт не в кусты, а к престолу, где можно взывать: «Авва, Отче». Источники и сверка Писание: 1 Пет. 2:17; 1 Ин. 4:18; Р",
-          "anchor": "vyhod",
-          "raw": "Притч. 9:10",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
         }
       ]
     },
@@ -14958,46 +15218,34 @@
       ]
     },
     {
-      "id": "pritchi:30:8",
+      "id": "pritchi:30:7–9",
       "bookId": "pritchi",
       "testament": "OT",
-      "key": "30:8",
-      "kind": "verse",
-      "label": "Притчи 30:8",
+      "key": "30:7–9",
+      "kind": "verse-range",
+      "label": "Притчи 30:7–9",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "Первая ошибка — сделать бедность доказательством святости. Писание нигде не романтизирует нищету саму по себе; мудрая молитва просит «не давай мне нищеты и богатства» (Притч. 30:8), чтобы ни отречься от Бога в достатке, ни красть в нужде. Бедность — испытание, а не нимб. Вторая — сделать богатство автоматическим обвинением. Авраам, Иов, Иосиф были богаты…",
-          "anchor": "tverdo-ne-dubinkoy",
-          "raw": "Притч. 30:8",
+          "context": "повторить за Агуром Со второй половиной молитвы Агура я вполне согласен. Пусть Господь убережёт меня от такой нищеты, в которой я решусь украсть и обесчещу имя моего Бога (Притч. 30:7–9). Гораздо труднее произнести первую половину. Прошу ли я Господа, чтобы Он уберёг меня и от богатства? Я сразу начинаю торговаться. Ведь можно быть богатым и благочестивым…",
+          "anchor": "bednaya-i-bogataya-zhadnost",
+          "raw": "Притч. 30:7–9",
           "topics": [
             "Богословие",
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
           "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "pritchi:30:8–9",
-      "bookId": "pritchi",
-      "testament": "OT",
-      "key": "30:8–9",
-      "kind": "verse-range",
-      "label": "Притчи 30:8–9",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
+        },
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "Источники и сверка Писание: Лк. 12:16–21; 1 Тим. 6:6–10, 17; 5:8; Флп. 4:11–13; Евр. 13:5–6; 2 Кор. 8:9; Притч. 30:8–9; Мф. 6:19–21. Лексика (оригинал): ἄφρων ( афрон , Лк. 12:20) — «безрассудный, лишённый разума»; ἀπαιτέω ( апайтео , Лк. 12:20) — «требовать обр",
+          "context": "Синодальный перевод. Лк. 12:13–34 , Мф. 6:1–4, 19–24 , Притч. 30:7–9 , Лк. 19:1–10 . Евангелие не сообщает о судьбе тяжбы. Семейный спор о квартире и встреча братьев в конце главы воображаемые. Благочестие и довольство.",
           "anchor": "istochniki",
-          "raw": "Притч. 30:8–9",
+          "raw": "Притч. 30:7–9",
           "topics": [
             "Богословие",
             "сердце"
@@ -15212,44 +15460,6 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/krajne/KrajneBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "ekklesiast:12:13",
-      "bookId": "ekklesiast",
-      "testament": "OT",
-      "key": "12:13",
-      "kind": "verse",
-      "label": "Екклесиаст 12:13",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "ороны — прямая заповедь: «Бога бойтесь» (1 Пет. 2:17), «начало мудрости — страх Господень» (Притч. 9:10), «бойся Бога и заповеди Его соблюдай, потому что в этом всё для человека» (Еккл. 12:13). С другой — обещание, что страх будет изгнан : «в любви нет страха, но совершенная любовь изгоняет страх, потому что в страхе есть мучение» (1 Ин. 4:18). И ещё резч…",
-          "anchor": "dva-straha",
-          "raw": "Еккл. 12:13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "ывать: «Авва, Отче». Источники и сверка Писание: 1 Пет. 2:17; 1 Ин. 4:18; Рим. 8:15; Притч. 9:10; Еккл. 12:13; Пс. 2:11; Быт. 3:10; 4:16; Евр. 12:28–29. Прямые цитаты (верифицированы по первоисточнику, Level A): John Bunyan, A Treatise of the Fear of God — фрагменты о «нечестивом» (рабском) стра",
-          "anchor": "istochniki",
-          "raw": "Еккл. 12:13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -15640,73 +15850,46 @@
       ]
     },
     {
-      "id": "isaiya:29:13",
+      "id": "isaiya:29:11–16",
       "bookId": "isaiya",
       "testament": "OT",
-      "key": "29:13",
-      "kind": "verse",
-      "label": "Исаия 29:13",
+      "key": "29:11–16",
+      "kind": "verse-range",
+      "label": "Исаия 29:11–16",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/religioznoe-serdce/",
           "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "3:17; 2 Тим. 3:5; Пс. 13:1. Оригинал и разночтение: евр. רָחַק ( рахак , «удаляться» — Ис. 29:13); в Мф. 15:8–9 Христос цитирует Ис. 29:13 по Септуагинте, добавляющей μάτην («тщетно») там, где еврейский масоретский текст строит фразу иначе; μόρφωσις εὐσεβείας (2 Тим. 3:5); πρὸς ἑαυτόν (Лк. 18:11);",
+          "context": ". Источники и сверка Уста и сердце. Синодальный перевод. Ис. 29:11–16 , Мк. 7:1–23 , Мф. 15:1–9 , 1 Тим. 5:3–16 . О посте, милостыне и молитве см.",
           "anchor": "istochniki",
-          "raw": "Ис. 29:13",
+          "raw": "Ис. 29:11–16",
           "topics": [
             "Богословие",
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
           "sourceKind": "astro-source"
-        },
+        }
+      ]
+    },
+    {
+      "id": "isaiya:29:13–16",
+      "bookId": "isaiya",
+      "testament": "OT",
+      "key": "29:13–16",
+      "kind": "verse-range",
+      "label": "Исаия 29:13–16",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
         {
           "url": "/articles/religioznoe-serdce/",
           "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "9:13; Мф. 15:8–9; 23:23; Лк. 18:9–14; Отк. 3:17; 2 Тим. 3:5; Пс. 13:1. Оригинал и разночтение: евр. רָחַק ( рахак , «удаляться» — Ис. 29:13); в Мф. 15:8–9 Христос цитирует Ис. 29:13 по Септуагинте, добавляющей μάτην («тщетно») там, где еврейский масоретский текст строит фразу иначе; μόρφωσις εὐσεβείας (2 Тим. 3:5);",
-          "anchor": "istochniki",
-          "raw": "Ис. 29:13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "том, чтобы перестать притворяться и наконец прийти таким, каков есть. Источники и сверка Писание: Ис. 29:13; Мф. 15:8–9; 23:23; Лк. 18:9–14; Отк. 3:17; 2 Тим. 3:5; Пс. 13:1. Оригинал и разночтение: евр. רָחַק ( рахак , «удаляться» — Ис. 29:13); в Мф. 15:8–9 Христос цитирует Ис",
-          "anchor": "istochniki",
-          "raw": "Ис. 29:13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "Диагноз этот не новый. «Приближается ко Мне народ сей устами своими… сердце же его далеко отстоит от Меня» (Ис. 29:13; Мф. 15:8) — сказано о самых религиозных людях своего времени. Опаснее всего",
-          "anchor": "summary-title-auto",
-          "raw": "Ис. 29:13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "ак этот народ приближается ко Мне устами своими, и языком своим чтит Меня, сердце же его далеко отстоит от Меня, и благоговение их предо Мною есть изучение заповедей человеческих (Ис. 29:13). В оригинале удар точен. Пророк говорит, что сердце народа «далеко отстоит» — евр. רָחַק ( рахак , «удаляться, быть далёким»): уста рядом, а сердце ушло. Христос повт…",
+          "context": "их собственных родителях. Сначала Он напомнил, что было сказано Исаией. У пророка перед нами люди, умеющие произносить слова почтения к Богу. Заглянем на два стиха вперёд (Ис. 29:13–16). Эти же люди заняты составлением планов, о которых, по их расчёту, Господь не узнает. Вслух они чтут Создателя. Когда же доходит до дел, они похожи на горшок, усомнившийся…",
           "anchor": "ustami-chtut",
-          "raw": "Ис. 29:13",
+          "raw": "Ис. 29:13–16",
           "topics": [
             "Богословие",
             "сердце"
@@ -16241,6 +16424,44 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-hrista/SerdceHristaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "isaiya:58:3–10",
+      "bookId": "isaiya",
+      "testament": "OT",
+      "key": "58:3–10",
+      "kind": "verse-range",
+      "label": "Исаия 58:3–10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "Мф. 15:1–9 , 1 Тим. 5:3–16 . О посте, милостыне и молитве см. Ис. 58:3–10 и Мф. 6:1–18 . Два человека в храме. Лк. 18:9–14 . Греческий текст с подстрочником в",
+          "anchor": "istochniki",
+          "raw": "Ис. 58:3–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "я на одном из двух дней, в которые фарисей имел обыкновение поститься. Тут евангельская притча обрывается. Зато у Исаии есть рассказ о том, как проходит такой день у других людей (Ис. 58:3–10). Утром хозяин дома отказался от еды. Он ждёт, что Бог это заметит. Проходит день, а к вечеру он уже недоумевает, как можно было такого не заметить. У Бога, оказывае…",
+          "anchor": "prakticheskiy-ateizm",
+          "raw": "Ис. 58:3–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -18852,6 +19073,44 @@
           ],
           "sourceOwner": "src/content/articles/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "ieremiya:32:37–41",
+      "bookId": "ieremiya",
+      "testament": "OT",
+      "key": "32:37–41",
+      "kind": "verse-range",
+      "label": "Иеремия 32:37–41",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "сть что сказать о милости Господней и об избавлении Израиля от его беззаконий. Пророк Иеремия записал удивительное обещание о людях, которых Бог соберёт из стран рассеяния (Иер. 32:37–41). В одном стихе Господь дважды говорит о постоянстве. Со Своей стороны Он не отступит от них, продолжая делать им добро. А с их стороны? Он вложит в их сердца страх перед…",
+          "anchor": null,
+          "raw": "Иер. 32:37–41",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "Пс. 33:12–15 , Пс. 55:4–5 , Пс. 129 и Иер. 32:37–41 . Апостольские послания. 1 Ин. 4:7–21 , 1 Пет. 1:13–23 , 1 Пет. 2:13–17",
+          "anchor": "istochniki",
+          "raw": "Иер. 32:37–41",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -25425,6 +25684,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "1 Тим. 5:3–16 . О посте, милостыне и молитве см. Ис. 58:3–10 и Мф. 6:1–18 . Два человека в храме. Лк. 18:9–14 . Греческий текст с подстрочником в стихе 11 и",
+          "anchor": "istochniki",
+          "raw": "Мф. 6:1–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/nagornaya/chast-1/",
           "title": "Два текста, один Иисус — Нагорная проповедь, часть I",
           "context": "а, а не внешнего исполнения Мф 6:1–18 Тайное благочестие — милостыня, молитва, пост перед Отцом",
@@ -25436,6 +25708,69 @@
             "Нагорная проповедь"
           ],
           "sourceOwner": "src/components/nagornaya/chast-1/NagornayaChast1MainShell.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:6:1–4",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "6:1–4",
+      "kind": "verse-range",
+      "label": "Матфея 6:1–4",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "той общине, от кого пришли деньги? Как хорошо я теперь понимаю, почему слова о сокровище стоят в той же проповеди, которая чуть раньше велела мне скрыть от левой руки дело правой (Мф. 6:1–4). Я ведь сумею приобрести себе земное сокровище даже ценой всего розданного имущества. Сокровищем этим будет моё доброе имя. Если бы братья вернулись вместе В одном из…",
+          "anchor": null,
+          "raw": "Мф. 6:1–4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "сверка Наследство, житница и сокровище. Синодальный перевод. Лк. 12:13–34 , Мф. 6:1–4, 19–24 , Притч. 30:7–9 , Лк. 19:1–10 . Евангелие не сообщает о судьбе тяжбы. Семейный спор о квартире и встреча братьев в конце главы",
+          "anchor": "istochniki",
+          "raw": "Мф. 6:1–4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:6:1–6",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "6:1–6",
+      "kind": "verse-range",
+      "label": "Матфея 6:1–6",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "гда молишься, закрой за собой дверь. Но разве за закрытой дверью невозможно любоваться собой? Прочти, чем кончается каждое из трёх наставлений о милостыне, молитве и посте (Мф. 6:1–6, 16–18). Когда последний зритель уйдёт, я останусь с Отцом. Он и втайне видит меня. Для чего мне теперь выдумывать, какими словами рассказать дома о своей щедрости, чтобы все…",
+          "anchor": null,
+          "raw": "Мф. 6:1–6",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -25607,8 +25942,8 @@
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "Источники и сверка Писание: Лк. 12:16–21; 1 Тим. 6:6–10, 17; 5:8; Флп. 4:11–13; Евр. 13:5–6; 2 Кор. 8:9; Притч. 30:8–9; Мф. 6:19–21. Лексика (оригинал): ἄφρων ( афрон , Лк. 12:20) — «безрассудный, лишённый разума»; ἀπαιτέω ( апайтео , Лк. 12:20) — «требовать обратно» (как до",
-          "anchor": "istochniki",
+          "context": "уть в своё сердце и посмотреть, что я люблю. Это стоит сделать. Но заметь, в каком порядке говорит Иисус. Собирайте себе сокровища на небе. Где твоё сокровище, там будет и сердце (Мф. 6:19–21). У Луки это обещание слышат люди, которым Он только что велел давать милостыню. Представим, что на собрании сообщили о нужде семьи из другой общины. Я едва расслыша…",
+          "anchor": "kak-otlichit",
           "raw": "Мф. 6:19–21",
           "topics": [
             "Богословие",
@@ -25641,31 +25976,6 @@
             "Нагорная проповедь"
           ],
           "sourceOwner": "src/components/nagornaya/chast-1/NagornayaChast1MainShell.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "matfeya:6:20",
-      "bookId": "matfeya",
-      "testament": "NT",
-      "key": "6:20",
-      "kind": "verse",
-      "label": "Матфея 6:20",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "ю ночь, — и в этом «в сию ночь» вся притча. Евангелие отвечает не запретом иметь, а лучшим предложением: есть Сокровище, которого «моль и ржа не истребляют и воры не подкапывают» (Мф. 6:20), которого не потребуют назад в полночь, потому что оно — Сам Бог, обещавший «не оставлю тебя». Поэтому христианское довольство — не бедная добродетель стиснутых зубов,…",
-          "anchor": "vyhod",
-          "raw": "Мф. 6:20",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -25742,19 +26052,6 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/chto-bibliya-nazyvaet-serdcem/ChtoBibliyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "сточника. Значения ключевых слов сверены поисковым прогоном по общедоступным лексиконам; переводческие развилки (1 Тим. 6:10) показаны честно. Опорный разбор «где сокровище ваше» (Мф. 6:21) принадлежит статье «Скрытые идолы сердца» ; здесь этот стих лишь упоминается со ссылкой, а опора — на Лк. 12 и 1 Тим. 6.",
-          "anchor": null,
-          "raw": "Мф. 6:21",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
           "sourceKind": "astro-source"
         },
         {
@@ -27735,6 +28032,44 @@
       ]
     },
     {
+      "id": "matfeya:15:1–9",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "15:1–9",
+      "kind": "verse-range",
+      "label": "Матфея 15:1–9",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "? Марк приводит слова, с которыми человек обращается к отцу или матери, и показывает, что после этого стало с его обязанностью. Матфей передаёт тот же спор в Мф. 15:1–9. По рассказу евангелистов нельзя восстановить движение имущества в каждом таком случае. Иисусу достаточно того, что отцу и матери теперь отказывают в помощи со ссылкой на посвящение дара Б…",
+          "anchor": null,
+          "raw": "Мф. 15:1–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "е. Синодальный перевод. Ис. 29:11–16 , Мк. 7:1–23 , Мф. 15:1–9 , 1 Тим. 5:3–16 . О посте, милостыне и молитве см. Ис. 58:3–10 и Мф. 6:1–18 . Д",
+          "anchor": "istochniki",
+          "raw": "Мф. 15:1–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "matfeya:15:7–9",
       "bookId": "matfeya",
       "testament": "NT",
@@ -27762,82 +28097,6 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-chto-delat-tserkvi.mdx",
           "sourceKind": "mdx-source"
-        }
-      ]
-    },
-    {
-      "id": "matfeya:15:8",
-      "bookId": "matfeya",
-      "testament": "NT",
-      "key": "15:8",
-      "kind": "verse",
-      "label": "Матфея 15:8",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "Диагноз этот не новый. «Приближается ко Мне народ сей устами своими… сердце же его далеко отстоит от Меня» (Ис. 29:13; Мф. 15:8) — сказано о самых религиозных людях своего времени. Опаснее всего не провал,",
-          "anchor": "summary-title-auto",
-          "raw": "Мф. 15:8",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "matfeya:15:8–9",
-      "bookId": "matfeya",
-      "testament": "NT",
-      "key": "15:8–9",
-      "kind": "verse-range",
-      "label": "Матфея 15:8–9",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "–9; 23:23; Лк. 18:9–14; Отк. 3:17; 2 Тим. 3:5; Пс. 13:1. Оригинал и разночтение: евр. רָחַק ( рахак , «удаляться» — Ис. 29:13); в Мф. 15:8–9 Христос цитирует Ис. 29:13 по Септуагинте, добавляющей μάτην («тщетно») там, где еврейский масоретский текст строит фразу иначе; μόρφωσις εὐσεβείας (2 Тим. 3:5); πρὸς",
-          "anchor": "istochniki",
-          "raw": "Мф. 15:8–9",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "перестать притворяться и наконец прийти таким, каков есть. Источники и сверка Писание: Ис. 29:13; Мф. 15:8–9; 23:23; Лк. 18:9–14; Отк. 3:17; 2 Тим. 3:5; Пс. 13:1. Оригинал и разночтение: евр. רָחַק ( рахак , «удаляться» — Ис. 29:13); в Мф. 15:8–9 Христос цитирует Ис. 29:13 по С",
-          "anchor": "istochniki",
-          "raw": "Мф. 15:8–9",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "ние стало «заученной людьми заповедью», греческий переразбивает фразу и добавляет резкое μάτην ( матэн , «тщетно, впустую»): « тщетно чтут Меня» (Мф. 15:8–9). Христос не смягчает диагноз Исаии, а заостряет его: набожность, оторванная от сердца, не просто недостаточна — она напрасна. Значит, дело не в количестве религии: можно приблизиться устами и остатьс…",
-          "anchor": "ustami-chtut",
-          "raw": "Мф. 15:8–9",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
         }
       ]
     },
@@ -28559,6 +28818,69 @@
       ]
     },
     {
+      "id": "matfeya:19:16–22",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "19:16–22",
+      "kind": "verse-range",
+      "label": "Матфея 19:16–22",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "о имени, чтобы спросить слушателей, чья же рука на самом деле принимает дар. И напомнил, как Царь в день суда назовёт сделанное одному из Его меньших братьев сделанным Ему Самому (Мф. 19:16–22 и 25:34–40). И всё-таки можно щедро давать и всей душой ждать совсем других известий. Объявили ли в той общине, от кого пришли деньги? Как хорошо я теперь понимаю,…",
+          "anchor": null,
+          "raw": "Мф. 19:16–22",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "Проповедь на Мф. 19:21 , §§ 2–3. Размышление о юноше и руке принимающего дано в пересказе. Сопоставь Мф. 19:16–22 и Мф. 25:34–40 . Обложка. Ворон в национальном парке Брайс-Каньон, США. Фотография Службы национальных парков США, общественное достояние.",
+          "anchor": null,
+          "raw": "Мф. 19:16–22",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:19:21",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "19:21",
+      "kind": "verse",
+      "label": "Матфея 19:21",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": ", глава I, пункты 2 и 3 в объяснении того, что совместимо с тишиной духа. Августин. Проповедь на Мф. 19:21 , §§ 2–3. Размышление о юноше и руке принимающего дано в пересказе. Сопоставь Мф. 19:16–22 и Мф. 25:34–40 . Обложка.",
+          "anchor": null,
+          "raw": "Мф. 19:21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "matfeya:20:25–28",
       "bookId": "matfeya",
       "testament": "NT",
@@ -29019,31 +29341,6 @@
       ]
     },
     {
-      "id": "matfeya:23:23",
-      "bookId": "matfeya",
-      "testament": "NT",
-      "key": "23:23",
-      "kind": "verse",
-      "label": "Матфея 23:23",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "рядок, дисциплину, «главное сердце». Но это не библейский вывод. Христос обличал фарисеев не за то, что они давали десятину, а за то, что, давая её, «оставили важнейшее в законе» (Мф. 23:23), — и тут же добавил: «сие надлежало делать, и того не оставлять». Форма без сердца мертва; но сердце обычно и выражает себя через форму. Лекарство от лицемерия — не б…",
-          "anchor": null,
-          "raw": "Мф. 23:23",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "matfeya:23:27",
       "bookId": "matfeya",
       "testament": "NT",
@@ -29132,6 +29429,31 @@
             "Никея"
           ],
           "sourceOwner": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionConclusion.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:25:34–40",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "25:34–40",
+      "kind": "verse-range",
+      "label": "Матфея 25:34–40",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": ":21 , §§ 2–3. Размышление о юноше и руке принимающего дано в пересказе. Сопоставь Мф. 19:16–22 и Мф. 25:34–40 . Обложка. Ворон в национальном парке Брайс-Каньон, США. Фотография Службы национальных парков США, общественное достояние.",
+          "anchor": null,
+          "raw": "Мф. 25:34–40",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -30059,6 +30381,56 @@
       ]
     },
     {
+      "id": "marka:7:1–23",
+      "bookId": "marka",
+      "testament": "NT",
+      "key": "7:1–23",
+      "kind": "verse-range",
+      "label": "Марка 7:1–23",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "Источники и сверка Уста и сердце. Синодальный перевод. Ис. 29:11–16 , Мк. 7:1–23 , Мф. 15:1–9 , 1 Тим. 5:3–16 . О посте, милостыне и молитве см. Ис. 58:3–10 и",
+          "anchor": "istochniki",
+          "raw": "Мк. 7:1–23",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "marka:7:1–5",
+      "bookId": "marka",
+      "testament": "NT",
+      "key": "7:1–5",
+      "kind": "verse-range",
+      "label": "Марка 7:1–5",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "ец. Началось всё со спора о хлебе. Некоторые ученики ели его, не омыв рук по преданию старцев. Присутствующих это задело, и они спросили Учителя, почему Он такое допускает (Мк. 7:1–5). Если читать дальше, ответ покажется неожиданным. Пока спрашивавшие рассматривали руки Его учеников, Иисус заговорил об их собственных родителях. Сначала Он напомнил, что бы…",
+          "anchor": "ustami-chtut",
+          "raw": "Мк. 7:1–5",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "marka:7:6",
       "bookId": "marka",
       "testament": "NT",
@@ -30071,7 +30443,7 @@
         {
           "url": "/articles/religioznoe-serdce/",
           "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "Автор-редактор: Фёдор Милованов 11 июля 2026 ⏱ 26 мин Богословие Мк 7:6 Эта статья продолжает разговор из «Скрытые идолы сердца» . Там речь шла о том, что сердце поклоняется не тому; здесь — о самой тонкой подмене, когда сердц",
+          "context": "Автор-редактор: Фёдор Милованов 11 июля 2026 ⏱ 14 мин Богословие Мк 7:6 Как незаметно к концу притчи о двух людях в храме составляется у меня третья молитва. Благодарю Тебя, Господи, что я понимаю, почему фарисей вышел из храма неоправданным. Стоило бы догов",
           "anchor": null,
           "raw": "Мк 7:6",
           "topics": [
@@ -30084,7 +30456,7 @@
         {
           "url": "/articles/religioznoe-serdce/",
           "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "ёдор Милованов 26 Богословие Мк 7:6 Серия «Тайны человеческого сердца» · Глава I · Диагноз сердца",
+          "context": "ёдор Милованов 14 Богословие Мк 7:6",
           "anchor": "main-content",
           "raw": "Мк 7:6",
           "topics": [
@@ -30106,6 +30478,19 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "охраняет самое слово «корван» и тут же переводит его для читателя. Дар Богу. После этих слов, говорит Христос Своим собеседникам, вы уже ничего не даёте ему сделать для родителей (Мк. 7:9–13). Заметь, кого Он обличает. Конечно, тут виноват и сын. Но слышишь это вы ? Ведь рядом с ним оказались знатоки Писания, научившие его жить со спокойной совестью. Они…",
+          "anchor": null,
+          "raw": "Мк. 7:9–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        },
         {
           "url": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
           "title": "Совершеннолетие и родительская власть: что меняется, что остаётся",
@@ -30257,6 +30642,31 @@
           ],
           "sourceOwner": "src/content/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "marka:7:14–23",
+      "bookId": "marka",
+      "testament": "NT",
+      "key": "7:14–23",
+      "kind": "verse-range",
+      "label": "Марка 7:14–23",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "Бог? Позже Иисус позвал народ, а затем, уже в доме, объяснил ученикам, откуда исходит оскверняющее человека зло. В числе прочего Он назвал коварство и гордость (Мк. 7:14–23). У нас перед глазами уже побывал пример того, как далеко может зайти изобретательность сердца. Оно способно оставить человека без хлеба, произнося при этом имя Божие. Когда моё служен…",
+          "anchor": null,
+          "raw": "Мк. 7:14–23",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -32360,46 +32770,21 @@
       ]
     },
     {
-      "id": "luki:12",
+      "id": "luki:12:13–34",
       "bookId": "luki",
       "testament": "NT",
-      "key": "12",
-      "kind": "chapter",
-      "label": "Луки 12",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "разбор «где сокровище ваше» (Мф. 6:21) принадлежит статье «Скрытые идолы сердца» ; здесь этот стих лишь упоминается со ссылкой, а опора — на Лк. 12 и 1 Тим. 6.",
-          "anchor": null,
-          "raw": "Лк. 12",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "luki:12:16–21",
-      "bookId": "luki",
-      "testament": "NT",
-      "key": "12:16–21",
+      "key": "12:13–34",
       "kind": "verse-range",
-      "label": "Луки 12:16–21",
+      "label": "Луки 12:13–34",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "рядом воссияло Сокровище, перед которым серебро перестаёт быть богом. Источники и сверка Писание: Лк. 12:16–21; 1 Тим. 6:6–10, 17; 5:8; Флп. 4:11–13; Евр. 13:5–6; 2 Кор. 8:9; Притч. 30:8–9; Мф. 6:19–21. Лексика (оригинал): ἄφρων ( афрон , Лк. 12:20) — «безрассудный, лишённый разу",
+          "context": "Источники и сверка Наследство, житница и сокровище. Синодальный перевод. Лк. 12:13–34 , Мф. 6:1–4, 19–24 , Притч. 30:7–9 , Лк. 19:1–10 . Евангелие не сообщает о судьбе тяжбы. Семей",
           "anchor": "istochniki",
-          "raw": "Лк. 12:16–21",
+          "raw": "Лк. 12:13–34",
           "topics": [
             "Богословие",
             "сердце"
@@ -32422,34 +32807,8 @@
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "ложить всё добро и сказать душе своей: «покойся, ешь, пей, веселись». «Но Бог сказал ему: безумный! в сию ночь душу твою возьмут у тебя; кому же достанется то, что ты заготовил?» (Лк. 12:20). Слово «безумный» — ἄφρων ( афрон ) — буквально «безрассудный, лишённый разума»: не глупый в делах (амбары он выстроил отменно), а безумный перед лицом вечности. А «в…",
-          "anchor": "bogatyj-bezumec",
-          "raw": "Лк. 12:20",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": ". Лексика (оригинал): ἄφρων ( афрон , Лк. 12:20) — «безрассудный, лишённый разума»; ἀπαιτέω ( апайтео , Лк. 12:20) — «требовать обратно» (как долг/ссуду); φιλαργυρία ( филаргириа , 1 Тим. 6:10) — «сребролюбие, любовь к серебру», без артикля «корень» (не «единственный»); αὐτάρκεια /",
-          "anchor": "istochniki",
-          "raw": "Лк. 12:20",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "1; 1 Тим. 6:6–10, 17; 5:8; Флп. 4:11–13; Евр. 13:5–6; 2 Кор. 8:9; Притч. 30:8–9; Мф. 6:19–21. Лексика (оригинал): ἄφρων ( афрон , Лк. 12:20) — «безрассудный, лишённый разума»; ἀπαιτέω ( апайтео , Лк. 12:20) — «требовать обратно» (как долг/ссуду); φιλαργυρία ( филаргириа , 1 Тим. 6:10) — «сребролюбие, любов",
-          "anchor": "istochniki",
+          "context": "мой с пустыми руками? Лука об этом молчит. Зато он сохранил вопрос, с которым Бог обратился к герою рассказанной Иисусом притчи. «Кому же достанется то, что ты заготовил?» (Лк. 12:20). Удивительно, как мы умудряемся читать эту притчу, забыв о человеке, по просьбе которого она рассказана. Перед Иисусом ведь стоит наследник. Он пришёл спросить, когда же ему…",
+          "anchor": null,
           "raw": "Лк. 12:20",
           "topics": [
             "Богословие",
@@ -32473,7 +32832,7 @@
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "Автор-редактор: Фёдор Милованов 12 июля 2026 ⏱ 25 мин Богословие Лк 12:21 Решая, на что потратить деньги, мы порой обнаруживаем за собой то, чего не выдали ни слова , ни привычки тела . Бывает легко сказ",
+          "context": "Автор-редактор: Фёдор Милованов 12 июля 2026 ⏱ 16 мин Богословие Лк 12:21 Один человек попросил Иисуса поговорить с его братом. Дело касалось наследства. Очень хотелось бы знать, чем закончился разговор в тот день. Были ли оба брата среди слушателей? Пришлось ли одно",
           "anchor": null,
           "raw": "Лк 12:21",
           "topics": [
@@ -32486,20 +32845,7 @@
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": ", что во всей его речи (послушайте: «мои плоды… мои житницы… моё добро… душа моя») нет ни Бога, ни ближнего, ни завтрашней смерти. Он копил для себя , «в Бога не богатея» (Лк. 12:21). Беда не в полных амбарах — беда в пустой перед Богом душе, которая назначила сокровищем то, что в любую ночь могут потребовать обратно. Корень — не деньги, а любовь к деньга…",
-          "anchor": "bogatyj-bezumec",
-          "raw": "Лк. 12:21",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "ёдор Милованов 25 Богословие Лк 12:21 Серия «Тайны человеческого сердца» · Глава II · Сердце на войне",
+          "context": "ёдор Милованов 16 Богословие Лк 12:21",
           "anchor": "main-content",
           "raw": "Лк 12:21",
           "topics": [
@@ -32508,13 +32854,75 @@
           ],
           "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
           "sourceKind": "astro-source"
-        },
+        }
+      ]
+    },
+    {
+      "id": "luki:12:22",
+      "bookId": "luki",
+      "testament": "NT",
+      "key": "12:22",
+      "kind": "verse",
+      "label": "Луки 12:22",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "Богатый безумец в притче осуждён не за богатство и не за планирование, а за то, что копил для себя , «в Бога не богатея» (Лк. 12:21): его беда — не полные амбары, а пустая перед Богом душа. Корень зла Писание",
-          "anchor": "summary-title-auto",
-          "raw": "Лк. 12:21",
+          "context": "получив свою долю, начать тот же разговор с собственной душой? Зачем Лука так скоро опять упоминает житницу? В Лк. 12:22 меняются слушатели. Иисус обращается к ученикам. Переведи взгляд на два стиха ниже. У воронов, на которых Господь велит посмотреть, нет как раз того, о чём так беспокоился хозяин поля. У них нет житницы. И всё же сегодн",
+          "anchor": null,
+          "raw": "Лк. 12:22",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "luki:12:24",
+      "bookId": "luki",
+      "testament": "NT",
+      "key": "12:24",
+      "kind": "verse",
+      "label": "Луки 12:24",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "жбы национальных парков США, общественное достояние. Карточка снимка . Фрагмент фотографии выбран к Лк. 12:24.",
+          "anchor": null,
+          "raw": "Лк. 12:24",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "luki:12:30–32",
+      "bookId": "luki",
+      "testament": "NT",
+      "key": "12:30–32",
+      "kind": "verse-range",
+      "label": "Луки 12:30–32",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "рнулся к первому имени. Иисус знает, чего нам недостаёт. Он прямо говорит, что и Отец знает нашу нужду. А затем сообщает малому стаду, что Отец благоволил дать ему Царство (Лк. 12:30–32). И только теперь, когда ученики узнали, что Отец решил им дать, звучат слова о продаже имущества и милостыне. Мне легче было бы понять, если бы Господь попросил у меня вз…",
+          "anchor": null,
+          "raw": "Лк. 12:30–32",
           "topics": [
             "Богословие",
             "сердце"
@@ -33084,6 +33492,31 @@
       ]
     },
     {
+      "id": "luki:18",
+      "bookId": "luki",
+      "testament": "NT",
+      "key": "18",
+      "kind": "chapter",
+      "label": "Луки 18",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "нии и глава 16, §§ 6–7, о добрых делах . Обложка. Художественная иллюстрация к притче из Лк. 18. Облик людей и расположение храмового двора условны.",
+          "anchor": null,
+          "raw": "Лк. 18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "luki:18:9",
       "bookId": "luki",
       "testament": "NT",
@@ -33096,7 +33529,7 @@
         {
           "url": "/articles/religioznoe-serdce/",
           "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "рисей и мытарь Самую острую картину религиозного сердца дал Сам Христос — в притче, обращённой к тем, «которые уверены были о себе, что они праведны, и уничижали других» (Лк. 18:9). Двое пришли в храм молиться. Фарисей молится безупречно правильными словами: благодарит Бога, перечисляет свои посты и десятины, не делает ничего запретного. Но евангелист рон…",
+          "context": "знать свой доход. Зачем для благодарения Богу ему понадобился ещё и незнакомый человек в дальнем конце двора? Лука предваряет рассказ двумя замечаниями об адресатах притчи (Лк. 18:9). Они были уверены в собственной праведности и уничижали других. К концу молитвы фарисея мы уже понимаем, что связывает эти два обстоятельства. Присутствие мытаря даёт ему поч…",
           "anchor": "farisey-mytar",
           "raw": "Лк. 18:9",
           "topics": [
@@ -33121,47 +33554,9 @@
         {
           "url": "/articles/religioznoe-serdce/",
           "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "ься и наконец прийти таким, каков есть. Источники и сверка Писание: Ис. 29:13; Мф. 15:8–9; 23:23; Лк. 18:9–14; Отк. 3:17; 2 Тим. 3:5; Пс. 13:1. Оригинал и разночтение: евр. רָחַק ( рахак , «удаляться» — Ис. 29:13); в Мф. 15:8–9 Христос цитирует Ис. 29:13 по Септуагинте, добавляю",
+          "context": "Ис. 58:3–10 и Мф. 6:1–18 . Два человека в храме. Лк. 18:9–14 . Греческий текст с подстрочником в стихе 11 и стихе 14 . См. также",
           "anchor": "istochniki",
           "raw": "Лк. 18:9–14",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "luki:18:11",
-      "bookId": "luki",
-      "testament": "NT",
-      "key": "18:11",
-      "kind": "verse",
-      "label": "Луки 18:11",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "вильными словами: благодарит Бога, перечисляет свои посты и десятины, не делает ничего запретного. Но евангелист роняет тонкую деталь: фарисей «став, молился сам в себе » (Лк. 18:11) — греч. πρὸς ἑαυτόν ( прос хэаутон ). А. Т. Робертсон назвал эту молитву «монологом с собственной душой… не общением с Богом»: слова обращены будто к Богу, а по сути — к себе…",
-          "anchor": "farisey-mytar",
-          "raw": "Лк. 18:11",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "ей μάτην («тщетно») там, где еврейский масоретский текст строит фразу иначе; μόρφωσις εὐσεβείας (2 Тим. 3:5); πρὸς ἑαυτόν (Лк. 18:11); δεδικαιωμένος (Лк. 18:14). Сверено поисковым прогоном по общедоступным лексиконам и разборам (Strong's/Thayer's/LSJ; А. Т. Робертсон, Word Pictures ); BDAG/HALOT — как стандартный ориентир (",
-          "anchor": "istochniki",
-          "raw": "Лк. 18:11",
           "topics": [
             "Богословие",
             "сердце"
@@ -33184,7 +33579,20 @@
         {
           "url": "/articles/religioznoe-serdce/",
           "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "е еврейский масоретский текст строит фразу иначе; μόρφωσις εὐσεβείας (2 Тим. 3:5); πρὸς ἑαυτόν (Лк. 18:11); δεδικαιωμένος (Лк. 18:14). Сверено поисковым прогоном по общедоступным лексиконам и разборам (Strong's/Thayer's/LSJ; А. Т. Робертсон, Word Pictures ); BDAG/HALOT — как стандартный ориентир (полный текст по изданию не сверялся).",
+          "context": "А кто из них пошёл домой оправданным, сказал Иисус. Что означает в Синодальном переводе «более, нежели тот»? В Лк. 18:14 об уходящем мытаре сказано δεδικαιωμένος , «оправданный». Греческое выражение παρ’ ἐκεῖνον ставит его рядом с другим для сравнения. В русском «более» легко расслышать мысль",
+          "anchor": null,
+          "raw": "Лк. 18:14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "и стихе 14 . См. также пояснения для переводчиков к Лк. 18:14 . Печаль, покаяние и оправдание. 2 Кор. 7:5–13 , Иак. 1:22–27 , Пс. 50:12–",
           "anchor": "istochniki",
           "raw": "Лк. 18:14",
           "topics": [
@@ -33273,6 +33681,19 @@
           "sourceKind": "mdx-source"
         },
         {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "Лк. 12:13–34 , Мф. 6:1–4, 19–24 , Притч. 30:7–9 , Лк. 19:1–10 . Евангелие не сообщает о судьбе тяжбы. Семейный спор о квартире и встреча братьев в конце главы воображаемые. Благочестие и довольство. 1 Тим. 6:3–10, 17–",
+          "anchor": "istochniki",
+          "raw": "Лк. 19:1–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
           "title": "Взрослый ребёнок ушёл: контакт, ожидание, покаяние и возвращение",
           "context": "5; 2 Кор. 7:8–11; Притч. 28:13; 2 Кор. 2:5–11; Притч. 17:25; Рим. 9:1–3; 10:1; Пс. 118:136; Мф. 10:37; 2 Цар. 18:33–19:8; 4 Цар. 17:7–23; 2 Пар. 36:15–21; Ос. 11:1–11; Ос. 2:6–23; Лк. 19:1–10. Тексты об Израиле используются только как ограниченная каноническая аналогия к терпению, предупреждению, последствиям и состраданию. Они не передают современному ро…",
@@ -33290,6 +33711,31 @@
           ],
           "sourceOwner": "src/content/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "luki:19:8",
+      "bookId": "luki",
+      "testament": "NT",
+      "key": "19:8",
+      "kind": "verse",
+      "label": "Луки 19:8",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "рость, хотя до сих пор не выяснил, чьей долей тот собрался распорядиться. В Иерихоне Закхей встал перед Господом и в одном коротком признании заговорил о двух разных людях (Лк. 19:8). Одному он хочет дать из своего. Другого он сам обидел и готов возместить ему вчетверо. Можно ли представить себе, что тот, второй, пришёл к Закхею за своим и услышал в ответ…",
+          "anchor": "tverdo-ne-dubinkoy",
+          "raw": "Лк. 19:8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -39427,6 +39873,44 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya.mdx",
           "sourceKind": "mdx-source"
+        },
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "2 Кор. 7:5–13 , Иак. 1:22–27 , Пс. 50:12–21 , Рим. 3:21–26 и Рим. 4:1–8 . Мэтью Мид. The Almost Christian Discovered , раздел II о д",
+          "anchor": "istochniki",
+          "raw": "Рим. 3:21–26",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:3:23–26",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "3:23–26",
+      "kind": "verse-range",
+      "label": "Римлянам 3:23–26",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "ь, в которую я всё старался войти, предъявляя доказательства своего благочестия. Что же стало с правдой Божией? Чуть раньше Павел привёл нас к пролитой Крови Иисуса Христа (Рим. 3:23–26). Там Бог явил Свою праведность. Тот, Кто оправдывает верующего в Иисуса, Сам праведен. За моё презрение к людям, за корысть, за молитву, в которой я хотел унизить другого…",
+          "anchor": "vyhod",
+          "raw": "Рим. 3:23–26",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -39481,6 +39965,31 @@
       ]
     },
     {
+      "id": "rimlyanam:4:1–8",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "4:1–8",
+      "kind": "verse-range",
+      "label": "Римлянам 4:1–8",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "Иак. 1:22–27 , Пс. 50:12–21 , Рим. 3:21–26 и Рим. 4:1–8 . Мэтью Мид. The Almost Christian Discovered , раздел II о духовных дарах в разборе того, как далеко может зайти п",
+          "anchor": "istochniki",
+          "raw": "Рим. 4:1–8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "rimlyanam:4:3",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -39527,6 +40036,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/myslennaya/MyslennayaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:4:4–5",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "4:4–5",
+      "kind": "verse-range",
+      "label": "Римлянам 4:4–5",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "Какое слово нам придёт на ум, если хозяин объявит это своей щедростью? Он был должен работнику. А потом Павел пишет о Боге, Который оправдывает нечестивого, полагающегося на Него (Рим. 4:4–5). Вот для кого открыта дверь, в которую я всё старался войти, предъявляя доказательства своего благочестия. Что же стало с правдой Божией? Чуть раньше Павел привёл на…",
+          "anchor": "vyhod",
+          "raw": "Рим. 4:4–5",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -44307,6 +44841,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "1 Пет. 1:13–23 , 1 Пет. 2:13–17 , Евр. 12:18–29 , Рим. 8:12–17, 22–26, 31–39 . Августин. Девятая беседа на Первое послание Иоанна , §§ 5–7. Сравнение двух женщин пересказано по § 6. Оговорка о семе",
+          "anchor": "istochniki",
+          "raw": "Рим. 8:12–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/svoboda-vo-hriste/",
           "title": "Свобода во Христе: почему освобождённые ещё воюют",
           "context": "Рим. 5:15–21 и охватывает Рим. 6:1–23 . О сыновстве и об ожидании искупления тела см. Рим. 8:12–17, 23 . Другие места Писания. Иез. 36:25–27 , Ин. 8:31–36 , Лк. 19:8–10",
@@ -44643,8 +45190,8 @@
         {
           "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
           "title": "Страх Божий: рабский или сыновний",
-          "context": "е есть мучение» (1 Ин. 4:18). И ещё резче — у апостола Павла: «вы не приняли духа рабства, чтобы опять жить в страхе, но приняли Духа усыновления, Которым взываем: „Авва, Отче!“» (Рим. 8:15). Как страх может быть и заповедан, и изгнан? Только если это два разных страха. И тут важна тонкость языка. В еврейском Ветхом Завете и страх-ужас, и благоговейный «с…",
-          "anchor": "dva-straha",
+          "context": "«О страхе Божием» . О бегстве Адама см. второй пример нечестивого страха в разборе Быт. 3:10. О возвращении страха осуждения см. возражение из опыта и ответ в разборе Рим. 8:15. Оба рассуждения приведены в пересказе. Второе Лондонское баптистское исповедание веры. Глава 12 об усыновлении и",
+          "anchor": null,
           "raw": "Рим. 8:15",
           "topics": [
             "Богословие",
@@ -44656,34 +45203,8 @@
         {
           "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
           "title": "Страх Божий: рабский или сыновний",
-          "context": "личие — не в словаре, а в отношении к Богу, к которому этот страх обращён. Новый Завет это отношение называет прямо: есть «дух рабства» к страху и есть «Дух усыновления» (Рим. 8:15) — не два разных слова, а две расположенности сердца. Один страх — рабский, от которого нас избавляют; другой — сыновний, «начало мудрости», к которому нас зовут. Вся разница —…",
-          "anchor": "dva-straha",
-          "raw": "Рим. 8:15",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "к престолу, где можно взывать: «Авва, Отче». Источники и сверка Писание: 1 Пет. 2:17; 1 Ин. 4:18; Рим. 8:15; Притч. 9:10; Еккл. 12:13; Пс. 2:11; Быт. 3:10; 4:16; Евр. 12:28–29. Прямые цитаты (верифицированы по первоисточнику, Level A): John Bunyan, A Treatise of the Fear of God — фрагменты о «",
-          "anchor": "istochniki",
-          "raw": "Рим. 8:15",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "го, чтобы огорчить любимого; и этот страх не гонит его прочь, а держит близко. Апостол называет источник такого страха — «Дух усыновления», Которым сердце восклицает «Авва, Отче» (Рим. 8:15). Потому и в Новом Завете, где так много о любви Божьей, не исчезает призыв к благоговению: «будем служить благоугодно Богу, с благоговением и страхом, потому что Бог…",
-          "anchor": "vlechet-k-bogu",
+          "context": "енность в прощении, он узнал, что значит быть принятым в семью Божию. А теперь всё вернулось. Что же ему, отречься от собственного опыта ради того, чтобы согласиться с толкованием Рим. 8:15? Буньян уступает ему даже больше, чем тот просил. Христианин может испытать страхи ещё тяжелее прежних. Дальше он отказывается сделать именно тот вывод, который собесе…",
+          "anchor": "tverdo-ne-dubinkoy",
           "raw": "Рим. 8:15",
           "topics": [
             "Богословие",
@@ -44736,6 +45257,44 @@
       ]
     },
     {
+      "id": "rimlyanam:8:15–17",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "8:15–17",
+      "kind": "verse-range",
+      "label": "Римлянам 8:15–17",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "Исх. 16:14–26 . О смирении Сына и наследии детей Божиих см. Флп. 2:5–8 и Рим. 8:15–17, 31–32 . Томас Уотсон. «Искусство христианского довольства» , глава I",
+          "anchor": "istochniki",
+          "raw": "Рим. 8:15–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "ываем к Отцу. Чуть ниже дети вместе со всем творением стенают в ожидании искупления тела. А ещё ниже мы, по признанию самого апостола, даже не знаем, о чём и как следует молиться (Рим. 8:15–17, 22–26). Какую из этих молитв ты согласился бы признать молитвой сына? Все три места принадлежат одной главе. И Дух, Которым мы взываем к Отцу, помогает нам как раз…",
+          "anchor": "tverdo-ne-dubinkoy",
+          "raw": "Рим. 8:15–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "rimlyanam:8:16",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -44762,6 +45321,31 @@
             "Body of Divinity"
           ],
           "sourceOwner": "src/components/article-pilots/gill-part2/GillPart2ArticleBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:8:16–17",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "8:16–17",
+      "kind": "verse-range",
+      "label": "Римлянам 8:16–17",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "ед нами две церкви. В одной сейчас есть избыток средств. В другой едва хватает на жизнь. И в той и в другой есть люди, которых Сын Божий сделал наследниками того, чем владеет Сам (Рим. 8:16–17). За словом «обнищал» встаёт весь путь Сына. В другом письме Павел пишет, как Тот, Кто был в образе Божием, принял образ раба и смирил Себя до смерти на кресте (Флп…",
+          "anchor": "hristos-obnishchal",
+          "raw": "Рим. 8:16–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -45638,6 +46222,19 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iduh/SerdceIDuhBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "звонить? Тогда мне хочется, чтобы кто-нибудь дочитал со мной эту главу Евангелия хотя бы до слов о малом стаде. Пусть я услышу, что Отец знает и про мой хлеб. Что Он дал мне Сына (Рим. 8:32). И что завтрашним утром, которого я так боюсь, Он будет моим Отцом. Иногда утро приходит, а на душе по-прежнему темно. Об этом трудном опыте пойдёт речь в следующей г…",
+          "anchor": null,
+          "raw": "Рим. 8:32",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
           "sourceKind": "astro-source"
         },
         {
@@ -50809,6 +51406,44 @@
       ]
     },
     {
+      "id": "2korinfyanam:7:5–13",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "7:5–13",
+      "kind": "verse-range",
+      "label": "2 Коринфянам 7:5–13",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "пояснения для переводчиков к Лк. 18:14 . Печаль, покаяние и оправдание. 2 Кор. 7:5–13 , Иак. 1:22–27 , Пс. 50:12–21 , Рим. 3:21–26 и Рим. 4:1–8",
+          "anchor": "istochniki",
+          "raw": "2 Кор. 7:5–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "а был случай, когда он очень хотел узнать, как люди приняли его обличение. Известия пришлось ждать. Он успел даже пожалеть, что отправил письмо, которое причинило коринфянам боль (2 Кор. 7:5–13). Меня утешает эта подробность. Апостол не сидел в ожидании известий о том, многих ли ему удалось довести до слёз. Больно было ему самому. Наконец пришёл Тит. Тепе…",
+          "anchor": "tverdo-ne-dubinkoy",
+          "raw": "2 Кор. 7:5–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "2korinfyanam:7:8",
       "bookId": "2korinfyanam",
       "testament": "NT",
@@ -51067,6 +51702,56 @@
       ]
     },
     {
+      "id": "2korinfyanam:8:1–11",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "8:1–11",
+      "kind": "verse-range",
+      "label": "2 Коринфянам 8:1–11",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "намерение в собранную помощь. Павел просит довести начатое до конца. Обращает внимание на щедрость македонян и тут же признаётся, что испытывает искренность любви самих коринфян (2 Кор. 8:1–11). Но прежде чем объяснить, как им определить размер дара, он говорит о том, сколько им досталось. «Ибо вы знаете благодать Господа нашего Иисуса Христа, что Он, буд…",
+          "anchor": "hristos-obnishchal",
+          "raw": "2 Кор. 8:1–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "2korinfyanam:8:1–15",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "8:1–15",
+      "kind": "verse-range",
+      "label": "2 Коринфянам 8:1–15",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "Иак. 5:1–6 , Еф. 4:28 . Обнищавший ради нас. 2 Кор. 8:1–15 и 2 Кор. 9:6–12 . Рассказ о манне в Исх. 16:14–26 . О смирении Сына и наследии детей Божиих см. Фл",
+          "anchor": "istochniki",
+          "raw": "2 Кор. 8:1–15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "2korinfyanam:8:9",
       "bookId": "2korinfyanam",
       "testament": "NT",
@@ -51079,7 +51764,7 @@
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "ом призыве «поменьше люби деньги», а на Евангелии. «Ибо вы знаете благодать Господа нашего Иисуса Христа, что Он, будучи богат, обнищал ради вас, дабы вы обогатились Его нищетою» (2 Кор. 8:9). «Обнищал» — ἐπτώχευσεν ( эптохеусен , от πτωχός , «нищий, попрошайка») — слово сильное: не просто «стал небогат», а обнищал до нищенства. Тот, Кому принадлежало всё…",
+          "context": "ра, он говорит о том, сколько им досталось. «Ибо вы знаете благодать Господа нашего Иисуса Христа, что Он, будучи богат, обнищал ради вас, дабы вы обогатились Его нищетою» (2 Кор. 8:9). Чем обогатились они? В той же главе люди, которым дана благодать Божия, всё ещё живут в глубокой нищете. Так Павел описывает македонян в первых двух стихах. Перед нами две…",
           "anchor": "hristos-obnishchal",
           "raw": "2 Кор. 8:9",
           "topics": [
@@ -51088,26 +51773,100 @@
           ],
           "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
           "sourceKind": "astro-source"
-        },
+        }
+      ]
+    },
+    {
+      "id": "2korinfyanam:8:12–14",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "8:12–14",
+      "kind": "verse-range",
+      "label": "2 Коринфянам 8:12–14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "гом. Источники и сверка Писание: Лк. 12:16–21; 1 Тим. 6:6–10, 17; 5:8; Флп. 4:11–13; Евр. 13:5–6; 2 Кор. 8:9; Притч. 30:8–9; Мф. 6:19–21. Лексика (оригинал): ἄφρων ( афрон , Лк. 12:20) — «безрассудный, лишённый разума»; ἀπαιτέω ( апайтео , Лк. 12:20) —",
-          "anchor": "istochniki",
-          "raw": "2 Кор. 8:9",
+          "context": "валив непосильную тяжесть на других. И тут среди рассуждений о нынешнем избытке коринфян заглянул в их будущее. В другой раз недостающее вам покроют те, кому сегодня помогаете вы (2 Кор. 8:12–14). Включил бы я в список людей, от которых согласился бы завтра принять помощь, того брата, которого сегодня с таким удовольствием покровительственно похлопал по п…",
+          "anchor": null,
+          "raw": "2 Кор. 8:12–14",
           "topics": [
             "Богословие",
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
           "sourceKind": "astro-source"
-        },
+        }
+      ]
+    },
+    {
+      "id": "2korinfyanam:8:15",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "8:15",
+      "kind": "verse",
+      "label": "2 Коринфянам 8:15",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "ено, не природно); ἀφιλάργυρος ( афиларгирос , Евр. 13:5) — «несребролюбивый» (отрицание φιλαργυρία); ἐπτώχευσεν ( эптохеусен , 2 Кор. 8:9, от πτωχός , «нищий») — «обнищал до нищенства». Значения сверены поиском по стандартным лексиконам (BDAG) и общедоступным комментариям; передача 1 Тим. 6:10 («корень всех / всякого рода зол») показана",
+          "context": "не? Кто-то собрал много, кто-то мало. Когда в стане измерили собранное, оказалось, что еды хватило каждому (Исх. 16:16–18). Именно эти слова Павел приводит в 2 Кор. 8:15. Вот чего он добивается, пока одни общины собирают для других. Чтобы там, где вчера недоставало хлеба, сегодня его хватило. Из следующего эпизода с испортившейся за ночь манной порой выво…",
+          "anchor": null,
+          "raw": "2 Кор. 8:15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "2korinfyanam:9:6–12",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "9:6–12",
+      "kind": "verse-range",
+      "label": "2 Коринфянам 9:6–12",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "Еф. 4:28 . Обнищавший ради нас. 2 Кор. 8:1–15 и 2 Кор. 9:6–12 . Рассказ о манне в Исх. 16:14–26 . О смирении Сына и наследии детей Божиих см. Флп. 2:5–8 и Рим.",
           "anchor": "istochniki",
-          "raw": "2 Кор. 8:9",
+          "raw": "2 Кор. 9:6–12",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "2korinfyanam:9:7",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "9:7",
+      "kind": "verse",
+      "label": "2 Коринфянам 9:7",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "ли на это уйдёт время и придётся отложить объявленный сбор. Пожертвование в церкви, где читали о щедрости македонян, останется добровольным, когда в ней прочтут и следующую главу (2 Кор. 9:7). Отказ человека назвать сумму при всех ещё ничего не говорит о том, сколько он отдал. Куда вслед за деньгами отправилось сердце Я привык читать слова о сокровище как…",
+          "anchor": null,
+          "raw": "2 Кор. 9:7",
           "topics": [
             "Богословие",
             "сердце"
@@ -54243,6 +55002,32 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "Флп. 4:10–20 , Евр. 13:1–6 , Иак. 5:1–6 , Еф. 4:28 . Обнищавший ради нас. 2 Кор. 8:1–15 и 2 Кор. 9:6–12 . Рассказ о манне в И",
+          "anchor": "istochniki",
+          "raw": "Еф. 4:28",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "ний о деньгах Павел доводит вора до такого места, где я охотно бы его оставил. Он больше не крадёт. Мало того, зарабатывает себе на жизнь честным трудом. Разве этого мало? Дочитай Еф. 4:28. У человека, который прежде высматривал, что у кого можно взять, теперь к вечеру должно оказаться кое-что для того, кому нечего есть. Утром он отправился на работу, уже…",
+          "anchor": "vyhod",
+          "raw": "Еф. 4:28",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/svoboda-vo-hriste/",
           "title": "Свобода во Христе: почему освобождённые ещё воюют",
           "context": "Что стало с руками, которыми человек прежде крал? Как раз об этих руках у Павла есть удивительное слово в Еф. 4:28. Плод служения Богу Павел называет святостью. А когда доходит до вечной жизни",
@@ -55427,6 +56212,32 @@
           ],
           "sourceOwner": "src/components/article-pilots/serdce-hrista/SerdceHristaBody.astro",
           "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "им. 8:16–17). За словом «обнищал» встаёт весь путь Сына. В другом письме Павел пишет, как Тот, Кто был в образе Божием, принял образ раба и смирил Себя до смерти на кресте (Флп. 2:5–8). А здесь он добавляет два слова, без которых можно было бы до конца жизни любоваться высотой этого смирения со стороны. Ради вас. Прежде чем у меня что-нибудь попросили для…",
+          "anchor": "hristos-obnishchal",
+          "raw": "Флп. 2:5–8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "2 Кор. 9:6–12 . Рассказ о манне в Исх. 16:14–26 . О смирении Сына и наследии детей Божиих см. Флп. 2:5–8 и Рим. 8:15–17, 31–32 . Томас Уотсон.",
+          "anchor": "istochniki",
+          "raw": "Флп. 2:5–8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -55740,6 +56551,56 @@
       ]
     },
     {
+      "id": "filippiytsam:4:10",
+      "bookId": "filippiytsam",
+      "testament": "NT",
+      "key": "4:10",
+      "kind": "verse",
+      "label": "Филиппийцам 4:10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "осмотри, с какой бережностью он о ней пишет. Помощи давно не было. Он заранее отвергает мысль, что они о нём забыли. Им не позволяли обстоятельства. Он и раньше знал об их заботе (Флп. 4:10). Как легко мне было бы на его месте написать с горечью, что за эти месяцы я узнал настоящую цену их любви. Дальше Павел говорит, откуда у него силы и для сытости, и д…",
+          "anchor": "dovolstvo-vyuchennoe",
+          "raw": "Флп. 4:10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "filippiytsam:4:10–20",
+      "bookId": "filippiytsam",
+      "testament": "NT",
+      "key": "4:10–20",
+      "kind": "verse-range",
+      "label": "Филиппийцам 4:10–20",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "в в конце главы воображаемые. Благочестие и довольство. 1 Тим. 6:3–10, 17–19 , Флп. 4:10–20 , Евр. 13:1–6 , Иак. 5:1–6 , Еф. 4:28 . Обнищавший ради нас.",
+          "anchor": "istochniki",
+          "raw": "Флп. 4:10–20",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "filippiytsam:4:11",
       "bookId": "filippiytsam",
       "testament": "NT",
@@ -55752,73 +56613,9 @@
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "n every condition ). Первоисточники (тезис; прямые цитаты не приводятся без сверки локатора): Thomas Watson, The Art of Divine Contentment (на Флп. 4:11) — довольство как искусство, которому учатся; Richard Baxter, A Christian Directory — признаки мирского сердца и правильное распоряжение имуществом. Все библейские цитаты — по Синодальному переводу; иноя",
-          "anchor": null,
-          "raw": "Флп. 4:11",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": ") — «сребролюбие, любовь к серебру», без артикля «корень» (не «единственный»); αὐτάρκεια / αὐτάρκης ( автаркейа/автаркес , 1 Тим. 6:6; Флп. 4:11) — «довольство, самодостаточность» (стоический термин, у Павла источник — не «я», а Бог); ἔμαθον ( эматон , Флп. 4:11) — «я научился» (довольство выучено, не природно); ἀφιλάργυρο",
-          "anchor": "istochniki",
-          "raw": "Флп. 4:11",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "втаркейа/автаркес , 1 Тим. 6:6; Флп. 4:11) — «довольство, самодостаточность» (стоический термин, у Павла источник — не «я», а Бог); ἔμαθον ( эматон , Флп. 4:11) — «я научился» (довольство выучено, не природно); ἀφιλάργυρος ( афиларгирос , Евр. 13:5) — «несребролюбивый» (отрицание φιλαργυρία); ἐπτώχευσεν ( эптохеусен , 2 Кор.",
-          "anchor": "istochniki",
-          "raw": "Флп. 4:11",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "filippiytsam:4:11–12",
-      "bookId": "filippiytsam",
-      "testament": "NT",
-      "key": "4:11–12",
-      "kind": "verse-range",
-      "label": "Филиппийцам 4:11–12",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "Довольство — не природное свойство и не пассивность, а выученная работа сердца: Павел научился быть довольным и в изобилии, и в нужде (Флп. 4:11–12). Его основание — не сумма на счету, а присутствие Бога: «не оставлю тебя» (Евр. 13:5).",
-          "anchor": null,
-          "raw": "Флп. 4:11–12",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "И здесь Павел говорит о себе то, что снимает всякую романтику: «я научился быть довольным тем, что у меня есть. Умею жить и в скудости, умею жить и в изобилии... всему научился» (Флп. 4:11–12). Слово «доволен» — αὐτάρκης ( автаркес ) — тот же корень, что и в 1 Тим. 6; но ключевое здесь — «научился» ( ἔμαθον , эматон ): довольство не выросло в нём само по себ",
+          "context": "а у него взялось такое высокое мнение о себе. Хорошо ли поступили филиппийцы Томас Уотсон обратил внимание на то, что в признании Павла в Флп. 4:11 стоит глагол «научился». Слышать об обязанности христианина и научиться ей, замечает он, вещи столь же различные, как съесть пищу и усвоить её. На проповеди о довольстве мы можем очень хорошо понять друг друга…",
           "anchor": "dovolstvo-vyuchennoe",
-          "raw": "Флп. 4:11–12",
+          "raw": "Флп. 4:11",
           "topics": [
             "Богословие",
             "сердце"
@@ -55829,46 +56626,21 @@
       ]
     },
     {
-      "id": "filippiytsam:4:11–13",
+      "id": "filippiytsam:4:13–14",
       "bookId": "filippiytsam",
       "testament": "NT",
-      "key": "4:11–13",
+      "key": "4:13–14",
       "kind": "verse-range",
-      "label": "Филиппийцам 4:11–13",
+      "label": "Филиппийцам 4:13–14",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "м серебро перестаёт быть богом. Источники и сверка Писание: Лк. 12:16–21; 1 Тим. 6:6–10, 17; 5:8; Флп. 4:11–13; Евр. 13:5–6; 2 Кор. 8:9; Притч. 30:8–9; Мф. 6:19–21. Лексика (оригинал): ἄφρων ( афрон , Лк. 12:20) — «безрассудный, лишённый разума»; ἀπαιτέω ( а",
-          "anchor": "istochniki",
-          "raw": "Флп. 4:11–13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "filippiytsam:4:13",
-      "bookId": "filippiytsam",
-      "testament": "NT",
-      "key": "4:13",
-      "kind": "verse",
-      "label": "Филиппийцам 4:13",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "само по себе, оно выучено , добыто в школе и изобилия, и нужды. И знаменитый стих, который так любят вырывать из контекста, — «всё могу в укрепляющем меня Иисусе Христе» (Флп. 4:13) — сказан именно об этом: не обещание любого успеха, а сила Христова быть довольным и сытым, и голодным, и в достатке, и в лишении. Павел пишет это из тюрьмы. Пуританин Иеремия…",
-          "anchor": "dovolstvo-vyuchennoe",
-          "raw": "Флп. 4:13",
+          "context": "Всё могу в укрепляющем меня Иисусе Христе». И как мало людей помнит, с какого слова начинается следующий стих! «Впрочем, вы хорошо поступили, приняв участие в моей скорби» (Флп. 4:13–14). Брат, приславший помощь, мог бы недоумевать. Если Христос давал тебе силы и без нашей посылки, для чего мы снаряжали Епафродита в дорогу? Павел отвечает, что теперь и у…",
+          "anchor": null,
+          "raw": "Флп. 4:13–14",
           "topics": [
             "Богословие",
             "сердце"
@@ -58984,6 +59756,56 @@
       ]
     },
     {
+      "id": "1timofeyu:5:3–16",
+      "bookId": "1timofeyu",
+      "testament": "NT",
+      "key": "5:3–16",
+      "kind": "verse-range",
+      "label": "1 Тимофею 5:3–16",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "Ис. 29:11–16 , Мк. 7:1–23 , Мф. 15:1–9 , 1 Тим. 5:3–16 . О посте, милостыне и молитве см. Ис. 58:3–10 и Мф. 6:1–18 . Два человека в храме.",
+          "anchor": "istochniki",
+          "raw": "1 Тим. 5:3–16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1timofeyu:5:3–4",
+      "bookId": "1timofeyu",
+      "testament": "NT",
+      "key": "5:3–4",
+      "kind": "verse-range",
+      "label": "1 Тимофею 5:3–4",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "похоронах, как Господь заботится о вдове. Моя мать знает, когда в последний раз я был у неё. Павел просит Тимофея начать разговор о попечении над вдовами с детей и внуков (1 Тим. 5:3–4, 16). Кто должен учиться благочестию в этом доме? Взрослые дети. Перед кем им предстоит держать свой первый урок? Перед той, от кого они сами некогда получили гораздо больш…",
+          "anchor": null,
+          "raw": "1 Тим. 5:3–4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1timofeyu:5:4",
       "bookId": "1timofeyu",
       "testament": "NT",
@@ -59163,31 +59985,6 @@
           ],
           "sourceOwner": "src/content/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie.mdx",
           "sourceKind": "mdx-source"
-        }
-      ]
-    },
-    {
-      "id": "1timofeyu:5:8",
-      "bookId": "1timofeyu",
-      "testament": "NT",
-      "key": "5:8",
-      "kind": "verse",
-      "label": "1 Тимофею 5:8",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "ище на небе» поводом к бесхозяйственности. Небесное сокровище не отменяет честного труда, разумного планирования и заботы о своих (кто о них не печётся, «хуже неверного», 1 Тим. 5:8). Довольство — не безответственность, а свобода от рабства вещам. Как отличить в себе Что стало моим «если» — «если это будет у меня, тогда я в безопасности / ч",
-          "anchor": null,
-          "raw": "1 Тим. 5:8",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
         }
       ]
     },
@@ -59636,102 +60433,25 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-chto-govorit-bibliya.mdx",
           "sourceKind": "mdx-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "где сокровище ваше» (Мф. 6:21) принадлежит статье «Скрытые идолы сердца» ; здесь этот стих лишь упоминается со ссылкой, а опора — на Лк. 12 и 1 Тим. 6.",
-          "anchor": null,
-          "raw": "1 Тим. 6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "есть. Умею жить и в скудости, умею жить и в изобилии... всему научился» (Флп. 4:11–12). Слово «доволен» — αὐτάρκης ( автаркес ) — тот же корень, что и в 1 Тим. 6; но ключевое здесь — «научился» ( ἔμαθον , эматон ): довольство не выросло в нём само по себе, оно выучено , добыто в школе и изобилия, и нужды. И знаменитый стих, который так любят выры",
-          "anchor": "dovolstvo-vyuchennoe",
-          "raw": "1 Тим. 6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "так что мы смело говорим: Господь мне помощник» (Евр. 13:5–6). «Несребролюбивый» — ἀφιλάργυρος ( афиларгирос ) — прямая противоположность сребролюбию из 1 Тим. 6, с приставкой отрицания. И основание довольства здесь — не «у тебя достаточно», а «с тобой Некто»: обещание присутствия, а не размер запаса. Сердце довольно не потому, что амбары полны, а потому,…",
-          "anchor": "osnovanie-prisutstvie",
-          "raw": "1 Тим. 6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
         }
       ]
     },
     {
-      "id": "1timofeyu:6:6",
+      "id": "1timofeyu:6:3–10",
       "bookId": "1timofeyu",
       "testament": "NT",
-      "key": "6:6",
-      "kind": "verse",
-      "label": "1 Тимофею 6:6",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "1 Тим. 6:10) — «сребролюбие, любовь к серебру», без артикля «корень» (не «единственный»); αὐτάρκεια / αὐτάρκης ( автаркейа/автаркес , 1 Тим. 6:6; Флп. 4:11) — «довольство, самодостаточность» (стоический термин, у Павла источник — не «я», а Бог); ἔμαθον ( эматон , Флп. 4:11) — «я научился» (довольство выучено, не природно);",
-          "anchor": "istochniki",
-          "raw": "1 Тим. 6:6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "еньги, а любовь к деньгам Павел ставит диагноз с хирургической точностью: «великое приобретение — быть благочестивым и довольным... Ибо корень всех зол есть сребролюбие» (1 Тим. 6:6, 10). Важно услышать точно: корень зла — не деньги, а φιλαργυρία ( филаргириа ) — буквально «сребролюбие», любовь к серебру. Деньги нравственно нейтральны; их можно употребить…",
-          "anchor": "koren-ne-dengi",
-          "raw": "1 Тим. 6:6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "1timofeyu:6:6–10",
-      "bookId": "1timofeyu",
-      "testament": "NT",
-      "key": "6:6–10",
+      "key": "6:3–10",
       "kind": "verse-range",
-      "label": "1 Тимофею 6:6–10",
+      "label": "1 Тимофею 6:3–10",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "Сокровище, перед которым серебро перестаёт быть богом. Источники и сверка Писание: Лк. 12:16–21; 1 Тим. 6:6–10, 17; 5:8; Флп. 4:11–13; Евр. 13:5–6; 2 Кор. 8:9; Притч. 30:8–9; Мф. 6:19–21. Лексика (оригинал): ἄφρων ( афрон , Лк. 12:20) — «безрассудный, лишённый разума»;",
+          "context": "бщает о судьбе тяжбы. Семейный спор о квартире и встреча братьев в конце главы воображаемые. Благочестие и довольство. 1 Тим. 6:3–10, 17–19 , Флп. 4:10–20 , Евр. 13:1–6 , Иак. 5:1–6 , Еф. 4:2",
           "anchor": "istochniki",
-          "raw": "1 Тим. 6:6–10",
+          "raw": "1 Тим. 6:3–10",
           "topics": [
             "Богословие",
             "сердце"
@@ -59742,60 +60462,21 @@
       ]
     },
     {
-      "id": "1timofeyu:6:10",
+      "id": "1timofeyu:6:3–6",
       "bookId": "1timofeyu",
       "testament": "NT",
-      "key": "6:10",
-      "kind": "verse",
-      "label": "1 Тимофею 6:10",
+      "key": "6:3–6",
+      "kind": "verse-range",
+      "label": "1 Тимофею 6:3–6",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "ьному переводу; иноязычные названия трудов даны как идентификатор источника. Значения ключевых слов сверены поисковым прогоном по общедоступным лексиконам; переводческие развилки (1 Тим. 6:10) показаны честно. Опорный разбор «где сокровище ваше» (Мф. 6:21) принадлежит статье «Скрытые идолы сердца» ; здесь этот стих лишь упоминается со ссылкой, а опора — н…",
-          "anchor": null,
-          "raw": "1 Тим. 6:10",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": ", 2 Кор. 8:9, от πτωχός , «нищий») — «обнищал до нищенства». Значения сверены поиском по стандартным лексиконам (BDAG) и общедоступным комментариям; передача 1 Тим. 6:10 («корень всех / всякого рода зол») показана как переводческий выбор. Прямые цитаты (сверены по нескольким независимым источникам): Jeremiah Burroughs, The Rare Jewel of Christian Contentment",
-          "anchor": "istochniki",
-          "raw": "1 Тим. 6:10",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "езрассудный, лишённый разума»; ἀπαιτέω ( апайтео , Лк. 12:20) — «требовать обратно» (как долг/ссуду); φιλαργυρία ( филаргириа , 1 Тим. 6:10) — «сребролюбие, любовь к серебру», без артикля «корень» (не «единственный»); αὐτάρκεια / αὐτάρκης ( автаркейа/автаркес , 1 Тим. 6:6; Флп. 4:11) — «довольство, самодостаточно",
-          "anchor": "istochniki",
-          "raw": "1 Тим. 6:10",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "Корень зла Писание видит не в деньгах, а в любви к деньгам (1 Тим. 6:10). Деньги нравственно нейтральны; сребролюбие — нет. Довольство — не природное",
-          "anchor": "summary-title-auto",
-          "raw": "1 Тим. 6:10",
+          "context": "естие служит источником дохода. А разве благочестие приносит мало? Да это же великое приобретение, отвечает Павел и прибавляет всего одно условие. Если с ним соединено довольство (1 Тим. 6:3–6). Подумай, какое разочарование ждёт первого приобретателя. Он пришёл сюда именно потому, что недоволен тем, что у него есть. Он затевает бесконечные споры о словах,…",
+          "anchor": "koren-ne-dengi",
+          "raw": "1 Тим. 6:3–6",
           "topics": [
             "Богословие",
             "сердце"
@@ -59806,21 +60487,21 @@
       ]
     },
     {
-      "id": "1timofeyu:6:17",
+      "id": "1timofeyu:6:9–10",
       "bookId": "1timofeyu",
       "testament": "NT",
-      "key": "6:17",
-      "kind": "verse",
-      "label": "1 Тимофею 6:17",
+      "key": "6:9–10",
+      "kind": "verse-range",
+      "label": "1 Тимофею 6:9–10",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "огатство автоматическим обвинением. Авраам, Иов, Иосиф были богаты и верны. Грех не в обладании, а в уповании: опасно не иметь много, а «надеяться на богатство неверное» (1 Тим. 6:17) вместо Бога. Третья — превратить довольство в пассивность перед несправедливостью. «Будь доволен» не значит «терпи молча эксплуатацию, обман и насилие». Довольство сердца пе…",
-          "anchor": "tverdo-ne-dubinkoy",
-          "raw": "1 Тим. 6:17",
+          "context": "я. А что именно случилось с некоторыми из тех, о ком пишет Павел? Внимание их было занято приобретением. За это время они успели отойти от веры и причинить себе много горя (1 Тим. 6:9–10). Тот, кто прежде тянулся к Господу за утешением, теперь находит утешение в мысли, что ещё немного и дело начнёт приносить прибыль. Когда же прибыль пришла, он решил, что…",
+          "anchor": "koren-ne-dengi",
+          "raw": "1 Тим. 6:9–10",
           "topics": [
             "Богословие",
             "сердце"
@@ -60653,57 +61334,6 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-dvoynaya-zhizn.mdx",
           "sourceKind": "mdx-source"
-        }
-      ]
-    },
-    {
-      "id": "2timofeyu:3:5",
-      "bookId": "2timofeyu",
-      "testament": "NT",
-      "key": "3:5",
-      "kind": "verse",
-      "label": "2 Тимофею 3:5",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "на расти, пока суть его пустеет, — и человек этого не замечает, потому что смотрит на форму. Апостол называет это прямо: «имеющие вид благочестия, силы же его отрёкшиеся» (2 Тим. 3:5). В оригинале — μόρφωσις εὐσεβείας ( морфосис эусебейас ): μόρφωσις — внешний очерк, форма, оболочка; а δύναμις , сила, — как раз то, чего этой оболочке нед",
-          "anchor": null,
-          "raw": "2 Тим. 3:5",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "им, каков есть. Источники и сверка Писание: Ис. 29:13; Мф. 15:8–9; 23:23; Лк. 18:9–14; Отк. 3:17; 2 Тим. 3:5; Пс. 13:1. Оригинал и разночтение: евр. רָחַק ( рахак , «удаляться» — Ис. 29:13); в Мф. 15:8–9 Христос цитирует Ис. 29:13 по Септуагинте, добавляющей μάτην",
-          "anchor": "istochniki",
-          "raw": "2 Тим. 3:5",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/religioznoe-serdce/",
-          "title": "Религиозное сердце: когда благочестие становится маской",
-          "context": "цитирует Ис. 29:13 по Септуагинте, добавляющей μάτην («тщетно») там, где еврейский масоретский текст строит фразу иначе; μόρφωσις εὐσεβείας (2 Тим. 3:5); πρὸς ἑαυτόν (Лк. 18:11); δεδικαιωμένος (Лк. 18:14). Сверено поисковым прогоном по общедоступным лексиконам и разборам (Strong's/Thayer's/LSJ; А. Т. Робертсон, Word Pictures",
-          "anchor": "istochniki",
-          "raw": "2 Тим. 3:5",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
-          "sourceKind": "astro-source"
         }
       ]
     },
@@ -65057,6 +65687,31 @@
       ]
     },
     {
+      "id": "evreyam:12:18–29",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "12:18–29",
+      "kind": "verse-range",
+      "label": "Евреям 12:18–29",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "1 Ин. 4:7–21 , 1 Пет. 1:13–23 , 1 Пет. 2:13–17 , Евр. 12:18–29 , Рим. 8:12–17, 22–26, 31–39 . Августин. Девятая беседа на Первое послание Иоанна , §§ 5–7. Ср",
+          "anchor": "istochniki",
+          "raw": "Евр. 12:18–29",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "evreyam:12:22–23",
       "bookId": "evreyam",
       "testament": "NT",
@@ -65095,39 +65750,51 @@
       ]
     },
     {
-      "id": "evreyam:12:28–29",
+      "id": "evreyam:12:22–24",
       "bookId": "evreyam",
       "testament": "NT",
-      "key": "12:28–29",
+      "key": "12:22–24",
       "kind": "verse-range",
-      "label": "Евреям 12:28–29",
+      "label": "Евреям 12:22–24",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
           "title": "Страх Божий: рабский или сыновний",
-          "context": "Источники и сверка Писание: 1 Пет. 2:17; 1 Ин. 4:18; Рим. 8:15; Притч. 9:10; Еккл. 12:13; Пс. 2:11; Быт. 3:10; 4:16; Евр. 12:28–29. Прямые цитаты (верифицированы по первоисточнику, Level A): John Bunyan, A Treatise of the Fear of God — фрагменты о «нечестивом» (рабском) страхе, гонящем от Бога (на примере Адама, Быт",
-          "anchor": "istochniki",
-          "raw": "Евр. 12:28–29",
+          "context": "огой Ему человек по моей вине остался под подозрением? В Послании к Евреям среди тех, к кому приступили верующие на Сионе, названы Судия всех и Ходатай нового завета Иисус (Евр. 12:22–24). Дальше писатель предупреждает нас против отказа слушать Говорящего. А к концу главы призывает служить Богу с благоговением и страхом именно тех, кто принимает непоколеб…",
+          "anchor": null,
+          "raw": "Евр. 12:22–24",
           "topics": [
             "Богословие",
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
           "sourceKind": "astro-source"
-        },
+        }
+      ]
+    },
+    {
+      "id": "evreyam:13:1–6",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "13:1–6",
+      "kind": "verse-range",
+      "label": "Евреям 13:1–6",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
         {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "Новом Завете, где так много о любви Божьей, не исчезает призыв к благоговению: «будем служить благоугодно Богу, с благоговением и страхом, потому что Бог наш есть огнь поядающий» (Евр. 12:28–29). Близость к Отцу не отменяет того, что Он свят; она лишь превращает ужас в трепет. Здесь же разрешается и кажущееся противоречие, которое рано или поздно всплывае…",
-          "anchor": "vlechet-k-bogu",
-          "raw": "Евр. 12:28–29",
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "и довольство. 1 Тим. 6:3–10, 17–19 , Флп. 4:10–20 , Евр. 13:1–6 , Иак. 5:1–6 , Еф. 4:28 . Обнищавший ради нас. 2 Кор. 8:1–15 и",
+          "anchor": "istochniki",
+          "raw": "Евр. 13:1–6",
           "topics": [
             "Богословие",
             "сердце"
           ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -65183,44 +65850,6 @@
       ]
     },
     {
-      "id": "evreyam:13:5",
-      "bookId": "evreyam",
-      "testament": "NT",
-      "key": "13:5",
-      "kind": "verse",
-      "label": "Евреям 13:5",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "а выученная работа сердца: Павел научился быть довольным и в изобилии, и в нужде (Флп. 4:11–12). Его основание — не сумма на счету, а присутствие Бога: «не оставлю тебя» (Евр. 13:5). Здесь нужен предохранитель в обе стороны: бедность — не автоматическая свят",
-          "anchor": null,
-          "raw": "Евр. 13:5",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "ик — не «я», а Бог); ἔμαθον ( эматон , Флп. 4:11) — «я научился» (довольство выучено, не природно); ἀφιλάργυρος ( афиларгирос , Евр. 13:5) — «несребролюбивый» (отрицание φιλαργυρία); ἐπτώχευσεν ( эптохеусен , 2 Кор. 8:9, от πτωχός , «нищий») — «обнищал до нищенства». Значения сверены поиском по стандартным лекси",
-          "anchor": "istochniki",
-          "raw": "Евр. 13:5",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "evreyam:13:5–6",
       "bookId": "evreyam",
       "testament": "NT",
@@ -65233,20 +65862,7 @@
         {
           "url": "/articles/serdce-i-sokrovishche/",
           "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "стаёт быть богом. Источники и сверка Писание: Лк. 12:16–21; 1 Тим. 6:6–10, 17; 5:8; Флп. 4:11–13; Евр. 13:5–6; 2 Кор. 8:9; Притч. 30:8–9; Мф. 6:19–21. Лексика (оригинал): ἄφρων ( афрон , Лк. 12:20) — «безрассудный, лишённый разума»; ἀπαιτέω ( апайтео ,",
-          "anchor": "istochniki",
-          "raw": "Евр. 13:5–6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-sokrovishche/",
-          "title": "Сердце и сокровище: деньги, статус и довольство",
-          "context": "реям указывает точно: «Имейте нрав несребролюбивый, довольствуясь тем, что есть. Ибо Сам сказал: не оставлю тебя и не покину тебя, так что мы смело говорим: Господь мне помощник» (Евр. 13:5–6). «Несребролюбивый» — ἀφιλάργυρος ( афиларгирос ) — прямая противоположность сребролюбию из 1 Тим. 6, с приставкой отрицания. И основание довольства здесь — не «у те…",
+          "context": "ьному человеку просить о помощи В конце Послания к Евреям дано основание для довольства. Господь обещал, что не оставит нас. В ответ мы можем сказать, что Он наш Помощник (Евр. 13:5–6). Слово «помощник» особенно дорого тому, у кого действительно кончились собственные силы. Иеремия Берроуз в самом начале книги о христианском довольстве отвёл место двум воз…",
           "anchor": "osnovanie-prisutstvie",
           "raw": "Евр. 13:5–6",
           "topics": [
@@ -66288,6 +66904,56 @@
       ]
     },
     {
+      "id": "iakova:1:22–25",
+      "bookId": "iakova",
+      "testament": "NT",
+      "key": "1:22–25",
+      "kind": "verse-range",
+      "label": "Иакова 1:22–25",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "Когда я успел отойти от зеркала Иаков сравнил слушающего слово с человеком, который посмотрел на себя в зеркало, отошёл и тотчас забыл, каков он (Иак. 1:22–25). Меня всегда удивляло, как скоро этот человек успел всё забыть. Но вот я дочитал до конца главу о фарисее. О ком мне в эту минуту хочется поговорить? Если я могу назвать по имени троих, для которых…",
+          "anchor": "kak-otlichit",
+          "raw": "Иак. 1:22–25",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iakova:1:22–27",
+      "bookId": "iakova",
+      "testament": "NT",
+      "key": "1:22–27",
+      "kind": "verse-range",
+      "label": "Иакова 1:22–27",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/religioznoe-serdce/",
+          "title": "Религиозное сердце: когда благочестие становится маской",
+          "context": "я переводчиков к Лк. 18:14 . Печаль, покаяние и оправдание. 2 Кор. 7:5–13 , Иак. 1:22–27 , Пс. 50:12–21 , Рим. 3:21–26 и Рим. 4:1–8 . Мэтью Мид.",
+          "anchor": "istochniki",
+          "raw": "Иак. 1:22–27",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/religioznoe/ReligioznoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "iakova:2",
       "bookId": "iakova",
       "testament": "NT",
@@ -67068,6 +67734,56 @@
       ]
     },
     {
+      "id": "iakova:5:1–6",
+      "bookId": "iakova",
+      "testament": "NT",
+      "key": "5:1–6",
+      "kind": "verse-range",
+      "label": "Иакова 5:1–6",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "1 Тим. 6:3–10, 17–19 , Флп. 4:10–20 , Евр. 13:1–6 , Иак. 5:1–6 , Еф. 4:28 . Обнищавший ради нас. 2 Кор. 8:1–15 и 2 Кор. 9:6–12 . Расск",
+          "anchor": "istochniki",
+          "raw": "Иак. 5:1–6",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iakova:5:4",
+      "bookId": "iakova",
+      "testament": "NT",
+      "key": "5:4",
+      "kind": "verse",
+      "label": "Иакова 5:4",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-sokrovishche/",
+          "title": "Сердце и сокровище: деньги, статус и довольство",
+          "context": "о зависти. Только кому в таком случае следовало бы открыть Библию первым? У Иакова даже есть слово для этого случая. Плата, которую хозяева удержали у жнецов, сама вопиёт к Богу (Иак. 5:4). Какой у нас был бы тихий вечер, если бы до Господа доходили только молитвы, произнесённые за нашим столом. А Он слышит и то, что мы положили в карман. Чья нужда будет…",
+          "anchor": null,
+          "raw": "Иак. 5:4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "iakova:5:14–16",
       "bookId": "iakova",
       "testament": "NT",
@@ -67543,6 +68259,56 @@
       ]
     },
     {
+      "id": "1petra:1:13–21",
+      "bookId": "1petra",
+      "testament": "NT",
+      "key": "1:13–21",
+      "kind": "verse-range",
+      "label": "1 Петра 1:13–21",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "еужели ты хочешь, спросит он, чтобы сын вздрагивал от каждого звука за дверью? Нет. Но позволь прочесть тебе, что говорит Пётр именно тем, кто привык так обращаться к Богу (1 Пет. 1:13–21). Сначала он велит им вполне уповать на благодать, которая будет им дана при явлении Иисуса Христа. Затем напоминает о святости Призвавшего их. И вот, если они Отцом наз…",
+          "anchor": "sud-otca",
+          "raw": "1 Пет. 1:13–21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1petra:1:13–23",
+      "bookId": "1petra",
+      "testament": "NT",
+      "key": "1:13–23",
+      "kind": "verse-range",
+      "label": "1 Петра 1:13–23",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "Иер. 32:37–41 . Апостольские послания. 1 Ин. 4:7–21 , 1 Пет. 1:13–23 , 1 Пет. 2:13–17 , Евр. 12:18–29 , Рим. 8:12–17, 22–26, 31–39 . Августин.",
+          "anchor": "istochniki",
+          "raw": "1 Пет. 1:13–23",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1petra:1:16",
       "bookId": "1petra",
       "testament": "NT",
@@ -67714,6 +68480,19 @@
           ],
           "sourceOwner": "src/content/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya.mdx",
           "sourceKind": "mdx-source"
+        },
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "постольские послания. 1 Ин. 4:7–21 , 1 Пет. 1:13–23 , 1 Пет. 2:13–17 , Евр. 12:18–29 , Рим. 8:12–17, 22–26, 31–39 . Августин.",
+          "anchor": "istochniki",
+          "raw": "1 Пет. 2:13–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -67730,47 +68509,8 @@
         {
           "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
           "title": "Страх Божий: рабский или сыновний",
-          "context": "чищает его. Одно она изгоняет — страх раба перед палачом; другое рождает — страх сына, боящегося огорчить Отца. Само Писание без противоречия держит оба: оно велит «Бога бойтесь» (1 Пет. 2:17; ср. Отк. 14:7) и обещает, что совершенная любовь изгоняет страх, — потому что это два разных страха, а не один. Почему их так легко спутать Беда в том, что снаружи…",
-          "anchor": null,
-          "raw": "1 Пет. 2:17",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "Один приказ, одно обещание — и два страха Писание ставит рядом два слова, которые кажутся несовместимыми. С одной стороны — прямая заповедь: «Бога бойтесь» (1 Пет. 2:17), «начало мудрости — страх Господень» (Притч. 9:10), «бойся Бога и заповеди Его соблюдай, потому что в этом всё для человека» (Еккл. 12:13). С другой — обещание, что страх будет изгнан : «…",
-          "anchor": "dva-straha",
-          "raw": "1 Пет. 2:17",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "эта ведёт не в кусты, а к престолу, где можно взывать: «Авва, Отче». Источники и сверка Писание: 1 Пет. 2:17; 1 Ин. 4:18; Рим. 8:15; Притч. 9:10; Еккл. 12:13; Пс. 2:11; Быт. 3:10; 4:16; Евр. 12:28–29. Прямые цитаты (верифицированы по первоисточнику, Level A): John Bunyan, A Treatise of the Fear of G",
-          "anchor": "istochniki",
-          "raw": "1 Пет. 2:17",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "Оттого Библия говорит, казалось бы, противоположное: «Бога бойтесь» (1 Пет. 2:17) — и «совершенная любовь изгоняет страх» (1 Ин. 4:18). Противоречия нет: заповедан один страх, изгнан — другой.",
-          "anchor": "summary-title-auto",
+          "context": "царя. А страх Господень приходилось хранить в сердце, пока никто не видел, что там делается. Пётр просит христиан чтить царя. В том же коротком стихе велит им бояться Бога (1 Пет. 2:17). Это стоит вспомнить, когда ради расположения почитаемого нами человека мы готовы оставить без защиты того, о ком ему наговорили неправду. Иногда бояться Господа означает…",
+          "anchor": "vyhod",
           "raw": "1 Пет. 2:17",
           "topics": [
             "Богословие",
@@ -70914,6 +71654,31 @@
       ]
     },
     {
+      "id": "1ioanna:4:7–21",
+      "bookId": "1ioanna",
+      "testament": "NT",
+      "key": "4:7–21",
+      "kind": "verse-range",
+      "label": "1 Иоанна 4:7–21",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "Пс. 129 и Иер. 32:37–41 . Апостольские послания. 1 Ин. 4:7–21 , 1 Пет. 1:13–23 , 1 Пет. 2:13–17 , Евр. 12:18–29 , Рим. 8",
+          "anchor": "istochniki",
+          "raw": "1 Ин. 4:7–21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1ioanna:4:8–10",
       "bookId": "1ioanna",
       "testament": "NT",
@@ -70937,6 +71702,31 @@
             "Чау"
           ],
           "sourceOwner": "src/components/article-pilots/hermenevtika/HermenevtikaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1ioanna:4:9–10",
+      "bookId": "1ioanna",
+      "testament": "NT",
+      "key": "4:9–10",
+      "kind": "verse-range",
+      "label": "1 Иоанна 4:9–10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+          "title": "Страх Божий: рабский или сыновний",
+          "context": "ил, в чём открылась любовь, о которой он говорит. Бог послал в мир Сына, чтобы через Него мы получили жизнь. О Сыне сказано ещё и то, что Он послан в умилостивление за наши грехи (1 Ин. 4:9–10). Возьмём опять нашу ложь. Мне хочется успокоиться, доказав себе, что вред от неё оказался невелик. Но тогда мне придётся взвешивать последствия лжи каждый раз, как…",
+          "anchor": "pochemu-putayut",
+          "raw": "1 Ин. 4:9–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -70967,31 +71757,6 @@
             "экзегеза"
           ],
           "sourceOwner": "src/components/article-pilots/gill-part4/GillPart4ArticleBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "1ioanna:4:17",
-      "bookId": "1ioanna",
-      "testament": "NT",
-      "key": "4:17",
-      "kind": "verse",
-      "label": "1 Иоанна 4:17",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "ч в самом стихе: Иоанн говорит о вполне определённом страхе, о том, в котором «есть мучение», то есть о рабском ужасе перед наказанием (в предыдущем стихе речь прямо о «дне суда», 1 Ин. 4:17). Именно его — а не сыновнее благоговение — изгоняет любовь. У того, кто знает себя прощённым во Христе, любовь Божья вытесняет страх осуждения, но не гасит трепета п…",
-          "anchor": null,
-          "raw": "1 Ин. 4:17",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -71045,7 +71810,7 @@
         {
           "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
           "title": "Страх Божий: рабский или сыновний",
-          "context": "Автор-редактор: Фёдор Милованов 11 июля 2026 ⏱ 25 мин Богословие 1 Ин 4:18 Эта статья продолжает разговор из «Религиозного сердца» и «Тьмы на сердце» . Под многими болезнями сердца — самоправедностью",
+          "context": "Автор-редактор: Фёдор Милованов 11 июля 2026 ⏱ 16 мин Богословие 1 Ин 4:18 Дождь пошёл во время жатвы пшеницы. Самуил сам попросил об этом дожде. И когда загремел гром, люди, ещё недавно требовавшие себе царя, стали просить пророка, чтобы он помолился за них. Они боял",
           "anchor": null,
           "raw": "1 Ин 4:18",
           "topics": [
@@ -71058,61 +71823,9 @@
         {
           "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
           "title": "Страх Божий: рабский или сыновний",
-          "context": "и кажущееся противоречие, которое рано или поздно всплывает у внимательного читателя: «В любви нет страха, но совершенная любовь изгоняет страх, потому что в страхе есть мучение» (1 Ин. 4:18). Не отменяет ли это всякий страх Божий? Нет — и ключ в самом стихе: Иоанн говорит о вполне определённом страхе, о том, в котором «есть мучение», то есть о рабском уж…",
-          "anchor": null,
-          "raw": "1 Ин. 4:18",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "сё для человека» (Еккл. 12:13). С другой — обещание, что страх будет изгнан : «в любви нет страха, но совершенная любовь изгоняет страх, потому что в страхе есть мучение» (1 Ин. 4:18). И ещё резче — у апостола Павла: «вы не приняли духа рабства, чтобы опять жить в страхе, но приняли Духа усыновления, Которым взываем: „Авва, Отче!“» (Рим. 8:15). Как страх…",
-          "anchor": "dva-straha",
-          "raw": "1 Ин. 4:18",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "в кусты, а к престолу, где можно взывать: «Авва, Отче». Источники и сверка Писание: 1 Пет. 2:17; 1 Ин. 4:18; Рим. 8:15; Притч. 9:10; Еккл. 12:13; Пс. 2:11; Быт. 3:10; 4:16; Евр. 12:28–29. Прямые цитаты (верифицированы по первоисточнику, Level A): John Bunyan, A Treatise of the Fear of God — фр",
-          "anchor": "istochniki",
-          "raw": "1 Ин. 4:18",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "ёдор Милованов 25 Богословие 1 Ин 4:18 Серия «Тайны человеческого сердца» · Глава III · Перелом и перемена",
+          "context": "ёдор Милованов 16 Богословие 1 Ин 4:18",
           "anchor": "main-content",
           "raw": "1 Ин 4:18",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
-          "title": "Страх Божий: рабский или сыновний",
-          "context": "Оттого Библия говорит, казалось бы, противоположное: «Бога бойтесь» (1 Пет. 2:17) — и «совершенная любовь изгоняет страх» (1 Ин. 4:18). Противоречия нет: заповедан один страх, изгнан — другой. Рабский страх знае",
-          "anchor": "summary-title-auto",
-          "raw": "1 Ин. 4:18",
           "topics": [
             "Богословие",
             "сердце"

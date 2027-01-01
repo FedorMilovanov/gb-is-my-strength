@@ -18,6 +18,7 @@
  *   Движение Д (помощь и финал)           → часть IV (serdce-duh, жизнь Духом).
  */
 import { SERIES_CONFIGS, type SeriesConfig, type SeriesItem, type SeriesPageChromeData, type SeriesPartTocItem, defineSeriesConfig } from './seriesConfig';
+import covers from '../heart/heartArticleCovers.json';
 import { HEART_SERIES_ITEMS, type HeartPageId } from '../heartSeriesData';
 
 /** Оглавления частей ядра (H2 из собранных статей; карточка «Коротко» не
@@ -141,8 +142,8 @@ const HEART_SATELLITES: HeartSatelliteDef[] = [
   // Движение А. Где прячется сердце → часть I (диагноз)
   { id: 'idoly', slug: 'skrytye-idoly-serdca', minutes: 26,
     railTitle: 'Скрытые идолы сердца', shortTitle: 'Чему сердце поклоняется, не замечая' },
-  { id: 'religioznoe', slug: 'religioznoe-serdce', minutes: 26,
-    railTitle: 'Религиозное сердце', shortTitle: 'Благочестие как маска' },
+  { id: 'religioznoe', slug: 'religioznoe-serdce', minutes: 14,
+    railTitle: 'Религиозное сердце', shortTitle: 'Зачем фарисею понадобился мытарь' },
   { id: 'sovest', slug: 'sovest-vnutrenniy-sud', minutes: 30,
     railTitle: 'Совесть: внутренний суд', shortTitle: 'Судья, с которым сердце торгуется' },
   { id: 'myslennaya', slug: 'myslennaya-zhizn-serdca', minutes: 26,
@@ -154,8 +155,8 @@ const HEART_SATELLITES: HeartSatelliteDef[] = [
     railTitle: 'Сердце и язык', shortTitle: 'Из избытка сердца говорят уста' },
   { id: 'telo', slug: 'serdce-i-telo', minutes: 23,
     railTitle: 'Сердце и тело', shortTitle: 'Члены как орудия, комфорт, аппетиты' },
-  { id: 'sokrovishche', slug: 'serdce-i-sokrovishche', minutes: 25,
-    railTitle: 'Сердце и сокровище', shortTitle: 'Деньги, статус и довольство' },
+  { id: 'sokrovishche', slug: 'serdce-i-sokrovishche', minutes: 16,
+    railTitle: 'Сердце и сокровище', shortTitle: 'Хлеба много. Откуда взялись годы?' },
   // Движение В. Сердце в темноте → часть II («бедный я человек»)
   { id: 'tma', slug: 'tma-na-serdce', minutes: 34,
     railTitle: 'Тьма на сердце', shortTitle: 'Всегда ли уныние — грех?' },
@@ -168,8 +169,8 @@ const HEART_SATELLITES: HeartSatelliteDef[] = [
     railTitle: 'Сердце и искушение', shortTitle: 'Переговоры, которых нельзя вести' },
   { id: 'hranit', slug: 'kak-hranit-serdce', minutes: 26,
     railTitle: 'Как хранить сердце', shortTitle: 'Притчи 4:23 и средства благодати' },
-  { id: 'strah', slug: 'strah-bozhij-rabskij-ili-synovnij', minutes: 25,
-    railTitle: 'Страх Божий', shortTitle: 'Рабский или сыновний?' },
+  { id: 'strah', slug: 'strah-bozhij-rabskij-ili-synovnij', minutes: 16,
+    railTitle: 'Страх Божий', shortTitle: 'В день жатвы пошёл дождь' },
   { id: 'svoboda', slug: 'svoboda-vo-hriste', minutes: 18,
     railTitle: 'Свобода во Христе', shortTitle: 'Почему освобождённые ещё воюют' },
   // Движение Д. Помощь и финал → часть IV (жизнь Духом)
@@ -196,13 +197,13 @@ const HEART_SATELLITE_TOC: Record<string, SeriesPartTocItem[]> = {
     { href: '#istochniki', label: 'Источники и сверка', level: 2 },
   ],
   religioznoe: [
-    { href: '#ustami-chtut', label: 'Устами чтут, сердцем далеко', level: 2, current: true },
-    { href: '#pochti-hristianin', label: '«Почти христианин»', level: 2 },
-    { href: '#farisey-mytar', label: 'Фарисей и мытарь', level: 2 },
-    { href: '#prakticheskiy-ateizm', label: 'Практический атеизм в религиозной форме', level: 2 },
-    { href: '#tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой', level: 2 },
-    { href: '#kak-otlichit', label: 'Как отличить — прежде всего в себе', level: 2 },
-    { href: '#vyhod', label: 'Выход: не больше религии, а Христос', level: 2 },
+    { href: '#ustami-chtut', label: 'Что услышал отец, когда сын заговорил о Боге', level: 2, current: true },
+    { href: '#pochti-hristianin', label: 'Когда моё служение действительно кому-то помогло', level: 2 },
+    { href: '#farisey-mytar', label: 'Зачем фарисею понадобился мытарь', level: 2 },
+    { href: '#prakticheskiy-ateizm', label: 'Кто распоряжается днём поста', level: 2 },
+    { href: '#tverdo-ne-dubinkoy', label: 'После тяжёлого разговора с церковью', level: 2 },
+    { href: '#kak-otlichit', label: 'Когда я успел отойти от зеркала', level: 2 },
+    { href: '#vyhod', label: 'С чем идти домой', level: 2 },
     { href: '#istochniki', label: 'Источники и сверка', level: 2 },
   ],
   sovest: [
@@ -272,15 +273,15 @@ const HEART_SATELLITE_TOC: Record<string, SeriesPartTocItem[]> = {
     { href: '#istochniki', label: 'Источники и сверка', level: 2 },
   ],
   sokrovishche: [
-    { href: '#bogatyj-bezumec', label: 'Богатый безумец: не амбары, а пустая душа', level: 2, current: true },
-    { href: '#koren-ne-dengi', label: 'Корень — не деньги, а любовь к деньгам', level: 2 },
-    { href: '#dovolstvo-vyuchennoe', label: 'Довольство — не природное, а выученное', level: 2 },
-    { href: '#osnovanie-prisutstvie', label: 'Основание довольства — присутствие, а не сумма', level: 2 },
-    { href: '#bednaya-i-bogataya-zhadnost', label: 'Бедная и богатая жадность', level: 2 },
-    { href: '#hristos-obnishchal', label: 'Христос обнищал, чтобы мы обогатились', level: 2 },
-    { href: '#tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой', level: 2 },
-    { href: '#kak-otlichit', label: 'Как отличить в себе', level: 2 },
-    { href: '#vyhod', label: 'Выход: сокровище, которого не потребуют обратно', level: 2 },
+    { href: '#bogatyj-bezumec', label: 'Откуда он взял столько лет', level: 2, current: true },
+    { href: '#koren-ne-dengi', label: 'Кто заработал на благочестии', level: 2 },
+    { href: '#dovolstvo-vyuchennoe', label: 'Хорошо ли поступили филиппийцы', level: 2 },
+    { href: '#osnovanie-prisutstvie', label: 'Можно ли довольному человеку просить о помощи', level: 2 },
+    { href: '#bednaya-i-bogataya-zhadnost', label: 'Просьба, которую трудно повторить за Агуром', level: 2 },
+    { href: '#hristos-obnishchal', label: 'Чья нужда будет следующей', level: 2 },
+    { href: '#tverdo-ne-dubinkoy', label: 'Кому принадлежит то, что я собираюсь пожертвовать', level: 2 },
+    { href: '#kak-otlichit', label: 'Куда вслед за деньгами отправилось сердце', level: 2 },
+    { href: '#vyhod', label: 'Если бы братья вернулись вместе', level: 2 },
     { href: '#istochniki', label: 'Источники и сверка', level: 2 },
   ],
   tma: [
@@ -347,13 +348,14 @@ const HEART_SATELLITE_TOC: Record<string, SeriesPartTocItem[]> = {
     { href: '#istochniki', label: 'Источники и сверка', level: 2 },
   ],
   strah: [
-    { href: '#dva-straha', label: 'Один приказ, одно обещание — и два страха', level: 2, current: true },
-    { href: '#gonit-proch', label: 'Страх, который гонит прочь от Бога', level: 2 },
-    { href: '#vlechet-k-bogu', label: 'Страх, который влечёт к Богу', level: 2 },
-    { href: '#pochemu-putayut', label: 'Почему их так легко спутать', level: 2 },
-    { href: '#tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой', level: 2 },
-    { href: '#kak-otlichit', label: 'Как отличить в себе', level: 2 },
-    { href: '#vyhod', label: 'Выход: страх, который исцеляет страх', level: 2 },
+    { href: '#dva-straha', label: 'Не бойтесь. Только бойтесь Господа', level: 2, current: true },
+    { href: '#gonit-proch', label: 'Что Адам сумел сказать о себе', level: 2 },
+    { href: '#vlechet-k-bogu', label: 'Для чего у Господа прощение', level: 2 },
+    { href: '#pochemu-putayut', label: 'Какой страх изгоняет любовь', level: 2 },
+    { href: '#sud-otca', label: 'Почему Пётр напоминает детям о суде', level: 2 },
+    { href: '#tverdo-ne-dubinkoy', label: 'Когда возвращается прежний ужас', level: 2 },
+    { href: '#kak-otlichit', label: 'Чему Давид начинает учить детей', level: 2 },
+    { href: '#vyhod', label: 'Кого я боюсь огорчить', level: 2 },
     { href: '#istochniki', label: 'Источники и сверка', level: 2 },
   ],
   svoboda: [
@@ -589,7 +591,7 @@ for (const ch of HEART_CHAPTERS) {
       readingProgressPartMin: sat.minutes,
       readingProgressTotalMin: prog.totalMin,
       railNowTitle: `${n}. ${sat.railTitle}`,
-      railCover: '../../images/og-series-heart-600w.webp',
+      railCover: (covers as Partial<Record<string, { thumb: string }>>)[sat.id]?.thumb ?? '../../images/og-series-heart-600w.webp',
       partDialogLabel: `Глава ${ch.roman} · ${sat.railTitle}`,
       partToc: toc,
     };

@@ -187,6 +187,44 @@ must(svobodaHead, 'readingTime: 18', 'svoboda SITE_CONFIG time');
 must(svobodaMdx, 'readingTime: 18', 'svoboda reference MDX time');
 if (heartSearchManifest.items.find(item => item.id === 'svoboda-vo-hriste')?.readTime === 18) ok('svoboda search time');
 else bad('svoboda search time must match the 18-minute article');
+
+// The three illustrated essays share the reader and one cover record per essay.
+const essayCovers = JSON.parse(read('src/components/article-pilots/_shared/heart/heartArticleCovers.json'));
+for (const [id, dir, stem, slug, minutes] of [
+  ['religioznoe', 'religioznoe', 'Religioznoe', 'religioznoe-serdce', 14],
+  ['sokrovishche', 'serdce-sokrovishche', 'SerdceSokrovishche', 'serdce-i-sokrovishche', 16],
+  ['strah', 'strah-bozhij', 'StrahBozhij', 'strah-bozhij-rabskij-ili-synovnij', 16],
+]) {
+  const component = 'src/components/article-pilots/' + dir + '/' + stem;
+  const body = read(component + 'Body.astro').replace(/\r\n/g, '\n');
+  const head = read(component + 'PageHead.astro');
+  const mdx = read('src/content/articles/' + slug + '.mdx');
+  const page = read('src/pages/articles/' + slug + '/index.astro');
+  const item = heartSearchManifest.items.find(entry => entry.id === slug);
+  const cover = essayCovers[id];
+  must(heartConfig, "{ id: '" + id + "', slug: '" + slug + "', minutes: " + minutes + ',', id + ' book time');
+  must(body, '<span data-pagefind-meta="readTime" hidden>' + minutes + '</span>', id + ' Pagefind time');
+  must(body, '<span>⏱ ' + minutes + ' мин</span>', id + ' visible time');
+  must(head, 'readingTime: ' + minutes, id + ' SITE_CONFIG time');
+  must(mdx, 'readingTime: ' + minutes, id + ' reference MDX time');
+  must(body, 'const cover = covers.' + id + ';', id + ' hero binding');
+  must(body, 'src={cover.image}', id + ' hero source');
+  must(body, 'alt={cover.alt}', id + ' hero description');
+  must(page, 'cover={covers.' + id + '}', id + ' social image binding');
+  if (cover?.alt?.trim() && cover.source && cover.image !== cover.thumb &&
+      [cover.image, cover.thumb].every(url => url?.startsWith('/images/') && exists(url.slice(1))) &&
+      item?.image === cover.image && item.readTime === minutes) ok(id + ' image files and search metadata');
+  else bad(id + ' missing cover assets, provenance or search metadata');
+  const toc = heartConfig.split('  ' + id + ': [')[1]?.split('  ],')[0] ?? '';
+  const links = [...toc.matchAll(/href: '#([^']+)', label: '([^']+)'/g)].map(([, key, label]) => [key, label]);
+  const headings = [...body.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)].map(([, key, label]) => [key, label]);
+  if (body.includes('<section class="sources-block" id="istochniki">\n<h2>Источники и сверка</h2>')) {
+    headings.push(['istochniki', 'Источники и сверка']);
+  }
+  if (headings.length && JSON.stringify(links) === JSON.stringify(headings)) ok(id + ' TOC labels and anchors');
+  else bad(id + ' TOC differs from the article');
+}
+
 const svobodaToc = heartConfig.match(/  svoboda: \[([\s\S]*?)\n  \],/)?.[1] ?? '';
 const svobodaLinks = [...svobodaToc.matchAll(/href: '#([^']+)', label: '([^']+)'/g)].map(([, id, text]) => [id, text]);
 const svobodaH2 = [...svobodaBody.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)].map(([, id, text]) => [id, text]);
@@ -234,10 +272,10 @@ for (const pageDef of bookSequence) {
 }
 if (monotonic) ok('book progress is strictly cumulative across every article');
 else bad('book progress is not strictly cumulative');
-if (doneMin === 719) ok('full heart-book reading total is exactly 719 minutes');
-else bad(`heart-book total drift: ${doneMin} minutes (expected 719)`);
+if (doneMin === 689) ok('full heart-book reading total is exactly 689 minutes');
+else bad(`heart-book total drift: ${doneMin} minutes (expected 689)`);
 const lastPage = bookSequence.at(-1);
-if (lastPage?.id === 'spravochnik' && doneMin - lastPage.minutes === 696 && doneMin === 719) ok('last page completes progress exactly at 719 minutes');
+if (lastPage?.id === 'spravochnik' && doneMin - lastPage.minutes === 666 && doneMin === 689) ok('last page completes progress exactly at 689 minutes');
 else bad(`last-page progress contract failed: ${JSON.stringify(lastPage)} / ${doneMin}`);
 
 // Route wrappers must use the same book owner, not the old six-page
