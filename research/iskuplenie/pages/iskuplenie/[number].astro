@@ -30,23 +30,26 @@ const next = chapters[index+1], previous = chapters[index-1];
   <meta name="color-scheme" content="light dark" />
   <title>{c.title} · Искупление</title>
   <ReaderPreferencesHead />
-  {['fonts/fonts.css','css/site.css','css/command-palette.css','css/mobile-hotfix.css','css/floating-cluster.css'].map(asset =>
+  {['fonts/fonts.css','css/site.css','css/command-palette.css','css/floating-cluster.css','css/mobile-hotfix.css'].map(asset =>
     <link rel="stylesheet" href={assetUrl(asset)} />)}
   <script is:inline define:vars={{ siteConfig }}>window.SITE_CONFIG = siteConfig;</script>
 </head>
-<body class="gbs-world" data-series-theme={series.theme} data-gbs2-series={series.seriesId}
+<body class="gbs-world" data-reader-chrome="series" data-series-theme={series.theme} data-gbs2-series={series.seriesId}
   data-gbs2-done-min={page.readingProgressDoneMin} data-gbs2-part-min={page.readingProgressPartMin}
   data-gbs2-total-min={page.readingProgressTotalMin}>
   <SeriesReaderChrome pageId={c.id} config={series}>
-    <main class="article-main" id="main-content" tabindex="-1">
-      <article>
+    <main id="main-content" tabindex="-1" data-reader-kind="series-chapter">
+        <figure class="gbs2-hero at-sigil" id="gbs2Hero" data-reader-cover-fit="cover">
+          <picture><img src="/veil.svg" width="1600" height="760" alt="" fetchpriority="high" /></picture>
+          <figcaption>Искупление <i>{c.roman}</i></figcaption>
+        </figure>
         <header class="article-header gbs2-head at-head">
-          <div class="at-sigil" aria-hidden="true"><span>Искупление <i>{c.roman}</i></span><img src="/veil.svg" width="1600" height="760" alt="" /></div>
-          <p class="at-kicker">{c.group.title} · {c.roman} / XVIII</p>
+          <p class="section-label">{c.group.title} · {c.roman} / XVIII</p>
           <h1>{c.title}</h1>
-          <p class="article-byline"><span>Автор-редактор: Фёдор Милованов</span> <span>{c.minutes} мин · Черновик</span></p>
+          <p class="article-desc">{c.deck}</p>
+          <p class="article-byline"><span class="article-byline__strong">Автор-редактор: Фёдор Милованов</span> <span>{c.minutes} мин · Черновик</span></p>
         </header>
-        <div class="genesis6-prose" id="article-content" set:html={c.body} />
+        <article class="article-body" id="article-content" set:html={c.body} />
         {c.n === 9 && <WordStudy />}
         <aside class="at-discuss" aria-label="Вопрос к главе">
           <span class="at-kicker">Вопрос к главе {c.roman}</span>
@@ -64,7 +67,6 @@ const next = chapters[index+1], previous = chapters[index-1];
             <p class="author-card-desc">Автор-редактор · Глава {c.n} из {chapters.length}</p>
           </div>
         </section>
-      </article>
     </main>
   </SeriesReaderChrome>
 </body>

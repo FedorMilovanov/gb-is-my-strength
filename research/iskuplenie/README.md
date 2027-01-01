@@ -2,12 +2,20 @@
 
 Локальная читательская сборка для рецензирования. Четыре части и 18 глав. Стартовая страница даёт отдельные переходы к пяти авторским позициям в главах VIII, IX и XVI. Время чтения рассчитано по 180 слов в минуту с округлением вверх по главам.
 
+## Общий Reader
+
+При ширине от 1121 px штатная сборка W57 загружает шесть таблиц стилей и шесть скриптов из проверенного манифеста GB. При меньшей ширине остаются мобильные панели SeriesReaderChrome. Обложка книги с оглавлением не запускает Reader. Параметр `?reader-pilot=0` оставляет базовый вид для сравнения на компьютере.
+
+Атрибут `data-reader-chrome="series"` включает общую геометрию Гилла. У темы «Завеса» остаются иллюстрация, палитра и оформление текста. Краткие названия в панели и вопросы перед чтением хранятся в `corpus.ts`. Полные заголовки и основной текст берутся из Research. При начальном переходе к заголовку или иллюстрации внутри `main[data-reader-kind="series-chapter"]` общий загрузчик возвращает заголовок или иллюстрацию в поле зрения, если после вёрстки они оказались за пределами экрана. Любое действие читателя отменяет коррекцию.
+
 ## Сборка
 
 Нужны зависимости GB из lock-файла, установленный Chromium для Playwright и локальная копия [FedorMilovanov/Research, редакция 18 глав](https://github.com/FedorMilovanov/Research/pull/740) на коммите `d8e1b4f8e6c8a7463481df2af23ec40d780503a9`. Выполните из корня GB.
 
 ```sh
 export ATONEMENT_RESEARCH="$(cd ../Research && pwd)"
+node scripts/reader-desktop-delivery-regression-test.js
+npm run engine:contracts
 npx --no-install astro build --config research/iskuplenie/astro.config.mjs
 node scripts/series-reader-fragment-audit.js --dist=research/iskuplenie/dist --report=research/iskuplenie/dist/fragments.json
 python -m http.server 4321 --bind 127.0.0.1 --directory research/iskuplenie/dist

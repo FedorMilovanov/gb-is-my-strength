@@ -22,6 +22,28 @@ export const groups = [
   { start: 14, title: 'Язык спора', passage: '1 Ин. 2:2', blurb: 'От древней Церкви до Прокопенко, Уэра и Шульца.' },
   { start: 17, title: 'Слово к человеку', passage: 'Ин. 6:37', blurb: 'Приглашение, уверенность, святость и утешение.' },
 ];
+// The rail has room for a short subject. The article and contents keep
+// the manuscript title. Tie each deck to the chapter number in the plan.
+const introductions = [
+  ['Выкуп за многих', 'Ученики спорят о почётных местах. Почему в ответ Иисус говорит о цене, которую Он заплатит за других?'],
+  ['Жертва и завет', 'Бедняк приносит горсть муки, и ему обещано прощение. Как это согласуется со словами Послания к Евреям о пролитии крови?'],
+  ['Правосудие Бога', 'Давид назвал блаженным человека, которому Господь простил грех. Зачем Павел возвращается к этому псалму сразу после рассказа о Голгофе?'],
+  ['Вместо грешника', 'Справедливо ли наказать невиновного за чужое преступление? От ответа зависит, как мы понимаем поручительство Христа.'],
+  ['Первосвященник', 'Жертва принесена однажды. О чём воскресший Христос ходатайствует сегодня и кому это даёт уверенность?'],
+  ['Время оправдания', 'Христос умер задолго до нашего рождения. Когда Бог оправдывает человека и какое место в этом занимает вера?'],
+  ['За кого Он умер?', 'Что приобрёл Христос для Иуды? На одном примере можно увидеть, в чём именно расходятся ответы на вопрос о цели креста.'],
+  ['Добрый Пастырь', 'Пастырь отдаёт жизнь за овец и обещает сохранить их. Достаточно ли этих двух обещаний, чтобы судить обо всех остальных?'],
+  ['За весь мир', 'Кого Иоанн имеет в виду, когда от наших грехов переходит к грехам всего мира? Ответ начинается со слов о Ходатае у Отца.'],
+  ['Выкуп за всех', 'Павел просит молиться за всех, а затем говорит о выкупе за всех. Меняется ли круг людей по ходу его рассуждения?'],
+  ['Цена отступления', 'Пётр говорит, что лжеучители отвергнут купившего их Владыку. Что именно апостол утверждает об их прошлом?'],
+  ['Мир на земле и небе', 'Как примирение всего творения согласуется с победой Христа над враждебными силами? Оба утверждения встречаются в одном послании.'],
+  ['Двойное взыскание', 'Если долг уже уплачен, можно ли взыскать его снова? Проверим, как далеко ведёт сравнение вины с денежным долгом.'],
+  ['Отцы Церкви', 'Афанасий пишет о смерти Христа за всех. На какой вопрос он отвечает и какой спор возник лишь спустя много веков?'],
+  ['Дорт и Сомюр', 'Что изменили баптисты в тексте Вестминстерского исповедания? Сопоставим слова о деле и цене искупления с ответом на вопрос, к кому Христос прилагает его плоды.'],
+  ['Границы согласия', 'Что получил благодаря смерти Христа тот, кто до конца жизни отвергал Его? Сопоставим ответы Прокопенко, Уэра, Шульца, Алкорна и Эйкина.'],
+  ['Обещание каждому', 'Проповедник видит перед собой людей, чьих сердец он не знает. Что он вправе обещать каждому из них от имени Христа?'],
+  ['Жизнь после спора', 'Утром после публичного спора вы поняли, что исказили слова брата. Что изменит в вашем поступке вера в искупление?'],
+] as const;
 const chapterLink = (n: number) => '/iskuplenie/' + String(n).padStart(2, '0') + '/';
 const map = new Map(inventory.map(([,num,filename]) => [filename, chapterLink(Number(num))]));
 const read = async ([,num,filename]: RegExpMatchArray, index: number) => {
@@ -49,7 +71,8 @@ const read = async ([,num,filename]: RegExpMatchArray, index: number) => {
   const words = code.replace(/<[^>]*>/g, ' ').match(/[\p{L}\p{M}]+/gu)?.length ?? 0;
   if (!toc.length || words < 600) throw new Error('Неполная глава ' + n);
   const group = groups.filter(g=>g.start <= n).at(-1)!;
-  return { id:'iskuplenie-'+num, n, roman:roman[index], title:heading.slice(2), group, body, toc, links,
+  const [subject, deck] = introductions[index];
+  return { subject, deck, id:'iskuplenie-'+num, n, roman:roman[index], title:heading.slice(2), group, body, toc, links,
     minutes: Math.ceil(words/180), href:chapterLink(n) };
 };
 export const chapters = await Promise.all(inventory.map(read));
@@ -60,10 +83,12 @@ let done = 0;
 for (const c of chapters) {
   const { id, title, minutes, href } = c;
   const label = 'Глава ' + c.roman;
-  items.push({ id, title, shortTitle:title, href, mark:{kind:'roman',value:c.roman}, readingTime:minutes+' мин' });
+  items.push({ id, title:c.subject, shortTitle:c.subject, href, mark:{kind:'roman',value:c.roman}, readingTime:minutes+' мин' });
   pages[id] = { id, title, label, mobileSection:label + ' · ' + c.group.title, partLabel:label,
     readingProgressDoneMin:done, readingProgressPartMin:minutes, readingProgressTotalMin:total,
-    railNowTitle:title, railCover:'/veil.svg', partDialogLabel:label+' · '+title, partToc:c.toc };
+    // The shared compact rail identifies the current part by the same
+    // "Часть IX." prefix as in GillSeriesRail.
+    railNowTitle:'Часть ' + c.roman + '. ' + c.subject, railCover:'/veil.svg', partDialogLabel:label+' · '+title, partToc:c.toc };
   done += minutes;
 }
 export const series = defineSeriesConfig({

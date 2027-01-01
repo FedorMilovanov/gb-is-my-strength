@@ -12,8 +12,25 @@ try {
     page.on('response', r => {
       if (r.url().startsWith(url.origin) && r.status() >= 400) errors.push(r.status() + ' ' + r.url());
     });
+    await page.route('**/*', route => new URL(route.request().url()).origin === url.origin ? route.continue() : route.abort());
     await page.goto(href);
     return page;
+  };
+  const desktop = async page => {
+    await page.waitForFunction(() => document.body.classList.contains('np-w57-ready') &&
+      window.__NP_UNIVERSAL_PREVIEW__?.ready && window.__NP_W57_ANNOTATIONS__?.ready, null, {timeout:10000});
+    assert.equal(await page.locator('script[data-gb-reader-desktop-bootstrap]').count(),1);
+    assert(await page.locator('link[data-gb-reader-desktop-css]').evaluateAll(nodes =>
+      nodes.length > 0 && nodes.every(n => n.sheet && matchMedia(n.media).matches)));
+    const rail = page.locator('[data-reader-engine="series"] > [data-reader-integrated-rail="series"]');
+    assert(await rail.isVisible());
+    assert.equal(await rail.locator('a.gbs-rail-card').count(),17);
+    const compact = rail.locator('.np-u-native-roman-compact');
+    assert.equal(await compact.locator('.np-u-roman-shortcut').count(),18);
+    assert.equal(await compact.locator('[aria-current="page"]').textContent(),
+      await page.locator('.at-sigil i').textContent());
+    assert(await page.locator('#railSettingsBtn').isVisible());
+    assert(await page.locator('.gb-ember.gbs-rail-ember').isVisible());
   };
   const check = async page => {
     await page.evaluate(() => document.fonts.ready);
@@ -23,6 +40,7 @@ try {
   for (const width of [320, 390, 1280, 1440]) {
     const page = await open(url.href, width);
     await check(page);
+    assert.equal(await page.locator('[data-gb-reader-desktop-bootstrap]').count(),0);
     const links = await page.locator('.at-group li a').evaluateAll(nodes => nodes.map(n => n.href));
     assert.equal(new Set(links).size,18);
     const authors = page.locator('.at-focus nav a');
@@ -72,11 +90,19 @@ try {
     await page.locator('#review summary').click();
     const selected = [320,390,1280,1440].indexOf(width);
     for (const [i, entry] of cases.entries()) {
-      if (width !== 390 && i !== selected) continue;
-      if (i > 0 && width === 390) await page.goto(url.href);
+      if (width !== 390 && width !== 1280 && i !== selected) continue;
+      if (i > 0 && (width === 390 || width === 1280)) await page.goto(url.href);
       await page.locator('.at-focus nav a').nth(i).click();
       await page.waitForSelector('#article-content h3:target');
+      if (width>=1121) {
+        await desktop(page);
+        await page.evaluate(() => document.fonts.ready);
+      }
       const target = page.locator('h3:target');
+      await page.waitForFunction(() => {
+        const rect = document.querySelector('h3:target')?.getBoundingClientRect();
+        return rect && rect.top >= 0 && rect.bottom < innerHeight;
+      }, null, {timeout:5000});
       assert.equal((await target.textContent()).trim(),entry.name + '. ' + entry.question);
       assert.equal(new URL(page.url()).pathname, new URL(entry.url).pathname);
       const cited = await target.evaluate(h=>{
@@ -91,18 +117,70 @@ try {
       console.log(width, entry.name);
     }
     if (width === 390) {
+      assert.equal((await page.locator('#mobPartTocBtn').boundingBox()).height,54);
       await page.locator('#mobPartTocBtn').click();
       await page.waitForSelector('#partTocOverlay[aria-hidden="false"]');
       await page.keyboard.press('Escape');
       await page.waitForSelector('#partTocOverlay[aria-hidden="true"]',{state:'attached'});
     }
     await page.close();
+    if (width === 1440) {
+      const tablet = await open(links[8],1120);
+      assert.equal((await tablet.locator('#mobPartTocBtn').boundingBox()).height,54);
+      assert.equal(await tablet.locator('.np-w57-ready').count(),0);
+      await check(tablet);
+      await tablet.close();
+      const reader = await open(links[0],1121);
+      for (const [i,href] of links.entries()) {
+        if (i) {
+          if (i===1) await reader.setViewportSize({width:1440,height:900});
+          await reader.goto(href);
+        }
+        await desktop(reader);
+        await check(reader);
+        if (i !== 8) continue;
+        const toggle = reader.locator('[data-reader-rail-toggle]');
+        await toggle.click();
+        await reader.waitForSelector('.reader-integrated-rail--compact .np-u-roman-shortcut[aria-current="page"]');
+        await toggle.click();
+        await reader.waitForSelector('#gbsTocToggle');
+        await reader.locator('#gbsTocToggle').click();
+        await reader.waitForSelector('#gbsTocToggle[aria-expanded="false"]');
+        assert(await reader.locator('#gbsTocToggle').evaluate(button => {
+          const box = button.getBoundingClientRect();
+          return button.closest('.gbs2-current').getBoundingClientRect().bottom >= box.bottom;
+        }), 'Кнопка оглавления выходит за границы карточки');
+        await reader.locator('#gbsTocToggle').click();
+        await reader.waitForSelector('#gbsTocToggle[aria-expanded="true"]');
+        const section = reader.locator('#gbs2Toc a').first();
+        const hash = await section.getAttribute('href');
+        await section.click();
+        await reader.waitForFunction(hash => {
+          const y = document.getElementById(hash.slice(1)).getBoundingClientRect().top;
+          return y >= 0 && y < innerHeight / 2;
+        },hash,{timeout:5000});
+        await reader.locator('#gbFcTheme').click();
+        await reader.waitForSelector('html.dark');
+        await reader.locator('#gbFcTheme').click();
+        await reader.waitForSelector('html:not(.dark)');
+        await reader.locator('.gb-ember.gbs-rail-ember').hover();
+        await reader.locator('.gb-ember-expand.is-open [data-speed="1.25"]').click();
+        await reader.waitForSelector('[data-speed="1.25"][aria-checked="true"]',{state:'attached'});
+        await reader.mouse.move(400,200);
+        await reader.locator('#railSettingsBtn').click();
+        await reader.waitForSelector('#npUFontPanel:not([hidden])');
+        await reader.keyboard.press('Escape');
+        await reader.waitForSelector('#npUFontPanel[hidden]',{state:'attached'});
+      }
+      await reader.close();
+      console.log('W57 ready on 18 chapters, compact rail, theme, TOC, 1120/1121 breakpoint');
+    }
     if (width !== 320) continue;
     let tables = 0;
     for (const [index,path] of links.entries()) {
       const page = await open(path, width);
       await check(page);
-      assert.equal(await page.locator('article h1').count(),1);
+      assert.equal(await page.locator('main h1').count(),1);
       const body = page.locator('#article-content');
       assert(await body.locator('h2[id]').count());
       assert.doesNotMatch(await body.textContent(), /Научное приложение|PUBLICATION_HOLD|RIGHTS_HOLD|publicationEligible/);
