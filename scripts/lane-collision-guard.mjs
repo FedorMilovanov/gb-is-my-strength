@@ -228,58 +228,24 @@ export function ownershipRoster(pulls, current) {
   return relevant.sort((a, b) => a.number - b.number);
 }
 
-export async function runCli(env = process.env) {
-  const event = readEvent(env.GITHUB_EVENT_PATH);
-  const eventName = env.GITHUB_EVENT_NAME || '';
-  const eventPr = event.pull_request || null;
-  const prNumber = Number(env.PR_NUMBER || (eventPr && eventPr.number));
-
-  if (eventName && eventName !== 'pull_request') {
-    console.log(`Lane collision guard: skip event '${eventName}'.`);
-    return 0;
+// A neighbouring PR may move during Git reads. Discard the whole decision once,
+// including stale blockers. Never retry a changed current head or a failed read.
+export async function certifyOwnership(current, readOpenPulls, inspect) {
+  let pulls = await readOpenPulls();
+  let roster = ownershipRoster(pulls, current);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const decision = await inspect(pulls);
+    pulls = await readOpenPulls();
+    const next = ownershipRoster(pulls, current);
+    if (JSON.stringify(next) === JSON.stringify(roster)) return decision;
+    if (attempt === 0) console.warn('Earlier PRs changed during certification. Rechecking ownership once.');
+    roster = next;
   }
-  if (!Number.isInteger(prNumber) || prNumber <= 0) {
-    if (eventName === 'pull_request') throw new Error('Missing pull request context');
-    console.log('Lane collision guard: no pull request context; skipping.');
-    return 0;
-  }
+  throw new Error('Active ownership roster changed twice during certification. Fresh certification required.');
+}
 
-  const repo = env.GITHUB_REPOSITORY;
-  const token = env.GITHUB_TOKEN;
-  const apiUrl = (env.GITHUB_API_URL || 'https://api.github.com').replace(/\/$/, '');
-  const baseRef = env.PR_BASE_REF || (eventPr && eventPr.base && eventPr.base.ref);
-  const effectiveBaseSha = String(env.EFFECTIVE_BASE_SHA || '').trim();
-  const effectiveHeadSha = String(env.EFFECTIVE_HEAD_SHA || '').trim();
-
-  if (!repo || !repo.includes('/')) throw new Error('GITHUB_REPOSITORY owner/name is required');
-  if (!token) throw new Error('GITHUB_TOKEN is required for pull-request collision checks');
-  if (!baseRef) throw new Error('PR base ref is required');
-  if (!effectiveBaseSha || !effectiveHeadSha) {
-    throw new Error('EFFECTIVE_BASE_SHA and EFFECTIVE_HEAD_SHA are required; refusing independently based PR-file ownership');
-  }
-
-  const [owner, name] = repo.split('/');
-  const encodedOwner = encodeURIComponent(owner);
-  const encodedName = encodeURIComponent(name);
-  const baseQuery = encodeURIComponent(baseRef);
-
-  // Use the same checked-out merge tree certified by shared-diff-authority.
-  const parents = execFileSync('git', ['rev-list', '--parents', '-n', '1', 'HEAD'], { encoding: 'utf8' }).trim().split(/\s+/);
-  const [, liveBaseSha, checkoutHeadSha] = parents;
-  if (parents.length !== 3 || checkoutHeadSha !== effectiveHeadSha ||
-      mergeBase(liveBaseSha, effectiveHeadSha) !== effectiveBaseSha) {
-    throw new Error('Checked-out merge parents do not match effective ownership range');
-  }
-  const currentFiles = listRangeFiles(effectiveBaseSha, effectiveHeadSha);
-  const current = { number: prNumber, repo, baseRef, headSha: effectiveHeadSha };
-  const readOpenPulls = () => pagedGithubArray({
-    apiUrl,
-    token,
-    route: `/repos/${encodedOwner}/${encodedName}/pulls?state=open&base=${baseQuery}`,
-  });
-  const openPulls = await readOpenPulls();
-  const roster = ownershipRoster(openPulls, current);
-
+function inspectOwnership(openPulls, current, currentFiles, liveBaseSha, effectiveBaseSha) {
+  const { number: prNumber, repo, baseRef, headSha: effectiveHeadSha } = current;
   const candidateModels = [];
   for (const pr of openPulls) {
     if (Number(pr.number) === prNumber) continue;
@@ -333,13 +299,67 @@ export async function runCli(env = process.env) {
     }
   }
   result.blockers = result.blockers.filter(blocker => blocker.files.length);
+  return { result, verifiedIndependent, openCount: openPulls.length };
+}
+
+export async function runCli(env = process.env) {
+  const event = readEvent(env.GITHUB_EVENT_PATH);
+  const eventName = env.GITHUB_EVENT_NAME || '';
+  const eventPr = event.pull_request || null;
+  const prNumber = Number(env.PR_NUMBER || (eventPr && eventPr.number));
+
+  if (eventName && eventName !== 'pull_request') {
+    console.log(`Lane collision guard: skip event '${eventName}'.`);
+    return 0;
+  }
+  if (!Number.isInteger(prNumber) || prNumber <= 0) {
+    if (eventName === 'pull_request') throw new Error('Missing pull request context');
+    console.log('Lane collision guard: no pull request context; skipping.');
+    return 0;
+  }
+
+  const repo = env.GITHUB_REPOSITORY;
+  const token = env.GITHUB_TOKEN;
+  const apiUrl = (env.GITHUB_API_URL || 'https://api.github.com').replace(/\/$/, '');
+  const baseRef = env.PR_BASE_REF || (eventPr && eventPr.base && eventPr.base.ref);
+  const effectiveBaseSha = String(env.EFFECTIVE_BASE_SHA || '').trim();
+  const effectiveHeadSha = String(env.EFFECTIVE_HEAD_SHA || '').trim();
+
+  if (!repo || !repo.includes('/')) throw new Error('GITHUB_REPOSITORY owner/name is required');
+  if (!token) throw new Error('GITHUB_TOKEN is required for pull-request collision checks');
+  if (!baseRef) throw new Error('PR base ref is required');
+  if (!effectiveBaseSha || !effectiveHeadSha) {
+    throw new Error('EFFECTIVE_BASE_SHA and EFFECTIVE_HEAD_SHA are required; refusing independently based PR-file ownership');
+  }
+
+  const [owner, name] = repo.split('/');
+  const encodedOwner = encodeURIComponent(owner);
+  const encodedName = encodeURIComponent(name);
+  const baseQuery = encodeURIComponent(baseRef);
+
+  // Use the same checked-out merge tree certified by shared-diff-authority.
+  const parents = execFileSync('git', ['rev-list', '--parents', '-n', '1', 'HEAD'], { encoding: 'utf8' }).trim().split(/\s+/);
+  const [, liveBaseSha, checkoutHeadSha] = parents;
+  if (parents.length !== 3 || checkoutHeadSha !== effectiveHeadSha ||
+      mergeBase(liveBaseSha, effectiveHeadSha) !== effectiveBaseSha) {
+    throw new Error('Checked-out merge parents do not match effective ownership range');
+  }
+  const currentFiles = listRangeFiles(effectiveBaseSha, effectiveHeadSha);
+  const current = { number: prNumber, repo, baseRef, headSha: effectiveHeadSha };
+  const readOpenPulls = () => pagedGithubArray({
+    apiUrl,
+    token,
+    route: `/repos/${encodedOwner}/${encodedName}/pulls?state=open&base=${baseQuery}`,
+  });
+  const { result, verifiedIndependent, openCount } = await certifyOwnership(current, readOpenPulls,
+    pulls => inspectOwnership(pulls, current, currentFiles, liveBaseSha, effectiveBaseSha));
   if (verifiedIndependent.length) {
     console.log(`Verified disjoint page-ownership route additions against immutable Git bases: PR ${verifiedIndependent.map(n => '#'+n).join(', ')}`);
   }
 
   console.log(
     `Lane collision guard: PR #${prNumber}; effective range ${effectiveBaseSha}..${effectiveHeadSha}; `
-    + `${currentFiles.length} changed file(s); ${openPulls.length - 1} other open PR(s) on '${baseRef}'.`,
+    + `${currentFiles.length} changed file(s); ${openCount - 1} other open PR(s) on '${baseRef}'.`,
   );
 
   for (const warning of result.warnings) {
@@ -349,10 +369,6 @@ export async function runCli(env = process.env) {
   }
 
   if (!result.blockers.length) {
-    const finalRoster = ownershipRoster(await readOpenPulls(), current);
-    if (JSON.stringify(finalRoster) !== JSON.stringify(roster)) {
-      throw new Error('Active ownership roster changed during certification; fresh certification required');
-    }
     const liveTarget = execFileSync('git', ['ls-remote', '--refs', 'origin', `refs/heads/${baseRef}`], {
       encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'],
     }).trim().split(/\s+/);
