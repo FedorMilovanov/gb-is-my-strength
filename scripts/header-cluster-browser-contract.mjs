@@ -80,6 +80,7 @@ async function geometryCase(browser, base, route, width, contextSpec) {
       const search = document.querySelector('#hCpBtnNav, #gbSearchBtn');
       const theme = document.getElementById('themeToggle');
       const menu = document.getElementById('astroNavToggle');
+      const brand = document.querySelector('.astro-header__brand');
       const appLink = document.querySelector('.astro-header__controls .gb-nav-action-icon[href="/app/"]');
       const favLink = document.querySelector('.astro-header__controls .gb-nav-action-icon[href="/izbrannoe/"]');
       const searchBox = box(search);
@@ -102,6 +103,7 @@ async function geometryCase(browser, base, route, width, contextSpec) {
         for (let j = i + 1; j < boxes.length; j += 1) overlap += pairOverlap(boxes[i], boxes[j]);
       }
       return {
+        brandClipped: brand ? brand.scrollWidth > brand.clientWidth + 1 : null,
         searchBox,
         themeBox,
         menuBox,
@@ -119,6 +121,7 @@ async function geometryCase(browser, base, route, width, contextSpec) {
     boxInsideViewport(metrics.searchBox, width, `${label}:search`);
     boxInsideViewport(metrics.themeBox, width, `${label}:theme`);
     if (route !== '/') {
+      assert.equal(metrics.brandClipped, false, `${label}: brand text is clipped`);
       boxInsideViewport(metrics.menuBox, width, `${label}:menu`);
       assert.equal(metrics.menuHit, true, `${label}: menu centre does not hit menu control`);
       if (width <= 460) {
@@ -657,7 +660,7 @@ try {
     interactions.push(await interactionCase(browser, base, contextSpec));
   }
   for (const route of ['/izbrannoe/', '/updates/']) {
-    for (const width of [1280, 1440]) desktopHeader.push(await desktopHeaderCase(browser, base, route, width));
+    for (const width of [901, 1280, 1440]) desktopHeader.push(await desktopHeaderCase(browser, base, route, width));
   }
   for (const route of ['/izbrannoe/', '/updates/', '/hard-texts/genesis-6/']) {
     for (const width of [390, 1440]) {

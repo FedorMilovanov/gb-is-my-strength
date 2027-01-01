@@ -350,8 +350,20 @@ const drawerLinks = [
     .astro-header__controls .gb-nav-search-icon:focus-visible {
       color: var(--header-ink);
     }
-    .gb-nav-action-icon { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; color: var(--color-text-muted, #6b7280); border:1px solid var(--color-border, rgba(0,0,0,.10)); border-radius:10px; background: var(--color-surface, #fffdf8); text-decoration:none; transition: color .15s, border-color .15s; }
-    .gb-nav-action-icon:hover { color: var(--color-accent, #8a5a2b); border-color: var(--color-accent, #8a5a2b); }
+    .gb-nav-action-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      color: var(--header-ink);
+      border-radius: 10px;
+      background: transparent;
+      text-decoration: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .gb-nav-action-icon:hover { background: color-mix(in srgb, var(--header-ink) 7%, transparent); }
+    }
 
     .astro-header__menu-btn {
       display: none;
@@ -614,6 +626,26 @@ const drawerLinks = [
       .astro-header__controls.mobile-controls .astro-header__menu-btn[data-astro-nav-bound="1"] {
         display: inline-flex;
       }
+    }
+    /* Give the complete site name priority over the space between links.
+       Wider system fonts can wrap without clipping the last word. */
+    @media (min-width: 901px) and (max-width: 1024px) {
+      .astro-header { max-width: min(960px, calc(100% - 32px)); }
+    }
+    @media (max-width: 990px) {
+      .astro-header__brand {
+        white-space: normal;
+        text-wrap: balance;
+      }
+    }
+    @media (min-width: 901px) and (max-width: 990px) {
+      .astro-header { column-gap: .625rem; }
+      .astro-header__nav .h-nav-links { column-gap: .5rem; }
+      .astro-header__nav a { letter-spacing: -.015em; }
+    }
+    @media (max-width: 340px) {
+      .astro-header { column-gap: .25rem; }
+      .astro-header__brand { letter-spacing: -.015em; }
     }
     @media (max-width: 460px) {
       .astro-header__controls.mobile-controls:has(.astro-header__menu-btn[data-astro-nav-bound="1"]) .gb-nav-action-icon {
