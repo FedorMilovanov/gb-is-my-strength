@@ -10,7 +10,7 @@ export const localRoute = '/music-native-preview/iustin/';
 export const veniId = 'veni-emmanuel';
 export const veniTitle = 'Приди, приди, Эммануил';
 export const veniCover = hub + 'img/scores.jpg';
-// 3133 words through the last section before sources, 180 wpm rounded up.
+// 3211 words through the last section before sources, 180 wpm rounded up.
 export const veniMinutes = 18;
 export const veniRoute = '/music-native-preview/veni-emmanuel/';
 export const voiceId = 'golos-obshchiny';

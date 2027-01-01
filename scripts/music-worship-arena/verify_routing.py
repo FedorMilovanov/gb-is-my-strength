@@ -298,11 +298,11 @@ class MusicEdition(unittest.TestCase):
         self.assertEqual(toc, re.findall(r"href:'#([^']+)',label:'([^']+)'", cfg.split('[veniId]:')[1].split('[voiceId]:')[0]))
         self.assertEqual(text.count('class="demo-note"'), 1)
         count = editorial_word_count(text)
-        self.assertEqual(count, 3133)
+        self.assertEqual(count, 3211)
         self.assertIn(f"export const veniMinutes = {(count + 179) // 180};", cfg)
         self.assertNotRegex(text, r'<(audio|video|iframe|embed|object|img)\b')
         for locator in ("bible.by/syn/52/15/", "bsb10261880?page=276", "bsb11374120?page=92", "Latin 10581", "Latin 17436",
-                        "bub_gb_2E3Dya5ON5oC", "IA_jstor-3354823", "syn/23/8/", "syn/19/136/", "syn/53/11/",
+                        "ГХ94Я", "noty-bratstvo.org", ".pdf#page=9", ".pdf#page=140", "bub_gb_2E3Dya5ON5oC", "IA_jstor-3354823", "syn/23/8/", "syn/19/136/", "syn/53/11/",
                         "bJI8AAAAcAAJ&amp;pg=PA244", "5CcPAAAAIAAJ&amp;pg=PA336", "thesaurushymnol02danigoog", "mediaevalhymnsse00neal", "baptist-volga.ru"):
             self.assertIn(locator, text)
 
