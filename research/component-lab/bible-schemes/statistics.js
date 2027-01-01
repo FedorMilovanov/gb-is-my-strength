@@ -22,12 +22,14 @@ function statistics(){
      if(value&&/^[a-z0-9.]{1,16}$/.test(value))origin[key]=value;
    }
  }
+ const desk=q.get('desk')||'',fromDesk=q.get('from');
+ const viaDesk=['synopsis','texts'].includes(fromDesk)&&/^#(?:synopsis|texts)(?:\?|$)/.test(desk)&&desk.split('?')[0]==='#'+fromDesk&&desk.length<=1000;
  const viaCatalog=q.get('from')==='library';
  const backWords=q.get('backWords')||'';
  const viaWords=q.get('from')==='words'&&/^#words(?:\?|$)/.test(backWords)&&backWords.length<=2500;
- const sourceParams=from?{...origin,from:from.slug}:viaCatalog?{...criteria(),from:'library'}:
+ const sourceParams=viaDesk?{from:fromDesk,desk}:from?{...origin,from:from.slug}:viaCatalog?{...criteria(),from:'library'}:
    viaWords?{from:'words',backWords,verse:q.get('verse'),at:q.get('at')||q.get('a')}:{};
- const previous=from?anchor(from.slug,origin):viaCatalog?anchor('library',criteria()):viaWords?backWords:'';
+ const previous=viaDesk?desk:from?anchor(from.slug,origin):viaCatalog?anchor('library',criteria()):viaWords?backWords:'';
  const result=viaWords?' data-word-result="'+e(sourceParams.verse?sourceParams.at+'.'+sourceParams.verse:'list')+'"':'';
  const initial={
    name:(q.get('name')||'').slice(0,80),scope:inRange(q.get('scope'),0,2)||null,
@@ -49,7 +51,7 @@ function statistics(){
  const card=i=>'<article class="volume">'+(i?'<button id="swap" aria-label="Поменять книги местами" title="Поменять местами">'+swap+'</button>':'')+'<div class="book-row">'+
    '<div class="book-picker"><h2 aria-hidden="true"></h2>'+down+'<select aria-label="'+(i?'Вторая книга':'Первая книга')+'" id="book'+i+'">'+options+'</select></div>'+
    '<div class="totals"></div></div><div id="chart'+i+'"></div></article>';
- main.innerHTML=(previous?'<a class="return-link" href="'+e(previous)+'"'+result+'>← '+e(from?.title||(viaWords?'К найденным стихам':'К подборке схем'))+'</a>':'')+
+ main.innerHTML=(previous?'<a class="return-link" href="'+e(previous)+'"'+result+'>← '+e(from?.title||(viaDesk?(fromDesk==='texts'?'К переводам':'К Евангелиям'):viaWords?'К найденным стихам':'К подборке схем'))+'</a>':'')+
  '<section class="study"><div class="intro"><div class="kicker">Синодальный перевод · 66 книг</div>'+
  '<h1>Сравнение книг</h1><p class="lead">Каждый столбец — глава. Высота показывает число стихов.</p></div>'+
  '<div class="row examples"><div class="preset-list">'+presets.map(([n],i)=>'<button data-pair="'+i+'">'+n+'</button>').join('')+'</div>'+

@@ -44,6 +44,8 @@ ${styles}</style>
 <a href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v5M5 16v-4h14v4"/></svg><span>Схемы</span></a>
 <a href="#books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M5 17v-6m7 6V3m7 14V7" stroke-width="2.1"/></svg><span>Статистика</span></a>
 <a href="#words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5C5 6 3 10 3 16v2h7v-7H6q1-3 4-3ZM21 5c-5 1-7 5-7 11v2h7v-7h-4q1-3 4-3Z"/></svg><span>Слова</span></a>
+<a href="#synopsis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5c3 0 4 2 4 4 0-2 1-4 4-4h5v15h-5c-2 0-3 .5-4 2-1-1.5-2-2-4-2H3zM12 8v13M6 8h3m-3 4h3m6-4h3m-3 4h3"/></svg><span>Евангелия</span></a>
+<a href="#texts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12M8 3v2m3 0q-1 7-8 12M5 9q2 4 6 6m1 6 5-13 5 13m-8-4h6"/></svg><span>Переводы</span></a>
 </nav>
 <div class="utilities">
 <button type="button" id="lookup" aria-label="Найти стих" title="Поиск по Библии (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>Найти стих</span></button>
