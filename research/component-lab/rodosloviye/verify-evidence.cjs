@@ -190,6 +190,8 @@ async function run(file) {
     await tap('[data-act=branch-proof]');
     const verse = await p.locator('dialog').innerText();
     assert.match(verse, /Быт 35:24/);
+    assert.match(verse, /Отец · Иаков · Ожидает сверки/);
+    assert.match(verse, /Мать · Рахиль · Сверено · Быт 35:16–19/);
     assert.doesNotMatch(verse, /не указан стих/);
     await tap('dialog [data-act=close]');
     const sheet = await p.pdf({ preferCSSPageSize: true });
@@ -234,6 +236,59 @@ async function run(file) {
         return bad;
       });
       assert.deepEqual(failures, []);
+    }
+    // Test the reading the user returns to, not just the URL of the card.
+    await size(390, 844);
+    await go('person=josech_lk');
+    await tap('#reader .witnessRow');
+    await tap('.wordCompare');
+    await tap('dialog dd button');
+    await p.goBack();
+    await tick();
+    assert.equal(await p.locator('dialog[open] .wordStudy mark').innerText(), 'Иосиев');
+    assert(await p.locator('dialog dd button').evaluate((el) => el === document.activeElement));
+    await go('person=jacob&child=judah');
+    const proofLabel = await p.locator('[data-act=branch-proof]').innerText();
+    assert.match(proofLabel, /Мф 1:2 · Сверено/);
+    assert.doesNotMatch(proofLabel, /Быт 35:23/);
+    assert.deepEqual(await p.evaluate(() => sceneNotes()), [
+      'Отец · Иаков · Сверено · Мф 1:2', 'Мать · Лия · Сверено · Быт 29:35',
+    ]);
+    await tap('[data-act=branch-proof]');
+    assert.match(await p.locator('dialog').innerText(), /Быт 35:23/);
+    await tap('dialog [data-act=close]');
+    for (const [w,h] of [[568,320],[667,320],[740,360],[844,390],[390,844]]) {
+      await size(w,h);
+      const chart = await p.evaluate(() => {
+        const cells = [...stage.querySelectorAll('g[data-person]:has(.cellOutline)')];
+        const bounds = cells.map((el) => el.previousElementSibling.querySelector('text').getBoundingClientRect());
+        const overlap = bounds.some((a,i) => bounds.slice(i+1).some((b) =>
+          a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+        const wrong = cells.some((el,i) => {
+          const r = bounds[i];
+          return document.elementFromPoint(r.left+r.width/2, r.top+r.height/2)?.closest('[data-person]') !== el;
+        });
+        return [cells.length, overlap, wrong];
+      });
+      assert.deepEqual(chart,[12,false,false], 'sons at ' + w + ' × ' + h);
+    }
+    // Read the downloaded bytes outside the app. In the previous regression
+    // all names remained in the XML but were behind opaque focus paths.
+    for (const [person, name, images] of [['jacob','Иаков',5],['jesus','Иисус Христос',1]]) {
+      await go('person=' + person);
+      const [file] = await Promise.all([p.waitForEvent('download'),
+        p.locator('#reader [data-act="export-svg"]').first().click()]);
+      const data = await require('node:fs/promises').readFile(await file.path(), 'utf8');
+      await p.goto('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(data));
+      await tick();
+      assert.equal(await p.locator('parsererror,.kinStroke,.hit,.cellOutline,[role=button]').count(),0);
+      assert.equal(await p.locator('image[href^="data:image/"]').count(),images);
+      const labels = await p.locator('svg text').allTextContents();
+      assert(labels.includes(name));
+      if (person === 'jacob') {
+        for (const son of ['Рувим','Симеон','Левий','Иуда','Дан','Неффалим','Гад','Асир',
+          'Иссахар','Завулон','Иосиф','Вениамин']) assert(labels.includes(son),son);
+      }
     }
     assert.deepEqual(errors, []);
     console.log(file, checks);

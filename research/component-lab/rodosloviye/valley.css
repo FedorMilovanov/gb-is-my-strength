@@ -2148,7 +2148,7 @@ body.branchStudy.detail #mast .branchWalk h1 {
   .branchStudy #stage .seat:not(.kinPeer) { opacity:.64 }
   .branchStudy #stage .world .chart :is(.wire, .dot):not(.kinPeer) { opacity:.23 }
 }
-@media (max-height:520px) and (min-width:540px) {
+@media (max-height:520px) and (min-width:472px) {
   .branchWalk { display:flex; max-width:850px; align-items:center; gap:15px }
   .branchWalk > div { flex-direction:column; gap:0; border:0 }
   .branchWalk > div button { min-height:36px }
@@ -2194,4 +2194,28 @@ body.branchStudy.detail #mast .branchWalk h1 {
   display:block;
   stroke:var(--gold);
   stroke-width:1.6;
+}
+
+.edgeParents p { margin:0; padding:9px 0; border-bottom:1px solid var(--rule); font:500 14px/1.5 var(--ui) }
+.familyVerseLabel { font:600 13px/1.4 var(--ui); color:var(--green) }
+@media print {
+  #printgraph .portrait.printCrop::before { content:none }
+  #printgraph .printCrop canvas { display:block; width:100%; height:100%; border-radius:50% }
+  #paper.branchPrint section p strong { font:600 14px/1.35 var(--ui) }
+  #paper.branchPrint section .familyVerseLabel { font-size:12px; margin-top:9px }
+}
+
+.space:not(.detail) #mast h1 [data-act='hidden-names'] {
+  margin-inline-start:8px;
+  min-height:32px;
+  font:500 13px var(--ui);
+  padding:0 10px;
+}
+@media (max-width:620px) {
+  .space:not(.detail) #mast h1 [data-act='hidden-names'] {
+    font-size:12px;
+    padding:0 6px;
+    min-height:29px;
+    margin-inline-start:4px;
+  }
 }

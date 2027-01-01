@@ -202,6 +202,11 @@ function move(data, push = true) {
     view.royalTop = stage.querySelector('.chronicleList')?.scrollTop || 0;
     writeState();
   }
+  const word = dialog.open && dialog.querySelector('.wordStudy');
+  if (push && word && data.id) {
+    history.replaceState({ folio: view, word: { key: word.dataset.position,
+      top: dialog.scrollTop, variants: word.querySelector('details').open } }, '');
+  }
   if (dialog.open && modal === 'storybook') {
     history.replaceState(
       {
@@ -404,6 +409,16 @@ addEventListener('popstate', () => {
       box.bottom > dialog.getBoundingClientRect().bottom - 6
     ) {
       target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }
+  if (history.state?.word && !page) {
+    const { key, top, variants } = history.state.word;
+    openWord(key);
+    const article = dialog.querySelector('.wordStudy');
+    if (article) {
+      article.querySelector('details').open = variants;
+      article.querySelector('dd button').focus(focusOptions);
+      dialog.scrollTop = top;
     }
   }
   if (history.state?.witness && !page) {
@@ -1510,7 +1525,7 @@ function branchSelection() {
   const role = label(e, view.id);
   const parent = ['Отец', 'Мать'].includes(role) ? role + ' · ' + short(view.id) : short(view.id);
   const context = family ? parent + '   /   Мать · ' + family.name : parent;
-  const ref = family ? sources.passages[family.keyVerse][0] : edgeRef(e);
+  const ref = family ? e.evidence.refs.join(', ') : edgeRef(e);
   return { steps, pos, id, e, family, context, ref, relation: label(e, id) };
 }
 function drawBranch() {
@@ -1532,8 +1547,8 @@ function drawBranch() {
       <small>${relation} · ${pos + 1} из ${steps.length}</small></button></h1>
       ${arrow(1)}</nav></div>`;
   document.title = sceneCaption() + ' · Родословие';
-  $('#status').textContent = context + '. ' + relation + ' · ' + short(id) + '. ' +
-    (pos + 1) + ' из ' + steps.length + '. ' + status(e);
+  $('#status').textContent = [context, relation + ' · ' + short(id),
+    (pos + 1) + ' из ' + steps.length, status(e), ref].filter(Boolean).join('. ');
 }
 function markBranch(root = stage) {
   for (const el of root.querySelectorAll('[data-person],[data-kin-trace]')) {
@@ -1555,16 +1570,25 @@ function stepBranch(n) {
   }
   $('.branchWalk [data-advance="' + n + '"]').focus(focusOptions);
 }
+// Only edge evidence carries a review decision. The mother's list is a separate reading.
+function familyEvidence({ id, e, family }) {
+  const maternal = index.get(id).find((t) => t.id === family.key && t.e.kind === 'parent')?.e;
+  const row = (who, edge) => [who, edge ? status(edge) : 'По тексту перечисления',
+    edge?.evidence.refs.join(', ')].filter(Boolean).join(' · ');
+  return [row('Отец · Иаков', e), row('Мать · ' + family.name, maternal)];
+}
+function familySource(selection) {
+  return '<p class="familyVerseLabel">Сыновья Иакова по матерям</p>' + scripture(selection.family.keyVerse);
+}
 function branchProof() {
-  const { id, e, family, relation } = branchSelection();
-  // A chapter on the bookshelf and a reviewed edge have different provenance.
-  const note = family ? scripture(family.keyVerse) +
-    '<p>Мать · ' + family.name + (family.key ? '' : '. Здесь она названа по стиху. Отдельной записи в дереве пока нет') + '.</p>' : '';
-  modalOpen(short(view.id) + ' → ' + short(id),
-    '<p>' + relation + ' · ' + status(e) + '</p>' + note +
-    (family && !edgeRef(e)
-      ? '<p class="recordNote">В Быт 35 сыновья Иакова перечислены по матерям. Ссылка приведена для чтения. Сама связь ещё ожидает редакторской сверки.</p>'
-      : proof(e, !family)), 'info');
+  const selection = branchSelection();
+  const { id, e, family, relation } = selection;
+  modalOpen(short(view.id) + ' → ' + short(id), family
+    ? '<div class="edgeParents">' + familyEvidence(selection).map((text) =>
+        '<p>' + escapeHTML(text) + '</p>').join('') + '</div>' +
+      familySource(selection) + (verified(e) ? proof(e, false) :
+        '<p class="recordNote">Этот стих помогает найти имя в перечне. Связь с Иаковом ещё ожидает редакторской сверки.</p>')
+    : '<p>' + relation + ' · ' + status(e) + '</p>' + proof(e, true), 'info');
 }
 function familyLinks(id, links) {
   const family = links.filter(({ e }) => !conflict(e));
@@ -1625,7 +1649,7 @@ function openWord(key) {
   const alt = lane >= 0 && occurrence(sequences[lane], other);
   const compare = alt ? `<button class="wordCompare" data-word="${lane}:${sequences[lane].occurrences.indexOf(alt)}">
     Другая запись · ${alt.ref} «${escapeHTML(alt.sourceForm)}» ${icon('right', 14)}</button>` : '';
-  modalOpen(o.ref, `<article class="wordStudy">
+  modalOpen(o.ref, `<article class="wordStudy" data-position="${i}:${n}">
     <div class="caps">Синодальный перевод</div>
     <blockquote>${verse || 'Текст стиха недоступен'}</blockquote>
     <dl><div><dt>В перечне</dt><dd>${escapeHTML(o.name)}</dd></div>
@@ -1708,7 +1732,7 @@ function essay(id) {
     '<p class="story">' +
     escapeHTML(body) +
     '</p><p class="refs">' +
-    escapeHTML(p.ref) +
+    escapeHTML(readingRef(id)) +
     '</p>' +
     (gospelEntries
       ? '<div class="witnessBox"><div class="caps">Упоминание в Евангелиях</div>' +
@@ -2178,7 +2202,12 @@ function describeKinship(a, b, path) {
     path.every(({ e }) => e.kind === 'parent' && ['Отец', 'Мать'].includes(label(e, e.from)))
   ) {
     const parent = path[0].e.from;
-    return (book[parent].gender === 'f' ? 'Общая мать · ' : 'Общий отец · ') + book[parent].name.ru;
+    return [book[parent].gender === 'f' ? 'Общая мать' : 'Общий отец', book[parent].name.ru, ...notes].join(' · ');
+  }
+  if (spouses === 2 && path.length === 2) {
+    const through = path[0].id;
+    return [book[through].gender === 'm' ? 'Общий муж' : 'Общая жена', short(through),
+      ...notes.filter((note) => note !== 'супружество')].join(' · ');
   }
   const summary =
     down && up ? 'Через разные ветви' : down ? 'Вниз по перечню' : up ? 'Вверх по перечню' : 'Семейная связь';
@@ -2372,7 +2401,9 @@ function sceneCaption() {
 function sceneNotes() {
   const { id, cam } = view;
   if (view.child) {
-    const { e, context, ref, relation } = branchSelection();
+    const selection = branchSelection();
+    if (selection.family) return familyEvidence(selection);
+    const { e, context, ref, relation } = selection;
     return [context, [relation, status(e), ref].filter(Boolean).join(' · ')];
   }
   if (id === 'jacob' && cam.layer === 'unknown')
@@ -2511,12 +2542,12 @@ addEventListener('beforeprint', () => {
     '</div>' +
     '<p>' +
     (id
-      ? escapeHTML(book[id].ref) + ' · Пунктир — ожидает сверки или толкование. Штрих с точкой — брак.'
+      ? escapeHTML(readingRef(id)) + ' · Пунктир — ожидает сверки или толкование. Штрих с точкой — брак.'
       : 'Цифра между именами показывает число промежуточных имён. Евангельские перечни отражают порядок текста. Пунктир — связь с оговоркой или в ожидании сверки.') +
     '</p>' +
     (view.child
-      ? '<section><p><strong>' + sceneNotes().map(escapeHTML).join(' · ') + '</strong></p>' +
-        (branchSelection().family ? scripture(branchSelection().family.keyVerse) : '') +
+      ? '<section><p><strong>' + sceneNotes().map(escapeHTML).join('</strong></p><p><strong>') + '</strong></p>' +
+        (branchSelection().family ? familySource(branchSelection()) : '') +
         '<p>' + escapeHTML(reading(view.child)) + '</p></section>'
       : id
       ? '<section><h2>' +
@@ -2543,7 +2574,21 @@ addEventListener('beforeprint', () => {
           .join('') +
         '</section>'
       : '');
-  if (view.child) markBranch($('#printgraph'));
+  const graph = $('#printgraph');
+  if (view.child) markBranch(graph);
+  // Print only the tiles that are on the page, not two full 1536px sprite sheets.
+  for (const seat of graph.querySelectorAll('.seat')) {
+    const portrait = seat.querySelector('.portrait');
+    const crop = portraitTile(seat.dataset.person);
+    if (crop) {
+      portrait.classList.add('printCrop');
+      // Chromium can replay drawImage from the original atlas while printing.
+      // Freeze the cropped pixels before the print compositor captures the page.
+      const ctx = crop.getContext('2d');
+      ctx.putImageData(ctx.getImageData(0, 0, crop.width, crop.height), 0, 0);
+      portrait.append(crop);
+    }
+  }
 });
 addEventListener('afterprint', () => {
   allPrint = false;
@@ -2588,12 +2633,122 @@ function easeCam(target) {
   }
   camAnim = requestAnimationFrame(step);
 }
-function exportCurrentSVG() {
+// Use the very same local engravings as the interactive seats. Load once
+// so beforeprint (synchronous) can use them, with CSS as the fallback.
+const portraitSheets = ['--patriarchs', '--households'].map((property) => {
+  const url = getComputedStyle(document.documentElement).getPropertyValue(property).trim();
+  const img = new Image();
+  if (url.startsWith('url(')) img.src = url.slice(4, -1).replace(/^"|"$/g, '');
+  return img;
+});
+function portraitTile(id) {
+  const second = cameos.includes(id);
+  const source = portraitSheets[Number(second)];
+  const slot = (second ? cameos : anchors).indexOf(id);
+  if (slot < 0 || !source.naturalWidth) return null;
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 288;
+  const ctx = tile.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = '#faf1dd';
+  ctx.fillRect(0, 0, tile.width, tile.height);
+  const w = source.naturalWidth / 3, h = source.naturalHeight / 2;
+  ctx.drawImage(source, slot % 3 * w, Math.floor(slot / 3) * h, w, h, 0, 0, tile.width, tile.height);
+  return tile;
+}
+function staticChart() {
+  // A full sheet has a stable coordinate system independent of the phone
+  // viewport, zoom, hover state and the user's current scroll position.
+  const layout = document.createElement('div');
+  const w = 1120, h = 660;
+  const { id, child, ring } = view;
+  layout.innerHTML = id ? family(w, h, id, view.cam.layer) : ring ? fan(w, h) : overview(w, h);
+  const svg = layout.querySelector('svg');
+  const name = id ? book[id].name.ru + (child ? ' → ' + book[child].name.ru : '') :
+    ring ? 'Двенадцать сыновей Иакова' : 'От Адама до Христа';
+  const ns = svg.namespaceURI;
+  const add = (tag, attrs, value) => {
+    const el = document.createElementNS(ns, tag);
+    for (const [k,v] of Object.entries(attrs)) el.setAttribute(k, v);
+    if (value !== undefined) el.textContent = value;
+    svg.append(el);
+    return el;
+  };
+  const caption = (x, y, value, size, color = 'ink') =>
+    add('text', {x, y, style: 'font-size:' + size + 'px;fill:var(--' + color + ')'}, value);
+  const notes = child ? sceneNotes() : [];
+  const height = h + 134 + notes.length * 25;
+  svg.setAttribute('viewBox', '0 -90 ' + w + ' ' + height);
+  svg.setAttribute('height', height);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', name);
+  svg.prepend(add('title', {}, name), add('rect', {width:w, height, y:-90, fill:'var(--paper)'}));
+  caption(w/2, -60, 'К Н И Г А   Р О Д О В', 13, 'gold');
+  caption(w/2, -29, name, 29);
+  for (const y of [0, h-8]) add('line', {x1:35, x2:w-35, y1:y, y2:y, stroke:'var(--rule)'});
+  for (const el of [...svg.querySelectorAll('g[role="button"]')]) {
+    const hit = el.querySelector('.hit');
+    if (hit && child && el.dataset.person === child) {
+      const box = hit.cloneNode();
+      box.removeAttribute('class');
+      box.setAttribute('stroke', 'var(--gold)');
+      box.setAttribute('stroke-width', '2');
+      box.setAttribute('fill', 'none');
+      el.before(box);
+    }
+    el.remove();
+  }
+  for (const trace of svg.querySelectorAll('.kinStroke')) {
+    if (!child || trace.dataset.kinTrace !== child) trace.remove();
+    else {
+      trace.removeAttribute('data-kin-trace');
+      trace.classList.remove('kinStroke');
+      trace.style.cssText = 'color:var(--gold);stroke-width:3;stroke-linejoin:round';
+    }
+  }
+  svg.querySelectorAll('[aria-hidden]').forEach((el) => el.removeAttribute('aria-hidden'));
+  for (const seat of layout.querySelectorAll('.seat')) {
+    const key = seat.dataset.person;
+    const x = parseFloat(seat.style.left), y = parseFloat(seat.style.top);
+    const d = parseFloat(seat.querySelector('.portrait').style.getPropertyValue('--diameter'));
+    const tile = portraitTile(key);
+    const circle = {cx:x,cy:y,r:d/2};
+    add('circle', {...circle,fill:'var(--surface)'});
+    if (tile) {
+      const clip = 'portrait-' + key;
+      add('clipPath', {id:clip}).append(add('circle', circle));
+      add('image', {x:x-d/2,y:y-d/2,width:d,height:d,
+        'clip-path':'url(#' + clip + ')',href:tile.toDataURL('image/jpeg',.92)});
+    } else caption(x, y, short(key)[0], d*.48, 'gold');
+    if (seat.querySelector('.caption')) {
+      caption(x, y+d/2+24, short(key), 21, 'green');
+      caption(x, y+d/2+48, book[key].first, 14, 'muted');
+      const epoch = seat.querySelector('.epoch');
+      if (epoch) caption(x, y+d/2+70, epoch.textContent, 13, 'gold');
+    } else if (key === id) {
+      const label = caption(x, y+d/2+14, short(key), 19, 'green');
+      label.setAttribute('paint-order','stroke');
+      label.setAttribute('stroke','var(--paper)');
+      label.setAttribute('stroke-width','6');
+    }
+  }
+  notes.forEach((s,i) => caption(w/2,h+16+25*i,s,16,'green'));
+  caption(w/2, h+15+notes.length*25, id || ring
+    ? 'Пунктир — связь на сверке или толкование. Штрих с точкой — брак.'
+    : 'Числа обозначают промежуточные имена в перечне.', 14, 'muted');
+  return svg;
+}
+async function exportCurrentSVG() {
   const svg =
     (dialog.open && modal === 'spread' ? dialog.querySelector('svg.sheet') : null) ||
     stage.querySelector('svg.chart, svg.atlas');
   if (!svg) return;
-  const clone = svg.cloneNode(true);
+  const chart = svg.classList.contains('chart');
+  if (chart && portraitSheets.some((img) => !img.complete)) {
+    await Promise.allSettled(portraitSheets.map((img) => img.decode()));
+    if (!svg.isConnected) return;
+  }
+  const clone = chart ? staticChart() : svg.cloneNode(true);
   if (lastAtlasOut && clone.classList.contains('atlas')) {
     const { width, height } = lastAtlasOut.stats;
     clone.setAttribute('viewBox', [0, 0, width, height].join(' '));
@@ -2616,7 +2771,7 @@ function exportCurrentSVG() {
     .trim()
     .split(/[\s,]+/)
     .map(Number);
-  if (vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 180 && vb[3] > 120) {
+  if (!chart && vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 180 && vb[3] > 120) {
     const [vx, vy, vw, vh] = vb;
     const sc = clamp(Math.min(vw / 1200, vh / 700), 0.72, 1.45);
     const sheet = dialog.open && modal === 'spread' && sheets[Number(dialog.dataset.sheet)];
@@ -2830,13 +2985,13 @@ function action(a) {
     case 'branch-proof':
       return branchProof();
     case 'hidden-names': {
-      const hidden = [...stage.querySelectorAll('.joint[hidden][data-person]')];
-      const choices = hidden.map(({ dataset: { person } }) => {
-        const link = index.get(view.id).find((s) => s.id === person);
+      const hidden = $('#mast [data-act="hidden-names"]')?.dataset.names || '';
+      const choices = hidden.split(',').filter((person) => book[person]).map((person) => {
+        const link = index.get(view.id)?.find((s) => s.id === person);
         return personButton(person, link ? label(link.e, person) + ' · ' : '');
       });
       return modalOpen('Скрытые имена',
-        '<p>При этом повороте часть имён не помещается. Выберите человека или верните исходный вид.</p>' +
+        '<p>Эти имена сейчас скрыты. Выберите человека или верните исходный вид.</p>' +
         choices.join('') + '<button class="action" data-act="reset">Исходный вид</button>', 'info');
     }
     case 'stories':
@@ -3023,7 +3178,8 @@ document.addEventListener('click', (ev) => {
   if (d.act === 'branch-start' && known(d.owner)) {
     const layer = d.owner === view.id ? view.cam.layer : '';
     const first = branchSteps(d.owner, layer)[0];
-    if (first) move({ id: d.owner, child: first.id, cam: { ...originalCam(), layer, bare: view.cam.bare } });
+    if (first) move({ id: d.owner, child: first.id, cam: { ...originalCam(), layer, bare: view.cam.bare } },
+      d.owner !== view.id || !!page);
     return;
   }
   if (d.advance && view.child) return stepBranch(Number(d.advance));

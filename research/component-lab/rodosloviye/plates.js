@@ -564,9 +564,12 @@ function overview(w, h) {
   return s + '</svg>' + faces;
 }
 function family(w, h, id, layer = null) {
+  // Two rows on short landscape screens. Fit the ancestors and spouses
+  // on a shared tier, leaving the full lower half for the twelve names.
+  const shallow = id === 'jacob' && w >= 472 && h < 236;
   const mobile = w < 670,
     mid = w / 2,
-    y = h * (id === 'jacob' && mobile && h < 350 ? (h < 285 ? 0.338 : 0.366) : 0.435);
+    y = shallow ? h * 0.275 : h * (id === 'jacob' && mobile && h < 350 ? (h < 285 ? 0.338 : 0.366) : 0.435);
   let s = svgOpen(w, h),
     faces = '';
   const d = Math.min(w * 0.21, h * 0.205, 130);
@@ -670,17 +673,22 @@ function family(w, h, id, layer = null) {
       faces += seat(t.id, xx - offset, yy, Math.min(diameter, 48), 15, false);
       xx += Math.min(w * 0.052, 20);
     }
-    twig(t, xx, yy, xx, yy + 28, green, Math.min(w * 0.34, 176), 'up', true);
+    if (shallow) {
+      xx = mid + (i ? 1 : -1) * w * .157;
+      twig(t, xx, 16, xx, 29, green, w * .215, 'up', false);
+    } else twig(t, xx, yy, xx, yy + 28, green, Math.min(w * 0.34, 176), 'up', true);
   });
   mates.forEach((t, i) => {
     let sign = mates.length === 1 ? 1 : i ? 1 : -1,
       xx = mid + sign * Math.min(w * 0.34, 283);
-    const sub = !mobile || h > 420;
+    if (shallow) xx = mid + sign * w * .395;
+    const sub = !shallow && (!mobile || h > 420);
     if (pictured(t.id) && h > 294 && w >= 356) {
       const size = Math.min(w * 0.084, h * 0.107, 73);
       faces += seat(t.id, xx, y - (sub ? 29 : 19) - size * 0.66, size, 15, false);
     }
-    twig(t, xx, y, xx - sign * Math.min(w * 0.122, 86), y, blue, Math.min(w * 0.24, 166), 'mate', sub);
+    twig(t, xx, y, xx - sign * Math.min(w * 0.122, 86), y, blue,
+      shallow ? w * .19 : Math.min(w * 0.24, 166), 'mate', sub);
   });
   const capacity = mobile ? (w < 350 ? 3 : 4) : clamp(Math.floor(w / 116), 1, 6);
   // Never run the stem for one mother through the children of another.
@@ -696,7 +704,7 @@ function family(w, h, id, layer = null) {
   // Three stems leave enough room for names on narrow portrait screens.
   // Reserve six rows only when each touch target can keep its own baseline.
   const shortPortrait = splitFamily && w < 380 && h >= 472 && h < 500;
-  const perColumn = textMothers ? 2 : splitFamily
+  const perColumn = shallow || textMothers ? 2 : splitFamily
     ? capacity >= 6
       ? 2
       : h >= 500 || shortPortrait
@@ -714,10 +722,10 @@ function family(w, h, id, layer = null) {
   const slot = Math.min((w - 12) / columns, 196),
     // Fit the final half target inside the chart without stealing height
     // from all four rows on a short portrait phone.
-    first = splitFamily && mobile && h < 350
+    first = shallow ? h * .65 : splitFamily && mobile && h < 350
       ? Math.min(h * 0.595, Math.max(h * 0.565, h - 2 - 32.25 * (rows - 0.5)))
       : h * (shortPortrait ? 0.62 : rows > 3 ? 0.665 : 0.69),
-    gap = Math.min(48, rows > 3 ? Math.min((h * 0.96 - first) / (rows - 1),
+    gap = shallow ? Math.min(48, h * .22) : Math.min(48, rows > 3 ? Math.min((h * 0.96 - first) / (rows - 1),
       (h - first - 2) / (rows - 0.5)) : (h * 0.325) / rows);
   if (rows > 1) {
     const bus = y + d * 0.5 + (first - h * 0.02 - y - d * 0.5) * 0.32;
@@ -730,14 +738,19 @@ function family(w, h, id, layer = null) {
       const key = filtered ? layer : multiMother ? otherParent(id, group[0]) : null;
       const tone = key === 'leah' ? blue : key === 'rachel' ? green : gold;
       s += line('M' + ax + ' ' + bus + ' V' + (first + gap * (group.length - 1)), tone, 'twig');
-      if (h > 206 && (textMothers || (multiMother && (col === 0 || key !== otherParent(id, stems[col - 1][0]))))) {
+      // At two children per stem the two text-only mothers have separate
+      // columns. Keep one joint heading only when a stem actually spans both.
+      const mother = (textMothers || (splitFamily && key === 'unknown')) &&
+        families.find((f) => group.every((child) => f.ids.includes(child.id)));
+      if ((h > 206 || (shallow && h >= 168)) &&
+          (mother || (multiMother && (col === 0 || key !== otherParent(id, stems[col - 1][0]))))) {
         let span = 1;
-        while (col + span < columns && otherParent(id, stems[col + span][0]) === key) span++;
+        while (!mother && col + span < columns && otherParent(id, stems[col + span][0]) === key) span++;
         if (span > 1 && !textMothers)
           s += line('M' + ax + ' ' + bus + 'h' + ((span - 1) * slot), tone);
         const center = x + (slot < 96 ? 0 : 4) + Math.floor((span - 1) / 2) * slot;
-        const mother = textMothers && families.find((f) => group.every((child) => f.ids.includes(child.id)));
-        const caption = mother ? mother.name + ' · ' + sources.passages[mother.keyVerse][0] :
+        const caption = mother ? mother.name +
+          (slot > 155 && h >= 350 ? ' · ' + sources.passages[mother.keyVerse][0] : '') :
           key === 'unknown'
             ? layerName(key, id)
             : short(key) + (span > 1 ? ' · ' + sortedGroups.get(key).length : '');
@@ -770,7 +783,7 @@ function family(w, h, id, layer = null) {
           x + (splitFamily && mobile ? 3 : 5),
           yy,
           slot * 0.92,
-          splitFamily && mobile ? Math.max(13, Math.min(fs, slot * 0.146)) : Math.min(fs, slot * 0.13),
+          shallow ? Math.max(13, Math.min(16, slot * .145)) : splitFamily && mobile ? Math.max(13, Math.min(fs, slot * 0.146)) : Math.min(fs, slot * 0.13),
           '',
           t.id === 'judah'
             ? wine
@@ -780,7 +793,7 @@ function family(w, h, id, layer = null) {
                 ? 'var(--ink)'
                 : green,
           gap,
-          splitFamily && slot < 89 && ['naphtali', 'benjamin'].includes(t.id) ? slot - 16 : 0,
+          (splitFamily || shallow) && slot < 116 && ['naphtali', 'benjamin'].includes(t.id) ? slot - 16 : 0,
           true,
         );
       }

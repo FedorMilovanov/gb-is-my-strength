@@ -389,9 +389,15 @@ main {
   background: radial-gradient(ellipse at 42% 34%, #fffcf3, #f3e5c7);
   color: #70441b;
 }
+:root {
+  --patriarchs: url(cameos.webp);
+  --households: url(family.webp);
+}
 .portrait:before {
   content: '';
-  background: url(cameos.webp) var(--slot) / 300% 200%;
+  background-image: var(--patriarchs);
+  background-position: var(--slot);
+  background-size: 300% 200%;
   position: absolute;
   inset: 0;
   border-radius: 50%;
@@ -960,6 +966,7 @@ dialog .route-start button {
 @media print {
   :root,
   :root[data-theme='dark'] {
+    color-scheme: light;
     --ink: #221c11;
     --paper: white;
     --surface: white;
@@ -1793,7 +1800,7 @@ dialog.spread {
   }
 }
 .portrait.second:before {
-  background-image: url(family.webp);
+  background-image: var(--households);
 }
 @media (max-height: 700px) and (orientation: portrait) {
   #reader {

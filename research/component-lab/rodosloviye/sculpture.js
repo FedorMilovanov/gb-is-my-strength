@@ -870,7 +870,18 @@ function grove(id, chapter, layer, portable) {
       }
     }
   }
-  return { points, limbs, leaves, blossoms, rings, mounds, stones, portable, summit: !id };
+  // The label anchors end well inside the foliage. Cache a small set of
+  // extremal leaf tips, so orbital fitting does not scan all leaves per frame.
+  const outline = new Map();
+  for (const { p, delta } of leaves) {
+    const x = p[0] + delta[0], y = p[1] + delta[1], z = p[2] + delta[2];
+    const sector = Math.round(Math.atan2(z, x) * 12 / Math.PI);
+    const key = Math.floor(y * 2) * 32 + sector;
+    const r2 = x*x + z*z;
+    if ((outline.get(key)?.r2 ?? -1) < r2) outline.set(key, { r2, tip: [x,y,z] });
+  }
+  const silhouette = Array.from(outline.values(), (v) => v.tip);
+  return { points, limbs, leaves, blossoms, rings, mounds, stones, portable, silhouette, summit: !id };
 }
 
 // Build static tube geometry + instanced descriptor buffers for leaves, blossoms, spheres, crowns & motes.
@@ -1831,6 +1842,10 @@ void main(){
   gilt+=.28*pow(max(0.,cos(a*11.)),6.);
   // During a reading the inlay must not compete with the gold connection.
   if(uPathCount>=2) band*=.12;
+  // Looking down, keep the turntable in shadow under the visible crown.
+  float overhead=smoothstep(.42,.93,orbit.w);
+  band*=1.-.94*overhead;
+  lapis*=1.-.48*overhead;
   outColor=vec4(mix(lapis,gilt,band)+.09*(1.-abs(n.z)),1.);return;
  }
  if(metal>10.5){
@@ -1856,7 +1871,9 @@ void main(){
   mineral+=vec3(.11,.087,.058)*smoothstep(.71,1.,light)*shadow;
   mineral*=mix(mix(vec3(.66,.7,.76),vec3(.53,.65,.71),night),vec3(1.),litArea);
   float fade=terrainEdge(worldPos);
-  float blend=(1.-smoothstep(1.86,8.35,r+.25*drift))*fade;
+  float overhead=smoothstep(.48,.95,orbit.w);
+  float blend=(1.-smoothstep(1.86,mix(8.35,4.7,overhead),r+.25*drift))*fade;
+  blend*=1.-.85*overhead;
   if(blend<.012 && r>3.5)discard;
   outColor=vec4(min(mineral,vec3(1.))*blend,blend);return;
  } else if(metal>7.5 && metal<8.5){
@@ -3478,7 +3495,8 @@ function sculpture(
         '<button data-guide="sons"><span>IV</span>Четыре матери</button><p>Наведите на имя, чтобы увидеть его ветвь.</p><button class="branches" data-space="1"><small>От Давида ко Христу</small><span class="copper">Матфей</span><span class="turquoise">Лука</span></button></div>',
     );
   }
-  const moreNames = id && !view.child ? document.createElement('button') : null;
+  const overviewNames = !id && !temporal && !pathIds && !c.chapter && $('#mast h1');
+  const moreNames = (id && !view.child) || overviewNames ? document.createElement('button') : null;
   if (moreNames) {
     moreNames.hidden = true;
     moreNames.dataset.act = 'hidden-names';
@@ -3796,6 +3814,17 @@ function sculpture(
         qz = depth * ct + sy * st;
       const k = scale / (1 - qz / 23);
       return { x: ox + (x * ca - z * sa) * k, y: oy - (sy * ct - depth * st) * k, z: qz };
+    }
+    // Respect manual zoom and pan. The limiting scale is computed for
+    // the unzoomed tree, with a small margin around the highest leaf tips.
+    if (!pathIds && !temporal && !c.chapter && !c.bare && Math.abs(st) > .25) {
+      let fit = 1;
+      for (const p of model.silhouette) {
+        const { x, y } = project(p);
+        fit = Math.max(fit, Math.abs(x - ox) / (stageWidth * .466 * c.z),
+          Math.abs(y - oy) / (usableH * .464 * c.z));
+      }
+      scale /= 1 + (fit - 1) * clamp((Math.abs(st) - .25) / .32, 0, 1);
     }
     const routeIndex = frame > 0 && primary ? primary.names.indexOf(pathIds[0]) : -1;
     const onTree = routeIndex >= 0 && primary.names[routeIndex + 1] === pathIds[1];
@@ -4359,12 +4388,18 @@ function sculpture(
       compassEl.setAttribute('aria-label', deg + '° · Сбросить вид 3D');
     }
     if (moreNames) {
-      const hidden = nodes.filter((n) => n.hidden);
-      const names = hidden.map((n) => short(n.dataset.person)).join(', ');
-      if (moreNames.title !== names) {
+      // A distant overview suppresses most labels by design. Only list
+      // landmarks lost to projection, never all 155 people at once.
+      const hidden = nodes.filter((n, i) => n.hidden && (id ||
+        n.classList.contains('primary') || (usableH >= 300 &&
+        (tiny ? extraNames && mobileNames.has(n.dataset.person) : sorted[i].rank >= 6))));
+      const keys = hidden.map((n) => n.dataset.person).join(',');
+      if (moreNames.dataset.names !== keys) {
+        const names = hidden.map((n) => short(n.dataset.person)).join(', ');
+        moreNames.dataset.names = keys;
         moreNames.hidden = !hidden.length;
         moreNames.title = names;
-        moreNames.textContent = '+' + hidden.length;
+        moreNames.textContent = (overviewNames ? 'Ещё ' : '+') + hidden.length;
         moreNames.setAttribute('aria-label', 'Скрытые имена · ' + names);
       }
     }
