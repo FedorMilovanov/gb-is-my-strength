@@ -92,6 +92,8 @@ node scripts/document-authority-audit.mjs
 
 Их authority reconciled 2026-09-07: Charter определяет publication/editorial eligibility, Editorial Source Policy — research/evidence closure, а Content Quality Standard — reader-facing capability/quality requirements. Эти границы не создают второй source of truth поверх более свежих machine/source contracts. Research closure, editorial readiness, publication eligibility и production/live state — разные границы.
 
+При работе над богословскими статьями применяйте [правила выбора авторов и проверки толкований](docs/THEOLOGICAL-SOURCES.md). [Указатель по 66 книгам](docs/BIBLE-COMMENTARIES.md) ведёт к текстам комментариев и профильным работам. Уровень доказательности по-прежнему определяют Хартия и политика источников.
+
 ## Legacy, visual reference и owner provenance
 
 - [`docs/REFERENCE_TRANSFER_POLICY.md`](docs/REFERENCE_TRANSFER_POLICY.md) — current режимы reference transfer (`exact-replica`, `adaptive-approved`, `native-contract`, `legacy-preserve`, и др.).
