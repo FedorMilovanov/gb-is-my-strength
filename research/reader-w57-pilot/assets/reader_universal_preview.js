@@ -1162,7 +1162,11 @@
  function installArgonCentralOverview(){
   if(document.querySelector('[data-np-u-central-overview],.np-u-central-contents'))return;
   const host=article;
-  const authoredCards=[...host.querySelectorAll(':scope > .summary-card, :scope > header.article-header > .summary-card')];
+  // A masthead may sit inside a single layout wrapper. It owns the
+  // authored summary even when it uses a div instead of a header.
+  const inArticleHeader=host.querySelector(':scope > .article-header, :scope > div > .article-header');
+  const authoredCards=[...host.querySelectorAll(':scope > .summary-card'),
+   ...(inArticleHeader?.querySelectorAll(':scope > .summary-card')||[])];
   const source=authoredCards.length===1?authoredCards[0]:null;
   const hasAuthored=authoredCards.length>0;
   if(authoredCards.length>1)console.warn('[Reader W57] ambiguous authored summary slots');
@@ -1286,7 +1290,6 @@
     '<ol class="np-u-toc-chapters">'+completeGroups.join('')+'</ol></details>';
   // Article layouts differ: some keep their masthead inside article,
   // others have hero/header siblings above it.
-  const inArticleHeader=host.querySelector(':scope > header.article-header');
   if(source&&source.parentElement===host){
    // Keep the authored card exactly where its author placed it, inside the
    // projection root. Place the adjacent TOC after that same original node.

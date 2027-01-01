@@ -28,8 +28,8 @@
     },
     {
       "name": "reader_w57.css",
-      "sha256": "127d218bae88f1703f285d247767ed9dcab6fdef3b3f8cf5c039ff0f14c67934",
-      "bytes": 73318
+      "sha256": "e5180942e159f274e4656c381d34135cd86ec6f106eebf6e14373278dc238693",
+      "bytes": 73266
     },
     {
       "name": "reader_universal_contract.js",
@@ -38,8 +38,8 @@
     },
     {
       "name": "reader_universal_preview.js",
-      "sha256": "41eb87f4bb469adf36838093b709ab8eec08754bc58b7b55ab7c5df078b47587",
-      "bytes": 160622
+      "sha256": "37fb43025e75d431aa2ba48b60729d1b7d80050795246295b12b7afd9c1a7a4d",
+      "bytes": 160808
     },
     {
       "name": "reader_editorial_refinement.js",

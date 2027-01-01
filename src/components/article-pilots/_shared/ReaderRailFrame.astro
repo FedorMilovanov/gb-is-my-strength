@@ -10,22 +10,25 @@ interface Props {
   backHref: string;
   settingsTrigger?: 'hm' | 'gill';
   nativeFold?: boolean;
+  directory?: boolean;
 }
-const { kind, backHref, settingsTrigger = 'hm', nativeFold = false } = Astro.props;
+const { kind, backHref, settingsTrigger = 'hm', nativeFold = false, directory = false } = Astro.props;
 const series = kind === 'series';
 const seriesSheet = series || settingsTrigger === 'gill';
 const buttonClass = series ? 'gbs-rail-foot__btn' : 'hrail-bottom-btn';
 ---
 <div class={series ? 'gbs-rail-topbar' : 'hrail-top'} data-reader-rail-bar="navigation">
+  {directory ? <a href={backHref} class="gbs-rail-back" aria-label="К статьям">←</a> :
   <button class={series ? 'gbs-rail-back' : 'hrail-back'} type="button" aria-label="Назад" data-home-href={backHref}>
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-  </button>
+  </button>}
   <a class={series ? 'gbs-rail-home' : 'hrail-home'} href="/" aria-label="На главную">
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8" /><path d="M5 10v10h4v-6h6v6h4V10" /></svg>
   </a>
   <ReaderIntegratedRailToggle controls={series ? 'gbsRailMid' : 'hrailToc'} article={!series} nativeFold={nativeFold} />
 </div>
 <slot />
+{directory ? <div data-reader-rail-bar="actions" data-reader-fold-content><slot name="directory-tools" /></div> :
 <div class={series ? 'gbs-rail-foot' : 'hrail-bottom'} data-reader-rail-bar="actions"
   data-fc-root={series ? '' : undefined} data-fc-variant={series ? 'gill' : undefined}
   data-fc-mode={series ? 'series-rich' : undefined}>
@@ -48,4 +51,4 @@ const buttonClass = series ? 'gbs-rail-foot__btn' : 'hrail-bottom-btn';
     id={series ? undefined : 'hrailShare'}>
     <ReaderShareIcon />
   </button>
-</div>
+</div>}

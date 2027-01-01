@@ -116,6 +116,7 @@ export interface SeriesConfig {
    *  css/series-samizdat.css) переопределяет токены движка и добавляет
    *  атмосферу. Отсутствует у Гилла/Сердца = дефолтный вид. */
   theme?: string;
+  directory?: { catalogHref: string; links: { href: string; title: string }[] };
   /** Пул серийной тренировки в «Аналитике»; пустой массив скрывает только серийный режим. */
   quiz: SeriesQuizItem[];
   /** Родительская крошка между «Главная» и текущей частью. */

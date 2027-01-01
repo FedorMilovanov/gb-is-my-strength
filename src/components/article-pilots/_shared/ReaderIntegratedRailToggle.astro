@@ -46,6 +46,7 @@ const { controls, article = false, nativeFold = false } = Astro.props;
       if (!toggle) return;
       const regions = Array.from(rail.querySelectorAll<HTMLElement>('[data-reader-fold-content]'));
       const isSeries = rail.classList.contains('gbs-rail');
+      const directory = rail.dataset.readerIntegratedRail === 'directory';
       const article = rail.dataset.readerIntegratedRail === 'article';
       const corner = isSeries
         ? rail.parentElement?.querySelector<HTMLElement>(':scope > .gbs-theme-corner')
@@ -55,7 +56,7 @@ const { controls, article = false, nativeFold = false } = Astro.props;
       const cornerNext = corner?.nextSibling;
       const desktop = window.matchMedia('(min-width:1360px)'); // Other integrated reader families.
       const readerDesktop = window.matchMedia('(min-width:1121px)'); // Owner-approved W57 series rail.
-      const canFold = () => article ? readerDesktop.matches : desktop.matches || (isSeries && readerDesktop.matches &&
+      const canFold = () => (article || directory) ? readerDesktop.matches : desktop.matches || (isSeries && readerDesktop.matches &&
         document.body.classList.contains('np-u-native-series-rail'));
       const storageKey = 'gb:reader-integrated-rail:compact';
       let compact = false;
@@ -98,7 +99,7 @@ const { controls, article = false, nativeFold = false } = Astro.props;
         apply();
       });
       desktop.addEventListener('change',apply);
-      if (isSeries || article) {
+      if (isSeries || article || directory) {
         readerDesktop.addEventListener('change',apply);
         rail.addEventListener('gb:reader-rail-ready',apply);
       }

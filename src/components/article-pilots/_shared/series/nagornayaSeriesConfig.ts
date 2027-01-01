@@ -36,6 +36,14 @@ export const NAGORNAYA_SERIES = defineSeriesConfig({
   seriesId: 'nagornaya', shape: 'flat', theme: 'nagornaya',
   seriesTitle: nagornaya.title, seriesTitleFull: nagornaya.title,
   railBackHref: nagornaya.baseUrl, breadcrumbParent: { href: nagornaya.baseUrl, label: nagornaya.title },
+  directory: {
+    catalogHref: '/articles/',
+    links: [
+      { href: nagornaya.baseUrl + 'seriya/', title: 'О серии' },
+      { href: nagornaya.baseUrl + 'nakhodki/', title: 'Находки' },
+      { href: nagornaya.baseUrl + 'istochniki/', title: 'Источники' },
+    ],
+  },
   quiz: [], items, pages,
 });
 SERIES_CONFIGS[NAGORNAYA_SERIES.seriesId] = NAGORNAYA_SERIES;

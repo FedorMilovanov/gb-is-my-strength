@@ -54,9 +54,11 @@ try {
       querySelector(s){assert.equal(s,':scope > h2');return {...this,scrollIntoView(){fragmentScrolls++;}};},
       closest(s){return s==='.faq-accordion__body'?(hash==='#faq-a'?this:null):targetHidden?this:null;},
       getBoundingClientRect(){return {height:100,top:targetTop};},scrollIntoView(){assert.ok(['#faq-a','#chapter'].includes(hash));fragmentScrolls++;}};
-    const document={getElementById(id){return ['faq-a','istochniki','paragraph','chapter'].includes(id)?target:null;},documentElement:{hasAttribute(name){assert.equal(name,'data-gb-print-prepared');return prepared;}},
+    const classes=new Set(), projected=new Set();
+    const main={classList:new Set(),querySelector:()=>({setAttribute:key=>projected.add(key)})};
+    const document={querySelector:s=>s==='main'?main:null,getElementById(id){return ['faq-a','istochniki','paragraph','chapter'].includes(id)?target:null;},documentElement:{hasAttribute(name){assert.equal(name,'data-gb-print-prepared');return prepared;}},
       readyState:ready,querySelectorAll(){return links;},addEventListener(type,fn){listeners[type]=fn;},createElement(tag){assert.equal(tag,'script');return{};},
-      body:{classList:{contains(){return !notReady&&scripts.length===6;}},appendChild(script){
+      body:{classList:{add(...items){items.forEach(item=>classes.add(item));},contains(){return !notReady&&scripts.length===6;}},appendChild(script){
         const index=scripts.length;scripts.push(script);
         if(index===missingJs)script.onerror();
         else if(index!==stallJs&&!manualLoad){if(index===5&&!notReady){window.__NP_UNIVERSAL_PREVIEW__={ready:true};window.__NP_W57_ANNOTATIONS__={ready:true};}script.onload();}
@@ -75,7 +77,7 @@ try {
     const before=scripts.length;
     state(); listeners.DOMContentLoaded?.();
     vm.runInContext(plan.bootstrap.code,ctx);
-    return {head,links,scripts,before,listeners,media,printMedia,screenMedia,errors,redirects,timers,reloads:()=>reloads,
+    return {classes,main,projected,head,links,scripts,before,listeners,media,printMedia,screenMedia,errors,redirects,timers,reloads:()=>reloads,
       completeScript(index){assert.equal(scripts.length,index+1);if(index===5&&!notReady){window.__NP_UNIVERSAL_PREVIEW__={ready:true};window.__NP_W57_ANNOTATIONS__={ready:true};}scripts[index].onload();},
       fragmentScrolls:()=>fragmentScrolls,changeHash(value){window.location.hash=value;listeners.hashchange?.({isTrusted:true});},prepared(value){prepared=value;},
       resize(value,height=900){window.innerWidth=value;window.innerHeight=height;listeners.resize?.();},
@@ -88,6 +90,11 @@ try {
   paint.flush();
   assert.ok(paint.head.every(el=>el.tag==='link'));
   const slow=run({withHead:true,stallJs:0});
+  assert.ok(slow.classes.has('np-u-argon-shell') && slow.classes.has('np-u-preview'));
+  assert.ok(slow.main.classList.has('np-u-reader-main') && slow.projected.has('data-reader-projection'));
+  assert.ok(!slow.classes.has('np-w57-ready'), 'pending layout is not a ready signal');
+  assert.equal(run({width:1120}).classes.size,0);
+  assert.equal(run({search:'?reader-pilot=0'}).classes.size,0);
   [...slow.timers.values()].find(t=>t.ms===1400).fn();
   assert.ok(slow.head.every(el=>el.tag==='link'));
   assert.ok(run({withHead:true,missingJs:0}).head.every(el=>el.tag==='link'));

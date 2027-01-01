@@ -115,7 +115,11 @@ for (const r of routes) {
   must(page, r.main, `${r.slug}: uses balanced main/body component`);
 
   if (/^chast-[1-5]$/.test(r.slug)) {
-    must(page, 'bg-stone-900', `${r.slug}: body uses dark-capable Tailwind surface`);
+    must(page, 'data-reader-chrome="series"', `${r.slug}: shared Reader theme host`);
+    must(page, 'data-series-theme={series.theme}', `${r.slug}: edition theme`);
+    must(page, '<SeriesReaderChrome', `${r.slug}: canonical Reader`);
+    mustNot(page, 'PageChrome', `${r.slug}: no retired sidebar`);
+    must(read('css/series-nagornaya.css'), 'data-reader-theme="dark"', 'dark edition palette');
     mustNot(page, 'bg-stone-100', `${r.slug}: light-only body surface retired`);
     // Form-agnostic: accepts both legacy '/nagornaya/tw.min.css?v=…' literals
     // and the canonical assetUrl('nagornaya/tw.min.css') authority form.

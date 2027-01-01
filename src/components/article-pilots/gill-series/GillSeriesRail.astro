@@ -206,6 +206,12 @@ const kidsLabel = currentItem?.tier === 'chapter' ? 'В этой главе' : '
         ); })}
       </nav>
     )}
+    {config.directory && (
+      <nav class="series-directory-links" aria-label="Обзор и материалы серии">
+        <a href={config.railBackHref}>Обзор серии</a>
+        {config.directory.links.map(link => <a href={link.href}>{link.title}</a>)}
+      </nav>
+    )}
   </div>
 
   </ReaderRailFrame>
@@ -250,3 +256,8 @@ const kidsLabel = currentItem?.tier === 'chapter' ? 'В этой главе' : '
        data-fc-action="scroll-top" → scrollTop(). -->
   <button class="gb-icon" data-fc-action="scroll-top" aria-label="Наверх" data-tip="Наверх"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5" /><polyline points="5 12 12 5 19 12" /></svg></button>
 </div>
+
+<style>
+  .series-directory-links {display:flex;flex-wrap:wrap;gap:0 12px;border-top:1px solid currentColor;margin:12px 12px 0;padding-top:5px}
+  .series-directory-links a {display:inline-flex;align-items:center;min-height:44px;color:var(--rail-action);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+</style>

@@ -156,6 +156,7 @@ function createDesktopDelivery(contract) {
   var curtain;
   var revealTimer;
   function reveal() {
+    if (!started) preparePaper();
     clearTimeout(revealTimer);
     if (curtain) { curtain.remove(); curtain = null; }
   }
@@ -187,6 +188,25 @@ function createDesktopDelivery(contract) {
     script.onerror = function(){ fallback('required script failed: '+scripts[index]); };
     document.body.appendChild(script);
   }
+  // Some pages have slow deferred native scripts. Waiting for DOMContentLoaded
+  // can expose a different column after the fail-open timer has already fired.
+  function preparePaper() {
+    if (stopped || !desktop.matches || !document.body) return;
+    // Resolve the final column with the actual Reader CSS before any slow
+    // script transfer. No copied dimensions, second article or fake ready flag.
+    var main = document.querySelector('main');
+    if (main) {
+      main.classList.add('np-u-reader-main');
+      var article = main.querySelector('article');
+      if (article) article.setAttribute('data-reader-projection','');
+      var paper = new URLSearchParams(window.location.search).get('paper');
+      document.body.classList.add('np-u-preview', 'np-u-argon-shell',
+        paper === 'book' ? 'np-u-w40-book' : 'np-u-w40-space');
+      if (document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]')) {
+        document.body.classList.add('np-u-native-series-rail');
+      }
+    }
+  }
   function mount() {
     if (stopped || started || !desktop.matches || !cssReady || !domReady) return;
     started = true;
@@ -195,6 +215,7 @@ function createDesktopDelivery(contract) {
       fallback('canonical ReaderState unavailable');
       return;
     }
+    preparePaper();
     load(0);
   }
   function stylesReady() {
@@ -202,6 +223,7 @@ function createDesktopDelivery(contract) {
     if (Array.from(links).every(function(link){ return !!link.sheet; })) {
       cssReady = true;
       links.forEach(function(link){ link.media = '${MEDIA}'; });
+      if (!domReady && document.readyState === 'interactive') preparePaper();
       mount();
     }
   }
@@ -211,6 +233,9 @@ function createDesktopDelivery(contract) {
     link.addEventListener('error',function(){ fallback('required stylesheet failed: '+link.href); },{once:true});
   });
   if (!domReady) document.addEventListener('DOMContentLoaded',function(){ domReady = true; mount(); },{once:true});
+  if (!domReady) document.addEventListener('readystatechange',function(){
+    if (document.readyState === 'interactive' && cssReady) preparePaper();
+  },{once:true});
   stylesReady();
 })();`;
   const bootstrap = { code, sha256: sha256(code) };
