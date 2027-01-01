@@ -13,20 +13,36 @@ function chapterRef(book,no,part=''){
 function verseLine(book,ch,v,text,selected=false,phrase=''){
  return '<p data-v="'+v+'"'+(selected?' class="emphasis"':'')+'><sup title="'+e(book.short+' '+ch+':'+v)+'">'+v+'</sup>'+highlightWords(text,phrase)+'</p>';
 }
-function readTogether(slots){
- const names=slots.map(({book,no})=>book.short+' '+no);
+function readTogether(slots,context=false){
+ const pinpoint=slots.every(s=>s.verse);
+ const names=slots.map(({book,no,verse})=>book.short+' '+no+(pinpoint?':'+verse:''));
+ if(pinpoint&&!context){
+   const parts=slots.map(({book,no,verse,phrase},i)=>'<section><h3>'+e(names[i])+'</h3>'+
+     '<blockquote>'+highlightWords(chapterText(book,no)[verse-1],phrase)+'</blockquote></section>').join('');
+   modal('Два стиха','<div class="parallel-text">'+parts+'</div><button class="btn" id="pair-full">Читать в контексте глав →</button>','two-verses');
+   $('#pair-full').onclick=()=>{readTogether(slots,true);$('#pair-jump').focus({preventScroll:true})};
+   return;
+ }
  const tabs=names.map((s,i)=>'<button data-side="'+i+'" aria-pressed="'+(i===0)+'">'+s+'</button>').join('');
  const together=slots.map(s=>s.book.code+'.'+s.no).sort().join('/');
  const guide={'LUK.3/MAT.1':['К родословиям','gospels'],'MRK.6/MRK.8':['К двум насыщениям','loaves']}[together];
- const jump=guide?'<button id="pair-jump">'+guide[0]+'</button>':'';
- const columns=slots.map(({book,no},i)=>{
+ const jump=pinpoint?'<button id="pair-jump">← Только два стиха</button>':guide?'<button id="pair-jump">'+guide[0]+'</button>':'';
+ const columns=slots.map(({book,no,verse,phrase},i)=>{
    const lines=chapterText(book,no);
    return '<section tabindex="0" aria-label="'+names[i]+'" data-column="'+i+'"><div class="column-title"><h3>'+
      e(book.name)+' · '+no+'</h3><span>'+verses(lines.length)+'</span></div>'+
-     lines.map((v,k)=>verseLine(book,no,k+1,v)).join('')+'</section>';
+     lines.map((v,k)=>verseLine(book,no,k+1,v,k+1===verse,k+1===verse?phrase:'')).join('')+'</section>';
  }).join('');
  modal('Читать рядом',jump+'<div class="pair-switch">'+tabs+'</div><div class="paired" data-open="0">'+columns+'</div>','duo');
- if(guide){
+ function align(col){
+   const start=col.querySelector('.emphasis').getBoundingClientRect().top;
+   col.scrollTop=Math.max(0,start-col.querySelector('.column-title').getBoundingClientRect().bottom-8);
+ }
+ if(pinpoint){
+   document.querySelectorAll('.paired section').forEach(align);
+   $('#pair-jump').onclick=()=>{readTogether(slots);$('#pair-full').focus({preventScroll:true})};
+ }
+ else if(guide){
    const btn=$('#pair-jump');
    btn.onclick=()=>{
      const focus=!btn.hasAttribute('data-on');
@@ -35,10 +51,7 @@ function readTogether(slots){
        const nums=new Set(ref.nums);
        col.querySelectorAll('[data-v]').forEach(p=>p.classList.toggle('emphasis',focus&&nums.has(+p.dataset.v)));
        col.scrollTop=0;
-       if(focus){
-         const start=col.querySelector('.emphasis').getBoundingClientRect().top;
-         col.scrollTop=Math.max(0,start-col.querySelector('.column-title').getBoundingClientRect().bottom-8);
-       }
+       if(focus)align(col);
      });
      btn.toggleAttribute('data-on',focus);
      btn.textContent=focus?'К началу глав':guide[0];

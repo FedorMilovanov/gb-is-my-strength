@@ -37,6 +37,31 @@ function walk({id,ru,children=[]},parent,root){
 }
 readData('genealogy/v2/table-of-nations').branches.forEach(p=>walk(p));
 const {sequences}=readData('genealogy/v2/publishable/gospel-sequences');
+// Every selectable name must be grounded in its own verse, including the
+// inflected form shown to readers. Never infer identity from spelling.
+assert.deepEqual(sequences.map(s=>s.occurrences.length),[42,76]);
+const [matthew,luke]=sequences.map(s=>s.occurrences.map(o=>o.name));
+assert.deepEqual(matthew.slice(0,14),luke.slice(42,56).reverse());
+assert.deepEqual([matthew[13],matthew[14],luke[41],luke[42]],['Давид','Соломон','Нафан','Давид']);
+assert.deepEqual(matthew.slice(29,31),['Салафииль','Зоровавель']);
+assert.deepEqual(luke.slice(20,22),['Зоровавель','Салафииль']);
+assert.deepEqual(matthew.slice(-2),['Иосиф','Иисус Христос']);
+assert.deepEqual(luke.slice(0,2),['Иисус Христос','Иосиф']);
+for(const [i,{occurrences}] of sequences.entries()){
+ const [code,ch,first,last]=i?['LUK',3,23,38]:['MAT',1,2,16];
+ const short=books.find(b=>b.code===code).short;
+ let previous=[0,-1];
+ for(const {ref,name,sourceForm} of occurrences){
+   const v=Number(ref.split(':')[1]);
+   assert.equal(ref,short+' '+ch+':'+v);
+   assert(v>=first&&v<=last&&name&&sourceForm,ref);
+   const tokens=readings[code][ch-1][v-1].match(/[а-яё]+/giu);
+   const at=tokens.indexOf(sourceForm);
+   assert(at>=0&&at===tokens.lastIndexOf(sourceForm),ref+' '+sourceForm);
+   assert(v>previous[0]||(v===previous[0]&&at>previous[1]),ref+' '+name);
+   previous=[v,at];
+ }
+}
 const {lanes}=readData('atlas/generated/timeline-kings-prophets');
 const input={books,book,research:{nations,dates},sequences,timeline:{lanes}};
 const sheets=folios(input);
@@ -94,7 +119,7 @@ assert(themeGlyphs?.includes('class="icon-moon"')&&themeGlyphs.includes('class="
 const output=read('shell.html').replace('/*fonts*/',()=>fonts.join('\n'))
  .replace('<!--theme-glyphs-->',()=>themeGlyphs)
  .replace('/*css*/',()=>read('page.css')).replace('/*data*/',()=>data).replace('<!--volumes-->',()=>volumes)
- .replace('/*js*/',()=>folios.toString()+'\n'+read('sequence.js')+'\n'+read('statistics.js')+'\n'+read('lookup.js')+'\n'+read('words.js')+'\n'+read('churches.js')+'\n'+read('app.js'))
+ .replace('/*js*/',()=>folios.toString()+'\n'+read('sequence.js')+'\n'+read('statistics.js')+'\n'+read('lookup.js')+'\n'+read('words.js')+'\n'+read('churches.js')+'\n'+read('names.js')+'\n'+read('app.js'))
  .replaceAll('@cameos@',()=>image('cameos')).replaceAll('@family@',()=>image('family')).replaceAll('@hills@',()=>image('hills'));
 writeFileSync(dest,output);
 console.log(sheets.length,'schemes',Object.values(readings).flat(2).length,'verses',Buffer.byteLength(output),'bytes');

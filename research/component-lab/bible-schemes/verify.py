@@ -132,7 +132,7 @@ with sync_playwright() as pw:
                       return bad;
                     }""")
                     if issues:problems.append((slug,width,issues))
-                    if os.getenv('FRAMES') and mode=='light' and width in [390,1366]:page.locator('.canvas').screenshot(path=dest/(str(width)+'-'+slug+'.png'))
+                    if os.getenv('FRAMES') and mode=='light' and width in [390,1366]:page.locator('#name-study' if slug=='gospels' else '.canvas').screenshot(path=dest/(str(width)+'-'+slug+'.png'))
                 if mode=='light' and width==1366 and slug=='books':
                     page.select_option('#book0','PSA');page.select_option('#book1','JON')
                     page.locator('#chart0 .scrub').fill('118')
@@ -317,6 +317,85 @@ with sync_playwright() as pw:
     page.wait_for_selector('dialog',state='hidden')
     assert page.text_content('.selected-heading strong')=='Пергам'
     print('GB header, 76 selections, 7 church readings, 21 layouts and 21 closing pairs tested',flush=True)
+    # Each stop must highlight precisely the supplied source form in its verse.
+    page.evaluate("history.replaceState(null,'','#gospels?line=99.0');qa.render()")
+    assert page.get_attribute('#name-study','data-line')=='14.43'
+    assert page.evaluate("""()=>{
+      const {sequences,books}=JSON.parse(document.querySelector('#source').textContent);
+      const panes=[...document.querySelectorAll('.name-pane')];
+      const addresses=new Set();
+      for(const [i,pane] of panes.entries()){
+        const seq=sequences[i].occurrences;
+        const slider=pane.querySelector('input'),select=pane.querySelector('select');
+        const book=books[i?41:39],no=i?3:1;
+        if(+slider.max!==seq.length||select.length!==seq.length)return 'steps';
+        for(const [k,item] of seq.entries()){
+          const v=+item.ref.split(':')[1];
+          const target=k%2?slider:select;
+          target.value=k+1;
+          target.dispatchEvent(new Event(k%2?'input':'change'));
+          const verse=pane.querySelector('blockquote');
+          if(verse.textContent!==qa.chapterText(book,no)[v-1]||
+             verse.querySelectorAll('mark').length!==1||verse.querySelector('mark').textContent!==item.sourceForm||
+             pane.querySelector('.name-source button').textContent!==item.ref)return item.ref;
+          if(+slider.value!==k+1||select.value!==slider.value||
+             pane.querySelector('.name-track i.here')!==pane.querySelectorAll('.name-track i')[k]||
+             pane.querySelector('strong').textContent!==item.name)return item.name;
+          if(pane.querySelector('[data-step="-1"]').disabled!==(k===0)||
+             pane.querySelector('[data-step="1"]').disabled!==(k===seq.length-1))return 'limits';
+          if(pane.querySelectorAll('.namesakes button').length!==seq.filter(o=>o.name===item.name).length-1)return 'same';
+          if(new URLSearchParams(location.hash.split('?')[1]).get('line').split('.')[i]!==slider.value)return 'url';
+          addresses.add(item.occurrenceId);
+        }
+      }
+      return addresses.size;
+    }""")==118
+    for w in [320,360,361,375,390,412,465,466,520,560,680,750,751,760,761,844,920,921,960,1020,1021,1100,1366,1920]:
+        page.set_viewport_size(dict(width=w,height=810))
+        bad=page.evaluate("""()=>{
+          const issues=[];
+          for(const stop of document.querySelectorAll('[data-stop]')){
+            stop.click();
+            for(const node of document.querySelectorAll('.name-steps,.name-steps button,.name-pane,.name-head,.name-tools,.name-source,.name-track,.name-limits,.name-steps label')){
+              if(node.scrollWidth>node.clientWidth+1)issues.push([node.className,node.scrollWidth,node.clientWidth]);
+            }
+            if(document.documentElement.scrollWidth>innerWidth+1)issues.push('window');
+          }
+          return issues;
+        }""")
+        if bad:problems.append(('names',w,bad))
+    page.set_viewport_size(dict(width=1366,height=930))
+    page.fill('#name-query','Иосифов')
+    assert page.locator('#name-hits button').count()==4
+    page.fill('#name-query','несуществующее')
+    assert page.locator('#name-hits button').count()==0
+    page.press('#name-query','Escape')
+    page.focus('.name-pane:last-child input')
+    page.keyboard.press('End')
+    assert page.inner_text('.name-pane:last-child strong')=='Адам'
+    page.keyboard.press('ArrowLeft')
+    assert page.inner_text('.name-pane:last-child strong')=='Сиф'
+    page.click('[data-stop="15.42"]')
+    page.click('#names-together')
+    assert page.locator('.parallel-text mark').all_text_contents()==['Соломона','Нафанов']
+    page.click('#pair-full')
+    assert page.locator('.paired .emphasis mark').all_text_contents()==['Соломона','Нафанов']
+    page.click('#pair-jump')
+    page.keyboard.press('Escape')
+    page.wait_for_selector('dialog',state='hidden')
+    page.click('#compare-sources')
+    page.click('#swap')
+    assert page.get_attribute('#related a','href')==page.get_attribute('.return-link','href')
+    for query,code in [('Матфей','MAT'),('Мф.','MAT'),('Лука','LUK'),('Лк','LUK'),('Мк','MRK'),('Псалом','PSA'),('Апокалипсис','REV')]:
+        page.fill('.booksearch',query)
+        assert page.locator('.ranking button').count()==1,query
+        assert page.get_attribute('.ranking button','data-book')==code
+    page.click('#related a')
+    assert page.get_attribute('#name-study','data-line')=='15.42'
+    page.reload()
+    page.wait_for_selector('#name-study')
+    assert page.get_attribute('#name-study','data-line')=='15.42'
+    print('118 names with original readings, 24 widths, shared comparison links and book aliases tested',flush=True)
     browser.close()
     browser=launch()
     # Use the deliverable (no test hooks) for a touch flow, including browser history.
@@ -591,6 +670,68 @@ with sync_playwright() as pw:
     tap('#close')
     touch.wait_for_selector('dialog',state='hidden')
     print('Touch flow from reference to church, chapter, comparison and back tested',flush=True)
+    tap('[data-return]')
+    touch.fill('.toolbar input','Ианнай')
+    tap('[data-sheet=gospels]')
+    assert touch.inner_text('.name-pane:last-child strong')=='Ианнай'
+    assert touch.inner_text('.name-pane:last-child mark')=='Ианнаев'
+    tap('.name-pane:last-child [data-step="1"]')
+    assert touch.inner_text('.name-pane:last-child strong')=='Иосиф'
+    tap('.namesakes [data-occurrence="1.36"]')
+    tap('.name-pane:last-child .name-source button')
+    assert touch.locator('.emphasis[data-v="30"] mark').text_content()=='Иосифов'
+    assert touch.locator('#passage mark').count()==1
+    tap('.read-tools a:not(.to-sheets)')
+    tap('#swap')
+    tap('#related a')
+    assert touch.get_attribute('#name-study','data-line')=='14.36'
+    tap('[data-stop="41.2"]')
+    tap('#names-together')
+    assert touch.locator('.parallel-text mark').all_text_contents()==['Иосифа','Иосифов']
+    tap('#pair-full')
+    tap('[data-side="1"]')
+    assert touch.locator('.paired .emphasis[data-v="23"] mark').is_visible()
+    assert touch.evaluate("""()=>{
+        const c=document.querySelector('[data-column="1"]');
+        const y=c.querySelector('.emphasis').getBoundingClientRect().top;
+        return y>=c.querySelector('.column-title').getBoundingClientRect().bottom&&y<c.getBoundingClientRect().bottom
+    }""")
+    tap('#pair-jump')
+    tap('#close')
+    touch.wait_for_selector('dialog',state='hidden')
+    tap('.name-observation a')
+    assert touch.get_attribute('[data-choice="0"]','aria-pressed')=='true'
+    tap('[data-choice="3"]')
+    tap('.open-name-list')
+    assert touch.get_attribute('#name-study','data-line')=='41.36'
+    tap('[data-return]')
+    touch.fill('.toolbar input','Лк 3:30')
+    assert 'Иосифов' in touch.inner_text('#catalog-passage blockquote')
+    tap('[data-sheet=gospels]')
+    assert touch.get_attribute('.name-pane:last-child .name-source button','aria-label').startswith('Лк 3:30')
+    assert touch.locator('#name-hits button').count()==5
+    assert touch.locator('#name-hits').evaluate('el=>el.scrollHeight===el.clientHeight')
+    tap('[data-return]')
+    touch.fill('.toolbar input','Быт 48:6')
+    assert touch.locator('.tile').count()==0
+    tap('#catalog-passage button')
+    assert touch.locator('#passage .emphasis[data-v="6"]').is_visible()
+    tap('.read-tools a')
+    tap('.return-link')
+    assert touch.input_value('.toolbar input')=='Быт 48:6'
+    touch.fill('.toolbar input','Ин 3:999')
+    assert touch.locator('#catalog-passage').is_hidden()
+    tap('#lookup')
+    touch.fill('#find','Откр 2:17')
+    tap('.hit')
+    tap('.to-sheets')
+    assert touch.evaluate("location.hash.startsWith('#churches?')")
+    assert touch.inner_text('.selected-heading strong')=='Пергам'
+    tap('#compare-sources')
+    tap('#swap')
+    tap('#related a')
+    assert touch.inner_text('.selected-heading strong')=='Пергам'
+    print('Touch flow for names, chapter context, reading without a diagram and reverse links tested',flush=True)
     browser.close()
     print('All verse positions and touch paths tested',flush=True)
     print('geometry:',problems,'errors:',errors,flush=True)
@@ -601,6 +742,7 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width':1366,'height':930})
     page.evaluate("""()=>{document.documentElement.dataset.theme='light';history.replaceState(null,'','#home');qa.render();document.querySelector('main').innerHTML=qa.paperIndex()+qa.sheets.map((p,i)=>qa.sheetBody(p,false).replace('class="kicker">','class="kicker">Библия в схемах и числах   /   '+(i+1)+'   ·   ')).join('')}""")
     page.emulate_media(media='print');page.evaluate('document.fonts.ready')
+    assert page.locator('#name-study').is_hidden() and page.locator('.gospel-sheet .canvas svg').is_visible()
     assert page.locator('.letter-work').is_hidden()
     assert page.locator('.letters .canvas svg').is_visible()
     assert page.locator('.letters .print-caption').is_visible()

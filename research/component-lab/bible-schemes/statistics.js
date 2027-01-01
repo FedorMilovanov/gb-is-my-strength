@@ -6,7 +6,11 @@ function statistics(){
    return {book,no:inRange(no,1,book.chapters.length)};
  });
  const pairKeys=()=>slots.map(s=>s.book.code+'.'+s.no);
- const previous=from?anchor(from.slug,{...criteria(),pick:inRange(q.get('pick'),0,from.spots.length)||null}):'';
+ const origin=from?{...criteria(),pick:inRange(q.get('pick'),0,from.spots.length)||null,
+   line:from.slug==='gospels'?namePositions(q.get('line'))?.join('.'):null,
+   side:from.slug==='gospels'&&/^[01]$/.test(q.get('side'))?q.get('side'):null}:{};
+ const viaCatalog=q.get('from')==='library';
+ const previous=from?anchor(from.slug,origin):viaCatalog?anchor('library',criteria()):'';
  const presets=[['Матфей и Лука','MAT.1','LUK.3'],['Псалмы 116 и 118','PSA.116','PSA.118'],['Марка 6 и 8','MRK.6','MRK.8'],['Иона и Авдий','JON.1','OBA.1']];
  const icon=d=>'<svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
  const swap=icon('M3 8h17l-5 -5m6 13H4l5 5');
@@ -16,7 +20,7 @@ function statistics(){
  const card=i=>'<article class="volume">'+(i?'<button id="swap" aria-label="Поменять книги местами" title="Поменять местами">'+swap+'</button>':'')+'<div class="book-row">'+
    '<div class="book-picker"><h2 aria-hidden="true"></h2>'+down+'<select aria-label="'+(i?'Вторая книга':'Первая книга')+'" id="book'+i+'">'+options+'</select></div>'+
    '<div class="totals"></div></div><div id="chart'+i+'"></div></article>';
- main.innerHTML=(from?'<a class="return-link" href="'+e(previous)+'">← '+e(from.title)+'</a>':'')+
+ main.innerHTML=(previous?'<a class="return-link" href="'+e(previous)+'">← '+e(from?.title||'К подборке схем')+'</a>':'')+
  '<section class="study"><div class="intro"><div class="kicker">Синодальный перевод · 66 книг</div>'+
  '<h1>Сравнение книг</h1><p class="lead">Каждый столбец — глава. Высота показывает число стихов.</p></div>'+
  '<div class="row examples"><div class="preset-list">'+presets.map(([n],i)=>'<button data-pair="'+i+'">'+n+'</button>').join('')+'</div>'+
@@ -27,7 +31,7 @@ function statistics(){
  '<div class="after-chart"><span id="related"></span><button id="method" class="textlink">Как считали стихи</button></div></section>'+
 
  '<section id="all-books"><div class="section-head row"><h2 tabindex="-1">Все книги Библии</h2><span class="scale">Выберите строку, чтобы сравнить книгу</span></div>'+
- '<div class="toolbar"><input class="booksearch" type="search" aria-label="Найти книгу" placeholder="Название книги" maxlength="80"><select id="scope" aria-label="Завет"><option>Вся Библия</option><option>Ветхий Завет</option><option>Новый Завет</option></select><select id="measure" aria-label="Что считать"><option value="verses">Стихи</option><option value="chapters">Главы</option></select><select id="sort" aria-label="Порядок"><option value="size">По убыванию</option><option value="text">По порядку книг</option></select></div>'+
+ '<div class="toolbar"><input class="booksearch" type="search" aria-label="Найти книгу" placeholder="Книга или сокращение" maxlength="80"><select id="scope" aria-label="Завет"><option>Вся Библия</option><option>Ветхий Завет</option><option>Новый Завет</option></select><select id="measure" aria-label="Что считать"><option value="verses">Стихи</option><option value="chapters">Главы</option></select><select id="sort" aria-label="Порядок"><option value="size">По убыванию</option><option value="text">По порядку книг</option></select></div>'+
  '<div class="row rank-row"><div class="result" role="status"></div><select id="assign" aria-label="Какую книгу заменить"><option>Заменить первую книгу</option><option>Заменить вторую книгу</option></select></div><div class="ranking"></div><button class="btn load">Все книги</button></section>';
  const sel=[$('#book0'),$('#book1')],cards=[...document.querySelectorAll('.stats article')];
  const bookQuery=$('.booksearch'),scope=$('#scope'),metric=$('#measure'),sort=$('#sort'),assign=$('#assign'),ranking=$('.ranking');
@@ -38,7 +42,7 @@ function statistics(){
  assign.selectedIndex=+(q.get('assign')==='2');
  const save=()=>{
    const [a,b]=pairKeys();
-   replace('books',{a,b,...(from?{...criteria(),from:from.slug,pick:inRange(q.get('pick'),0,from.spots.length)||null}:{}),
+   replace('books',{a,b,...(from?{...origin,from:from.slug}:viaCatalog?{...criteria(),from:'library'}:{}),
      name:bookQuery.value,scope:scope.selectedIndex||null,measure:metric.selectedIndex?metric.value:null,
      sort:sort.selectedIndex?sort.value:null,assign:assign.selectedIndex?2:null,all:ranking.classList.contains('expand')?1:null});
  };
@@ -63,8 +67,8 @@ function statistics(){
        (latestPair[0]===latestPair[1]?'Выбрана одна и та же глава':'Столько же стихов, сколько в '+other);
    });
    const paired=latestPair[0]!==latestPair[1];
-   const shared=paired&&[bySlug('gospels'),...catalog].find(p=>slots.every(s=>citations.get(p).some(r=>r.code===s.book.code&&r.ch===s.no)));
-   $('#related').innerHTML=shared?'<a href="#'+shared.slug+'">Схема «'+e(shared.title)+'» →</a>':'<span>Общая шкала высоты · от нуля</span>';
+   const shared=paired&&[from,bySlug('gospels'),...catalog].find(p=>p&&slots.every(s=>citations.get(p).some(r=>r.code===s.book.code&&r.ch===s.no)));
+   $('#related').innerHTML=shared?'<a href="'+e(shared===from?previous:'#'+shared.slug)+'">Схема «'+e(shared.title)+'» →</a>':'<span>Общая шкала высоты · от нуля</span>';
    $('#read-pair').innerHTML=readIcon+(paired?'Читать рядом':'Читать главу');
  };
  $('#read-pair').onclick=()=>{
@@ -173,7 +177,8 @@ function statistics(){
  $('.load').onclick=()=>{expand(!ranking.classList.contains('expand'));save();if(!ranking.classList.contains('expand'))$('#all-books').scrollIntoView()};
  const rank=()=>{
    const value=b=>metric.value==='verses'?sum(b.chapters):b.chapters.length;
-   const list=books.filter((b,i)=>(!scope.selectedIndex||(scope.selectedIndex===1?i<39:i>=39))&&simplify(b.name).includes(simplify(bookQuery.value)));
+   const query=bookKey(bookQuery.value);
+   const list=books.filter((b,i)=>(!scope.selectedIndex||(scope.selectedIndex===1?i<39:i>=39))&&(bookKey(b.name).includes(query)||bookAliases(b).some(alias=>bookKey(alias)===query)));
    if(sort.value==='size')list.sort((a,b)=>value(b)-value(a));
    const max=Math.max(...books.map(value)),total=sum(list.map(value));
    $('.result').textContent=list.length?'Книг — '+list.length+' · '+(metric.value==='verses'?'стихов':'глав')+' — '+fmt(total):'Книга не найдена. Измените запрос или выберите другой Завет.';
