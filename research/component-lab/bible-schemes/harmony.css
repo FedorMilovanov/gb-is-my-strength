@@ -1,0 +1,126 @@
+/* Four readings of the same event. Keep the width and height units of
+   chapter columns identical even when the Gospel has fewer chapters. */
+@media screen{
+ .four-sheet>.canvas,.four-sheet>.caption{display:none}
+}
+.four-sheet .lead{max-width:970px}
+#four-study{margin:22px auto 0}
+.four-scenes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--rule);background:var(--surface)}
+.four-scenes button{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 6px;font:600 15px/1.35 var(--ui)}
+.four-scenes button+button{border-left:1px solid var(--rule)}
+.four-scenes svg{color:var(--gold);flex:none}
+.four-scenes button[aria-pressed=true]{background:#15323a;color:#fff4d8;box-shadow:inset 0 0 0 1px var(--line)}
+.four-scenes [aria-pressed=true] svg{color:#ffda90}
+.four-steps,.four-tools,.four-tools>div,.four-name,.four-range,.four-route{display:flex;align-items:center}
+.four-steps{justify-content:center;gap:8px;flex-wrap:wrap;margin:15px 0 21px}
+.four-steps button{font:600 14px/1.25 var(--ui);border-radius:24px;padding:10px 18px;min-height:40px;border:1px solid transparent;color:var(--muted)}
+.four-steps [aria-pressed=true]{color:var(--wine);border-color:var(--line);background:var(--surface)}
+.four-steps button:hover{border-color:var(--rule);color:var(--wine)}
+.four-title h2{font:600 clamp(30px,3vw,40px)/1.07 var(--display);margin:7px auto 22px;text-wrap:balance}
+.four-title .kicker{font-size:11px}
+.four-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;text-align:left}
+.four-grid>section{--tone:var(--blue);scroll-margin-top:10px;display:flex;flex-direction:column;border-block:2px solid var(--tone);border-bottom:1px solid var(--rule);background:var(--surface);padding:0 16px}
+.four-grid>section:nth-child(2){--tone:var(--green)}
+.four-grid>section:nth-child(3){--tone:var(--wine)}
+.four-grid>section:nth-child(4){--tone:var(--plum)}
+.four-name,.four-range{justify-content:space-between;gap:4px;flex-wrap:wrap}
+.four-name{padding:14px 0 8px;color:var(--tone)}
+.four-name h3{font:600 19px/1.3 var(--body)}
+.four-name small,.four-range span{font:400 12px var(--ui);color:var(--muted)}
+.four-chart{padding-top:6px;border-bottom:1px solid var(--rule)}
+.four-scale{position:relative;width:var(--span);height:73px;padding-top:10px}
+.four-bars{display:flex;align-items:flex-end;width:100%;height:100%;background:linear-gradient(to bottom,transparent 49%,var(--rule) 49%,var(--rule) 50%,transparent 50%);border-bottom:1px solid var(--rule)}
+.four-bars i{display:block;width:var(--step);position:relative}
+.four-bars i:before{content:'';position:absolute;inset:0 10%;background:var(--tone);opacity:.41}
+.four-bars .four-hot:before{opacity:1}
+.four-marker:after{content:'';position:absolute;width:7px;height:7px;top:-7px;left:50%;transform:translate(-50%,-50%) rotate(45deg);background:var(--gold)}
+.four-scale input{position:absolute;inset:0;width:100%;height:100%;appearance:none;opacity:0;margin:0;padding:0;cursor:crosshair;touch-action:pan-y}
+.four-scale input::-webkit-slider-thumb{appearance:none;width:var(--step);height:60px}
+.four-scale input::-moz-range-thumb{width:var(--step);height:60px;border:0}
+.four-scale:focus-within{outline:2px solid var(--tone);outline-offset:3px}
+.four-chapter,.four-verse,.four-range{font:600 13px/1.35 var(--ui);min-height:40px;color:var(--tone);text-align:left}
+.four-verse{font-size:15px;margin-top:8px;min-height:38px}
+.four-body{flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.four-body blockquote{margin:0 0 15px;font:400 16px/1.65 var(--body);text-wrap:pretty}
+.four-body mark{background:color-mix(in srgb,var(--tone) 10%,transparent);box-shadow:0 1px var(--tone);color:var(--tone);font-weight:600}
+.four-missing{margin:auto;padding:20px 4px;color:var(--muted);font:400 15px/1.6 var(--body);text-align:center;text-wrap:balance}
+.four-missing span{display:block;font:400 26px/1.6 var(--body);color:var(--gold)}
+.four-range{border-top:1px solid var(--rule);min-height:50px;padding:7px 0}
+.four-chapter:hover,.four-range:hover strong,.four-verse:hover{text-decoration:underline;text-underline-offset:4px}
+.four-note{margin:20px auto;max-width:850px;line-height:1.55;color:var(--muted);font-size:16px;text-wrap:pretty}
+.four-tools,.four-tools>div{justify-content:center;gap:12px;flex-wrap:wrap}
+.four-tools{border-top:1px solid var(--rule);padding:19px 0 9px;font:600 14px var(--ui);color:var(--muted);gap:20px}
+.four-tools select{font:600 14px var(--ui);color:var(--ink);border:1px solid var(--rule);border-radius:5px;padding:9px 10px;background:var(--surface);min-height:43px;max-width:100%}
+.four-tools .cta{font-size:14px}
+.four-help{font-size:13px;color:var(--muted);max-width:780px;margin:12px auto;text-wrap:pretty}
+.four-route{color:var(--ink);font:600 21px/1.4 var(--body);margin:26px auto 12px;padding:18px 0;justify-content:space-between;gap:8px;flex-wrap:wrap;border-block:1px solid var(--rule)}
+.four-route span{color:var(--wine);font:600 14px var(--ui)}
+@media(max-width:1140px){
+ .four-grid{gap:9px}
+ .four-grid>section{padding:0 11px}
+ .four-name h3{font-size:17px}
+ .four-scenes button{font-size:14px;gap:6px}
+ .four-body blockquote{font-size:15px}
+}
+@media(max-width:950px){
+ .four-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ .four-grid>section{padding:0 15px}
+ .four-scenes button{flex-direction:column;gap:5px;padding:8px 4px;font-size:13px}
+ .four-steps{gap:5px}
+ .four-steps button{font-size:13px;padding:8px 11px}
+ .four-name h3{font-size:19px}
+ .four-tools{gap:12px}
+ .four-tools>div{flex-basis:100%}
+ .four-verse,.four-chapter{min-height:44px}
+}
+@media(max-width:620px){
+ .four-scenes button{font-size:11px;justify-content:flex-start;padding:9px 2px 6px}
+ .four-scenes svg{width:26px;height:26px}
+ .four-scenes span{overflow-wrap:anywhere;hyphens:auto}
+ .four-scenes button:nth-child(2) span,.four-scenes button:nth-child(3) span{max-width:80px}
+ .four-steps button{font-size:13px;padding:7px 11px}
+ .four-steps{gap:3px;margin:10px 0 19px}
+ .four-title h2{margin-bottom:16px}
+ .four-grid{grid-template-columns:1fr;gap:15px}
+ .four-body blockquote{font-size:16px}
+ .four-note{font-size:15px;text-align:left}
+ .four-grid>section{padding:0 17px}
+ .four-missing{padding:12px 0 16px;font-size:14px;display:flex;align-items:center;gap:10px;text-align:left}
+ .four-chart{display:grid;grid-template-columns:1fr 106px;gap:10px;align-items:end;padding-block:5px 8px}
+ .four-scale{height:60px}
+ .four-chapter{font-size:12px;text-align:right}
+ .four-tools>div>span:first-child{width:100%}
+ .four-tools>div{gap:8px}
+ .four-tools select{min-width:0;font-size:13px;padding-inline:5px;max-width:43%}
+ .four-help{text-align:left}
+ .four-verse{margin:0}
+ .four-range{min-height:44px}
+}
+@media(max-width:470px){
+ .four-scenes{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .four-scenes button{grid-column:span 2;font-size:12px;padding:8px 3px}
+ .four-scenes button:nth-child(n+4){grid-column:span 3;flex-direction:row;align-items:center;justify-content:center;border-top:1px solid var(--rule)}
+ .four-scenes button:nth-child(4){border-left:0}
+ .four-scenes button:nth-child(3) span{max-width:67px}
+ .four-chart{display:block;padding:0}
+ .four-chapter{text-align:left;font-size:13px}
+}
+.four-jump,#four-reset[hidden]{display:none}
+#four-reset{display:block;margin:0 auto 15px}
+@media screen and (max-width:950px){
+ .four-jump{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 11px;margin:-7px auto 10px}
+ .four-jump button{color:var(--blue);font:600 13px var(--ui);min-height:40px}
+}
+@media print{
+ .four-sheet:has(.four-grid) :is(.canvas,.caption,.lead),.four-scenes,.four-steps,.four-tools,.four-route,.four-sheet details{display:none}
+ .four-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+ .four-grid>section{padding:0 10px}
+ .four-body blockquote,.four-missing{font-size:14px;line-height:1.45}
+ .four-name h3{font-size:17px}
+ .four-note{font-size:14px}
+ .four-title h2{font-size:30px}
+ .four-chapter,.four-verse,.four-range{min-height:30px}
+ .four-chart,.four-sheet .four-help,#four-reset{display:none}
+ .four-verse{margin:0}
+ .four-grid .four-name small{font-size:11px}
+}
