@@ -505,6 +505,36 @@ async function runContinuationContract(browserType, browserName, port, viewport)
     }, { total, label }, { timeout: 30_000 });
     assert.equal(await page.locator('#cp-listbox .cp-more').count(), 0, 'continuation button must stay outside listbox');
 
+    // The continuation action used to consume an entire row above the keyboard.
+    // Check an actual paged result set, then continue at the original size.
+    if (phase === 'pagefind' && viewport.width === 390) {
+      for (const [width, height] of [[320, 320], [390, 280], [844, 390]]) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const compact = await page.evaluate(() => {
+          const chips = document.querySelector('.cp-scope-chips');
+          const list = document.querySelector('.cp-list').getBoundingClientRect();
+          const controls = [...chips.querySelectorAll('button'), document.querySelector('.cp-more')];
+          return {
+            overflow: chips.scrollWidth - chips.clientWidth,
+            listHeight: list.height,
+            inView: list.bottom <= innerHeight + 1,
+            usable: controls.every(control => {
+              const r = control.getBoundingClientRect();
+              return r.width >= 44 && r.height >= 44 && r.bottom <= list.top + 1 &&
+                control.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+            }),
+          };
+        });
+        const size = browserName + ' ' + width + 'x' + height;
+        assert.ok(compact.overflow <= 1, size + ' scope strip overflows');
+        assert.ok(compact.listHeight >= height * 0.45 && compact.inView, size + ' result area too small');
+        assert.ok(compact.usable, size + ' filters and continuation must remain tappable');
+      }
+      await page.setViewportSize(viewport);
+    }
+
     let shown = 12;
     const windows = [shown];
     while (shown < total) {
