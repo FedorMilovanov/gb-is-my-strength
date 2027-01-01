@@ -67,6 +67,32 @@ const errors = [], warnings = [];
 const err = (f, m) => errors.push(`${f}: ${m}`);
 const warn = (f, m) => warnings.push(`${f}: ${m}`);
 const files = SCAN.flatMap(d => walk(d));
+// Names also appear in front matter, sidebars, translated quotations, and registries.
+// Keep these inputs apart from the prose-only lint and its punctuation rules.
+const { authorNameFindings } = require('./lib/article-author-names');
+const nameRoots = [
+  'src/content', 'src/components/article-pilots', 'src/components/baptisty-rossii',
+  'src/components/articles', 'src/components/nagornaya', 'src/components/biografii',
+  'src/components/pastor-series', 'src/components/hard-texts', 'src/components/journal',
+  'src/data/journal', 'data/nagornaya', 'data/editorial-metadata-supplements'
+];
+const nameFiles = new Set(files);
+for (const dir of nameRoots) {
+  const base = path.join(ROOT, dir);
+  if (!fs.existsSync(base)) continue;
+  for (const name of fs.readdirSync(base, { recursive: true })) {
+    if (/\.(?:astro|mdx?|ts|js|json)$/u.test(name) && fs.statSync(path.join(base, name)).isFile())
+      nameFiles.add(path.join(dir, name));
+  }
+}
+for (const rel of nameFiles) {
+  const raw = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  for (const row of authorNameFindings(raw)) {
+    warn(rel, 'S15 · проверьте «' + row.found + '», редакционная форма «' + row.expected +
+      '». Сверьте дословные цитаты, заглавия и однофамильцев. Контекст «' + row.context + '»');
+  }
+}
+console.log('S15: ' + nameFiles.size + ' source and metadata files checked.');
 
 for (const rel of files) {
   let raw; try { raw = fs.readFileSync(path.join(ROOT, rel), 'utf8'); } catch { continue; }

@@ -187,12 +187,17 @@ export function missing(pages, notes) {
             if (r.corpus === 'limited') {
               requireFields(r, ['searched', 'gap', 'narrowed'], path);
             } else if (r.corpus !== 'extensive') problems.push(path + ' missing corpus scope');
-            const works = new Set();
+            const works = new Set(), titles = new Set(), argumentsSeen = new Set();
+            const identity = value => normalized(value.normalize('NFKC').replace(/[\u00ad\u200b\u2060\ufeff]/gu, '')).toLowerCase();
             if (Array.isArray(r.readings)) for (const item of r.readings) {
               requireFields(item, ['workId', 'position'], path);
-              if (present(item?.workId)) works.add(item.workId.normalize('NFKC').trim().toLowerCase());
+              if (present(item?.workId) && identity(item.workId)) works.add(identity(item.workId));
+              if (present(item?.work) && identity(item.work)) titles.add(identity(item.work));
+              if (present(item?.argument) && identity(item.argument)) argumentsSeen.add(identity(item.argument));
             }
             if (r.corpus === 'extensive' && works.size < 10) problems.push(path + ' fewer than 10 distinct work IDs');
+            if (r.corpus === 'extensive' && titles.size < 10) problems.push(path + ' fewer than 10 distinct work labels');
+            if (r.corpus === 'extensive' && argumentsSeen.size === 1) problems.push(path + ' identical reading notes for all works');
           }
           requireFields(r, ['claim', 'context', 'reason', 'limit', 'objection', 'reply', 'where'], path);
           if (!Array.isArray(r.readings) || !r.readings.length) problems.push(path + ' no readings');

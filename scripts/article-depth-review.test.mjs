@@ -109,7 +109,7 @@ test('verse lists and nested labels retain every local use without stealing the 
 });
 const complex = () => ({ ...study, depth: 'hard', corpus: 'extensive', alternative: 'rival', decisive: 'syntax',
   remaining: 'open', study: 'research §2', readings: Array.from({length:10}, (_,i) =>
-    ({ ...study.readings[0], workId: 'ref-' + i, work: 'book-' + i, position: i ? 'one' : 'two' })) });
+    ({ ...study.readings[0], workId: 'ref-' + i, work: 'book-' + i, argument: 'argument-' + i, position: i ? 'one' : 'two' })) });
 test('an inference cannot hide in a caption or borrow an argument from a different block', () => {
   const n = filled(), u=n.pages[0].units[1], r=u.passages[0].review;
   delete r.depth;
@@ -147,4 +147,20 @@ test('limited evidence requires a bounded claim, documented gaps and a search re
   assert.deepEqual(missing(pages,n),[]);
   n.version=1;
   assert.match(missing(pages,n).join(),/scan again/);
+});
+
+test('renumbered extracts, hidden characters and repeated boilerplate do not document ten readings', () => {
+  const n=filled(), r=n.pages[0].units[1].review=complex();
+  r.readings[0].work='John   Owen';
+  r.readings[1].work=' JOHN\u00a0Owe\u200bn ';
+  assert.match(missing(pages,n).join(),/distinct work labels/);
+  r.readings[1].work='Different work';
+  r.readings[0].workId='a  b';
+  r.readings[1].workId='A\u00ad B';
+  assert.match(missing(pages,n).join(),/distinct work IDs/);
+  r.readings[1].workId='other';
+  for (const item of r.readings) item.argument='Repeated observation';
+  assert.match(missing(pages,n).join(),/identical reading notes/);
+  for (const item of r.readings) item.argument='Distinct observation '+item.work;
+  assert.deepEqual(missing(pages,n),[]);
 });
