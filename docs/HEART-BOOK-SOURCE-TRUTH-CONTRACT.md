@@ -21,7 +21,7 @@ The reading sequence is derived exactly once:
 
 Chapter rows are navigation groups, not pages. They add neither reading minutes nor progress.
 
-The current sequence contains 24 unique reader pages. With `tma-na-serdce` fixed at 34 minutes, the derived total is **727 minutes**. The final handbook page starts at 704 minutes and completes the book at 727.
+The current sequence contains 24 unique reader pages. With `tma-na-serdce` fixed at 18 minutes, the derived total is **510 minutes**. The final handbook page starts at 497 minutes and completes the book at 510.
 
 ## Progress invariants
 
@@ -42,7 +42,7 @@ Forbidden patterns include:
 
 ## `tma-na-serdce` parity
 
-The shared reader TOC must match the article’s twelve actual H2/source-section anchors in exact order. The canonical reading time is 34 minutes in:
+The shared reader TOC must match the article’s twelve actual H2/source-section anchors in exact order. The canonical reading time is 18 minutes in:
 
 - shared series metadata;
 - visible article metadata;
@@ -65,12 +65,12 @@ A machine-readable date must not be advanced without a corresponding reader-visi
 
 - exact TOC anchor/label parity;
 - one current TOC row on `#pered-bogom`;
-- 34-minute parity across source surfaces;
+- 18-minute parity across source surfaces;
 - visible and machine modified-date parity at 30 July 2026;
 - 24 unique actual book pages;
 - strictly cumulative progress;
-- exact total of 727 minutes;
-- final-page completion at 727;
+- exact total of 510 minutes;
+- final-page completion at 510;
 - absence of the retired chapter-lead and core-only progress patterns.
 
 This document does not create a second data source. Numeric values and dates stated here are ratcheted expectations; executable values remain derived from the canonical TypeScript and Astro sources above.
