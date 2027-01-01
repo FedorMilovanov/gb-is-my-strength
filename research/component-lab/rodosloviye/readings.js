@@ -51,12 +51,13 @@ const household = families.flatMap((f) => f.ids);
 const motherKeys = ['leah', 'rachel', 'bilhah', 'zilpah'];
 function weave(group, sort, printing = false, picked = null) {
   const small = !printing && matchMedia('(max-width: 760px), (max-height: 580px)').matches;
+  const widePhone = !printing && matchMedia('(max-height: 510px) and (orientation: landscape) and (min-width: 641px)').matches;
   const order = sort ? household : sons;
-  const w = small ? 366 : 620,
+  const w = widePhone ? 412 : small ? 366 : 620,
     a = small ? 133 : 205,
     b = w - (small ? 131 : 201),
-    num = small ? 30 : 37,
-    top = small ? 46 : 54,
+    num = widePhone ? 24 : small ? 30 : 37,
+    top = widePhone ? 32 : small ? 46 : 54,
     h = top + 11 * num + num / 2;
   const y = (i) => top + i * num;
   const focused = picked !== null;
@@ -100,7 +101,7 @@ function weave(group, sort, printing = false, picked = null) {
   return `<svg class="weave ${small ? 'compact' : ''}" viewBox="0 0 ${w} ${h}" role="group" aria-label="Два порядка сыновей Иакова. Слева номер по рождению, справа место в Бытии 35.">
     <text class="label" x="6" y="13">По рождению</text>
     <text class="label" x="${b + 4}" y="13">Бытие 35</text>
-    <path class="orderRule" d="M4 27H${w - 5}"/>${threads}${active}${hits}${names}${targets}</svg>`;
+    <path class="orderRule" d="M4 ${widePhone ? 21 : 27}H${w - 5}"/>${threads}${active}${hits}${names}${targets}</svg>`;
 }
 function orderCaption() {
   if (!page.lateral) return '<span>Выберите имя, чтобы сопоставить два стиха</span>';

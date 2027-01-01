@@ -820,7 +820,12 @@ function draw(changed = false, landing = null) {
   const wasHidden = reader.hidden;
   reader.hidden = !readerKey || Boolean(fullFamily);
   if (!readerKey) reader.replaceChildren();
-  if (readerKey && (reader.dataset.name !== readerKey || (id && reader.dataset.mode !== mode))) {
+  // Jacob's text-only group offers two chapter links instead of one.
+  // Refresh only across that boundary, using the usual article scroll/details restoration.
+  const textMothers = id === 'jacob' && view.cam.layer === 'unknown';
+  const changedSources = reader.hasAttribute('data-text-mothers') !== textMothers;
+  if (readerKey && (changedSources || reader.dataset.name !== readerKey || (id && reader.dataset.mode !== mode))) {
+    reader.toggleAttribute('data-text-mothers', textMothers);
     reader.dataset.mode = mode;
     reader.innerHTML = id ? essay(id) : kingEssay(selectedKing);
     if (id) {

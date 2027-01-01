@@ -1533,11 +1533,93 @@ svg.weave {
   .orderCaption { font-size: 12px; }
   .weave.compact .picked .rank { font-size: 14px; }
 }
-@media (max-height: 510px) and (orientation: landscape) and (min-width: 641px) {
-  #bookGuide[data-chapter='sons'] .studyArt:has(.orderCaption) {
-    height: 482px;
+/* A short wide screen has room for a full diagram next to an independently
+   scrolling reading column. Keep the camera and both scales on the page. */
+@media screen and (max-height: 510px) and (orientation: landscape) and (min-width: 641px) {
+  #bookGuide[data-chapter='sons']:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.14fr) minmax(295px, 1fr);
+    grid-template-rows: 40px 38px minmax(0, 1fr) 40px;
+    overflow: hidden;
   }
-  #bookGuide[data-chapter='sons'] .studyRead { min-width: 0; }
+  #bookGuide[data-chapter='sons'] :is(.studyPair, .studyArt) {
+    display: contents;
+  }
+  #bookGuide[data-chapter='sons'] .studyArt::before {
+    content: none;
+  }
+  #bookGuide[data-chapter='sons'] .studyHead {
+    grid-area: 1 / 2;
+    padding: 0 4px;
+    background: var(--header);
+  }
+  #bookGuide[data-chapter='sons'] .studyHead h1 {
+    font-size: 22px;
+    margin: 0;
+  }
+  #bookGuide[data-chapter='sons'] .studyHead .smallCaps {
+    display: none;
+  }
+  #bookGuide[data-chapter='sons'] .studyRead {
+    grid-area: 3 / 2;
+    overflow: auto;
+    overscroll-behavior: contain;
+    min-width: 0;
+    min-height: 0;
+    padding: 12px 18px 22px;
+  }
+  #bookGuide[data-chapter='sons'] .studyRead article {
+    margin-top: 6px;
+    gap: 10px;
+  }
+  #bookGuide[data-chapter='sons'] .studyRead h2 { font-size: 26px; }
+  #bookGuide[data-chapter='sons'] .studyRead .parallelText { gap: 14px; }
+  #bookGuide[data-chapter='sons'] .transforms {
+    grid-area: 4 / 2;
+    border-top: 1px solid var(--rule);
+    background-color: var(--header);
+    gap: 4%;
+  }
+  #bookGuide[data-chapter='sons'] .orderCaption,
+  #bookGuide[data-chapter='sons'] .geneTabs {
+    grid-area: 2 / 2;
+    gap: 2%;
+  }
+  #bookGuide[data-chapter='sons'] .orderCaption { gap: 7%; }
+  #bookGuide[data-chapter='sons'] .orderCaption button { min-height: 38px; }
+  #bookGuide[data-chapter='sons'] .studyArt:has(.weave) .geneTabs {
+    grid-area: 1 / 1;
+    gap: 4%;
+  }
+  #bookGuide[data-chapter='sons'] .weave {
+    grid-area: 2 / 1 / 5 / 2;
+    max-width: 97%;
+  }
+  #bookGuide[data-chapter='sons'] .sky {
+    grid-area: 1 / 1 / 5 / 2;
+    margin: 0 3px;
+  }
+  #bookGuide[data-chapter='sons'] .orderScale:not([hidden]) { left: 3px; }
+  #bookGuide[data-chapter='sons'] .orderScale button { min-height: 24px; }
+}
+@media screen and (max-height: 386px) and (orientation: landscape) and (min-width: 641px) {
+  /* Stagger adjacent ticks. All twelve ranks remain in view, with disjoint
+     26 × 24 hit areas even at a 320px screen height. */
+  #bookGuide[data-chapter='sons'] .orderScale:not([hidden]) {
+    width: 52px;
+    top: 9px;
+    bottom: 51px;
+  }
+  #bookGuide[data-chapter='sons'] .orderScale button {
+    width: 26px;
+    height: 24px;
+    margin-block: -5px;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+  #bookGuide[data-chapter='sons'] .orderScale button:nth-child(even) {
+    align-self: flex-end;
+  }
 }
 @media (min-height: 511px) and (max-height: 750px) and (min-width: 781px) {
   #bookGuide[data-chapter='sons'] .studyHead {

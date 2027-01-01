@@ -180,6 +180,37 @@ async function run(browser, device) {
     await check(11, false);
     assert(await l('[data-plane="2d"]').evaluate((el) => document.activeElement === el));
     await picture('17-benjamin');
+    if (device === 'landscape') {
+      for (const [w, h] of [
+        [667, 320],
+        [740, 360],
+        [width, height],
+      ]) {
+        await p.setViewportSize({ width: w, height: h });
+        await settle();
+        await check(11, false);
+        const visible = await p.evaluate(() => {
+          const orbit = document.querySelector('.orbit').getBoundingClientRect();
+          const slots = [...document.querySelectorAll('.orderScale button')];
+          return (
+            orbit.top >= 0 &&
+            orbit.bottom <= innerHeight &&
+            slots.length === 12 &&
+            slots.every((el) => {
+              const r = el.getBoundingClientRect();
+              return (
+                r.top >= orbit.top &&
+                r.bottom <= orbit.bottom &&
+                r.height >= 24 &&
+                document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el
+              );
+            })
+          );
+        });
+        assert(visible, 'Full scale at ' + w + ' × ' + h);
+        if (w !== width) await picture('17-scale-' + w);
+      }
+    }
     const hit = await p.evaluate(() => {
       const r = document.querySelector('.stemName').getBoundingClientRect();
       const b = document.querySelector('.readingRay circle').getBoundingClientRect();
@@ -225,6 +256,34 @@ async function run(browser, device) {
     assert.equal(query('layer'), 'rachel');
     assert.equal(query('mode'), '3d');
     await picture('21-jacob');
+    if (device === 'compact') {
+      // Changing only the family filter used to leave the cached article stale.
+      await branch('rachel', '2d');
+      const links = p.locator('#reader .sourceStudy [data-guide=sons]');
+      const sources = () => links.evaluateAll((items) => items.map((b) => b.dataset.from));
+      assert.deepEqual(await sources(), ['jacob']);
+      await click('dialog [data-layer=unknown]');
+      assert.deepEqual(await sources(), ['bilhah', 'zilpah']);
+      await click('#legend [data-act=layers]');
+      await click('dialog [data-layer=rachel]');
+      assert.deepEqual(await sources(), ['jacob']);
+      await click('.familyView');
+      await click('#reader .sourceStudy summary');
+      await click('#reader .sourceStudy [data-guide=sons]');
+      assert.equal(query('mother'), 'rachel');
+      assert.equal(query('plane'), '2d');
+      await click('[data-trace=benjamin]');
+      await p.setViewportSize({ width: 844, height: 390 });
+      await settle();
+      await check(11, true);
+      await p.setViewportSize({ width: 320, height: 568 });
+      await settle();
+      await check(11, true);
+      await p.goBack();
+      await settle();
+      assert.equal(query('layer'), 'rachel');
+      assert(await l('#reader .sourceStudy details').evaluate((node) => node.open));
+    }
     if (device === 'phone' || device === 'day') {
       await click('#legend [data-act=layers]');
       await click('dialog [data-guide=sons]');
