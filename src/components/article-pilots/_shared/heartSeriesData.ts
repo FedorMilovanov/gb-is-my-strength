@@ -111,7 +111,7 @@ export const HEART_SERIES_ITEMS: HeartSeriesItem[] = [
     id: 'novoe',
     slug: 'novoe-serdce',
     kind: 'roman',
-    minutes: 16,
+    minutes: 21,
     railTitle: 'Новое сердце',
     railSub: 'Иез. 36',
     sheetTitle: 'Новое сердце',
