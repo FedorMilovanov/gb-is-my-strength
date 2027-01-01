@@ -1545,7 +1545,7 @@ function attachEdition(map, data, study) {
     }
    }).observe(main)
   }
-  installCaravan({map,camera,areas,main,dlg,travel,currentStep:()=>current,notify:terrain.notify,
+  installCaravan({map,camera,places:data.places,main,dlg,travel,currentStep:()=>current,notify:terrain.notify,
     reset:()=>{
       closeDossier();endJourney();leaveComparison()
       if(main.dataset.activeStory!=='main')map.setStory('main')
@@ -1678,7 +1678,7 @@ function* makeLandscape(layout,sheet,index) {
     return layer(shift*depth,w=>{
       const sx=w/(nx-1),bands=theme[1].map(hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)))
       const n=(x,y)=>grid.charCodeAt(x+y*nx)/255
-      for(let row=lo;row<hi;row++){
+      for(let row=lo;row<hi;row+=2){
         const d=row/(ny-1),tone=d*(bands.length-1)
         const b=min(bands.length-2,Math.floor(tone)),u=tone-b
         const color=bands[b].map((v,i)=>v*(1-u)+bands[b+1][i]*u)
@@ -1690,14 +1690,14 @@ function* makeLandscape(layout,sheet,index) {
         ridge.lineTo(w,H+1)
         c.fillStyle='rgb('+color.join(',')+')'
         c.fill(ridge)
-        for(let x=1;x<nx-1;x++){
+        for(let x=1;x<nx-1;x+=2){
           const dz=(n(x-1,row)-n(x+1,row))*amplitude
           const light=(dz>0?1:-1)*min(1,abs(dz)*.34)
           if(abs(light)<.025)continue
           const k=y(x)
           c.fillStyle=light>0?'rgba(255,218,148,'+light*.43+')':'rgba(18,30,46,'+(-light*.39)+')'
-          c.beginPath();c.moveTo((x-1)*sx,k);c.lineTo(x*sx,k)
-          c.lineTo(x*sx+dz*.6,k+2+abs(dz)*.54);c.lineTo(x*sx-sx,k+2);c.fill()
+          c.beginPath();c.moveTo((x-2)*sx,k);c.lineTo(x*sx,k)
+          c.lineTo(x*sx+dz*.6,k+2+abs(dz)*.54);c.lineTo(x*sx-2*sx,k+2);c.fill()
         }
       }
     })
@@ -1730,25 +1730,6 @@ function* makeLandscape(layout,sheet,index) {
     if([0,1,7].includes(index)) {
       const river=grad(144,26,[[0,'#556771'],[.47,'#ecc587'],[.72,'#e69b63'],[1,'#67443e']])
       box(0,146,w,27,river)
-      if(index===0){
-        // A stepped silhouette above the plain, part of the drawing only.
-        group(W*.55,147,.73,()=>{
-          for(let j=0;j<3;j++){
-             const left=-48+j*12,top=-13-j*11,right=48-j*12
-             path('M'+left+' '+(top+14)+' l4 -15 h'+(right-left-8)+' l4 15Z','#603536')
-             path('M'+(right-4)+' '+(top-1)+' l17 -3 4 15 -17 3Z','#af6445')
-             line('#efaa6a',1,left+4,top-1,right-4,top-1,right+13,top-4)
-             for(let x=left+9;x<right-6;x+=8)line('#814035',1.8,x,top+2,x-1,top+12)
-          }
-          path('M-12 -36v-10h21v10Z','#583737');box(9,-46,6,10,'#c47645')
-          path('M-25 0L-6 -26H3L15 0Z','#844035')
-          line('#d58955',1.8,-25,0,-6,-26,3,-26,15,0)
-          for(let j=0;j<40;j++){
-            const x=rnd()*198-90,h=rnd()*10
-            box(x,-h,5+rnd()*10,h,'#503136');box(x+1,-h,1,h,'#ab6854')
-          }
-        })
-      }
       for(let i=0;i<1220;i++){
         const x=rnd()*w,y=146+23*rnd()
         line(rnd()<.48?'#ffebba99':'#61373666',.3+rnd()*.55,x,y,x+2+rnd()*21,y)
@@ -1762,14 +1743,6 @@ function* makeLandscape(layout,sheet,index) {
     } else {
       ridges(w,164,9,index===3?'#393644':'#744339',1.8)
       if(index!==6)for(let j=0;j<24;j++)grove(rnd()*w,165,.046+.086*rnd(),'#473338')
-      if(index===4) {
-        const town=W*.27
-        for(let i=0;i<34;i++){
-          const x=town+rnd()*114,y=149-10*sin((x-town)/114*PI)-rnd()*6,h=3+rnd()*8
-          box(x,y,6+rnd()*11,h+13,'#553638');box(x,y,2+rnd()*3,h+8,'#da8851')
-          line('#f8b96c',.75,x,y,x+8,y);box(x+6,y+2,1.3,2,'#432f34')
-        }
-      }
       if(index===2||index===4)grove(W*.055,163,.52,'#2c3032')
       if(index===3||index===5)grove(W*.97+shift*.16,169,.41,'#292d34')
     }
@@ -1807,7 +1780,7 @@ function* makeLandscape(layout,sheet,index) {
   })
   yield
   const grain=layer(0,w=>{
-    for(let i=0;i<w*38;i++){
+    for(let i=0;i<w*5;i++){
       const x=rnd()*w,y=rnd()*H
       box(x,y,.6+rnd()*.68,.35+rnd()*.49,rnd()<.5?'#2a19251e':'#fff0c51f')
     }
@@ -1820,7 +1793,7 @@ function journeyLayout(canvas) {
   const dpr=Math.min(2.5,Math.max(1.55,devicePixelRatio))
   const span=Math.min(.99,W/570)
   // Budget for both sides of the dissolve, even on a very wide phone.
-  const scale=Math.min(2.6,2400/W,Math.sqrt(845000/((W+passage*span*.65)*H)),dpr*canvas.clientHeight/H)
+  const scale=Math.min(2.6,3200/W,Math.sqrt(845000/((W+passage*span*.65)*H)),dpr*canvas.clientHeight/H)
   const width=Math.ceil(W*scale),height=Math.ceil(H*scale)
   const old=canvas.prints
   if(old&&old.W===W&&old.scale===scale)return old
@@ -1861,7 +1834,7 @@ function drawJourney(canvas,scene,sheets,blend,preheat) {
   const drift=-span*29*Math.sin(Math.PI*beat)
   const headX=W*.5-129*span+drift
   function offset(index){
-    const local=blend.manual&&index===from?travelBeat(blend.origin)-from:beat-index
+    const local=beat-index
     return passage*span*(local-1.08)+drift
   }
   function show(ctx,plate,x){
@@ -1923,27 +1896,26 @@ function drawJourney(canvas,scene,sheets,blend,preheat) {
   if(second)foreground(second,alpha)
 }
 
-// Automatic transitions straddle each 12-second boundary. A seek or a
+// The ribbon blends across chapter boundaries, including after a seek. A
 // reduced-motion frame always resolves to exactly one selected region.
 function passageBlend(scene,index,animated){
   const half=.058
-  const still={from:index,to:index,alpha:0,cover:0}
+  const still={from:index,to:index,alpha:0}
   if(!animated)return still
   const cut=Math.round(scene)
   if(cut<=0||cut>=8||Math.abs(scene-cut)>=half)return still
   const smooth=x=>x*x*(3-2*x)
   const phase=(scene-cut)/half
   const alpha=smooth((phase+1)/2)
-  const cover=smooth(Math.min(1,1.22*(1-Math.abs(phase))))
-  return {from:cut-1,to:cut,alpha,cover}
+  return {from:cut-1,to:cut,alpha}
 }
 
 // Distance along the illustrated foreground, independent of pixel density,
 // aspect ratio, camera zoom and the length of the local map vignette.
 const passage = 588
+const rests=[2,4,4.45,5]
 function travelBeat(scene) {
-  // Start and stop only at the two ends of the whole performance. At a cut
-  // both sides of the splice have the same phase and derivative.
+  // Ease the two endpoints. Interior stops are already timed by storyBeat.
   const ease=x=>x*x*(2-x)
   const ramp=.068
   return scene<ramp?ramp*ease(scene/ramp):scene>8-ramp?8-ramp*ease((8-scene)/ramp):scene
@@ -1962,7 +1934,16 @@ function footfall(beat,cycles,offset,size,duty,height,rest=0) {
   let a=anchor(whole),b=anchor(whole+1)
   // Shorten the take-off or landing swing at the ends. A paused opening
   // or closing frame must not leave a hoof or a walking stick in the air.
-  const lo=Math.max(whole+duty,offset),hi=Math.min(whole+1,offset+cycles*8)
+  let lo=Math.max(whole+duty,offset),hi=Math.min(whole+1,offset+cycles*8)
+  // Place any swing intersecting a halt fully before or after it. The
+  // anchors do not move, so an already planted foot never slides.
+  for(const stop of rests){
+    const t=stop*cycles+offset
+    if(t>lo&&t<hi){
+      if(t-lo<hi-t)lo=t
+      else hi=t
+    }
+  }
   if(hi>lo&&hi-lo<(1-duty)*.48){
     if(lo===offset)a=b
     else b=a
@@ -1975,7 +1956,7 @@ function footfall(beat,cycles,offset,size,duty,height,rest=0) {
   return {x:a+(b-a)*mix-x0+rest,y:-rise,phase,swing,reach}
 }
 
-function drawCompany(c,beat,span,pose,facing) {
+function drawCompany(c,beat,span,pose,facing,mini=false) {
   const {sin,cos,PI,max,min,abs,pow}=Math, tau=2*PI
   const clip=x=>min(1,max(0,x)), smooth=x=>clip(x)**2*(3-2*clip(x))
   const ink='#10212a', dark='#222a2e', blue='#334c53', rust='#a44930', wheat='#edbd70', pale='#ffe8aa'
@@ -2001,7 +1982,7 @@ function drawCompany(c,beat,span,pose,facing) {
     const w=(l*l+a*a-b*b)/(2*l),d=sign*Math.sqrt(max(0,a*a-w*w))
     return [x+(w*dx-d*dy)/l,y+(w*dy+d*dx)/l]
   }
-  const pace=smooth(beat/.06)*smooth((8-beat)/.06)
+  const pace=smooth(Math.min(beat,8-beat,...rests.map(t=>abs(beat-t)))/.06)
   function pilgrim(size,cycles,seed,cloth,band,staff,garb="mantle"){
     const q=beat*cycles+seed
     const sway=pace*cos(tau*(q-.038))
@@ -2192,6 +2173,12 @@ function drawCompany(c,beat,span,pose,facing) {
     c.save();c.translate(x,y);c.scale(facing,1);fn();c.restore()
   }
 
+  if(mini){
+    actor(-206,175,()=>pilgrim(.82,12,.48,'#813c2e','#d1aa6d',true,'bundle'))
+    actor(-108,179,()=>beast(.95))
+    actor(0,180,()=>pilgrim(1,10,.06,'#a7462b','#ecc888',true))
+    return
+  }
   actor(-268,173,()=>pilgrim(.60,14,.17,blue,'#d78445',false,'bundle'))
   actor(-213,176,()=>pilgrim(.74,12,.48,'#813c2e','#d1aa6d',true,'bundle'))
   actor(-140,179,()=>beast(.86))
@@ -2199,73 +2186,224 @@ function drawCompany(c,beat,span,pose,facing) {
   actor(0,180,()=>pilgrim(1,10,.06,'#a7462b','#ecc888',true))
 }
 
-// The eight independent vignettes are drawn on the relief in the live camera.
-// Each cubic is a short illustration in a 440×370 printing frame, not a road.
-// Never emit a pin, distance, location URL, waypoint or inter-scene polyline.
-function drawMapCompany(canvas,camera,index,t,view) {
+// Presentation geometry only. Never write these illustrative bends to route.json,
+// research waypoints, the URL, the distance tool or the 19-event itinerary.
+function journeyPath(places) {
+  const known=id=>{
+    const p=places.find(x=>x.id===id)
+    return p
+  }
+  const bends=[
+    [known('ur'),[45.86,31.12],[45.54,31.32],[45.2,31.44],[44.94,31.85],
+     [44.52,32.43],[44.31,32.78],[44.08,33.23],[43.68,33.39],[43.2,33.43],[42.85,33.63],[42.55,33.8]],
+    [[42.55,33.8],[42.37,34.19],[41.93,34.41],[41.2,34.46],[40.89,34.56],[40.5,35],[40.12,35.35],
+     [39.78,35.66],[39.24,35.86],[39.05,36.29],[38.94,36.72],known('harran')],
+    [known('harran'),[38.68,36.8],[38.12,36.72],[37.58,36.41],[37.15,36.13],
+     [36.89,35.59],[36.72,35.12],[36.69,34.77],[36.48,34.45],[36.33,34.21]],
+    [[36.33,34.21],[36.14,33.98],[35.96,33.79],[35.79,33.52],[35.61,33.23],
+     [35.52,33.02],[35.39,32.82],[35.32,32.58],[35.25,32.45],known('shechem')],
+    [known('shechem'),[35.266,32.18],[35.248,32.15],[35.27,32.1],[35.24,32.032],
+     [35.264,31.99],[35.26,31.954],[35.266,31.928]],
+    [[35.266,31.928],[35.21,31.82],[35.16,31.72],[35.14,31.61],[35.075,31.49],
+     [34.98,31.38],[34.93,31.31],[34.82,31.23]],
+    [[34.82,31.23],[34.62,31.19],[34.43,31.11],[34.18,30.99],[33.97,30.89],[33.58,30.86],[33.15,30.79]],
+    [[33.15,30.79],[32.94,30.82],[32.68,30.88],[32.45,30.91],[32.27,30.94],[32.03,30.94],[31.81,30.87]],
+    [[31.81,30.87],[31.65,30.81],[31.47,30.68],[31.32,30.47],[31.25,30.31],[31.17,30.18]]
+  ]
+  const times=[0,1,2,3,4,4.45,5,6,7,8]
+  const points=[],marks=[]
+  let length=0
+  bends.forEach((knots,i)=>{
+    const start=length
+    marks.push({t:times[i],d:start})
+    const nodes=knots.map(p=>Array.isArray(p)?project(...p):[p.x,p.y])
+    for(let k=0;k<nodes.length-1;k++){
+      const b=nodes[k],c=nodes[k+1],a=nodes[k-1]||b,d=nodes[k+2]||c
+      for(let j=points.length?1:0;j<=12;j++){
+        const f=j/12
+        const [x,y]=b.map((v,n)=>v+.5*f*(c[n]-a[n]+f*(2*a[n]-5*v+4*c[n]-d[n]+f*(3*(v-c[n])+d[n]-a[n]))))
+        const prev=points.at(-1)
+        if(prev)length+=Math.hypot(x-prev.x,y-prev.y)
+        points.push({x,y,d:length})
+      }
+    }
+  })
+  marks.push({t:8,d:length})
+  const smooth=u=>u*u*(3-2*u)
+  function sample(d){
+    d=Math.max(0,Math.min(length,d))
+    let l=0,r=points.length-1
+    while(r-l>1){const m=(l+r)>>1;if(points[m].d<d)l=m;else r=m}
+    const a=points[l],b=points[r],f=(d-a.d)/(b.d-a.d)
+    return {x:a.x+f*(b.x-a.x),y:a.y+f*(b.y-a.y),d,i:l}
+  }
+  function at(t){
+    let i=0
+    while(i<marks.length-2&&marks[i+1].t<=t)i++
+    const a=marks[i],b=marks[i+1],u=(t-a.t)/(b.t-a.t)
+    // Ease into the named stops, pass through landscape references.
+    const blend=[1,3,6,7].includes(a.t)?.45:0
+    const next=[1,3,6,7].includes(b.t)?.45:0
+    const span=b.d-a.d
+    const s0=blend?blend*Math.min(span,a.d-marks[i-1].d):0
+    const s1=next?next*Math.min(span,marks[i+2].d-b.d):0
+    const result=sample(a.d+smooth(u)*span+u*(1-u)*((1-u)*s0-u*s1))
+    const widths=[176,302,214,178,82,63,125,179,164,101]
+    result.width=widths[i]+smooth(u)*(widths[i+1]-widths[i])
+    return result
+  }
+  const guides=['Ур','Евфрат','Харран','Бекаа','Сихем','К востоку от Вефиля','Негев','Северный Синай','Египет','Нил']
+  const labels=marks.map(({d,t},i)=>({...sample(d),t,text:guides[i],site:[0,2,4].includes(t)}))
+  // Unpinned landforms supply context when the endpoints are off screen.
+  const terrainNames=[
+    [45.38,31.8,'Нижний Евфрат'],[44.35,32.96,'Месопотамия'],
+    [41.16,34.93,'Средний Евфрат'],[38.71,36.1,'Верхний Евфрат'],
+    [36.36,35.6,'Оронт'],[35.87,33.42,'Ермон'],[35.565,32.805,'Хиннереф'],
+    [35.46,31.65,'Мёртвое море'],[34.1,30.73,'Синай'],[31.34,30.87,'Дельта Нила']
+  ].map(([lon,lat,text])=>({pos:project(lon,lat),text}))
+  return {at,points,labels,sample,length,terrainNames}
+}
+
+// A short pause on arrival. Use one position for ground, feet and camera.
+function storyBeat(scene){
+  for(const stop of rests){
+    const delta=scene-stop
+    if(delta<0&&delta>-.09){
+      const u=-delta/.09
+      return stop-.09*u*u*(2-u)
+    }
+    if(delta>=0&&delta<.24){
+      if(delta<.084)return stop
+      const u=(delta-.084)/.156
+      return stop+.24*u*u*(2.35-1.35*u)
+    }
+  }
+  return scene
+}
+
+function drawMapCompany(canvas,camera,route,scene,overview) {
   const box=canvas.getBoundingClientRect(),m=camera.getScreenCTM()
   if(!box.width||!box.height||!m||m.a<=0)return
   const ratio=Math.min(2,window.devicePixelRatio||1)
   const width=Math.round(box.width*ratio),height=Math.round(box.height*ratio)
-  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
-  const c=canvas.getContext('2d')
-  c.setTransform(ratio,0,0,ratio,0,0)
-  c.clearRect(0,0,box.width,box.height)
-  const [x,y]=project(...view.center)
-  const centre=new DOMPoint(x,y).matrixTransform(m)
-  const scale=m.a*(view.landscape?118:72)/440
-  const bends=[
-    [291,238,226,209,204,243,133,170],
-    [211,251,146,224,177,200,112,151],
-    [282,140,214,178,252,205,172,251],
-    [283,119,252,171,241,222,182,256],
-    [226,126,185,158,218,209,121,229],
-    [284,152,196,226,192,185,142,251],
-    [283,177,251,198,181,173,136,224],
-    [194,163,125,179,174,217,98,244]
-  ][index]
-  const smooth=t<.12?t*t/.24:t>.88?.88-(1-t)**2/.24:t-.06
-  const progress=smooth/.88
-  // Arc-length sampling keeps the group together around bends. Measure the
-  // stride in the same units as the actors, independently of zoom and DPR.
-  const curve=(a,i)=>bends[i]*(1-a)**3+3*bends[i+2]*(1-a)**2*a+
-    3*bends[i+4]*(1-a)*a*a+bends[i+6]*a**3
-  const samples=[]
-  let length=0
-  for(let i=0;i<=48;i++){
-    const u=curve(i/48,0),v=curve(i/48,1),prev=samples[i-1]
-    if(prev)length+=Math.hypot(u-prev.u,v-prev.v)
-    samples.push({u,v,length})
+  const road=document.getElementById('routeInk')
+  for(const sheet of [canvas,road]){
+    if(sheet.width!==width||sheet.height!==height){sheet.width=width;sheet.height=height}
+    const ctx=sheet.getContext('2d')
+    ctx.setTransform(ratio,0,0,ratio,0,0)
+    ctx.clearRect(0,0,box.width,box.height)
+    ctx.lineJoin=ctx.lineCap='round'
   }
-  const span=Math.min(.39,length/415)
-  const distance=length-268*span
+  const c=road.getContext('2d'),actors=canvas.getContext('2d')
+  const screen=p=>[m.a*p.x+m.e-box.left,m.d*p.y+m.f-box.top]
+  const here=route.at(scene),[x,y]=screen(here)
+  const compact=box.width<570||box.height<350
+  const scale=(overview?.155:Math.min(.36,(compact?.188:.218)+.009*m.a))
+  const mini=overview||scale<.292
+  const size=mini?206:268
+  const trail=Math.min(size*scale*.85,here.d*m.a)
+  const [,ty]=screen(route.sample(here.d-trail/m.a))
+  // Keep the side profile stable through short eastward switchbacks.
+  const facing=-1
+  const middleX=x-facing*scale*size*.5
+  const middleY=y+(ty-y)*.31-56*scale
+  const roadPath=new Path2D(),past=new Path2D()
+  let started=false
+  for(let i=0;i<route.points.length;i++){
+    const [u,v]=screen(route.points[i])
+    if(!started){roadPath.moveTo(u,v);past.moveTo(u,v);started=true}
+    else{roadPath.lineTo(u,v);if(i<=here.i)past.lineTo(u,v)}
+  }
+  past.lineTo(x,y)
+  const stroke=(path,tint,w,dash=[])=>{
+    c.setLineDash(dash);c.strokeStyle=tint;c.lineWidth=w;c.stroke(path);c.setLineDash([])
+  }
+  const fine=overview?.72:1
+  stroke(roadPath,'#231c19cd',5*fine,[5,7])
+  stroke(roadPath,'#fff2cb',2.2*fine,[5,7])
+  stroke(past,'#261907e0',6*fine)
+  stroke(past,'#ec9e37',3.6*fine)
+  stroke(past,'#ffe096',1.45*fine)
+  function dot(u,v,r,fill,line,w){
+    c.fillStyle=fill;c.strokeStyle=line;c.lineWidth=w
+    c.beginPath();c.arc(u,v,r,0,2*Math.PI);c.fill();c.stroke()
+  }
+  const busy=[[middleX-size*scale*.74,middleY-scale*83,middleX+size*scale*.74,middleY+scale*83]]
+  for(const el of document.querySelectorAll('#ruler,#stage .me-zoom,#whereBook,#legendBook,#restoreBook')){
+    if(!el.getClientRects().length)continue
+    const r=el.getBoundingClientRect()
+    busy.push([r.left-box.left-4,r.top-box.top-4,r.right-box.left+4,r.bottom-box.top+4])
+  }
+  const font=compact?16:21
+  if(overview)busy.push([0,box.height-80,compact?152:201,box.height])
+  for(const a of [...route.labels].sort((a,b)=>Number(b.site)-Number(a.site)||Math.abs(a.t-scene)-Math.abs(b.t-scene))){
+    if(overview&&!a.site&&![1,3,7].includes(a.t))continue
+    const [u,v]=screen(a)
+    if(u<5||u>box.width-5||v<6||v>box.height-6)continue
+    if(a.site)dot(u,v,5,'#ffdea2','#312315',2)
+    else if(!overview){
+      c.setLineDash([2,4]);dot(u,v,11,'#ebc6711a','#ffdf9a',1.5);c.setLineDash([])
+    }
+    const fs=a.site?font:font-2
+    c.font=(a.site?'700 ':'600 ')+fs+'px alegreya,Georgia,serif'
+    const text=a.text,w=c.measureText(text).width+8,h=fs+7
+    const first=a.t===7?[u-w-18,v-h/2]:[u+14,v-h/2]
+    for(const [l,top] of [first,[u+14,v-h/2],[u-w-14,v-h/2],[u-w/2,v+15],[u-w/2,v-h-15],[u-w/2,v+30]]){
+      if(l<6||l+w>box.width-6||top<6||top+h>box.height-6)continue
+      if(busy.some(([xa,ya,xb,yb])=>l<xb&&l+w>xa&&top<yb&&top+h>ya))continue
+      busy.push([l-6,top-5,l+w+6,top+h+5])
+      c.textBaseline='middle';c.lineWidth=3.5;c.strokeStyle='#102330'
+      c.strokeText(text,l+4,top+h/2)
+      c.fillStyle=a.site?'#fff5dc':'#ffe6b5';c.fillText(text,l+4,top+h/2)
+      break
+    }
+  }
+  if(!overview){
+    c.font='600 '+(font-2)+'px alegreya,Georgia,serif'
+    c.textAlign='center';c.textBaseline='middle'
+    for(const {pos:[px,py],text} of route.terrainNames){
+      const [u,v]=screen({x:px,y:py})
+      const r=c.measureText(text).width/2+6
+      if(u-r<8||u+r>box.width-8||v<18||v>box.height-18)continue
+      if(busy.some(([l,t,h,b])=>u+r>l&&u-r<h&&v+18>t&&v-18<b))continue
+      if(route.points.some(p=>Math.abs(p.x-px)*m.a<r&&Math.abs(p.y-py)*m.a<15))continue
+      busy.push([u-r,v-19,u+r,v+19])
+      c.strokeStyle='#132738';c.lineWidth=3.2;c.strokeText(text,u,v)
+      c.fillStyle='#cee4e6';c.fillText(text,u,v)
+    }
+    c.textAlign='start'
+  }
+  // Sample the trail separately at each follower. Preserve a little lateral
+  // spread on north/south paths so the figures remain legible at phone scale.
   function pose(offset,base){
-    const s=distance*progress+(268+offset)*span
-    const i=Math.max(1,samples.findIndex(p=>p.length>=Math.min(length,s)))
-    const a=samples[i-1],b=samples[i],f=(s-a.length)/(b.length-a.length)
-    const u=a.u+(b.u-a.u)*f,v=a.v+(b.v-a.v)*f
-    return [u-220,v-185+(base-180)*span]
+    const gap=-offset*scale
+    const [px,py]=screen(route.sample(here.d-gap/m.a))
+    const lateral=Math.min(gap,Math.abs(px-x))
+    const spread=gap*.78+lateral*.22
+    return [x-facing*spread,y-6+(py-y)*.62+(base-180)*scale]
   }
-  c.save()
-  c.translate(centre.x-box.left,centre.y-box.top)
-  c.scale(scale,scale)
-  c.lineCap=c.lineJoin='round'
-  drawCompany(c,travelBeat(index+t),span,pose,-1)
-  c.restore()
+  for(const offset of mini?[-206,-108,0]:[-268,-213,-140,-49,0]){
+    const [u,v]=pose(offset,180)
+    const halo=c.createRadialGradient(u,v-45*scale,0,u,v-45*scale,100*scale)
+    halo.addColorStop(0,'#ffecbfe6');halo.addColorStop(.58,'#ffe2a994');halo.addColorStop(1,'#ffdfa200')
+    c.fillStyle=halo;c.fillRect(u-101*scale,v-146*scale,202*scale,202*scale)
+  }
+  drawCompany(actors,travelBeat(scene),scale,pose,facing,mini)
+  dot(x,y,4,'#ffce69','#2c1b10',1.8)
 }
 
 // Entry points share the same W13 instance, canvas pair and clock. The relief
 // strips are lazy and disposable. They never block the ordinary atlas boot.
-function installCaravan({map,camera,areas,main,dlg,travel,currentStep,reset,notify}) {
+function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,notify}) {
  const el=id=>document.getElementById(id)
  const leaves=[
-   ['ur','Ур','Из Ура','Бытие 11:31','Ур · южная версия','Фарра берёт с собой сына Аврама, невестку Сару и внука Лота. Они покидают Ур Халдейский, чтобы идти в землю Ханаанскую.'],
+   ['ur','Ур','Из Ура Халдейского','Бытие 11:31','Ур · южная версия','Фарра берёт с собой сына Аврама, невестку Сару и внука Лота. Они покидают Ур Халдейский, чтобы идти в землю Ханаанскую.'],
    ['view-middle','Евфрат','У Евфрата','География','Средний Евфрат','Среди сухих холмов тянется речная долина. Если семья вышла из южного Ура, она могла идти вдоль Евфрата. Промежуточные стоянки в Бытии не названы.'],
    ['harran','Харран','Из Харрана','Бытие 11:32 · 12:4–5','Харран','В Харране умирает Фарра. По слову Господа Аврам отправляется дальше вместе с Сарой и Лотом. Авраму семьдесят пять лет.'],
-   ['view-bekaa','Бекаа','Между хребтами','География','Долина Бекаа','Между Ливаном и Антиливаном лежит длинная долина. Так выглядит один из горных проходов Леванта. Писание не уточняет, каким путём Аврам вошёл в Ханаан.'],
-   ['samaria','Сихем','К дубраве Море','Бытие 12:6–7','Сихем и Иордан','Аврам доходит до Сихема, до дубравы Море. Господь является ему и обещает отдать эту землю его потомству. Здесь Аврам устраивает жертвенник.'],
-   ['negev','Негев','Дальше к югу','Бытие 12:8–9','Негев','Между Вефилем и Гаем Аврам раскидывает шатёр. Он строит жертвенник и призывает имя Господа. Затем снова снимается с места и идёт на юг.'],
-   ['view-sinai','Синай','На краю пустыни','География','Северный Синай','Север Синая лежит между южной частью Ханаана и дельтой Нила. Как именно семья пересекла этот край, книга Бытия не сообщает.'],
+   ['view-bekaa','Бекаа','Долина Бекаа','География','Долина Бекаа','Между Ливаном и Антиливаном лежит длинная долина. Так выглядит один из горных проходов Леванта. Писание не уточняет, каким путём Аврам вошёл в Ханаан.'],
+   ['samaria','Сихем','Сихем · дубрава Море','Бытие 12:6–7','Сихем и Иордан','Аврам доходит до Сихема, до дубравы Море. Господь является ему и обещает отдать эту землю его потомству. Здесь Аврам устраивает жертвенник.'],
+   ['negev','Негев','Дальше к югу','Бытие 12:9','Негев','Аврам снимается с места и продолжает переходы на юг, в Негев. В рассказе названа область. Точные места стоянок неизвестны.'],
+   ['view-sinai','Синай','Северный Синай','География','Северный Синай','Север Синая лежит между южной частью Ханаана и дельтой Нила. Как именно семья пересекла этот край, книга Бытия не сообщает.'],
    ['nile','Египет','В Египет','Бытие 12:10','Долина Нила','В Ханаане начинается сильный голод. Аврам уходит в Египет, чтобы на время поселиться там. Долина Нила показана для ориентира. Точное место стоянки неизвестно.']
  ]
 
@@ -2277,79 +2415,109 @@ function installCaravan({map,camera,areas,main,dlg,travel,currentStep,reset,noti
  main.append(layer)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const total=Number(time.max),segment=total/leaves.length
- let active=false,playing=false,large=false,position=0,last=-1,frame=0,lastTick=0,painted=0,lastRead=-1
+ let active=false,playing=false,position=0,last=-1,frame=0,lastTick=0,painted=0,lastRead=-1
  let grids=null,request=null,previous=-1,opener=null,terrainOnly=false
  const pad=n=>String(n).padStart(2,'0')
- const local=()=>areas.find(v=>v.key===leaves[last][0])
- // A short neutral interval separates non-contiguous places. Do not pan
- // through an invented itinerary or superimpose unrelated river systems.
- const veil=document.createElement('div')
- veil.id='caravanPassage'
- veil.setAttribute('aria-hidden','true')
- veil.append(el('expedition').querySelector('.brand svg').cloneNode(true))
- main.append(veil)
- const caption=el('legendBook')
- let jumpBlend=null,jumpFrame=0
- function reserveCaption(){
-   if(!active)return
-   // Reserve the tallest caption once per layout. In particular a long
-   // chapter name must not resize either canvas at the instant of the cut.
-   const copy=caption.cloneNode(true)
-   copy.querySelector('[aria-live]').removeAttribute('aria-live')
-   copy.setAttribute('aria-hidden','true')
-   copy.inert=true
-   copy.style.cssText='position:fixed;inset:auto;left:0;top:0;visibility:hidden;min-height:0;box-sizing:border-box;width:'+caption.getBoundingClientRect().width+'px'
-   copy.style.padding=getComputedStyle(caption).padding
-   const title=copy.querySelector('h2'),origin=copy.querySelector('#originStory')
-   const note=copy.querySelector('p'),link=copy.querySelector('button')
-   body.append(copy)
-   try{
-     let height=0
-     for(const [i,row] of leaves.entries()){
-       title.textContent=row[2];origin.textContent=row[3];note.textContent=row[5]
-       link.hidden=links[i]===null;link.textContent='К событию '+(links[i]+1)+' →'
-       height=Math.max(height,copy.getBoundingClientRect().height)
-     }
-     caption.style.minHeight=Math.ceil(height)+'px'
-   }finally{copy.remove()}
+ const route=journeyPath(places)
+ const overview=el('wholeBook')
+ const quiet=el('quietBook'),restore=el('restoreBook')
+ let wide=false,free=false,manualZoom=1,lastView='',story=-1
+ function currentScene(){return storyBeat(position/segment)}
+ function placeGroup(){
+   if(!active||last<0)return
+   const scene=currentScene()
+   const p=route.at(scene)
+   const w=main.clientWidth,h=main.clientHeight
+   if(!w||!h)return
+   const aspect=w/h
+   if(!free){
+     const visible=wide?Math.max(1575+Math.max(0,490-w)*1.6,875*aspect):p.width*Math.min(2.15,Math.max(.69,aspect*.67))*manualZoom
+     const ahead=route.sample(p.d+Math.min(p.width*.16,p.width/aspect*.17))
+     const x=wide?951:p.x+(ahead.x-p.x)*.58
+     const y=wide?739:p.y+(ahead.y-p.y)*.45-visible/aspect*.055
+     // The shared engine also updates all atlas labels on every camera move.
+     // Quantize only the camera, keeping figure motion independent of its tick.
+     const key=[x.toFixed(2),y.toFixed(2),visible.toFixed(2),w,h].join('/')
+     if(lastView!==key){lastView=key;map.flyTo(x,y,visible,0)}
+   }
+   drawMapCompany(actors,camera,route,scene,wide)
  }
- new ResizeObserver(reserveCaption).observe(body)
- document.fonts?.ready.then(reserveCaption)
- function endBlend(){
-   cancelAnimationFrame(jumpFrame)
-   jumpFrame=0;jumpBlend=null
-   veil.style.opacity='0'
+ function frameMap(){
+   if(!active)return
+   lastView=''
+   placeGroup()
+ }
+ function follow(all=false){
+   wide=all;free=false;manualZoom=1
+   overview.setAttribute('aria-pressed',String(wide))
+   overview.title=wide?'Следовать за караваном':'Весь путь'
+   overview.setAttribute('aria-label',overview.title)
+   el('centerBook').setAttribute('aria-pressed',String(!wide&&!free))
+   frameMap()
+ }
+ function region(){follow(false)}
+ overview.onclick=()=>follow(!wide)
+ // Respect manual exploration. The crosshair resumes tracking where the
+ // visitor left off. Do not trap pointer or wheel input in a second engine.
+ function explore(){
+   if(!active)return
+   free=true;wide=false
+   overview.setAttribute('aria-pressed','false')
+   overview.title='Весь путь'
+   overview.setAttribute('aria-label',overview.title)
+   el('centerBook').setAttribute('aria-pressed','false')
+   pause()
+ }
+ const viewport=main.querySelector('.me-canvas')
+ viewport.addEventListener('pointermove',ev=>{if(ev.buttons&&!free)explore()},{passive:true})
+ viewport.addEventListener('wheel',explore,{passive:true})
+ main.addEventListener('click',e=>{
+   const button=e.target.closest('[data-zoom]')
+   if(!button||!active||free)return
+   if(wide&&button.dataset.zoom==='out'){e.stopPropagation();return}
+   if(wide){e.stopPropagation();region();return}
+   if(!['in','out'].includes(button.dataset.zoom))return
+   e.stopPropagation()
+   manualZoom=Math.max(.35,Math.min(3,manualZoom*(button.dataset.zoom==='in'?.8:1.25)))
+   frameMap()
+ },true)
+ function clean(on){
+   body.classList.toggle('quiet-book',on)
+   if(active){
+     if(free)region()
+     const control=on?restore:quiet
+     control.focus({preventScroll:true})
+     if(on&&!playing&&!reduced.matches&&position<total)toggle()
+     frameMap()
+   }
+ }
+ quiet.onclick=()=>clean(true)
+ restore.onclick=()=>clean(false)
+ viewport.addEventListener('click',()=>{if(active&&body.classList.contains('quiet-book'))toggle()})
+ let speed=1
+ el('rateBook').onclick=()=>{
+   speed=speed===1?1.5:speed===1.5?2:speed===2?.5:1
+   el('rateBook').textContent=String(speed).replace('.',',')+'×'
+ }
+ const details=el('storyBook')
+ function describe(open){
+   details.setAttribute('aria-expanded',String(open))
+   el('pageNote').hidden=!open
+ }
+ details.onclick=()=>{
+   const open=el('pageNote').hidden
+   if(open)pause()
+   describe(open)
  }
  function jumpTo(i){
-   const from=last,origin=position/segment
    pause()
-   if(reduced.matches||i===from){move(i*segment);label();return}
-   // Direct navigation has no simulated travel time. Blend the scenery
-   // behind one stationary group and leave the new location paused.
-   jumpBlend={from,to:i,alpha:0,cover:1,manual:true,origin}
-   move(i*segment)
-   label()
-   const started=performance.now()
-   function change(now){
-     if(!active||!jumpBlend)return
-     const t=Math.max(0,Math.min(1,(now-started)/460))
-     jumpBlend.alpha=t*t*(3-2*t)
-     jumpBlend.cover=1-jumpBlend.alpha
-     if(t>=1)endBlend()
-     paint()
-     if(jumpBlend)jumpFrame=requestAnimationFrame(change)
-   }
-   jumpFrame=requestAnimationFrame(change)
- }
-
- function placeGroup(){
-   if(active&&!large&&last>=0)drawMapCompany(actors,camera,last,position/segment-last,local())
+   if(free)region()
+   move(i*segment);label()
  }
  function paint(){
    if(!active||last<0)return
-   const scene=position/segment
-   const blend=jumpBlend||passageBlend(scene,last,playing&&!reduced.matches)
-   veil.style.opacity=String(blend.cover)
+   const scene=currentScene()
+   const blend=passageBlend(scene,last,!reduced.matches)
    if(!terrainOnly&&paper.clientWidth&&paper.clientHeight)drawJourney(paper,scene,grids,blend,playing)
    placeGroup()
    time.value=Math.round(position)
@@ -2359,18 +2527,8 @@ function installCaravan({map,camera,areas,main,dlg,travel,currentStep,reset,noti
      lastRead=s
      const now=Math.floor(s/60)+':'+pad(s%60)
      el('clockBook').textContent=now+' / 1:36'
-     time.setAttribute('aria-valuetext',leaves[last][2]+' · '+now)
+     time.setAttribute('aria-valuetext',el('panoramaName').textContent+' · '+now)
    }
- }
- function region(){
-   if(!active||large||last<0||!main.clientHeight)return
-   const view=local()
-   selector.value=view.key
-   const aspect=main.clientWidth/main.clientHeight
-   // Leave enough land around the figures on both the full and inset maps.
-   const width=(view.landscape?118:72)*Math.max(.70,Math.min(1.9,aspect*.58))
-   map.flyTo(...project(...view.center),width,0)
-   placeGroup()
  }
  function label(){
    const text=playing?'Пауза':position===total?'Сначала':reduced.matches?'Кадр':position===0?'В путь':'Дальше'
@@ -2380,27 +2538,29 @@ function installCaravan({map,camera,areas,main,dlg,travel,currentStep,reset,noti
    play.querySelector('path').setAttribute('d',playing?'M4 3H8V17H4ZM12 3H16V17H12Z':'M5 3 16 10 5 17Z')
    el('prevBook').disabled=last===0
    el('nextBook').disabled=last===leaves.length-1
+   el('pauseClean').textContent=playing?'Ⅱ':'▶'
  }
  function move(next,initial=false){
    position=Math.min(total,Math.max(0,next))
    const i=Math.min(leaves.length-1,Math.floor(position/segment))
-   if(i!==last||initial){
+   const camp=i===4&&position>=segment*4.45
+   const event=camp?3:links[i]
+   if(i!==last||event!==story||initial){
+     story=event
      last=i
-     const [key,short,title,origin,mapName,note]=leaves[i]
-     el('panelNo').textContent=pad(i+1)+' / 08'
-     el('panoramaName').textContent=title
-     el('pageNote').textContent=note
-     el('originStory').textContent=origin
-     el('nameBook').textContent=mapName
-     read.hidden=links[i]===null
+     const [key,,title,origin,mapName,note]=leaves[i]
+     selector.value=key
+     el('panoramaName').textContent=camp?'Восточнее Вефиля':title
+     el('pageNote').textContent=camp?'Вефиль остаётся к западу, Гай к востоку. Аврам ставит шатёр, строит жертвенник и призывает имя Господа. Место стоянки показано условно.':note
+     el('originStory').textContent=camp?'Бытие 12:8':origin
+     read.hidden=event===null
      if(read.hidden&&document.activeElement===read)play.focus({preventScroll:true})
-     read.textContent='К событию '+(links[i]+1)+' →'
+     read.textContent='Событие '+(event+1)+' →'
      paper.setAttribute('aria-label','Художественная панорама. '+mapName+'. Люди идут рядом с вьючным животным. Точная дорога неизвестна.')
      for(const [k,btn] of [...views.children].entries())btn.setAttribute('aria-current',String(k===i))
      const btn=views.children[i]
-     views.scrollLeft=btn.offsetLeft-views.offsetLeft-views.clientWidth/2+btn.offsetWidth/2
+     views.scrollLeft=btn.offsetLeft-views.clientWidth/2+btn.offsetWidth/2
      lastRead=-1
-     region()
      label()
    }
    paint()
@@ -2408,7 +2568,6 @@ function installCaravan({map,camera,areas,main,dlg,travel,currentStep,reset,noti
  function pause(){
    playing=false
    cancelAnimationFrame(frame)
-   endBlend()
    label()
  }
  function tick(now){
@@ -2419,7 +2578,7 @@ function installCaravan({map,camera,areas,main,dlg,travel,currentStep,reset,noti
    const dt=Math.max(0,Math.min(160,now-lastTick))
    if(now-painted>=1000/60-1){
      lastTick=painted=now
-     move(position+dt/100)
+     move(position+dt*speed/100)
    }
    if(position>=total)pause()
    else frame=requestAnimationFrame(tick)
@@ -2427,13 +2586,15 @@ function installCaravan({map,camera,areas,main,dlg,travel,currentStep,reset,noti
  function toggle(){
    if(!active)return
    if(playing)return pause()
-   if(jumpBlend)endBlend()
+   if(free)region()
    if(reduced.matches){
+     describe(false)
      move(position>=total?0:position+segment/6)
      label()
      return
    }
    if(position>=total)move(0)
+   describe(false)
    playing=true;painted=lastTick=0;label()
    frame=requestAnimationFrame(tick)
  }
@@ -2449,23 +2610,14 @@ function installCaravan({map,camera,areas,main,dlg,travel,currentStep,reset,noti
    views.append(button)
  }
 
- function expand(v,land=false){
-   large=v
+ function expand(land){
    terrainOnly=land
    if(land)paper.prints=null
-   body.classList.toggle('zoom-book',v)
    body.classList.toggle('land-book',land)
-   for(const [id,pressed,open,close] of [
-     ['panorama',v,'Развернуть панораму','Показать карту'],
-     ['landBook',land,'Развернуть карту','Показать панораму']
-   ]){
-     const button=el(id)
-     button.setAttribute('aria-pressed',String(pressed))
-     button.title=pressed?close:open
-     button.setAttribute('aria-label',button.title)
-   }
-   if(active)reserveCaption()
-   if(!v&&active)region()
+   const button=el('landBook')
+   button.setAttribute('aria-pressed',String(land))
+   button.title=land?'Показать ленту':'Скрыть ленту'
+   button.setAttribute('aria-label',button.title)
    paint()
  }
  function show(target){
@@ -2477,21 +2629,21 @@ function installCaravan({map,camera,areas,main,dlg,travel,currentStep,reset,noti
    body.classList.add('book-open')
    window.scrollTo(0,0)
    updateArt()
-   reserveCaption()
-   const start=previous===3?5:links.indexOf(previous)
+   describe(false)
+   region()
+   const start=previous===3?4.45:links.indexOf(previous)
    move(start<0?position:start*segment,true)
    play.focus({preventScroll:true})
  }
  function leave(visit=false){
    if(!active)return
    pause()
-   active=false;expand(false)
+   active=false;clean(false);expand(false)
    body.classList.remove('book-open')
    window.scrollTo(0,0)
    paper.prints=null
-   caption.style.minHeight=''
-   actors.width=paper.width=1
-   const stop=visit?links[last]:previous
+   el('routeInk').width=actors.width=paper.width=1
+   const stop=visit?story:previous
    if(stop!=null&&stop>=0){
      travel(stop)
      el('jump').focus({preventScroll:true})
@@ -2544,22 +2696,22 @@ function installCaravan({map,camera,areas,main,dlg,travel,currentStep,reset,noti
  for(const target of entries)target.onclick=()=>start(target)
  el('prevBook').onclick=()=>select(last-1)
  el('nextBook').onclick=()=>select(last+1)
- el('panorama').onclick=()=>expand(!large)
- el('landBook').onclick=()=>expand(false,!terrainOnly)
+ el('pauseClean').onclick=toggle
+ el('landBook').onclick=()=>expand(!terrainOnly)
  play.onclick=paper.onclick=toggle
- time.oninput=()=>{pause();move(+time.value);label()}
+ time.oninput=()=>{pause();if(free)region();move(+time.value);label()}
  time.onpointerdown=pause
  el('aboutBook').onclick=()=>{pause();el('bookDialog').showModal()}
  el('closeAbout').onclick=()=>el('bookDialog').close()
  document.addEventListener('keydown',e=>{
    if(!active||e.altKey||e.metaKey||e.ctrlKey||document.querySelector('dialog[open]'))return
-   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(large||terrainOnly)expand(false);else leave();return}
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(body.classList.contains('quiet-book'))clean(false);else if(!el('pageNote').hidden)describe(false);else if(wide||free)region();else if(terrainOnly)expand(false);else leave();return}
    if(e.target===time)return
    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
      e.preventDefault();e.stopPropagation();select(last+(e.key==='ArrowLeft'?-1:1))
      if(views.contains(e.target))views.children[last].focus({preventScroll:true})
    }
-   if(e.code==='Space'&&!e.target.closest('button,select,input')){
+   if(e.code==='Space'&&(body.classList.contains('quiet-book')||!e.target.closest('button,select,input'))){
      e.preventDefault();e.stopPropagation();toggle()
    }
  },true)
@@ -2568,8 +2720,8 @@ function installCaravan({map,camera,areas,main,dlg,travel,currentStep,reset,noti
  window.addEventListener('pagehide',()=>{if(active)pause()})
  window.addEventListener('beforeprint',()=>{if(active)pause()})
  new ResizeObserver(paint).observe(paper)
- new ResizeObserver(region).observe(main)
- new MutationObserver(placeGroup).observe(camera,{attributes:true,attributeFilter:['viewBox']})
+ new ResizeObserver(frameMap).observe(main)
+ new MutationObserver(()=>{if(active&&free)placeGroup()}).observe(camera,{attributes:true,attributeFilter:['viewBox']})
 }
 
 })();

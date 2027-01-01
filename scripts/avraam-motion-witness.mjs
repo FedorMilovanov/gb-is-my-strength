@@ -36,7 +36,7 @@ for(let n=0;n<=96*fps;n++){
     const world=beat*passage+f.x*size
     if(duty===.645&&down)grounded++
     if(duty===.61)support.set(size,(support.get(size)||0)+Number(down))
-    if(n===0||n===96*fps)assert(Math.abs(f.y)<1e-8,'airborne at rest')
+    if([0,2,4,4.45,5,8].includes(beat))assert(Math.abs(f.y)<1e-8,'airborne at rest')
     if(n){
       worstChange=Math.max(worstChange,Math.abs(world-prev[k].world))
       if(down&&prev[k].down){
@@ -57,11 +57,33 @@ for(let i=1;i<8;i++){
   const left=passageBlend(i-1e-7,i-1,true),right=passageBlend(i,i,true)
   assert.equal(left.from,right.from)
   assert.equal(left.to,right.to)
-  assert.equal(right.cover,1)
+  assert.equal(right.alpha,.5)
   assert(Math.abs(left.alpha-right.alpha)<.00001)
-  assert.equal(passageBlend(i,i,false).cover,0)
+  assert.equal(passageBlend(i,i,false).alpha,0)
 }
 console.log(JSON.stringify({fps,frames:96*fps+1,checks,maxDrift,minHooves,worstChange}))
+// Position and bearing come from one illustrative course. Check both sides
+// of every join, the three atlas anchors and the intentional rest intervals.
+const projectStart=source.indexOf('function project(')
+const projection=source.slice(projectStart,source.indexOf('async function loadPlate',projectStart))
+const {journeyPath,storyBeat}=runInNewContext(projection+source.slice(begin,end)+';({journeyPath,storyBeat})')
+const {published}=await import('./avraam-edition-source.mjs')
+const journey=journeyPath(published.places)
+for(const [time,id] of [[0,'ur'],[2,'harran'],[4,'shechem']]){
+  const pin=published.places.find(p=>p.id===id)
+  const {x,y}=journey.at(time)
+  assert(Math.hypot(pin.x-x,pin.y-y)<.00001)
+}
+let previous=0
+for(let n=0;n<=9600;n++){
+  const point=journey.at(storyBeat(n/1200))
+  assert(point.d>=previous&&point.d-previous<1.1,'jump in travel position '+n)
+  assert([point.x,point.y,point.width].every(Number.isFinite))
+  previous=point.d
+}
+assert.equal(previous,journey.length)
+for(const t of [2,4,4.45,5])assert.equal(storyBeat(t+.06),t)
+assert.doesNotMatch(source,/const town=W|stepped silhouette|caravanPassage/)
 if(process.argv.includes('--contacts-only'))process.exit(0)
 
 const file=process.env.AVRAAM_OFFLINE
@@ -85,10 +107,10 @@ try{
   const snap=()=>page.evaluate(()=>{
     const paper=document.getElementById('caravanFrame')
     const clock=document.getElementById('bookTime')
-    const cover=document.getElementById('caravanPassage')
+    const box=document.querySelector('#stage .me-canvas svg').viewBox.baseVal
     const label=document.querySelector('#ruler output').getBoundingClientRect()
     const zoom=document.querySelector('#stage .me-zoom').getBoundingClientRect()
-    return {count:paper.prints.frames.size,opacity:+getComputedStyle(cover).opacity,
+    return {count:paper.prints.frames.size,center:[box.x+box.width/2,box.y+box.height/2],
       overlap:label.right>zoom.left&&label.bottom>zoom.top&&label.top<zoom.bottom,
       h:paper.height,time:+clock.value,view:[...document.querySelectorAll('#viewsBook button')].findIndex(x=>x.getAttribute('aria-current')==='true')}
   })
@@ -104,7 +126,7 @@ try{
       await page.waitForTimeout(80)
       const m=await snap()
       heights.add(m.h)
-      assert(!m.overlap&&m.opacity===0&&m.view===i&&m.count===1,JSON.stringify([width,i,m]))
+      assert(!m.overlap&&m.center.every(Number.isFinite)&&m.view===i&&m.count===1,JSON.stringify([width,i,m]))
     }
     assert.equal(heights.size,1,'Caption changed the drawing area: '+width)
     console.log(width,'stable captions, ruler and 8 direct seeks')
@@ -112,13 +134,16 @@ try{
   await page.setViewportSize({width:1024,height:768})
   await page.waitForTimeout(300)
   for(let i=1;i<8;i++){
-    // Start shortly before the splice. Observe the actual clock and map cover.
+    // No cut or veil on the map when the strip blends.
     await page.evaluate(i=>{
       const clock=document.getElementById('bookTime'),button=document.getElementById('playBook')
       clock.value=i*120-12;clock.dispatchEvent(new Event('input'))
-      window.witness={peak:0,cache:0}
+      window.witness={peak:0,cache:0,previous:null}
       const watch=()=>{
-        witness.peak=Math.max(witness.peak,+document.getElementById('caravanPassage').style.opacity)
+        const v=document.querySelector('#stage .me-canvas svg').viewBox.baseVal
+        const center=[v.x+v.width/2,v.y+v.height/2]
+        if(witness.previous)witness.peak=Math.max(witness.peak,Math.hypot(center[0]-witness.previous[0],center[1]-witness.previous[1])/v.width)
+        witness.previous=center
         witness.cache=Math.max(witness.cache,document.getElementById('caravanFrame').prints.frames.size)
         if(+clock.value>=i*120+11){button.click();witness.done=true}
         else requestAnimationFrame(watch)
@@ -128,14 +153,13 @@ try{
     await page.waitForFunction(()=>window.witness.done)
     const {peak,cache}=await page.evaluate(()=>window.witness)
     const m=await snap()
-    assert(peak>.45&&cache===2&&m.opacity===0&&m.view===i,JSON.stringify([i,peak,cache,m]))
+    assert(peak<.13&&cache===2&&m.view===i,JSON.stringify([i,peak,cache,m]))
     console.log('Playing',i,'→',i+1,'peak',peak.toFixed(2),'cached',cache)
   }
   for(let i=6;i>=0;i--){
     await page.click('#prevBook')
-    await page.waitForFunction(()=>document.getElementById('caravanPassage').style.opacity==='0')
     const m=await snap()
-    assert(m.view===i&&m.time===120*i&&m.count===1)
+    assert(m.view===i&&m.time===120*i&&m.count===(i?2:1))
   }
   await page.evaluate(()=>{
     const jump=document.getElementById('nextBook')
@@ -145,7 +169,7 @@ try{
   })
   await page.waitForTimeout(650)
   const m=await snap()
-  assert(m.time===739&&m.opacity===0&&m.count===1)
+  assert(m.time===739&&m.count===1)
   // Simulate one stalled requestAnimationFrame without blocking the CPU.
   await page.clock.install()
   await page.evaluate(()=>document.getElementById('playBook').click())

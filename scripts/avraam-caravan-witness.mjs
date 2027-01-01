@@ -52,7 +52,7 @@ try{
       const x=(i>>2)%w,y=Math.floor((i>>2)/w)
       x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);count++
     }
-    const ids=['leaveBook','landBook','panorama','prevBook','nextBook','playBook','aboutBook','centerBook','dayBook','readBook']
+    const ids=['leaveBook','landBook','wholeBook','quietBook','storyBook','rateBook','prevBook','nextBook','playBook','aboutBook','centerBook','dayBook','readBook']
     const bad=ids.filter(id=>{
       const el=document.getElementById(id)
       if(!el.getClientRects().length)return false
@@ -60,7 +60,10 @@ try{
       return r.width<43.95||r.height<43.95||r.left<-.1||r.right>innerWidth+.1||r.bottom>innerHeight+1||
         !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
     })
-    return {key:document.getElementById('area').value,w,h,x0,x1,y0,y1,count,bad,
+    const v=document.querySelector('#stage .me-canvas svg').viewBox.baseVal
+    const ink=document.getElementById('routeInk')
+    const strip=document.getElementById('windowView').offsetHeight
+    return {key:document.getElementById('area').value,strip,ink:ink.width,world:[v.x+v.width*(x0+x1)/(2*w),v.y+v.height*(y0+y1)/(2*h)],w,h,x0,x1,y0,y1,count,bad,
       excess:Math.max(document.body.scrollWidth-innerWidth,document.body.scrollHeight-innerHeight),
       engines:document.querySelectorAll('.me-map').length,
       points:document.querySelectorAll('#me-waypoints path,#me-waypoints polyline').length}
@@ -75,10 +78,10 @@ try{
       await at(k*120+114)
       const b=await metrics()
       for(const m of [a,b]){
-        if(m.key!==keys[k]||m.bad.length||m.excess>1||m.engines!==1||m.points||m.count<55||
+        if(m.key!==keys[k]||m.bad.length||m.excess>1||m.ink!==m.w||m.strip>height*.135||m.h<height*.54||m.engines!==1||m.points||m.count<55||
           m.x0<=0||m.y0<=0||m.x1>=m.w-1||m.y1>=m.h-1)bad.push([width,k,m])
       }
-      if(!(a.x0>b.x0&&a.x1>b.x1))bad.push([width,k,'stalled'])
+      if(Math.hypot(a.world[0]-b.world[0],a.world[1]-b.world[1])<10)bad.push([width,k,'stalled'])
       if([0,3,4,7].includes(k)&&[1440,390,320,568].includes(width)){
         await at(k*120+60)
         await p.waitForTimeout(600)
@@ -88,7 +91,7 @@ try{
     console.log(width,height,'8 views, start/end checked. Issues so far',bad.length)
   }
   if(bad.length)console.error(JSON.stringify(bad))
-  await at(540)
+  await at(505)
   await p.click('#dayBook')
   await p.waitForSelector('body[data-art=F]')
   await p.click('#landBook')
@@ -104,8 +107,26 @@ try{
   await p.waitForTimeout(200)
   assert.equal((await metrics()).x0,before.x0)
   await p.keyboard.press('Escape')
-  await p.click('#panorama')
-  await p.waitForSelector('body.zoom-book')
+  await p.click('#wholeBook')
+  await p.waitForSelector('#wholeBook[aria-pressed=true]')
+  const overview=await metrics()
+  assert(overview.count<before.count&&overview.count>50)
+  await p.click('#centerBook')
+  await p.click('#quietBook')
+  await p.waitForSelector('body.quiet-book')
+  assert.equal(await p.inputValue('#bookTime'),'505')
+  await p.click('#restoreBook')
+  await at(540)
+  assert.match(await p.innerText('#readBook'),/4/)
+  await p.click('#readBook')
+  await p.waitForSelector('#stage[data-travel=bethel]')
+  await p.click('#sequence')
+  await p.click('#fromSteps')
+  await opened()
+  assert.equal(await p.inputValue('#bookTime'),'534')
+  await at(505)
+  await p.click('#storyBook')
+  await p.waitForSelector('#pageNote:visible')
   await p.keyboard.press('Escape')
   await p.click('#aboutBook')
   await p.waitForSelector('#bookDialog[open]')
@@ -113,7 +134,7 @@ try{
   await p.waitForSelector('#bookDialog',{state:'hidden'})
   await p.click('#playBook')
   await p.waitForTimeout(250)
-  assert.equal(await p.inputValue('#bookTime'),'560')
+  assert.equal(await p.inputValue('#bookTime'),'525')
   await p.click('#readBook')
   await p.waitForSelector('#stage[data-travel=shechem]')
   await p.click('#jump')

@@ -122,16 +122,17 @@ import MapRuntimeFallback from '@/components/karty/_shared/MapRuntimeFallback.as
 <!-- Atlas release · #759 -->
 <link rel="stylesheet" href="/karty/avraam/atlas-w13/atlas-235a2d7135c1124d.css" />
 <style is:inline>
-#expedition,#windowView,#legendBook,#whereBook,#rollBook,#viewsBook{display:none}
+#expedition,#windowView,#legendBook,#whereBook,#rollBook,#viewsBook,#cleanTools,#caravanLayer{display:none}
 @media screen {
 body.book-open{
   --night:#0e1c25;--vellum:#f9ecd4;--brass:#eabc75;--muted:#aec1c2;--line:#31404a;
-  display:grid;grid-template-columns: minmax(0,2.1fr) minmax(300px,1fr);
-  grid-template-rows: 76px minmax(270px,1fr) auto 76px 70px;
-  grid-template-areas:"head head" "art land" "caption where" "run run" "nav nav";
+  --strip:clamp(72px,11dvh,120px);--head:66px;--nav:52px;--run:62px;--pad:clamp(12px,2.4vw,36px);
+  display:grid;grid-template-columns:100%;
+  grid-template-areas:"head" "land" "art" "run" "nav";
+  grid-template-rows:var(--head) minmax(0,1fr) var(--strip) var(--run) var(--nav);
   font:16px/1.35 pt-sans,Arial,sans-serif;
   background:var(--night);color:var(--vellum);
-  margin:0;height:100dvh;overflow-y:auto;overflow-x:hidden
+  margin:0;height:100dvh;overflow:hidden
 }
 body.book-open #atlasNav,body.book-open #rail,body.book-open #journey,body.book-open #compare,body.book-open .map-document>footer{display:none}
 body.book-open #stage{grid-area:land;position:relative;min-width:0;min-height:0;border-left:1px solid #b18957;overflow:hidden}
@@ -150,27 +151,8 @@ body.book-open :is(#expedition button,#windowView,#whereBook,#rollBook,#viewsBoo
 body.book-open #expedition{grid-area:head;justify-content:space-between;padding:0 clamp(17px,3vw,60px);border-bottom:1px solid #866e49}
 #expedition .brand{display:flex;align-items:center;gap:13px;font:600 28px/1.07 alegreya,Georgia,serif}
 #expedition .brand svg{height:45px;width:45px}
-#expedition .brand span,.folio-title,#originStory,.insignia{font:600 12px/1.4 pt-sans,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
-#expedition .brand span{display:block;font-size:10px;letter-spacing:.24em}
-.folio-title{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.26em;color:#d4be9e}
-.folio-title i{font-style:normal;color:var(--brass);margin:0 12px}
-body.book-open #expedition #leaveBook{font-size:16px;border:1px solid #948063;color:#f5d399;border-radius:5px;padding:0 15px}
 body.book-open #windowView{grid-area:art;display:block;position:relative;min-height:0;min-width:0;overflow:hidden;background:#1f3038}
 #caravanFrame{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
-.insignia{position:absolute;inset:22px auto auto 4.5%;display:flex;align-items:center;gap:11px;color:#fff4d8;pointer-events:none;text-shadow:0 1px 5px #0e1c25}
-.insignia b{width:35px;height:1px;background:#d6af72}
-#windowView #panorama{position:absolute;right:14px;top:11px;border-radius:4px;background:#0a1c2659;color:#fff2d6}
-#windowView #panorama[aria-pressed=true]{background:#10232bad}
-body.book-open #legendBook{grid-area:caption;justify-content:flex-start;gap:clamp(20px,3vw,52px);padding:clamp(19px,3.8vh,44px) 4.5%;border-top:1px solid #65553d}
-#legendBook>div{flex:0 0 36%;min-width:0}
-#originStory{font-size:clamp(10px,1vw,13px);letter-spacing:.135em}
-#legendBook h2{font:500 clamp(31px,3.25vw,62px)/1.03 alegreya,Georgia,serif;color:#fff0d4;margin:8px 0 0}
-#legendBook p{margin:0;color:#e4e6df;font:400 clamp(18px,1.42vw,24px)/1.37 alegreya,Georgia,serif;max-width:39em}
-body.book-open #whereBook{grid-area:where;border-left:1px solid var(--line);border-top:1px solid #65553d;justify-content:center;align-items:stretch;flex-direction:column;gap:6px;padding:15px 7%;background:#13232d}
-#whereBook>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#whereBook #centerBook{padding:0;text-align:left;color:#f7d396;font:600 18px/1.08 alegreya,Georgia,serif}
-#whereBook #dayBook{font-size:14px;border:1px solid #52616a;border-radius:5px;flex-shrink:0;min-width:60px}
-#whereBook>span{display:block;font-size:12px;color:#b1c3c6}
 body.book-open #rollBook{grid-area:run;gap:16px;padding:0 2.5%;border-top:1px solid var(--line);background:#101f29}
 .running{display:flex;gap:4px;align-items:center}
 #rollBook #playBook{background:#efc380;color:#162229;border-radius:40px;padding:0 17px;font-weight:600;min-width:120px;gap:6px}
@@ -188,121 +170,10 @@ body.book-open #rollBook{grid-area:run;gap:16px;padding:0 2.5%;border-top:1px so
 #viewsBook button{position:relative;flex:1;color:#b7c8cb;white-space:nowrap;min-height:100%;gap:8px;font-size:clamp(13px,1.15vw,18px)}
 #viewsBook button i{font-style:normal;font-size:12px;color:#be9e74;font-variant-numeric:tabular-nums}
 #viewsBook button[aria-current=true]{background:#1d2b33;color:#ffe1a4;box-shadow:inset 0 3px #edc181}
-body.book-open.zoom-book{grid-template-columns:100%;grid-template-areas:"head" "art" "caption" "run" "nav"}
-body.book-open.zoom-book :is(#stage,#whereBook){display:none}
-body.book-open.zoom-book #legendBook{justify-content:center}
-body.book-open.zoom-book #legendBook>div{flex:0 0 26%}
 body.book-open #bookDialog{max-width:min(91vw,640px);background:#f8f1df;color:#1a2934;font:18px/1.4 alegreya;padding:24px;max-height:88dvh}
 #bookDialog button{float:right;font:16px pt-sans}
 #bookDialog h2{margin:4px 0 12px}
 #bookDialog::backdrop{background:#081217b8}
-@media(max-width:1050px){
-  body.book-open{grid-template-columns:minmax(0,1.85fr) minmax(264px,1fr);grid-template-rows:65px minmax(245px,1fr) auto 63px 58px}
-  body.book-open #legendBook{display:block;padding:18px 5%}
-  #legendBook h2{font-size:30px;margin:2px 0 6px}
-  #legendBook p{font-size:17px;max-width:100%}
-  #whereBook #centerBook{font-size:16px;gap:6px}
-  #viewsBook button{min-width:max-content;flex:1 0 auto;padding:0 11px}
-}
-@media(max-width:740px) and (orientation:portrait){
-  body.book-open{grid-template-columns:100%;grid-template-areas:"head" "art" "caption" "land" "where" "run" "nav";grid-template-rows:59px clamp(146px,49vw,32dvh) auto minmax(120px,1fr) auto 56px 49px}
-  body.book-open #expedition{padding:0 13px}
-  #expedition .brand{font-size:22px;gap:7px}
-  #expedition .brand svg{width:34px;height:34px}
-  #expedition .brand span{font-size:8px}
-  .folio-title{display:none}
-  body.book-open #expedition #leaveBook{font-size:14px;gap:6px;padding:0 10px}
-  .insignia{top:12px;font-size:10px}
-  #windowView #panorama{top:2px;right:4px}
-  body.book-open #legendBook{padding:11px 5% 13px}
-  #legendBook h2{font-size:28px;line-height:1.05;margin:3px 0 6px}
-  #legendBook p{font-size:16px;line-height:1.22}
-  #originStory{font-size:10px}
-  body.book-open #whereBook{padding:0 4% 5px;gap:0;border:0}
-  #whereBook #centerBook{font-size:16px}
-  #whereBook>span{font-size:10px}
-  #whereBook #dayBook{border:none}
-  body.book-open #stage{border:0}
-  body.book-open #stage .me-zoom{right:7px;bottom:7px;flex-direction:row}
-  body.book-open #rollBook{padding:0 5px;gap:5px}
-  #rollBook #playBook{min-width:44px;padding:0;gap:0}
-  #playBook span{display:none}
-  .running{gap:0}
-  #rollBook #clockBook{font-size:12px}
-  body.book-open.zoom-book{grid-template-areas:"head" "art" "caption" "run" "nav";grid-template-rows:59px minmax(220px,1fr) auto 56px 49px}
-}
-@media(max-height:650px) and (orientation:landscape){
- body.book-open,body.book-open.zoom-book{grid-template-rows:48px minmax(149px,1fr) auto 48px 45px}
- body.book-open{grid-template-columns:minmax(0,2fr) minmax(216px,1fr)}
- body.book-open.zoom-book{grid-template-columns:100%}
- body.book-open #expedition{padding:0 12px}
- #expedition .brand{font-size:22px}
- #expedition .brand span,.folio-title{display:none}
- #expedition .brand svg{width:31px;height:31px}
- body.book-open #legendBook{padding:6px 12px;display:block}
- #legendBook #originStory,#legendBook #panoramaName{display:inline;font-size:14px;margin:0 9px 0 0}
- #legendBook p{font-size:15px;line-height:1.12}
- body.book-open #whereBook{padding:4px 8px;gap:0}
- #whereBook #centerBook{font-size:14px}
- #whereBook>span{font-size:10px}
- #whereBook #dayBook{font-size:12px;border:0}
- .insignia{top:12px;font-size:9px}
- #windowView #panorama{top:2px;right:4px}
-}
-}
-
-@media screen {
-body.book-open #stage>#ruler{bottom:11px;left:12px;max-width:calc(100% - 85px);font:13px pt-sans,Arial}
-body.book-open #stage>#ruler output{flex:none}
-body.book-open #stage>#ruler i{flex:none}
-body.book-open #viewsBook{align-items:stretch}
-body.book-open #viewsBook button{min-height:44px}
-body.book-open #whereBook>span{font-size:12px}
-body.book-open #stage .me-zoom button.me-zoom-btn{color:#ffedc9;background:#10202ddd;font:22px pt-sans}
-@media(max-height:716px) and (orientation:portrait){
-  body.book-open{grid-template-rows:49px clamp(115px,23dvh,155px) auto minmax(88px,1fr) 44px 48px 45px}
-  body.book-open #whereBook{padding:0 12px}
-  body.book-open #whereBook>span{display:none}
-  body.book-open #legendBook{padding:6px 12px 8px}
-  #legendBook h2{font-size:24px;margin:2px 0 4px}
-  #legendBook p{font-size:15px;line-height:1.15}
-  body.book-open #stage .me-zoom{bottom:6px}
-}
-@media(max-width:740px) and (orientation:portrait){
- body.book-open.zoom-book{grid-template-rows:59px minmax(210px,1fr) auto 56px 49px}
- body.book-open.zoom-book #windowView {display:grid;align-items:center}
- body.book-open.zoom-book #caravanFrame{position:relative;max-height:76vw}
- body.book-open #whereBook>span{font-size:10px}
- body.book-open #stage>#ruler{bottom:11px;left:6px;font-size:11px}
-}
-@media(max-height:370px) and (orientation:landscape){
- body.book-open{grid-template-rows:44px minmax(96px,1fr) auto 44px 44px}
- body.book-open #legendBook{padding:3px 10px}
- #legendBook p{font-size:13px}
- #legendBook #panoramaName{font-size:14px}
- body.book-open #whereBook>span{display:none}
- body.book-open #stage>#ruler{font-size:10px;left:4px;bottom:5px}
-}
-}
-@media screen{
- body.book-open #stage>#ruler{transform:none}
- body.book-open #stage .me-zoom{box-shadow:none}
- body.book-open #stage .me-zoom button:focus-visible{outline:2px solid #ffc96e}
- body.book-open #windowView:not(:hover) #panorama{background:#10232b6b}
- body.book-open #panorama svg{pointer-events:none}
- body.book-open #legendBook>div{overflow-wrap:break-word}
-}
-@media screen and (max-width:740px) and (orientation:portrait){
- body.book-open #legendBook p{font-size:clamp(15px,4.2vw,18px)}
-}
-@media screen and (orientation:landscape) and (max-height:380px){
- body.book-open #stage .me-zoom{bottom:4px;right:4px;flex-direction:column}
- body.book-open #stage>#ruler{font-size:10px;padding:2px 3px}
- body.book-open #whereBook #dayBook{padding:0 4px;min-width:44px}
- body.book-open #rollBook #playBook{min-width:93px;padding:0 9px}
-}
-#caravanLayer {display:none}
-@media screen {
   #rail #enterBook,dialog #fromSteps{
     display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;
     background:#203943;color:#ffe1a3;font:600 16px/1.1 pt-sans,Arial,sans-serif;
@@ -314,78 +185,90 @@ body.book-open #stage .me-zoom button.me-zoom-btn{color:#ffedc9;background:#1020
   }
   #rail #enterBook:hover,dialog #fromSteps:hover{background:#34515b}
   #bookProblem:empty{display:none}
-  body.book-open .map-search-rail,body.book-open #stage .me-stories{display:none}
-  body.book-open #caravanLayer{display:block;position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
-  #terrainActors{display:block;filter:drop-shadow(0 0 1px #fff0c8) drop-shadow(0 1px 1.4px #ffe2ac) drop-shadow(0 3px 4px #081626);position:absolute;inset:0;width:100%;height:100%}
-  #caravanLayer span{
-    position:absolute;top:12px;left:12px;background:#0b1c28d9;border:1px solid #dcbf8545;
-    color:#ffdda0;font:14px/1.2 pt-sans,Arial,sans-serif;border-radius:4px;padding:6px 9px
-  }
-  #caravanLayer #landBook{
-    position:absolute;right:9px;top:8px;display:grid;place-items:center;
-    width:44px;height:44px;padding:0;pointer-events:auto;
-    color:#ffedc9;background:#10202ddd;border:1px solid #ffecbf57;border-radius:50%
-  }
-  #landBook svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75}
-  #landBook[aria-pressed=true] svg,#panorama[aria-pressed=true] svg{transform:rotate(180deg)}
-  body.book-open.land-book #windowView {display:none}
-  body.book-open.land-book #stage {grid-column:1/-1;border-left:0}
-  body.book-open #legendBook #readBook{
-    display:flex;gap:5px;align-items:center;justify-content:center;
-    color:#f4cf90;border:0;border-bottom:1px solid #edc1816b;border-radius:0;
-    background:none;font:600 15px/1.16 pt-sans,Arial,sans-serif;padding:0;min-height:44px
-  }
-  body.book-open #legendBook #readBook[hidden]{display:none}
-  #legendBook>div{position:relative}
-  @media(min-width:1051px) and (min-height:651px) {
-    body.book-open #legendBook{padding-block:14px}
-    #legendBook>div{min-height:112px}
-  }
-  @media(max-width:1050px),(max-height:650px) {
-    body.book-open #legendBook #readBook{position:absolute;right:0;top:-5px;font-size:13px;border:0}
-    #legendBook #panoramaName{padding-right:86px}
-  }
-  @media(max-width:740px) and (orientation:portrait){
-    body.book-open.land-book{grid-template-areas:"head" "land" "caption" "where" "run" "nav";grid-template-rows:55px minmax(160px,1fr) auto auto 56px 49px}
-    body.book-open #legendBook #readBook{top:-3px}
-    #caravanLayer span{top:7px;left:7px;font-size:12px;padding:4px 7px}
-  }
-  @media(max-height:650px) and (orientation:landscape) {
-    body.book-open #legendBook #readBook{top:-6px}
-    #legendBook>div{min-height:24px;padding-right:82px}
-    #legendBook #panoramaName{padding:0}
-    #caravanLayer span{top:5px;left:6px;font-size:12px;padding:3px 6px}
-  }
-  @media(max-height:470px), (max-width:740px) and (max-height:715px) {
-    #caravanLayer #landBook{left:5px;right:auto;top:3px}
-    #caravanLayer span{left:54px;font-size:11px;padding:4px;max-width:calc(100% - 115px)}
-    body.book-open #stage .me-zoom{bottom:2px;right:6px}
-  }
+body.book-open .map-search-rail,body.book-open #stage .me-stories{display:none}
+body.book-open #stage{border:0}
+body.book-open #caravanLayer{display:block;position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+#terrainActors,#routeInk{position:absolute;inset:0;width:100%;height:100%;display:block}
+body.book-open #expedition{gap:7px;padding:0 var(--pad)}
+#expedition .brand{margin-right:auto;white-space:nowrap}
+#expedition .brand span{display:block;font:600 10px/1.4 pt-sans;letter-spacing:.24em;text-transform:uppercase;color:var(--brass)}
+body.book-open #expedition button,body.book-open #rollBook #rateBook{border:1px solid #edc78d4d;border-radius:6px;gap:7px;white-space:nowrap}
+body.book-open #expedition #leaveBook{padding:0 12px;color:#ffe1a3}
+body.book-open #expedition #dayBook{min-width:60px}
+body.book-open #rollBook #rateBook{font-weight:bold;color:#f8cf8e}
+body.book-open #windowView {border-block:1px solid #d5ab6359}
+body.book-open #viewsBook {align-items:stretch;scrollbar-width:none;position:relative}
+body.book-open #viewsBook button{flex:1 0 auto;font-size:clamp(14px,1.14vw,17px)}
+body.book-open #legendBook,body.book-open #whereBook{position:relative;grid-area:land;align-self:start;z-index:5;pointer-events:auto}
+body.book-open #legendBook{justify-self:start;display:grid;grid-template-columns:1fr auto;margin:16px 0 0 var(--pad);background:#0d202bf2;border:1px solid #eac68560;border-radius:9px;max-width:min(408px,100% - var(--pad) * 2 - 60px);box-shadow:0 3px 14px #15191433}
+body.book-open #legendBook button{min-width:44px;min-height:44px}
+body.book-open #legendBook #storyBook{padding:10px 12px;line-height:1.15;text-align:left;justify-content:space-between;font:600 23px/1.12 alegreya,Georgia,serif}
+#storyBook svg{flex:none;width:14px;height:14px;stroke:#ebc27d;fill:none;stroke-width:1.6}
+#storyBook[aria-expanded=true] svg{transform:rotate(180deg)}
+#originStory,#panoramaName{display:block}
+#originStory{font:13px/1.35 pt-sans,Arial,sans-serif;color:#f1ce91}
+body.book-open #legendBook #readBook{align-self:center;gap:0;white-space:nowrap;font-size:14px;color:#ffdd9b;border-left:1px solid #d9b6774d}
+body.book-open #readBook[hidden]{display:none}
+#legendBook p{grid-column:1/-1;margin:0;padding:4px 14px 14px;font:18px/1.3 alegreya,Georgia,serif;max-height:34dvh;overflow:auto}
+body.book-open #whereBook{justify-self:end;flex-direction:column;margin:16px var(--pad) 0 0;background:#0d202bea;border:1px solid #ecd59844;border-radius:8px;overflow:hidden}
+body.book-open #whereBook button{padding:0}
+#whereBook button+button{border-top:1px solid #d9b6774d}
+body.book-open #whereBook button[aria-pressed=true]{color:#ffcb78;background:#32505a}
+body.book-open #stage .me-zoom{bottom:12px;right:var(--pad);z-index:5}
+body.book-open #stage .me-zoom button.me-zoom-btn{font:22px pt-sans;color:#ffedc9;background:#10202ddd}
+body.book-open #stage>#ruler{transform:none;left:var(--pad);bottom:14px;max-width:calc(100% - 88px);font:13px pt-sans,Arial}
+#conditional{position:absolute;left:var(--pad);bottom:51px;color:#fff4d8;background:#10222ce0;border-radius:5px;font:13px/1.25 pt-sans;padding:5px 9px}
+#conditional:before{content:'';display:inline-block;width:21px;border-top:2px dashed #ffe2ac;vertical-align:middle;margin-right:6px}
+body.book-open.land-book{--strip:0px}
+body.book-open.land-book #windowView,body.book-open #cleanTools{display:none}
+body.book-open.quiet-book{--head:0px;--run:0px;--nav:0px}
+body.quiet-book :is(#expedition,#legendBook,#whereBook,#rollBook,#viewsBook),body.quiet-book #stage :is(.me-zoom,#ruler){display:none}
+body.quiet-book #cleanTools{display:flex;grid-area:land;align-self:start;justify-self:end;margin:10px;z-index:6;border-radius:6px;background:#10222cbd}
+body.quiet-book #cleanTools button{border:0;background:transparent;color:var(--vellum);font:18px pt-sans;width:44px;height:44px;display:grid;place-items:center}
+#cleanTools svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6}
+body.quiet-book #conditional{bottom:9px;opacity:.8}
+@media(max-width:820px),(max-height:530px){
+ body.book-open{--strip:clamp(55px,8.5dvh,87px);--head:55px;--run:54px;--nav:46px;--pad:10px}
+ #expedition .brand{font-size:22px;gap:6px}
+ #expedition .brand svg{height:30px;width:30px}
+ #expedition .brand span{font-size:8px}
+ body.book-open #expedition{gap:4px}
+ body.book-open #expedition button,body.book-open #expedition #leaveBook{padding:0 6px;font-size:14px}
+ #quietBook span,#leaveBook svg,#playBook span{display:none}
+ body.book-open #legendBook,body.book-open #whereBook{margin-top:9px}
+ body.book-open #legendBook #storyBook{font-size:18px;padding:7px 8px;gap:4px}
+ body.book-open #legendBook #readBook{font-size:12px;padding:0 6px}
+ #originStory{font-size:11px}
+ #legendBook p{font-size:16px}
+ body.book-open #rollBook{gap:4px;padding:0 6px}
+ #rollBook #playBook{min-width:44px;padding:0;gap:0}
+ body.book-open #viewsBook button{font-size:14px;gap:5px}
+ #conditional{font-size:11px;bottom:44px}
+ body.book-open #stage>#ruler{font-size:11px;bottom:9px}
 }
-
-@media screen and (max-width:740px) and (orientation:portrait){
-  body.book-open #legendBook #panoramaName {font-size:clamp(21px,6.6vw,27px)}
+@media(max-width:560px){
+ #clockBook{display:none}
+ body.book-open #expedition #dayBook{min-width:47px}
+ .running{gap:0}
+ body.book-open #rollBook #rateBook{width:44px;font-size:14px;padding:0}
 }
-@media screen and (max-height:470px) and (orientation:landscape) {
-  #caravanLayer span{font-size:10px;max-width:calc(100% - 65px);white-space:nowrap;left:auto;right:5px;top:3px}
-  #caravanLayer #landBook{left:3px;top:3px}
-  body.book-open #stage .me-zoom{flex-direction:row;bottom:2px;right:2px;gap:0}
-  body.book-open #stage>#ruler{left:3px;bottom:6px;max-width:calc(100% - 99px)}
-
+@media(max-width:374px){
+ #expedition .brand svg{display:none}
+ #expedition .brand{font-size:19px}
+ body.book-open{--pad:6px}
+ body.book-open #legendBook #storyBook{font-size:16px}
 }
-@media screen and (max-height:370px) and (orientation:landscape) {
-  body.book-open,body.book-open.zoom-book{grid-template-rows:44px minmax(88px,1fr) auto 44px 44px}
-  body.book-open #legendBook{padding-block:2px}
+@media(max-height:500px){
+ body.book-open{--strip:clamp(36px,12dvh,58px);--head:46px;--run:46px;--nav:0px;--pad:7px}
+ body.book-open #viewsBook{display:none}
+ body.book-open #legendBook,body.book-open #whereBook{margin-top:5px}
+ body.book-open #legendBook #storyBook{padding:3px 6px;font-size:16px}
+ body.book-open #whereBook,body.book-open #stage .me-zoom{flex-direction:row}
+ body.book-open #legendBook{max-width:calc(100% - 168px)}
+ body.book-open #stage .me-zoom{bottom:5px}
+ body.book-open #stage>#ruler{bottom:6px}
+ #legendBook p{max-height:24dvh}
 }
-
-#caravanPassage{display:none}
-@media screen {
-  body.book-open #legendBook{box-sizing:border-box}
-  body.book-open #caravanPassage{
-    position:absolute;inset:0;display:grid;place-items:center;opacity:0;z-index:6;
-    pointer-events:none;background:radial-gradient(ellipse at center,#253c44,#0d1d28 83%)
-  }
-  #caravanPassage svg{width:clamp(34px,6vmin,76px);height:auto;opacity:.86}
 }
 
 /* The site search rail shares the atlas header. Preserve its reserved
@@ -592,57 +475,63 @@ body.book-open #stage .me-zoom button.me-zoom-btn{color:#ffedc9;background:#1020
 <section id="recovery" role="status">Открываем карту…</section><nav id="atlasNav" aria-label="Управление атласом"><strong>Путь Авраама</strong>
 <select id="artwork" aria-label="Оформление"><option>A · Рельеф</option><option>B · Атлас</option><option>C · Гравюра</option><option >D · Лазурь</option><option>E · Медь</option><option>F · Кедр</option><option>G · Ночь</option><option selected>H · Графит</option></select>
 <button id="sequence">8 этапов</button><button id="profile">Профиль</button><select id="area" aria-label="Регион"><option>Вся карта</option><option>Месопотамия</option><option>Ханаан</option><option>Египет</option><option>Синай</option><option disabled>Регион</option></select><select id="sites" aria-label="Досье"><option value="">22 досье</option><option value="versions">Сравнить локализации…</option></select><button id="museum">Музей</button><button id="begin">Начать путь</button></nav>
-<aside id="rail"><div class="book">Б Ы Т И Е　 /　11 — 25</div><div class="atlas-title" aria-hidden="true">Путь<br>Авраама</div><button id="enterBook" type="button" title="От Ура до Египта · 8 панорам">Караван</button><div id="chapters"></div><button id="versions">Сравнить локализации</button><button id="finder" aria-label="Вернуться к общему виду"><svg viewBox="0 0 1900 1430"><image width="1900" height="1430" preserveAspectRatio="none"/><path fill="#041e2777" fill-rule="evenodd"/><rect fill="none" stroke="#fff9cd" stroke-width="18"/></svg></button><div class="railEnd"><div>Масштаб по широте центра</div><div id="ruler"><i></i><output></output></div></div></aside>
-<dialog aria-labelledby="episodesHeading"><button data-close type="button" style="float:right">Закрыть</button><h2 id="episodesHeading">Путь Авраама</h2><p>Порядок событий. Выберите «Показать на карте», чтобы пройти 19 событий. Положение древних дорог и некоторых мест остаётся спорным.</p><button id="fromSteps" type="button">Караван · 8 панорам</button><p role="status" id="bookProblem"></p><div id="steps"></div></dialog><section id="stage" data-map-stage data-map-state="loading" data-atlas-edition="W13" aria-label="Интерактивная карта пути Авраама" aria-busy="true" tabindex="-1"></section><aside id="journey" hidden><button id="previous" aria-label="Назад по событиям">‹</button><div aria-live="polite"><small id="stepRef"></small><button id="jump"></button><span id="brief"></span></div><button id="next" aria-label="Следующее событие">›</button><button id="end" aria-label="Завершить обзор">×</button></aside><aside id="compare" hidden><div><select id="target" aria-label="Сравнить места"></select><select id="reading" aria-label="Выбрать локализацию"></select></div><button id="citation" aria-live="polite"></button><button aria-label="Закрыть сравнение" id="leave">×</button></aside><footer><span><b style="color:#294d60">●</b> Контекст · <b style="color:#147773">●</b> Города у Евфрата · ○ Спорное место или кандидат  ·  Области без точек</span><span>Современный рельеф · Mapzen / USGS / NOAA · GSHHG / GMT</span></footer>
+<aside id="rail"><div class="book">Б Ы Т И Е　 /　11 — 25</div><div class="atlas-title" aria-hidden="true">Путь<br>Авраама</div><button id="enterBook" type="button" title="От Ура до Египта">Путешествие</button><div id="chapters"></div><button id="versions">Сравнить локализации</button><button id="finder" aria-label="Вернуться к общему виду"><svg viewBox="0 0 1900 1430"><image width="1900" height="1430" preserveAspectRatio="none"/><path fill="#041e2777" fill-rule="evenodd"/><rect fill="none" stroke="#fff9cd" stroke-width="18"/></svg></button><div class="railEnd"><div>Масштаб по широте центра</div><div id="ruler"><i></i><output></output></div></div></aside>
+<dialog aria-labelledby="episodesHeading"><button data-close type="button" style="float:right">Закрыть</button><h2 id="episodesHeading">Путь Авраама</h2><p>Порядок событий. Выберите «Показать на карте», чтобы пройти 19 событий. Положение древних дорог и некоторых мест остаётся спорным.</p><button id="fromSteps" type="button">Путешествие · от Ура до Египта</button><p role="status" id="bookProblem"></p><div id="steps"></div></dialog><section id="stage" data-map-stage data-map-state="loading" data-atlas-edition="W13" aria-label="Интерактивная карта пути Авраама" aria-busy="true" tabindex="-1"></section><aside id="journey" hidden><button id="previous" aria-label="Назад по событиям">‹</button><div aria-live="polite"><small id="stepRef"></small><button id="jump"></button><span id="brief"></span></div><button id="next" aria-label="Следующее событие">›</button><button id="end" aria-label="Завершить обзор">×</button></aside><aside id="compare" hidden><div><select id="target" aria-label="Сравнить места"></select><select id="reading" aria-label="Выбрать локализацию"></select></div><button id="citation" aria-live="polite"></button><button aria-label="Закрыть сравнение" id="leave">×</button></aside><footer><span><b style="color:#294d60">●</b> Контекст · <b style="color:#147773">●</b> Города у Евфрата · ○ Спорное место или кандидат  ·  Области без точек</span><span>Современный рельеф · Mapzen / USGS / NOAA · GSHHG / GMT</span></footer>
 <header id="expedition">
   <div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64"><path fill="#f3cd88" d="M32 0 36 26 54 10 39 29 64 32 39 35 54 54 36 38 32 64 28 38 10 54 25 35 0 32 25 29 10 10 28 26Z"/><circle cx="32" cy="32" r="20" stroke="#dcbe8d" fill="none" stroke-width=".8"/><circle cx="32" cy="32" r="3" fill="#192935"/></svg><div><span>Библейский атлас</span>Путь Авраама</div></div>
-  <div class="folio-title">Бытие <i>✦</i> 11–12</div>
+  <button type="button" id="dayBook" aria-label="Сменить освещение карты">День</button>
+  <button type="button" id="quietBook" aria-label="Без панелей" title="Без панелей"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6"/></svg><span>Без панелей</span></button>
   <button id="leaveBook" type="button" title="Открыть подробный атлас и 19 событий">К атласу <svg viewBox="0 0 24 24"><path d="M3 5 9 2l6 3 6-3v17l-6 3-6-3-6 3Z M9 2v17 M15 5v17"/></svg></button>
 </header>
 <section id="windowView" aria-label="Художественная панорама">
   <canvas id="caravanFrame" data-relief="/karty/avraam/atlas-w13/panoramas-2409d780be9138fb.json" role="img"></canvas>
-  <div class="insignia"><span id="panelNo"></span> <b></b> <span>Караван</span></div>
-  <button type="button" id="panorama" title="Развернуть панораму" aria-label="Развернуть панораму" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6"/></svg></button>
 </section>
-<section id="legendBook">
-  <div aria-live="polite" aria-atomic="true"><div id="originStory"></div><h2 id="panoramaName"></h2><button id="readBook" type="button" hidden></button></div>
-  <p id="pageNote"></p>
+<section id="legendBook" aria-label="Событие и пояснение">
+  <button type="button" id="storyBook" aria-controls="pageNote" aria-expanded="false">
+    <span aria-live="polite" aria-atomic="true"><span id="originStory"></span><span id="panoramaName"></span></span>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2 5 6 6 6-6"/></svg>
+  </button>
+  <button id="readBook" type="button" hidden></button>
+  <p id="pageNote" hidden></p>
 </section>
-<section id="whereBook" aria-label="Рельеф на карте">
-  <div><button id="centerBook" type="button" title="Вернуть исходный вид"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 0v7 M12 17v7 M0 12h7 M17 12h7"/><circle cx="12" cy="12" r="1"/></svg><span id="nameBook"></span></button>
-  <button id="dayBook" type="button" aria-label="Сменить освещение карты">День</button></div>
-  <span>Современный рельеф · Mapzen / USGS / NOAA</span>
+<section id="whereBook" aria-label="Вид карты">
+  <button type="button" id="wholeBook" aria-label="Весь путь" title="Весь путь" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5L9 3 15 5 21 3V19L15 21 9 19 3 21Z M9 3V19 M15 5V21"/></svg></button>
+  <button type="button" id="centerBook" aria-label="Следовать за караваном" title="Следовать за караваном" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 0v7 M12 17v7 M0 12h7 M17 12h7 M19 12a7 7 0 1 1-14 0a7 7 0 1 1 14 0 M13 12a1 1 0 1 1-2 0a1 1 0 1 1 2 0"/></svg></button>
+  <button type="button" id="landBook" aria-label="Скрыть ленту" title="Скрыть ленту" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4H22V20H2Z M2 14H22"/></svg></button>
 </section>
-<div id="rollBook" role="group" aria-label="Управление панорамой">
+<div id="rollBook" role="group" aria-label="Управление путешествием">
   <div class="running">
     <button id="prevBook" type="button" title="Предыдущий вид" aria-label="Предыдущий вид"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></button>
     <button id="playBook" type="button"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 3 16 10 5 17Z"/></svg> <span>В путь</span></button>
     <button id="nextBook" type="button" title="Следующий вид" aria-label="Следующий вид"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
   </div>
-  <input id="bookTime" type="range" min="0" max="960" value="0" aria-label="Перейти к моменту панорамы">
+  <input id="bookTime" type="range" min="0" max="960" value="0" aria-label="Перейти к моменту путешествия">
   <span id="clockBook"></span>
-  <button id="aboutBook" type="button" aria-label="Как устроены панорамы" title="Как устроены панорамы" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 10h2v7 M10 17h4 M12 6.5v.5"/></svg></button>
+  <button type="button" id="rateBook" title="Скорость движения">1×</button>
+  <button id="aboutBook" type="button" aria-label="О путешествии" title="О путешествии" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 10h2v7 M10 17h4 M12 6.5v.5"/></svg></button>
 </div>
-<nav id="viewsBook" aria-label="Восемь панорам"></nav>
+<nav id="viewsBook" aria-label="Участки пути"></nav>
 <dialog id="bookDialog" aria-labelledby="bookHeading">
   <button id="closeAbout" type="button">Закрыть</button>
   <h2 id="bookHeading">Как читать панорамы</h2>
   <p>Первые главы пути охватывают Бытие 11:31–12:10. В этих стихах патриарх ещё носит имя Аврам. Восемь видов помогают представить разные ландшафты. Выбор самих видов и порядок переходов между ними условны.</p>
   <p>В сценах с пометкой «География» показаны примеры местности. Точная дорога и промежуточные стоянки неизвестны. Для Ура выбрана южная локализация. В Египте место пребывания семьи не указано.</p>
-  <p>На карте фигурки движутся по коротким условным отрезкам в пределах выбранного вида. Их положение, скорость и размер не показывают древнюю дорогу, число людей или расстояние перехода.</p>
-  <p>Дальние планы построены по современным высотам Mapzen Terrarium. Рельеф показан с юга, вертикальный масштаб усилен. Путники, одежда, постройки, растения, вода и освещение в панорамах — художественные детали. Карта показывает выбранный район. Её можно передвигать и увеличивать.</p>
+  <p>Пунктир намечает условный путь, золотая линия показывает пройденную часть. Кружками отмечены Ур, Харран и Сихем. Пунктирные кольца указывают на области и ориентиры. Линия служит иллюстрацией. По ней нельзя установить направление древней дороги, расстояния или время в пути.</p>
+  <p>Нажмите на название, чтобы прочесть пояснение. Кнопка с картой показывает весь путь. Прицел возвращает камеру к каравану. Нижняя кнопка скрывает ленту. В режиме без панелей касание карты останавливает и возобновляет движение.</p>
+  <p>Дальние планы построены по современным высотам Mapzen Terrarium. Рельеф показан с юга, вертикальный масштаб усилен. Путники, одежда, растения, вода и освещение в панорамах — художественные детали. Карта показывает выбранный район. Её можно передвигать и увеличивать.</p>
   <p>На карте у Ура и Нила видны современные русла и каналы по ESA WorldCover 2021. Источники и пояснения доступны в атласе, в разделе «8 этапов».</p>
   <p>Пробел запускает или останавливает показ. Стрелки переключают панорамы. В режиме уменьшения движения кнопка меняет кадры по одному. Escape возвращает к карте.</p>
 </dialog>
 
 <div id="caravanLayer">
+  <canvas id="routeInk" aria-hidden="true"></canvas>
   <canvas id="terrainActors" aria-hidden="true"></canvas>
-  <span>Условное движение</span>
-  <button type="button" id="landBook" aria-pressed="false" aria-label="Развернуть карту" title="Развернуть карту">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6"/></svg>
-  </button>
+  <span id="conditional">Условный путь</span>
 </div>
-
+<div id="cleanTools">
+  <button type="button" id="pauseClean" aria-label="Пуск или пауза">Ⅱ</button>
+  <button type="button" id="restoreBook" aria-label="Вернуть панели" title="Вернуть панели"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3V9H3M15 3V9H21M3 15H9V21M21 15H15V21"/></svg></button>
+</div>
 <dialog id="cross" aria-labelledby="profileHeading"><button data-close type="button" style="float:right" aria-label="Закрыть профиль">×</button><h2 id="profileHeading">Профиль рельефа</h2>
 <div class="pair"><select id="from" aria-label="Начало"></select><button id="swap" aria-label="Поменять местами">⇄</button><select id="to" aria-label="Конец"></select></div>
 <h3></h3><svg role="img" aria-label="Профиль высот между выбранными ориентирами"></svg>
