@@ -81,14 +81,14 @@ check('Story viewport geometry uses the selected coordinate family aspect ratio'
   'Story framing must not retain the default Levant aspect ratio.');
 
 const stateBlock = section('function createMap(container, routeData, opts={})', '// Cleanup tracking');
-const searchBlock = section("_on(searchInput,'input',()=>{", 'header.appendChild(searchInput);');
+const searchBlock = section('function applySearch(announce) {', 'header.appendChild(searchInput);');
 const zoomBlock = section('// Zoom with hold-to-repeat', '// Scale bar');
 const scaleBlock = section('// Scale bar', '// Panel backdrop');
 const stageBlock = section('// Stage paths', 'stagePaths.forEach');
 const waypointBlock = section('// Waypoints', '// Dashed connection lines between waypoints');
 const photoRenderBlock = section("}else if(tab==='photos'&&place.photos){", '}else if(map[tab]){');
 const photoOwnerBlock = section('// One gallery owner:', '// Stage caption bar');
-const flyBlock = section('function flyTo(cx,cy,w,duration=700){', '// ── Pan/Zoom ──');
+const flyBlock = section('function flyTo(cx,cy,w,duration=700,{avoidControls=false}={}){', '// ── Pan/Zoom ──');
 const tourBlock = section('function runTourStep(){', '// Photo modal');
 const toastBlock = section('// Toast notification', '// Stage dots');
 const storyToastBlock = section('// Story notifications share the canonical polite status owner.', 'function setStory(storyId){');
@@ -112,9 +112,12 @@ check(
 check(
   'Clearing search restores exact story opacity contract',
   searchBlock.includes('const visibleIds = new Set(visiblePlaces().map(p => p.id));') &&
-    searchBlock.includes("g.style.opacity = !placeId || visibleIds.has(placeId) ? '1' : '.15';") &&
+    searchBlock.includes('g.style.opacity = markerStoryOpacity(!placeId || visibleIds.has(placeId));') &&
+    source.includes("return inStory ? '1' : (activeStoryId === 'main' ? '.15' : '0');") &&
+    source.includes('g.style.opacity=markerStoryOpacity(inStory);') &&
+    searchBlock.includes('applySearch(true)') &&
     !searchBlock.includes("g.style.opacity = ''"),
-  'Markers outside the active story must remain dimmed after search is cleared.'
+  'Clearing a search must use the same opacity as rendering: main context dimmed, other stories hidden.'
 );
 
 check(
@@ -172,7 +175,10 @@ check(
     /data-src="\$\{esc\(ph\.src\|\|ph\.thumb\|\|''\)\}"/.test(photoRenderBlock) &&
     /closest\(['"]img\.me-clickable-photo['"]\)/.test(photoOwnerBlock) &&
     /getActivePlace\(\)/.test(photoOwnerBlock) &&
-    /openPhoto\(src,label,img\.dataset\.credit\|\|'',activePlace,photoIndex\)/.test(photoOwnerBlock),
+    /im\.dataset\.photoIndex=String\(index\)/.test(photoRenderBlock) &&
+    /im\.dataset\.src=link\.href/.test(photoRenderBlock) &&
+    /trigger\.replaceChildren\(im\)/.test(photoRenderBlock) &&
+    /openPhoto\(src,label,img\.dataset\.credit\|\|'',activePlace,photoIndex,trigger\|\|document\.activeElement\)/.test(photoOwnerBlock),
   'MAP-P1-18 requires modal swipe state to start from the clicked full-size photo, not a thumbnail-only delegated image.'
 );
 
@@ -291,6 +297,27 @@ check(
     !/<body\b/.test(ishodPageSource),
   'Strict-native map document/chrome belongs in MapPageShell + MapSearchRail, not route pages.'
 );
+
+// Exercise the exported model with both supported story dialects.
+{
+  const engine = require('../karty/_engine/map-engine.js');
+  const stages = [{n:'I'}, {n:'II'}];
+  const places = [{id:'revisited',stage:0}, {id:'area',stage:null,renderSinglePoint:false,narrativeStage:1}];
+  const data = {stages,places,stories:[
+    {id:'main',stages:[],places:null},
+    {id:'return',stages:[1],places:['revisited'],narrative_stages:{revisited:1}},
+    {id:'subset',stage_ids:[1],place_ids:['revisited'],narrative_stages:{revisited:1}}
+  ]};
+  const stage=(story,id='revisited')=>engine.getPanelModel(data,id,story).stage;
+  check('Story-specific stage keeps chronology separate from a second visit',
+    engine.auditStoryDefinitions(data).ok && stage('return')===stages[1] && stage('subset')===stages[1] &&
+    stage('main')===stages[0] && stage(undefined)===stages[0] && stage('main','area')===stages[1] &&
+    places[0].stage===0 && places[1].stage===null);
+  data.stories[1].narrative_stages.revisited=9;
+  data.stories[2].place_ids=[];
+  check('A missing stage or filtered place cannot override a chronological stage',
+    !engine.auditStoryDefinitions(data).ok && stage('return')===stages[0] && stage('subset')===stages[0]);
+}
 
 if (failures) {
   console.error(`\n❌ map-engine regression guard: ${failures} failed check(s)`);

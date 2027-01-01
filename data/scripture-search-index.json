@@ -14,10 +14,10 @@
     "manifestItems": 106,
     "indexedRoutes": 105,
     "scannedSourceFiles": 572,
-    "references": 1398,
-    "occurrences": 3573,
+    "references": 1399,
+    "occurrences": 3574,
     "canonicalTextRecords": 148,
-    "referencesWithoutCanonicalText": 1250,
+    "referencesWithoutCanonicalText": 1251,
     "chapterRanges": 45,
     "manifestOccurrences": 32,
     "kartyHubOccurrences": 1,
@@ -2166,6 +2166,34 @@
             "Экзегеза"
           ],
           "sourceOwner": "src/components/article-pilots/lot/LotJourneyDiagram.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "bytie:11:31–12:10",
+      "bookId": "bytie",
+      "testament": "OT",
+      "key": "11:31–12:10",
+      "kind": "cross-chapter",
+      "label": "Бытие 11:31–12:10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/karty/avraam/",
+          "title": "Путь Авраама — интерактивная карта",
+          "context": "Закрыть Как читать панорамы Первые главы пути охватывают Бытие 11:31–12:10. В этих стихах патриарх ещё носит имя Аврам. Восемь видов помогают представить разные ландшафты. Выбор самих видов и порядок переходов между ними условны. В сценах с пометкой «География» показаны примеры местно",
+          "anchor": "bookHeading",
+          "raw": "Бытие 11:31–12:10",
+          "topics": [
+            "Авраам",
+            "археология",
+            "Библейские инструменты",
+            "Бытие",
+            "карты"
+          ],
+          "sourceOwner": "src/components/karty/avraam/AvraamMap.astro",
           "sourceKind": "astro-source"
         }
       ]

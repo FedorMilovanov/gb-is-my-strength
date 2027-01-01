@@ -136,33 +136,37 @@ const places = (Array.isArray(route.places) ? route.places : []).map((place) => 
   return { ...effective, projectedDispute: projectDispute(String(effective.id), effective.dispute) };
 });
 
-const STATUS_RU: Record<string, string> = { ALTERNATIVE: 'альтернатива', CANDIDATE: 'кандидат' };
+const STATUS_RU: Record<string, string> = { CONSENSUS: 'основная версия', ALTERNATIVE: 'альтернатива', CANDIDATE: 'возможная локализация' };
 const CONFIDENCE_RU: Record<string, string> = {
   LOW: 'низкая',
   MODERATE_LOW: 'умеренно низкая',
   MODERATE: 'умеренная',
   HIGH: 'высокая',
 };
-const corridors = (Array.isArray(authority.corridors) ? authority.corridors : []).map((corridor) => ({
+const sourceTitles: Record<string, string> = authority.sourceTitles;
+const corridors = authority.corridors.map((corridor) => ({
+  featureId: corridor.featureId,
   label: toText(corridor.label),
+  support: toText(corridor.support),
+  limit: toText(corridor.limit),
+  sources: corridor.sourceIds.map((id) => sourceTitles[id]).join(' · '),
   status: STATUS_RU[corridor.status] ?? toText(corridor.status),
   confidence: CONFIDENCE_RU[corridor.confidence] ?? toText(corridor.confidence),
 }));
 
 const variantGroups = Object.entries(route.scientific_variants ?? {})
+  .filter(([key]) => key !== PLACE_OVERRIDDEN)
   .map(([key, entries]) => ({
     key,
-    items: key === PLACE_OVERRIDDEN
-      ? corridors.map((corridor) => ({ title: corridor.label, detail: '', status: corridor.status, confidence: corridor.confidence }))
-      : (Array.isArray(entries) ? entries : []).map((entry) => ({
+    items: (Array.isArray(entries) ? entries : []).map((entry) => ({
           title: toText(entry.title),
           detail: sanctioned(entry.detail, `${key}.detail`),
-          status: toText(entry.status),
-          confidence: '',
+          status: STATUS_RU[toText(entry.status).toUpperCase()] ?? '',
         })),
   }))
   .filter((group) => group.items.length > 0);
 
+const crossingStage = route.places.find((place) => place.id === PLACE_OVERRIDDEN)?.stage;
 const facts = [
   stats.places ? `${stats.places} мест` : null,
   stats.stages ? `${stats.stages} этапов` : null,
@@ -175,15 +179,15 @@ const facts = [
 
 <h2>{meta.title}: маршрут Исхода, этапы и историко-археологический контекст</h2>
 <p class="map-static-facts"><strong>Состав карты:</strong> {facts}.</p>
-<p>{toText(meta.subtitle)}. Текст составлен по данным самой карты (<code>route.json</code>) и её authority-документа: этапы, сюжеты, места с библейскими ссылками, археологическим контекстом и разбором спорных локализаций.</p>
+<p>{toText(meta.subtitle)}. В описании каждого места приведены библейские ссылки. Три возможных района перехода рассмотрены отдельно.</p>
 
 <h3>Этапы маршрута</h3>
 <ol>
-  {stages.map((stage) => (
+  {stages.map((stage, index) => (
     <li>
       <b>Этап {toText(stage.n)}. {toText(stage.t)}</b>
       {toText(stage.r) ? ` — ${toText(stage.r)}` : ''}
-      {toText(stage.km) ? ` · ${toText(stage.km)}` : ''}
+      {index !== crossingStage && toText(stage.km) ? ` · ${toText(stage.km)}` : ''}
       {toText(stage.age) ? ` · ${toText(stage.age)}` : ''}
     </li>
   ))}
@@ -236,7 +240,11 @@ const facts = [
     <p>{toText(authority.readerLabel)} {toText(authority.palaeowaterDisclaimer)}</p>
     <ol>
       {corridors.map((corridor) => (
-        <li><b>{corridor.label}</b> — статус: {corridor.status}, уверенность: {corridor.confidence}</li>
+        <li data-crossing-version={corridor.featureId}>
+          <b>{corridor.label}</b> — {corridor.status}. Уверенность в локализации — {corridor.confidence}.
+          <p>{corridor.support} {corridor.limit}</p>
+          <p><small lang="en">{corridor.sources}</small></p>
+        </li>
       ))}
     </ol>
   </>
@@ -248,7 +256,6 @@ const facts = [
         <b>{item.title}</b>
         {item.detail ? ` — ${item.detail}` : ''}
         {item.status ? ` (статус: ${item.status})` : ''}
-        {item.confidence ? ` · уверенность: ${item.confidence}` : ''}
       </li>
     ))
   )}
@@ -262,7 +269,7 @@ const facts = [
         <li>
           <b>{toText(entry.label)}</b>
           {toText(entry.era) ? ` — ${toText(entry.era)}` : ''}
-          {toText(entry.stage) ? ` · этап ${toText(entry.stage)}` : ''}
+          {stages[entry.stage]?.n ? ` · этап ${toText(stages[entry.stage].n)}` : ''}
         </li>
       ))}
     </ol>
@@ -271,8 +278,7 @@ const facts = [
 
 {withheld.length ? (
   <p class="map-static-withheld">
-    <strong>Что не печатается:</strong> часть прозы этого маршрута содержит утверждения, которых маршрутный
-    authority-документ <code>pihahiroth-authority.json</code> не публикует. Эти фрагменты остаются в
-    интерактивной карте: откройте панель соответствующего места.
+    Часть сведений о спорных местах опущена. В разделе о возможных районах перехода приведены
+    доводы и ограничения каждой версии.
   </p>
 ) : null}

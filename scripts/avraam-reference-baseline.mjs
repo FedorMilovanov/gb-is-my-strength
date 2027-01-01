@@ -200,6 +200,24 @@ async function runViewport(browser,viewport){
     }
     await screenshot(page,dir,'01-overview.png');
     result.overview=await collectGeometry(page,`${viewport.id}:overview`);
+    // A passing interaction sweep used to overlook visible overlaps here.
+    // Keep measuring actual text boxes and require the affected names to
+    // survive placement. Removing a waypoint or masking its name must fail.
+    const expectedNames = viewport.width === 360 ? ['Урук','Ниппур'] :
+      viewport.width === 1024 ? ['Ниппур','Вавилон'] : [];
+    if(expectedNames.length){
+      const namesVisible = await page.evaluate(names => names.every(name =>
+        [...document.querySelectorAll('#me-waypoints text, #me-markers text')].some(node => {
+          const box = node.getBoundingClientRect();
+          return node.textContent.trim() === name && box.width > 0 && box.height > 0 &&
+            box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight &&
+            node.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
+        })),expectedNames);
+      if(!namesVisible)result.verificationFailures.push('Missing overview label in ' + expectedNames.join(' / '));
+    }
+    if(result.overview.counts.labelOverlaps > 0){
+      result.verificationFailures.push('Overlapping overview captions: '+result.overview.counts.labelOverlaps);
+    }
     if(result.overview.map.zoomBucket!=='overview')result.verificationFailures.push(`unexpected overview zoom bucket: ${result.overview.map.zoomBucket}`);
     if(viewport.width<=560){
       const values=String(result.overview.map.viewBox||'').trim().split(/\s+/).map(Number);
@@ -230,10 +248,14 @@ async function runViewport(browser,viewport){
       if(!dot)return{ok:false,reason:'marker dot missing'};
       const b=dot.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
       const hit=document.elementFromPoint(x,y),owner=hit?.closest('[data-place-id]');
-      const zoom=document.querySelector('.me-zoom'),scale=document.querySelector('.me-scale');
-      const zr=zoom?.getBoundingClientRect(),sr=scale?.getBoundingClientRect();
-      const overlap=Boolean(zr&&sr&&Math.min(zr.right,sr.right)>Math.max(zr.left,sr.left)&&Math.min(zr.bottom,sr.bottom)>Math.max(zr.top,sr.top));
-      return{ok:owner?.getAttribute('data-place-id')===placeId&&!overlap,placeId,x,y,hit:hit?.outerHTML?.slice(0,240)||null,scaleZoomOverlap:overlap};
+      const scale=document.querySelector('#ruler'),sr=scale?.getBoundingClientRect();
+      const scaleVisible=!!sr&&sr.width>0&&sr.height>0&&sr.left>=0&&sr.top>=0&&sr.right<=innerWidth&&sr.bottom<=innerHeight;
+      const scaleOverlaps=['.me-zoom','.me-layers','#reader','footer'].filter(selector=>{
+        const r=document.querySelector(selector)?.getBoundingClientRect();
+        return r&&sr&&Math.min(r.right,sr.right)>Math.max(r.left,sr.left)&&Math.min(r.bottom,sr.bottom)>Math.max(r.top,sr.top);
+      });
+      return{ok:owner?.getAttribute('data-place-id')===placeId&&scaleVisible&&!scaleOverlaps.length,placeId,x,y,
+        hit:hit?.outerHTML?.slice(0,240)||null,scaleVisible,scaleZoomOverlap:scaleOverlaps.includes('.me-zoom'),scaleOverlaps};
     },firstStop?.id||'');
     result.surfaces.overviewAccess=overviewAccess;
     if(!overviewAccess.ok)result.verificationFailures.push('overview first route point not pointer reachable or footer overlap: '+JSON.stringify(overviewAccess));

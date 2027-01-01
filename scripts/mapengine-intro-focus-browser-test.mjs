@@ -18,6 +18,7 @@ const VIEWPORTS = [
 function contentType(file) {
   return {
     '.html': 'text/html; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
     '.js': 'application/javascript; charset=utf-8',
     '.json': 'application/json; charset=utf-8',
     '.svg': 'image/svg+xml',
@@ -68,6 +69,10 @@ async function startServer() {
 async function waitForIntro(page) {
   const intro = page.locator('.me-intro');
   const button = page.locator('.me-intro__btn');
+  await intro.waitFor({ state: 'attached' });
+  // An unloaded route stylesheet collapses the absolute overlay to zero height.
+  const box = await intro.boundingBox();
+  assert.ok(box?.width && box?.height, 'Intro has no layout box. Check the stage stylesheet and CSS response type.');
   await intro.waitFor({ state: 'visible' });
   await button.waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.activeElement?.classList?.contains('me-intro__btn'));

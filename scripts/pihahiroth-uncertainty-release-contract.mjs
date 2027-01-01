@@ -55,8 +55,13 @@ requireValue(authority.palaeowaterDisclaimer.includes('нельзя автома
 const corridors = Array.isArray(authority.corridors) ? authority.corridors : [];
 requireValue(corridors.length === 3, 'exactly three corridors required');
 requireValue(JSON.stringify(corridors.map((item) => item.featureId)) === JSON.stringify(expectedCorridors), 'corridor ID/order drift');
+requireValue(authority.defaultCorridor === 'PH-CAND-BALLAH', 'default comparison drift');
+const sourceBindings = [["PH-S01","PH-S02","PH-S03","PH-S04","PH-S06","PH-S07"],["PH-S01","PH-S02","PH-S03","PH-S04","PH-S05","PH-S06"],["PH-S01","PH-S02","PH-S03","PH-S04","PH-S05","PH-S06"]];
 const corridorDigests = new Set();
-for (const corridor of corridors) {
+for (const [index, corridor] of corridors.entries()) {
+  requireValue(JSON.stringify(corridor.sourceIds) === JSON.stringify(sourceBindings[index]), corridor.featureId + ': research bindings drift');
+  requireValue(corridor.sourceIds.every(id => authority.sourceTitles?.[id]?.trim()), corridor.featureId + ': missing source title');
+  requireValue(corridor.support?.trim() && corridor.limit?.trim(), corridor.featureId + ': missing evidence or caveat');
   requireValue(['CANDIDATE', 'ALTERNATIVE'].includes(corridor.status), `${corridor.featureId}: invalid status`);
   requireValue(['LOW', 'MODERATE_LOW'].includes(corridor.confidence), `${corridor.featureId}: invalid confidence`);
   requireValue(corridor.geometryType === 'SCHEMATIC_UNCERTAINTY_CORRIDOR', `${corridor.featureId}: geometry type drift`);
@@ -87,6 +92,7 @@ requireValue(authority.counts?.authoritativePoints === 0, 'authority count expos
 requireValue(authority.counts?.directQuotesApproved === 0, 'authority count exposes a direct quote');
 
 const publicAuthoritySurface = JSON.stringify({
+  sourceTitles: authority.sourceTitles,
   readerLabel: authority.readerLabel,
   palaeowaterDisclaimer: authority.palaeowaterDisclaimer,
   panel: authority.panel,
@@ -121,7 +127,9 @@ for (const marker of [
   "resources.authority = validateAuthority(resources.authority)",
   "afterCreate: function(context)",
   "renderCorridors(context.container, context.resources.authority, context.instance)",
+  "place.narrativeStage = place.stage",
   "place.stage = null",
+  "route.meta.connectWaypoints = false",
   "place.renderSinglePoint = false",
   "delete place.x",
   "delete place.y",

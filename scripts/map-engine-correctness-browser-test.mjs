@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { avraamRouteUrl } from './avraam-edition-source.mjs';
+import { avraamAssetBase, avraamRouteUrl } from './avraam-edition-source.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -13,9 +13,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const REPORT = join(ROOT, 'reports', 'map-engine-correctness-browser.json');
 const ROUTE_PATH = '/karty/avraam/';
-// Native Ishod page is the shared-engine host (the Avraam native page pins its
-// own frozen W13 export instead). Lifecycle fixtures that must exercise the
-// CURRENT karty/_engine/map-engine.js mount on this host.
+// Keep a second native consumer for independent lifecycle and teardown fixtures.
 const SHARED_ENGINE_PATH = '/karty/ishod/';
 const SHARED_ENGINE_ROUTE_URL = '/karty/ishod/route.json';
 const MIME = {
@@ -70,6 +68,8 @@ async function createContext(browser, base, options = {}) {
   const context = await browser.newContext({
     viewport: options.viewport || { width: 1200, height: 820 },
     reducedMotion: options.reducedMotion || 'no-preference',
+    isMobile: !!options.touch,
+    hasTouch: !!options.touch,
     serviceWorkers: 'block',
   });
   if (options.trackBlockingLoading) {
@@ -88,6 +88,9 @@ async function createContext(browser, base, options = {}) {
     const request = requestRoute.request();
     const url = request.url();
     if (!url.startsWith(base) && !url.startsWith('data:') && !url.startsWith('blob:')) return requestRoute.abort();
+    // W13 validates the local relief images before it declares the map ready.
+    // Keep external requests blocked, and exercise the real rasters from dist.
+    if (request.resourceType() === 'image' && url.startsWith(base + avraamAssetBase)) return requestRoute.continue();
     if (['image', 'media', 'font'].includes(request.resourceType())) return requestRoute.abort();
     return requestRoute.continue();
   });
@@ -281,6 +284,7 @@ try {
       const panel = document.querySelector('.me-panel.me-panel--open');
       return {
         activeStory: document.querySelector('#stage')?.getAttribute('data-active-story') || '',
+        place: new URL(location.href).searchParams.get('place'),
         panelOpen: Boolean(panel),
         panelName: panel?.querySelector('.me-panel__name')?.textContent || '',
         panelStage: panel?.querySelector('.me-panel__stage')?.textContent || '',
@@ -292,12 +296,468 @@ try {
     });
     const firstLotStage = lotStory.stages[0];
     const expectedStage = route.stages[firstLotStage];
-    const storyVisibleFirstStagePlaces = route.places.filter((place) => lotStory.places?.includes(place.id) && place.stage === firstLotStage);
-    check('Lot fixture exercises an authored stage with no story-visible dossier', storyVisibleFirstStagePlaces.length === 0, JSON.stringify(storyVisibleFirstStagePlaces.map((place) => place.id)));
-    check('Lot tour keeps the panel closed instead of opening a place outside the active story', tourFacts.activeStory === 'lot' && storyVisibleFirstStagePlaces.length === 0 && tourFacts.panelOpen === false, JSON.stringify({ tourFacts, storyVisibleFirstStagePlaces: storyVisibleFirstStagePlaces.map((place) => place.id) }));
+    const bethel = route.places.find((place) => place.id === 'bethel');
+    check('Lot chronology has no direct stage-3 place and includes Bethel at stage 1',
+      bethel?.stage === 1 && lotStory.places.includes(bethel.id) &&
+      !route.places.some((place) => lotStory.places.includes(place.id) && place.stage === firstLotStage),
+      JSON.stringify({ places: lotStory.places, originalStage: bethel?.stage }));
+    check('Web edition opens Bethel on the return visit in the Lot story',
+      tourFacts.activeStory === 'lot' && tourFacts.panelOpen && tourFacts.place === 'bethel' &&
+      tourFacts.panelName === bethel?.name && tourFacts.panelStage.startsWith('Этап 4 ·'),
+      JSON.stringify(tourFacts));
     check('Lot tour caption uses authored stage 3 content', tourFacts.captionTitle === (expectedStage?.t || '') && tourFacts.captionStage.includes(expectedStage?.n || ''), JSON.stringify({ tourFacts, expectedStage }));
     check('Lot tour animates the stage-3 dot, not sequence index 0', tourFacts.stage3Transform === 'scale(1.4)' && tourFacts.stage0Transform !== 'scale(1.4)', JSON.stringify(tourFacts));
+    // Without an editorial assignment the stage still has a caption, but
+    // must not borrow Hebron (or any other place) from the full route.
+    const unmapped = await page.evaluate((data) => {
+      delete data.stories.find((story) => story.id === 'lot').narrative_stages;
+      const fixture = document.createElement('div');
+      fixture.style.cssText = 'position:fixed;inset:0';
+      document.body.appendChild(fixture);
+      const instance = window.MapEngine.createMap(fixture, data, { showIntro: false, photoLoading: 'on-demand' });
+      try {
+        instance.setStory('lot');
+        instance.startTour();
+        return {
+          story: fixture.dataset.activeStory,
+          panel: Boolean(fixture.querySelector('.me-panel--open')),
+          caption: fixture.querySelector('.me-caption__title')?.textContent,
+        };
+      } finally {
+        instance.destroy();
+        fixture.remove();
+      }
+    }, route);
+    check('Unassigned Lot stage shows its caption without a dossier from another story',
+      unmapped.story === 'lot' && unmapped.caption === expectedStage.t && !unmapped.panel,
+      JSON.stringify(unmapped));
     check('Tour scenario has no page errors', pageErrors.length === 0, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // A tab scrolled into view during the drawer transition used to move the
+  // entire map inside its clipped stage. Checking the marker alone misses it.
+  {
+    const context = await createContext(browser, base, {
+      viewport: { width: 384, height: 824 }, touch: true, reducedMotion: 'no-preference',
+    });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    await page.tap('#begin');
+    await page.waitForTimeout(720);
+    const frame = () => page.evaluate(() => {
+      const stage = document.querySelector('#stage');
+      const box = stage.getBoundingClientRect();
+      const canvas = stage.querySelector('.me-canvas').getBoundingClientRect();
+      const search = stage.querySelector('.me-search').getBoundingClientRect();
+      const tab = stage.querySelector('.me-panel--open .me-tab--active');
+      const bounds = tab?.parentElement.getBoundingClientRect();
+      const rect = tab?.getBoundingClientRect();
+      return {
+        aligned: stage.scrollTop === 0 && stage.scrollLeft === 0 &&
+          Math.abs(canvas.top - box.top) < 1 && Math.abs(canvas.bottom - box.bottom) < 1 && search.top >= box.top,
+        focused: !!tab && document.activeElement === tab &&
+          rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1,
+        offset: [stage.scrollLeft, stage.scrollTop],
+        searchTop: search.top - box.top, tab: tab?.dataset.tab,
+      };
+    });
+    const initial = await frame();
+    const point = await page.evaluate(() => {
+      const stage = document.querySelector('#stage');
+      stage.addEventListener('scroll', () => {
+        if (stage.scrollTop || stage.scrollLeft) stage.dataset.testDrift = [stage.scrollLeft, stage.scrollTop].join(',');
+      });
+      const dot = stage.querySelector('[data-stop] .me-marker-dot').getBoundingClientRect();
+      return { x: dot.x + dot.width / 2, y: dot.y + dot.height / 2 };
+    });
+    await page.touchscreen.tap(point.x, point.y);
+    await page.waitForSelector('.me-panel--open .me-tab--active');
+    await page.waitForTimeout(500);
+    const opened = await frame();
+    check('Animated touch drawer leaves the stage anchored on open',
+      opened.aligned && opened.focused && opened.searchTop === initial.searchTop, JSON.stringify(opened));
+    for (const key of ['End', 'ArrowLeft', 'Home']) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(250);
+      const facts = await frame();
+      const expected = await page.evaluate(key => {
+        const tabs = [...document.querySelectorAll('.me-panel--open .me-tab')];
+        return tabs.at(key === 'End' ? -1 : key === 'Home' ? 0 : -2)?.dataset.tab;
+      }, key);
+      check('Drawer ' + key + ' moves only the tab strip',
+        facts.aligned && facts.focused && facts.tab === expected, JSON.stringify({ facts, expected }));
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    const closed = await frame();
+    check('Animated touch drawer preserves search and canvas on close',
+      closed.aligned && !closed.tab && closed.searchTop === initial.searchTop, JSON.stringify(closed));
+    const drift = await page.locator('#stage').getAttribute('data-test-drift');
+    check('Touch drawer never scrolls an ancestor during transition', !drift, drift || '');
+    // The first location has no previous record, so a false swipe there
+    // goes unnoticed. Use the third stop, followed by a real touch on ×.
+    for (let i=0; i<2; ++i) await page.tap('#next');
+    await page.waitForTimeout(720);
+    await page.tap('#jump');
+    await page.waitForSelector('.me-panel--open .me-panel__name');
+    await page.waitForTimeout(500);
+    const gestures = await page.evaluate(() => {
+      const drawer = document.querySelector('.me-panel--open');
+      const name = () => drawer.querySelector('.me-panel__name').textContent;
+      const send = (target, type, id, x, y) => {
+        const contact = new Touch({identifier:id, target, clientX:x, clientY:y});
+        const held = type === 'touchstart' || type === 'touchmove';
+        target.dispatchEvent(new TouchEvent(type, {bubbles:true, touches:held?[contact]:[],changedTouches:[contact]}));
+      };
+      const body = drawer.querySelector('.me-content');
+      const before = name();
+      send(body,'touchstart',1,80,100);
+      send(body,'touchcancel',1,80,100);
+      send(body,'touchend',1,260,100);
+      const cancelled = name();
+      send(body,'touchstart',2,80,100);
+      send(body,'touchend',3,260,100);
+      const unmatched = name();
+      send(body,'touchstart',4,80,240);
+      send(body,'touchend',4,160,100);
+      const vertical = name();
+      const tabs = drawer.querySelector('.me-tabs');
+      send(tabs,'touchstart',5,260,100);
+      send(tabs,'touchend',5,80,100);
+      const strip = name();
+      send(body,'touchstart',6,260,100);
+      send(body,'touchend',6,80,100);
+      const next = name();
+      send(body,'touchstart',7,80,100);
+      send(body,'touchend',7,260,100);
+      return {before,cancelled,unmatched,vertical,strip,next,back:name()};
+    });
+    check('Cancelled, unrelated, vertical and tab touches preserve the dossier',
+      ['cancelled','unmatched','vertical','strip'].every(k => gestures[k] === gestures.before), JSON.stringify(gestures));
+    check('Horizontal content swipes can advance and return',
+      gestures.next !== gestures.before && gestures.back === gestures.before, JSON.stringify(gestures));
+    await page.getByRole('button',{name:'Закрыть досье',exact:true}).tap();
+    await page.waitForTimeout(450);
+    const remaining = await page.locator('.me-panel--open').count();
+    check('Tapping close on a later stop dismisses instead of moving back', remaining === 0, String(remaining));
+    check('Touch drawer produces no errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // The host adds two search controls beside the edition. Exercise the
+  // widths either side of the compact and single-row navigation layouts.
+  {
+    const context = await createContext(browser, base, { viewport: { width: 360, height: 640 } });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    for (const [width, height] of [
+      [360,640], [320,320], [340,320], [390,375], [480,375], [481,375],
+      [568,320], [707,844], [708,844], [768,1024], [960,844], [961,844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const facts = await page.evaluate(() => {
+        const nav = [...document.querySelectorAll('#atlasNav button,#atlasNav select')];
+        const blocked = nav.filter(node => {
+          const box = node.getBoundingClientRect();
+          return box.width < 44 || box.height < 44 ||
+            !node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        });
+        return { count: nav.length, blocked: blocked.map(n => n.id), overflow: document.documentElement.scrollWidth - innerWidth };
+      });
+      check(width + 'x' + height + ' has usable navigation targets',
+        facts.count === 7 && !facts.blocked.length && facts.overflow <= 0, JSON.stringify(facts));
+    }
+    check('Navigation resize has no page errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // W13 uses its own latitude-aware ruler, either on the map or inside
+  // the rail. Reuse a single page so crossing a breakpoint is tested too.
+  {
+    const context = await createContext(browser, base, { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [
+      [320,760], [390,844], [768,1024], [844,390], [568,320], [320,320],
+      [560,481], [561,481], [707,481], [708,481], [1160,730], [1366,768], [1440,900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.selectOption('#area', { index: 0 });
+      await page.waitForTimeout(300);
+      const issues = await page.evaluate(() => {
+        const issues = [], boxes = [];
+        const ruler = document.querySelector('#ruler');
+        const rail = document.querySelector('#rail');
+        const inRail = !!rail.getClientRects().length;
+        if (!ruler?.getClientRects().length || rail.contains(ruler) !== inRail || !ruler.querySelector('output').textContent) {
+          issues.push('missing or misplaced ruler');
+        }
+        for (const selector of ['#ruler', '#reader', '#overviewTitle', '.me-zoom', '.me-layers', '.me-theme-btn',
+          '.me-search', '.me-stories', '#chapters', '#versions', '#finder', 'footer']) {
+          const node = document.querySelector(selector);
+          if (!node?.getClientRects().length) continue;
+          const b = node.getBoundingClientRect();
+          if (b.left < -0.5 || b.top < -0.5 || b.right > innerWidth + 0.5 || b.bottom > innerHeight + 0.5) issues.push(selector + ' clipped');
+          for (const [other, a] of boxes) {
+            if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+                Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) issues.push(selector + ' over ' + other);
+          }
+          boxes.push([selector, b]);
+        }
+        if (!inRail) {
+          const scale = ruler.getBoundingClientRect();
+          for (const text of document.querySelectorAll('#me-markers text, #me-waypoints text')) {
+            if (text.closest('[data-label-declutter="hidden"]') || !text.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})) continue;
+            const b = text.getBoundingClientRect();
+            if (Math.min(scale.right, b.right) > Math.max(scale.left, b.left) &&
+                Math.min(scale.bottom, b.bottom) > Math.max(scale.top, b.top)) issues.push('scale covers ' + text.textContent);
+          }
+        }
+        if (inRail && (document.querySelectorAll('#chapters button').length !== 8 || rail.scrollHeight > rail.clientHeight + 1)) {
+          issues.push('incomplete chapter rail');
+        }
+        if (innerWidth <= 560 && innerHeight >= 760) {
+          const stories = document.querySelector('.me-stories');
+          if (stories.scrollWidth > stories.clientWidth + 1 || stories.querySelectorAll('button').length !== 5) issues.push('stories clipped');
+        }
+        return issues;
+      });
+      check(width + 'x' + height + ' has a readable scale and separate controls', !issues.length, JSON.stringify(issues));
+      if (width === 708) {
+        // The implicit auto grid track grew to 741px with wider metrics.
+        // overflow:hidden makes scrollWidth alone pass on this layout.
+        const larger = await page.addStyleTag({ content: 'body nav#atlasNav :is(select,button) { font-size: 15px !important; }' });
+        const overflow = await page.evaluate(() => ['#atlasNav', '#stage', '.map-document > footer'].filter(selector => {
+          const box = document.querySelector(selector).getBoundingClientRect();
+          return box.left < -0.5 || box.right > innerWidth + 0.5;
+        }));
+        check('Single-column layout accommodates wider font metrics', !overflow.length, JSON.stringify(overflow));
+        await larger.evaluate(el => el.remove());
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.selectOption('#area', { index: 0 });
+    await page.waitForTimeout(300);
+    for (const index of [0, 6, 7]) {
+      await page.selectOption('#artwork', { index });
+      await page.waitForFunction(i => document.body.dataset.art === 'ABCDEFGH'[i], index);
+      const ratio = await page.evaluate(() => {
+        const title = document.querySelector('#overviewTitle');
+        if (!title?.getClientRects().length || !document.querySelector('#reader')?.getClientRects().length) return 0;
+        function luminance(rgb) {
+          return rgb.match(/[\d.]+/g).slice(0, 3).map(v => Number(v) / 255)
+            .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+            .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+        }
+        const ink = luminance(getComputedStyle(title).color);
+        const base = luminance(getComputedStyle(document.querySelector('.me-canvas')).backgroundColor);
+        return (Math.max(ink, base) + .05) / (Math.min(ink, base) + .05);
+      });
+      check('Overview title contrast at artwork ' + index, ratio >= 4.5, ratio.toFixed(2));
+    }
+    await page.locator('#begin').click();
+    await page.locator('#next').click();
+    await page.locator('#begin').click();
+    check('Top journey control returns to the map after moving forward', await page.evaluate(() =>
+      document.querySelector('#journey').hidden && !document.querySelector('#stage').dataset.travel &&
+      document.querySelector('#begin').textContent === 'Начать путь'));
+    check('Overview and rail transitions have no page errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // Exercise the real southern and northern regional readings, then the
+  // separate SVG used by event 13. A DOM hit alone does not determine the
+  // dossier opened when two transparent touch targets overlap.
+  {
+    const context = await createContext(browser, base, { viewport: { width: 1160, height: 730 }, reducedMotion: 'reduce' });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    await page.locator('#versions').click();
+    check('Comparison receives keyboard focus', await page.evaluate(() => document.activeElement?.id === 'target'));
+    await page.selectOption('#target', 'sodom');
+    await page.setViewportSize({ width: 320, height: 320 });
+    for (const index of [0, 2]) {
+      await page.selectOption('#reading', { index });
+      await page.locator('#citation').click();
+      const evidence = await page.locator('#evidence').innerText();
+      check('Sodom reading ' + index + ' cites its source without a fabricated radius',
+        evidence.includes('OpenBible') && /област/iu.test(evidence) && !/25\s*км/iu.test(evidence));
+      await page.keyboard.press('Escape');
+    }
+    check('Comparison retains usable targets in a short viewport', await page.evaluate(() =>
+      [...document.querySelectorAll('#compare button, #compare select, .me-zoom button, .me-layers__summary, .me-theme-btn, .me-search')].every(node => {
+        const r = node.getBoundingClientRect();
+        return r.height >= 44 && r.width >= 44 && node.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      })));
+    await page.locator('#leave').click();
+    check('Closing comparison returns focus to the visible dossier selector',
+      await page.evaluate(() => document.activeElement?.id === 'sites'));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('#sequence').click();
+    await page.locator('#steps section .start').nth(5).click();
+    await page.locator('#next').click();
+    await page.waitForTimeout(300);
+    const stop = await page.evaluate(() => {
+      const dot = document.querySelector('[data-stop] .me-marker-dot');
+      const r = dot?.getBoundingClientRect();
+      return {painted: dot?.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}), id: document.querySelector('#stage').dataset.travel, x:r?.x + r?.width / 2, y:r?.y + r?.height / 2,
+        legacy: !!document.querySelector('#sodomRange'), caption: document.querySelector('#brief').textContent};
+    });
+    check('Sodom journey shows a qualified region without a numeric ellipse',
+      stop.id === 'sodom' && stop.painted && !stop.legacy && stop.caption.includes('южная версия'), JSON.stringify(stop));
+    if (Number.isFinite(stop.x) && Number.isFinite(stop.y)) {
+      await page.mouse.click(stop.x, stop.y);
+      await page.locator('.me-panel--open').waitFor();
+      check('Overlapping touch targets open Sodom at its reference location',
+        (await page.locator('.me-panel--open .me-panel__name').innerText()).includes('Содом'));
+    } else check('Sodom reference is reachable', false, JSON.stringify(stop));
+    check('Comparison and Sodom journey have no page errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // At the minimum supported width, a waypoint plate can miss the edge
+  // by a few pixels. Check the real painted names after entering overview.
+  {
+    const context = await createContext(browser, base, { viewport: { width: 320, height: 800 }, reducedMotion: 'reduce' });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    await page.evaluate(() => document.fonts.ready);
+    await page.selectOption('#area', { index: 0 });
+    await page.waitForTimeout(300);
+    const captions = await page.evaluate(() => {
+      const nodes = [...document.querySelectorAll('#me-waypoints text, #me-markers text')];
+      const frame = document.querySelector('#stage .me-canvas').getBoundingClientRect();
+      return ['Урук', 'Ниппур', 'Вавилон'].map(name => {
+        const node = nodes.find(n => n.textContent.trim() === name);
+        const box = node?.getBoundingClientRect();
+        const visible = box?.width > 0 && box.height > 0 &&
+          box.left >= frame.left && box.top >= frame.top && box.right <= frame.right && box.bottom <= frame.bottom &&
+          node.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}) && !node.closest('[data-label-declutter="hidden"]');
+        return { name, visible, box: box?.toJSON() };
+      });
+    });
+    const separate = captions.every((a, i) => a.visible && captions.slice(0, i).every(b =>
+      a.box.left >= b.box.right || b.box.left >= a.box.right ||
+      a.box.top >= b.box.bottom || b.box.top >= a.box.bottom));
+    check('320px overview retains three legible Euphrates captions', separate, JSON.stringify(captions));
+    check('Compact overview has no page errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // Collect actual painted centers. The ruler has pointer-events:none,
+  // so hit-testing alone cannot see a point hidden underneath its paint.
+  for (const viewport of [{ width: 384, height: 824 }, { width: 320, height: 568 }]) {
+    const size = viewport.width + '×' + viewport.height + ' ';
+    const context = await createContext(browser, base, { viewport, reducedMotion: 'reduce', touch: true });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    const covered = [], lost = [];
+    // A short canvas traps Gerar and Beersheba between the scale and
+    // the zoom controls. Verify their presence as well as the empty overlap list.
+    const expected = viewport.width === 320 ? new Map([
+      [3, ['gerar', 'damascus']], [4, ['gerar', 'beersheba', 'damascus']], [13, ['sodom']],
+    ]) : new Map([
+      [3, ['kadesh']], [4, ['kadesh']], [5, ['damascus']], [7, ['damascus']],
+      [10, ['salem']], [11, ['hebron', 'salem']], [12, ['damascus']],
+      [13, ['sodom']], [16, ['damascus']], [18, ['damascus']], [19, ['damascus']],
+    ]);
+    for (let step = 1; step <= 19; step++) {
+      await page.tap(step === 1 ? '#begin' : '#next');
+      await page.waitForTimeout(220);
+      const frame = await page.evaluate(() => {
+        const stage = document.querySelector('#stage');
+        const rect = stage.querySelector('.me-canvas').getBoundingClientRect();
+        const painted = node => node.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
+        const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
+        const boxes = [...stage.querySelectorAll('.me-zoom,.me-layers,.me-search,.me-theme-btn,[data-map-reserve]')]
+          .filter(painted).map(el => el.getBoundingClientRect());
+        const visible = [], obscured = [];
+        for (const dot of stage.querySelectorAll('#me-markers [data-place-id] .me-marker-dot')) {
+          const r = dot.getBoundingClientRect();
+          const x = r.x + r.width / 2, y = r.y + r.height / 2;
+          if (!r.width || !painted(dot) || !contains(rect,x,y)) continue;
+          const id = dot.closest('[data-place-id]').dataset.placeId;
+          visible.push(id);
+          if (boxes.some(b => contains(b,x,y))) obscured.push(id);
+        }
+        return { visible, obscured, step: document.querySelector('#stepRef').textContent };
+      });
+      if (!frame.step.startsWith(step + ' / 19')) lost.push([step, frame.step]);
+      for (const id of expected.get(step) || []) if (!frame.visible.includes(id)) lost.push([step, id]);
+      if (frame.obscured.length) covered.push([step, frame.obscured]);
+    }
+    check(size + 'Journey keeps the formerly covered neighbors and the regional stop in frame', !lost.length, JSON.stringify(lost));
+    check(size + 'No journey centers under controls or the ruler across all 19 stops', !covered.length, JSON.stringify(covered));
+    check(size + 'Guided framing has no page errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // On narrow screens the journey ribbon reduces the canvas height during
+  // an animated flight. Check the actual projected dot, not just the caption.
+  for (const [width, height, reducedMotion] of [
+    [320, 760, 'no-preference'], [390, 844, 'no-preference'],
+    [320, 760, 'reduce'], [390, 844, 'reduce'], [1440, 900, 'no-preference'],
+  ]) {
+    const viewport = { width, height };
+    const context = await createContext(browser, base, { viewport, reducedMotion });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    const label = width + ' ' + reducedMotion;
+    await page.selectOption('#artwork', { index: 1 });
+    await page.waitForFunction(() => document.body.dataset.art === 'B');
+    const print = await page.evaluate(() => {
+      const relief = () => document.querySelector('#relief')?.getAttribute('href');
+      const screen = relief();
+      window.dispatchEvent(new Event('beforeprint'));
+      const paper = relief();
+      window.dispatchEvent(new Event('afterprint'));
+      return !!screen && !!paper && paper !== screen && screen === relief() && document.body.dataset.art === 'B';
+    });
+    check(label + ' artwork survives print', print);
+    await page.selectOption('#artwork', { index: 7 });
+    await page.waitForFunction(() => document.body.dataset.art === 'H');
+    for (const [control, id] of [['begin','ur'], ['next','harran'], ['previous','ur']]) {
+      await page.locator('#' + control).click();
+      // Sample after the complete 420ms flight and responsive layout change.
+      await page.waitForTimeout(reducedMotion === 'reduce' ? 250 : 800);
+      const state = await page.evaluate(() => {
+        const rect = document.querySelector('#stage .me-canvas').getBoundingClientRect();
+        const jump = document.querySelector('#jump').getBoundingClientRect();
+        const marker = document.querySelector('[data-stop]');
+        const dot = marker?.querySelector('.me-marker-dot')?.getBoundingClientRect();
+        const x = dot?.x + dot?.width / 2, y = dot?.y + dot?.height / 2;
+        return { id: marker?.dataset.placeId, x, y, targetHeight: jump.height, travel: document.querySelector('#stage').dataset.travel,
+          visible: dot?.width > 0 && x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom };
+      });
+      check(label + ' ' + control + ' shows ' + id, state.visible && state.targetHeight >= 44 && state.id === id && state.travel === id, JSON.stringify(state));
+    }
+    await page.locator('#end').click();
+    check(label + ' ends at journey control', await page.evaluate(() =>
+      document.querySelector('#journey').hidden && document.activeElement?.id === 'begin'));
+    check(label + ' has no artwork, print or journey errors', !pageErrors.length, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // Cross the 500px height breakpoint with the same open chart.
+  {
+    const context = await createContext(browser, base, { viewport: { width: 390, height: 501 } });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    await page.locator('#profile').click();
+    for (const [width, height] of [[390, 501], [390, 500], [390, 499], [568, 320], [667, 375], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction(() => {
+        const svg = document.querySelector('#cross svg');
+        return svg.clientWidth > 0 && svg.clientHeight > 0 &&
+          svg.viewBox.baseVal.height === svg.clientHeight && svg.viewBox.baseVal.width === svg.clientWidth;
+      }, null, { timeout: 5000 });
+      const facts = await page.locator('#cross svg').evaluate(svg => {
+        const box = svg.getBoundingClientRect();
+        const labels = Array.from(svg.querySelectorAll('text'), t => t.getBoundingClientRect());
+        const matrix = svg.getScreenCTM();
+        return { scaleX: matrix.a, scaleY: matrix.d, labels: labels.length,
+          inside: labels.every(l => l.top >= box.top - 1 && l.bottom <= box.bottom + 1 &&
+            l.left >= box.left - 1 && l.right <= box.right + 1) };
+      });
+      check(width + 'x' + height + ' profile labels retain one CSS pixel per SVG unit',
+        facts.labels >= 6 && facts.inside && Math.abs(facts.scaleX - 1) < .01 &&
+        Math.abs(facts.scaleY - 1) < .01, JSON.stringify(facts));
+    }
+    check('Profile resizes without script errors', !pageErrors.length, pageErrors.join(' | '));
     await context.close();
   }
 
@@ -307,7 +767,9 @@ try {
     const { page, pageErrors } = await openReadyPage(context, base);
     // Deterministic image transport; URLs, controls and modal are the actual W13 DOM.
     const photo = ur.photos[1];
-    await page.route(url => url.href === new URL(photo.thumb || photo.src).href, request => request.fulfill({
+    let attempts = 0;
+    await page.route(url => url.href === new URL(photo.thumb || photo.src).href, request =>
+      ++attempts === 1 ? request.abort() : request.fulfill({
       contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"/>',
     }));
     await page.locator('#me-markers [data-place-id="ur"]').dispatchEvent('click');
@@ -315,14 +777,29 @@ try {
     const cards = page.locator('.me-content article');
     check('Ur photos are initially on demand', await cards.count() === ur.photos.length && await cards.locator('img').count() === 0);
     const card = cards.nth(1);
-    await card.getByRole('button', { name: 'Загрузить фото' }).click();
+    const button = card.getByRole('button');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await card.getByRole('button', { name: /Повторить загрузку/ }).waitFor();
+    const focused = () => button.evaluate(b => b === document.activeElement);
+    check('A failed photo request keeps the keyboard on retry', await focused());
+    await page.keyboard.press('Space');
     const image = card.locator('img.me-clickable-photo');
     await image.waitFor();
     check('Second loaded image carries its own index and original URL',
       await image.getAttribute('data-photo-index') === '1' && await image.getAttribute('data-src') === new URL(photo.src).href);
-    await image.click();
+    check('Async success keeps focus on the same button', await focused());
     const modal = page.locator('.me-photo-modal--open');
     const original = modal.locator('img');
+    for (const key of ['Enter', 'Space']) {
+      await page.keyboard.press(key);
+      await modal.waitFor({ timeout: 5000 });
+      check(key + ' opens the second original', await original.getAttribute('src') === new URL(photo.src).href);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.activeElement?.matches('.me-photo-trigger'), null, { timeout: 5000 });
+      check('Escape restores the opener after ' + key, await focused());
+    }
+    await image.click();
     check('Photo modal opens the canonical full-size second source', await original.getAttribute('src') === new URL(photo.src).href);
     await modal.evaluate(el => {
       for (const [type, x] of [['touchstart', 80], ['touchend', 190]]) {

@@ -81,4 +81,69 @@ function assertRegions(regions, requireValue = requireRegion) {
   }
 }
 
-module.exports = { PATH_NUMBER, PATH_PAIR, REGION_TINTS, regionTint, validRegionOutline, assertRegions };
+
+// A label used as a selection target must be strictly inside its own polygon.
+// Outlines have already passed the closed linear M/L grammar.
+const verticesOf = region => Array.from(region.d.matchAll(regionVertex), m => [Number(m[1]), Number(m[2])]);
+const side = ([a,b],[c,d],[x,y]) => (c-a)*(y-b)-(d-b)*(x-a);
+function interior(vertices, p) {
+  let inside = false;
+  const [x,y] = p;
+  for (let i=0, j=vertices.length-1; i<vertices.length; j=i++) {
+    const a=vertices[j], b=vertices[i], cross=side(a,b,p);
+    if (!cross && (x-a[0])*(x-b[0]) <= 0 && (y-a[1])*(y-b[1]) <= 0) return false;
+    if ((a[1]>y) !== (b[1]>y) && (cross>0) === (b[1]>a[1])) inside = !inside;
+  }
+  return inside;
+}
+function contained(parent, child) {
+  if (!child.every(p => interior(parent,p))) return false;
+  // A segment joining two interior points can still leave a concave parent.
+  return child.every((a,i)=>{
+    const b=child[(i+1)%child.length];
+    return parent.every((c,j)=>{
+      const d=parent[(j+1)%parent.length];
+      return side(a,b,c)*side(a,b,d)>0 || side(c,d,a)*side(c,d,b)>0 ||
+        [0,1].some(k=>Math.max(a[k],b[k])<Math.min(c[k],d[k]) || Math.max(c[k],d[k])<Math.min(a[k],b[k]));
+    });
+  });
+}
+
+// Shape IDs are stable on the drawing. A dossier can have a different stable
+// place ID. Never derive it from a suffix or a translated display name.
+function regionLinks(route, requireValue = requireRegion) {
+  const regions = route.regions || [];
+  // A stage-less uncertainty dossier (e.g. the Exodus crossing) is also
+  // marked asRegion to suppress a marker. Its own authority supplies the area.
+  const regional = (route.places || []).filter(p => p?.asRegion && !p.uncertaintyAuthorityId);
+  const links = new Map();
+  if (!regional.length && !regions.some(r => r.dossierId != null)) return links;
+  requireValue(regions.length > 0, 'regional places require outlines');
+  const shapes = new Map();
+  const byId = new Map(regional.map(p => [p.id, p]));
+  const taken = new Set();
+  for (const [index, region] of regions.entries()) {
+    const key = region.dossierId;
+    const place = byId.get(key);
+    requireValue(text(key) && place && !taken.has(key) &&
+      Number.isInteger(place.stage) && route.stages?.[place.stage],
+      `regions[${index}].dossierId must name a unique regional place with a valid stage`);
+    requireValue(region.within === undefined || links.has(region.within),
+      `regions[${index}].within must name an earlier containing region`);
+    const outline = verticesOf(region);
+    requireValue(point(region.labelPos) && interior(outline, region.labelPos),
+      `regions[${index}].labelPos must be inside its outline`);
+    if (region.within !== undefined) {
+      const parent = shapes.get(region.within);
+      requireValue(contained(parent, outline) && !interior(outline, regions.find(r => r.id === region.within).labelPos),
+        `regions[${index}].within must contain this outline without covering its parent label`);
+    }
+    shapes.set(region.id, outline);
+    taken.add(key);
+    links.set(region.id, place);
+  }
+  requireValue(taken.size === regional.length, 'every regional place needs one outline');
+  return links;
+}
+
+module.exports = { regionLinks, PATH_NUMBER, PATH_PAIR, REGION_TINTS, regionTint, validRegionOutline, assertRegions };

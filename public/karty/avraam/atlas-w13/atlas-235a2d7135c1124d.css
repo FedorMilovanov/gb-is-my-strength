@@ -25,8 +25,6 @@ body[data-art=B] #modern-hydrography{stroke:#267995;stroke-width:2}
 #stage .me-story-chip,#stage .me-search{font-size:14px}
 #stage .me-layers__summary{color:var(--me-text);font-size:12px}
 #stage .me-search::placeholder{color:var(--me-muted)}
-#stage .me-place-label-bg{opacity:.92!important}
-#stage .me-place-label{opacity:1!important}
 #stage #me-base-geo .g7{font-size:16px}
 #stage [data-place-id=mari] .me-marker-dot,#stage [data-place-id=babylon] .me-marker-dot{fill:#294d60!important}
 #stage .me-scale{display:none!important}
@@ -87,9 +85,6 @@ body:has(#journey:not([hidden])) #reader{display:none!important}
 
 #stage #modern-hydrography path{vector-effect:non-scaling-stroke;stroke-width:1.15px}
 #stage #modern-hydrography{stroke-opacity:.73}
-#sodomRange{display:none}
-#stage[data-travel=sodom] #sodomRange{display:inline}
-#stage[data-travel=sodom] [data-place-id=sodom] circle{opacity:0!important}
 #stage[data-travel] .me-toast{display:none}
 #stage[data-travel] .me-header .me-stories{display:none}
 #stage[data-travel] .me-header{display:flex;justify-content:space-between}
@@ -500,7 +495,7 @@ body{background:#f9f5e9;color:#203e40}
 #stage .me-header .me-stories{gap:4px}
 #stage .me-place-label{font:600 15px Georgia,serif;letter-spacing:.01em}
 #stage .me-marker-dot{fill:#953919!important}
-#stage .me-place-label-bg{fill:#fff9e8!important;stroke:#e1cda8!important;stroke-width:.7;opacity:.94!important}
+#stage .me-place-label-bg{fill:#fff9e8!important;stroke:#e1cda8!important;stroke-width:.7;opacity:.94}
 #stage .me-place-label-leader{stroke:#5a3626}
 #stage #modern-hydrography path{stroke-width:.88px;stroke-opacity:.66}
 #stage #modern-hydrography .artery{stroke-width:1.75px;stroke-opacity:.92}
@@ -656,7 +651,7 @@ body:has(#compare:not([hidden])) #stage .me-search{width:min(190px,65%)}
 #illuminations .etch{pointer-events:auto;position:absolute;min-width:0;min-height:0;border:0;padding:0;background:none;filter:drop-shadow(0 1px 1px #ffecbf) drop-shadow(0 2px 2px #51250e66);transition:filter .15s}
 .etch svg,#collection svg{width:100%;display:block;pointer-events:none}
 #illuminations .etch:is(:focus-visible,:hover){filter:drop-shadow(0 0 5px #fff3a7);z-index:1}
-#stage.bare :is(#me-markers,#me-waypoints,#sodomRange,#me-paths,.me-header,.me-layers,#reader,#overviewTitle,#locators){visibility:hidden!important;pointer-events:none!important}
+#stage.bare :is(#me-markers,#me-waypoints,#me-paths,.me-header,.me-layers,#reader,#overviewTitle,#locators){visibility:hidden!important;pointer-events:none!important}
 #stage.bare #me-markers *{visibility:hidden!important;pointer-events:none!important}
 #stage.bare #illuminations{display:none}
 #collection{width:min(865px,95vw);padding:17px 26px 26px;background:#fcf6e8;color:#253b34;border:1px solid #b9965a;font:17px/1.45 alegreya,Georgia,serif}
@@ -1014,4 +1009,4 @@ body.has-app-search-map .map-search-rail :is(.gb-app-shortcut,.gb-app-search){po
 @media print{body.has-app-search-map .map-search-rail{display:none}}
 /* Keep secondary captions distinct while retaining the dark-map halo. */
 #stage [data-story-role="candidate"] .me-place-label,
-#stage [data-story-role="context"] .me-place-label{opacity:.86!important}
+#stage [data-story-role="context"] .me-place-label{opacity:.86}

@@ -30,6 +30,8 @@
       "featureId": "PH-CAND-NORTH",
       "label": "Северный прибрежный / Сирбонисский коридор",
       "shortLabel": "Северный",
+      "support": "Гряда у побережья могла отделять лагуну от моря. С северо-востоком Дельты связывают и предания о Ваал-Цефоне.",
+      "limit": "Такой путь труднее согласовать с поворотом от Ефама. Место лагеря не подтверждено надписью.",
       "status": "ALTERNATIVE",
       "confidence": "LOW",
       "evidenceClass": "A1_A3_SYNTHESIS",
@@ -46,6 +48,8 @@
       "featureId": "PH-CAND-BALLAH",
       "label": "Озёра Баллах / север Суэцкого перешейка",
       "shortLabel": "Баллах",
+      "support": "От Вади-Тумилат можно было повернуть на север, к пограничным озёрам и болотам. Там вода могла преградить дальнейший путь.",
+      "limit": "Связь между озёрами менялась. Ни одна находка пока не позволила установить здесь сразу три места — Пи-Гахироф, Мигдол и Ваал-Цефон.",
       "status": "CANDIDATE",
       "confidence": "MODERATE_LOW",
       "evidenceClass": "A1_A3_SYNTHESIS",
@@ -62,6 +66,8 @@
       "featureId": "PH-CAND-BITTER",
       "label": "Озеро Тимсах / Горькие озёра",
       "shortLabel": "Тимсах / Горькие",
+      "support": "На выходе из Вади-Тумилат путь из населённой долины к краю пустыни проходит рядом с озёрной впадиной.",
+      "limit": "Местоположение Ваал-Цефона остаётся спорным. По нынешней линии канала нельзя провести древний берег.",
       "status": "CANDIDATE",
       "confidence": "MODERATE_LOW",
       "evidenceClass": "A1_A3_SYNTHESIS",
@@ -75,6 +81,16 @@
       "rights": "ORIGINAL_SCHEMATIC_GEOMETRY"
     }
   ],
+  "defaultCorridor": "PH-CAND-BALLAH",
+  "sourceTitles": {
+    "PH-S01": "Open Scriptures MorphHB",
+    "PH-S02": "STEPBible Data",
+    "PH-S03": "James K. Hoffmeier, Ancient Israel in Sinai",
+    "PH-S04": "James K. Hoffmeier, Israel in Egypt",
+    "PH-S05": "Kenneth A. Kitchen, On the Reliability of the Old Testament",
+    "PH-S06": "Manfred Bietak, On the Historicity of the Exodus",
+    "PH-S07": "Nadav Na'aman, The Exodus Story: Between Historical Memory and Historiographical Composition"
+  },
   "sourceContract": {
     "textualConstraintIds": ["PH-T01", "PH-T02", "PH-T03", "PH-T04", "PH-T05", "PH-T06", "PH-T07", "PH-T08"],
     "sourceIds": ["PH-S01", "PH-S02", "PH-S03", "PH-S04", "PH-S05", "PH-S06", "PH-S07", "PH-S08", "PH-S09"],

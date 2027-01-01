@@ -798,7 +798,16 @@ function renderSheet(route, opts) {
   const heroPathLabel = (route.layers && route.layers[0] && (route.layers[0].pathLabel || `путь ${route.layers[0].label}`)) || 'маршрут';
   const heroOff = 250 + Math.max(0, heroPathLabel.length - 24) * 8;
   const legW = 372 + heroOff + (hasWar ? 140 : 0) + (legOvl ? 36 + legOvl.label.length * 5.6 : 0);
-  const legend = `
+  const regions = route.regions || [];
+  const territorial = route.archetype === 'territorial' && regions.length > 0;
+  const legend = territorial ? `
+  <g class="legend" data-territorial-legend="">
+    <rect x="${x0 + 24 * k}" y="${legY - 14 * k}" width="${390 * k}" height="${30 * k}" rx="${6 * k}" class="plate"/>
+    <rect x="${x0 + 35 * k}" y="${legY - 6 * k}" width="${22 * k}" height="${13 * k}" fill="#b0a486" stroke="#5c4a24" stroke-dasharray="${3 * k} ${2 * k}"/>
+    <text x="${x0 + 65 * k}" y="${legY + 5 * k}" class="leg-t" font-size="${11 * k}">условные границы уделов</text>
+    <circle cx="${x0 + 273 * k}" cy="${legY + k}" r="${4.2 * k}" class="pl-city"/>
+    <text x="${x0 + 283 * k}" y="${legY + 5 * k}" class="leg-t" font-size="${11 * k}">место события</text>
+  </g>` : `
   <g class="legend">
     <rect x="${x0 + 24 * k}" y="${legY - 14 * k}" width="${(legW * k).toFixed(1)}" height="${30 * k}" rx="${6 * k}" class="plate"/>
     <path d="M${x0 + 34 * k},${legY + 1 * k} h${26 * k}" class="route"/>
@@ -817,14 +826,17 @@ function renderSheet(route, opts) {
 
   // ═══ E1: территории (route.regions) — заливка + граница + подпись + бейдж.
   // Кликабельны (data-rid) как глифы; лежат ПОД городами/маршрутами. ═══
-  const regions = route.regions || [];
+  const regionPlaces = require('./regions-grammar').regionLinks(route);
   const regionsSvg = regions.map((r) => {
     const tint = regionTint(r.tint);
     const eraCls = r.era ? ` era-el era--${esc(r.era)}` : '';
     const bcls = r.border === 'kingdom' ? 'region-border-k' : 'region-border';
     const lp = r.labelPos || [];
     const fs = (r.labelSize || 7) * k;
-    let out = `<g class="region${eraCls}" data-rid="${esc(r.id || '')}">`;
+    // The feature ID identifies the outline. Its dossier can have a different stable ID.
+    const place = regionPlaces.get(r.id);
+    const hit = place ? ` data-pid="${esc(place.id)}" data-stage="${place.stage}" role="button" tabindex="0" aria-label="${esc(r.name || place.name)}"` : '';
+    let out = `<g class="region${eraCls}" data-rid="${esc(r.id || '')}"${hit}>`;
     out += `<path d="${r.d}" class="region-fill" style="fill:${tint}"/>`;
     out += `<path d="${r.d}" class="${bcls}"/>`;
     if (lp[0] != null) {
@@ -846,7 +858,7 @@ function renderSheet(route, opts) {
     (s.age || s.km ? `<i>${esc(String(s.age || s.km))}</i>` : '') + `</span></div>`).join('')}
   </div>` : '';
 
-  const svg = `<svg id="sheet-svg" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${W} ${H.toFixed(1)}" data-vb="${x0.toFixed(1)} ${y0.toFixed(1)} ${W} ${H.toFixed(1)}" data-scale-status="${space.scaleStatus}"${space.kmPerUnit === null ? '' : ` data-km-per-unit="${space.kmPerUnit}"`} xmlns="http://www.w3.org/2000/svg" class="sheet" role="img" aria-label="${esc(meta.title || slug)} — лист Атласа">
+  const svg = `<svg id="sheet-svg" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${W} ${H.toFixed(1)}" data-vb="${x0.toFixed(1)} ${y0.toFixed(1)} ${W} ${H.toFixed(1)}" data-scale-status="${space.scaleStatus}"${space.kmPerUnit === null ? '' : ` data-km-per-unit="${space.kmPerUnit}"`} xmlns="http://www.w3.org/2000/svg" class="sheet" role="${regions.some(r => r.dossierId !== undefined) ? 'group' : 'img'}" aria-label="${esc(meta.title || slug)} — лист Атласа">
 ${GEO_DEFS}
 <clipPath id="mapClip"><rect x="${(x0 + 8 * k).toFixed(1)}" y="${(y0 + 8 * k).toFixed(1)}" width="${(W - 16 * k).toFixed(1)}" height="${(H - 16 * k).toFixed(1)}"/></clipPath>
 <g class="geo" clip-path="url(#mapClip)">
@@ -907,7 +919,11 @@ function sheetCss(k = 1) {
   .frame-orn use{opacity:.5}
   svg.zoomed .frame-inner,svg.zoomed .frame-orn{opacity:0}
   /* ═══ E1: территории-уделы (заливка+граница+подпись+бейдж) ═══ */
-  .region{cursor:pointer}
+  .sheet .relief,.sheet .graticule{pointer-events:none}
+  .region[data-pid]{cursor:pointer}
+  .region[data-pid]:focus-visible .region-border,.region[data-pid]:focus-visible .region-border-k{stroke:#153855;stroke-width:3px;stroke-dasharray:none;opacity:1}
+  .region[data-pid]:focus-visible .region-fill,.region[data-pid][aria-expanded="true"] .region-fill{opacity:.68}
+  .region[data-pid].outside-group:not(:focus-visible):not(:hover){opacity:.42}
   .region-fill{opacity:.42;stroke:none;transition:opacity .2s}
   svg.zoomed .region-fill{opacity:.34}
   svg.z3 .region-fill{opacity:.24}
@@ -1226,6 +1242,7 @@ function sheetCss(k = 1) {
   .legend-pop i{display:flex;align-items:center;gap:8px;font-style:normal}
   .legend-pop span{flex:0 0 20px;height:10px;display:inline-block}
   .legend-pop .lg-route{border-top:2.2px dotted #b0472e}
+  .legend-pop .lg-region{border:1px dashed #5c4a24;background:#b0a486}
   .legend-pop .lg-dot{flex-basis:9px;width:9px;height:9px;border-radius:50%;background:#1e3a63;border:1.5px solid #f6f1e7}
   .legend-pop .lg-cand{flex-basis:9px;width:9px;height:9px;border-radius:50%;border:1.4px dashed #8a6a1f}
   .legend-pop .lg-arch{flex-basis:9px;width:8px;height:8px;background:#4e7a52;transform:rotate(45deg)}

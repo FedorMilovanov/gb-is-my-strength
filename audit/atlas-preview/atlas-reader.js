@@ -88,6 +88,7 @@
 
   svg.addEventListener('wheel', (e) => {
     e.preventDefault();
+    cancelAnimationFrame(anim);
     const f = e.deltaY > 0 ? 1.12 : 1 / 1.12;
     const r = svg.getBoundingClientRect();
     const mx = vb[0] + (e.clientX - r.left) / r.width * vb[2];
@@ -106,6 +107,7 @@
       // захватываем указатель только когда начался настоящий пан —
       // иначе capture ретаргетит click и клик по месту не долетает
       drag.moved = true;
+      cancelAnimationFrame(anim);
       svg.setPointerCapture(drag.id);
       svg.classList.add('grabbing');
     }
@@ -118,13 +120,18 @@
   const endDrag = () => { drag = null; svg.classList.remove('grabbing'); };
   svg.addEventListener('pointerup', endDrag);
   svg.addEventListener('pointercancel', endDrag);
-  svg.addEventListener('dblclick', () => { vb = vb0.slice(); animate(); });
+  svg.addEventListener('dblclick', () => resetView());
 
   // ── Плавный полёт ──────────────────────────────────────────────────────────
   let anim = null;
   function animate(target) {
     const from = vb.slice(), to = target || vb0.slice(), t0 = performance.now();
     cancelAnimationFrame(anim);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      vb = to;
+      apply();
+      return;
+    }
     const step = (t) => {
       const p = Math.min(1, (t - t0) / 600), e = 1 - Math.pow(1 - p, 3);
       vb = from.map((v, i) => v + (to[i] - v) * e);
@@ -137,13 +144,34 @@
   // ── Этапы ленты → фокус к вехе ────────────────────────────────────────────
   const miles = {};
   svg.querySelectorAll('.mile[data-stage]').forEach(m => { miles[m.dataset.stage] = [Number(m.dataset.x), Number(m.dataset.y)]; });
-  document.querySelectorAll('.stage-strip .st[data-stage]').forEach(el => {
+  const regions = [...svg.querySelectorAll('.region[data-pid][data-stage]')];
+  const stageButtons = document.querySelectorAll('.stage-strip .st[data-stage]');
+  function resetView() {
+    regions.forEach(g => g.classList.remove('outside-group'));
+    stageButtons.forEach(b => b.classList.remove('st--on'));
+    animate();
+  }
+  // Fit the painted outlines, never the legacy place coordinates.
+  function fitRegions(group) {
+    const boxes = group.map(g => g.querySelector('.region-fill').getBBox());
+    const left = Math.min(...boxes.map(b => b.x)), right = Math.max(...boxes.map(b => b.x + b.width));
+    const top = Math.min(...boxes.map(b => b.y)), bottom = Math.max(...boxes.map(b => b.y + b.height));
+    const w = Math.max(vb0[2] / 8, 1.24 * Math.max(right - left, (bottom - top) * ratio()));
+    const h = w / ratio();
+    animate([(left + right - w) / 2, (top + bottom - h) / 2, w, h]);
+  }
+  stageButtons.forEach(el => {
     const go = () => {
       const m = miles[el.dataset.stage];
-      if (!m) return;
-      const w = vb0[2] / 2.6, h = w / ratio();
-      animate([m[0] - w / 2, m[1] - h / 2, w, h]);
-      document.querySelectorAll('.stage-strip .st').forEach(s => s.classList.toggle('st--on', s === el));
+      const group = regions.filter(g => g.dataset.stage === el.dataset.stage);
+      if (group.length) {
+        regions.forEach(g => g.classList.toggle('outside-group', !group.includes(g)));
+        fitRegions(group);
+      } else if (m) {
+        const w = vb0[2] / 2.6, h = w / ratio();
+        animate([m[0] - w / 2, m[1] - h / 2, w, h]);
+      } else return;
+      stageButtons.forEach(s => s.classList.toggle('st--on', s === el));
     };
     el.addEventListener('click', go);
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
@@ -191,7 +219,7 @@
     card.classList.add('pc--on');
   }
   const hideCard = () => { card.classList.remove('pc--on'); };
-  const HIT = '.pl[data-pid], .glyph-hit[data-pid], .war[data-pid]';
+  const HIT = '.pl[data-pid], .glyph-hit[data-pid], .war[data-pid], .region[data-pid]';
   svg.addEventListener('pointerover', (e) => {
     const g = e.target.closest(HIT + ', .mile[data-stage]');
     if (g && g.dataset.pid) showCard(g.dataset.pid, e.clientX, e.clientY);
@@ -201,14 +229,16 @@
     const g = e.target.closest(HIT);
     if (g) showCard(g.dataset.pid, e.clientX, e.clientY); else if (!drag) hideCard();
   });
-  svg.addEventListener('pointerout', (e) => { if (!e.relatedTarget || !e.relatedTarget.closest('.pl, .glyph-hit, .war')) hideCard(); });
+  svg.addEventListener('pointerout', (e) => { if (!e.relatedTarget?.closest?.(HIT)) hideCard(); });
 
   // ── Панель-досье по клику: полные тексты и споры из данных карты ──────────
   const panel = document.createElement('aside');
+  let regionOpener = null;
+  panel.inert = true;
   panel.className = 'dossier';
   panel.setAttribute('aria-label', 'Досье места');
   document.body.appendChild(panel);
-  function openDossier(pid) {
+  function openDossier(pid, opener) {
     const d = cards[pid];
     if (!d) return;
     const ds = d.dossier || {};
@@ -237,17 +267,26 @@
       (ds.arch ? `<section class="do-sec"><h4>Археология</h4>${ds.arch}</section>` : '') +
       (ds.dispute ? `<section class="do-sec">${ds.dispute}</section>` : '') +
       `</div>`;
-    panel.classList.add('do--on');
-    hideCard();
-    panel.querySelector('.do-x').addEventListener('click', closeDossier);
+    showDossier(opener);
   }
   function openGeneric(title, kicker, html) {
     panel.innerHTML = `<button class="do-x" title="Закрыть (Esc)">×</button>` +
       `<header class="do-head"><b>${title}</b>${kicker ? `<u>${kicker}</u>` : ''}</header>` +
       `<div class="do-scroll">${html}</div>`;
+    showDossier();
+  }
+  function showDossier(opener) {
+    regionOpener?.setAttribute('aria-expanded', 'false');
+    regionOpener = opener?.matches('.region[data-pid]') ? opener : null;
+    regionOpener?.setAttribute('aria-expanded', 'true');
+    if (regionOpener) document.body.classList.remove('dive');
+    panel.inert = false;
     panel.classList.add('do--on');
     hideCard();
-    panel.querySelector('.do-x').addEventListener('click', closeDossier);
+    const close = panel.querySelector('.do-x');
+    close.setAttribute('aria-label', 'Закрыть досье');
+    close.addEventListener('click', closeDossier);
+    if (regionOpener) close.focus({ preventScroll: true });
   }
   const STAGES = window.ATLAS_STAGES || [];
   function openStage(n) {
@@ -281,11 +320,29 @@
     openGeneric(d2.t, 'украшение листа', `<section class="do-sec"><p>${d2.d}</p></section>`);
   }
 
-  function closeDossier() { panel.classList.remove('do--on'); }
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDossier(); });
+  function closeDossier() {
+    panel.classList.remove('do--on');
+    panel.inert = true;
+    regionOpener?.setAttribute('aria-expanded', 'false');
+    regionOpener?.focus({ preventScroll: true });
+    regionOpener = null;
+  }
+  regions.forEach(g => {
+    g.setAttribute('aria-expanded', 'false');
+    g.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      openDossier(g.dataset.pid, g);
+    });
+    g.addEventListener('focus', () => {
+      if (!g.matches(':focus-visible')) return;
+      const b = g.querySelector('.region-fill').getBBox();
+      if (b.x < vb[0] || b.y < vb[1] || b.x + b.width > vb[0] + vb[2] || b.y + b.height > vb[1] + vb[3]) resetView();
+    });
+  });
   svg.addEventListener('click', (e) => {
     const g = e.target.closest && e.target.closest(HIT);
-    if (g) return openDossier(g.dataset.pid);
+    if (g) return openDossier(g.dataset.pid, g);
     const mi = e.target.closest && e.target.closest('.mile[data-stage]');
     if (mi) return openStage(Number(mi.dataset.stage));
     const wp = e.target.closest && e.target.closest('.wp[data-wpi]');
@@ -301,12 +358,12 @@
   home.className = 'dive-btn home-btn';
   home.title = 'Весь лист (Esc)';
   home.textContent = '⌂';
-  home.addEventListener('click', () => { vb = vb0.slice(); animate(); });
+  home.addEventListener('click', resetView);
   (document.querySelector('.wrap') || document.body).appendChild(home);
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    const panelOpen = panel.classList.contains('do--on') || document.body.classList.contains('dive');
-    if (!panelOpen && svg.classList.contains('zoomed')) { vb = vb0.slice(); animate(); }
+    if (panel.classList.contains('do--on')) return closeDossier();
+    if (!document.body.classList.contains('dive') && svg.classList.contains('zoomed')) resetView();
   });
 
   const dive = document.createElement('button');
@@ -327,7 +384,10 @@
   const legendPanel = document.createElement('div');
   legendPanel.className = 'legend-pop';
   legendPanel.hidden = true;
-  legendPanel.innerHTML =
+  legendPanel.innerHTML = svg.querySelector('[data-territorial-legend]') ?
+    '<b>Условные обозначения</b>' +
+    '<i><span class="lg-region"></span>условные границы уделов</i>' +
+    '<i><span class="lg-dot"></span>место события</i>' :
     '<b>Условные обозначения</b>' +
     '<i><span class="lg-route"></span>' + heroLabel + '</i>' +
     '<i><span class="lg-dot"></span>город · стан</i>' +

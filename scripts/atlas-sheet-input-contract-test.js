@@ -21,7 +21,24 @@ const noRegions = fs.readdirSync(path.join(__dirname, '../karty')).filter(name =
 assert.equal(noRegions.length, 10);
 for (const map of noRegions) assert.match(renderCurrentSheet(map).html, /<svg\b/, map);
 
+for (const region of route.regions) {
+  const pid = region.id === 'manasseh_w' ? 'manasseh_n' : region.id;
+  assert(canonical.includes(`data-rid="${region.id}" data-pid="${pid}"`), region.id);
+}
+assert(!canonical.includes('путь Колена'));
+assert(canonical.includes('условные границы уделов'));
 const cases = [
+  ['all outlines removed', value => { delete value.regions; }, /regional places require outlines/],
+  ['missing label anchor', value => { delete value.regions[0].labelPos; }, /labelPos must be inside/],
+  ['label anchor on border', value => { value.regions[0].labelPos = [620,628]; }, /labelPos must be inside/],
+  ['label anchor at sea', value => { value.regions[0].labelPos = [470,645]; }, /labelPos must be inside/],
+  ['wrong enclosing area', value => { value.regions.find(r => r.id === 'simeon').within = 'asher'; }, /within must contain/],
+  ['child masks parent anchor', value => { value.regions.find(r => r.id === 'judah').labelPos = [578,871]; }, /without covering/],
+  ['orphan dossier', value => { delete value.regions[0].dossierId; }, /regions\[0\].dossierId/],
+  ['foreign dossier', value => { value.regions[0].dossierId = 'jericho'; }, /regions\[0\].dossierId/],
+  ['shared dossier', value => { value.regions[1].dossierId = value.regions[0].dossierId; }, /regions\[1\].dossierId/],
+  ['missing containing region', value => { value.regions[0].within = 'unknown'; }, /regions\[0\].within/],
+  ['missing outline', value => { value.regions.pop(); }, /every regional place/],
   ...['places', 'stages', 'route_via', 'overlays', 'verified_waypoints', 'regions'].map(key =>
     [key, value => { value[key] = {}; }, new RegExp(`^Atlas effective route: ${key} must be an array`)]),
   ['null region', value => { value.regions[0] = null; }, /^Atlas effective route: regions\[0\] must be an object/],

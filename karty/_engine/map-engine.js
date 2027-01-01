@@ -1,5 +1,5 @@
 /**
- * map-engine.js v0.62.0 — reusable biblical map rendering engine. Provenance projection + authored route geometry + viewport-bound panels.
+ * map-engine.js v0.63.0 — reusable biblical map rendering engine. Provenance projection + authored route geometry + viewport-bound panels.
  * v0.53 (§11 P-8/P-9): label-модель v2 — 8 якорей place.labelAnchor + выноски place.leader{dx,dy};
  * labelBg следует за сдвигом текста (фикс разорванных плашек). Legacy side 'l'/'r' полностью совместим.
  *
@@ -15,11 +15,11 @@
  *   MapEngine.createMap(container, routeData, opts) -> MapInstance
  *
  *   MapInstance:
- *     .openPlace(id)           — open detail panel for a place
- *     .closePanel()            — close detail panel
+ *     .open(id, {preserveView}) — open a dossier, optionally retaining the reading frame
+ *     .close()                 — close detail panel
  *     .setStory(storyId)       — filter places by story
  *     .startTour() / .stopTour() — auto-advance through stages
- *     .flyTo(cx, cy, zoom)     — animate viewport
+ *     .flyTo(cx, cy, width, ms, {avoidControls}) — animate viewport
  *     .destroy()               — cleanup
  *
  * DESIGN:
@@ -200,6 +200,7 @@ const MapEngine = (function() {
       const badge=Number.isInteger(region.badge)&&region.badge>=1&&region.badge<=12?region.badge:undefined;
       out.push({
         id,name:typeof region.name==='string'?region.name:'',d,tint,labelPos,labelSize,badge,
+        dossierId:typeof region.dossierId==='string' && /^[a-z0-9_-]+$/.test(region.dossierId) ? region.dossierId : undefined,
         border:region.border==='kingdom'?'kingdom':'tribe',
         era:region.era==='united'||region.era==='divided'?region.era:undefined,
       });
@@ -231,6 +232,18 @@ const MapEngine = (function() {
     if(!active.has('layers'))projected.layers=[];
     if(!active.has('timeline'))projected.timeline=[];
     if(!active.has('regions'))delete projected.regions;
+    else if(Array.isArray(projected.regions)){
+      // Regional x/y values belong to the historic placement registry. On this
+      // surface the outline owns selection, camera and the regional label.
+      const linked=new Set(projected.regions.map(r=>r?.dossierId).filter(Boolean));
+      if(linked.size)projected.places=places.map(place=>{
+        if(!place?.asRegion||!linked.has(place.id))return place;
+        const dossier={...place,renderSinglePoint:false};
+        delete dossier.x;
+        delete dossier.y;
+        return dossier;
+      });
+    }
     if(!active.has('signature'))delete projected.signature;
     if(!withInterpretations){delete projected.scientific_variants;delete projected.variants}
     return projected;
@@ -350,6 +363,9 @@ const MapEngine = (function() {
     if(!instance)throw new Error('MapEngine.mountRoute: createMap returned no instance');
 
     try{
+      if(mapOptions.requiredBaseSelector && !(await instance.baseReady)){
+        throw Error('Не удалось загрузить географическую основу карты');
+      }
       if(typeof config.afterCreate==='function'){
         await config.afterCreate({container,route,resources,instance,mapOptions});
       }
@@ -446,7 +462,20 @@ const MapEngine = (function() {
   function hasRenderablePoint(place){return place?.renderSinglePoint!==false&&Number.isFinite(place?.x)&&Number.isFinite(place?.y)}
   function getPlaceIndex(route,placeId){return (route.places||[]).findIndex(p=>p.id===placeId)}
   function getPlaceById(route,placeId){return (route.places||[]).find(p=>p.id===placeId)}
-  function getStageForPlace(route,place){const st=route.stages||[];return place&&typeof place.stage==='number'?st[place.stage]||null:null}
+  // A non-point dossier can belong to a narrative stage without supplying
+  // a coordinate for route drawing, framing or measurement.
+  // Story-specific readings do not change a marker's geometry, route segment
+  // or membership in the chronological overview.
+  function narrativeStage(route,place,storyId){
+    if(!place)return;
+    const state=storyId && getStoryState(route,storyId);
+    const local=state?.story?.narrative_stages?.[place.id];
+    if(Number.isInteger(local) && route.stages?.[local] &&
+       state.placeIds?.includes(place.id) && state.stageIds?.includes(local))return local;
+    return place.renderSinglePoint===false && Number.isInteger(place.narrativeStage)
+      ? place.narrativeStage : place.stage;
+  }
+  function getStageForPlace(route,place,storyId){return route.stages?.[narrativeStage(route,place,storyId)]||null}
   function getRelatedPlaceIds(route,placeId){
     const related=[];
     for(const p of(route.places||[])){if(p.related&&p.related.includes(placeId))related.push(p.id)}
@@ -454,10 +483,10 @@ const MapEngine = (function() {
   }
   function getTabContentKey(place,tab){return place&&place[tab]?tab:null}
 
-  function getPanelModel(route,placeId){
+  function getPanelModel(route,placeId,storyId){
     const idx=getPlaceIndex(route,placeId);
     const place=idx>=0?route.places[idx]:null;
-    return {index:idx,place,stage:getStageForPlace(route,place),relatedIds:place?getRelatedPlaceIds(route,place.id):[],photoCount:Array.isArray(place?.photos)?place.photos.length:0};
+    return {index:idx,place,stage:getStageForPlace(route,place,storyId),relatedIds:place?getRelatedPlaceIds(route,place.id):[],photoCount:Array.isArray(place?.photos)?place.photos.length:0};
   }
 
   function getPanelSections(route,placeId,tab,relatedMap){
@@ -481,7 +510,16 @@ const MapEngine = (function() {
     }
     const state = getStoryState(route, storyId);
     const ids = new Set(state?.placeIds || []);
-    const places = (route.places || []).filter(p => ids.has(p.id) && hasRenderablePoint(p));
+    const places = (route.places || []).filter(p => ids.has(p.id) && !p.asRegion && hasRenderablePoint(p));
+    if(Array.isArray(route.regions) && hasRouteCapability(route,'regions')){
+      for(const area of route.regions){
+        if(!area?.dossierId || !ids.has(area.dossierId) || typeof area.d!=='string' || area.d.length>65536 || !REGION_RUNTIME_PATH.test(area.d))continue;
+        for(const m of area.d.matchAll(new RegExp('[ML]\\s*('+REGION_NUMBER+'),('+REGION_NUMBER+')','g'))){
+          const x=Number(m[1]),y=Number(m[2]);
+          if(Number.isFinite(x)&&Number.isFinite(y))places.push({x,y});
+        }
+      }
+    }
     if (!places.length && route.meta?.viewport_init) {
       const v = route.meta.viewport_init;
       return [v.cx, v.cy, v.w];
@@ -664,6 +702,10 @@ const MapEngine = (function() {
     (route.stories||[]).forEach(st=>{
       const ids=st.places||st.place_ids||[];
       ids.forEach(id=>{if(!(route.places||[]).find(p=>p.id===id))errors.push(`story ${st.id}: place ${id} not found`)});
+      for(const [id,index] of Object.entries(st.narrative_stages||{})){
+        if(!ids.includes(id)||!Number.isInteger(index)||!route.stages?.[index]||!(st.stages||st.stage_ids||[]).includes(index))
+          errors.push(`story ${st.id}: invalid narrative stage for ${id}`);
+      }
     });
     return {ok:errors.length===0,errors};
   }
@@ -742,9 +784,15 @@ const MapEngine = (function() {
 
     function openSpecialOverlay(ownerId, options = {}) {
       if (overlayRuntime?.open) return overlayRuntime.open(ownerId, options);
+      // Changing places reuses the same panel. Preserve the outside opener
+      // and the original inert state until that panel actually closes.
+      const wasOpen = fallbackOverlayOwners.has(ownerId);
+      if (wasOpen && fallbackOverlayStates.get(ownerId)?.element === options.element) {
+        _tm(() => focusSpecialTarget(options.focusTarget), 0);
+        return {ownerId, element:options.element};
+      }
       const opener = options.opener || document.activeElement;
       if (opener && opener !== document.body && opener !== document.documentElement) fallbackOverlayOpeners.set(ownerId, opener);
-      const wasOpen = fallbackOverlayOwners.has(ownerId);
       fallbackOverlayOwners.add(ownerId);
       if (!wasOpen && options.lockScroll !== false) window.SiteUtils?.lockScroll?.(ownerId);
       const element = options.element || null;
@@ -816,6 +864,14 @@ const MapEngine = (function() {
     let touring = false;
     let tourStepIdx = 0;
     let rafId = null;
+    let activeFlight = null;
+    let guidedFrame = null;
+    function cancelFlight(){
+      cancelAnimationFrame(rafId);
+      rafId = null;
+      activeFlight = null;
+      guidedFrame = null;
+    }
     let dragState = null;
     let tourTimer = null;
     let view = {x:0, y:0, w:cfg.W0, h:cfg.H0};
@@ -838,6 +894,7 @@ const MapEngine = (function() {
     const _listeners = [];
     const _timers = [];
     const _intervals = new Set();
+    let baseController = null;
     let scaleResizeObserver = null;
     let baseCssLeaseActive = false;
     let cleanupComplete = false;
@@ -864,9 +921,10 @@ const MapEngine = (function() {
       _timers.forEach(t => clearTimeout(t));
       _timers.length = 0;
       _intervals.forEach(_stopInterval);
-      cancelAnimationFrame(rafId);
+      cancelFlight();
       cancelAnimationFrame(labelDeclutterFrame);
       if (tourTimer) clearTimeout(tourTimer);
+      baseController?.abort();
       scaleResizeObserver?.disconnect();
       scaleResizeObserver = null;
       legendObserver?.disconnect();
@@ -905,7 +963,11 @@ const MapEngine = (function() {
 .me-map *{box-sizing:border-box}
 .me-canvas{position:absolute;inset:0;cursor:grab;will-change:transform;touch-action:none}.me-canvas svg{will-change:transform;filter:var(--me-svg-filter,none);transition:filter .35s ease}
 .me-canvas:active{cursor:grabbing}
-/* Regions layer (v0.62, capability regions) - regions sit under the routes; non-interactive */
+/* Regions remain decorative unless explicitly linked to an area dossier. */
+.me-regions [role="button"]{cursor:pointer;pointer-events:visiblePainted}
+.me-regions [data-map-match] .region-border,.me-regions [role="button"]:focus-visible .region-border,.me-regions [aria-expanded="true"] .region-border{stroke:var(--me-text,#fff);stroke-width:3px;stroke-dasharray:none}
+.me-regions [role="button"]:hover .region-fill,.me-regions [aria-expanded="true"] .region-fill{fill-opacity:.94}
+.me-regions [data-story-active="0"]{opacity:.16;pointer-events:none}
 .me-regions path.region-fill{fill-opacity:.62;transition:fill-opacity .25s ease}
 .me-regions path.region-border{fill:none;stroke-opacity:.75;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .me-regions path.region-border-k{stroke-width:1.8px;stroke-opacity:.9}
@@ -1031,8 +1093,13 @@ const MapEngine = (function() {
 .me-map[data-map-theme="light"] #me-scale-line{background:rgba(72,51,27,.56)!important}
 
 /* Tour */
-.me-tour-progress{position:absolute;top:0;left:0;right:0;height:2px;z-index:30;display:none}
-.me-tour-progress__fill{height:100%;background:linear-gradient(90deg,#e8c879,#e0813f,#e8c879);background-size:200% 100%;animation:meProgressFlow 1.5s linear infinite;transition:width .3s ease;width:0%;border-radius:0 2px 2px 0}
+.me-tour-progress{position:relative;flex:0 0 52px;height:52px;display:none;border-bottom:1px solid var(--me-border)}
+.me-tour-progress #me-tour-speed{display:flex;align-items:center;gap:4px;padding:3px 88px 3px 8px}
+.me-tour-progress button{min-width:44px;min-height:44px;padding:0 7px;font:600 16px system-ui;color:var(--me-text);border:1px solid var(--me-border);border-radius:9px;background:transparent;cursor:pointer}
+.me-tour-progress #me-tour-stop{font-size:13px;color:var(--me-accent)}
+.me-tour-step{font:500 12px system-ui;color:var(--me-muted);padding-inline-start:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-panel--open ~ .me-caption{display:none}
+.me-tour-progress__fill{height:2px;background:linear-gradient(90deg,#e8c879,#e0813f,#e8c879);background-size:200% 100%;animation:meProgressFlow 1.5s linear infinite;transition:width .3s ease;width:0%;border-radius:0 2px 2px 0}
 
 /* Share */
 .me-share-btn{position:absolute;top:10px;right:10px;z-index:15;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.5);color:#9aa2ae;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);transition:all .15s}
@@ -1089,6 +1156,9 @@ const MapEngine = (function() {
 .me-photo-modal__backdrop{position:absolute;inset:0;background:rgba(0,0,0,.92);cursor:pointer}
 .me-photo-modal__close{position:absolute;top:16px;right:16px;z-index:2;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.5);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);transition:all .15s}
 .me-photo-modal__close:hover{border-color:rgba(232,200,121,.5);color:#e8c879}
+.me-content .me-photo-trigger{display:block;width:100%;height:auto;padding:0;cursor:zoom-in}
+.me-photo-trigger img{display:block;width:100%;height:auto}
+.me-photo-trigger:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .me-photo-modal__img{max-width:90vw;max-height:80vh;border-radius:8px;box-shadow:0 16px 48px rgba(0,0,0,.6);position:relative;z-index:1}
 .me-photo-modal__caption{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:2;color:#9aa2ae;font-size:12px;text-align:center;max-width:80vw;background:rgba(0,0,0,.7);padding:6px 16px;border-radius:999px}
 .me-photo-modal__credit{color:rgba(232,200,121,.7);font-size:10px}
@@ -1154,8 +1224,9 @@ const MapEngine = (function() {
   .me-stories{position:relative;top:auto;right:auto;max-width:none;display:flex;flex-wrap:nowrap;overflow:hidden;gap:4px;margin-top:8px;padding:0;scrollbar-width:none;overscroll-behavior-x:none;mask-image:none}
   .me-stories::-webkit-scrollbar{display:none}
   .me-story-chip{flex:1 1 0;min-width:0;padding:8px 4px;font-size:9px;letter-spacing:-.015em}
-  .me-search{top:8px;right:112px;width:calc(100% - 220px);min-width:104px;max-width:190px;height:44px;padding:0 10px}
-  .me-search:focus{right:112px;width:calc(100% - 128px);max-width:none;background:var(--me-control-bg,rgba(0,0,0,.82));z-index:18}
+  .me-header .me-back{padding-inline:10px;max-width:88px;letter-spacing:.07em}
+  .me-header .me-search,.me-header .me-search:focus{top:8px;right:112px;width:calc(100% - 216px);min-width:0;max-width:190px;height:44px;padding:0 8px;font-size:12px}
+  .me-header .me-search:focus{background:var(--me-control-bg,rgba(0,0,0,.82));z-index:18}
   .me-theme-btn{top:8px;right:60px}
   .me-share-btn{top:8px;right:8px}
   /* Mobile footer: keep the centre of the route free of the four-button
@@ -1604,6 +1675,8 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
     const REGION_LABEL_SCALE = 1.4; // labelSize авторится в печатной шкале листа; в рантайме 1900×1430 применяем ×1.4 — при boot-viewport карт (w≈400) даёт ≈23px, при полном обзоре ≈6px
     const regionsG=document.createElementNS('http://www.w3.org/2000/svg','g');
     regionsG.id='me-regions';
+    regionsG.setAttribute('class','me-regions');
+    const regionControls=new Map();
     regionsG.setAttribute('data-layer','regions');
     regionsG.setAttribute('role','group');
     regionsG.setAttribute('aria-label','Территории карты: уделы, царства и их названия');
@@ -1614,6 +1687,26 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
         const group=document.createElementNS('http://www.w3.org/2000/svg','g');
         group.setAttribute('class','region');
         group.setAttribute('data-rid',region.id);
+        const dossier=region.dossierId && route.places.find(p=>p?.asRegion && p.id===region.dossierId);
+        if(dossier && !regionControls.has(dossier.id)){
+          regionControls.set(dossier.id, group);
+          group.setAttribute('data-place-id',dossier.id);
+          group.setAttribute('aria-label',dossier.name||region.name||region.id);
+          group.setAttribute('aria-haspopup','dialog');
+          group.setAttribute('data-map-search-id',dossier.id);
+          group.setAttribute('data-map-search-terms',[dossier.name,region.name,dossier.he,dossier.kick,dossier.id2].filter(Boolean).join(' '));
+          const activate=event=>{
+            if(measuring||group.getAttribute('role')!=='button'||group.getAttribute('data-me-layer-hidden')==='1')return;
+            event.preventDefault();
+            event.stopPropagation();
+            group.focus({preventScroll:true});
+            open(dossier.id);
+          };
+          _on(group,'click',activate);
+          _on(group,'keydown',event=>{
+            if(!event.repeat && (event.key==='Enter'||event.key===' '))activate(event);
+          });
+        }
         if(region.era)group.setAttribute('data-era',region.era);
         const fill=document.createElementNS('http://www.w3.org/2000/svg','path');
         fill.setAttribute('d',region.d);
@@ -1725,17 +1818,18 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
     if(hasCapability('stories'))header.appendChild(storiesBar);
     // Search input
 const searchInput=document.createElement('input');searchInput.className='me-search';searchInput.type='text';searchInput.placeholder='Поиск места…';searchInput.setAttribute('aria-label','Поиск места на карте');searchInput.setAttribute('role','searchbox');
-let searchTimer = null;
-_on(searchInput,'input',()=>{
-  if (searchTimer) clearTimeout(searchTimer);
-  searchTimer = _tm(() => {
+function markerStoryOpacity(inStory) {
+  return inStory ? '1' : (activeStoryId === 'main' ? '.15' : '0');
+}
+function applySearch(announce) {
     const q = searchInput.value.toLowerCase().trim();
     const allG = markersG.querySelectorAll('g[transform]');
     const visibleIds = new Set(visiblePlaces().map(p => p.id));
+    container.querySelectorAll('[data-map-match]').forEach(el=>el.removeAttribute('data-map-match'));
     if (!q) {
       allG.forEach(g => {
         const placeId = g.getAttribute('data-place-id');
-        g.style.opacity = !placeId || visibleIds.has(placeId) ? '1' : '.15';
+        g.style.opacity = markerStoryOpacity(!placeId || visibleIds.has(placeId));
       });
       return;
     }
@@ -1760,7 +1854,7 @@ _on(searchInput,'input',()=>{
       }
       g.style.opacity = match ? '1' : '.08';
       // Highlight matching text in label
-      if (match && q.length >= 2) {
+      if (announce && match && q.length >= 2) {
         const labelEl = g.querySelector('text');
         if (labelEl) {
           labelEl.setAttribute('fill', '#e8c879');
@@ -1775,28 +1869,31 @@ _on(searchInput,'input',()=>{
       if (match) matchCount++;
       // Pulse the dot of matching marker
       const dot = g.querySelector('.me-marker-dot');
-      if (dot && match) {
+      if (announce && dot && match) {
         dot.style.transition = 'r .15s cubic-bezier(.34,1.56,.64,1)';
         dot.setAttribute('r', '7');
         _tm(() => { if(dot) { dot.setAttribute('r','4.5'); dot.style.transition = 'r .2s ease, fill .2s ease, filter .2s ease'; } }, 400);
       }
     });
-    // Show match count (was: at handler entry; crashed: q not in scope here)
-    if (q) {
-      const mc = markersG.querySelectorAll('g[transform]').length;
-      let visibleCount = 0;
-      markersG.querySelectorAll('g[transform]').forEach(g => {
-        if (g.style.opacity !== '0.08' && g.style.opacity !== '.08') visibleCount++;
-      });
-      if (visibleCount === 0) {
-        showToast('Ничего не найдено в активном сюжете', 1800);
-      } else if (visibleCount < mc) {
-        showToast('Найдено: ' + visibleCount, 1500);
+    // A filtered-out marker has zero opacity, which is not evidence of
+    // a match. Editions can expose a named dossier without a point.
+    for(const action of container.querySelectorAll('[data-map-search-id]')){
+      if(!visibleIds.has(action.dataset.mapSearchId))continue;
+      if(action.dataset.mapSearchTerms?.toLowerCase().includes(q)){
+        matchCount++;
+        action.setAttribute('data-map-match','');
       }
     }
+    if(announce) showToast(matchCount ? 'Найдено: ' + matchCount : 'Ничего не найдено в активном сюжете', 1500);
     applyLayerVisibility();
-  }, 200);
-});
+}
+if(opts.searchMode!=='external'){
+  let searchTimer = null;
+  _on(searchInput,'input',()=>{
+    if(searchTimer) clearTimeout(searchTimer);
+    searchTimer = _tm(() => applySearch(true), 200);
+  });
+}
 header.appendChild(searchInput);
 container.appendChild(header);
 
@@ -1877,7 +1974,7 @@ header.appendChild(shareBtn);
         item.className = 'me-timeline__item';
         item.innerHTML = `<span class="me-timeline__dot" style="background:${getStageColor(i)}"></span><span class="me-timeline__era">${esc(st.n)}</span><span class="me-timeline__label">${esc(st.age||st.t||'')}</span>`;
         item.addEventListener('click', () => {
-          const place = (route.places||[]).find(p => p.stage === i && visiblePlaces().some(v => v.id === p.id));
+          const place = firstPlaceForStage(i);
           if (place) open(place.id);
           // Highlight clicked
           timelineTrack.querySelectorAll('.me-timeline__item').forEach(el => el.classList.remove('me-timeline__item--active'));
@@ -1905,7 +2002,7 @@ header.appendChild(shareBtn);
         div.style.setProperty('--me-life-clr', clr);
         div.innerHTML = `<span class="me-life__dot" style="background:${clr}"></span><span class="me-life__era">${esc(item.era||'')}</span><span class="me-life__label">${esc(item.label||'')}</span>`;
         div.addEventListener('click', () => {
-          const place = (route.places||[]).find(p => p.stage === item.stage && visiblePlaces().some(v => v.id === p.id));
+          const place = firstPlaceForStage(item.stage);
           if (place) open(place.id);
           lifeTrack.querySelectorAll('.me-life__item').forEach(el => el.classList.remove('me-life__item--active'));
           div.classList.add('me-life__item--active');
@@ -2005,12 +2102,15 @@ header.appendChild(shareBtn);
       scaleResizeObserver = new ResizeObserver(() => {
         const rect=canvas.getBoundingClientRect();
         if(!(rect.width>1&&rect.height>1))return;
+        if(opts.fitWorldOnResize)cfg.maxW=Math.max(2600,cfg.H0*rect.width/rect.height);
         const nextHeight=view.w*rect.height/rect.width;
         if(Math.abs(nextHeight-view.h)>0.01){
-          // Keep the map centre and zoom on resize; an old animation target
-          // belongs to the previous aspect ratio and must not overwrite it.
-          cancelAnimationFrame(rafId);
-          view=clampViewAround(view.x+view.w/2,view.y+view.h/2,view.w);
+          // A panel may resize the canvas during a camera flight. The target
+          // belongs to the map, but the interpolated box belongs to the old
+          // viewport. Refit both endpoints without scheduling a second flight.
+          if(activeFlight)activeFlight.refit();
+          if(guidedFrame&&!activeFlight)view=guidedFrame();
+          else view=clampViewAround(view.x+view.w/2,view.y+view.h/2,view.w);
         }
         applyViewBox();
       });
@@ -2033,7 +2133,7 @@ header.appendChild(shareBtn);
     panel.setAttribute('aria-label','Досье места');
     panel.setAttribute('aria-hidden','true');
     panel.setAttribute('inert','');
-    panel.innerHTML='<button class="me-panel__close">×</button><button class="me-panel__scroll-top" style="display:none;position:absolute;top:10px;right:44px;z-index:5;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#9aa2ae;font-size:14px;cursor:pointer;padding:3px 7px;line-height:1">↑</button><div class="me-panel__resize"></div><div class="me-tour-progress" id="me-tour-bar"><div class="me-tour-progress__fill"></div><div id="me-tour-speed" style="display:none;position:absolute;top:4px;right:8px;display:none;gap:4px"><button id="me-tour-faster" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:4px;color:#9aa2ae;font-size:10px;cursor:pointer;padding:1px 6px">▶▶</button><button id="me-tour-slower" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:4px;color:#9aa2ae;font-size:10px;cursor:pointer;padding:1px 6px">▶</button></div></div><div class="me-panel__head"></div><div class="me-tabs"></div><div class="me-content"></div><div class="me-nav"></div>';
+    panel.innerHTML='<button class="me-panel__close" type="button" aria-label="Закрыть досье">×</button><button class="me-panel__scroll-top" type="button" aria-label="К началу досье" style="display:none;position:absolute;top:10px;right:44px;z-index:5;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#9aa2ae;font-size:14px;cursor:pointer;padding:3px 7px;line-height:1">↑</button><div class="me-panel__resize"></div><div class="me-tour-progress" id="me-tour-bar"><div class="me-tour-progress__fill"></div><div id="me-tour-speed" role="group" aria-label="Автоматический тур"><button type="button" id="me-tour-stop" aria-label="Остановить тур">Стоп</button><button type="button" id="me-tour-slower" aria-label="Замедлить тур" title="Медленнее">−</button><button type="button" id="me-tour-faster" aria-label="Ускорить тур" title="Быстрее">+</button><span class="me-tour-step"></span></div></div><div class="me-panel__head"></div><div class="me-tabs"></div><div class="me-content"></div><div class="me-nav"></div>';
     // Scroll-to-top button logic
     const scrollTopBtn = panel.querySelector('.me-panel__scroll-top');
     const contentEl = panel.querySelector('.me-content');
@@ -2252,6 +2352,10 @@ container.appendChild(panel);
       const ids=new Set(story.places||story.place_ids||[]);
       return (route.places||[]).filter(p=>ids.has(p.id));
     }
+    function firstPlaceForStage(index){
+      if(!Number.isInteger(index))return;
+      return visiblePlaces().find(place=>narrativeStage(route,place,activeStoryId)===index);
+    }
     function getActivePlace(){return activePlaceId?(route.places||[]).find(p=>p.id===activePlaceId)||null:null}
     function placeIndexInStory(){
       const v=visiblePlaces();
@@ -2311,10 +2415,14 @@ container.appendChild(panel);
       document.fonts.ready.then(()=>{scheduleLabelDeclutter();});
       _on(document.fonts,'loadingdone',()=>{scheduleLabelDeclutter();});
     }
-    function declutterPlaceLabels(){
-      if(!markersG)return;
-      const rect=(canvas.isConnected?canvas:container).getBoundingClientRect();
-      if(!(rect.width>1&&rect.height>1))return;
+    function visibleOnMap(el){
+      if(typeof el.checkVisibility==='function'){
+        return el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true,contentVisibilityAuto:true});
+      }
+      const cs=getComputedStyle(el);
+      return cs.visibility!=='hidden'&&Number(cs.opacity)>0.05&&el.getClientRects().length>0;
+    }
+    function mapReserves(forFlight=false){
       // Reserves: the canvas edge, the open dossier and every on-map control
       // (zoom column, chips, search, legend, scale bar). A caption must never sit
       // under a control, otherwise it reads as a torn-off fragment of text.
@@ -2326,24 +2434,30 @@ container.appendChild(panel);
       // The intro card is a full-screen scrim, not a control: while it is up the
       // reader is looking at the card, and treating it as a reserve would
       // suppress every caption at once.
-      const controlSelectors=['.me-zoom-btn','.me-zoom','.me-share-btn','.me-theme-btn','.me-search','.me-stories','.me-story-chip','.me-stages','.me-layers','.me-legend','.me-minimap','.me-scale','.me-shortcuts','.me-back'];
+      // Editions can reserve their own controls without teaching MapEngine
+      // their layout or IDs. Ignore hidden controls just like built-in ones.
+      const controlSelectors=['[data-map-reserve]','.me-zoom-btn','.me-zoom','.me-share-btn','.me-theme-btn','.me-search','.me-stories','.me-story-chip','.me-stages','.me-layers','.me-legend','.me-minimap','.me-scale','.me-shortcuts','.me-back'];
       controlSelectors.forEach(selector=>{
         container.querySelectorAll(selector).forEach(el=>{
           // A dismissed overlay (the intro card) keeps its box but paints
           // nothing, so ask the engine what is actually visible instead of
           // trusting a class list.
-          let visible=true;
-          if(typeof el.checkVisibility==='function'){
-            visible=el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true,contentVisibilityAuto:true});
-          }else{
-            const cs=getComputedStyle(el);
-            visible=cs.visibility!=='hidden'&&Number(cs.opacity)>0.05;
-          }
-          if(!visible)return;
+          if(!visibleOnMap(el))return;
           const b=el.getBoundingClientRect();
-          if(b.width>1&&b.height>1)reserves.push(b);
+          if(b.width<=1||b.height<=1)return;
+          // A scale bar can grow as the camera moves. An edition may reserve
+          // its full span for framing, while captions use its actual width.
+          const width=forFlight&&Number(el.dataset.mapReserveWidth);
+          reserves.push(width>b.width?{left:b.left,top:b.top,right:b.left+width,bottom:b.bottom}:b);
         });
       });
+      return reserves;
+    }
+    function declutterPlaceLabels(){
+      if(!markersG)return;
+      const rect=(canvas.isConnected?canvas:container).getBoundingClientRect();
+      if(!(rect.width>1&&rect.height>1))return;
+      const reserves=mapReserves();
       const GAP=3;
       // The canvas edge is a hard boundary: a plate that crosses it reads as a
       // torn-off fragment, so captions get no outward tolerance there.
@@ -2409,6 +2523,13 @@ container.appendChild(panel);
         }
       };
       const items=[];
+      const callouts=opts.labelCallouts===true;
+      // Waypoints also need a free placement when both sides of their pin
+      // are occupied. Recompute from authored positions on every pass.
+      if(callouts)for(const layer of [markersG,waypointsG]){
+        layer.querySelectorAll('.study-callout').forEach(l=>l.remove());
+        layer.querySelectorAll('.me-place-label,.me-place-label-bg').forEach(el=>el.removeAttribute('transform'));
+      }
       markersG.querySelectorAll('g[data-place-id] .me-place-label').forEach(label=>{
         const g=label.closest('g[data-place-id]');
         if(!g)return;
@@ -2483,10 +2604,15 @@ container.appendChild(panel);
       placeable.forEach(item=>{item.area=boxOf(item).width*boxOf(item).height});
       placeable.sort((a,b)=>a.isActive-b.isActive||a.rank-b.rank||b.area-a.area);
       const accepted=[];
+      const leaders=[];
+      function cross(a,b,c){return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)}
+      function intersect(a,b,c,d){return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0}
+      const pins=!callouts?[]:[...container.querySelectorAll('#me-markers .me-marker-dot,#me-waypoints circle')].filter(el=>!el.closest('[data-me-layer-hidden="1"]')).map(el=>el.getBoundingClientRect()).filter(b=>b.width>0);
+
       let hidden=0;
       let anchorKept=0;
       for(const item of placeable){
-        const collides=(box)=>accepted.some(o=>Math.min(o.right,box.right)-Math.max(o.left,box.left)>-GAP&&Math.min(o.bottom,box.bottom)-Math.max(o.top,box.top)>-GAP);
+        const collides=(box)=>pins.some(o=>box.right>o.left-1&&box.left<o.right+1&&box.bottom>o.top-1&&box.top<o.bottom+1)||accepted.some(o=>Math.min(o.right,box.right)-Math.max(o.left,box.left)>-GAP&&Math.min(o.bottom,box.bottom)-Math.max(o.top,box.top)>-GAP);
         let box=boxOf(item);
         if(fits(box)&&!collides(box)){
           accepted.push(box);
@@ -2510,7 +2636,55 @@ container.appendChild(panel);
         // none), because a nameless focus marker breaks the story-hierarchy
         // contract of scripts/avraam-reference-baseline.mjs. The frame still takes
         // its slot so that a lower tier cannot paint over the anchor.
-        if(item.rank===0||item.isActive===0){
+        const pinNode=callouts&&!item.leader&&!item.annotation
+          ? item.g.querySelector(item.g.dataset.screenAnchor==='waypoint'?'circle':'.me-marker-dot')
+          : null;
+        if(pinNode){
+          const pin=pinNode.getBoundingClientRect();
+          const x=pin.left+pin.width/2,y=pin.top+pin.height/2;
+          const matrix=item.g.getScreenCTM();
+          if(matrix?.a&&matrix.d&&x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom){
+            let found=false;
+            // Near a vertical edge a cluster can exhaust all six rows.
+            // Retain the compact offsets for places. A waypoint may need
+            // to reach across a second column to clear a longer caption.
+            // If all wider placements fail, try the native plate inset of
+            // 7px, still outside the 4px waypoint. All clearance checks apply.
+            const columns=item.g.dataset.screenAnchor==='waypoint'?[14,34,54,7]:[14];
+            for(const dx of columns){
+              for(const dy of [-20,20,-40,40,-60,60]){
+                for(const side of [1,-1]){
+                  const left=side===1?x+dx:x-dx-box.width;
+                  const top=y+dy-box.height/2;
+                  const trial={left,top,right:left+box.width,bottom:top+box.height};
+                  if(!fits(trial)||collides(trial))continue;
+                  const origin={x,y},tip={x:x+dx*side,y:y+dy};
+                  if(leaders.some(([a,b])=>intersect(a,b,origin,tip)))continue;
+                  leaders.push([origin,tip]);
+                  const shift='translate('+((left-box.left)/matrix.a)+' '+((top-box.top)/matrix.d)+')';
+                  item.label.setAttribute('transform',shift);
+                  item.bg?.setAttribute('transform',shift);
+                  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+                  line.setAttribute('class','me-place-label-part study-callout');
+                  line.setAttribute('x2',dx*side/matrix.a);
+                  line.setAttribute('y2',dy/matrix.d);
+                  line.setAttribute('stroke','#614832');line.setAttribute('stroke-width','1.15');
+                  line.setAttribute('pointer-events','none');
+                  item.g.prepend(line);
+                  accepted.push(trial);found=true;break;
+                }
+                if(found)break;
+              }
+              if(found)break;
+            }
+            if(found)continue;
+          }
+        }
+        // Preserve focus priority for visible anchors only. A cropped neighbour
+        // cannot own a caption once its pin has left the map.
+        const anchor=callouts&&item.g.querySelector('.me-marker-dot')?.getBoundingClientRect();
+        const onSheet=anchor&&anchor.right>=rect.left&&anchor.left<=rect.right&&anchor.top<=rect.bottom&&anchor.bottom>=rect.top;
+        if((!callouts||onSheet)&&(item.rank===0||item.isActive===0)){
           accepted.push(box);
           anchorKept+=1;
           continue;
@@ -2590,6 +2764,19 @@ container.appendChild(panel);
       const vis=visiblePlaces();
       const visIds=new Set(vis.map(p=>p.id));
       const allPlaces=route.places||[];
+
+      const showAreas=[...regionControls.keys()].some(id=>visIds.has(id));
+      for(const [id,group] of regionControls){
+        const inStory=visIds.has(id);
+        const place=allPlaces.find(p=>p.id===id);
+        applyRouteLayerMembership(group,getPlaceLayerMembership(route,place));
+        group.setAttribute('data-story-active',inStory?'1':'0');
+        group.style.display=showAreas?'':'none';
+        group.setAttribute('role',inStory?'button':'presentation');
+        group.setAttribute('tabindex',inStory?'0':'-1');
+        if(inStory)group.setAttribute('aria-expanded',String(id===activePlaceId));
+        else group.removeAttribute('aria-expanded');
+      }
 
       // Stage paths — authored SVG geometry is authoritative when valid.
       function normalizeAuthoredStagePaths(stage={}){
@@ -2695,10 +2882,12 @@ container.appendChild(panel);
       const stagePaths=Array.from({length:(route.stages||[]).length},()=>[]);
       allPlaces.forEach(p=>{
         if(!hasRenderablePoint(p)||!Number.isInteger(p.stage)||p.stage<0||p.stage>=stagePaths.length)return;
+        if(p.noRoute)return;
         stagePaths[p.stage].push(p);
       });
       stagePaths.forEach((places,i)=>{
         const stage=route.stages?.[i]||{};
+        if(stage.geometryPending===true)return;
         const authored=normalizeAuthoredStagePaths(stage);
         const specs=authored.length
           ?authored
@@ -2755,7 +2944,7 @@ container.appendChild(panel);
       });
       // Dashed connection lines between waypoints
       const wps = route.verified_waypoints||[];
-      if (wps.length >= 2) {
+      if (route.meta.connectWaypoints!==false && wps.length >= 2) {
         const wpD = wps.map((wp,j) => `${j===0?'M':'L'}${wp.x},${wp.y}`).join(' ');
         const wpLine = document.createElementNS('http://www.w3.org/2000/svg','path');
         wpLine.setAttribute('d', wpD);
@@ -2932,7 +3121,7 @@ container.appendChild(panel);
         if(!hasRenderablePoint(place))return;
         const inStory=visIds.has(place.id);
         const isRoutePlace=Number.isInteger(place.stage);
-        const markerInteractive=inStory&&isRoutePlace;
+        const markerInteractive=inStory&&(isRoutePlace||(opts.contextDossiers&&place.type==='ctx'));
         const storyRole=resolveStoryRole(place,inStory);
         const isFocusRole=storyRole==='focus'||storyRole==='overview';
         const isSecondaryRole=storyRole==='context'||storyRole==='candidate';
@@ -2964,7 +3153,7 @@ container.appendChild(panel);
         }
         g.addEventListener('mouseenter',()=>{if(markerInteractive){const d=g.querySelector('.me-marker-dot');if(d){d.setAttribute('r',String(Math.max(5.4,baseMarkerR+1.2)));d.setAttribute('filter','url(#me-gold-glow)');}const r2=g.querySelector('circle:nth-child(2)');if(r2){r2.setAttribute('opacity','0.6');r2.setAttribute('r','14');}}});
         g.addEventListener('mouseleave',()=>{const d=g.querySelector('.me-marker-dot');if(d){d.setAttribute('r',(place.id===activePlaceId)?'7':String(baseMarkerR));d.setAttribute('filter',(place.id===activePlaceId)?'url(#me-glow-strong)':'url(#me-shadow)');}const r2=g.querySelector('circle:nth-child(2)');if(r2){r2.setAttribute('opacity',(place.id===activePlaceId)?'0.5':'0');r2.setAttribute('r','12');}});
-        g.style.opacity=inStory?'1':(activeStoryId==='main'?'.15':'0');
+        g.style.opacity=markerStoryOpacity(inStory);
         if(markerInteractive){
               // Long-press detection for quick info tooltip
       let longPressTimer = null;
@@ -3110,6 +3299,7 @@ container.appendChild(panel);
         markersG.appendChild(g);
       });
       applyLayerVisibility();
+      if(opts.searchMode!=='external' && searchInput.value.trim()) applySearch(false);
       applyViewBox();
     }
 
@@ -3132,7 +3322,8 @@ container.appendChild(panel);
       content.setAttribute('tabindex','0');
       const vis=visiblePlaces();
       const idx=placeIndexInStory();
-      const stage=route.stages&&place.stage>=0?route.stages[place.stage]:null;
+      const stageIndex=narrativeStage(route,place,activeStoryId);
+      const stage=route.stages?.[stageIndex]||null;
 
       // Check available tabs
       const availTabs=TAB_KEYS.filter(k=>{
@@ -3149,14 +3340,14 @@ container.appendChild(panel);
 
       // Head
       head.innerHTML=`
-        ${hasCapability('stages')?`<div class="me-panel__stage"><span class="me-panel__stage-dot" style="background:${getStageColor(place.stage)}"></span>Этап ${(place.stage||0)+1} · ${esc(place.id2||'')}</div>`:''}
+        ${hasCapability('stages')?`<div class="me-panel__stage"><span class="me-panel__stage-dot" style="background:${getStageColor(stageIndex)}"></span>${stage?'Этап '+(stageIndex+1):'Контекст'} · ${esc(place.id2||'')}</div>`:''}
         <div class="me-panel__name">${esc(place.name)}</div>
         ${place.he?`<div class="me-panel__he" lang="he" dir="rtl">${esc(place.he)}</div>`:''}
         ${place.kick?`<div class="me-panel__kick">${esc(place.kick)}</div>`:''}
         <div class="me-panel__meta">
           ${place.id1?`<span>${esc(place.id1)}</span>`:''}
           ${place.ep1?`<span>${esc(place.ep1)}</span>`:''}
-          ${stage?`<span style="border-color:${getStageColor(place.stage)};color:${getStageColor(place.stage)}">${esc(stage.n||'')}</span>`:''}
+          ${stage?`<span style="border-color:${getStageColor(stageIndex)};color:${getStageColor(stageIndex)}">${esc(stage.n||'')}</span>`:''}
           ${place.dispute?`<span style="border-color:rgba(207,128,112,.5);color:#cf8070">⚡ дискуссия</span>`:''}
           ${place.photos&&place.photos.length?`<span>📷 ${place.photos.length}</span>`:''}
         </div>`;
@@ -3167,6 +3358,20 @@ container.appendChild(panel);
         return `<button class="me-tab${selected?' me-tab--active':''}" id="me-tab-${mapInstanceToken}-${k}" data-tab="${k}" role="tab" aria-selected="${selected?'true':'false'}" aria-controls="${content.id}" tabindex="${selected?'0':'-1'}">${TAB_LABELS[k]||k}</button>`;
       }).join('');
       const tabButtons=[...tabsEl.querySelectorAll('.me-tab')];
+      // The drawer can still be below the viewport while it slides in.
+      // scrollIntoView on a tab would also scroll the map and its ancestors.
+      // Keep navigation local to the horizontal strip, including its fade.
+      const revealTab=btn=>{
+        if(!btn || !tabsEl.contains(btn))return;
+        if(btn===tabsEl.firstElementChild){tabsEl.scrollLeft=0;return;}
+        if(btn===tabsEl.lastElementChild){tabsEl.scrollLeft=tabsEl.scrollWidth;return;}
+        const strip=tabsEl.getBoundingClientRect();
+        const tab=btn.getBoundingClientRect();
+        const fade=parseFloat(getComputedStyle(tabsEl).paddingRight)||0;
+        const right=strip.right-fade;
+        if(tab.left<strip.left)tabsEl.scrollLeft+=tab.left-strip.left;
+        else if(tab.right>right)tabsEl.scrollLeft+=tab.right-right;
+      };
       const activateTabButton=(btn,{focus=false}={})=>{
         tabButtons.forEach(candidate=>{
           const selected=candidate===btn;
@@ -3175,9 +3380,9 @@ container.appendChild(panel);
           candidate.tabIndex=selected?0:-1;
         });
         content.setAttribute('aria-labelledby',btn.id);
-        btn.scrollIntoView({behavior:'auto',block:'nearest',inline:'nearest'});
+        revealTab(btn);
         renderTabContent(btn.dataset.tab||'story',place);
-        if(focus)btn.focus();
+        if(focus)focusSpecialTarget(btn);
       };
       tabButtons.forEach((btn,index)=>{
         btn.addEventListener('click',()=>activateTabButton(btn));
@@ -3202,18 +3407,18 @@ container.appendChild(panel);
       const initialTab=tabButtons.find(btn=>btn.classList.contains('me-tab--active'))||tabButtons[0];
       if(initialTab)content.setAttribute('aria-labelledby',initialTab.id);
 
-      requestAnimationFrame(()=>initialTab?.scrollIntoView({behavior:'auto',block:'nearest',inline:'start'}));
+      requestAnimationFrame(()=>revealTab(initialTab));
 
       // Content
       renderTabContent(activeTab,place);
 
       // Nav
       const totalInStory=vis.length;
-    const counterText=idx>=0?`${idx+1} / ${totalInStory}`:'';
+    const counterText=idx>=0?`${idx+1} / ${totalInStory}`:'Вне сюжета';
     const progressPct=vis.length>1?Math.round((Math.max(0,idx)/(vis.length-1))*100):100;
     nav.innerHTML=`
         <button ${idx<=0?'disabled':''} id="me-prev" title="${idx>0?esc(vis[idx-1].name):''}">←</button>
-        <div class="me-nav__info"><span class="me-nav__counter">${idx+1} / ${vis.length}</span><div class="me-nav__progress" aria-hidden="true"><span class="me-nav__progress-fill" style="width:${progressPct}%"></span></div></div>
+        <div class="me-nav__info"><span class="me-nav__counter">${counterText}</span><div class="me-nav__progress" aria-hidden="true"><span class="me-nav__progress-fill" style="width:${progressPct}%"></span></div></div>
         <button ${idx>=vis.length-1?'disabled':''} id="me-next" title="${idx<vis.length-1?esc(vis[idx+1].name):''}">→</button>
       `;
       // Related places
@@ -3286,7 +3491,56 @@ container.appendChild(panel);
         }
       }else if(tab==='photos'&&place.photos){
         const photos = place.photos;
-        if (photos.length <= 1) {
+        if(opts.photoLoading==='on-demand'){
+          content.replaceChildren();
+          for(const [index,ph] of photos.entries()){
+            const card=document.createElement('article');
+            const title=document.createElement('b'),credit=document.createElement('p');
+            const link=document.createElement('a'),trigger=document.createElement('button');
+            title.textContent=ph.alt||ph.label||('Фото '+(index+1));
+            credit.textContent=ph.credit||'';
+            link.textContent='Оригинал ↗';
+            link.href=_archSafeUrl(ph.src);
+            link.target='_blank';
+            link.rel='noopener noreferrer';
+            trigger.type='button';
+            trigger.textContent='Загрузить фото';
+            trigger.setAttribute('aria-label','Загрузить фото · '+title.textContent);
+            // Keep the same native button, including while a retry is in
+            // progress. Async completion must never move the user's focus.
+            trigger.onclick=()=>{
+              if(trigger.hasAttribute('aria-busy')||trigger.querySelector('img'))return;
+              const im=document.createElement('img');
+              im.alt=title.textContent;
+              im.referrerPolicy='no-referrer';
+              im.className='me-clickable-photo';
+              im.dataset.photoIndex=String(index);
+              im.dataset.src=link.href;
+              im.dataset.label=ph.label||'';
+              im.dataset.credit=ph.credit||'';
+              trigger.setAttribute('aria-busy','true');
+              trigger.textContent='Загрузка…';
+              im.onload=()=>{
+                if(cleanupComplete||!trigger.isConnected)return;
+                credit.textContent=ph.credit||'';
+                trigger.removeAttribute('aria-busy');
+                trigger.setAttribute('aria-label','Открыть фото · '+title.textContent);
+                trigger.classList.add('me-photo-trigger');
+                trigger.replaceChildren(im);
+              };
+              im.onerror=()=>{
+                if(cleanupComplete||!trigger.isConnected)return;
+                trigger.removeAttribute('aria-busy');
+                trigger.textContent='Повторить загрузку';
+                trigger.setAttribute('aria-label','Повторить загрузку · '+title.textContent);
+                credit.textContent=(ph.credit||'')+' · Фото недоступно. Проверьте ссылку на оригинал.';
+              };
+              im.src=_archSafeUrl(ph.thumb||ph.src);
+            };
+            card.append(title,credit,trigger,link);
+            content.append(card);
+          }
+        }else if (photos.length <= 1) {
           content.innerHTML = photos.map(ph=>`
             <div><img src="${esc(ph.thumb||ph.src)}" alt="${esc(ph.alt||ph.label||'')}" loading="lazy" class="me-clickable-photo" data-photo-index="0" data-src="${esc(ph.src||ph.thumb||'')}" data-label="${esc(ph.label||'')}" data-credit="${esc(ph.credit||'')}">
             <div class="me-photo-label">${esc(ph.label||'')} · ${esc(ph.credit||'')}</div></div>
@@ -3324,6 +3578,7 @@ container.appendChild(panel);
         token.setAttribute('dir','rtl');
       });
       _renderArchaeologyProjection(tab, place);
+      if(opts.notifyTab)container.dispatchEvent(new CustomEvent('atlas:tab',{detail:{id:place.id,tab,content}}));
     }
 
     const ARCHAEOLOGY_LABELS = Object.freeze({
@@ -3398,7 +3653,7 @@ container.appendChild(panel);
 
     // ── Public API ──
     let panelOpenedAt=0;
-    function open(id){
+    function open(id, openOptions){
       try {
       const panelOpener = document.activeElement;
       const place=(route.places||[]).find(p=>p.id===id);
@@ -3434,26 +3689,30 @@ container.appendChild(panel);
           content.style.transform = 'translateY(0)';
         });
       }
-      if(hasRenderablePoint(place))flyTo(place.x,place.y,Math.min(view.w,800));
+      // A reading stop can already own the intended frame. Ordinary place
+      // selections still centre on the marker as before.
+      if(hasRenderablePoint(place) && openOptions?.preserveView !== true)
+        flyTo(place.x,place.y,Math.min(view.w,800));
       // Auto-scroll timeline to active stage
-      const timelineTrack = document.querySelector('.me-timeline__track');
-      if (timelineTrack && typeof place.stage === 'number') {
+      const stageIndex=narrativeStage(route,place,activeStoryId);
+      const timelineTrack = container.querySelector('.me-timeline__track');
+      if (timelineTrack && typeof stageIndex === 'number') {
         const items = timelineTrack.querySelectorAll('.me-timeline__item');
-        items.forEach((el,i) => el.classList.toggle('me-timeline__item--active', i === place.stage));
-        const activeItem = items[place.stage];
+        items.forEach((el,i) => el.classList.toggle('me-timeline__item--active', i === stageIndex));
+        const activeItem = items[stageIndex];
         if (activeItem) {
           activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         }
       }
 
-      const lifeTrack = document.querySelector('.me-life__track');
-      if (lifeTrack && typeof place.stage === 'number') {
+      const lifeTrack = container.querySelector('.me-life__track');
+      if (lifeTrack && typeof stageIndex === 'number') {
         const items = lifeTrack.querySelectorAll('.me-life__item');
         // Simple heuristic: activate first life item matching stage
         let found = false;
         items.forEach((el,i) => {
           const itemData = route.timeline[i];
-          const match = itemData && itemData.stage === place.stage;
+          const match = itemData && itemData.stage === stageIndex;
           el.classList.toggle('me-life__item--active', match);
           if (match && !found) {
             found = true;
@@ -3463,7 +3722,7 @@ container.appendChild(panel);
       }
 
       // Highlight stage path for active place
-      const activeStage = place.stage;
+      const activeStage = place.stage === stageIndex ? place.stage : null;
       const allPaths = pathsG.querySelectorAll('path[data-stage]');
       allPaths.forEach(p => {
         const isActive = Number(p.dataset.stage) === activeStage;
@@ -3482,6 +3741,7 @@ container.appendChild(panel);
     }
 
     function close(reason = 'close', closeOptions = {}){
+      if(touring)stopTour();
       const closingPlaceId=activePlaceId;
       const restoreMarkerOnClose=panelRestoreMarkerOnClose;
       panelRestoreMarkerOnClose=false;
@@ -3507,7 +3767,7 @@ container.appendChild(panel);
       saveState();
       renderMarkers();
       if(closeOptions.restoreFocus!==false&&restoreMarkerOnClose&&closingPlaceId){
-        _tm(()=>focusSpecialTarget(markersG.querySelector(`[data-place-id="${CSS.escape(closingPlaceId)}"]`)),0);
+        _tm(()=>focusSpecialTarget(regionControls.get(closingPlaceId)||markersG.querySelector(`[data-place-id="${CSS.escape(closingPlaceId)}"]`)),0);
       }
     }
 
@@ -3525,13 +3785,17 @@ container.appendChild(panel);
       const allMarkers = markersG.querySelectorAll('g[transform]');
       allMarkers.forEach(g => { g.style.opacity = '0'; g.style.transition = 'opacity .2s ease'; });
       activeStoryId=storyId;
+      container.querySelectorAll('[data-map-match]').forEach(el=>el.removeAttribute('data-map-match'));
       container.setAttribute('data-active-story',activeStoryId);
       close();
       updateUrl();
       renderStories();
       renderMarkers();
       renderStages();
-      _tm(animateMarkersIn, 150);
+      _tm(() => {
+        if(opts.searchMode!=='external' && searchInput.value.trim()) applySearch(false);
+        else animateMarkersIn();
+      }, 150);
       scheduleLabelDeclutter();
       showStoryToast(story);
       const mobileViewport=matchMedia('(max-width:560px)').matches?route.meta?.mobile_story_viewports?.[storyId]:null;
@@ -3590,21 +3854,97 @@ container.appendChild(panel);
       stagesBar.querySelectorAll('.me-stage-dot').forEach(dot => {
         dot.addEventListener('click', () => {
           const si = parseInt(dot.dataset.stage);
-          const place = (route.places||[]).find(p => p.stage === si && visiblePlaces().some(v => v.id === p.id));
+          const place = firstPlaceForStage(si);
           if (place) open(place.id);
         });
       });
     }
 
-    function flyTo(cx,cy,w,duration=700){
+    // Compose an authored stop once, in CSS pixels. Keep every previously
+    // visible marker in frame. A manual drag, pinch, wheel or ordinary flight
+    // takes over immediately and clears the guided frame.
+    function frameStop(cx,cy,w){
+      const initial=clampViewAround(cx,cy,w),rect=canvas.getBoundingClientRect();
+      const {width,height}=rect,scale=getViewScale(rect,initial);
+      if(!scale)return initial;
+      const gap=7;
+      const controls=mapReserves(true).map(b=>({
+        l:b.left-rect.left-gap,r:b.right-rect.left+gap,
+        t:b.top-rect.top-gap,b:b.bottom-rect.top+gap
+      }));
+      const inside=(x,y)=>x>=0&&y>=0&&x<width&&y<height;
+      const blocked=(x,y)=>controls.some(b=>x>b.l&&x<b.r&&y>b.t&&y<b.b);
+      const points=[];
+      for(const pin of markersG.querySelectorAll('[data-screen-anchor="place"]')){
+        const dot=pin.querySelector('.me-marker-dot');
+        if(!dot||!visibleOnMap(dot))continue;
+        const x=Number(pin.dataset.mapX),y=Number(pin.dataset.mapY);
+        const px=(x-initial.x)*scale,py=(y-initial.y)*scale;
+        points.push({x,y,keep:inside(px,py),covered:inside(px,py)&&blocked(px,py)});
+      }
+      let remaining=points.filter(p=>p.covered).length;
+      if(!remaining)return initial;
+      let best=initial,cost=0;
+      // Preserve the authored scale where possible. If the context spans
+      // both rows of controls, try up to 40% more map width first. Only
+      // unresolved collisions warrant a wider field (retain at least 60%
+      // of the authored scale). Keep the original dots clear of the edges
+      // in that fallback, so a clipped dot cannot buy a better score.
+      // Enumerate control boundaries, independent of pixel density. No DOM
+      // reads or raster/label work inside the search or on animation ticks.
+      for(let percent=100;percent<=164;percent+=4){
+        const wide=percent>140;
+        if(wide&&!remaining)break;
+        const factor=percent/100;
+        const zoomCost=((factor-1)*Math.max(width,height))**2;
+        if(!remaining&&zoomCost>=cost)break;
+        const box=clampViewAround(cx,cy,w*factor),s=getViewScale(rect,box);
+        const pins=points.map(p=>({...p,x:(p.x-box.x)*s,y:(p.y-box.y)*s}));
+        const dxs=new Set([0]),dys=new Set([0]);
+        const limitX=Math.min(115,width*.29),limitY=Math.min(120,height*.21);
+        for(const pin of pins){
+          for(const b of controls){
+            if(pin.x<b.l-limitX||pin.x>b.r+limitX||pin.y<b.t-limitY||pin.y>b.b+limitY)continue;
+            dxs.add(Math.floor(b.l-pin.x));dxs.add(Math.ceil(b.r-pin.x));
+            dys.add(Math.floor(b.t-pin.y));dys.add(Math.ceil(b.b-pin.y));
+          }
+        }
+        for(const dx of dxs)for(const dy of dys){
+          const distance=zoomCost+dx*dx+dy*dy;
+          if(Math.abs(dx)>limitX||Math.abs(dy)>limitY||(!remaining&&distance>=cost))continue;
+          const x=box.x-dx/s,y=box.y-dy/s;
+          if(x!==clampViewAxis(x,box.w,cfg.W0,cfg.padX)||y!==clampViewAxis(y,box.h,cfg.H0,cfg.padY))continue;
+          let count=0;
+          for(const pin of pins){
+            const px=pin.x+dx,py=pin.y+dy;
+            if(!inside(px,py)){if(pin.keep){count=Infinity;break;}continue;}
+            if(wide&&pin.keep&&Math.min(px,py,width-px,height-py)<gap){count=Infinity;break;}
+            if(blocked(px,py)){
+              if(!pin.covered){count=Infinity;break;}
+              count++;
+            }
+          }
+          if(count<remaining||(count===remaining&&distance<cost)){
+            best={...box,x,y};remaining=count;cost=distance;
+          }
+        }
+      }
+      return best;
+    }
+
+    function flyTo(cx,cy,w,duration=700,{avoidControls=false}={}){
       // Backward compatibility: older wrappers/modules passed a zoom factor
       // (e.g. 0.72 or 0.85) while newer engine internals pass a viewBox width.
       // Treat small positive values as zoom factors to avoid collapsed 1px viewBoxes.
       if (typeof w === 'number' && w > 0 && w <= 10) w = cfg.W0 / w;
       w = clamp(w || cfg.W0, activeMinViewWidth(), cfg.maxW);
-      const from={...view};
-      const to=clampViewAround(cx,cy,w);
-      cancelAnimationFrame(rafId);
+      // Start both endpoints at the current aspect after a panel changes height.
+      const from=clampViewAround(view.x+view.w/2,view.y+view.h/2,view.w);
+      cancelFlight();
+      if(avoidControls)guidedFrame=()=>frameStop(cx,cy,w);
+      const destination=()=>guidedFrame?guidedFrame():clampViewAround(cx,cy,w);
+      const to=destination();
+      view={...from};
       const reduceMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(reduceMotion||duration<=0){
         view={...to};
@@ -3612,12 +3952,18 @@ container.appendChild(panel);
         return;
       }
       const t0=performance.now();
+      const startX=from.x+from.w/2,startY=from.y+from.h/2;
+      activeFlight={refit(){
+        Object.assign(from,clampViewAround(startX,startY,from.w));
+        Object.assign(to,destination());
+      }};
       function step(t){
         let p=clamp((t-t0)/Math.max(1,duration),0,1);p=EASE.outCubic(p);
         view.x=from.x+(to.x-from.x)*p;view.y=from.y+(to.y-from.y)*p;
         view.w=from.w+(to.w-from.w)*p;view.h=from.h+(to.h-from.h)*p;
         applyViewBox();
         if(p<1)rafId=requestAnimationFrame(step);
+        else{rafId=null;activeFlight=null}
       }
       rafId=requestAnimationFrame(step);
     }
@@ -3634,6 +3980,7 @@ container.appendChild(panel);
     }
     _on(canvas,'pointerdown',e=>{
       if(e.target.closest('button,a,.me-story-chip'))return;
+      cancelFlight();
       dragState={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,moved:false,pointerId:e.pointerId};
     });
     _on(canvas,'pointermove',e=>{
@@ -3652,20 +3999,23 @@ container.appendChild(panel);
     });
     // Pinch-to-zoom on mobile
     let pinchDist0 = 0;
-    let pinchView0 = null;
-    canvas.addEventListener('touchstart', e => {
+    let pinchView0 = null, pinchAnchor = null;
+    const midpoint=e=>[(e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2];
+    _on(canvas,'touchstart', e => {
       if (e.touches.length === 2) {
         e.preventDefault();
         pinchDist0 = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
           e.touches[0].clientY - e.touches[1].clientY
         );
+        cancelFlight();
         pinchView0 = { ...view };
+        pinchAnchor=clientPointToView(canvas.getBoundingClientRect(),view,...midpoint(e));
         dragState = null; // Cancel any ongoing drag
       }
     }, { passive: false });
-    canvas.addEventListener('touchmove', e => {
-      if (e.touches.length === 2 && pinchView0) {
+    _on(canvas,'touchmove', e => {
+      if (e.touches.length === 2 && pinchView0 && pinchAnchor) {
         e.preventDefault();
         const dist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
@@ -3673,20 +4023,22 @@ container.appendChild(panel);
         );
         const scale = pinchDist0 / Math.max(1, dist);
         const nw = clamp(pinchView0.w * scale, activeMinViewWidth(), cfg.maxW);
-        const cx = pinchView0.x + pinchView0.w / 2;
-        const cy = pinchView0.y + pinchView0.h / 2;
-        view=clampViewAround(cx,cy,nw);
+        const r=canvas.getBoundingClientRect(),[mx,my]=midpoint(e);
+        if(!(r.width>1&&r.height>1))return;
+        const nh=viewHeightForWidth(nw);
+        view=clampViewAround(pinchAnchor.x+(.5-(mx-r.left)/r.width)*nw,
+                             pinchAnchor.y+(.5-(my-r.top)/r.height)*nh,nw);
         applyViewBox();
       }
     }, { passive: false });
-    canvas.addEventListener('touchend', e => {
-      if (e.touches.length < 2) { pinchView0 = null; }
+    for(const ev of ['touchend','touchcancel'])_on(canvas,ev,e=>{
+      if(e.touches.length<2){pinchView0=null;pinchAnchor=null}
     });
     // The captured pointer is always released when the gesture ends, so the next
     // tap is evaluated against the real element under the finger/cursor.
     const endDrag=()=>{if(dragState)releaseDragCapture(dragState.pointerId);dragState=null};
-    canvas.addEventListener('pointerup',endDrag);
-    canvas.addEventListener('pointercancel',endDrag);
+    _on(canvas,'pointerup',endDrag);
+    _on(canvas,'pointercancel',endDrag);
     // With the dimming layer inert, "click outside the dossier closes it" is
     // enforced here. The listener sits on the container because the header band
     // and the map margins are not covered by the canvas element; clicking another
@@ -3700,7 +4052,8 @@ container.appendChild(panel);
       if(e.target.closest('.me-panel,[data-place-id],button,a,.me-story-chip'))return;
       close('outside');
     });
-    canvas.addEventListener('wheel',e=>{
+    _on(canvas,'wheel',e=>{
+      cancelFlight();
       e.preventDefault();
       const r=canvas.getBoundingClientRect();
       const sc=getViewScale(r,view);
@@ -3724,10 +4077,8 @@ container.appendChild(panel);
     // ── Tour ──
     
     function startTour(){
-      touring=true;tourStepIdx=0;close();runTourStep();
-      // Show speed controls
-      const speedDiv = document.getElementById('me-tour-speed');
-      if (speedDiv) speedDiv.style.display = 'flex';
+      close();
+      touring=true;tourStepIdx=0;runTourStep();
     }
     // Adjust tour speed
     function adjTourSpeed(delta) {
@@ -3735,19 +4086,14 @@ container.appendChild(panel);
       showToast('Тур: ' + (cfg.tourDelay/1000).toFixed(1) + 'с', 1000);
     }
     function stopTour(){
-      touring=false;clearTimeout(tourTimer);
-      const speedDiv = document.getElementById('me-tour-speed');
-      if (speedDiv) speedDiv.style.display = 'none';
-      // Show pause indicator
-      const pauseEl = document.createElement('div');
-      pauseEl.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:31;padding:12px 24px;border-radius:12px;background:rgba(7,10,16,.85);border:1px solid rgba(232,200,121,.3);color:#e8c879;font-size:16px;backdrop-filter:blur(12px);pointer-events:none;opacity:0;transition:opacity .3s';
-      pauseEl.textContent = '⏸ Пауза';
-      container.appendChild(pauseEl);
-      requestAnimationFrame(() => { pauseEl.style.opacity = '1'; });
-      _tm(() => { pauseEl.style.opacity = '0'; _tm(() => pauseEl.remove(), 400); }, 1500);
-    hideCaption();
-    const bar=document.getElementById('me-tour-bar');
-    if(bar){bar.style.display='none';bar.querySelector('.me-tour-progress__fill').style.width='0%';}
+      touring=false;
+      clearTimeout(tourTimer);
+      tourTimer=null;
+      hideCaption();
+      const bar=panel.querySelector('#me-tour-bar');
+      if(bar.contains(document.activeElement))focusSpecialTarget(panel.querySelector('.me-panel__close'));
+      bar.style.display='none';
+      bar.querySelector('.me-tour-progress__fill').style.width='0%';
     }
     function runTourStep(){
       if(!touring)return;
@@ -3755,8 +4101,8 @@ container.appendChild(panel);
       const stageIds=story?.stages||story?.stage_ids||Array.from({length:(route.stages||[]).length},(_,i)=>i);
       if(tourStepIdx>=stageIds.length){stopTour();return;}
       const sid=stageIds[tourStepIdx];
-      const place=(route.places||[]).find(p=>p.stage===sid&&visiblePlaces().some(v=>v.id===p.id));
-      if(place)open(place.id);
+      const place=firstPlaceForStage(sid);
+      if(place)open(place.id,true);
       showCaption(route.stages?.[sid], tourStepIdx, stageIds);
       // Elastic animation follows authored stage identity, not sequence index.
       const stageDot = stagesBar.querySelector(`.me-stage-dot[data-stage="${sid}"]`);
@@ -3767,13 +4113,12 @@ container.appendChild(panel);
       }
       tourStepIdx++;
       const pct=Math.round((tourStepIdx/stageIds.length)*100);
-      const bar=document.getElementById('me-tour-bar');
-      if(bar){bar.style.display='block';bar.querySelector('.me-tour-progress__fill').style.width=pct+'%';}
+      const bar=panel.querySelector('#me-tour-bar');
+      bar.style.display='block';
+      bar.querySelector('.me-tour-progress__fill').style.width=pct+'%';
+      bar.querySelector('.me-tour-step').textContent=tourStepIdx+' / '+stageIds.length;
       tourTimer=_tm(runTourStep,cfg.tourDelay);
-      // Pre-fly to next stage's first place for smoother transition
-      const nextSid=stageIds[tourStepIdx];
-      const nextPlace=(route.places||[]).find(p=>p.stage===nextSid&&visiblePlaces().some(v=>v.id===p.id));
-      if(hasRenderablePoint(nextPlace))flyTo(nextPlace.x,nextPlace.y,Math.min(view.w,800),1200);
+      // Keep the camera on the stop being read. The next open owns its flight.
     }
 
     
@@ -3834,8 +4179,7 @@ container.appendChild(panel);
     _on(photoModal.querySelector('.me-photo-modal__backdrop'), 'click', () => closePhoto('backdrop'));
     _on(photoModal.querySelector('.me-photo-modal__close'), 'click', () => closePhoto('button'));
 
-    function openPhoto(src, caption, credit, place, idx) {
-      const opener = document.activeElement;
+    function openPhoto(src, caption, credit, place, idx, opener = document.activeElement) {
       if (place) { photoCurrentPlace = place; photoCurrentIdx = idx || 0; }
       setPhotoImage(src);
       photoModal.querySelector('.me-photo-modal__caption').innerHTML = caption ? caption + (credit ? ' · <span class="me-photo-modal__credit">' + credit + '</span>' : '') : '';
@@ -3851,7 +4195,8 @@ container.appendChild(panel);
     
     // One gallery owner: delegation opens the canonical full-size source once.
     _on(panel,'click',e=>{
-      const img=e.target.closest('img.me-clickable-photo');
+      const trigger=e.target.closest('button.me-photo-trigger');
+      const img=trigger?trigger.querySelector('img.me-clickable-photo'):e.target.closest('img.me-clickable-photo');
       if(!img||!panel.contains(img))return;
       const src=img.dataset.src||img.currentSrc||img.src;
       if(!src)return;
@@ -3860,7 +4205,7 @@ container.appendChild(panel);
       const activePlace=getActivePlace();
       const parsedIndex=Number.parseInt(img.dataset.photoIndex||'0',10);
       const photoIndex=Number.isInteger(parsedIndex)?parsedIndex:0;
-      openPhoto(src,label,img.dataset.credit||'',activePlace,photoIndex);
+      openPhoto(src,label,img.dataset.credit||'',activePlace,photoIndex,trigger||document.activeElement);
     });
 
     
@@ -3967,33 +4312,43 @@ container.appendChild(panel);
     // 2–6 c на экране жили ДВЕ одинаковые подсказки.
     
     
-    // Swipe between places (mobile)
-    let swipeStartX = 0;
-    panel.addEventListener('touchstart', e => {
-      if (e.target.closest('button,a,.me-tab')) return;
-      swipeStartX = e.touches[0].clientX;
-    }, {passive: true});
-    
-    panel.addEventListener('touchend', e => {
-      if (!activePlaceId) return;
-      const dx = (e.changedTouches[0]?.clientX || 0) - swipeStartX;
-      if (Math.abs(dx) < 60) return;
-      const vis = visiblePlaces(); const idx = placeIndexInStory();
-      if (dx < -60 && idx < vis.length - 1) open(vis[idx+1].id);
-      if (dx > 60 && idx > 0) open(vis[idx-1].id);
-    }, {passive: true});
-
-    // Touch swipe-to-close on mobile
-    let touchStartY = 0;
-    _on(panel,'touchstart', (e) => {
-      touchStartY = e.touches[0].clientY;
-    }, {passive: true});
-    _on(panel,'touchmove', (e) => {
-      const dy = e.touches[0].clientY - touchStartY;
-      if (dy > 40 && panel.querySelector('.me-content')?.scrollTop <= 5) {
-        close();
+    // A native control owns its whole tap. Never use a previous contact (or
+    // x=0) as the start of a swipe when a button or the tab strip was tapped.
+    let panelTouch=null;
+    const atPanelTop=()=>panel.scrollTop<=5 && (panel.querySelector('.me-content')?.scrollTop||0)<=5;
+    _on(panel,'touchstart',e=>{
+      panelTouch=null;
+      if(!activePlaceId || e.touches.length!==1 ||
+          e.target.closest('button,a,input,select,textarea,summary,[role="button"],[contenteditable],.me-tabs,.me-panel__resize'))return;
+      const t=e.touches[0];
+      panelTouch={id:t.identifier,x:t.clientX,y:t.clientY,place:activePlaceId,top:atPanelTop()};
+    },{passive:true});
+    _on(panel,'touchcancel',()=>{panelTouch=null;},{passive:true});
+    _on(panel,'touchmove',e=>{
+      if(!panelTouch)return;
+      const t=e.touches[0];
+      if(e.touches.length!==1 || t.identifier!==panelTouch.id || activePlaceId!==panelTouch.place){
+        panelTouch=null;
+        return;
       }
-    }, {passive: true});
+      const dx=t.clientX-panelTouch.x, dy=t.clientY-panelTouch.y;
+      if(dy>40 && dy>Math.abs(dx) && panelTouch.top && atPanelTop()){
+        panelTouch=null;
+        close('swipe');
+      }
+    },{passive:true});
+    _on(panel,'touchend',e=>{
+      const start=panelTouch;
+      panelTouch=null;
+      if(!start || e.touches.length || e.changedTouches.length!==1 || activePlaceId!==start.place)return;
+      const t=e.changedTouches[0];
+      if(t.identifier!==start.id)return;
+      const dx=t.clientX-start.x, dy=t.clientY-start.y;
+      if(Math.abs(dx)<=60 || Math.abs(dx)<=Math.abs(dy))return;
+      const vis=visiblePlaces(), idx=placeIndexInStory();
+      const next=idx<0?null:vis[idx+(dx<0?1:-1)];
+      if(next)open(next.id);
+    },{passive:true});
 
     // Toggle shortcuts help overlay
     let shortcutsVisible = false;
@@ -4024,13 +4379,13 @@ container.appendChild(panel);
       return count;
     }
 
-    // Tour speed buttons
-    _tm(() => {
-      const fasterBtn = document.getElementById('me-tour-faster');
-      const slowerBtn = document.getElementById('me-tour-slower');
-      if (fasterBtn) _on(fasterBtn, 'click', (e) => { e.stopPropagation(); adjTourSpeed(-500); });
-      if (slowerBtn) _on(slowerBtn, 'click', (e) => { e.stopPropagation(); adjTourSpeed(500); });
-    }, 100);
+    _on(panel.querySelector('#me-tour-faster'),'click',()=>adjTourSpeed(-500));
+    _on(panel.querySelector('#me-tour-slower'),'click',()=>adjTourSpeed(500));
+    _on(panel.querySelector('#me-tour-stop'),'click',stopTour);
+    // Reading, following a link or choosing a version takes over from autoplay.
+    _on(panel,'click',event=>{
+      if(touring&&!event.target.closest('#me-tour-speed'))stopTour();
+    },true);
 
     function isEditableShortcutTarget(target){
       if(!target||typeof target.closest!=='function')return false;
@@ -4055,6 +4410,10 @@ container.appendChild(panel);
       }
       const editableTarget=isEditableShortcutTarget(e.target)||isEditableShortcutTarget(document.activeElement);
       if(e.isComposing||editableTarget||e.altKey||e.ctrlKey||e.metaKey)return;
+      // A focused control owns Space. In particular a photo retry must not
+      // start a tour, close its own dossier or lose its native keyup click.
+      if((e.key===' '||e.key==='Spacebar') &&
+        (e.defaultPrevented || e.target?.closest?.('button,summary,[role="button"],[role="tab"],[role="switch"],[role="checkbox"]')))return;
       if(e.key===' '||e.key==='Spacebar'){e.preventDefault();if(touring){stopTour();hideCaption()}else{startTour()};return}
       if(e.key==='?'||(e.key==='/'&&e.shiftKey)){e.preventDefault();toggleShortcutsHelp();return}
       if(!activePlaceId)return;
@@ -4106,6 +4465,7 @@ container.appendChild(panel);
 
     // ── Canonical query-based deep linking (legacy hash remains readable) ──
     function updateUrl() {
+      if (location.protocol==='about:' || location.protocol==='data:' || (location.protocol!=='file:' && self.origin==='null')) return;
       const next=buildMapStateUrl(location,{story:activeStoryId,place:activePlaceId});
       const current=location.origin+location.pathname+location.search+location.hash;
       if(next!==current)history.replaceState(null,'',next);
@@ -4222,7 +4582,7 @@ container.appendChild(panel);
     const nestedBaseGeoCache=new Map();
     function fetchBaseGeoSvg(url){
       if(!nestedBaseGeoCache.has(url)){
-        nestedBaseGeoCache.set(url,fetch(url).then(r=>(r&&r.ok)?r.text():null).catch(()=>null));
+        nestedBaseGeoCache.set(url,fetch(url,{signal:baseController.signal}).then(r=>(r&&r.ok)?r.text():null).catch(()=>null));
       }
       return nestedBaseGeoCache.get(url);
     }
@@ -4246,13 +4606,22 @@ container.appendChild(panel);
         image.replaceWith(wrap);
       }
     }
+    let baseReady=Promise.resolve(false);
     if (opts.baseGeoUrl) {
-      fetch(opts.baseGeoUrl).then(r => r.text()).then(async svgText => {
+      const controller=baseController=new AbortController();
+      const timeout=_tm(()=>controller.abort(),20000);
+      baseReady=fetch(opts.baseGeoUrl,{signal:controller.signal}).then(response=>{
+        if(!response.ok)throw Error('Atlas SVG '+response.status);
+        return response.text();
+      }).then(async svgText => {
         const parser = new DOMParser();
         const geoDoc = parser.parseFromString(svgText, 'image/svg+xml');
         const geoRoot = geoDoc.querySelector('svg');
+        if(!geoRoot||geoDoc.querySelector('parsererror'))throw Error('Invalid map SVG');
         if (geoRoot) {
           await inlineNestedBaseGeo(geoRoot,opts.baseGeoUrl);
+          if(opts.requiredBaseSelector&&!geoRoot.querySelector(opts.requiredBaseSelector))throw Error('Incomplete map SVG');
+          if(cleanupComplete)return false;
           // Insert base-geo as first child of SVG (behind paths/markers)
           const baseGeoG = document.createElementNS('http://www.w3.org/2000/svg','g');
           baseGeoG.id = 'me-base-geo';
@@ -4266,7 +4635,11 @@ container.appendChild(panel);
             catch{svg.setAttribute('data-smil-paused','0')}
           }
         }
-      }).catch(e => console.warn('Base geo load failed:', e));
+        return true;
+      }).catch(e=>{
+        if(!cleanupComplete)console.warn('Base geo load failed:',e);
+        return false;
+      }).finally(()=>clearTimeout(timeout));
     }
     renderStories();
     renderStages();
@@ -4278,9 +4651,18 @@ container.appendChild(panel);
       } catch(e) {}
     }
     const origOpen = open;
-    open = function(id) { origOpen(id); saveState(); return (route.places||[]).find(p => p.id === id); };
+    open = function(id, options) {
+      // Only the engine's own tour supplies the legacy boolean true.
+      if(touring && options!==true)stopTour();
+      origOpen(id,options);
+      saveState();
+      return (route.places||[]).find(p => p.id === id);
+    };
     if(initialPlaceId){
-      _tm(()=>open(initialPlaceId),200);
+      // A shared link must not open a stale panel above a failed base.
+      const showInitial=()=>_tm(()=>open(initialPlaceId),200);
+      if(opts.requiredBaseSelector)baseReady.then(ready=>{if(ready&&!cleanupComplete)showInitial()});
+      else showInitial();
     }else if(initialState.source!=='default'){
       updateUrl();
       saveState();
@@ -4289,6 +4671,8 @@ container.appendChild(panel);
     // ── Instance ──
     const instance={
       open,close,setStory,startTour,stopTour,flyTo,resetView,setLayerEnabled,applyMapTheme,
+      baseReady,refreshLabels:scheduleLabelDeclutter,
+      onTab(listener){_on(container,'atlas:tab',listener)},
       get routeData(){return route},
       get archetype(){return routeArchetype},
       get capabilities(){return [...routeCapabilities]},
@@ -4323,7 +4707,7 @@ container.appendChild(panel);
     getStageColor,getViewScale,clampViewAxis,clientPointToView,hasDistanceScale,distanceKm,formatApproximateDistance,normalizeCoordinateSpace,resolveCoordinateSpace,readCoordinateSpacePayload,
     // v0.3 rendering
     createMap,
-    version:'0.62.0',buildDate:'2026-12-31'
+    version:'0.63.0',buildDate:'2026-12-31'
   };
 })();
 
