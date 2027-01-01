@@ -1,15 +1,14 @@
 #!/usr/bin/env node
 /**
- * ЗАЩИТА ОТ РЕГРЕССИЙ: функциональный прогон трёх движков (Playwright).
+ * Проверка Reader и каталогов на собранном сайте (Playwright).
  *
- * Геометрия + функции на реальном dist: серия-движок (Гилл/Сердце/Баптисты/
- * пастор/Teen/Genesis 6) деск+мобила, одиночный (Герменевтика/kod-da-vinchi), page-движок
+ * Геометрия и функции всех семейств серий (Гилл/Сердце/Баптисты/
+ * пастор/Teen/Genesis 6 и новые серии), одиночных статей и каталогов
  * (6 каталогов), плюс живой PLAY: стаб speechSynthesis → состояние playing,
  * follow-скролл ведёт страницу, Media Session (метаданные, playbackState,
  * фоновый якорь), пауза.
  *
- * Требует собранный dist (npx astro build && node scripts/copy-legacy-to-dist.js
- * && cp css/series-samizdat.css dist/css/). Сервер поднимает сам.
+ * Требует dist от npm run strangler:build:production-like. Сервер поднимает сам.
  * Запуск: npm run engine:sweep   (входит в npm run engine:guard)
  */
 import { createServer } from 'node:http';
@@ -88,6 +87,20 @@ const SERIES = [
   ['teen', '/articles/podrostok-za-kadrom-dvoynaya-zhizn/'],
   ['genesis6', '/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/'],
 ];
+// Preserve the reviewed fixtures, and admit one real chapter from every new
+// edition. Data comes from the same validated route contract as delivery.
+const { seriesRoutes } = require('./lib/reader-desktop-contract.js').buildDesktopReaderContract();
+const editions = new Map();
+for (const route of seriesRoutes) {
+  const html = await readFile(join(DIST, route.slice(1), 'index.html'), 'utf8');
+  const id = html.match(/<div\b[^>]*\bdata-reader-series="([^"]+)"/i)?.[1];
+  if (!id) throw new Error('Missing Reader edition at ' + route);
+  if (!editions.has(id)) editions.set(id, []);
+  editions.get(id).push(route);
+}
+for (const [id, routes] of editions) {
+  if (!SERIES.some(([, route]) => routes.includes(route))) SERIES.push([id, routes[0]]);
+}
 const SINGLES = [
   ['herm', '/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/'],
   ['kdv', '/articles/kod-da-vinchi/'],

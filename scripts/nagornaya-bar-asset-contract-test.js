@@ -103,8 +103,8 @@ assert.match(compact, /body\.nagornaya-chast-3-page #main-content \.bg-purple-80
 assert.match(compact, /body\.nagornaya-chast-3-page #main-content \.bg-purple-800 \.space-y-4 > \.flex > \.w-32[\s\S]*?inline-size:\s*auto/, `${COMPACT_COMPONENT}: Part III summary labels must release their fixed 128px width`);
 assert.match(compact, /#main-content \.group > \.flex > h2[\s\S]*?min-width:\s*0/, `${COMPACT_COMPONENT}: long flex headings must be shrinkable`);
 assert.match(compact, /#main-content \.group > \.flex > h2[\s\S]*?overflow-wrap:\s*anywhere/, `${COMPACT_COMPONENT}: long section headings need a narrow-screen wrap fallback`);
-assert.match(compact, /#main-content \.group > p\.ml-14[\s\S]*?margin-left:\s*0\s*!important/, `${COMPACT_COMPONENT}: decorative subtitle indentation must collapse on iPhone 320`);
-assert.match(compact, /#main-content \.group > p\.ml-14[\s\S]*?inline-size:\s*100%/, `${COMPACT_COMPONENT}: narrow subtitles must own the full available inline width`);
+assert.match(compact, /#main-content \.group > p\.ml-14[\s\S]*?margin:[^;]*var\(--heading-inset\)\s*!important/, `${COMPACT_COMPONENT}: subtitle must share the heading inset`);
+assert.match(compact, /#main-content \.group > p\.ml-14[\s\S]*?inline-size:\s*auto/, `${COMPACT_COMPONENT}: narrow subtitles must leave room for their inset`);
 assert.match(compact, /#main-content \.group > p\.ml-14[\s\S]*?overflow-wrap:\s*anywhere/, `${COMPACT_COMPONENT}: glossary-enhanced subtitles must wrap on iPhone 320`);
 assert.match(compact, /\.nag-bar-controls[\s\S]*?padding:\s*0\s*!important/, `${COMPACT_COMPONENT}: cloned controls must shed sidebar padding`);
 assert.match(compact, /\.gb-ember-expand[\s\S]*?position:\s*fixed\s*!important/, `${COMPACT_COMPONENT}: narrow speed sheet must be viewport-fixed`);

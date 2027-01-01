@@ -120,7 +120,17 @@ try {
               const owner = await page.evaluate(() => {
                 const visible = el => !!el && el.getBoundingClientRect().width > 2 &&
                   el.getBoundingClientRect().height > 2 && getComputedStyle(el).visibility !== 'hidden';
+                const study = document.querySelector('#npUResearch');
+                const token = (el,key) => el && getComputedStyle(el).getPropertyValue(key).trim();
+                const dark = document.documentElement.matches('.dark,[data-reader-theme=dark]');
                 return {
+                  accent:token(study,'--np-u-red'),
+                  edition:token(document.body,dark?'--reader-edition-light':'--reader-edition-ink') ||
+                    token(document.body,dark?'--rail-action':'--rail-surface'),
+                  sepia:document.documentElement.dataset.readerTheme === 'sepia',
+                  studyOwners:['npUResearch','npUFollowToggle','npUHistoryButton','npULibraryButton','npW57Palette']
+                    .every(id=>document.querySelectorAll('#'+id).length===1),
+                  inks:[...document.querySelectorAll('#npW57Palette button')].map(b=>b.dataset.color).sort(),
                   explicit: new URLSearchParams(location.search).has('reader-pilot'),
                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
                   rails: [...document.querySelectorAll('[data-gill-v16] .gbs-rail')].filter(visible)
@@ -139,6 +149,9 @@ try {
                assert.equal(await page.locator('.np-u-narrow-series-actions').count(), 0,
                  'W57 must never create a second midrange action slot');
               assert.deepEqual([owner.top, owner.bottom], [false, false], 'no duplicate native mobile bars in desktop ARGON');
+              assert.ok(owner.studyOwners,'one shared research panel, follow, history, library and palette');
+              assert.deepEqual(owner.inks,['amber','blue','lime','rose','sage'],'all annotation colours');
+              if (!owner.sepia && owner.edition) assert.equal(owner.accent, owner.edition, 'study accent follows edition');
               defaultCases++;
               // The established native breakpoint assertions below are a
               // separate Classic comparison, not an expectation of ARGON.

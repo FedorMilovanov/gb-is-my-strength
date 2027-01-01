@@ -222,16 +222,27 @@ async function seriesChrome(page){
   assert.equal(await rail.locator(selector).isVisible(),true,'missing native series control '+selector);
  }
  const [box,paper,play]=await Promise.all([rail.boundingBox(),page.locator('main.np-u-reader-main').boundingBox(),
-  page.locator('.gbs-theme-corner .gbs-rail-playwrap:visible').boundingBox()]);
+  page.locator('.gbs-theme-corner .gb-ember-wrap:visible').boundingBox()]);
  assert.ok(box.width>=290&&box.x+box.width<=paper.x+1,'rail must not cover the paper');
  assert.ok(Math.abs(paper.x+paper.width/2-page.viewportSize().width/2)<=2,'paper remains centered');
  const badge=page.locator('.gbs-theme-corner .gbs-rail-spdbadge:visible');
  const rect=await badge.boundingBox();
- assert.ok(rect.x>=play.x+play.width/2+7&&rect.x+rect.width<=page.viewportSize().width,'rate overlaps Play or runs off screen');
+ const dx=rect.x+rect.width/2-(play.x+play.width/2);
+ const dy=rect.y+rect.height/2-(play.y+play.height/2);
+ assert.ok(Math.abs(dx-6)<=1&&Math.abs(dy-13.5)<=1&&rect.x+rect.width<=page.viewportSize().width,
+  'rate must stay on the lower right of the play ring '+JSON.stringify({dx,dy}));
+ assert.equal(await badge.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+ assert.match(await badge.evaluate(el=>getComputedStyle(el).fontVariantNumeric),/tabular-nums/);
  const {width,height,data}=require('pngjs').PNG.sync.read(await badge.screenshot({animations:'disabled'}));
  let first=height,last=-1;
- for(let y=1;y<height-1;y++)for(let x=4;x<width-4;x++){
-  if(data[4*(y*width+x)]>150){first=Math.min(first,y);last=Math.max(last,y);}
+ // Ignore the light page visible in the rounded corners, especially when
+ // a fractional CSS origin expands the captured bitmap by one pixel.
+ const radius=height/2;
+ for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){
+  const cx=Math.max(0,Math.abs(x+.5-width/2)-(width/2-radius));
+  if(Math.hypot(cx,y+.5-radius)>radius-1.25)continue;
+  const pixel=4*(y*width+x);
+  if(data[pixel]>150&&data[pixel+1]>150&&data[pixel+2]>150){first=Math.min(first,y);last=Math.max(last,y);}
  }
  const bottom=height-1-last;
  assert.ok(last>first&&first>=2&&bottom>=2&&Math.abs(first-bottom)<=2,
@@ -845,8 +856,13 @@ try{
   assert.equal(next.length,1);assert.equal(next[0].id,prev[0].id);
   d.item.note={count:next.length,idPreserved:true};
   const card=d.page.locator('#npW57NotesList li[data-id]').first();
-  assert.deepEqual(await card.locator('[data-action]').evaluateAll(nodes=>nodes.map(n=>n.dataset.action).sort()),['delete','goto']);
+  assert.deepEqual(await card.locator('[data-action]').evaluateAll(nodes=>nodes.map(n=>n.dataset.action).sort()),['delete','goto','note']);
   assert.equal(await card.locator('.np-w57-note-preview-text').count(),0);
+  await card.locator('[data-action="note"]').click();
+  await d.page.locator('#npW57NoteEditor').waitFor({state:'visible'});
+  assert.equal(await d.page.locator('#npW57NoteText').inputValue(),next[0].text);
+  await d.page.locator('#npW57CancelNote').click();
+  await d.page.locator('#npW57NoteEditor').waitFor({state:'hidden'});
   await snap(d.page,'desktop-saved-note');
   // Choosing a palette color alone must not rewrite any saved fragment.
   const before=await d.page.evaluate(()=>localStorage.getItem('gb-highlights-v1'));
@@ -863,8 +879,9 @@ try{
   await snap(d.page,'desktop-lime-highlight');
   await d.page.locator('#npW57NotesList li[data-id] [data-action="delete"]').first().click();
   await waitW57Store(d.page,'gb-highlights-v1',{count:0,positional:true});
-   await d.page.locator('#npW57NotesStatus button').click();
-   await waitW57Store(d.page,'gb-highlights-v1',{count:1,positional:true,color:'lime'});
+  await d.page.locator('#npW57Undo button').click();
+  await d.page.locator('#npW57Undo').waitFor({state:'hidden'});
+  await waitW57Store(d.page,'gb-highlights-v1',{count:1,positional:true,color:'lime'});
   assert.equal(await d.page.evaluate(()=>JSON.parse(localStorage.getItem('gb-highlights-v1')||'[]').filter(x=>x.annotation?.version===1).length),1);
  });
  const library='#gb-hl-panel';
@@ -996,9 +1013,7 @@ try{
   // instead use the author-visible textual projection.
   const paragraph=await saltersParagraph(d.page);
   await paragraph.locator('.gterm[data-term="диссентер"] .gtip').waitFor({state:'attached',timeout:15000});
-  // Let the source scroll settle before selecting. The annotation controller
-  // intentionally dismisses its toolbar on scroll; a selection created in the
-  // same task as scrollIntoView races that queued scroll event on Linux.
+  // Measure settled source lines before testing the selection toolbar.
   await paragraph.scrollIntoViewIfNeeded();
   await d.page.evaluate(async selector=>{
    document.querySelector(selector).scrollIntoView({block:'center',behavior:'instant'});

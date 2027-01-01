@@ -33,6 +33,100 @@ function serve() {
   });
 }
 
+// Rectangles include the title's own margins only indirectly. Compare the
+// icon with the first line box, even when a long title wraps to four lines.
+async function assertHeadingLayout(page, part, width) {
+  const metrics = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const headings = [...document.querySelectorAll('main .group > .flex > h2')];
+    return headings.map(title => {
+      const row = title.parentElement, group = row.parentElement;
+      const icon = title.previousElementSibling.getBoundingClientRect();
+      const h = title.getBoundingClientRect(), line = parseFloat(getComputedStyle(title).lineHeight);
+      const caption = group.querySelector(':scope > p.ml-14')?.getBoundingClientRect();
+      const card = group.nextElementSibling;
+      const body = card?.matches('.bg-white.border') ? card.querySelector(':scope > p') : null;
+      const inset = group.getBoundingClientRect().left;
+      return {
+        id:title.id,
+        vertical: Math.abs(icon.top + icon.height / 2 - h.top - line / 2),
+        caption: caption ? Math.abs(h.left - caption.left) : 0,
+        body: body ? Math.abs(h.left - body.getBoundingClientRect().left) : 0,
+        overflow: Math.max(h.right, caption?.right || 0) - group.getBoundingClientRect().right,
+        gutter: h.left - inset,
+        gap: h.left - icon.right,
+      };
+    });
+  });
+  assert.equal(metrics.length, [10,10,10,13,10][part - 1], 'chapter ' + part + ' headings');
+  for (const m of metrics) {
+    assert(m.vertical <= 1 && m.caption <= 1 && m.body <= 1 && m.overflow <= 1 &&
+      m.gutter >= 18 && m.gap >= 3, 'Heading ' + part + ' @' + width + ' ' + JSON.stringify(m));
+  }
+}
+
+async function verifyStudy(page) {
+  const source = page.locator('main .group > .flex > h2').nth(1);
+  await source.evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
+  await page.waitForTimeout(380);
+  const title = await source.boundingBox();
+  await page.locator('#npUEdgeToggle').click();
+  await page.locator('#npUHistoryButton').click();
+  const id = await source.getAttribute('id');
+  await page.waitForFunction(id => [...document.querySelectorAll('#npUHistoryDrawer [data-np-u-goto]')]
+    .some(el => el.dataset.npUGoto === id), id, {timeout:4000});
+  await page.keyboard.press('Escape');
+  const opened = await source.boundingBox();
+  for (const key of ['x','y','width']) assert(Math.abs(opened[key]-title[key])<=2,'Reading position shifted on '+key);
+  const follow = page.locator('#npUFollowToggle');
+  for (const pressed of ['false', 'true']) {
+    await follow.click();
+    assert.equal(await follow.getAttribute('aria-pressed'),pressed);
+  }
+  await page.locator('#npUFollowHint').waitFor({state:'hidden',timeout:1500});
+  await page.locator('#npW57NotesDetails > summary').click();
+  const palette = page.locator('#npW57Palette');
+  assert.equal(await palette.locator('button').count(),5);
+  for (const color of ['blue','rose','lime','amber','sage']) {
+    await palette.locator('[data-color='+color+']').click();
+    assert.equal(await palette.locator('[aria-pressed=true]').getAttribute('data-color'),color);
+  }
+  const sample = await source.evaluate(el => {
+    const p = el.closest('.group').nextElementSibling.querySelector('p');
+    p.scrollIntoView({block:'center',behavior:'instant'});
+    const range = document.createRange(), s = getSelection();
+    range.setStart(p.firstChild,0);
+    range.setEnd(p.firstChild,Math.min(p.firstChild.length,115));
+    s.removeAllRanges(); s.addRange(range);
+    return s.toString().slice(0,10);
+  });
+  const toolbar = page.locator('#npW57SelectionToolbar');
+  await toolbar.waitFor({state:'visible', timeout:5000});
+  for (const delta of [0,78,-45]) {
+    const box = await page.evaluate(async delta => {
+      scrollBy({top:delta,behavior:'instant'});
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const c = document.querySelector('article[data-reader-projection]').getBoundingClientRect();
+      const t = document.querySelector('#npW57SelectionToolbar').getBoundingClientRect();
+      const s = getSelection().getRangeAt(0).getBoundingClientRect();
+      return [t.width > 0, t.left >= c.left - 1, t.right <= c.right + 1, t.top >= 0,
+        t.bottom <= innerHeight, t.top >= s.bottom || t.bottom <= s.top];
+    }, delta);
+    assert(box.every(Boolean),'selection toolbar clipped or overlapping ' + JSON.stringify(box));
+  }
+  await toolbar.locator('[data-w57-action=marker]').click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('gb-highlights-v1')||'[]')
+    .some(x => x.annotation?.color === 'sage'),null,{timeout:5000});
+  const search = page.locator('#npW57NotesDetails input[type=search]');
+  await search.fill(sample);
+  await page.locator('#npW57NotesList li[data-id]:visible').first().waitFor();
+  await palette.locator('[data-color=blue]').click();
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('gb-highlights-v1'))[0].annotation.color),'sage');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(() => document.getElementById('npW57NotesList')?.querySelector('li[data-id]') &&
+    (!window.CSS?.highlights || CSS.highlights.get('np-w57-marker-sage')?.size > 0),null,{timeout:8000});
+}
+
 (async () => {
   assert(fs.existsSync(path.join(DIST, 'nagornaya/chast-1/index.html')), 'run production-like build first');
   const server = await serve();
@@ -99,6 +193,7 @@ function serve() {
               await p.setViewportSize({width, height:844});
               await toc.waitFor();
               await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+              await assertHeadingLayout(p,part,width);
               const state = await p.evaluate(() => {
                 const shown = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
                 const count = selector => [...document.querySelectorAll(selector)].filter(shown).length;
@@ -136,6 +231,7 @@ function serve() {
             await p.waitForSelector('body.np-w57-ready main > article[data-pagefind-body]');
             for (const width of [1121, 1440]) {
               await p.setViewportSize({width,height:844});
+              await assertHeadingLayout(p,part,width);
               const result = await p.evaluate(() => {
                 const links = [...document.querySelectorAll('#gbs2Toc a')];
                 return [document.documentElement.scrollWidth - innerWidth, links.length,
@@ -144,6 +240,7 @@ function serve() {
               });
               assert.deepStrictEqual(result, [0, part === 4 ? 14 : 11, 0, 1], name + ' @' + width);
             }
+            if (part === 4) await verifyStudy(p);
             console.log('PASS ' + name + ' mobile, tablet, desktop, anchors and Save round trip');
           } finally { await p.close(); }
         }

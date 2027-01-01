@@ -1,16 +1,83 @@
-/* The Sermon on the Mount uses the shared series geometry. */
-body[data-series-theme="nagornaya"] .gbs2-world {
-  --gbs2-accent: #925123;
-  --gbs2-rail: #f7f4eb;
-  --gbs2-rtext: #373c30;
-  --gbs2-soft: #e9e9dc;
+/* Edition colours live on the common host, including the sibling study panel. */
+body.nagornaya-page[data-gbs2-series="nagornaya"] {
+  --rail-surface: #373c30;
+  --rail-bottom: #1e271f;
+  --rail-action: #f0cd90;
+  --reader-edition-ink: #814a21;
+  --reader-edition-light: #edbe84;
 }
 
-:is(html, body)[data-theme="dark"] [data-series-theme="nagornaya"].gbs2-world {
-  --gbs2-accent: #edbe84;
-  --gbs2-rail: #21251f;
-  --gbs2-rtext: #ebe8da;
-  --gbs2-soft: #32372e;
+body.nagornaya-page [data-reader-engine="series"] {
+  --gbs2-rail: var(--rail-surface, #373c30);
+  --gbs2-rtext: #f4eedf;
+  --gbs2-accent: var(--reader-edition-ink);
+}
+
+html:is(.dark, [data-reader-theme="dark"]) body.nagornaya-page [data-reader-engine="series"] {
+  --gbs2-accent: var(--reader-edition-light);
+}
+
+/* Treat artwork, title and caption as one heading. Paragraph and stand-alone
+   H2 margins must not enter the icon row. Match the regular card text inset. */
+@media screen {
+  body.nagornaya-page #main-content {
+    --heading-inset: 33px;
+    --heading-icon: 25px;
+  }
+
+  body.nagornaya-page #main-content .group:has(> .flex > h2) {
+    margin-block: clamp(2rem, 5vw, 3.5rem) 1rem;
+  }
+
+  /* Only the opening prose card has to share the heading's text edge.
+     Leave tables, inset quotations and nested cards at their own widths. */
+  body.nagornaya-page #main-content .group:has(> .flex > h2) + .bg-white.border {
+    padding-inline: calc(var(--heading-inset) - 1px);
+  }
+
+  body.nagornaya-page #main-content .group > .flex:has(> h2) {
+    display: grid;
+    grid-template-columns: var(--heading-icon) minmax(0, 1fr);
+    gap: calc(var(--heading-inset) - var(--heading-icon));
+    align-items: start;
+    margin: 0;
+  }
+
+  body.nagornaya-page #main-content .group > .flex > div:has(+ h2) {
+    width: var(--heading-icon);
+    height: 28px;
+    font-size: min(17px, var(--heading-icon));
+    line-height: 1;
+    box-shadow: none;
+    border: 0;
+    background: transparent;
+  }
+
+  body.nagornaya-page #main-content .group > .flex > div:has(+ h2) svg {
+    width: min(21px, 100%);
+    height: auto;
+  }
+
+  body.nagornaya-page #main-content .group > .flex > h2 {
+    margin: 0 !important;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  body.nagornaya-page #main-content .group > p.ml-14 {
+    margin: 0.4rem 0 0 var(--heading-inset) !important;
+    font-size: .9em !important;
+    line-height: 1.45 !important;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 767px) {
+    body.nagornaya-page #main-content {
+      --heading-inset: 25px;
+      --heading-icon: 19px;
+    }
+  }
 }
 
 /* Authored comparison tables and glossary. The document itself must not clip. */
@@ -93,8 +160,7 @@ body.nagornaya-page .gtip:not(.gb-floating-tip) {
   }
 
   body.nagornaya-page #main-content .group > p.ml-14 {
-    margin-left: 0 !important;
-    inline-size: 100%;
+    inline-size: auto;
     max-inline-size: 100%;
     min-inline-size: 0;
     box-sizing: border-box;

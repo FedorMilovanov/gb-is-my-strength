@@ -185,6 +185,9 @@
  },true);
  let followEnabled=true;
  followToggle.addEventListener('click',event=>{
+  // The hoverable explanation sits above Notes. Once the control has been
+  // used, free the next target until a new hover or focus interaction.
+  follow.setAttribute('data-hint-dismissed','');
   followEnabled=!followEnabled;
   event.currentTarget.setAttribute('aria-pressed',String(followEnabled));
   event.currentTarget.lastChild.textContent=followEnabled?' Следует за чтением':' Ручной выбор';
