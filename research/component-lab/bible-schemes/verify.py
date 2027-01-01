@@ -890,6 +890,183 @@ with sync_playwright() as pw:
     assert touch.input_value('#size-chooser')=='25'
     assert touch.get_attribute('[data-pin="MAT.1"]','aria-pressed')=='true'
     print('Touch selection from distribution to comparison, reading, reload and original church tested',flush=True)
+    # Rebuild the comparison from raw text. Match boundaries independently, including shared tokens.
+    from urllib.parse import urlencode
+    pairs=[('любовь','вера'),('милость','истина'),('небо','земля'),('Авраам','Исаак'),('благодать','мир'),
+           ('свят свят','свят'),('Адам','Ева'),('свят','Евфрат'),('и','в'),('не бойся','с тобою'),('всё','вера')]
+    def pair_refs():
+        patterns={}
+        for terms in pairs:
+            for term in terms:
+                expr=r'[^а-яa-z0-9]+'.join(term.lower().replace('ё','е').split())
+                patterns[term]=re.compile(r'(?=(?<![а-яa-z0-9])'+expr+r'(?![а-яa-z0-9]))')
+        refs={t:{} for t in patterns}
+        for code,content in volumes():
+            for ch,lines in enumerate(json.loads(content),1):
+                for v,text in enumerate(lines,1):
+                    line=text.lower().replace('ё','е')
+                    for t,rx in patterns.items():
+                        n=len(rx.findall(line))
+                        if n:refs[t][f'{code}.{ch}.{v}']=n
+        return refs
+    def pairs_page(a,b,**options):
+        dest_hash='#words?'+urlencode({'q':a,'with':b,**options})
+        touch.goto(file.as_uri()+dest_hash)
+        touch.wait_for_function('t=>document.querySelector("#term-0")?.value===t[0]&&document.querySelector("#term-1")?.value===t[1]',arg=[a,b])
+    def numlist(selector):
+        return [int(''.join(n.split())) for n in touch.locator(selector).all_text_contents()]
+    def page_ids():
+        return touch.locator('[data-verse]').evaluate_all('xs=>xs.map(el=>el.dataset.verse)')
+    def close_dialog():
+        tap('#close')
+        touch.wait_for_selector('dialog',state='hidden')
+    def reader_chart():
+        tap('.read-tools a[href^="#books"]')
+        touch.wait_for_selector('.return-link[data-word-result]')
+    touch.goto(file.as_uri()+'#words?q=любовь&in=1JN&ch=4&double=1')
+    touch.wait_for_selector('#repeated')
+    tap('.book-detail a[href^="#books"]')
+    tap('.return-link')
+    assert page_ids()==['1JN.4.16'] and touch.input_value('#word-ch')=='4'
+    touch.fill('#phrase','вера')
+    touch.press('#phrase','Enter')
+    assert touch.locator('#ties option').count()==2
+    touch.select_option('#ties','JAS')
+    assert touch.input_value('#word-book')=='JAS'
+    tap('.book-detail a[href^="#books"]')
+    tap('.return-link')
+    assert touch.input_value('#word-book')=='JAS'
+    tap('[data-term="любовь"]')
+    tap('#open-pair')
+    assert numlist('.pair-number')==[55,3,32]
+    assert page_ids()==['1CO.13.13','GAL.5.22','2TH.1.3']
+    tap('[data-result="0"]')
+    assert touch.locator('.emphasis mark[data-mark="1"]').count()==2
+    assert touch.locator('.emphasis mark[data-mark="2"]').count()==1
+    tap('#context')
+    assert touch.locator('#passage mark').count()==3
+    reader_chart()
+    tap('#swap')
+    tap('#length-link')
+    tap('#comparison-link')
+    touch.reload()
+    tap('.return-link')
+    assert touch.evaluate('document.activeElement.dataset.verse')=='1CO.13.13'
+    tap('[data-group="left"]')
+    tap('[data-turn="1"]')
+    second=page_ids()
+    assert len(second)==10
+    tap('#reverse-terms')
+    assert page_ids()==second and touch.get_attribute('[data-group="right"]','aria-pressed')=='true'
+    touch.reload()
+    assert page_ids()==second and touch.input_value('#word-page')=='2'
+    tap('[data-result="4"]')
+    reader_chart()
+    tap('.return-link')
+    assert page_ids()==second and touch.evaluate('document.activeElement.dataset.verse')==second[4]
+    touch.select_option('#word-book','1JN')
+    touch.select_option('#word-ch','4')
+    assert len(page_ids())==8
+    touch.reload()
+    assert touch.input_value('#word-ch')=='4'
+    tap('[data-result="0"]')
+    touch.go_back()
+    touch.wait_for_selector('dialog',state='hidden')
+    assert touch.input_value('#word-book')=='1JN'
+    touch.select_option('#example-menu','3')
+    assert numlist('.pair-number')==[90,7,41]
+    refs=pair_refs()
+    for a,b in pairs:
+        pairs_page(a,b)
+        left,right=set(refs[a]),set(refs[b])
+        partitions=[left-right,left&right,right-left]
+        assert numlist('.pair-number')==list(map(len,partitions)),(a,b)
+        info=touch.locator('.pair-total>span').all_text_contents()
+        for term,line in zip((a,b),info):
+            assert [int(''.join(num.split())) for num in re.findall(r'[\d\s]+',line) if num.strip()]==[len(refs[term]),sum(refs[term].values())],(term,line)
+        assert int(touch.get_attribute('.pair-strip','aria-valuemax'))==len(left|right)
+        for group,expected in zip(['left','both','right','all'],partitions+[left|right]):
+            touch.locator('[data-group="'+group+'"]').evaluate('el=>el.click()')
+            if not expected:
+                assert touch.locator('.pair-empty').count()==1
+                continue
+            assert set(page_ids()).issubset(expected)
+            assert int(''.join(touch.inner_text('#lines-title span').lstrip('·').split()))==len(expected)
+            if len(expected)<=450:
+                actual=page_ids()
+                while touch.locator('[data-turn="1"]:enabled').count():
+                    touch.locator('[data-turn="1"]').evaluate('el=>el.click()')
+                    actual+=page_ids()
+                assert len(actual)==len(set(actual)) and set(actual)==expected,(a,b,group)
+    pairs_page('свят свят','свят')
+    tap('[data-verse="ISA.6.3"]')
+    assert touch.locator('.emphasis mark[data-mark="3"]').count()==1
+    assert touch.locator('.emphasis mark').inner_text().lower().count('свят')==3
+    close_dialog()
+    pairs_page('всё','ВСЕ!')
+    assert 'совпадают' in touch.inner_text('#pair-status') and not page_ids()
+    pairs_page('любовь','ничегоздесьнет')
+    assert touch.locator('.pair-empty').count()
+    tap('[data-reset]')
+    assert numlist('.pair-number')==[58,0,0]
+    pairs_page('и','в')
+    touch.fill('#term-1','')
+    assert not touch.is_visible('#pair-view') and not touch.is_visible('#evidence')
+    touch.press('#term-1','Enter')
+    touch.reload()
+    assert touch.input_value('#term-1')=='' and 'Введите' in touch.inner_text('#pair-status')
+    touch.fill('#term-1','в')
+    touch.press('#term-1','Enter')
+    assert touch.is_visible('#pair-view')
+    touch.set_viewport_size(dict(width=320,height=844))
+    def filter_widths():
+        return touch.evaluate('''()=>{
+          const ctx=document.createElement('canvas').getContext('2d');
+          return [...document.querySelectorAll('.line-tools select')].every(node=>{
+            const style=getComputedStyle(node);
+            ctx.font=style.fontSize+' '+style.fontFamily;
+            return ctx.measureText(node.selectedOptions[0].textContent).width+parseFloat(style.paddingLeft)+24<=node.clientWidth;
+          })
+        }''')
+    assert filter_widths()
+    touch.select_option('#word-book','PSA')
+    touch.select_option('#word-ch','118')
+    assert filter_widths() and 'Псалом 118:' in touch.inner_text('[data-result="0"]')
+    touch.select_option('#word-book','ACT')
+    assert filter_widths()
+    touch.set_viewport_size(dict(width=390,height=844))
+    pairs_page('любовь','вера')
+    keys=touch.locator('.pair-strip')
+    keys.focus()
+    assert keys.get_attribute('aria-valuenow')=='56'
+    keys.press('ArrowRight')
+    keys.press('Enter')
+    assert touch.locator('.emphasis[data-v="22"]').count()==1 and 'Галатам' in touch.inner_text('.dialogbar')
+    close_dialog()
+    keys.press('End')
+    keys.press('Space')
+    assert touch.locator('.emphasis mark[data-mark="2"]').count()>0
+    close_dialog()
+    assert touch.input_value('#word-page')=='4'
+    keys.tap(position=dict(x=1,y=15))
+    assert touch.locator('.emphasis mark[data-mark="1"]').count()>0
+    close_dialog()
+    assert touch.get_attribute('[data-group="left"]','aria-pressed')=='true'
+    pairs_page('<img src=x onerror=alert(1)>','вера')
+    assert touch.locator('main img').count()==0 and 'img' in touch.inner_text('.pair-total:first-child')
+    widths=[320,345,360,374,375,390,412,440,445,446,480,555,556,640,750,751,800,860,861,920,990,1061,1120,1240,1366,1920]
+    for a,b in [('и','в'),('и'*100,'в'),('милость','истина')]:
+        pairs_page(a,b)
+        for width in widths:
+            touch.set_viewport_size(dict(width=width,height=844))
+            bad=touch.evaluate("""()=>{
+              const list=[...document.querySelectorAll('.intro,#pair-form,.pair-seeds,.pair-total,.pair-panel,.pair-cells button,.line-tools,.word-pager,.verse-card,.pair-empty')];
+              const bad=list.filter(n=>n.clientWidth&&n.scrollWidth>n.clientWidth+1).map(n=>n.id||n.className||n.dataset.group);
+              if(document.documentElement.scrollWidth>innerWidth+1)bad.push('page');
+              return bad;
+            }""")
+            if bad:problems.append(('pair layout',a[:4],width,bad))
+    print('11 comparisons with independent verse sets, 26 widths, overlapping phrases, touch, keyboard and chapter return tested',flush=True)
     browser.close()
     print('All verse positions and touch paths tested',flush=True)
     print('geometry:',problems,'errors:',errors,flush=True)

@@ -89,11 +89,12 @@ function phraseSearch(q){
    }
  }
  const needle=' '+q+' ',results=[];
- if(q)for(const row of phraseIndex){
+ if(q)for(let id=0;id<phraseIndex.length;id++){
+   const row=phraseIndex[id];
    let count=0,pos=row.key.indexOf(needle);
    // A final space can be the first boundary of the next match.
    while(pos!==-1){count++;pos=row.key.indexOf(needle,pos+1)}
-   if(count)results.push({book:row.book,ch:row.ch,v:row.v,times:count});
+   if(count)results.push({id,book:row.book,ch:row.ch,v:row.v,times:count});
  }
  return results;
 }
@@ -102,6 +103,7 @@ const usageCount=rows=>rows.reduce((n,r)=>n+r.times,0);
 // Work with offsets in the original text so punctuation and ё stay intact.
 function highlightWords(text,q){
  if(!q)return e(text);
+ if(Array.isArray(q))return highlightPair(text,q);
  const tokens=[...text.matchAll(/[а-яёa-z0-9]+/giu)],terms=q.split(' ');
  const keys=tokens.map(t=>simplify(t[0]));
  let last=0,out='';

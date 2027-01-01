@@ -5,14 +5,24 @@ const testament=book=>books.indexOf(book)<39?0:1;
 const decimal=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:1});
 const percent=n=>n>0&&n<0.05?'<0,1':decimal(n);
 const wordPageSize=10;
+function verseResults(portion,query,page,pages){
+ return '<div class="line-list">'+portion.map(({book,ch,v,times},i)=>{
+       const text=chapterText(book,ch)[v-1];
+       return '<button class="verse-card" data-verse="'+book.code+'.'+ch+'.'+v+'" data-result="'+i+'"><span>'+e(book.code==='PSA'?'Псалом':book.name)+' '+ch+':'+v+(times>1?'<small>'+times+'×</small>':'')+'</span>'+
+         '<span>'+highlightWords(text,query)+'</span><span aria-hidden="true">→</span></button>';
+     }).join('')+'</div>'+
+     (pages>1?'<div class="word-pager"><button class="btn" data-turn="-1"'+(page===1?' disabled':'')+'>← Назад</button><label>Стр. <input id="word-page" type="number" inputmode="numeric" min="1" max="'+pages+'" value="'+page+'"> из '+pages+'</label><button class="btn" data-turn="1"'+(page===pages?' disabled':'')+'>Далее →</button></div>':'');
+}
 function wordExplorer(){
+ if(params().has('with'))return wordPair(params());
  const args=params(),examples=['любовь','свят','милость','не бойся','Иона'];
  const initial=(args.get('q')??examples[0]).slice(0,100).trim();
  let hideEmpty=args.has('dense')?args.get('dense')==='1':compact.matches;
  let term,rows,totals,counts,frequency=args.get('mode')==='share',subset=args.get('in')||'',
      onlyRepeats=args.get('double')==='1',chapter=+args.get('ch'),page=+args.get('page')||1;
  main.innerHTML='<section class="study lexicon"><div class="intro"><div class="kicker">Синодальный перевод · 66 книг</div>'+
-   '<h1>Слова в Писании</h1><p class="lead">Введите слово или фразу и выберите книгу, чтобы прочитать стихи.</p></div>'+
+   '<h1>Слова в Писании</h1><p class="lead">Введите слово или фразу и выберите книгу, чтобы прочитать стихи.</p>'+
+   '<a id="open-pair" class="mode-link" href="#words?with=вера">Сравнить два слова →</a></div>'+
    '<div class="word-entry"><div><form id="phrase-form" role="search"><input id="phrase" type="search" autocapitalize="off" autocomplete="off" maxlength="100" aria-label="Слово или фраза" placeholder="Слово или фраза" value="'+e(initial)+'"><button class="cta">Найти</button></form>'+
    '<div class="seeds">'+examples.map(v=>'<button data-term="'+v+'">'+v+'</button>').join('')+'</div></div>'+
    '<div id="word-totals" role="status"></div></div>'+
@@ -23,11 +33,13 @@ function wordExplorer(){
    '<p>Доля стихов в книге показывает, сколько процентов её стихов содержат запрос хотя бы раз. Для двух Заветов и всех книг используется одна шкала цвета. Чем насыщеннее цвет, тем выше значение. Прочерк означает ноль. Проценты округлены до десятых.</p>'+
    '<p>Цифры относятся к этому изданию Синодального перевода. Для изучения смысла откройте стих и прочитайте его в контексте главы.</p></details></section>';
  const box=$('#phrase'),grid=$('#distribution'),results=$('#evidence'),summary=$('#word-totals');
- const save=()=>replace('words',{q:term,dense:hideEmpty?1:0,mode:frequency?'share':'',in:subset,ch:chapter||null,double:onlyRepeats?1:null,page:page>1?page:null});
+ const state=()=>({q:term,dense:hideEmpty?1:0,mode:frequency?'share':'',in:subset,ch:chapter||null,double:onlyRepeats?1:null,page:page>1?page:null});
+ const save=()=>replace('words',state());
  const jump=el=>{el.focus({preventScroll:true});el.scrollIntoView({block:'start'})};
  const filterRows=key=>rows.filter(r=>!key||r.book.code===key||key===(testament(r.book)?'nt':'ot'));
  function build(){
    term=box.value.trim();box.value=term;grid.hidden=results.hidden=false;
+   pairLink(term);
    const q=simplify(term);
    document.querySelectorAll('[data-term]').forEach(n=>n.setAttribute('aria-pressed',String(simplify(n.dataset.term)===q)));
    rows=q?phraseSearch(q):[];
@@ -64,7 +76,7 @@ function wordExplorer(){
        }).join('')+'</div></section>';
    };
    grid.innerHTML='<div class="map-head"><div class="map-mode" role="group" aria-label="Показатель для сравнения"><button data-mode="total" aria-pressed="'+!frequency+'">Употребления</button><button data-mode="share" aria-pressed="'+frequency+'">Доля стихов, %</button></div>'+
-     '<span class="map-peak">Максимум · <button data-limit="'+max.book.code+'">'+e(max.book.name)+' · '+e(label(max))+'</button>'+(leaders.length>1?' и ещё '+(leaders.length-1):'')+'</span></div>'+
+     '<span class="map-peak">Максимум · <button data-limit="'+max.book.code+'">'+e(max.book.name)+' · '+e(label(max))+'</button>'+(leaders.length>1?'<select id="ties" aria-label="Все книги с тем же максимумом"><option value="">Ещё '+(leaders.length-1)+'</option>'+leaders.slice(1).map(t=>'<option value="'+t.book.code+'">'+e(t.book.name)+'</option>').join('')+'</select>':'')+'</span></div>'+
      '<div class="book-map">'+band(totals.slice(0,39),0)+band(totals.slice(39),1)+'</div>'+
      '<div class="map-caption">'+(totals.some(t=>!t.lines)?'<label><input id="hide-empty" type="checkbox"'+(hideEmpty?' checked':'')+'> Только с совпадениями</label>':'')+
      '<span>'+(frequency?'Доля стихов с совпадением в каждой книге.':'Под названием книги — число употреблений.')+'</span>'+
@@ -77,7 +89,7 @@ function wordExplorer(){
    const tops=perChapter.filter(t=>t.lines).sort((a,b)=>value(b)-value(a)||a.k-b.k).slice(0,4);
    const from=chapter||tops[0].k;
    const sheetsLink=cited.includes(book)?'<a href="'+e(anchor('library',{in:book.code}))+'">Схемы по книге →</a>':'';
-   const statsLink='<a href="'+e(statsFor(book.code,from))+'">На диаграмме · '+book.short+' '+from+' →</a>';
+   const statsLink='<a href="'+e(statsFor(book.code,from,anchor('words',state())))+'">На диаграмме · '+book.short+' '+from+' →</a>';
    const items=tops.map(t=>'<button data-portion="'+t.k+'" aria-pressed="'+(chapter===t.k)+'" aria-label="'+e((book.code==='PSA'?'Псалом ':'Глава ')+t.k+' · '+label(t))+'">'+
      '<span>'+(book.code==='PSA'?'Пс. ':'Гл. ')+t.k+'</span><i><em style="width:'+100*value(t)/value(tops[0])+'%"></em></i><b>'+e(frequency?percent(value(t))+' %':fmt(t.uses))+'</b></button>').join('');
    return '<div class="book-detail"><div class="row"><strong>Во всей книге · '+mentions(usageCount(set))+' · '+verses(set.length)+' из '+fmt(sum(book.chapters))+'</strong><div>'+statsLink+sheetsLink+'</div></div>'+
@@ -103,12 +115,7 @@ function wordExplorer(){
      '<p>«'+e(term)+'» · '+mentions(usageCount(selected))+'</p></div>'+
      '<div class="line-tools">'+scopeSelect+chapterSelect+
      (multiple.length?'<button id="repeated" aria-pressed="'+onlyRepeats+'">С повторами · '+multiple.length+'</button>':'')+'</div></div>'+
-     chapterLeaders(book,set)+'<div class="line-list">'+portion.map(({book,ch,v,times},i)=>{
-       const text=chapterText(book,ch)[v-1];
-       return '<button class="verse-card" data-result="'+i+'"><span>'+e(book.name)+' '+ch+':'+v+(times>1?'<small>'+times+'×</small>':'')+'</span>'+
-         '<span>'+highlightWords(text,simplify(term))+'</span><span aria-hidden="true">→</span></button>';
-     }).join('')+'</div>'+
-     (pages>1?'<div class="word-pager"><button class="btn" data-turn="-1"'+(page===1?' disabled':'')+'>← Назад</button><label>Стр. <input id="word-page" type="number" inputmode="numeric" min="1" max="'+pages+'" value="'+page+'"> из '+pages+'</label><button class="btn" data-turn="1"'+(page===pages?' disabled':'')+'>Далее →</button></div>':'')+
+     chapterLeaders(book,set)+verseResults(portion,simplify(term),page,pages)+
      '<button class="textlink" id="word-up">К распределению по книгам ↑</button>';
    $('#word-book').value=subset;
    if($('#word-ch'))$('#word-ch').value=chapter||'';
@@ -137,6 +144,9 @@ function wordExplorer(){
    };
  }
  grid.onchange=ev=>{
+   if(ev.target.id==='ties'&&ev.target.value){
+     grid.querySelector('.matrix [data-limit="'+ev.target.value+'"]').click();ev.target.value='';
+   }
    if(ev.target.id==='hide-empty'){
      hideEmpty=ev.target.checked;grid.classList.toggle('filled',hideEmpty);save();
      jump(grid.querySelector('.map-mode [aria-pressed=true]'));
@@ -151,12 +161,18 @@ function wordExplorer(){
      subset=el.dataset.limit;chapter=0;onlyRepeats=false;page=1;drawList();save();jump($('#lines-title'));
    }
  };
+ function pairLink(value){
+   const first=simplify(value)?value:'любовь';
+   const sample=pairExamples.find(pair=>pair.some(part=>simplify(part)===simplify(first)));
+   const second=sample?.find(x=>simplify(x)!==simplify(first))||(simplify(first)==='господь'?'свят':'Господь');
+   $('#open-pair').href=anchor('words',{q:first,with:second});
+ }
  const submit=()=>{
    subset='';chapter=0;onlyRepeats=false;page=1;build();
-   if(term)save();
-   else {remembered['#words']='#words?q=';history.replaceState(history.state,'','#words?q=')}
+   save();
  };
  box.oninput=()=>{
+   pairLink(box.value.trim());
    const dirty=box.value.trim()!==term;
    grid.hidden=results.hidden=dirty;
    if(dirty)summary.innerHTML=box.value.trim()?'<p>Нажмите «Найти», чтобы пересчитать.</p>':'<p>Введите слово или фразу из стиха.</p>';

@@ -30,7 +30,7 @@ const chapters=n=>fmt(n)+' '+word(n,'глава','главы','глав');
 const inRange=(s,min,max,base=min)=>s!==null&&Number.isInteger(+s)&&+s>=min&&+s<=max?+s:base;
 const anchor=(page,params={})=>{
  const q=new URLSearchParams();
- for(const [key,val] of Object.entries(params))if(val!=null&&val!=='')q.set(key,val);
+ for(const [key,val] of Object.entries(params))if(val!=null&&(val!==''||(page==='words'&&['q','with'].includes(key))))q.set(key,val);
  const str=q.toString();
  return '#'+page+(str?'?'+str:'');
 };
@@ -192,7 +192,7 @@ function readPassage(r,context=false,returnToSearch=null,phrase=''){
      return gap+verseLine(book,ch,j,verse,all&&focus.has(j),focus.has(j)?phrase:'');
    }).join('');
    const back=returnToSearch?'<button class="textlink" id="back-hits">← К поиску</button>':'<span class="hint">Синодальный перевод</span>';
-   const dest=returnToSearch?anchor('books',{a:book.code+'.'+ch,b:latestPair[1]===book.code+'.'+ch?latestPair[0]:latestPair[1]}):statsFor(book.code,ch);
+   const dest=returnToSearch?anchor('books',{a:book.code+'.'+ch,b:latestPair[1]===book.code+'.'+ch?latestPair[0]:latestPair[1]}):statsFor(book.code,ch,undefined,phrase?first:0);
    const chart=target()==='books'&&!returnToSearch?'':'<a href="'+e(dest)+'">На диаграмме →</a>';
    modal(all||full?heading:ref,'<div class="read-tools">'+back+
      (!full?'<button class="textlink" id="context" aria-pressed="'+all+'">'+(all?'Только отрывок':'Вся глава')+'</button>':'')+
@@ -328,11 +328,12 @@ compact.addEventListener('change',()=>redrawPaper(false));
 let before;
 window.addEventListener('beforeprint',()=>{before=[highlight,document.documentElement.dataset.theme,active&&$('.explanation').nextElementSibling===$('.canvas')];setTheme(false);redrawPaper(true)});
 window.addEventListener('afterprint',()=>{if(before){setTheme(before[1]==='dark');highlight=before[0];redrawPaper(false);if(before[2])positionNote(true);before=null}});
-function statsFor(code,ch){
+function statsFor(code,ch,wordUrl=location.hash,verse=0){
  if(!active){
    if($('#ord-chart'))return $('#ord-chart').getAttribute('href');
    const b=latestPair[1];
-   const origin=target()==='library'?{...criteria(),from:'library'}:{};
+   const origin=target()==='library'?{...criteria(),from:'library'}:
+     target()==='words'?{from:'words',backWords:wordUrl,verse:verse||null}:{};
    return anchor('books',{a:code+'.'+ch,b:b===code+'.'+ch?latestPair[0]:b,...origin});
  }
  if(active.slug==='churches'&&code==='REV'){
@@ -390,6 +391,10 @@ function render(){
    $('.length-heading h2').focus({preventScroll:true});
    $('.length-detail').scrollIntoView({block:'start'});
  }
+ if(state?.y==null&&area==='words'&&state?.wordResult){
+   const el=Array.from(document.querySelectorAll('[data-verse]')).find(n=>n.dataset.verse===state.wordResult)||$('#lines-title');
+   if(el){el.focus({preventScroll:true});el.scrollIntoView({block:el.id?'start':'center'})}
+ }
  if(state?.y==null&&area==='home'&&q.has('n')){
    $('#sequence').scrollIntoView({block:'center'});
    $('#sequence').setAttribute('tabindex','-1');$('#sequence').focus({preventScroll:true});
@@ -409,8 +414,9 @@ document.addEventListener('click',ev=>{
  // Only a section tab resumes a selection. Explicit links and resets retain their exact targets.
  const url=a.closest('nav')&&remembered[raw]?remembered[raw]:raw;
  if(viaDialog&&location.hash===url){closeReading();return}
- if(viaDialog)history.replaceState({tile:a.dataset.return},'',url);
- else if(location.hash!==url)history.pushState({tile:a.dataset.return},'',url);
+ const next={tile:a.dataset.return,wordResult:a.dataset.wordResult};
+ if(viaDialog)history.replaceState(next,'',url);
+ else if(location.hash!==url)history.pushState(next,'',url);
  else history.replaceState(null,'');
  render();
 });
