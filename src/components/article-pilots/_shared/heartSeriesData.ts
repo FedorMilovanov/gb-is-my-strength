@@ -83,7 +83,7 @@ export const HEART_SERIES_ITEMS: HeartSeriesItem[] = [
     id: 'krajne',
     slug: 'krajne-li-isporcheno-serdce',
     kind: 'roman',
-    minutes: 42,
+    minutes: 43,
     railTitle: 'Испорчено ли сердце?',
     railSub: 'Иеремия 17',
     sheetTitle: 'Испорчено ли сердце верующего?',

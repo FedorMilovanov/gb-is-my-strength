@@ -171,7 +171,7 @@
         "slug": "chto-bibliya-nazyvaet-serdcem",
         "title": "Библейская кардиология: что Библия называет сердцем",
         "status": "published",
-        "readingTime": 19
+        "readingTime": 18
       },
       {
         "n": 1,
@@ -185,14 +185,14 @@
         "slug": "rimlyanam-7-veruyushchiy-ili-neveruyushchiy",
         "title": "Римлянам 7: верующий, неверующий или человек под законом?",
         "status": "published",
-        "readingTime": 19
+        "readingTime": 16
       },
       {
         "n": 3,
         "slug": "novoe-serdce",
         "title": "Новое сердце: как Бог меняет то, что мы не смогли исправить",
         "status": "published",
-        "readingTime": 15
+        "readingTime": 16
       },
       {
         "n": 4,
@@ -206,7 +206,7 @@
         "slug": "serdce-spravochnik",
         "title": "Сердце: библейский справочник",
         "status": "published",
-        "readingTime": 11
+        "readingTime": 12
       }
     ]
   },

@@ -11,7 +11,7 @@ const REPORT_DIR = path.join(ROOT, 'reports', 'reader-linear-text-projection');
 const KRAJNE_META = Object.freeze({
   image: '/images/og-krajne-isporcheno.webp',
   author: 'Автор-редактор: Фёдор Милованов',
-  readTime: '41',
+  readTime: '43',
   category: 'Богословие',
   scripture: 'Иер 17:9',
 });

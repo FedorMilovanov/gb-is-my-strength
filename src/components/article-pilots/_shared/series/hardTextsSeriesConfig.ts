@@ -108,14 +108,14 @@ const HARD_TEXTS_PART_TOC: Record<HeartPageId, SeriesPartTocItem[]> = {
     { href: '#istochniki', label: 'Источники и сверка', level: 2 },
   ],
   spravochnik: [
-    { href: '#formula', label: 'I. Формула: что Библия называет сердцем', level: 2, current: true },
-    { href: '#indeks', label: 'II. Полный библейский индекс сердца', level: 2 },
+    { href: '#formula', label: 'I. Что Библия называет сердцем', level: 2, current: true },
+    { href: '#indeks', label: 'II. Где Писание говорит о сердце', level: 2 },
     { href: '#slovar', label: 'III. Словарь оригинала', level: 2 },
     { href: '#sostoyaniya', label: 'IV. Четыре состояния сердца и четыре свободы воли', level: 2 },
-    { href: '#setki', label: 'V. Диагностические сетки', level: 2 },
+    { href: '#setki', label: 'V. Вопросы для самоиспытания', level: 2 },
     { href: '#citaty', label: 'VI. Слова Писания и мысли двух проповедников', level: 2 },
-    { href: '#ispovedanie', label: 'VII. Исповедный слой', level: 2 },
-    { href: '#vyvody', label: 'VIII. Выводы без воды', level: 2 },
+    { href: '#ispovedanie', label: 'VII. О чём говорят баптисты в исповедании 1689 года', level: 2 },
+    { href: '#vyvody', label: 'VIII. Шесть вопросов о перемене сердца', level: 2 },
     { href: '#seriya', label: 'IX. Вся серия по порядку', level: 2 },
     { href: '#istochniki', label: 'Источники справочника', level: 2 },
   ],
@@ -143,7 +143,7 @@ interface HeartSatelliteDef {
 
 const HEART_SATELLITES: HeartSatelliteDef[] = [
   // Движение А. Где прячется сердце → часть I (диагноз)
-  { id: 'idoly', slug: 'skrytye-idoly-serdca', minutes: 21,
+  { id: 'idoly', slug: 'skrytye-idoly-serdca', minutes: 22,
     railTitle: 'Скрытые идолы сердца', shortTitle: 'Чему сердце поклоняется, не замечая' },
   { id: 'religioznoe', slug: 'religioznoe-serdce', minutes: 14,
     railTitle: 'Религиозное сердце', shortTitle: 'Зачем фарисею понадобился мытарь' },
@@ -151,7 +151,7 @@ const HEART_SATELLITES: HeartSatelliteDef[] = [
     railTitle: 'Совесть: внутренний суд', shortTitle: 'Судья, с которым сердце торгуется' },
   { id: 'myslennaya', slug: 'myslennaya-zhizn-serdca', minutes: 22,
     railTitle: 'Мысленная жизнь сердца', shortTitle: 'Поток мыслей и библейская медитация' },
-  { id: 'dorozhki', slug: 'starye-dorozhki-serdca', minutes: 22,
+  { id: 'dorozhki', slug: 'starye-dorozhki-serdca', minutes: 23,
     railTitle: 'Старые дорожки сердца', shortTitle: 'Привычка, детство и стыд' },
   // Движение Б. Сердце выходит наружу → часть II (война в членах)
   { id: 'yazyk', slug: 'serdce-i-yazyk', minutes: 21,
