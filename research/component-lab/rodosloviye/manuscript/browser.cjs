@@ -9,12 +9,78 @@ const [input, out] = process.argv.slice(2);
 const url = pathToFileURL(resolve(input));
 const medium = process.env.MEDIUM || 'canvas';
 const errors = [];
+// The same compact family needs to fit before and after orientation changes.
+// Exercise the layout directly, separately from the pointer paths below.
+async function familyMatrix(p, uri) {
+  const sizes = [
+    '568x320', '634x334', '667x375', '740x360', '740x480',
+    '320x540', '320x568', '320x670', '360x705', '375x680', '375x812',
+    '390x844', '412x915', '540x720', '768x1024', '810x580', '844x390',
+    '1024x768', '1280x720', '1440x900', '1920x1080',
+  ];
+  await p.goto(uri);
+  await p.locator('#ink-view').locator('#gpu[data-graphics]').waitFor();
+  for (const size of sizes) {
+    const [width, height] = size.split('x').map(Number);
+    await p.setViewportSize({ width, height });
+    const result = await p.evaluate(async () => {
+      const root = document.querySelector('#ink-view').shadowRoot;
+      const { book, edges } = JSON.parse(document.querySelector('#book').textContent);
+      const issues = [];
+      const draw = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      await document.fonts.ready;
+      await draw();
+      const families = Object.keys(book).filter(
+        (id) => edges.filter((e) => e.kind === 'parent' && e.from === id).length >= 3,
+      );
+      const intersects = (a, b) => a.right > b.left && a.left < b.right && a.top < b.bottom && a.bottom > b.top;
+      for (const id of families) {
+        root.querySelector('.node[data-id="' + id + '"]').click();
+        await draw();
+        const nodes = [...root.querySelectorAll('.node:not([hidden])')];
+        const expected = edges.filter((e) => e.from === id || e.to === id).map((e) => e.to === id ? e.from : e.to);
+        const shown = nodes.map((n) => n.dataset.id);
+        if (shown.sort().join() !== [id, ...expected].sort().join()) issues.push([id, 'relatives', shown]);
+        const card = root.querySelector('#leaf').getBoundingClientRect();
+        for (const [i, node] of nodes.entries()) {
+          const a = node.getBoundingClientRect();
+          const name = node.dataset.id;
+          if (a.x < 0 || a.y < 0 || a.right > innerWidth || a.bottom > innerHeight || intersects(a, card))
+            issues.push([id, name, 'obstructed']);
+          for (const other of nodes.slice(0, i))
+            if (intersects(a, other.getBoundingClientRect())) issues.push([id, name, other.dataset.id]);
+          for (const part of node.children) {
+            if (!part.offsetWidth) continue;
+            const b = part.getBoundingClientRect();
+            if (b.x < a.x - 1 || b.right > a.right + 1 || b.y < a.y - 1 || b.bottom > a.bottom + 1)
+              issues.push([id, name, 'text']);
+          }
+        }
+      }
+      root.querySelector('[data-do="fit"]').click();
+      await draw();
+      return { count: families.length, issues };
+    });
+    assert.equal(result.count, 11);
+    assert.deepEqual(result.issues, [], size + ': ' + JSON.stringify(result.issues));
+    console.log(size, result.count, 'families OK');
+  }
+}
+
+
 async function check(p) {
   p.setDefaultTimeout(30000);
   p.on('pageerror', (e) => errors.push(e.message));
   p.on('request', (r) => {
     if (/^https?:/.test(r.url())) errors.push(r.url());
   });
+  if (process.env.FAMILY_MATRIX === '1') {
+    const uri = new URL(url);
+    if (medium !== 'auto') uri.searchParams.set('renderer', medium);
+    await familyMatrix(p, uri.href);
+    assert.deepEqual(errors, []);
+    return;
+  }
   const sr = p.locator('#ink-view');
   const el = (q) => sr.locator(q).first();
   const click = (key) => el('[data-do="' + key + '"]:visible').click();
@@ -131,6 +197,17 @@ async function check(p) {
     }
     await el('.node[data-id=jacob]').tap();
     await shot('jacob');
+    const outline = await el('#leaf').evaluate((card) => {
+      const css = (q) => getComputedStyle(q);
+      return [
+        css(card).borderTopWidth,
+        css(card).outlineWidth,
+        css(card.querySelector('.top')).borderTopWidth,
+        css(card.querySelector('#story')).borderBottomWidth,
+      ];
+    });
+    assert.deepEqual(outline, ['1px', '0px', '0px', '0px']);
+    assert.equal(await el('.node[data-id=judah]').getAttribute('aria-description'), 'Сын Лии');
     const direct = (id) =>
       [
         id,
@@ -172,6 +249,10 @@ async function check(p) {
       await shot('family-zoom');
       for (const id of ['isaac', 'rebekah', 'judah'])
         assert((await visible()).includes(id), 'Missing family guide ' + id);
+      await click('in');
+      await click('in');
+      await shot('family-macro');
+      assert((await visible()).includes('jacob'));
     } else await click('dismiss');
     await click('fit');
     await el('.node[data-id=noah]').tap();
@@ -179,12 +260,31 @@ async function check(p) {
     assert.equal(await title(), 'Ной');
     for (const id of ['ham', 'shem', 'japheth'])
       assert((await visible()).includes(id), 'Missing son ' + id + ' at ' + width);
+    if (width <= 740 && height > width)
+      assert(
+        await el('#story').evaluate((s) => s.querySelector('h3').getBoundingClientRect().top >= s.getBoundingClientRect().bottom - 1),
+        'Heading clipped under the summary at ' + width,
+      );
     await click('family');
+    assert(
+      await el('#story').evaluate((s) => {
+        const h = s.querySelector('h3').getBoundingClientRect();
+        const view = s.getBoundingClientRect();
+        return h.top >= view.top && h.bottom <= view.bottom;
+      }),
+    );
     await el('#story .r[data-id=ham]').click();
     assert.equal(await title(), 'Хам');
     await click('back');
     assert.equal(await title(), 'Ной');
     await click('fit');
+    if (width === 320 || width === 360) {
+      await click('find');
+      await el('[data-pick=shem]').tap();
+      await wait();
+      assert.deepEqual((await visible()).sort(), direct('shem'));
+      await click('fit');
+    }
     await click('theme');
     await shot('evening');
     await click('branches');

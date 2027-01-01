@@ -1,3 +1,4 @@
+import { olives } from './olive.js';
 import { openFamily, familyZoom, motherOf, mothers } from './family.js';
 import { cartography, clamp, mix, ease, spread, stars, dist, order, key } from './map.js';
 import { artist } from './render.js';
@@ -63,7 +64,7 @@ dom.innerHTML = `<style>${style}</style>
  <div id="caption">${icon('compass')}<b>Приближайте ветви</b><span>· нажмите имя, чтобы открыть семью</span></div>
  <div class="controls">${ib('out', 'minus', 'Отдалить')}<div id="pct">100%</div>${ib('in', 'plus', 'Приблизить')}<i></i>${btn('fit', 'reset', 'Обзор', 'hide')}</div>
 </footer>
-<aside aria-label="Выбранное имя" id="leaf" hidden><div class="filigree" aria-hidden="true"></div>
+<aside aria-label="Выбранное имя" id="leaf" hidden>
  <div class="top">${ib('back', 'back', 'Вернуться').replace('<button', '<button id="back"')}<span class="small">Книга родов</span><button class="sons" data-do="sons" hidden aria-label="Сыновья Иакова по матерям, Быт 35">12 сыновей ${icon('right', 13)}</button>${ib('zoom', 'reset', 'Рассмотреть')}${ib('close', 'close', 'Закрыть сведения')}</div>
  <div id="story"></div>
 </aside>
@@ -454,8 +455,9 @@ function highlight(a, b, line, opacity = 1, fade = false, fixed = false) {
 function adorn(chosen, zoom) {
   ctx.setTransform(density, 0, 0, density, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  spots(ctx, m, chosen, { W, H, x, y, zoom, z, fit, night });
-  if (focus || path.length) {
+  if (!path.length) olives(ctx, m, chosen, { W, H, x, y, zoom, z, night, top: lo, bottom: hi });
+  spots(ctx, m, chosen, { W, H, x, y, zoom, z, night });
+  if ((focus && !sheet) || path.length) {
     if (path.length && !focus && section < 0) {
       ctx.fillStyle = night ? '#140e094c' : '#f7ddac55';
       ctx.fillRect(0, 0, W, H);
@@ -638,7 +640,11 @@ function familyFrame() {
   const [a, b] = pts[focus],
     scale = z / familyZoom;
   const alpha = ease((z - 1.65) / 0.81);
-  return { sheet, scale, alpha, x: a, y: b };
+  // A direct crossfade compounds the opacity of dozens of ink fibres.
+  // Lower the old impression first and then let the new forks open.
+  const background = 1 - 0.988 * ease(alpha / 0.58);
+  const foreground = ease((alpha - 0.26) / 0.65);
+  return { sheet, scale, alpha, background, foreground, x: a, y: b };
 }
 function paintFamily(f) {
   const chosen = new Map(),
@@ -665,7 +671,7 @@ function paintFamily(f) {
   }
   ctx.setTransform(density, 0, 0, density, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  spots(ctx, sheet, chosen, { W, H, x: f.x, y: f.y, zoom: scale, z: scale, fit: 1, night });
+  spots(ctx, sheet, chosen, { W, H, x: f.x, y: f.y, zoom: scale, z: scale, night });
   if (scale > 1.04) {
     // Use real ink at the edge as the anchor, also when the focus itself
     // has left the screen. Never invent sibling-to-sibling shortcuts.
@@ -698,13 +704,28 @@ function paintFamily(f) {
       if (chosen.has(id) || !arm.line || margin(...pts[id]) > 45) continue;
       const h = 32,
         font = W < 620 ? 16 : 18,
-        w = width(short(id), font) + 33;
+        w = width(short(id), font) + 29;
       const [tx, ty] = pts[id];
-      for (let j = 0; j < arm.line.length; j++) {
+      for (let j = 0; j < arm.line.length - (toward ? 0 : arm.start); j++) {
         const [u, v] = arm.line[toward ? j : arm.line.length - 1 - j];
         const x = f.x + scale * u,
           y = f.y + scale * v;
-        if (margin(x, y) > Math.min(70, W * 0.19)) break;
+        if (margin(x, y) > Math.max(70, w / 2 + inset + 10)) break;
+        // A label at a fork must not straddle the gilded axis and
+        // suggest that a lateral twig belongs to the central line.
+        if (
+          !toward &&
+          !arm.gold &&
+          sheet.tracks.some((track) =>
+            track.line.some(
+              (p, i) =>
+                i % 5 === 0 &&
+                Math.abs(f.x + scale * p[0] - x) < w / 2 + 6 &&
+                Math.abs(f.y + scale * p[1] - y) < h / 2 + 4,
+            ),
+          )
+        )
+          continue;
         if (
           x - w / 2 < left + inset ||
           x + w / 2 > W - inset ||
@@ -726,6 +747,7 @@ function paintFamily(f) {
       }
     }
   }
+  olives(ctx, sheet, chosen, { W, H, x: f.x, y: f.y, zoom: scale, z: scale, night, top: lo, bottom: hi });
   for (const arm of sheet.arms) {
     if (!chosen.has(arm.id)) {
       const [x, y] = pts[arm.id];
@@ -756,7 +778,11 @@ function paint() {
   page.classList.toggle('detail', z >= 2.9);
   page.classList.toggle('moving', !!flight || (drag && fingers.size > 0));
   const family = familyFrame();
-  page.classList.toggle('family', !!family && family.alpha >= 0.45);
+  const local = family && family.alpha >= 0.45;
+  page.classList.toggle('family', !!local);
+  const pigment = local ? family.foreground : (family?.background ?? 1);
+  marks.style.opacity = String(pigment);
+  labels.style.setProperty('--reading', String(0.52 + 0.48 * pigment));
   engine.draw({ W, H, x, y, z, fit, night, family });
   const showLegend = !focus && !path.length && !V && W >= 880 && H >= 535 && z <= 1.16;
   $('#homeText').style.opacity = showLegend ? String(1 - ease((z - 1) * 6.25)) : '0';
@@ -765,7 +791,7 @@ function paint() {
   $('#pct').textContent = Math.round(z * 100) + '%';
   $('[data-do=out]').disabled = z <= 1.00001;
   $('[data-do=in]').disabled = z >= 41.9999;
-  if (family && family.alpha >= 0.45) return paintFamily(family);
+  if (local) return paintFamily(family);
   const kin = new Map(neighbors(focus).map((e) => [e.id, e.e]));
   const household = [...kin.keys()].sort((a, b) => score(b) - score(a));
   const trace = path.length && !focus && threadCode() === 'kin' ? path : [];
@@ -1059,7 +1085,7 @@ function applyLabels(chosen) {
         el.removeAttribute('aria-description');
       }
     }
-    if (rec.role) el.setAttribute('aria-description', rec.role);
+    if (rec.description || rec.role) el.setAttribute('aria-description', rec.description || rec.role);
     else if (!rec.guide) el.removeAttribute('aria-description');
     const cls = 'node ' + (big ? 'dark' : 'pale') + (id === focus ? ' chosen' : '');
     if (el.className !== cls) el.className = cls;
@@ -1298,6 +1324,7 @@ function panel() {
     )
     .join('');
   story.innerHTML =
+    '<div class="summary">' +
     top +
     '<h2 tabindex="-1">' +
     esc(name(focus)) +
@@ -1309,7 +1336,7 @@ function panel() {
     '</div>' +
     '<p>' +
     esc(d.reading(focus)) +
-    '</p>' +
+    '</p></div>' +
     '<h3>Ближайшие связи</h3>' +
     family +
     (note(focus) ? '<p class="note">' + esc(note(focus)) + '</p>' : '') +
@@ -1334,6 +1361,16 @@ function select(id, push = true, immediate = false) {
   if (!Object.hasOwn(B, id)) return;
   if (modal.open) modal.close();
   if (push) remember();
+  // Start at the label the reader touched, including a marginal guide.
+  // The expanded family and the parent map have different coordinates.
+  if (!immediate && page.classList.contains('family')) {
+    const source = shown.find((n) => n.id === id);
+    if (source) {
+      const [u, v] = m.locate(id, spread(z));
+      x = source.x - u * fit * z;
+      y = source.y - v * fit * z;
+    }
+  }
   section = -1;
   focus = id;
   fold = false;

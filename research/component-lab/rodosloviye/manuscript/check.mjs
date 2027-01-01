@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { cartography, dist, spread, key, stars } from './map.js';
 import { mothers, motherOf, openFamily } from './family.js';
-import { geometry } from './ink.js';
+import { geometry, nibScale } from './ink.js';
 function payload(path) {
   const src = readFileSync(path, 'utf8');
   const raw = src.match(/<script id="book" type="application\/json">([\s\S]*?)<\/script>/);
@@ -63,6 +63,13 @@ for (const shape of [
     assert.deepEqual(sheet.labels.map((n) => n.id).sort(), [id, ...kin.map((k) => k.id)].sort());
     assert(geometry(sheet).every((s) => s.list.every((n) => n.width > 0 && n.a.every(Number.isFinite))));
     for (const arm of sheet.arms) {
+      // The guide belongs exclusively to the outer portion of this arm.
+      assert(arm.start >= 0 && arm.start < arm.line.length - 1);
+      if (arm.start > 0) {
+        const fork = arm.line[arm.start];
+        assert(sheet.arms.some((other) => other !== arm && other.line.some((p) => dist(p, fork) < 1e-5)));
+        assert(!sheet.arms.some((other) => dist(other.end, fork) < 0.001));
+      }
       assert(dist(arm.line[0], [0, 0]) < 0.001 && dist(arm.line.at(-1), arm.end) < 0.001);
       assert.equal(arm.gold, layout.joins.has(key(arm.e.from, arm.e.to)));
     }
@@ -93,6 +100,7 @@ for (const shape of [
     [...stars.slice(1).map((id, i) => [stars[i], id]), ['david', 'jesus']],
   );
   for (const z of [1, 1.42, 2, 2.9, 11, 42]) {
+    assert(Number.isFinite(nibScale(z)) && nibScale(z) > 0);
     const points = ids.map((id) => layout.locate(id, spread(z)));
     assert(points.flat().every(Number.isFinite));
     for (let i = 0; i < points.length; i++) {

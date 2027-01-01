@@ -12,7 +12,7 @@ import {
   smoothstep,
   abs,
 } from 'three/tsl';
-import { geometry, swatch, random } from './ink.js';
+import { geometry, swatch, random, nibScale } from './ink.js';
 import { spread } from './map.js';
 const pens = ['thread', 'ink', 'root', 'mt', 'lk'];
 // Burnishing leaves patches of polished metal separated by crumpled leaf.
@@ -114,7 +114,8 @@ export function artist(holder, first, redraw, force) {
     localStrokes = [];
   const foreground = [],
     background = [];
-  const reveal = uniform(0),
+  const backgroundInk = uniform(1),
+    foregroundInk = uniform(0),
     branchScale = uniform(1);
   const open = uniform(0),
     scale = uniform(1),
@@ -227,11 +228,11 @@ export function artist(holder, first, redraw, force) {
             .add(sin(u.mul(34.1)).mul(0.17))
             .add(0.43);
           const beam = abs(ridge.add(grain.mul(0.036)));
-          const core = smoothstep(0.0, 0.051, beam).oneMinus();
+          const core = smoothstep(0.0, 0.041, beam).oneMinus();
           const flash = smoothstep(0.28, 0.92, face.add(grain)).mul(core);
           const flake = smoothstep(0.33, 0.56, grain).mul(smoothstep(0.115, 0.44, beam).oneMinus());
           const metal = smoothstep(0.08, 0.75, color.r);
-          const light = metal.mul(face.mul(0.68).add(0.46).add(grain.mul(0.89))).add(0.43);
+          const light = metal.mul(face.mul(0.78).add(0.32).add(grain.mul(1.16))).add(0.43);
           // Torn edges along the beaten gold pick up a fine, intermittent
           // grazing highlight. Its width is measured across the nib.
           const seam = abs(
@@ -245,7 +246,7 @@ export function artist(holder, first, redraw, force) {
             .mul(smoothstep(0.2, 0.87, face.add(grain)));
           const burnish = color
             .mul(light)
-            .add(vec3(1, 0.74, 0.23).mul(flash.mul(1.52).add(flake.mul(1.52)).add(rim.mul(1.53))));
+            .add(vec3(1, 0.74, 0.23).mul(flash.mul(1.86).add(flake.mul(1.75)).add(rim.mul(1.82))));
           const patina = vec3(0.039, 0.017, 0.005).mul(evening);
           material.colorNode = burnish.add(patina);
         } else {
@@ -258,7 +259,7 @@ export function artist(holder, first, redraw, force) {
         }
         material.opacityNode = base.a
           .mul(pen === 'thread' ? 0.76 : 1)
-          .mul(mix(reveal.mul(0.965).oneMinus(), reveal, near));
+          .mul(mix(backgroundInk, foregroundInk, near));
         mat.set(pen, material);
       }
       loadMeshes();
@@ -290,14 +291,14 @@ export function artist(holder, first, redraw, force) {
     }
     ctx.resetTransform();
     if (!near) ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.globalAlpha = near ? family.alpha : 1 - 0.965 * (family?.alpha || 0);
+    ctx.globalAlpha = near ? family.foreground : (family?.background ?? 1);
     ctx.setTransform(k * dpr, 0, 0, k * dpr, dpr * x, dpr * y);
     ctx.lineCap = ctx.lineJoin = 'round';
     const t = spread(z);
+    const compensation = nibScale(z);
     for (const { list, pen } of near ? localStrokes : strokes) {
       const route = ['root', 'mt', 'lk'].includes(pen);
       if (pen === 'thread' && medium === 'starting') continue;
-      const compensation = z ** -0.487;
       const points = list.map((p) => [
         p.f[0] + (p.a[0] - p.f[0]) * t + p.o[0] * compensation,
         p.f[1] + (p.a[1] - p.f[1]) * t + p.o[1] * compensation,
@@ -343,7 +344,7 @@ export function artist(holder, first, redraw, force) {
     const sz = W + ':' + H + ':' + dpr;
     if (medium === 'ink' || medium === 'starting') {
       simple(c, dpr);
-      if (f) simple({ ...c, x: f.x, y: f.y, fit: 1, z: f.scale }, dpr, true);
+      if (f?.foreground) simple({ ...c, x: f.x, y: f.y, fit: 1, z: f.scale }, dpr, true);
       return;
     }
     try {
@@ -353,16 +354,17 @@ export function artist(holder, first, redraw, force) {
         last = sz;
       }
       const k = fit * z;
-      reveal.value = f?.alpha || 0;
+      foregroundInk.value = f?.foreground || 0;
+      backgroundInk.value = f?.background ?? 1;
       for (const obj of foreground) {
-        obj.visible = !!f;
-        if (!f) continue;
+        obj.visible = !!f?.foreground;
+        if (!obj.visible) continue;
         obj.position.set((f.x - x) / k, (y - f.y) / k, 0);
         obj.scale.setScalar(f.scale / k);
       }
-      branchScale.value = (f?.scale || 1) ** -0.487;
+      branchScale.value = nibScale(f?.scale || 1);
       open.value = spread(z);
-      scale.value = z ** -0.487;
+      scale.value = nibScale(z);
       close.value = Math.min(1, Math.log2(z) / 3);
       evening.value = night ? 1 : 0;
       Object.assign(camera, { left: -x / k, right: (W - x) / k, top: y / k, bottom: (y - H) / k });

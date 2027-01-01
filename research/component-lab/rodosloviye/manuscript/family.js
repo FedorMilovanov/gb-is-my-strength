@@ -36,7 +36,7 @@ export function openFamily({
     kind: e.kind === 'spouse' ? 'spouse' : e.from === id ? 'child' : 'parent',
   }));
   const children = links.filter((x) => x.kind === 'child');
-  if (children.length < 3 || W < 274 || H < 234) return null;
+  if (children.length < 3 || W < 274 || H < 210) return null;
   const parents = links.filter((x) => x.kind === 'parent').sort((a, b) => Number(b.gold) - Number(a.gold));
   const companions = links.filter((x) => x.kind === 'spouse');
   children.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
@@ -61,8 +61,12 @@ export function openFamily({
   const axis = W / 2,
     bottom = dense ? H - 3 - stepY * 0.5 : H - Math.min(48, H * 0.083);
   const condensed = dense && stepY < 44;
-  const level = dense ? 3 + stepY * 5.25 : H * (companions.length ? 0.52 : 0.585);
+  // The top row catches the light first. Stagger the other generations
+  // where there is room, retaining enough height for the smallest labels.
+  const air = clamp((W - 380) / 400);
+  const level = dense ? 3 + stepY * 5.34 : H * (companions.length ? 0.53 : 0.61);
   const center = [left + axis, top + level];
+  let crown;
   const labels = [],
     arms = [];
   function label(item, X, Y, size, cap, maxH, kind) {
@@ -72,14 +76,35 @@ export function openFamily({
     if (kind === 'child' && (condensed || maxH < 38) && hint.startsWith('Сын')) hint = '';
     if (!main && dense) maxH = Math.min(maxH, stepY - 5);
     if (!main && hint && maxH < 38) size = Math.min(size, 16);
+    if (!main && maxH < 31) hint = '';
     const pad = main ? clamp(W * 0.086, 23, 48) : clamp(W * 0.06, 15, 34);
     const length = () => Math.max(measure(short(who), size), hint ? measure(hint, 10, true) * 1.12 : 0) + pad;
     while (size > 14 && length() > cap) size--;
     const w = length(),
       h = Math.min(maxH, Math.ceil(size * (main ? 1.83 : 1.28) + (main ? 10 : hint ? 22 : 9)));
-    const x = clamp(X, w / 2 + 6, W - w / 2 - 6),
-      y = clamp(Y, h / 2 + 4, H - h / 2 - 4);
-    const t = { id: who, x: x - axis, y: y - level, font: size, w, h, big: main, role: hint, kind };
+    const y = clamp(Y, h / 2 + 4, H - h / 2 - 4);
+    // Keep an ink gap on both sides of a long central name such as
+    // Арфаксад. Measure the actual face instead of guessing per family.
+    if (kind === 'child' && crown) {
+      if (Math.abs(y - level - crown.y) < (crown.h + h) / 2 + 4) {
+        const side = Math.sign(X - axis);
+        const guard = axis + crown.x + side * ((crown.w + w) / 2 + 5);
+        X = side > 0 ? Math.max(X, guard) : Math.min(X, guard);
+      }
+    }
+    const x = clamp(X, w / 2 + 6, W - w / 2 - 6);
+    const t = {
+      id: who,
+      x: x - axis,
+      y: y - level,
+      font: size,
+      w,
+      h,
+      big: main,
+      role: hint,
+      description: item.role,
+      kind,
+    };
     labels.push(t);
     if (!main) arms.push({ ...item, end: [t.x, t.y] });
     return t;
@@ -94,18 +119,42 @@ export function openFamily({
     'focus',
   );
   const topY = dense ? 3 + stepY * 0.5 : Math.min(H * 0.13, Math.max(28, text * 1.76));
-  if (middle) label(middle, axis + (dense ? -0.018 : 0.021) * W, topY, text + 1, W * 0.36, H * 0.21, 'child');
+  if (middle)
+    crown = label(
+      { ...middle, middle: true },
+      axis + (dense ? -0.012 + 0.052 * air : 0.012 + 0.044 * air) * W,
+      topY,
+      text + 1,
+      W * 0.36,
+      H * 0.21,
+      'child',
+    );
   for (const [which, items] of sides.entries()) {
     if (!items.length) continue;
     const sign = which ? 1 : -1;
-    const high = rows === 1 ? H * 0.28 : rows === 2 ? H * 0.163 : topY + (dense ? 0 : H * 0.039);
-    const low = rows === 1 ? high : dense ? 3 + stepY * 5.5 : level - H * 0.077;
+    const high =
+      !middle && rows >= 3 && H < 350
+        ? H * 0.102
+        : rows === 1
+          ? H * (which ? 0.227 : 0.281)
+          : rows === 2
+            ? H * (which ? 0.145 : 0.191)
+            : topY + (dense ? (which ? 0 : 0.23 * stepY * air) : H * (which ? 0.04 : 0.088));
+    const low =
+      !middle && rows >= 3 && H < 350
+        ? level - H * 0.083
+        : rows === 1
+          ? high
+          : dense
+            ? 3 + stepY * (4.72 + 0.32 * clamp((315 - H) / 90) - 0.3 * air - (which ? 0 : 0.31))
+            : level - H * (which ? 0.12 : 0.16);
     const step = (low - high) / Math.max(1, items.length - 1);
-    const maxH = items.length === 1 ? H * 0.21 : step - 5;
+    const maxH = items.length === 1 ? H * 0.21 : step - 4;
     items.forEach((item, i) => {
       const u = items.length === 1 ? 0.58 : i / (items.length - 1);
       const bend = Math.sin(Math.PI * (u * 0.87 + 0.065));
-      const span = 0.316 + 0.058 * bend + Math.sin((i + which) * 3.58) * 0.027;
+      const span =
+        0.312 + 0.057 * bend + Math.sin((i + which) * 3.58) * 0.027 + air * (0.038 * bend - 0.027 * (1 - u));
       const X = axis + sign * W * span,
         Y = high + i * step;
       const near = Math.abs(Y - level) < main.h * 0.5 + Math.min(38, maxH * 0.5);
@@ -117,8 +166,8 @@ export function openFamily({
     const s = i ? 1 : -1;
     label(
       t,
-      axis + s * W * (dense ? 0.296 : 0.293),
-      dense ? 3 + stepY * 6.5 : H * 0.706,
+      axis + s * W * (dense ? 0.316 : 0.293),
+      dense ? 3 + stepY * (6.14 - 0.27 * air) : H * 0.706,
       text,
       W * 0.39,
       H * 0.184,
@@ -126,7 +175,7 @@ export function openFamily({
     );
   }
   for (const [i, t] of parents.entries()) {
-    const offset = parents.length === 1 ? (companions.length ? 0.061 : -0.018) : i ? -0.213 : 0.16;
+    const offset = parents.length === 1 ? (companions.length ? 0.041 : -0.076) : i ? -0.185 : 0.147;
     label(t, axis + W * offset, bottom, text, W * (parents.length === 1 ? 0.59 : 0.31), H * 0.19, 'parent');
   }
   return { id, labels, arms, center, tracks: [], unit: clamp(unit, 0.74, 1.56) };

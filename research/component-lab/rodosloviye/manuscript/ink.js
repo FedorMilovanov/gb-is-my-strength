@@ -1,4 +1,9 @@
 import { clamp, dist, mix, pair } from './map.js';
+// A stroke can gain detail at macro zoom without filling the whole screen.
+// Apply the same width law to every material, including the fallback.
+export function nibScale(z) {
+  return z ** -0.545 * Math.max(1, z / 4) ** -0.23;
+}
 export function random(seed = 4643) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
@@ -156,7 +161,7 @@ function fibril(points, widths, rand, radius) {
   return points.map((a, i) => {
     const u = i / (points.length - 1);
     const d = nib(points, i, radius);
-    const jitter = 0.117 * sin(turn * u + f) + 0.041 * sin(g + turn * u * 3) + 0.021 * sin(h + turn * u * 6);
+    const jitter = 0.087 * sin(turn * u + f) + 0.028 * sin(g + turn * u * 3) + 0.009 * sin(h + turn * u * 6);
     return moved(a, d, Math.sin(PI * u) * widths[i] * jitter);
   });
 }
@@ -231,70 +236,121 @@ function keepClear(points, m, edge) {
   }
 }
 
-// Feed the very same nib and materials as the long plate. Endpoints in this
-// close-up are the measured button centres. The grain never restarts at a seal.
+// Each child has a complete trace back to the selected name. Paint a
+// common stretch only once. The forks are pen strokes, never extra people.
 function branches(sheet, write) {
   const { arms, unit } = sheet,
-    zero = [0, 0];
-  const rng = random(3248);
+    zero = [0, 0],
+    rng = random(3248);
   sheet.tracks = [];
-  for (const arm of arms) {
-    const { end, gold, kind, id } = arm;
-    const [x, y] = end,
-      length = Math.hypot(x, y);
-    const side = Math.sign(x) || 1;
-    const vein = kind === 'spouse',
-      up = kind === 'child';
-    const high = up && Math.abs(x) < Math.abs(y) * 0.3;
-    const reach = clamp(length * 0.36, 21, 135 * unit);
-    let b, c;
-    if (high || (!up && !vein)) {
-      b = [x * 0.32 + (up ? -1 : 1) * reach * 0.33, y * 0.46];
-      c = [x * 0.72 - (up ? -1 : 1) * reach * 0.35, y * 0.68];
-    } else {
-      // Vary the takeoff with height so each edge can be followed from the
-      // name even where a whole set of siblings shares the same direction.
-      const rise = vein ? 0.42 : clamp(y / Math.abs(x), -1.42, 0.4);
-      const highBranch = up && rise < -0.37;
-      b = [
-        side * reach * (highBranch ? 0.46 + rng() * 0.18 : 0.59 + rng() * 0.38),
-        reach * rise * (highBranch ? 1.52 : 1.04),
-      ];
-      c = [x * (0.32 + rng() * 0.23), y + reach * (rng() - 0.43) * 0.49];
-    }
-    const base = bezier([zero, b, c, end], Math.max(52, Math.ceil(length / 1.6)));
-    const phase = rng() * turn;
-    const curve = base.map((p, i) => {
-      const t = i / (base.length - 1);
+  sheet.sprigs = [];
+  const leader = arms.find((arm) => arm.middle);
+  const children = arms.filter((a) => a.kind === 'child' && a !== leader);
+  const crowded = children.length > 7;
+  const bend = (curve, amplitude, phase) =>
+    curve.map((p, i) => {
+      const t = i / (curve.length - 1);
+      // Small grain rides on one long sweep. Avoid a chain of sinusoidal
+      // bends or a sudden change in thickness on an enlarged branch.
       return moved(
         p,
-        nib(base, i, 4),
-        sin(PI * t) *
-          Math.min((gold ? 14 : 21) * unit, length * (gold ? 0.051 : 0.105)) *
-          (sin(phase + t * 8) * 0.72 +
-            0.26 * sin(t * 16 + phase) +
-            0.085 * sin(t * 29 + phase) +
-            0.036 * sin(t * 51 + phase)),
+        nib(curve, i, 5),
+        amplitude *
+          sin(PI * t) *
+          (0.63 * sin(phase + 6.1 * t) +
+            0.19 * sin(phase * 2 + 14.2 * t) +
+            0.068 * sin(phase * 3 + 25 * t) +
+            0.026 * sin(phase + 41 * t)),
       );
     });
-    arm.line = curve;
-    const radius =
-      unit * (gold ? Math.min(83, (length * 0.39) / unit) : vein ? 12 : high ? 36 : 29 + rng() * 16);
-    const width = curve.map((_, i) => {
+  function stroke(arm, from, b, c, base, tip, prefix = []) {
+    const { end, id, gold } = arm;
+    const length = dist(from, end);
+    const phase = rng() * turn;
+    const points = bezier([from, b, c, end], Math.max(48, Math.ceil(length / 1.42)));
+    const curve = bend(points, Math.min(unit * (gold ? 9 : 6), length * 0.031), phase);
+    arm.start = prefix.length;
+    arm.line = [...prefix, ...curve];
+    const radius = base * unit;
+    const widths = curve.map((_, i) => {
       const t = i / (curve.length - 1);
-      return (
-        radius *
-        (gold
-          ? 0.89 + 0.14 * cos(t * 4)
-          : 0.13 +
-            0.89 * (1 - t) ** 1.54 +
-            0.111 * cos(t * 6) +
-            0.13 * sin(PI * t) ** 2 * cos(16 * t + phase)) *
-        (1 + 0.16 * sin(phase + t * 13) + 0.12 * sin(t * 26 + 2 * phase) + 0.058 * sin(t * 45 + phase))
-      );
+      const pressure =
+        1 + sin(phase + 9 * t) * 0.087 + sin(phase * 2 + 18 * t) * 0.044 + sin(phase * 3 + t * 36) * 0.022;
+      const taper = gold ? 1 - (1 - tip) * t : tip + (1 - tip) * (1 - t) ** 1.62;
+      return radius * pressure * taper;
     });
-    write(curve, width, zero, zero, gold ? 'root' : 'ink', gold ? 17 : vein ? 3 : 8);
+    write(curve, widths, zero, zero, gold ? 'root' : 'ink', gold ? 12 : base > 13 ? 6 : 2);
     if (gold) sheet.tracks.push({ ids: [sheet.id, id], line: curve, pen: 'root', weight: radius });
+    else if (arm.kind !== 'spouse') sheet.sprigs.push({ id, line: curve });
+  }
+  // The axis bends towards the next generation before it reaches the
+  // name. Both gold and plain ink use the same calligraphic construction.
+  if (leader) {
+    const [x, y] = leader.end;
+    const sway = Math.min(54 * unit, -y * 0.22);
+    stroke(
+      leader,
+      zero,
+      [-sway * 0.8, y * 0.34],
+      [x + sway * 1.12, y * 0.68],
+      leader.gold ? clamp((-y * 0.32) / unit, 37, 59) : 33,
+      leader.gold ? 0.68 : 0.14,
+    );
+  }
+  for (const arm of arms) {
+    if (arm.kind === 'child') continue;
+    const [x, y] = arm.end;
+    const side = Math.sign(x) || 1;
+    if (arm.kind === 'spouse') {
+      stroke(arm, zero, [x * 0.5, y * 0.03], [x * 0.47, y * 1.06], 7.2, 0.27);
+    } else {
+      const k = Math.min(y * 0.28, 38 * unit);
+      stroke(
+        arm,
+        zero,
+        [arm.gold ? k : side * k, y * 0.47],
+        [x - side * k * 0.66, y * 0.82],
+        arm.gold ? clamp((y * 0.39) / unit, 32, 58) : 22,
+        arm.gold ? 0.64 : 0.14,
+      );
+    }
+  }
+  for (const side of [-1, 1]) {
+    const wing = children.filter((a) => Math.sign(a.end[0]) === side).sort((a, b) => a.end[1] - b.end[1]);
+    if (!wing.length) continue;
+    const axis = wing[0];
+    for (const arm of wing) {
+      const [x, y] = arm.end;
+      const primary = arm === axis;
+      const tree = primary ? leader : axis;
+      // Split progressively along a supporting branch. Lower twigs leave
+      // the trunk sooner. Never attach at the name at the end of a branch.
+      let prefix = [],
+        start = zero;
+      if (tree && y < -16 && tree.end[1] < -32) {
+        const fraction = primary ? (crowded ? 0.095 : side < 0 ? 0.24 : 0.32) : side < 0 ? 0.55 : 0.65;
+        const split = y * fraction;
+        const n = tree.line.findIndex((p) => p[1] <= split);
+        if (n > 0) {
+          prefix = tree.line.slice(0, n);
+          start = tree.line[n];
+        }
+      }
+      const dx = x - start[0],
+        dy = y - start[1];
+      const lift = Math.min(0.23 * Math.abs(dx), (primary ? 35 : 32) * unit);
+      const tall = primary && -dy > 0.7 * Math.abs(dx);
+      const b = [
+        start[0] + dx * (tall ? 0.12 : 0.105 + rng() * 0.12),
+        start[1] + dy * (tall ? 0.57 : 0.61) - lift * (primary ? 1.18 : 0.77),
+      ];
+      const c = [
+        x - dx * (tall ? 0.5 : 0.31 + rng() * 0.19),
+        y + (tall ? -0.08 * dy : lift * (0.25 + 0.59 * rng())),
+      ];
+      const base = (primary && wing.length > 1 ? 26 : 17) + rng() * 5;
+      stroke(arm, start, b, c, base, 0.126, prefix);
+    }
   }
 }
 
@@ -317,7 +373,7 @@ export function geometry(m) {
       });
     for (let j = 0; j < fibres; j++) {
       const phase = rng() * turn,
-        offset = (0.21 + 0.327 * rng()) * (j % 2 ? -1 : 1);
+        offset = (0.182 + 0.275 * rng()) * (j % 2 ? -1 : 1);
       const p = fibril(main, widths, rng, radius).map((a, i) => {
         const d = nib(points, i, radius);
         const u = i / (points.length - 1);
@@ -329,7 +385,7 @@ export function geometry(m) {
             (0.33 + 0.7 * sin(u * PI) + 0.14 * sin(u * turn * 2 + phase) + 0.085 * sin(i * 0.112 + phase)),
         );
       });
-      let w = 0.014 + rng() ** 3 * 0.165;
+      let w = 0.012 + rng() ** 3 * 0.108;
       art.push(
         strip(
           p,
@@ -365,7 +421,7 @@ export function geometry(m) {
             const rich = widths[k] * (1 + bell * 0.097 * cos(16 * t + phase));
             ws.push(0.012 + rich * thickness * bell * (1 + 0.42 * sin(t * 19 + phase)));
             const ridge = bell * (pressure + off + 0.09 * sin(t * 8 + phase) + 0.035 * sin(t * 22 + phase));
-            return moved(a, nib(main, k, radius), side * rich * (0.158 + ridge * (branch ? 0.55 : 0.405)));
+            return moved(a, nib(main, k, radius), side * rich * (0.149 + ridge * (branch ? 0.49 : 0.33)));
           });
           const fold = raised.map((p, j) => moved(p, pair(da, db, (start + j) / (main.length - 1)), 1));
           art.push(strip(raised, ws, fold, 'thread', brush(), base, radius));
@@ -391,7 +447,7 @@ export function geometry(m) {
           d,
           side *
             widths[start + j] *
-            (0.205 + reach * (sin(u * 2.83) * 0.57 + 0.25 * u) + 0.04 * sin(8 * u) + 0.026 * rng()),
+            (0.2 + reach * (sin(u * 2.83) * 0.443 + 0.115 * u) + 0.025 * sin(8 * u) + 0.012 * rng()),
         );
       });
       const ws = hair.map((_, j) => widths[j + start] * size * (0.015 + (1 - j / n) ** 0.74));
@@ -403,6 +459,7 @@ export function geometry(m) {
     branches(m, write);
     return art;
   }
+  m.sprigs = [];
   const diff = (id) => P[id].f.map((n, k) => n - P[id].p[k]);
   // Root strokes continue into the page and have no endpoints or interactive IDs.
   const a = P.adam.p;
@@ -529,12 +586,13 @@ export function geometry(m) {
         a,
         n,
         sin(PI * u) *
-          Math.min(l * (thick ? 0.063 : 0.038), 14) *
+          Math.min(l * (thick ? 0.041 : 0.024), 10) *
           (sin(u * turn * 0.91 + q) + 0.235 * sin(u * turn * 2.72 + q) + 0.052 * sin(u * turn * 6 + q)),
       );
     });
     if (thick) keepClear(p, m, r);
     r.line = p;
+    if (thick) m.sprigs.push({ id: r.b, line: p, da: diff(r.a), db: diff(r.b) });
     write(
       p,
       p.map((_, i) => {
@@ -543,8 +601,8 @@ export function geometry(m) {
         return (
           socket *
           radius *
-          (0.13 + 0.93 * (1 - t) ** 1.58 + 0.23 * Math.exp(-(((1 - t) * 10) ** 2))) *
-          (1 + 0.19 * sin(11 * t + q) + 0.095 * cos(23 * t + 2 * q) + 0.033 * sin(53 * t + q))
+          (0.125 + 0.87 * (1 - t) ** 1.68 + 0.1 * Math.exp(-(((1 - t) * 9) ** 2))) *
+          (1 + 0.105 * sin(11 * t + q) + 0.052 * cos(23 * t + 2 * q) + 0.018 * sin(53 * t + q))
         );
       }),
       diff(r.a),

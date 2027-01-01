@@ -1,4 +1,4 @@
-import { random } from './ink.js';
+import { random, nibScale } from './ink.js';
 import { clamp } from './map.js';
 
 // A second, much finer register than the baked vellum. The pores come
@@ -104,9 +104,9 @@ function pool(ctx, x, y, w, h, angle, alpha) {
   ctx.restore();
 }
 
-export function spots(ctx, m, chosen, { W, H, x, y, zoom, z, fit, night }) {
+export function spots(ctx, m, chosen, { W, H, x, y, zoom, z, night }) {
   ctx.globalCompositeOperation = 'lighter';
-  const reach = fit * z ** 0.51;
+  const reach = zoom * nibScale(z);
   // Distance on paper, not the number of segments used by tessellation,
   // controls the glints. Avoid blooming a whole row of close-set names.
   for (const track of m.tracks) {
@@ -125,11 +125,11 @@ export function spots(ctx, m, chosen, { W, H, x, y, zoom, z, fit, night }) {
       const w = reach * (main ? 35 : 21);
       if (px < -w || py < -w || px > W + w || py > H + w) continue;
       const theta = Math.atan2(b - p[1], a - p[0]);
-      pool(ctx, px, py, w * 1.22, w * 0.74, theta, (night ? 0.19 : 0.13) + 0.56 * q);
+      pool(ctx, px, py, w * 1.22, w * 0.74, theta, (night ? 0.15 : 0.098) + 0.44 * q);
       if (q > 0.37) {
         // The core streak follows the tangent. The brightest sparks only
         // appear when there is room to see leaf inclusions.
-        pool(ctx, px, py, w * 0.62, w * 0.145, theta, q * 0.88);
+        pool(ctx, px, py, w * 0.62, w * 0.108, theta, q * 0.77);
         const seed = random(j * 39 + track.weight);
         const size = clamp(Math.log2(z) * 0.5, 0.15, 1);
         ctx.save();
