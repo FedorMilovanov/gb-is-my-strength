@@ -9,14 +9,7 @@ A Markdown filename is not an authority signal. Words such as `CURRENT`, `FINAL`
 
 This registry governs **repository-wide authority and explicitly classified high-risk documents**. It is not intended to enumerate every route-local guide, design note or surface runbook in the repository.
 
-Authority order remains:
-
-1. current owner instruction;
-2. current Product tree, relevant open PR/issues and exact-head evidence;
-3. current machine/source owners;
-4. documents registered here as `status=current` with `authority=normative`;
-5. current supporting contracts;
-6. historical/provenance material.
+For conflicting instructions follow [OWNER-INVARIANTS §1](OWNER-INVARIANTS.md) and the [operational root](../AGENTS.md). Resolve the latest applicable owner decision before using an issue or a checkpoint. The registry classifies documents. Current normative policies govern their scope, supporting guides explain them, and historical snapshots document past decisions. Verify implementation facts against the current tree, machine registries and checks on the relevant revision.
 
 An unregistered document is `surface-local-non-overriding` by default. It may still be a valid local contract when a current owner, current source contract or registered current document explicitly delegates that surface to it. It cannot independently override registered repository-wide authority or promote itself to a global policy merely by filename, age or wording.
 

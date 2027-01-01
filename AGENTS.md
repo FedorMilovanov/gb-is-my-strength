@@ -8,14 +8,18 @@
 
 ## 1. Authority and pre-flight
 
-Используй порядок авторитета:
+При расхождении источников следуй [§1 инвариантов владельца](docs/OWNER-INVARIANTS.md).
+Проверь последнее прямое решение по этому вопросу, включая поправки в обсуждении.
+Действующий код и проверки показывают, что реализовано. Цель и пределы изменения
+определяет актуальное поручение с учётом сохраняемых ограничений. Статус открытого
+PR или задачи сам по себе не даёт разрешения изменить их.
 
-1. текущая инструкция владельца;
-2. текущий `main`, релевантные открытые PR/issues и exact branch heads;
-3. current source-of-truth files;
-4. `docs/OWNER-INVARIANTS.md` для owner-sensitive решений;
-5. current delegated surface contracts;
-6. historical/provenance material только как evidence.
+При полной переработке, смене цели или отказе от прежней концепции открой
+[Prototype Loop, §0.1](https://github.com/FedorMilovanov/AuditRepo/blob/main/references/PROTOTYPE_LOOP_PROTOCOL.md#01-когда-пересмотреть-основу)
+и профильный план. Для видимых изменений применяй
+[Visual Loop](https://github.com/FedorMilovanov/AuditRepo/blob/main/references/VISUAL_LOOP_PROTOCOL.md) соразмерно задаче.
+Для точного переноса, исправления дефекта и рефакторинга с сохранением поведения
+оставайся в согласованных границах.
 
 Перед mutation:
 

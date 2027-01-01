@@ -33,7 +33,8 @@ The complete pre-split reference remains byte-preserved for provenance. Do not u
 | Evidence / source policy | `docs/EDITORIAL-SOURCE-POLICY.md` |
 | Reader-facing quality | `docs/CONTENT-QUALITY-STANDARD.md` |
 | Search/index publication | `docs/SEARCH_INDEX_POLICY.md` and current search registries |
-| Reference transfer / visual parity | `docs/REFERENCE_TRANSFER_POLICY.md` |
+| Full redesign, changed goal or rejected concept | [Prototype Loop](https://github.com/FedorMilovanov/AuditRepo/blob/main/references/PROTOTYPE_LOOP_PROTOCOL.md#01-когда-пересмотреть-основу) and the current surface brief. Check the latest owner decision before inheriting an implementation. |
+| Reference transfer / visual parity | [Transfer policy](docs/REFERENCE_TRANSFER_POLICY.md) and [Visual Loop](https://github.com/FedorMilovanov/AuditRepo/blob/main/references/VISUAL_LOOP_PROTOCOL.md) for visible changes |
 | Release/live evidence | `docs/RELEASE-LIVE-EVIDENCE.md` |
 | External tooling | `audit/external-checks/README.md` |
 | Environment capability | live discovery first; `docs/SANDBOX-ENV-2026-06-21.md` is supporting policy, not a universal machine snapshot |
@@ -128,7 +129,7 @@ Use current route profiles, current map engine/source, current data registries a
 
 ### Genealogy
 
-For continuation of the department, read [`docs/GENEALOGY-DEVELOPMENT.md`](docs/GENEALOGY-DEVELOPMENT.md) first; update its checkpoint only for meaningful scope or completion changes. It delegates to existing source owners and AuditRepo, not a second bug matrix.
+For continuation of the department, read [the current plan](docs/GENEALOGY-DEVELOPMENT.md) first. For G09, check [the design decision](docs/GENEALOGY-DEVELOPMENT.md#g09-direction) before selecting a renderer or a previous PR. Update its checkpoint only for meaningful scope or completion changes. It delegates to existing source owners and AuditRepo, not a second bug matrix.
 
 Use the shipped route profile and current implementation as technical truth. Older design-before-code documents may preserve owner UX/interaction intent, but they do not prohibit a framework/runtime that current production already owns. Never rewrite current implementation merely to make it match a superseded design assumption.
 
