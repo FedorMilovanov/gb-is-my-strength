@@ -1,0 +1,162 @@
+// Run from the repository root with AUDIT_BASE or AVRAAM_OFFLINE.
+// Check the actual W13 drawing routines, then drive the unmodified reader.
+import { readFileSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+
+const source=readFileSync(new URL('../karty/avraam/atlas-edition.js',import.meta.url),'utf8')
+const begin=source.indexOf('function passageBlend(')
+const end=source.indexOf('function drawMapCompany(')
+assert(begin>0&&end>begin)
+const calls=[]
+const finite=(...args)=>{for(const n of args)if(typeof n==='number')assert(Number.isFinite(n))}
+class Outline {constructor(d){assert(!/NaN|Infinity/.test(d))}}
+const context=new Proxy({}, {get(){return finite}})
+const record=(values,f)=>{calls.push({values,f});return f}
+const models=runInNewContext(source.slice(begin,end)+`
+  const solve=footfall
+  footfall=(...params)=>record(params,solve(...params))
+  ;({passage,drawCompany,travelBeat,passageBlend})`,{record,Path2D:Outline})
+const {passage,drawCompany,travelBeat,passageBlend}=models
+let maxDrift=0,minHooves=4,checks=0,worstChange=0
+let prev=[]
+const fps=120
+for(let n=0;n<=96*fps;n++){
+  const beat=travelBeat(n/(12*fps))
+  calls.length=0
+  drawCompany(context,beat,1,(offset,y)=>[offset,y],-1)
+  let grounded=0
+  const support=new Map()
+  const contacts=calls.map(({values,f},k)=>{
+    const [,cycles,,size,duty]=values
+    const down=f.phase<duty
+    const world=beat*passage+f.x*size
+    if(duty===.645&&down)grounded++
+    if(duty===.61)support.set(size,(support.get(size)||0)+Number(down))
+    if(n===0||n===96*fps)assert(Math.abs(f.y)<1e-8,'airborne at rest')
+    if(n){
+      worstChange=Math.max(worstChange,Math.abs(world-prev[k].world))
+      if(down&&prev[k].down){
+        checks++
+        maxDrift=Math.max(maxDrift,Math.abs(world-prev[k].world))
+      }
+    }
+    return {down,world,cycles}
+  })
+  assert.equal(support.size,4)
+  for(const v of support.values())assert(v>=1,'unsupported walker')
+  minHooves=Math.min(minHooves,grounded)
+  prev=contacts
+}
+assert(minHooves>=2)
+assert(checks>100000&&maxDrift<1e-8&&worstChange<4,'contact drift or discontinuity')
+for(let i=1;i<8;i++){
+  const left=passageBlend(i-1e-7,i-1,true),right=passageBlend(i,i,true)
+  assert.equal(left.from,right.from)
+  assert.equal(left.to,right.to)
+  assert.equal(right.cover,1)
+  assert(Math.abs(left.alpha-right.alpha)<.00001)
+  assert.equal(passageBlend(i,i,false).cover,0)
+}
+console.log(JSON.stringify({fps,frames:96*fps+1,checks,maxDrift,minHooves,worstChange}))
+if(process.argv.includes('--contacts-only'))process.exit(0)
+
+const file=process.env.AVRAAM_OFFLINE
+const url=file?pathToFileURL(resolve(file)).href:(process.env.AUDIT_BASE||'http://127.0.0.1:8090')+'/karty/avraam/'
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined})
+try{
+  const page=await browser.newPage({viewport:{width:1024,height:768},reducedMotion:'no-preference',serviceWorkers:'block'})
+  const errors=[]
+  page.on('pageerror',err=>errors.push(err.message))
+  if(file){
+    await page.context().setOffline(true)
+    page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push('External request')})
+  }
+  await page.goto(url,{timeout:65000})
+  if(!file){
+    await page.click('#sequence')
+    await page.click('#fromSteps')
+  }
+  await page.waitForSelector('body.book-open')
+  await page.evaluate(()=>document.fonts.ready)
+  const snap=()=>page.evaluate(()=>{
+    const paper=document.getElementById('caravanFrame')
+    const clock=document.getElementById('bookTime')
+    const cover=document.getElementById('caravanPassage')
+    const label=document.querySelector('#ruler output').getBoundingClientRect()
+    const zoom=document.querySelector('#stage .me-zoom').getBoundingClientRect()
+    return {count:paper.prints.frames.size,opacity:+getComputedStyle(cover).opacity,
+      overlap:label.right>zoom.left&&label.bottom>zoom.top&&label.top<zoom.bottom,
+      h:paper.height,time:+clock.value,view:[...document.querySelectorAll('#viewsBook button')].findIndex(x=>x.getAttribute('aria-current')==='true')}
+  })
+  for(const [width,height] of [[1024,768],[390,844],[568,320]]){
+    await page.setViewportSize({width,height})
+    await page.waitForTimeout(300)
+    const heights=new Set()
+    for(let i=0;i<8;i++){
+      await page.evaluate(i=>{
+        const el=document.getElementById('bookTime')
+        el.value=i*120+55; el.dispatchEvent(new Event('input'))
+      },i)
+      await page.waitForTimeout(80)
+      const m=await snap()
+      heights.add(m.h)
+      assert(!m.overlap&&m.opacity===0&&m.view===i&&m.count===1,JSON.stringify([width,i,m]))
+    }
+    assert.equal(heights.size,1,'Caption changed the drawing area: '+width)
+    console.log(width,'stable captions, ruler and 8 direct seeks')
+  }
+  await page.setViewportSize({width:1024,height:768})
+  await page.waitForTimeout(300)
+  for(let i=1;i<8;i++){
+    // Start shortly before the splice. Observe the actual clock and map cover.
+    await page.evaluate(i=>{
+      const clock=document.getElementById('bookTime'),button=document.getElementById('playBook')
+      clock.value=i*120-12;clock.dispatchEvent(new Event('input'))
+      window.witness={peak:0,cache:0}
+      const watch=()=>{
+        witness.peak=Math.max(witness.peak,+document.getElementById('caravanPassage').style.opacity)
+        witness.cache=Math.max(witness.cache,document.getElementById('caravanFrame').prints.frames.size)
+        if(+clock.value>=i*120+11){button.click();witness.done=true}
+        else requestAnimationFrame(watch)
+      }
+      button.click();requestAnimationFrame(watch)
+    },i)
+    await page.waitForFunction(()=>window.witness.done)
+    const {peak,cache}=await page.evaluate(()=>window.witness)
+    const m=await snap()
+    assert(peak>.45&&cache===2&&m.opacity===0&&m.view===i,JSON.stringify([i,peak,cache,m]))
+    console.log('Playing',i,'→',i+1,'peak',peak.toFixed(2),'cached',cache)
+  }
+  for(let i=6;i>=0;i--){
+    await page.click('#prevBook')
+    await page.waitForFunction(()=>document.getElementById('caravanPassage').style.opacity==='0')
+    const m=await snap()
+    assert(m.view===i&&m.time===120*i&&m.count===1)
+  }
+  await page.evaluate(()=>{
+    const jump=document.getElementById('nextBook')
+    jump.click();jump.click();document.getElementById('prevBook').click()
+    const time=document.getElementById('bookTime')
+    time.value=739;time.dispatchEvent(new Event('input'))
+  })
+  await page.waitForTimeout(650)
+  const m=await snap()
+  assert(m.time===739&&m.opacity===0&&m.count===1)
+  // Simulate one stalled requestAnimationFrame without blocking the CPU.
+  await page.clock.install()
+  await page.evaluate(()=>document.getElementById('playBook').click())
+  await page.clock.runFor(96)
+  const before=await snap()
+  await page.clock.fastForward(5000)
+  const after=await snap()
+  assert(after.time>=before.time&&after.time-before.time<=4,'stalled frame skipped ahead')
+  console.log('After a five-second stall, timeline change in tenths',after.time-before.time)
+  await page.evaluate(()=>document.getElementById('leaveBook').click())
+  assert(await page.evaluate(()=>!document.getElementById('caravanFrame').prints))
+  assert.deepEqual(errors,[])
+  console.log('PASS 7 automatic transitions, 7 backwards, interrupted skip, seek and release')
+}finally{await browser.close()}
