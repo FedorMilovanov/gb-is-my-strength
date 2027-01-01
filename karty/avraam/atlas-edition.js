@@ -55,10 +55,13 @@ function mountTerrain(main,study,plates) {
   // An opaque WorldCover sheet supplies both banks and channels. The GMT
   // overview remains underneath and automatically returns on a failed load.
   const land=stack(canaan,'land')
+  // Keep the intermediate relief below local detail and the river network.
+  const region=stack(canaan,'regional')
   const surface=stack(base.querySelector('#modern-hydrography'),'surface')
   const credit=document.querySelector('.map-document > footer span:last-child')
   const baseCredit=credit.textContent
-  const sheets=plates.map(plate=>{
+  const sheets=[...plates,...study.regional].map((plate,i)=>{
+    const intermediate=i>=plates.length
     const [west,north,east,south]=plate.bounds
     const [left,top]=project(west,north),[right,bottom]=project(east,south)
     const image=svg('image')
@@ -66,9 +69,9 @@ function mountTerrain(main,study,plates) {
       id:plate.id+'Dem',x:left,y:top,width:right-left,height:bottom-top,
       preserveAspectRatio:'none',visibility:'hidden'
     }))image.setAttribute(key,value)
-    const stack=plate.water?surface:land
+    const stack=intermediate?region:plate.water?surface:land
     stack.append(image)
-    return {plate,image,left,top,right,bottom,state:'idle',ticket:0}
+    return {plate,image,left,top,right,bottom,intermediate,state:'idle',ticket:0}
   })
   const status=document.createElement('div')
   status.id='terrainNotice'
@@ -85,6 +88,7 @@ function mountTerrain(main,study,plates) {
 
   let selected=-1, visible=[]
   function clear(sheet) {
+    clearTimeout(sheet.timer)
     sheet.ticket++
     sheet.state='idle'
     const {image}=sheet
@@ -93,8 +97,13 @@ function mountTerrain(main,study,plates) {
     image.removeAttribute('href')
   }
   function report() {
-    const state=visible.some(s=>s.state==='failed')?'unavailable':
-      visible.some(s=>s.state!=='ready')?'loading':visible[0]?.plate.id||'base'
+    const progress=(list,complete)=>list.some(s=>s.state==='failed')?'unavailable':
+      list.some(s=>s.state!=='ready')?'loading':complete
+    const local=visible.filter(s=>!s.intermediate)
+    const middle=visible.filter(s=>s.intermediate)
+    const state=progress(local,local[0]?.plate.id||'base')
+    const regional=progress(middle,middle.length?'ready':'base')
+    if(main.dataset.terrainRegion!==regional)main.dataset.terrainRegion=regional
     if(main.dataset.terrainDetail!==state)main.dataset.terrainDetail=state
     const water=visible.find(s=>s.state==='ready'&&s.plate.water)?.plate.water
     const year=String(water?.year||'')
@@ -114,7 +123,7 @@ function mountTerrain(main,study,plates) {
       if(!current())return
       clear(sheet)
       sheet.state='failed'
-      report()
+      update()
       notify('Часть подробного рельефа недоступна. Сохранена обзорная карта.')
     }
     loadPlate(plate.images[selected],...plate.size).then(loaded=>{
@@ -135,10 +144,25 @@ function mountTerrain(main,study,plates) {
     if(!view.width||!view.height||selected<0)return
     const density=Math.min(camera.clientWidth/view.width,camera.clientHeight/view.height)
     const zoom=density*Math.min(2,window.devicePixelRatio||1)
-    // Crossfade around the native resolution of the regional sheet. A
-    // high-DPI phone reading the whole region should not fetch every inset.
-    const opacity=Math.min(1,Math.max(0,(zoom/sourceDensity-.8)/.3))
-    const blend=opacity*opacity*(3-2*opacity)
+    // Fade once per resolution level. At overview scale even a high-DPI
+    // phone should not fetch an entire atlas of regional sheets.
+    function fade(level) {
+      const t=Math.min(1,Math.max(0,level))
+      return t*t*(3-2*t)
+    }
+    const blend=fade((zoom/sourceDensity-.8)/.3)
+    // A close view entirely inside one local sheet needs no intermediate
+    // image. Leave the 240 px feather clear. On failure allow the regional
+    // relief through, without snapping the camera back to the overview.
+    const covered=blend===1&&sheets.some(s=>{
+      if(s.intermediate||s.state==='failed')return false
+      const [cols,rows]=s.plate.size
+      const dx=240*(s.right-s.left)/cols,dy=240*(s.bottom-s.top)/rows
+      return view.x>=s.left+dx&&view.x+view.width<=s.right-dx&&
+        view.y>=s.top+dy&&view.y+view.height<=s.bottom-dy
+    })
+    const middle=covered?0:fade((Math.min(zoom,1.35*density)-2)/1.45)
+    region.setAttribute('opacity',middle)
     land.setAttribute('opacity',blend)
     surface.setAttribute('opacity',blend)
     const cx=view.x+view.width/2,cy=view.y+view.height/2
@@ -146,13 +170,20 @@ function mountTerrain(main,study,plates) {
     for(const s of sheets) {
       const w=Math.min(s.right,view.x+view.width)-Math.max(s.left,view.x)
       const h=Math.min(s.bottom,view.y+view.height)-Math.max(s.top,view.y)
-      if(opacity>0&&w>0&&h>0) {
+      if((s.intermediate?middle:blend)>0&&w>0&&h>0) {
         s.distance=Math.hypot(cx-(s.left+s.right)/2,cy-(s.top+s.bottom)/2)
         visible.push(s)
       } else if(s.state!=='idle')clear(s)
     }
     visible.sort((a,b)=>a.distance-b.distance)
-    for(const sheet of visible)if(sheet.state==='idle')request(sheet)
+    // Each sheet has its own dwell time. Continuous dragging must not keep
+    // postponing a visible sheet. clear() cancels short fly-throughs.
+    for(const sheet of visible)if(sheet.state==='idle'){
+      if(sheet.intermediate){
+        sheet.state='queued'
+        sheet.timer=setTimeout(()=>request(sheet),85)
+      }else request(sheet)
+    }
     report()
   }
   function select(index) {
@@ -254,7 +285,7 @@ function attachEdition(map, data, study) {
    const btn=document.createElement('button');btn.textContent=p.name;btn.onclick=()=>{dlg.close();endJourney();leaveComparison();collection.revealLayers(p.id);area.selectedIndex=5;map.open(p.id)};block.append(btn)}
    document.querySelector('#steps').append(block)}
   const sourceNote=document.createElement('details')
-  sourceNote.innerHTML='<summary>Как читать карту</summary><p>Рельеф карты рассчитан по современной модели высот. Показаны места рассказа, а не траектория древней дороги. Синие и зелёные точки дают исторический контекст. Остановка у каждого из них не предполагается. Подпись области не указывает точного места.</p><p><a target="_blank" rel="noopener" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles · источники высот</a> · USGS, NASA, NOAA. Берега GSHHG, реки GMT. Проекция с основной параллелью 33° с. ш.</p><p>На крупных планах Нила и нижнего Евфрата синим показана постоянная вода по спутниковым данным 2021 года. Здесь видны и современные каналы. По ним нельзя судить о руслах времени Авраама. Для масштаба карты мелкие детали обобщены.</p><p>Вода · <a target="_blank" rel="noopener" href="https://doi.org/10.5281/zenodo.7254221">Zanaga et al. · ESA WorldCover 2021 v200</a> · Sentinel-1 и Sentinel-2 · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Адаптация для атласа включает отбор, проекцию и окраску водных поверхностей.</p>';dlg.append(sourceNote)
+  sourceNote.innerHTML='<summary>Как читать карту</summary><p>Рельеф карты рассчитан по современной модели высот. Показаны места рассказа, а не траектория древней дороги. Синие и зелёные точки дают исторический контекст. Остановка у каждого из них не предполагается. Виды местности в меню показывают рельеф между областями рассказа. Порядок этих видов не задаёт путь каравана. Подпись области не указывает точного места.</p><p><a target="_blank" rel="noopener" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles · источники высот</a> · USGS, NASA, NOAA. Берега GSHHG, реки GMT. Проекция с основной параллелью 33° с. ш.</p><p>На крупных планах Нила и нижнего Евфрата синим показана постоянная вода по спутниковым данным 2021 года. Здесь видны и современные каналы. По ним нельзя судить о руслах времени Авраама. Для масштаба карты мелкие детали обобщены.</p><p>Вода · <a target="_blank" rel="noopener" href="https://doi.org/10.5281/zenodo.7254221">Zanaga et al. · ESA WorldCover 2021 v200</a> · Sentinel-1 и Sentinel-2 · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Адаптация для атласа включает отбор, проекцию и окраску водных поверхностей.</p>';dlg.append(sourceNote)
   const info=document.createElement("details");info.innerHTML="<summary>Города у Евфрата · источники</summary><p>Бытие 11:31 называет Ур и Харран. Три дополнительных памятника показывают географию региона. Остановки семьи Фарры в этих городах не установлены.</p>";for(const q of data.verified_waypoints){const a=document.createElement("a");a.textContent=q.source+" ↗";a.href=q.url;a.target="_blank";a.rel="noopener noreferrer";const p=document.createElement("p");p.append(a);info.append(p)}document.querySelector("#steps section").append(info)
   let context=document.createElement('h2');context.textContent='Исторический контекст';dlg.append(context)
   for(const q of data.backgroundReading){const d=document.createElement('details'),head=document.createElement('summary'),p=document.createElement('p');head.textContent=q.n+' · '+q.per;p.textContent=q.d;d.append(head,p);dlg.append(d)}
@@ -275,12 +306,27 @@ function attachEdition(map, data, study) {
     {key:'nile',title:'Долина Нила',center:[31.235,30.028],stops:['egypt']}
   ]
   for(const {title,key} of areas)area.add(new Option(title,key))
+  const landscapes=[
+    {key:'view-sinai',title:'Северный Синай',center:[33.15,30.52],landscape:true},
+    {key:'view-bekaa',title:'Долина Бекаа',center:[36.09,34.21],landscape:true},
+    {key:'view-orontes',title:'Оронт',center:[36.36,35.6],landscape:true},
+    {key:'view-bend',title:'Излучина Евфрата',center:[38.08,36.03],landscape:true},
+    {key:'view-mari',title:'Мари',center:[40.89,34.55],landscape:true},
+    {key:'view-middle',title:'Средний Евфрат',center:[42.65,33.78],landscape:true},
+    {key:'view-babylon',title:'Вавилон',center:[44.42,32.54],landscape:true}
+  ]
+  const landscapeMenu=document.createElement('optgroup')
+  landscapeMenu.label='Местность вдоль пути'
+  for(const {title,key} of landscapes)landscapeMenu.append(new Option(title,key))
+  area.append(landscapeMenu)
+  areas.push(...landscapes)
   function parentRegion(id) {
     if(id==='ur'||id==='harran')return 1
     return id==='egypt'?3:2
   }
-  function detailFrame({center,key,sheet=key,stops},aspect) {
+  function detailFrame({center,key,sheet=key,stops,landscape},aspect) {
     const [x,y]=project(...center)
+    if(landscape)return [x,y,Math.min(118,136*aspect)]
     let width=72
     // Keep portrait frames inside the opaque core of isolated sheets. The
     // four adjoining Canaan sheets already meet above a regional relief.

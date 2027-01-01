@@ -79,6 +79,7 @@ async function witness(page,width,index,plate='samaria',region=plate) {
         old.querySelectorAll('path').length===521&&Number(g.getAttribute('opacity'))===1
     }),'Both land and water must cover the old GMT lines at full zoom')
   }
+  await page.waitForFunction(()=>['base','ready'].includes(document.querySelector('#stage').dataset.terrainRegion))
   const label=(region==='samaria'?'':region+'-')+width+'-'+'ABCDEFGH'[index]
   const shot=part=>stage.screenshot({path:out+'/'+label+'-'+part+'.png',animations:'disabled'})
   const after=await shot('detail')
@@ -283,6 +284,70 @@ async function stops() {
     }
   } finally {await page.close()}
 }
+async function landscapes() {
+  const wait=(p,value)=>p.waitForFunction(expected=>document.querySelector('#stage').dataset.terrainRegion===expected,value)
+  const shots=['sinai','bekaa','orontes','bend','mari','middle','babylon']
+  for(const [w,h] of [[1440,900],[390,844]]){
+    const p=await open(w,h)
+    try{
+      const names=await p.locator('#area optgroup option').evaluateAll(options=>options.map(o=>o.value))
+      assert.deepEqual(names,shots.map(k=>'view-'+k))
+      for(const key of shots){
+        await p.selectOption('#area','view-'+key)
+        await wait(p,'ready')
+        const before=await view(p)
+        const result=await p.evaluate(()=>{
+          const s=document.querySelector('#stage')
+          const group=s.querySelector('[data-terrain-plate=regional]')
+          const bounds=s.getBoundingClientRect()
+          const active=[...group.querySelectorAll('image[href]')]
+          const centre=active.some(node=>{
+            const b=node.getBoundingClientRect()
+            const x=bounds.left+bounds.width/2, y=bounds.top+bounds.height/2
+            return node.checkVisibility({visibilityProperty:true}) && x>b.left && x<b.right && y>b.top && y<b.bottom
+          })
+          return [centre,Number(group.getAttribute('opacity')),active.length,
+            document.documentElement.scrollWidth<=window.innerWidth,
+            !!(group.compareDocumentPosition(s.querySelector('[data-terrain-plate=land]'))&Node.DOCUMENT_POSITION_FOLLOWING),
+            s.querySelectorAll('#modern-hydrography path').length]
+        })
+        assert(result[2]>=1&&result[2]<=5,key+' unexpected request count')
+        assert.deepEqual(result,[true,1,result[2],true,true,521],key+' regional geometry')
+        await p.screenshot({path:out+'/regional-'+key+'-'+w+'.png'})
+        assert.equal(await view(p),before)
+      }
+      await p.selectOption('#area','view-bekaa')
+      for(const i of [5,7]){
+        await p.selectOption('#artwork',{index:i})
+        await theme(p,i)
+        await wait(p,'ready')
+        assert((await p.locator('#lebanonDem').getAttribute('href')).includes('region-lebanon'+i+'-'))
+      }
+      await p.selectOption('#area','harran')
+      await status(p,'harran')
+      await wait(p,'base')
+      assert.equal(await p.locator('[data-terrain-plate=regional] image[href]').count(),0,'No underlying regional sheet in a full local frame')
+      await p.selectOption('#area',{index:0})
+      await status(p,'base')
+      await wait(p,'base')
+      assert.equal(await p.locator('[data-terrain-plate=regional] image[href]').count(),0)
+      console.log(w,'regional views, layer order, theme changes and release OK')
+    }finally{await p.close()}
+  }
+  failures=['/region-lebanon7-']
+  const broken=await open(390,844,true)
+  try{
+    await broken.selectOption('#area','view-bekaa')
+    await wait(broken,'unavailable')
+    assert(await broken.locator('#relief').isVisible())
+    assert.equal(await broken.locator('#lebanonDem').getAttribute('href'),null)
+    failures=[]
+    await broken.selectOption('#area','view-bekaa')
+    await wait(broken,'ready')
+    assert(await broken.locator('#lebanonDem').isVisible())
+    console.log('Regional failure and retry OK')
+  }finally{failures=[];await broken.close()}
+}
 async function recovery() {
   failures=['/samaria7-']
   const p=await open(390,844,true)
@@ -310,7 +375,7 @@ async function recovery() {
 }
 try {
   const mode=process.argv[3]||'all'
-  assert(['all','phone','wide','faults','stops'].includes(mode))
+  assert(['all','phone','wide','faults','stops','regional'].includes(mode))
   if(mode==='all'||mode==='phone'){
     await highDensity()
     await screen(390,844)
@@ -318,6 +383,7 @@ try {
   if(mode==='all'||mode==='wide')await screen(1440,900)
   if(mode==='all'||mode==='faults')await recovery()
   if(mode==='all'||mode==='stops')await stops()
+  if(mode==='all'||mode==='regional')await landscapes()
   assert.deepEqual(errors,[])
 } finally {
   await browser.close()

@@ -11,6 +11,7 @@ assert(input && rasters && output, 'Expected original atlas-w13 directory, new p
 assert(!existsSync(output) || !readdirSync(output).length, 'Refusing to overwrite an existing edition')
 const base = '/karty/avraam/atlas-w13/'
 const bounds = JSON.parse(readFileSync(new URL('plates.json', import.meta.url)))
+const regions = JSON.parse(readFileSync(new URL('regional.json', import.meta.url)))
 const digest = data => createHash('sha256').update(data).digest('hex')
 const inventory = JSON.parse(readFileSync(join(input,'integrity.json')))
 const oldSvg = 'base-316367859fe58e27.svg'
@@ -70,11 +71,11 @@ function emit(prefix,ext,data) {
 study.base=emit('base','svg',result)
 const pending=readdirSync(rasters).filter(name=>name.endsWith('.webp'))
 const extra=new Set(pending)
-study.terrain=Object.entries(bounds).map(([id,box])=>{
+function collect([id,box],regional=false){
   const images=[]
   let size
   for(let i=0;i<8;i++){
-    const prefix=id+i+'-'
+    const prefix=(regional?'region-':'')+id+i+'-'
     const names=[...Object.keys(inventory),...pending].filter(name=>name.startsWith(prefix))
     assert.equal(names.length,1,prefix)
     const name=names[0]
@@ -94,9 +95,11 @@ study.terrain=Object.entries(bounds).map(([id,box])=>{
   const plate={id,bounds:box,size,images}
   if(id==='ur'||id==='nile')plate.water={source:'ESA WorldCover',year:2021,version:'v200',classCode:80}
   return plate
-})
+}
+study.terrain=Object.entries(bounds).map(entry=>collect(entry))
+study.regional=Object.entries(regions).map(entry=>collect(entry,true))
 assert.equal(extra.size,0,'Unexpected terrain WebP')
 const url=emit('study','json',JSON.stringify(study)+'\n')
 const sorted=Object.fromEntries(Object.keys(inventory).sort().map(k=>[k,inventory[k]]))
 writeFileSync(join(output,'integrity.json'),JSON.stringify(sorted,null,2)+'\n')
-console.log(url,study.base,study.terrain.length,'sheets')
+console.log(url,study.base,study.terrain.length,'local',study.regional.length,'regional')

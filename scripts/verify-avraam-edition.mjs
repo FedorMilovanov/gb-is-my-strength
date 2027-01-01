@@ -60,19 +60,29 @@ const study = JSON.parse(readFileSync(join(folder, registry.package, studyFile))
 const bounds = JSON.parse(readFileSync('scripts/atlas-terrain/plates.json'));
 assert.deepEqual(study.terrain.map(t=>t.id), Object.keys(bounds));
 assert.equal(study.terrain.length, 9);
-assert.equal(Object.keys(entries).length, 105);
-for (const {id:region, bounds:box, size, images, water} of study.terrain) {
-  assert.deepEqual(box, bounds[region]);
+const regions=JSON.parse(readFileSync('scripts/atlas-terrain/regional.json'));
+assert.deepEqual(study.regional.map(t=>t.id),Object.keys(regions));
+assert.equal(study.regional.length,10);
+assert.equal(Object.keys(entries).length,105+8*study.regional.length);
+const seen=new Set();
+for (const {id:region, bounds:box, size, images, water} of [...study.terrain,...study.regional]) {
+  const middle=Object.hasOwn(regions,region);
+  assert(!seen.has(region));
+  seen.add(region);
+  assert.deepEqual(box, (middle?regions:bounds)[region]);
   assert.deepEqual(water, ['nile','ur'].includes(region)
     ? {source:'ESA WorldCover',year:2021,version:'v200',classCode:80} : undefined);
   const [west,north,east,south] = box;
   const width = Math.round((east-west)*2**12*256/360);
-  assert.deepEqual(size, [width, Math.round(width*(north-south)/(east-west)/Math.cos(33*Math.PI/180))]);
-  const focus = Object.keys(entries).filter(name => name.startsWith(region)).sort();
+  assert.deepEqual(size, middle
+    ? [Math.round((east-west)*720),Math.round((north-south)*840)]
+    : [width, Math.round(width*(north-south)/(east-west)/Math.cos(33*Math.PI/180))]);
+  const prefix=(middle?'region-':'')+region;
+  const focus = Object.keys(entries).filter(name => name.startsWith(prefix)).sort();
   assert.equal(focus.length, 8, 'One focus raster per W13 theme');
   assert.equal(images.length, 8);
   for (const [i, name] of focus.entries()) {
-    assert.equal(name, region + i + '-' + entries[name].slice(0, 16) + '.webp');
+    assert.equal(name, prefix + i + '-' + entries[name].slice(0, 16) + '.webp');
     assert.equal(images[i], base + name, 'Unreferenced terrain plate ' + name);
     const bytes = readFileSync(join(folder, registry.package, name));
     assert.equal(bytes.toString('ascii', 8, 16), 'WEBPVP8X', name);

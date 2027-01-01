@@ -28,9 +28,9 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def tile_xy(lng, lat):
-    x = (lng + 180) * 2**ZOOM / 360
-    y = (1 - np.arcsinh(np.tan(np.deg2rad(lat))) / np.pi) * 2**(ZOOM-1)
+def tile_xy(lng, lat, zoom=ZOOM):
+    x = (lng + 180) * 2**zoom / 360
+    y = (1 - np.arcsinh(np.tan(np.deg2rad(lat))) / np.pi) * 2**(zoom-1)
     return x, y
 
 
@@ -40,22 +40,22 @@ def shape_for(bounds):
     return round(w * (north-south)*V / ((east-west)*U)), w
 
 
-def heights(cache, bounds=(WEST, NORTH, EAST, SOUTH), lock=LOCK, land=None):
+def heights(cache, bounds=(WEST, NORTH, EAST, SOUTH), lock=LOCK, land=None, *, zoom=ZOOM, shape=None, mask_bathymetry=False):
     west, north, east, south = bounds
     cache.mkdir(parents=True, exist_ok=True)
     hashes = json.loads(lock.read_bytes())
-    x0, y0 = tile_xy(west, north)
-    x1, y1 = tile_xy(east, south)
+    x0, y0 = tile_xy(west, north, zoom)
+    x1, y1 = tile_xy(east, south, zoom)
     cols, rows = range(int(x0), int(x1)+1), range(int(y0), int(y1)+1)
 
     def decode(pair):
         x, y = pair
-        name = f'{ZOOM}-{x}-{y}.png'
+        name = f'{zoom}-{x}-{y}.png'
         path = cache / name
         if not path.exists():
             for attempt in range(3):
                 try:
-                    with urllib.request.urlopen(f'{SOURCE}{ZOOM}/{x}/{y}.png', timeout=30) as r:
+                    with urllib.request.urlopen(f'{SOURCE}{zoom}/{x}/{y}.png', timeout=30) as r:
                         data = r.read()
                     break
                 except OSError:
@@ -79,16 +79,29 @@ def heights(cache, bounds=(WEST, NORTH, EAST, SOUTH), lock=LOCK, land=None):
         for j, y in enumerate(rows):
             for i, tile in enumerate(pool.map(decode, [(x, y) for x in cols])):
                 grid[j*256:(j+1)*256, i*256:(i+1)*256] = tile
-    h, w = shape_for(bounds)
+    h, w = shape or shape_for(bounds)
     # Sample source and destination at pixel centres. Heights may be negative on dry land.
     px, py = tile_xy(west + (np.arange(w)+.5)*(east-west)/w,
-                     north - (np.arange(h)+.5)*(north-south)/h)
+                     north - (np.arange(h)+.5)*(north-south)/h, zoom)
     xx = (px-cols.start)*256-.5
     yy = (py-rows.start)*256-.5
     z = np.empty((h, w), dtype='f')
     for start in range(0, h, 256):
         block = yy[start:start+256, None]
         z[start:start+256] = map_coordinates(grid, np.broadcast_arrays(block, xx), order=1, cval=np.nan)
+    if mask_bathymetry:
+        # Regional tiles include deep sea. Extend adjacent dry samples only
+        # for the slope kernel, behind the transparent water mask. An extreme
+        # shoreline sample can be mixed by resampling two different grids.
+        from scipy.ndimage import binary_dilation, distance_transform_edt
+        wet = land<128
+        invalid = (z < -500) | (z > 3100)
+        if not np.isfinite(z).all() or (invalid & ~binary_dilation(wet)).any():
+            raise ValueError('Check dry elevations against the source')
+        if wet.any():
+            masked = wet | invalid
+            indices = distance_transform_edt(masked, return_distances=False, return_indices=True)
+            z[masked] = z[indices[0][masked], indices[1][masked]]
     if land is not None and (z.min() < -500 or z.max() > 3100):
         # Only invalid samples wholly inside masked water can be excluded.
         # Reject any implausible value on dry ground, including the shoreline.
@@ -118,7 +131,7 @@ PALETTES = [
 ]
 
 
-def light_field(z, bounds=(WEST, NORTH, EAST, SOUTH), rows=None, cols=None, *, plain=False):
+def light_field(z, bounds=(WEST, NORTH, EAST, SOUTH), rows=None, cols=None, *, plain=False, regional=False):
     west, north, east, south = bounds
     h, w = z.shape
     dy = (north-south)*111195/h
@@ -137,10 +150,10 @@ def light_field(z, bounds=(WEST, NORTH, EAST, SOUTH), rows=None, cols=None, *, p
         return .83*((.66*x+.50*y+.62)*normal-.62) + .17*((-.60*x+.42*y+.70)*normal-.70)
 
     # Keep both the long slopes of W13 and the tributaries resolved by zoom 12.
-    fine = blur(z, 1.15)
-    mid = blur(z, 4)
-    broad = blur(z, 16)
-    ridge = blur(z, 46)
+    # The intermediate grid has roughly four times the cell spacing.
+    # Preserve the physical span of long slopes and resolve local valleys.
+    scales = (.65, 1.35, 4, 11.5) if regional else (1.15, 4, 16, 46)
+    fine, mid, broad, ridge = (blur(z, width) for width in scales)
     light = (.29*shade(fine,3.8) + .33*shade(mid,5.6) + .25*shade(broad,10)
              + .13*shade(ridge,16))
     light += .058*np.tanh((fine-mid)/12) + .07*np.tanh((mid-broad)/40)
