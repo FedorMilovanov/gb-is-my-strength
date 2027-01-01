@@ -84,6 +84,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const base = document.getElementById('folio'),
   toggle = base.querySelector('[data-mode="3d"]');
 let cardBounds = null;
+let section = -1;
 let active = false,
   frame = 0,
   flight = 0,
@@ -105,7 +106,7 @@ const all = Object.keys(B),
   nodes = {};
 const sonOrder = 'reuben simeon levi judah dan naphtali gad asher issachar zebulun joseph benjamin'.split(' ');
 const priority =
-  'jesus adam jacob abram noah david moses joseph ham japheth shem levi ruth mary cain aaron solomon nathan_prince jeconiah isaac sarah judah leah rachel seth joseph_nt eve enoch nimrod israel esau rahab hezekiah zerubbabel shealtiel_lk jesse boaz tamar'.split(
+  'jesus adam jacob abram noah david moses joseph ham japheth shem levi ruth mary cain aaron solomon nathan_prince jeconiah isaac sarah judah leah rachel seth joseph_nt eve enoch nimrod esau rahab hezekiah zerubbabel shealtiel_lk jesse boaz tamar'.split(
     ' ',
   );
 const degree = (id) => index.get(id)?.length || 0;
@@ -203,9 +204,16 @@ function stacked() {
 }
 function target() {
   if (!focus || leaf.hidden) return [W * 0.5, (lo + H - hi) / 2];
-  return stacked()
-    ? [W * 0.5, lo + (H - hi - lo - leaf.offsetHeight - 7) * 0.5]
-    : [(W + leaf.offsetWidth + padLeft()) / 2, lo + (H - hi - lo) * 0.49];
+  // Put endpoints closer to the edge so the family stays in view.
+  const right = W,
+    left = stacked() ? 0 : leaf.offsetWidth + padLeft();
+  const bottom = H - hi - (stacked() ? leaf.offsetHeight + 7 : 0);
+  const [u, v] = m.P[focus].p;
+  const side = clamp((u / m.size[0] - 0.5) * 0.8, -0.165, 0.165);
+  const level = clamp((v / m.size[1] - 0.5) * 0.62, -0.205, 0.205);
+  const room = Math.max(0, right - left - 176);
+  const tall = Math.max(0, bottom - lo - 94);
+  return [(right + left) / 2 + side * room, (bottom + lo) / 2 + level * tall];
 }
 function padLeft() {
   return Math.max(12, W * 0.02);
@@ -259,8 +267,10 @@ function aim(id, scale = 0, instant = false) {
         const f = m.P[k].p,
           q = m.P[id].p;
         return Math.max(
-          (Math.abs(f[0] - q[0]) * fit) / Math.max(1, W - a - 42),
-          (Math.abs(f[1] - q[1]) * fit) / Math.max(1, b - lo - 25),
+          (Math.abs(f[0] - q[0]) * fit) /
+            Math.max(1, (f[0] < q[0] ? a - (stacked() ? 0 : leaf.offsetWidth + padLeft()) : W - a) - 42),
+          (Math.abs(f[1] - q[1]) * fit) /
+            Math.max(1, (f[1] < q[1] ? b - lo : H - hi - (stacked() ? leaf.offsetHeight + 7 : 0) - b) - 25),
         );
       })
       .sort((a, b) => a - b);
@@ -286,6 +296,11 @@ function limit() {
 function magnify(k, at, delta = [0, 0], id = '') {
   cancel();
   const n = clamp(z * k, 1, 42);
+  if (n <= 1.0001 && section >= 0) {
+    section = -1;
+    path = [];
+    panel();
+  }
   const p = id && m.locate(id, spread(z)),
     q = id && m.locate(id, spread(n));
   if (id) {
@@ -340,7 +355,7 @@ function highlight(a, b, line, opacity = 1, fade = false) {
   ctx.globalAlpha = opacity;
   ctx.lineCap = 'round';
   if (fade) ctx.setLineDash([8, 5]);
-  if (path.length && !focus) {
+  if (path.length && !focus && section < 0) {
     ctx.strokeStyle = night ? '#6c3613' : '#70370e';
     ctx.lineWidth = 8;
     ctx.stroke();
@@ -396,7 +411,7 @@ function adorn(chosen, zoom) {
   }
   ctx.globalCompositeOperation = 'source-over';
   if (focus || path.length) {
-    if (path.length && !focus) {
+    if (path.length && !focus && section < 0) {
       ctx.fillStyle = night ? '#140e094c' : '#f7ddac55';
       ctx.fillRect(0, 0, W, H);
     }
@@ -404,6 +419,7 @@ function adorn(chosen, zoom) {
     for (const aux of m.auxiliaries) {
       const isRoute = activeSet.has(aux.k);
       if (!isRoute && aux.a !== focus && aux.b !== focus) continue;
+      if (d.conflict(aux.e)) continue;
       if (aux.qualified) {
         ctx.setLineDash([2, 5]);
         ctx.strokeStyle = night ? '#ddac5a' : '#553207';
@@ -458,8 +474,8 @@ function adorn(chosen, zoom) {
       }
       if (q.big) {
         const r = q.h * 0.48;
-        spot(px, py - r, r * 1.1, '#fff37edb');
-        spot(px, py + r, r * 0.86, '#fff685bb');
+        spot(q.x, q.y - r, r * 1.1, '#fff37edb');
+        spot(q.x, q.y + r, r * 0.86, '#fff685bb');
       }
       continue;
     }
@@ -482,8 +498,8 @@ function adorn(chosen, zoom) {
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
-  if (z < 1.5 && !focus && H > 500 && !V && W > 870) {
-    const a = 0.87 * (1 - ease((z - 1) * 2));
+  if (z < 1.12 && !focus && !path.length && H > 500 && !V && W > 870) {
+    const a = 0.87 * (1 - ease((z - 1) * 8.33));
     for (let [name, xx, yy] of [
       ['До потопа', 322, 678],
       ['По Матфею', 1141, 173],
@@ -519,12 +535,20 @@ function intervals(chosen, free) {
     )
       return;
     if (ids.length < 5) return;
-    const id = ids[Math.floor(ids.length / 2)];
-    const [x, y] = pts[id];
     const width = V || W < 1040 ? 39 : 62,
       height = V ? 24 : 27;
-    const r = { x, y, w: width, h: height };
-    if (!free(r)) return;
+    // At small heights, the nearest integer index can sit behind a seal.
+    // Slide the interval control along the real stroke, never onto a side branch.
+    const options = [0.5, 0.46, 0.54, 0.42, 0.58, 0.38, 0.62].map((t) => {
+      const a = t * (ids.length - 1),
+        k = Math.floor(a),
+        r = pts[ids[k]],
+        q = pts[ids[k + 1]];
+      return { x: mix(r[0], q[0], a - k), y: mix(r[1], q[1], a - k), w: width, h: height };
+    });
+    const found = options.find(free);
+    if (!found) return;
+    const { x, y } = found;
     const txt = plural(ids.length - 2);
     b.hidden = false;
     b.textContent = V || W < 1040 ? '+' + (ids.length - 2) : txt;
@@ -533,13 +557,39 @@ function intervals(chosen, free) {
     b.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + width + 'px;height:' + height + 'px';
   });
 }
-function unveil(i) {
-  const s = m.spans[i],
-    id = s.ids[Math.floor(s.ids.length / 2)];
-  remember();
-  aim(id, V ? 4.7 : 3.45);
+function unveil(i, push = true) {
+  if (modal.open) modal.close();
+  if (push) remember();
+  section = i;
+  const s = m.spans[i];
+  path = s.ids.slice();
+  pos = 0;
+  focus = '';
+  fold = false;
+  panel();
+  fly(pathFrame(), !push);
+  persist(push);
   $('#status').textContent = short(s.from) + ' → ' + short(s.to) + ' · ' + plural(s.ids.length - 2) + ' между ними';
   page.focus({ preventScroll: true });
+}
+function indexPassage() {
+  const s = m.spans[section];
+  const seq = d.sequences.find((v) => v.id === (s.ref === 'Мф 1' ? 'matthew' : 'luke'));
+  const ordered = s.ids
+    .map((id, i) => {
+      const row = seq.occurrences.find((o) => o.sourcePersonId === id);
+      return cell(id, i + 1 + ' · ' + row.ref + ' · ' + row.name);
+    })
+    .join('');
+  openDialog(
+    short(s.from) + ' → ' + short(s.to),
+    '<p>' +
+      s.ref +
+      ' · ' +
+      plural(s.ids.length) +
+      ' с началом и концом отрезка. Выберите имя для чтения.</p>' +
+      ordered,
+  );
 }
 function paint() {
   const zoom = z * fit,
@@ -558,8 +608,8 @@ function paint() {
     clamp((H / 2 - y) / (m.size[1] * zoom), 0, 1) * 100 +
     '%';
   engine.draw({ W, H, x, y, z, fit, night });
-  const showLegend = !focus && !path.length && !V && W >= 880 && H >= 535 && z <= 1.32;
-  $('#homeText').style.opacity = showLegend ? String(1 - ease((z - 1) * 2.8)) : '0';
+  const showLegend = !focus && !path.length && !V && W >= 880 && H >= 535 && z <= 1.16;
+  $('#homeText').style.opacity = showLegend ? String(1 - ease((z - 1) * 6.25)) : '0';
   $('#mapKey').hidden = !showLegend || W < 1070 || H < 623 || z > 1.015;
   $('#caption').hidden = !!focus || !!path.length;
   $('#pct').textContent = Math.round(z * 100) + '%';
@@ -568,12 +618,16 @@ function paint() {
   const kin = new Map(neighbors(focus).map((e) => [e.id, e.e]));
   const family = [...kin.keys()].sort((a, b) => score(b) - score(a));
   const trace = path.length && !focus && threadCode() === 'kin' ? path : [];
+  const passage = section >= 0 ? path : [];
   const priorityList = new Set(
     [
       locked,
       focus,
       ...trace,
-      ...stars.filter((id) => !focus && !trace.length),
+      ...[passage[0], passage.at(-1)],
+      ...passage,
+      ...stars.filter(() => !focus && !trace.length),
+      !focus && !path.length && 'isaac',
       path[pos - 1],
       path[pos + 1],
       ...family,
@@ -581,6 +635,7 @@ function paint() {
     ].filter(Boolean),
   );
   cardBounds = focus ? leaf.getBoundingClientRect() : null;
+  const buttonRect = pin.hidden ? null : pin.getBoundingClientRect();
   let taken = [],
     chosen = new Map();
   const tiny = W < 600 || H < 500;
@@ -592,6 +647,13 @@ function paint() {
   const fits = (r) => {
     const u = r.w / 2,
       v = r.h / 2;
+    if (
+      buttonRect &&
+      r.x + u > buttonRect.left - 4 &&
+      r.y + v > buttonRect.top - 4 &&
+      r.y - v < buttonRect.bottom + 4
+    )
+      return false;
     if (r.y - v < lo - 2 || r.y + v > H - hi + 4 || r.x - u < 4 || r.x + u > W - 4) return false;
     return (
       !cardBounds ||
@@ -607,14 +669,25 @@ function paint() {
       K = kin.has(id) && !d.interpretation(kin.get(id)),
       main = stars.includes(id),
       forced = isFocus || id === locked;
+    const single = id === 'isaac' && !focus && !path.length && z <= 2.4;
+    const reading = passage.includes(id);
     const next = focus && path.length && (path[pos - 1] === id || path[pos + 1] === id);
     const big = main || isFocus || (trace.length && [trace[0], trace.at(-1)].includes(id));
     const small = V || tiny;
-    const font = big
-      ? Math.round((small ? 21 : 28) * clamp(ratio, 0.84, 1.27) * clamp(z ** 0.27, 1, 1.56))
-      : (small ? 16 : 18) + Math.round(clamp(2.4 * Math.log2(z), 0, 8));
+    const font =
+      reading && !big
+        ? small
+          ? 17
+          : 20
+        : big
+          ? Math.round((small ? 21 : 28) * clamp(ratio, 0.84, 1.27) * clamp(z ** 0.27, 1, 1.56))
+          : (small ? 16 : 18) + Math.round(clamp(2.4 * Math.log2(z), 0, 8));
     const tex = short(id);
     let role = K && z > 1.32 ? rel(kin.get(id), id) : '';
+    if (V && !focus && !path.length && z < 1.17 && H > 660) {
+      if (id === 'zerubbabel') role = 'Мф 1';
+      if (id === 'shealtiel_lk') role = 'Лк 3';
+    }
     if (focus === 'david' && ['solomon', 'nathan_prince'].includes(id)) role = id === 'solomon' ? 'Матфей' : 'Лука';
 
     if (role.length > 13 && small) role = '';
@@ -626,8 +699,9 @@ function paint() {
     const bh = Math.round((big ? strut + (small ? 13 : 19) : strut + 6) + (role ? 14 : 0));
     const rect = { x: ax, y: ay, w: bw, h: bh, id, font, big, role };
     // Reserve the main landmarks before admitting secondary names.
-    if (main && !focus && !path.length && z < 1.045) {
-      const u = clamp(ax, bw / 2 + 6, W - bw / 2 - 6),
+    if ((main || trace.includes(id)) && !focus && z < 1.045) {
+      const gutter = V ? 7 : Math.min(26, W * 0.021),
+        u = clamp(ax, bw / 2 + gutter, W - bw / 2 - gutter),
         v = clamp(ay, lo + bh / 2 + 2, H - hi - bh / 2 - 2);
       rect.x = u;
       rect.y = v;
@@ -650,6 +724,33 @@ function paint() {
       }
     }
     if (!forced) {
+      // If the local step is shorter than the typeset name, use a
+      // marginal label with a short leader across the line of descent.
+      if (
+        (single || (reading && z > 1.08)) &&
+        (collisions(rect) || !fits(rect)) &&
+        ax > 0 &&
+        ax < W &&
+        ay > lo &&
+        ay < H - hi
+      ) {
+        const line = single ? m.spans[2].ids : passage;
+        const j = line.indexOf(id);
+        const a = pts[line[Math.max(0, j - 1)]],
+          b = pts[line[Math.min(line.length - 1, j + 1)]];
+        const normal = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2;
+        let placed = false;
+        for (const off of [37, 57, 79, 103, 127, 154]) {
+          for (const skew of [0, Math.PI, 0.32, Math.PI + 0.32, -0.32, Math.PI - 0.32]) {
+            const r = { ...rect, x: ax + off * Math.cos(normal + skew), y: ay + off * Math.sin(normal + skew) };
+            if (!fits(r) || collisions(r)) continue;
+            Object.assign(rect, r, { lead: true });
+            placed = true;
+            break;
+          }
+          if (placed) break;
+        }
+      }
       if (
         (K || next) &&
         z > 1.32 &&
@@ -680,7 +781,8 @@ function paint() {
         }
       }
       if (!fits(rect)) continue;
-      if (!main && !K && !path.includes(id)) {
+      if (section >= 0 && !reading && !main && z > 1.1 && !priority.slice(0, 16).includes(id)) continue;
+      if (!main && !K && !single && !path.includes(id)) {
         const target =
           p === -1 ? (m.main.has(id) ? 1.54 : 1.26) : p < 11 ? 0 : p < 16 ? (V ? 1.35 : 0) : p < 24 ? 1.24 : 1.48;
         if (z < target && !['hezekiah', 'zerubbabel', 'naum_lk', 'shealtiel_lk'].includes(id)) continue;
@@ -719,13 +821,17 @@ function paint() {
       h +
       'px';
   }
-  shown = taken;
-  intervals(chosen, (r) => fits(r) && !collisions(r));
+  shown = taken.slice();
+  intervals(chosen, (r) => {
+    if (!fits(r) || collisions(r)) return false;
+    taken.push({ ...r, id: null });
+    return true;
+  });
   adorn(chosen, zoom);
 }
 
 function snapshot() {
-  return { id: focus, path: path.slice(), pos, fold, scroll: story.scrollTop, cam: cam(), W, H };
+  return { id: focus, path: path.slice(), section, pos, fold, scroll: story.scrollTop, cam: cam(), W, H };
 }
 function remember() {
   stack.push(snapshot());
@@ -738,7 +844,8 @@ function persist(push = false) {
   url.hash = '';
   url.searchParams.set('mode', 'manuscript');
   if (focus) url.searchParams.set('person', focus);
-  if (path.length > 1) {
+  if (section >= 0) url.searchParams.set('span', section + 1);
+  else if (path.length > 1) {
     url.searchParams.set('thread', threadCode());
     url.searchParams.set('pair', path[0] + ',' + path.at(-1));
     url.searchParams.set('step', pos + 1);
@@ -762,6 +869,7 @@ function switchTheme(value) {
 }
 function threadCode() {
   if (!path.length) return '';
+  if (section >= 0) return 'section';
   if (same(path, m.M)) return 'mt';
   if (same(path, m.L)) return 'lk';
   return 'kin';
@@ -800,6 +908,8 @@ function note(id) {
   if (more[id]) return 'Мать по тексту — ' + more[id] + '. Отдельной записи в графе пока нет.';
   if (id === 'jacob')
     return 'Сыновья Валлы — Дан и Неффалим. Сыновья Зелфы — Гад и Асир. Обе матери упомянуты в Быт 35:25–26 и пока не имеют отдельных узлов.';
+  if (id === 'manasseh')
+    return 'Мф 1:10. Это царь Иудеи, сын Езекии. Его тёзка Манассия, сын Иосифа из Быт 46:20, в граф не включён.';
   if (id === 'judah')
     return 'Быт 46:12 называет Ира, Онана, Шелу, Фареса и Зару. Из этих пяти сыновей в схему пока включён Фарес.';
   if (id === 'joseph')
@@ -820,6 +930,11 @@ function panel() {
   labelZoom();
   if (!focus) {
     story.replaceChildren();
+    if (section >= 0) {
+      const s = m.spans[section];
+      pin.innerHTML = btn('passage', 'book', s.ref + ' · ' + short(s.from) + ' → ' + short(s.to), 'edge');
+      return;
+    }
     pin.innerHTML = path.length
       ? '<div class="trail">' +
         (threadCode() === 'kin'
@@ -952,6 +1067,7 @@ function select(id, push = true, immediate = false) {
   if (!Object.hasOwn(B, id)) return;
   if (modal.open) modal.close();
   if (push) remember();
+  section = -1;
   focus = id;
   fold = false;
   path = [];
@@ -962,7 +1078,8 @@ function select(id, push = true, immediate = false) {
 }
 function fitAll(push = true) {
   if (modal.open) modal.close();
-  if (push && (focus || z > 1.001)) remember();
+  if (push && (focus || path.length || z > 1.001)) remember();
+  section = -1;
   focus = '';
   fold = false;
   path = [];
@@ -975,6 +1092,7 @@ function restore(s) {
   if (!s) return fitAll(false);
   focus = s.id || '';
   path = s.path || [];
+  section = s.section ?? -1;
   pos = s.pos || 0;
   fold = !!s.fold;
   panel();
@@ -987,6 +1105,7 @@ function follow(a, i = 0, rememberStep = true) {
   if (!a?.length) return;
   if (modal.open) modal.close();
   if (rememberStep) remember();
+  section = -1;
   path = a;
   pos = clamp(i, 0, a.length - 1);
   focus = path[pos];
@@ -1138,6 +1257,8 @@ function activate() {
 function suspend() {
   if (modal.open) modal.close();
   cancel();
+  fingers.clear();
+  locked = '';
   active = false;
   host.hidden = true;
   base.inert = false;
@@ -1149,7 +1270,7 @@ function intoChart() {
 
   d.enter(id, '2d');
   const url = new URL(location.href);
-  for (const k of ['thread', 'step', 'pair', 'renderer']) url.searchParams.delete(k);
+  for (const k of ['thread', 'step', 'pair', 'renderer', 'span']) url.searchParams.delete(k);
   try {
     history.replaceState(history.state, '', url);
   } catch {}
@@ -1197,6 +1318,7 @@ function showPath() {
   persist(true);
 }
 const actions = {
+  passage: indexPassage,
   fit: () => fitAll(),
   two: intoChart,
   family: () => {
@@ -1445,7 +1567,6 @@ window.addEventListener(
 window.addEventListener('resize', () => {
   if (!active) return;
   cancel();
-  labelZoom();
   dimensions();
   labelZoom();
   settle();
@@ -1455,6 +1576,7 @@ if (toggle) {
   function switchLabel() {
     if (!active && toggle.getAttribute('aria-pressed') === 'true') {
       toggle.innerHTML = oldText;
+      toggle.removeAttribute('aria-label');
       return;
     }
     toggle.innerHTML = icon('tree') + '<span>Древо</span>';
@@ -1470,6 +1592,7 @@ if (toggle) {
       e.stopImmediatePropagation();
       const id = d.selected();
       stack = [];
+      section = -1;
       path = [];
       pos = 0;
       focus = '';
@@ -1489,13 +1612,15 @@ if (launch) {
     pair = (entry.get('pair') || '').split(',').map(d.known);
   const i = Math.max(0, (parseInt(entry.get('step'), 10) || 1) - 1);
   const code = entry.get('thread');
-  if (code === 'mt' || code === 'lk') follow(code === 'mt' ? m.M : m.L, i, false);
+  const segment = Number(entry.get('span')) - 1;
+  if (Number.isInteger(segment) && m.spans[segment] && !id) unveil(segment, false);
+  else if (code === 'mt' || code === 'lk') follow(code === 'mt' ? m.M : m.L, i, false);
   else if (code === 'kin' && pair.length === 2 && pair.every(Boolean) && pair[0] !== pair[1]) {
     const steps = kinRoute(pair[0], pair[1]);
     if (steps) follow([pair[0], ...steps.map((o) => o.id)], i, false);
     else if (id) select(id, false, true);
   } else if (id) select(id, false, true);
-  if (!id && path.length) {
+  if (!id && path.length && section < 0) {
     focus = '';
     panel();
     fly(pathFrame(), true);

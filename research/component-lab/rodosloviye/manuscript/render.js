@@ -85,9 +85,14 @@ export function artist(holder, first, redraw, force) {
   async function start() {
     if (force === 'canvas') return fallback();
     try {
+      // GPU initialisation may take longer than the first frame. Keep an
+      // interactive ink drawing until the device can actually paint.
       install();
+      ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const readyCanvas = document.createElement('canvas');
+      readyCanvas.setAttribute('aria-hidden', 'true');
       engine = new T.WebGPURenderer({
-        canvas,
+        canvas: readyCanvas,
         alpha: true,
         antialias: false,
         forceWebGL: force === 'gl',
@@ -122,6 +127,9 @@ export function artist(holder, first, redraw, force) {
       }
       loadMeshes();
       const gpu = engine.backend.isWebGPUBackend;
+      canvas = readyCanvas;
+      holder.replaceChildren(canvas);
+      ctx = null;
       medium = gpu ? 'WebGPU' : 'WebGL2';
       if (gpu) engine.backend.device.lost.then(fallback);
       else
@@ -150,8 +158,10 @@ export function artist(holder, first, redraw, force) {
     const t = spread(z);
     for (const { list, pen } of strokes) {
       const route = ['root', 'mt', 'lk'].includes(pen);
-      const points = list.map((p) => pair(p.f, p.a, t).map((a, i) => a + p.o[i] * z ** -0.62));
-      let base = list[Math.floor(list.length / 2)].width * z ** -0.62;
+      if (pen === 'thread' && medium === 'starting') continue;
+      const compensation = z ** -0.62;
+      const points = list.map((p) => pair(p.f, p.a, t).map((a, i) => a + p.o[i] * compensation));
+      const base = list[Math.floor(list.length / 2)].width * compensation;
       function line(c, w) {
         ctx.strokeStyle = c;
         ctx.lineWidth = Math.max(0.08, w * base);
@@ -170,11 +180,10 @@ export function artist(holder, first, redraw, force) {
     }
   }
   function draw(c) {
-    if (medium === 'starting') return;
     const { x, y, z, fit, W, H, night } = c;
     const dpr = Math.min(devicePixelRatio || 1, 2.25, Math.sqrt(2350000 / (W * H)));
     const sz = W + ':' + H + ':' + dpr;
-    if (medium === 'ink') {
+    if (medium === 'ink' || medium === 'starting') {
       simple(c, dpr);
       return;
     }
