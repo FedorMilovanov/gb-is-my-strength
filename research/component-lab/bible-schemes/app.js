@@ -103,7 +103,7 @@ function tile(p,filtered=false){
    '<div class="tile-copy"><div class="tag">'+e(p.section)+'</div><h3>'+e(p.title)+'</h3><p>'+e(p.deck)+'</p><span class="byline">'+e(key)+'</span></div></a>';
 }
 function metrics() {
- return '<div class="metrics">'+[[books.length,'книг'],[books.flatMap(b=>b.chapters).length,'глав'],[sum(books.flatMap(b=>b.chapters)),'стихов'],[sheets.length,'схем']].map(([n,s],i)=>'<a href="'+(i===3?'#library':i===2?'#home?n=15585':i===1?'#books?measure=chapters':'#books')+'"><b class="num">'+fmt(n)+'</b>'+s+'</a>').join('')+'</div>';
+ return '<div class="metrics">'+[[books.length,'книг'],[books.flatMap(b=>b.chapters).length,'глав'],[sum(books.flatMap(b=>b.chapters)),'стихов'],[sheets.length,'схем']].map(([n,s],i)=>'<a href="'+(i===3?'#library':i===2?'#home?n=15585':i===1?'#books?panel=lengths':'#books')+'"><b class="num">'+fmt(n)+'</b>'+s+'</a>').join('')+'</div>';
 }
 function front(){
  main.innerHTML='<div class="front"><div class="kicker">Синодальный перевод</div><h1>Библия <span>в схемах и числах</span></h1><p class="lead">Проследите родство, сопоставьте два рассказа или посмотрите, как устроена каждая книга.</p><div class="center"><a class="cta" href="#library">Выбрать схему  →</a><a class="textlink" href="#books">Сравнить книги</a></div></div>'+metrics()+
@@ -385,6 +385,10 @@ function render(){
    const match=hits.find(h=>line?.[h.side]===h.n)||hits[0];
    const side=line&&/^[01]$/.test(q.get('side'))?+q.get('side'):match?.side;
    if(side!=null)document.querySelectorAll('.name-pane')[side].scrollIntoView({block:'nearest'});
+ }
+ if(state?.y==null&&area==='books'&&q.get('panel')==='lengths'&&q.has('size')&&matchMedia('(max-width:900px)').matches){
+   $('.length-heading h2').focus({preventScroll:true});
+   $('.length-detail').scrollIntoView({block:'start'});
  }
  if(state?.y==null&&area==='home'&&q.has('n')){
    $('#sequence').scrollIntoView({block:'center'});

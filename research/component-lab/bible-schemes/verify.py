@@ -396,6 +396,118 @@ with sync_playwright() as pw:
     page.wait_for_selector('#name-study')
     assert page.get_attribute('#name-study','data-line')=='15.42'
     print('118 names with original readings, 24 widths, shared comparison links and book aliases tested',flush=True)
+    # Reconstruct the population directly from the verse arrays rather than the chart model.
+    page.evaluate("history.replaceState(null,'','#books?panel=lengths&pin=XYZ.5&size=100&part=9&leaf=999');qa.render()")
+    assert page.input_value('#size-chooser')=='22'
+    assert page.locator('#drop-pin').count()==0
+    assert page.evaluate("""()=>{
+      const data=JSON.parse(document.querySelector('#source').textContent);
+      const groups=new Map(),totals=[0,0],bands=Array.from({length:9},()=>[0,0]);
+      for(const [index,b] of data.books.entries()){
+        const side=index>=39?1:0;
+        const text=JSON.parse(document.querySelector('#text-'+b.code).textContent);
+        for(const [ch,verses] of text.entries()){
+          const n=verses.length;
+          if(!groups.has(n))groups.set(n,[]);
+          groups.get(n).push(b.code+'.'+(ch+1));
+          totals[side]++;bands[Math.min(Math.ceil(n/10),9)-1][side]++;
+        }
+      }
+      if(totals.join('/')!=='929/260'||groups.get(22).length!==55||groups.get(176).join()!=='PSA.118'||groups.get(2).join()!=='PSA.116')return 'counts';
+      for(const share of [0,1]){
+        document.querySelectorAll('[data-share]')[share].click();
+        const value=(n,side)=>share?n/totals[side]:n;
+        const top=Math.max(...bands.flatMap(pair=>pair.map(value)));
+        for(const [i,row] of document.querySelectorAll('[data-band]').entries()){
+          for(const [side,cell] of row.querySelectorAll('span').entries()){
+            const n=bands[i][side],v=value(n,side);
+            const el=row.querySelectorAll('i')[side],actual=parseFloat(getComputedStyle(el,':before').width)||0;
+            if(Math.abs(actual-v/top*el.getBoundingClientRect().width)>.2)return ['scale',share,i,side];
+            if(Math.abs(parseFloat(cell.textContent.replace(',','.'))-(share?100*v:v))>.051)return ['label',share,i,side];
+          }
+        }
+      }
+      document.querySelector('[data-share="0"]').click();
+      const pick=document.querySelector('#size-chooser');
+      if(pick.length!==groups.size)return 'missing length';
+      const seen=new Set();
+      for(const option of pick.options){
+        const n=+option.value;
+        pick.value=n;pick.dispatchEvent(new Event('change'));
+        const bars=[...document.querySelectorAll('[data-size]')];
+        const max=Math.max(...bars.map(b=>groups.get(+b.dataset.size)?.length||0));
+        for(const bar of bars){
+          const at=+bar.dataset.size,num=groups.get(at)?.length||0;
+          if(+bar.querySelector('span').textContent!==num||bar.disabled!==!num||
+             bar.getAttribute('aria-pressed')!==String(n===at)||
+             Math.abs(parseFloat(bar.querySelector('i').style.height)-100*num/max)>.002)return ['column',n,at];
+        }
+        const found=[],more=document.querySelector('[data-leaf="1"]');
+        for(let i=0;i<20;i++){
+          for(const button of document.querySelectorAll('[data-open-chapter]')){
+            const id=button.dataset.openChapter;
+            if(seen.has(id))return ['duplicate',id];
+            seen.add(id);found.push(id);
+          }
+          if(more.disabled)break;
+          more.click();
+        }
+        if(found.join()!==groups.get(n).join())return ['results',n];
+      }
+      return seen.size;
+    }""")==1189
+    # Open a fresh document for layout and keyboard checks after enumerating every page.
+    page.reload()
+    page.wait_for_selector('#size-chooser')
+    for w in [320,340,360,375,390,412,480,520,560,610,720,750,751,800,844,900,901,920,970,1024,1130,1131,1366,1920]:
+        page.set_viewport_size(dict(width=w,height=810))
+        bad=page.evaluate("""()=>{
+          const bad=[];
+          for(const [share,n] of [[0,22],[1,176],[1,2]]){
+            document.documentElement.dataset.theme=share?'dark':'light';
+            document.querySelectorAll('[data-share]')[share].click();
+            document.querySelector('[data-jump="'+n+'"]').click();
+            const check='.length-chart,.length-detail,.length-tools,.length-heading,.length-layout,.length-mode,.band-head,.length-entry,.size-controls,.length-study .examples,.length-study .preset-list,#size-bars,[data-size],[data-band],.length-proof';
+            for(const node of document.querySelectorAll(check)){
+              if(node.clientWidth&&node.scrollWidth>node.clientWidth+1)bad.push([n,node.className,node.scrollWidth,node.clientWidth]);
+            }
+            for(const cell of document.querySelectorAll('[data-size]')){
+              const a=cell.querySelector('span').getBoundingClientRect(),b=cell.getBoundingClientRect();
+              if(a.top<b.top-1||a.left<b.left||a.right>b.right||b.width<24)bad.push('bar');
+            }
+            for(const row of document.querySelectorAll('[data-band]')){
+              if(row.clientHeight<43||row.getBoundingClientRect().height<44)bad.push('row');
+              for(const label of row.querySelectorAll('span'))if(label.scrollWidth>label.clientWidth+1)bad.push(label.textContent);
+            }
+            if(document.documentElement.scrollWidth>innerWidth+1)bad.push('window');
+          }
+          return bad;
+        }""")
+        if bad:problems.append(('lengths',w,bad))
+    page.set_viewport_size(dict(width=1366,height=930))
+    page.press('[data-band="0"]','ArrowDown')
+    page.keyboard.press('Enter')
+    assert page.get_attribute('[data-band="1"]','aria-pressed')=='true'
+    page.press('[data-size="12"]','ArrowLeft')
+    assert page.input_value('#size-chooser')=='11'
+    page.click('#comparison-link')
+    page.fill('.booksearch','Ин')
+    assert page.locator('.ranking button').count()==1 and page.get_attribute('.ranking button','data-book')=='JHN'
+    page.fill('.booksearch','Пс 151')
+    assert page.locator('.ranking button').count()==0 and '150' in page.inner_text('.result')
+    page.fill('.booksearch','Пс 118:176')
+    assert '176 стихов' in page.inner_text('.ranking .rank-chapter')
+    page.press('.booksearch','Enter')
+    assert page.input_value('#book0')=='PSA' and page.input_value('#chart0 .chosen select')=='118'
+    page.select_option('#book0','LAM')
+    for expected in [2,4,5,1]:
+        page.click('#chart0 .extremes [data-ties]:first-child')
+        assert page.input_value('#chart0 .chosen select')==str(expected)
+    page.select_option('#book0','PHP')
+    for expected in [2,1,2]:
+        page.click('#chart0 .extremes [data-ties]:nth-child(2)')
+        assert page.input_value('#chart0 .chosen select')==str(expected)
+    print('Chapter distribution, percentages, all 1189 results, 24 layouts, aliases and tied extrema tested',flush=True)
     browser.close()
     browser=launch()
     # Use the deliverable (no test hooks) for a touch flow, including browser history.
@@ -732,6 +844,52 @@ with sync_playwright() as pw:
     tap('#related a')
     assert touch.inner_text('.selected-heading strong')=='Пергам'
     print('Touch flow for names, chapter context, reading without a diagram and reverse links tested',flush=True)
+    tap('#compare-sources')
+    tap('#length-link')
+    assert touch.input_value('#size-chooser')=='22'
+    tap('[data-share="1"]')
+    tap('[data-band="2"]')
+    assert touch.locator('.length-heading').bounding_box()['y']<150
+    touch.select_option('#length-part','2')
+    assert touch.locator('[data-open-chapter]').count()==5
+    tap('#back-bands')
+    tap('[data-jump="2"]')
+    assert touch.input_value('#length-part')=='0'
+    tap('[data-pin="PSA.116"]')
+    tap('[data-jump="176"]')
+    assert touch.locator('#length-choice b').inner_text()=='Пс 116'
+    tap('[data-ending="PSA.118"]')
+    assert touch.locator('#passage .emphasis[data-v="176"]').is_visible()
+    tap('#close')
+    touch.wait_for_selector('dialog',state='hidden')
+    tap('.length-entry a')
+    assert touch.input_value('#chart0 .chosen select')=='116' and touch.input_value('#chart1 .chosen select')=='118'
+    assert '174' in touch.inner_text('.gaps') and '88' in touch.inner_text('.gaps')
+    tap('#length-link')
+    assert touch.input_value('#size-chooser')=='176'
+    assert touch.get_attribute('[data-share="1"]','aria-pressed')=='true'
+    assert touch.locator('#length-choice b').inner_text()=='Пс 116'
+    tap('#drop-pin')
+    tap('[data-jump="22"]')
+    tap('[data-leaf="1"]')
+    group=touch.locator('[data-open-chapter]').evaluate_all('xs=>xs.map(b=>b.dataset.openChapter)')
+    touch.reload()
+    touch.wait_for_selector('#size-chooser')
+    assert touch.locator('[data-open-chapter]').evaluate_all('xs=>xs.map(b=>b.dataset.openChapter)')==group
+    tap('[data-open-chapter]')
+    assert touch.locator('#passage p[data-v]').count()==22
+    touch.go_back()
+    touch.wait_for_selector('dialog',state='hidden')
+    tap('#comparison-link')
+    tap('.return-link')
+    assert touch.inner_text('.selected-heading strong')=='Пергам'
+    tap('nav a[href="#home"]')
+    tap('.metrics a:nth-child(2)')
+    tap('#comparison-link')
+    tap('#chart0 .same-length')
+    assert touch.input_value('#size-chooser')=='25'
+    assert touch.get_attribute('[data-pin="MAT.1"]','aria-pressed')=='true'
+    print('Touch selection from distribution to comparison, reading, reload and original church tested',flush=True)
     browser.close()
     print('All verse positions and touch paths tested',flush=True)
     print('geometry:',problems,'errors:',errors,flush=True)
