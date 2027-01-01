@@ -44,7 +44,7 @@ const tmaMdx      = read('src/content/articles/tma-na-serdce.mdx');
 const tmaHead     = read('src/components/article-pilots/tma-na-serdce/TmaNaSerdcePageHead.astro');
 const tmaRoute    = read('src/pages/articles/tma-na-serdce/index.astro');
 const tmaRouteProfile = JSON.parse(read('data/route-profiles/articles-tma-na-serdce.json'));
-const tmaSearchManifest = JSON.parse(read('data/search-manifest.json'));
+const heartSearchManifest = JSON.parse(read('data/search-manifest.json'));
 
 
 // ── Page composition contract ────────────────────────────────────────────────
@@ -172,9 +172,29 @@ if (
   tmaRouteProfile.mdxStatus === 'reference-only'
 ) ok('tma native Astro route remains the sole publication owner; reference MDX is non-publishing');
 else bad('tma route profile no longer proves native Astro publication ownership');
-const tmaSearchItem = tmaSearchManifest.items.find((item) => item.id === 'tma-na-serdce');
+const tmaSearchItem = heartSearchManifest.items.find((item) => item.id === 'tma-na-serdce');
 if (tmaSearchItem?.readTime === 34) ok('tma published search manifest uses the native 34-minute owner');
 else bad('tma search manifest must use the native 34-minute owner');
+
+// The satellite contributes its own reading time to every subsequent page.
+const svobodaBody = read('src/components/article-pilots/svoboda-vo-hriste/SvobodaVoHristeBody.astro');
+const svobodaHead = read('src/components/article-pilots/svoboda-vo-hriste/SvobodaVoHristePageHead.astro');
+const svobodaMdx = read('src/content/articles/svoboda-vo-hriste.mdx');
+must(heartConfig, "{ id: 'svoboda', slug: 'svoboda-vo-hriste', minutes: 18,", 'svoboda canonical reading time');
+must(svobodaBody, '<span data-pagefind-meta="readTime" hidden>18</span>', 'svoboda Pagefind time');
+must(svobodaBody, '<span>⏱ 18 мин</span>', 'svoboda visible reading time');
+must(svobodaHead, 'readingTime: 18', 'svoboda SITE_CONFIG time');
+must(svobodaMdx, 'readingTime: 18', 'svoboda reference MDX time');
+if (heartSearchManifest.items.find(item => item.id === 'svoboda-vo-hriste')?.readTime === 18) ok('svoboda search time');
+else bad('svoboda search time must match the 18-minute article');
+const svobodaToc = heartConfig.match(/  svoboda: \[([\s\S]*?)\n  \],/)?.[1] ?? '';
+const svobodaLinks = [...svobodaToc.matchAll(/href: '#([^']+)', label: '([^']+)'/g)].map(([, id, text]) => [id, text]);
+const svobodaH2 = [...svobodaBody.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)].map(([, id, text]) => [id, text]);
+if (svobodaBody.replace(/\r\n/g, '\n').includes('<section class="sources-block" id="istochniki">\n<h2>Источники и сверка</h2>')) {
+  svobodaH2.push(['istochniki', 'Источники и сверка']);
+}
+if (svobodaLinks.length === 10 && JSON.stringify(svobodaH2) === JSON.stringify(svobodaLinks)) ok('svoboda headings match the ten TOC entries in order');
+else bad('svoboda body and TOC differ');
 
 mustNot(heartConfig, 'heartProgress(ch.lead)', 'no chapter-lead progress reused for extra articles');
 mustNot(heartConfig, 'readingProgressTotalMin: HEART_TOTAL_MIN', 'no core-only total for extra articles');
@@ -214,10 +234,10 @@ for (const pageDef of bookSequence) {
 }
 if (monotonic) ok('book progress is strictly cumulative across every article');
 else bad('book progress is not strictly cumulative');
-if (doneMin === 727) ok('full heart-book reading total is exactly 727 minutes');
-else bad(`heart-book total drift: ${doneMin} minutes (expected 727)`);
+if (doneMin === 719) ok('full heart-book reading total is exactly 719 minutes');
+else bad(`heart-book total drift: ${doneMin} minutes (expected 719)`);
 const lastPage = bookSequence.at(-1);
-if (lastPage?.id === 'spravochnik' && doneMin - lastPage.minutes === 704 && doneMin === 727) ok('last page completes progress exactly at 727 minutes');
+if (lastPage?.id === 'spravochnik' && doneMin - lastPage.minutes === 696 && doneMin === 719) ok('last page completes progress exactly at 719 minutes');
 else bad(`last-page progress contract failed: ${JSON.stringify(lastPage)} / ${doneMin}`);
 
 // Route wrappers must use the same book owner, not the old six-page
