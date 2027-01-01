@@ -67,6 +67,19 @@ try {
       await page.mouse.move(8,10);
       await play.focus();
       await menu.waitFor();
+      // Re-enter immediately after selection, before either close timer fires.
+      // The next keyboard action must still belong to the same radiogroup.
+      const active = await menu.locator('[aria-checked="true"][data-speed]').getAttribute('data-speed');
+      await menu.locator('[data-speed="'+active+'"]').evaluate(button => {
+        const opener = button.closest('.gb-ember-wrap').querySelector('.gb-ember');
+        button.focus();
+        button.click();
+        opener.focus();
+      });
+      await page.waitForTimeout(330);
+      assert.equal(await play.getAttribute('aria-expanded'),'true',slug+' stale close on focus re-entry');
+      await page.keyboard.press('Tab');
+      assert.ok(await menu.evaluate(panel => panel.contains(document.activeElement)),slug+' Tab');
       await page.keyboard.press('Escape');
       await menu.waitFor({state:'hidden'});
       assert.equal(await play.getAttribute('aria-expanded'),'false');

@@ -2205,7 +2205,11 @@
         wrap.style.setProperty('--gb-speed-bridge-w', Math.round(Math.max(0,right-left))+'px');
         wrap.style.setProperty('--gb-speed-bridge-h', Math.round(Math.max(0,bottom-top))+'px');
       }
+      // Selecting a rate and leaving the panel have separate delays. Neither
+      // may close a newly opened menu when the reader immediately returns.
+      var selectionTimer = null;
       function openPanel() {
+        clearTimeout(selectionTimer);
         // For a relocated Grok focus rail, anchor the SAME speed panel to the
         // live Play control rather than to a hard-coded viewport position.
         // This survives viewport resize and a scrolled 68px utility rail.
@@ -2259,6 +2263,8 @@
         });
       }
       function closePanel() {
+        clearTimeout(selectionTimer);
+        clearTimeout(leaveTimer);
         panel.classList.remove('is-open');
         ember.setAttribute('aria-expanded', 'false');
         panel.style.removeProperty('--gb-ember-shift');
@@ -2368,7 +2374,8 @@
           // existing mouseleave timer (below) closes it once the pointer
           // actually leaves; on touch there's no hover, so force-close here.
           try { btn.blur(); } catch (_) {}
-          setTimeout(closePanel, HOVER_CAPABLE ? 160 : 220);
+          clearTimeout(selectionTimer);
+          selectionTimer = setTimeout(closePanel, HOVER_CAPABLE ? 160 : 220);
           return;
         }
       });
@@ -2405,6 +2412,7 @@
         // pill that immediately regains focus.
         addCleanListener(wrap, 'focusin', function() {
           clearTimeout(leaveTimer);
+          clearTimeout(selectionTimer);
         });
       }
       addCleanListener(document, 'click', function(e) {
