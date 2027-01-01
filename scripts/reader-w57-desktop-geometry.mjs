@@ -10,6 +10,7 @@ const engine = process.argv.includes('--webkit') ? webkit : chromium;
 const site = 'https://gospod-bog.ru';
 const browser = await engine.launch({ headless:true });
 const pages = ['krajne-li-isporcheno-serdce', 'hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki'];
+const goldArticle='/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/';
 const curated='podrostok-za-kadrom-dvoynaya-zhizn';
 const lateRail='/articles/diotrefy-nashego-vremeni/';
 // Only one of these publications owns the Genesis VI inscription.
@@ -20,7 +21,7 @@ const editionPages=new Map([
   ['/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/',true]
 ]);
 try {
-  for (const slug of [...pages,curated,...editionPages.keys()]) {
+  for (const slug of [...pages,curated,goldArticle,...editionPages.keys()]) {
     const page = await browser.newPage({
       viewport:{width:1440,height:840}, reducedMotion:'reduce', serviceWorkers:'block'
     });
@@ -33,7 +34,7 @@ try {
       if (url.origin !== site || !file.startsWith(dist + sep) || !existsSync(file)) return route.abort();
       return route.fulfill({ path:file });
     });
-    const route=editionPages.has(slug)?slug:'/articles/'+slug+'/';
+    const route=slug.startsWith('/')?slug:'/articles/'+slug+'/';
     if(route===lateRail){
       await page.setViewportSize({width:1121,height:900});
       // Exercise a desktop rail with no measurable box at controller startup.
@@ -47,6 +48,11 @@ try {
     if (await deny.isVisible()) await deny.click();
     if(route===lateRail)await checkLateRail(page);
     else await sharedFrame(page,engine,route);
+    if(route===goldArticle){
+      assert.deepEqual(errors,[]);
+      await page.close();
+      continue;
+    }
     if(editionPages.has(slug)){
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
       const info=await page.locator('[data-reader-integrated-rail=series]').evaluate(rail=>({
@@ -453,6 +459,8 @@ async function sharedFrame(page, engine, route) {
       controls: nodes.map(el => [el.getAttribute('aria-label'), el.offsetWidth, el.offsetHeight]),
       counts: ['[data-reader-rail-settings]', '#hMobileMenuBtn', '[data-action="print"]', '[data-action="share"]'].map(count),
       ready: rail.dataset.readerRailFoldReady,
+      paper: rail.dataset.readerIntegratedRail === 'article' &&
+        getComputedStyle(rail).backgroundColor !== getComputedStyle(document.body).backgroundColor,
       duplicate: !!document.querySelector('.np-u-legacy-utility-actions,.np-u-type-open,.np-u-type-compact,.np-u-left-foot,.np-u-left-head') ||
         (rail.dataset.readerIntegratedRail === 'series' && !!document.querySelector('#npUChapterList')),
     };
@@ -465,6 +473,7 @@ async function sharedFrame(page, engine, route) {
   assert.deepEqual(snapshot.signatures, sharedControlShapes.get(engine), 'Shared SVG control paths on ' + route);
   assert.equal(snapshot.ready,'1',route);
   assert.equal(snapshot.duplicate,false,route);
+  assert.equal(snapshot.paper,false,route+' article paper');
   const rail=page.locator('[data-reader-integrated-rail]:visible');
   const toggle=rail.locator('[data-reader-rail-toggle]');
   for(const expanded of ['false','true']){
@@ -489,6 +498,7 @@ async function sharedFrame(page, engine, route) {
   assert.equal(ink,active,route+' badge and speed');
   assert.equal(ink,glyph,route+' badge and play');
   assert.equal(ring,'1.2px',route+' ring');
+  if(route===goldArticle)assert.equal(ink,'rgb(116, 81, 22)',route);
   if(route.includes('dzhon-gill-'))assert.equal(ink,'rgb(119, 83, 47)',route);
   if(route.includes('hermenevticheskaya-'))assert.equal(ink,'rgb(37, 86, 119)',route);
   await page.mouse.move(8,10);

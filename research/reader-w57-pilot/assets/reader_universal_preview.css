@@ -38,9 +38,11 @@ body.np-u-preview main.np-u-reader-main > article{max-width:100%!important}
  width:35px;height:35px;min-width:35px;flex:none;display:grid;place-items:center;
  border:1px solid var(--np-u-rule);border-radius:9px;background:var(--np-u-white);
  color:var(--np-u-red);
-}#npUniversalDemo #npUCloseRight:hover{
+}
+#npUniversalDemo #npUCloseRight:hover{
  background:var(--np-u-red-soft);border-color:rgba(119,59,59,.27);
-}#npUniversalDemo #npUCloseRight svg{
+}
+#npUniversalDemo #npUCloseRight svg{
  width:21px;height:21px;
 }
 #npUniversalDemo .np-u-left-full{min-height:0;flex:1;overflow-y:auto;scrollbar-width:thin;padding:16px 11px 10px}

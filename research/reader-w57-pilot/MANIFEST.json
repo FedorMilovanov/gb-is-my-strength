@@ -3,13 +3,13 @@
   "files": [
     {
       "name": "reader_universal_preview.css",
-      "sha256": "50b0d11b5f88175e0856a94203c3678b513ec3250b25382b571a183215e1da3b",
-      "bytes": 32932
+      "sha256": "22213fee8af8606c7083488d4e66ee8222fe218de83088a202717caf9a154829",
+      "bytes": 32934
     },
     {
       "name": "reader_argon_first.css",
-      "sha256": "b11372896794d34108bfb92448f565577311983c0191d6cf3fd1f205a2c1bfab",
-      "bytes": 156839
+      "sha256": "3dbbf08eca5854ffc81d3c965d9eb89f4cd023bcf3744c3211cf936181c5d068",
+      "bytes": 156861
     },
     {
       "name": "reader_editorial_refinement.css",
