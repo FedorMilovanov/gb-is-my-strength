@@ -13,6 +13,7 @@
  *   npm run visual:parity:screenshots -- --routes /konfessii/
  * and source-contract audit in scripts/konfessii-visual-parity-audit.js.
  */
+import LinkArrow from '@/components/LinkArrow.astro';
 import KonfessiiRusskijBaptizmCard from './KonfessiiRusskijBaptizmCard.astro';
 import KonfessiiPentecostalCard from './KonfessiiPentecostalCard.astro';
 import KonfessiiOverviewCard from './KonfessiiOverviewCard.astro';
@@ -25,5 +26,5 @@ import KonfessiiOverviewCard from './KonfessiiOverviewCard.astro';
   <KonfessiiOverviewCard />
 </div>
 <nav aria-label="Библейские инструменты">
-  <a class="back" href="/app/">Приложение</a>
+  <a class="back" href="/app/">Приложение <LinkArrow /></a>
 </nav>

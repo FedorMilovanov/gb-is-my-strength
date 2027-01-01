@@ -4,8 +4,15 @@
 <a class="skip-link" href="#main-content">Перейти к содержимому</a>
 
 <header class="k">
-  <a class="back" href="/"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>На главную</a>
-  <div class="crumb">ГОСПОДЬ БОГ — СИЛА МОЯ · КОНФЕССИИ И ДЕНОМИНАЦИИ</div>
+  <a class="back" href="/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>На главную</a>
+  <div class="crumb"><span>ГОСПОДЬ БОГ — СИЛА МОЯ</span> <span>КОНФЕССИИ И ДЕНОМИНАЦИИ</span></div>
+  <button type="button" class="catalog-search" aria-haspopup="dialog" aria-label="Поиск по сайту"
+    data-search-shortcut data-search-shortcut-label="Поиск по сайту" data-action="open-search" hidden>
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>
+    </svg>
+  </button>
 </header>
 
 <main id="main-content" class="konfessii-main" tabindex="-1">
@@ -14,7 +21,6 @@
   <div class="he">Отдел библиотеки</div>
   <h1>Конфессии и <b>Деноминации</b></h1>
   <p>История, устройство и наследие христианских конфессий и деноминаций.</p>
-  <div class="rule"></div>
 </section>
 
 
@@ -47,50 +53,11 @@
 </div>
 
 <script is:inline>
-// Глубокий 3D Tilt + золотое мерцание рамки (только существующие паттерны, RAF)
+document.querySelector('.catalog-search')?.removeAttribute('hidden');
+
+// Keep the card stationary so the text and the pointer target stay sharp.
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-const cards = document.querySelectorAll('.card:not(.soon)');
-cards.forEach(card => {
-  let raf = null;
-  card.addEventListener('mousemove', (e) => {
-    if (motionPreference.matches) return;
-    if (raf) cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => {
-      const rect = card.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) - 0.5;
-      const y = ((e.clientY - rect.top) / rect.height) - 0.5;
-      const rotX = y * -15.8;
-      const rotY = x * 18.2;
-      card.style.transition = 'transform .055s linear';
-      card.style.transform = `perspective(1020px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-11px) scale(1.008)`;
-      if (!card.classList.contains('shimmering')) card.classList.add('shimmering');
-    });
-  });
-  card.addEventListener('mouseleave', () => {
-    if (raf) cancelAnimationFrame(raf);
-    card.classList.remove('shimmering');
-    if (motionPreference.matches) {
-      card.style.transition = '';
-      card.style.transform = '';
-      return;
-    }
-    card.style.transition = 'transform .82s cubic-bezier(0.22,1,0.36,1)';
-    card.style.transform = '';
-    setTimeout(() => { card.style.transition = ''; }, 820);
-  });
-  card.addEventListener('mousedown', () => {
-    if (motionPreference.matches) return;
-    card.style.transition = 'transform .085s cubic-bezier(0.22,1,0.36,1)';
-    card.style.transform = (card.style.transform || '') + ' scale(0.975)';
-  });
-  card.addEventListener('mouseup', () => {
-    if (motionPreference.matches) return;
-    card.style.transition = 'transform .62s cubic-bezier(0.22,1,0.36,1)';
-  });
-  if (card.classList.contains('live')) {
-    startCardShimmer(card);
-  }
-});
+document.querySelectorAll('.card.live').forEach(startCardShimmer);
 
 function startCardShimmer(card) {
   let intervalId = null;
@@ -102,20 +69,16 @@ function startCardShimmer(card) {
     intervalId = null;
     resetId = null;
     card.style.boxShadow = '';
-    card.style.transition = '';
+    card.style.transform = '';
   };
 
   const pulse = () => {
-    if (motionPreference.matches || card.matches(':hover')) return;
-    card.style.transition = 'box-shadow .6s cubic-bezier(.22,1,.36,1)';
-    card.style.boxShadow = '0 12px 38px rgba(0,0,0,.42), inset 0 0 0 1px rgba(232,200,121,.06), 0 0 14px rgba(232,200,121,.28)';
+    if (document.hidden || motionPreference.matches || card.matches(':hover, :focus-within')) return;
+    card.style.boxShadow = 'inset 0 0 0 1px var(--gold-dim)';
     resetId = setTimeout(() => {
       resetId = null;
-      if (!motionPreference.matches && !card.matches(':hover')) {
-        card.style.boxShadow = '0 12px 38px rgba(0,0,0,.42), inset 0 0 0 1px rgba(232,200,121,.035), 0 0 0 1px var(--gold)';
-        card.style.transition = '';
-      }
-    }, 420);
+      card.style.boxShadow = '';
+    }, 850);
   };
 
   const sync = () => {
@@ -125,23 +88,6 @@ function startCardShimmer(card) {
 
   motionPreference.addEventListener?.('change', sync);
   sync();
-}
-
-const grid = document.querySelector('.grid');
-if (grid) {
-  grid.querySelectorAll('.card').forEach((c, i) => {
-    if (motionPreference.matches) {
-      c.style.transitionDelay = '';
-      c.style.transition = 'none';
-      c.style.opacity = '1';
-      return;
-    }
-    c.style.transitionDelay = (78 * i) + 'ms';
-    setTimeout(() => {
-      c.style.transition = 'opacity .72s cubic-bezier(.22,1,.36,1), transform .72s cubic-bezier(.22,1,.36,1)';
-      c.style.opacity = '1';
-    }, 125);
-  });
 }
 </script>
 

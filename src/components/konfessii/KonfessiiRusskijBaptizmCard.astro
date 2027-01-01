@@ -2,25 +2,19 @@
 /**
  * KonfessiiRusskijBaptizmCard.astro — live premium card for /konfessii/.
  *
- * Refactoring 6.0 parallel pilot: hand-authored Astro replacement for the
- * first visible card inside the legacy main grid. Preserve classes, copy,
- * URLs, SVG structure and inline styles exactly.
  */
+import LinkArrow from '@/components/LinkArrow.astro';
 ---
 <a class="card live" href="/konfessii/russkij-baptizm/">
-  <span class="live"><i></i>ДОСТУПНА</span>
   <div class="art" aria-hidden="true">
-    <svg viewBox="0 0 360 152" preserveAspectRatio="xMidYMid meet">
+    <svg viewBox="0 4 360 152" preserveAspectRatio="xMidYMid meet">
       <defs>
-        <radialGradient id="bGlow" cx="50%" cy="42%" r="62%">
-          <stop offset="0" stop-color="#1a1b14"></stop><stop offset="1" stop-color="#0a0d14"></stop>
-        </radialGradient>
-        <linearGradient id="bThread" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="bThread" gradientUnits="userSpaceOnUse" x1="70" y1="28" x2="300" y2="132">
           <stop offset="0" stop-color="#caa84f"></stop><stop offset="1" stop-color="#f0d896"></stop>
         </linearGradient>
       </defs>
-      <rect width="360" height="152" fill="url(#bGlow)"></rect>
-      <g stroke="url(#bThread)" stroke-width="1.1" fill="none" opacity=".7">
+      <!-- A shared gradient also paints the two vertical paths with zero-width bounds. -->
+      <g stroke="url(#bThread)" stroke-width="1.25" fill="none" opacity=".85">
         <path d="M180,80 C140,60 96,52 70,44"></path>
         <path d="M180,80 C150,108 120,120 92,118"></path>
         <path d="M180,80 C230,64 270,50 296,40"></path>
@@ -43,7 +37,10 @@
     </svg>
   </div>
   <div class="body">
-    <div class="kick">Россия · 1867 — наши дни</div>
+    <div class="card-meta">
+      <div class="kick">Россия · 1867 — наши дни</div>
+      <span class="live"><i></i>ДОСТУПНА</span>
+    </div>
     <h2>Карта Русского Баптизма</h2>
     <div class="sub">От истоков к современности — настоящая интерактивная 3D-история</div>
     <p>Полная история евангельско-баптистского движения: три независимых истока (Тифлис 1867, Южная Украина 1864/69, Петербург 1874), 23 узла, 27 связей, 5 маршрутов, хронология от Амстердама 1609 до наших дней, съезды, гонения, ключевые фигуры, глоссарий и викторина.</p>
@@ -52,6 +49,6 @@
       <span>27 связей</span>
       <span>Настоящая 3D-сцена</span>
     </div>
-    <div class="cta">ОТКРЫТЬ 3D-КАРТУ</div>
+    <div class="cta">ОТКРЫТЬ 3D-КАРТУ <LinkArrow /></div>
   </div>
 </a>
