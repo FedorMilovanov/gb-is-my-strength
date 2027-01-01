@@ -31,8 +31,8 @@ const browser=await chromium.launch({
 })
 let failures=[]
 const errors=[]
-async function open(width,height,broken=false) {
-  const page=await browser.newPage({viewport:{width,height},hasTouch:width<600,locale:'ru-RU',reducedMotion:'reduce',serviceWorkers:'block'})
+async function open(width,height,broken=false,deviceScaleFactor=1) {
+  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor,hasTouch:width<600,locale:'ru-RU',reducedMotion:'reduce',serviceWorkers:'block'})
   page.on('pageerror',err=>errors.push(err.message))
   page.requested=[]
   page.on('request',req=>{
@@ -169,6 +169,23 @@ async function screen(width,height) {
     assert.equal(await p.locator('[data-terrain-plate] image[href]').count(),0)
   } finally {await p.close()}
 }
+async function highDensity() {
+  const page=await open(390,844,false,2)
+  try {
+    for(const id of ['begin','next','next'])await page.locator('#'+id).click()
+    await page.waitForFunction(()=>document.querySelector('.me-canvas svg').viewBox.baseVal.width===270)
+    await status(page,'base')
+    assert.deepEqual(page.requested,[],'Do not fetch detail for a regional frame on a 2x phone')
+    await page.selectOption('#area','samaria')
+    await status(page,'samaria')
+    assert(page.requested.some(name=>name.startsWith('samaria7-')))
+    assert(!page.requested.some(name=>name.startsWith('negev')))
+    await page.selectOption('#area',{index:2})
+    await status(page,'base')
+    assert.equal(await page.locator('[data-terrain-plate] image[href]').count(),0)
+    console.log('2x phone: no regional detail requests, local sheets released')
+  } finally {await page.close()}
+}
 async function stops() {
   const page=await open(320,568)
   try {
@@ -237,7 +254,10 @@ async function recovery() {
 try {
   const mode=process.argv[3]||'all'
   assert(['all','phone','wide','faults','stops'].includes(mode))
-  if(mode==='all'||mode==='phone')await screen(390,844)
+  if(mode==='all'||mode==='phone'){
+    await highDensity()
+    await screen(390,844)
+  }
   if(mode==='all'||mode==='wide')await screen(1440,900)
   if(mode==='all'||mode==='faults')await recovery()
   if(mode==='all'||mode==='stops')await stops()

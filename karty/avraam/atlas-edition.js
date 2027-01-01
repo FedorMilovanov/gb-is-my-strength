@@ -97,6 +97,8 @@ function mountTerrain(main,study,plates) {
   const overview=base.querySelector('#relief'),canaan=base.querySelector('#detailDem')
   if(!overview||!canaan||!base.querySelector('#modern-hydrography path'))
     throw Error('Неполная географическая основа Авраама')
+  // Pixels per map unit on the underlying 1456 × 2214 Canaan sheet.
+  const sourceDensity=1456/canaan.width.baseVal.value
   const svg=name=>document.createElementNS('http://www.w3.org/2000/svg',name)
   // Composite first, then fade the result once, so overlaps don't brighten on zoom.
   const group=svg('g')
@@ -172,7 +174,9 @@ function mountTerrain(main,study,plates) {
     if(!view.width||!view.height||selected<0)return
     const density=Math.min(camera.clientWidth/view.width,camera.clientHeight/view.height)
     const zoom=density*Math.min(2,window.devicePixelRatio||1)
-    const opacity=Math.min(1,Math.max(0,(zoom-2.8)/2.4))
+    // Crossfade around the native resolution of the regional sheet. A
+    // high-DPI phone reading the whole region should not fetch every inset.
+    const opacity=Math.min(1,Math.max(0,(zoom/sourceDensity-.8)/.3))
     group.setAttribute('opacity',opacity*opacity*(3-2*opacity))
     const cx=view.x+view.width/2,cy=view.y+view.height/2
     visible=[]
