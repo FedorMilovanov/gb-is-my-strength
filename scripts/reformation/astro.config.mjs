@@ -24,6 +24,12 @@ function checkPage(file, pathname) {
   const nodes = [parse(html, { sourceCodeLocationInfo: true, scriptingEnabled: false })];
   const edits = [];
   let titles = 0, engines = 0, witnesses = 0;
+  const notes = new Map(), returns = new Map();
+  let originals = 0;
+  const record = (map, key, value) => {
+    if (!key || !value || map.has(key)) throw new Error('Проверьте сноски на ' + pathname);
+    map.set(key, value);
+  };
   const local = new URL(pathname, 'https://gospod-bog.ru');
   const leaf = local.pathname !== '/reformation/';
   while (nodes.length) {
@@ -33,7 +39,18 @@ function checkPage(file, pathname) {
     const attr = (name) => node.attrs.find((a) => a.name === name)?.value;
     if (node.tagName === 'h1') titles++;
     if (attr('data-reader-engine') === 'series') engines++;
-    if (attr('class')?.split(/\s+/).includes('rf-sources')) witnesses++;
+    const classes = new Set(attr('class')?.split(/\s+/));
+    if (classes.has('rf-sources')) witnesses++;
+    if (classes.has('rf-original')) {
+      if (!attr('href')?.startsWith('https://')) throw new Error('Проверьте адрес документа на ' + pathname);
+      originals++;
+    }
+    if (classes.has('rf-marker') || classes.has('rf-return')) {
+      const parent = node.parentNode?.attrs?.find((a) => a.name === 'id')?.value;
+      const to = attr('href')?.match(/^#([a-z0-9-]+)$/)?.[1];
+      if (classes.has('rf-marker')) record(notes, to, parent);
+      else record(returns, parent, to);
+    }
     if (node.tagName === 'script' && attr('src')?.split('?')[0] === '/js/sw-register.js') {
       edits.push({ ...node.sourceCodeLocation, replacement: '' });
     }
@@ -47,6 +64,10 @@ function checkPage(file, pathname) {
   }
   if (titles !== 1 || engines !== Number(leaf) || witnesses !== Number(leaf)) {
     throw new Error('Проверьте заголовок, оболочку и указатели к источникам на ' + pathname);
+  }
+  if (leaf && (!notes.size || originals !== notes.size || returns.size !== notes.size ||
+      [...notes].some(([id, paragraph]) => returns.get(id) !== paragraph))) {
+    throw new Error('Сноска должна возвращать к своему абзацу на ' + pathname);
   }
   for (const { startOffset, endOffset, replacement } of edits.sort((a,b) => b.startOffset - a.startOffset)) {
     html = html.slice(0, startOffset) + replacement + html.slice(endOffset);
