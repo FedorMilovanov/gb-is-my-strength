@@ -84,5 +84,59 @@
       "original": "https://upload.wikimedia.org/wikipedia/commons/4/45/Holy_Land_2016_P0920_Judean_Desert_Wadi_Qelt.jpg",
       "originalJpegSha256": "6927bea7bbb535eb57f1f9402c98214a9a912c2b895a6adfc98266d6e7098544"
     }
+  },
+  "telo": {
+    "image": "/images/heart-milkmaid.webp",
+    "thumb": "/images/heart-milkmaid-600w.webp",
+    "alt": "Руки женщины, льющей молоко из кувшина в посуду рядом с хлебом. Фрагмент «Молочницы» Вермеера",
+    "source": {
+      "kind": "painting",
+      "rights": "Public domain",
+      "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "edit": "Detail, resized and encoded as WebP",
+      "cropXYWH": [
+        0,
+        1425,
+        4000,
+        2100
+      ],
+      "subject": "Молочница",
+      "artist": "Ян Вермеер",
+      "credit": "Google Arts & Culture",
+      "date": "около 1660",
+      "collection": "Рейксмюсеум, Амстердам",
+      "accession": "SK-A-2344",
+      "museum": "https://www.rijksmuseum.nl/en/collection/object/The-Milkmaid--42dd0e658c2979aec8e144d2357c55c0",
+      "page": "https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/2/20/Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg",
+      "originalJpegSha256": "986a82a4de087a8e933516844b4192b5b68496119333496c059c1a1339631926"
+    }
+  },
+  "skorb": {
+    "image": "/images/heart-sorrow.webp",
+    "thumb": "/images/heart-sorrow-600w.webp",
+    "alt": "Седой человек в синей одежде закрыл лицо руками. Фрагмент картины Винсента ван Гога «У врат вечности»",
+    "source": {
+      "kind": "painting",
+      "rights": "Public domain",
+      "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "edit": "Detail, resized and encoded as WebP",
+      "cropXYWH": [
+        0,
+        20,
+        3845,
+        2019
+      ],
+      "subject": "Скорбящий старик. У врат вечности",
+      "artist": "Винсент ван Гог",
+      "credit": "Mefusbren69",
+      "date": "май 1890",
+      "collection": "Музей Крёллер-Мюллер, Оттерло",
+      "accession": "KM 111.041",
+      "museum": "https://www.krollermuller.nl/en/collection/vincent-van-gogh-sorrowing-old-man-at-eternity-s-gate",
+      "page": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Trauernder_alter_Mann.jpeg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Van_Gogh_-_Trauernder_alter_Mann.jpeg",
+      "originalJpegSha256": "607b41d72f154954e60e845053cb44a56c64738e8bae97460c5b588f5e43e209"
+    }
   }
 }

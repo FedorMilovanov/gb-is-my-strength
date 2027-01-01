@@ -14,10 +14,10 @@
     "manifestItems": 106,
     "indexedRoutes": 105,
     "scannedSourceFiles": 572,
-    "references": 1546,
-    "occurrences": 3706,
-    "canonicalTextRecords": 149,
-    "referencesWithoutCanonicalText": 1397,
+    "references": 1588,
+    "occurrences": 3751,
+    "canonicalTextRecords": 148,
+    "referencesWithoutCanonicalText": 1440,
     "chapterRanges": 45,
     "manifestOccurrences": 32,
     "kartyHubOccurrences": 1,
@@ -211,32 +211,6 @@
           "sourceKind": "astro-source"
         },
         {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "Источники и сверка Писание: Рим. 6:12–13, 19; 12:1; 13:12; 1 Кор. 6:19–20; 2 Кор. 10:4; Гал. 5:16–17; Мф. 4:4; Втор. 8:3; Быт. 1:31; 1 Пет. 2:11. Лексика (оригинал): σάρξ ( саркс ) в отрицательном богословском смысле (падшее начало против Духа) ≠ σῶμα ( сома , тело как таков",
-          "anchor": "istochniki",
-          "raw": "Быт. 1:31",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "— падшее начало, восстающее против Духа, — нельзя упрощать до «тела» ( σῶμα , сома ). Это не одно и то же. Тело сотворено Богом и названо «хорошо весьма» (Быт. 1:31); Сын Божий воплотился в теле; воскресение будет не избавлением от тела, а его славным восстановлением. Сказать человеку «твоё тело — проблема» — значит проповедовать не христианскую святость,…",
-          "anchor": "telo-ne-vrag",
-          "raw": "Быт. 1:31",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/articles/skrytye-idoly-serdca/",
           "title": "Скрытые идолы сердца: чему мы поклоняемся, не замечая",
           "context": "Источники и сверка Писание (опорные тексты, разобраны в статье): Втор. 6:5; Мф. 6:21; 22:37; Иез. 14:1–7; Рим. 1:21–25; Кол. 3:5; 1 Ин. 2:15–17; 5:21; Быт. 1:31. Оригинал и лексика: евр. גִּלּוּלִים ( гиллулим , презрит. обозначение идолов у Иезекииля); греч. ἤλλαξαν / μετήλλαξαν (менять, обме",
@@ -377,6 +351,31 @@
       ]
     },
     {
+      "id": "bytie:2:18–25",
+      "bookId": "bytie",
+      "testament": "OT",
+      "key": "2:18–25",
+      "kind": "verse-range",
+      "label": "Бытие 2:18–25",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "странице комментариев к этому стиху . Тело для Господа. Быт. 2:18–25 , 1 Кор. 6:9–20 , 1 Кор. 12:12–27 , 1 Кор. 15:35–54 . Жан Кальвин,",
+          "anchor": "istochniki",
+          "raw": "Быт. 2:18–25",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "bytie:2:24",
       "bookId": "bytie",
       "testament": "OT",
@@ -410,6 +409,19 @@
             "Чау"
           ],
           "sourceOwner": "src/components/article-pilots/hermenevtika/HermenevtikaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "бный вопрос к человеку, который намерен заплатить за близость и уйти. Что соединилось, пока он был с этой женщиной? Павел берёт из рассказа о сотворении жены слова о единой плоти (Быт. 2:24). В браке муж оставляет отца и мать и прилепляется к жене. Блудник хотел бы взять себе телесную близость, избавив себя от всякой верности той, к кому прилепился. И вот…",
+          "anchor": null,
+          "raw": "Быт. 2:24",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
           "sourceKind": "astro-source"
         },
         {
@@ -4402,6 +4414,44 @@
       ]
     },
     {
+      "id": "bytie:50:15–21",
+      "bookId": "bytie",
+      "testament": "OT",
+      "key": "50:15–21",
+      "kind": "verse-range",
+      "label": "Бытие 50:15–21",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "о хорошо видно при встрече Иосифа с братьями после смерти Иакова. Иосиф уже знает, как Бог сохранил жизнь множеству людей. И всё же, обращаясь к братьям, называет их замысел злом (Быт. 50:15–21). Человек, которого не было в Троаде Вернёмся в Македонию. В седьмой главе Второго послания к Коринфянам Павел наконец продолжает рассказ. Опять ни минуты покоя. И…",
+          "anchor": null,
+          "raw": "Быт. 50:15–21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "суждение редакторов этого издания. Провидение и наши поступки. Еккл. 7:13–14 , Быт. 50:15–21 , Иак. 5:1–6 . Томас Бостон, «Изгиб в уделе» , первое положение о длительных последствиях беды и второе о же",
+          "anchor": null,
+          "raw": "Быт. 50:15–21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "ishod:3:2–4",
       "bookId": "ishod",
       "testament": "OT",
@@ -7075,44 +7125,6 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "vtorozakonie:8:3",
-      "bookId": "vtorozakonie",
-      "testament": "OT",
-      "key": "8:3",
-      "kind": "verse",
-      "label": "Второзаконие 8:3",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "Источники и сверка Писание: Рим. 6:12–13, 19; 12:1; 13:12; 1 Кор. 6:19–20; 2 Кор. 10:4; Гал. 5:16–17; Мф. 4:4; Втор. 8:3; Быт. 1:31; 1 Пет. 2:11. Лексика (оригинал): σάρξ ( саркс ) в отрицательном богословском смысле (падшее начало против Духа) ≠ σῶμα ( сома , тел",
-          "anchor": "istochniki",
-          "raw": "Втор. 8:3",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "Не хлебом одним» Сам Христос в пустыне отвечает искусителю словами Второзакония: «не хлебом одним будет жить человек, но всяким словом, исходящим из уст Божиих» (Мф. 4:4; Втор. 8:3). Это не презрение к телесной нужде — хлеб законен, и Бог Сам питал Израиль манной. Это отказ дать телесному аппетиту стать последним господином, которому подчиняется доверие Б…",
-          "anchor": "ne-hlebom-odnim",
-          "raw": "Втор. 8:3",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -10044,6 +10056,56 @@
       ]
     },
     {
+      "id": "3tsarstv:19:1–18",
+      "bookId": "3tsarstv",
+      "testament": "OT",
+      "key": "19:1–18",
+      "kind": "verse-range",
+      "label": "3 Царств 19:1–18",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "гл. 31, § 2 . Жертва, отдых и нужда ближнего. Рим. 12:1–16 , 3 Цар. 19:1–18 , Мк. 6:30–44 , Мк. 3:1–6 , Рим. 14:1–23 , Рим. 15:1–7",
+          "anchor": null,
+          "raw": "3 Цар. 19:1–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "3tsarstv:19:1–6",
+      "bookId": "3tsarstv",
+      "testament": "OT",
+      "key": "19:1–6",
+      "kind": "verse-range",
+      "label": "3 Царств 19:1–6",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "просил себе смерти. Дальше мы читаем, как он лёг и уснул, как ангел коснулся его и велел ему встать и поесть. У изголовья оказались лепёшка и вода. Илия поел, напился и опять лёг (3 Цар. 19:1–6). Словно рассказчик оставил нам время одуматься, прежде чем подгонять уставшего человека. Ангел подходит вторично. И объясняет, почему Илии нужно поесть ещё. Впере…",
+          "anchor": "ustalost",
+          "raw": "3 Цар. 19:1–6",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "3tsarstv:19:4",
       "bookId": "3tsarstv",
       "testament": "OT",
@@ -11003,19 +11065,6 @@
       "canonicalSource": null,
       "occurrences": [
         {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "ставляет — потому что Сам сказал: «не оставлю тебя и не покину тебя». Источники и сверка Писание: Иов. 1–2; 38–41; 42:7; Иак. 1:2–4, 12–15; 2 Кор. 1:3–4; Рим. 8:28–29; Пс. 12; Ин. 9:1–3; Евр. 4:15–16; Еккл. 7:13. Лексика (оригинал): πειρασμός ( пейрасмос , Иак. 1:2, 12) — и «",
-          "anchor": "istochniki",
-          "raw": "Иов. 1–2",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/articles/tma-na-serdce/",
           "title": "Тьма на сердце: всегда ли уныние — это грех?",
           "context": "Источники и сверка Писание: Быт. 1:31; 3:16–19; Ис. 50:10–11; 53; Пс. 31:3–5; 37:4–11; 41:4, 6, 12; 50:3–14; 87:19; 3 Цар. 19:4–18; Иов. 1–2; 42:7; Ин. 9:1–3; Рим. 8:32; 2 Кор. 1:8–9; 5:21; 7:10; Гал. 2:20; 3:13; Еф. 2:12–13; Евр. 9:14; Плач 3:22–23; Мф. 27:46. Прямые переводы и локаторы: Timothy Rogers,",
@@ -11026,6 +11075,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/tma-na-serdce/TmaNaSerdceBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iov:1:1–22",
+      "bookId": "iov",
+      "testament": "OT",
+      "key": "1:1–22",
+      "kind": "verse-range",
+      "label": "Иов 1:1–22",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "2 Кор. 12:7–10 . Обстоятельства скорби в Асии апостол здесь не называет. Спор о вине. Иов. 1:1–22 , Иов. 2:1–13 , Иов. 3:1–26 , Иов. 4:1–8 , Иов. 6:1–14, 24–",
+          "anchor": "istochniki",
+          "raw": "Иов. 1:1–22",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -11063,6 +11137,256 @@
           ],
           "sourceOwner": "src/content/articles/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "iov:1:8–11",
+      "bookId": "iov",
+      "testament": "OT",
+      "key": "1:8–11",
+      "kind": "verse-range",
+      "label": "Иов 1:8–11",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "благочестия этого человека. Разве даром он чтит Бога? Посмотри, как ограждён его дом, как благословен труд его рук. Отними у него всё это, и узнаешь, кому он на самом деле служил (Иов. 1:8–11). Потом, когда погибли дети, стада расхищены и сам Иов сидит в пепле, друзья долго молчат возле него. Как трудно, должно быть, им было узнать в нём прежнего Иова. Ра…",
+          "anchor": "ne-vsyakaya-bol-nakazanie",
+          "raw": "Иов. 1:8–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iov:2:1–13",
+      "bookId": "iov",
+      "testament": "OT",
+      "key": "2:1–13",
+      "kind": "verse-range",
+      "label": "Иов 2:1–13",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "оятельства скорби в Асии апостол здесь не называет. Спор о вине. Иов. 1:1–22 , Иов. 2:1–13 , Иов. 3:1–26 , Иов. 4:1–8 , Иов. 6:1–14, 24–30 , Иов. 42:",
+          "anchor": "istochniki",
+          "raw": "Иов. 2:1–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iov:2:3",
+      "bookId": "iov",
+      "testament": "OT",
+      "key": "2:3",
+      "kind": "verse",
+      "label": "Иов 2:3",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "рвой страшной вести и всех последовавших за ней утрат Господь Сам засвидетельствовал, что Иов по-прежнему твёрд в своей непорочности. В этом разговоре прозвучало слово «безвинно» (Иов. 2:3). Тот, Кто видит сердце, заранее отнял у читателя право объяснять несчастья Иова тайным преступлением, которое якобы осталось от всех сокрыто. А потом Иов открыл уста.…",
+          "anchor": "ne-vsyakaya-bol-nakazanie",
+          "raw": "Иов. 2:3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iov:2:11–13",
+      "bookId": "iov",
+      "testament": "OT",
+      "key": "2:11–13",
+      "kind": "verse-range",
+      "label": "Иов 2:11–13",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "асхищены и сам Иов сидит в пепле, друзья долго молчат возле него. Как трудно, должно быть, им было узнать в нём прежнего Иова. Рассказчик замечает, что издали они его и не узнали (Иов. 2:11–13). Мы знаем о нём нечто такое, чего они не могли знать. После первой страшной вести и всех последовавших за ней утрат Господь Сам засвидетельствовал, что Иов по-преж…",
+          "anchor": "ne-vsyakaya-bol-nakazanie",
+          "raw": "Иов. 2:11–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iov:3:1–26",
+      "bookId": "iov",
+      "testament": "OT",
+      "key": "3:1–26",
+      "kind": "verse-range",
+      "label": "Иов 3:1–26",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Спор о вине. Иов. 1:1–22 , Иов. 2:1–13 , Иов. 3:1–26 , Иов. 4:1–8 , Иов. 6:1–14, 24–30 , Иов. 42:1–11 , Ин. 9:1",
+          "anchor": "istochniki",
+          "raw": "Иов. 3:1–26",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iov:4:1–8",
+      "bookId": "iov",
+      "testament": "OT",
+      "key": "4:1–8",
+      "kind": "verse-range",
+      "label": "Иов 4:1–8",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Иов. 1:1–22 , Иов. 2:1–13 , Иов. 3:1–26 , Иов. 4:1–8 , Иов. 6:1–14, 24–30 , Иов. 42:1–11 , Ин. 9:1–3 , 1 Кор.",
+          "anchor": "istochniki",
+          "raw": "Иов. 4:1–8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iov:4:3–5",
+      "bookId": "iov",
+      "testament": "OT",
+      "key": "4:3–5",
+      "kind": "verse-range",
+      "label": "Иов 4:3–5",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "овами я управлюсь быстро. Вот эта фраза была опрометчива. Здесь он зашёл слишком далеко. Тут он должен был вспомнить, что прежде сам говорил другим. Именно с этого и начал Елифаз (Иов. 4:3–5). Но как я положу на весы ту минуту, когда последний из вестников, спасшийся один, сказал отцу, что в доме погибли все его дети? В том же разговоре Иов готов выслушат…",
+          "anchor": null,
+          "raw": "Иов. 4:3–5",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iov:6:1–14",
+      "bookId": "iov",
+      "testament": "OT",
+      "key": "6:1–14",
+      "kind": "verse-range",
+      "label": "Иов 6:1–14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Иов. 2:1–13 , Иов. 3:1–26 , Иов. 4:1–8 , Иов. 6:1–14, 24–30 , Иов. 42:1–11 , Ин. 9:1–3 , 1 Кор. 11:17–22, 27–32 и",
+          "anchor": "istochniki",
+          "raw": "Иов. 6:1–14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iov:6:2–3",
+      "bookId": "iov",
+      "testament": "OT",
+      "key": "6:2–3",
+      "kind": "verse-range",
+      "label": "Иов 6:2–3",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Ему хочется, чтобы взвесили его вопли. И чтобы вместе с ними на весы положили его страдание. Оно, говорит Иов, перевесило бы морской песок. Вот почему слова его так неистовы (Иов. 6:2–3). Как легко исполнить половину его просьбы! Со словами я управлюсь быстро. Вот эта фраза была опрометчива. Здесь он зашёл слишком далеко. Тут он должен был вспомнить, что…",
+          "anchor": null,
+          "raw": "Иов. 6:2–3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iov:6:24",
+      "bookId": "iov",
+      "testament": "OT",
+      "key": "6:24",
+      "kind": "verse",
+      "label": "Иов 6:24",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "жу на весы ту минуту, когда последний из вестников, спасшийся один, сказал отцу, что в доме погибли все его дети? В том же разговоре Иов готов выслушать, в чём он погрешил (Иов. 6:24). В конце книги ему и самому есть в чём раскаяться перед Богом. А что Господь велит сделать тем людям, которые столько времени указывали ему на его вину? Пойти к Иову. Им пон…",
+          "anchor": null,
+          "raw": "Иов. 6:24",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -11174,21 +11498,46 @@
       ]
     },
     {
-      "id": "iov:42:7",
+      "id": "iov:42:1–11",
       "bookId": "iov",
       "testament": "OT",
-      "key": "42:7",
-      "kind": "verse",
-      "label": "Иов 42:7",
+      "key": "42:1–11",
+      "kind": "verse-range",
+      "label": "Иов 42:1–11",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "му воздаяния — «раз страдаешь, покайся в тайном грехе», — и именно их Бог обличает в конце: «горит гнев Мой на тебя... за то, что вы говорили о Мне не так верно, как раб Мой Иов» (Иов. 42:7). А Свой ответ Иову Бог даёт не как объяснение причины, а как явление Себя: из бури Он показывает не таблицу воздаяния, а Свою непостижимую премудрость и власть. Иов у…",
-          "anchor": "ne-vsyakaya-bol-nakazanie",
-          "raw": "Иов. 42:7",
+          "context": "Иов. 3:1–26 , Иов. 4:1–8 , Иов. 6:1–14, 24–30 , Иов. 42:1–11 , Ин. 9:1–3 , 1 Кор. 11:17–22, 27–32 и Евр. 12:3–13 . Терпение и надежда.",
+          "anchor": "istochniki",
+          "raw": "Иов. 42:1–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iov:42:1–9",
+      "bookId": "iov",
+      "testament": "OT",
+      "key": "42:1–9",
+      "kind": "verse-range",
+      "label": "Иов 42:1–9",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "м раскаяться перед Богом. А что Господь велит сделать тем людям, которые столько времени указывали ему на его вину? Пойти к Иову. Им понадобится, чтобы за них помолился именно он (Иов. 42:1–9). Мне страшно представить себе эту дорогу. Так долго я сидел рядом с человеком в уверенности, что знаю, с чем ему следует пойти к Богу. Теперь мне надо попросить его…",
+          "anchor": null,
+          "raw": "Иов. 42:1–9",
           "topics": [
             "Богословие",
             "сердце"
@@ -11603,47 +11952,21 @@
       ]
     },
     {
-      "id": "psaltir:12",
+      "id": "psaltir:12:1–6",
       "bookId": "psaltir",
       "testament": "OT",
-      "key": "12",
-      "kind": "chapter",
-      "label": "Псалтирь 12",
+      "key": "12:1–6",
+      "kind": "verse-range",
+      "label": "Псалтирь 12:1–6",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "Источники и сверка Писание: Иов. 1–2; 38–41; 42:7; Иак. 1:2–4, 12–15; 2 Кор. 1:3–4; Рим. 8:28–29; Пс. 12; Ин. 9:1–3; Евр. 4:15–16; Еккл. 7:13. Лексика (оригинал): πειρασμός ( пейрасмос , Иак. 1:2, 12) — и «испытание», и «искушение» (смысл решает контекст); ὑπο",
-          "anchor": "istochniki",
-          "raw": "Пс. 12",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "עַד־אָנָה ( ад-ана , Пс. 12:1) — «доколе», рефрен плача. Значения сверены поиском по стандартным лексиконам (BDAG, BDB) и общедоступным комментариям. Синодальный Пс. 12 соответствует евр./англ. Пс. 13 (сдвиг нумерации по Септуагинте). Экзегетическая честность (Рим. 8:28): стих читается «Бог соделывает всё вместе ко благу», а не «всё происходящее само по с…",
-          "anchor": "istochniki",
-          "raw": "Пс. 12",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "עַד־אָנָה ( ад-ана ) — почти рефрен плача, честный крик, обращённый к Богу. И почти всякий такой псалом совершает движение: от жалобы — к доверию. Тот же Псалом 12 кончается не отчаянием, а «а я на милость Твою уповаю... воспою Господу, облагодетельствовавшему меня» (Пс. 12:6). В этом и суть: плач — не уход от Бога, а обращение к Нему. Он говорит: «Я не п…",
-          "anchor": "plach-forma-very",
-          "raw": "Псалом 12",
+          "context": "толкование Рим. 5:3–5 , о действии Духа, различии между испытанием и опытностью, о любви Божией к нам. Язык плача. Пс. 12:1–6 и Пс. 87:1–19 по нумерации Синодального перевода. Ин. 11:1–44 , 1 Фес. 4:13–18 . Кальвин,",
+          "anchor": null,
+          "raw": "Пс. 12:1–6",
           "topics": [
             "Богословие",
             "сердце"
@@ -11654,84 +11977,21 @@
       ]
     },
     {
-      "id": "psaltir:12:1",
+      "id": "psaltir:12:2–3",
       "bookId": "psaltir",
       "testament": "OT",
-      "key": "12:1",
-      "kind": "verse",
-      "label": "Псалтирь 12:1",
+      "key": "12:2–3",
+      "kind": "verse-range",
+      "label": "Псалтирь 12:2–3",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": ", 2 Кор. 1:3–4) — «утешение, приход рядом» (корень «Параклет»); θλῖψις ( тлипсис ) — «скорбь, давление»; עַד־אָנָה ( ад-ана , Пс. 12:1) — «доколе», рефрен плача. Значения сверены поиском по стандартным лексиконам (BDAG, BDB) и общедоступным комментариям. Синодальный Пс. 12 соответствует евр./англ. Пс. 13 (сдвиг нумерации по Септуагинте).",
-          "anchor": "istochniki",
-          "raw": "Пс. 12:1",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "ворит иначе. Почти треть Псалтири — псалмы плача, и они не стыдятся ни боли, ни вопроса. «Доколе, Господи, будешь забывать меня вконец? доколе будешь скрывать лицо Твоё от меня?» (Пс. 12:1). «Доколе» — עַד־אָנָה ( ад-ана ) — почти рефрен плача, честный крик, обращённый к Богу. И почти всякий такой псалом совершает движение: от жалобы — к доверию. Тот же П…",
+          "context": "лицо. Потом он говорит о советах, которые приходится слагать в собственной душе, и о скорби в сердце день и ночь. Наконец перед нами появляется враг, который торжествует над ним (Пс. 12:2–3). В одном коротком плаче есть место и тому, что происходит между мной и Богом, и тому, что я без конца перебираю в уме, и вполне определённому человеку, который делает…",
           "anchor": "plach-forma-very",
-          "raw": "Пс. 12:1",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "psaltir:12:6",
-      "bookId": "psaltir",
-      "testament": "OT",
-      "key": "12:6",
-      "kind": "verse",
-      "label": "Псалтирь 12:6",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "ий такой псалом совершает движение: от жалобы — к доверию. Тот же Псалом 12 кончается не отчаянием, а «а я на милость Твою уповаю... воспою Господу, облагодетельствовавшему меня» (Пс. 12:6). В этом и суть: плач — не уход от Бога, а обращение к Нему. Он говорит: «Я не понимаю, но иду к Тебе, а не от Тебя». Сердце может выглядеть слабым, когда плачет, — но…",
-          "anchor": "plach-forma-very",
-          "raw": "Пс. 12:6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "psaltir:13",
-      "bookId": "psaltir",
-      "testament": "OT",
-      "key": "13",
-      "kind": "chapter",
-      "label": "Псалтирь 13",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": ", Пс. 12:1) — «доколе», рефрен плача. Значения сверены поиском по стандартным лексиконам (BDAG, BDB) и общедоступным комментариям. Синодальный Пс. 12 соответствует евр./англ. Пс. 13 (сдвиг нумерации по Септуагинте). Экзегетическая честность (Рим. 8:28): стих читается «Бог соделывает всё вместе ко благу», а не «всё происходящее само по себе хорошо»; в част…",
-          "anchor": "istochniki",
-          "raw": "Пс. 13",
+          "raw": "Пс. 12:2–3",
           "topics": [
             "Богословие",
             "сердце"
@@ -13437,6 +13697,56 @@
             "справочник"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-spravochnik/SerdceSpravochnikBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:87:1–19",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "87:1–19",
+      "kind": "verse-range",
+      "label": "Псалтирь 87:1–19",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "жду испытанием и опытностью, о любви Божией к нам. Язык плача. Пс. 12:1–6 и Пс. 87:1–19 по нумерации Синодального перевода. Ин. 11:1–44 , 1 Фес. 4:13–18 . Кальвин,",
+          "anchor": null,
+          "raw": "Пс. 87:1–19",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:87:2",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "87:2",
+      "kind": "verse",
+      "label": "Псалтирь 87:2",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "подь скрывает Своё лицо. Здесь человек ещё с раннего утра посылает к Богу свою молитву. И что же он может сказать в самом конце? От него удалены близкие, знакомых больше не видно (Пс. 87:2, 9–10, 14–19). Мы никак не поможем ему, если на правах старшего брата допишем за него ещё один стих с бодрым окончанием. Господу было угодно, чтобы и в таком виде эта м…",
+          "anchor": null,
+          "raw": "Пс. 87:2",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -16103,21 +16413,21 @@
       ]
     },
     {
-      "id": "ekklesiast:7:13",
+      "id": "ekklesiast:7:13–14",
       "bookId": "ekklesiast",
       "testament": "OT",
-      "key": "7:13",
-      "kind": "verse",
-      "label": "Екклесиаст 7:13",
+      "key": "7:13–14",
+      "kind": "verse-range",
+      "label": "Екклесиаст 7:13–14",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "и отказывается от средств, — не смирение, а искушение под благочестивой маской. В пуританской традиции Томас Бостон назвал это «изгибом в уделе» ( The Crook in the Lot , на Еккл. 7:13): всякий изгиб, который Бог сделал в моей доле, сделан Им — и распрямлять то, что искривил Бог, своей силой бесполезно; но принять изгиб из Его руки — не значит перестать ис…",
+          "context": "кстологическом примечании NET к Рим. 8:28 . Передано суждение редакторов этого издания. Провидение и наши поступки. Еккл. 7:13–14 , Быт. 50:15–21 , Иак. 5:1–6 . Томас Бостон, «Изгиб в уделе» , перво",
           "anchor": null,
-          "raw": "Еккл. 7:13",
+          "raw": "Еккл. 7:13–14",
           "topics": [
             "Богословие",
             "сердце"
@@ -16128,22 +16438,9 @@
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "очники (тезис; прямые цитаты не приводятся без сверки локатора): Thomas Boston (шотландская реформатская, пуританская по духу традиция), The Crook in the Lot (на Еккл. 7:13) — изгиб в уделе сделан Богом и принимается из Его руки; Richard Baxter, The Saints' Everlasting Rest — упование под скорбью и вечный покой как якорь; Лондонское баптистское исповедани…",
-          "anchor": null,
-          "raw": "Еккл. 7:13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "Источники и сверка Писание: Иов. 1–2; 38–41; 42:7; Иак. 1:2–4, 12–15; 2 Кор. 1:3–4; Рим. 8:28–29; Пс. 12; Ин. 9:1–3; Евр. 4:15–16; Еккл. 7:13. Лексика (оригинал): πειρασμός ( пейрасмос , Иак. 1:2, 12) — и «испытание», и «искушение» (смысл решает контекст); ὑπομονή ( хюпомоне , Иак. 1:",
-          "anchor": "istochniki",
-          "raw": "Еккл. 7:13",
+          "context": ", не получится ли, что я сам прошу оставить меня гордым? Шотландский пастор Томас Бостон посвятил целый труд вопросу Екклесиаста о том, кто выпрямит сделанное Богом кривым (Еккл. 7:13–14). Словом «изгиб» Бостон обозначает то в нашем уделе, что идёт поперёк наших желаний. Особенно мучительно, когда один день давно миновал, а последствия того, что в тот ден…",
+          "anchor": "kak-otlichit",
+          "raw": "Еккл. 7:13–14",
           "topics": [
             "Богословие",
             "сердце"
@@ -23933,44 +24230,6 @@
       ]
     },
     {
-      "id": "matfeya:4:4",
-      "bookId": "matfeya",
-      "testament": "NT",
-      "key": "4:4",
-      "kind": "verse",
-      "label": "Матфея 4:4",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "Источники и сверка Писание: Рим. 6:12–13, 19; 12:1; 13:12; 1 Кор. 6:19–20; 2 Кор. 10:4; Гал. 5:16–17; Мф. 4:4; Втор. 8:3; Быт. 1:31; 1 Пет. 2:11. Лексика (оригинал): σάρξ ( саркс ) в отрицательном богословском смысле (падшее начало против Духа) ≠ σῶμα ( сом",
-          "anchor": "istochniki",
-          "raw": "Мф. 4:4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "«Не хлебом одним» Сам Христос в пустыне отвечает искусителю словами Второзакония: «не хлебом одним будет жить человек, но всяким словом, исходящим из уст Божиих» (Мф. 4:4; Втор. 8:3). Это не презрение к телесной нужде — хлеб законен, и Бог Сам питал Израиль манной. Это отказ дать телесному аппетиту стать последним господином, которому подчиняется доверие…",
-          "anchor": "ne-hlebom-odnim",
-          "raw": "Мф. 4:4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "matfeya:4:5–7",
       "bookId": "matfeya",
       "testament": "NT",
@@ -31078,6 +31337,56 @@
       ]
     },
     {
+      "id": "marka:3:1–4",
+      "bookId": "marka",
+      "testament": "NT",
+      "key": "3:1–4",
+      "kind": "verse-range",
+      "label": "Марка 3:1–4",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "т ли Он его, чтобы потом обвинить. Иисус велел больному выйти на середину и спросил остальных, следует ли в субботу делать добро или зло, спасти жизнь или погубить. Те промолчали (Мк. 3:1–4). Все в синагоге могли видеть, что случилось с рукой этого человека. У Марка мы узнаём ещё и то, что увидел Иисус, когда оглядел собравшихся. Он гневался и скорбел об…",
+          "anchor": "kak-otlichit",
+          "raw": "Мк. 3:1–4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "marka:3:1–6",
+      "bookId": "marka",
+      "testament": "NT",
+      "key": "3:1–6",
+      "kind": "verse-range",
+      "label": "Марка 3:1–6",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "Рим. 12:1–16 , 3 Цар. 19:1–18 , Мк. 6:30–44 , Мк. 3:1–6 , Рим. 14:1–23 , Рим. 15:1–7 , 1 Кор. 11:17–22 . Разговор о двух братьях, ухаживающих за отцо",
+          "anchor": null,
+          "raw": "Мк. 3:1–6",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "marka:3:5",
       "bookId": "marka",
       "testament": "NT",
@@ -31276,6 +31585,44 @@
             "Служение"
           ],
           "sourceOwner": "src/components/article-pilots/antisovetov/AntisovetovBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "marka:6:30–44",
+      "bookId": "marka",
+      "testament": "NT",
+      "key": "6:30–44",
+      "kind": "verse-range",
+      "label": "Марка 6:30–44",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "ть отца, чем признаться перед церковью, что я выбился из сил. Как быть, если люди пришли, когда ученики собирались отдохнуть? В Мк. 6:30–44 апостолы вернулись к Иисусу и рассказывали Ему, что делали и чему учили. Народу приходило столько, что у них не было времени поесть. Иисус Сам зовёт их отдохнуть в уединении. И Сам, увидев людей, которые их опередили, ж",
+          "anchor": null,
+          "raw": "Мк. 6:30–44",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "х и нужда ближнего. Рим. 12:1–16 , 3 Цар. 19:1–18 , Мк. 6:30–44 , Мк. 3:1–6 , Рим. 14:1–23 , Рим. 15:1–7 , 1 Кор. 11:17–",
+          "anchor": null,
+          "raw": "Мк. 6:30–44",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -36888,7 +37235,20 @@
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "Источники и сверка Писание: Иов. 1–2; 38–41; 42:7; Иак. 1:2–4, 12–15; 2 Кор. 1:3–4; Рим. 8:28–29; Пс. 12; Ин. 9:1–3; Евр. 4:15–16; Еккл. 7:13. Лексика (оригинал): πειρασμός ( пейрасмос , Иак. 1:2, 12) — и «испытание», и «искушение» (смысл решает контекст); ὑπομονή (",
+          "context": "связь в Коринфе? Апостол назвал и проступок, и суд. Когда же ученики, увидев человека, слепого от рождения, спросили, чей грех тому виной, Господь отверг оба предложенных ответа (Ин. 9:1–3). Из одной тяжести беды нам не дано вывести, в чём согрешил ближний. А самому страдающему в Послании к Евреям открыта цель Отца. Он хочет дать детям участие в Своей свя…",
+          "anchor": null,
+          "raw": "Ин. 9:1–3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Иов. 4:1–8 , Иов. 6:1–14, 24–30 , Иов. 42:1–11 , Ин. 9:1–3 , 1 Кор. 11:17–22, 27–32 и Евр. 12:3–13 . Терпение и надежда. Рим. 5:1–1",
           "anchor": "istochniki",
           "raw": "Ин. 9:1–3",
           "topics": [
@@ -36922,31 +37282,6 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/tma-na-serdce/TmaNaSerdceBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "ioanna:9:3",
-      "bookId": "ioanna",
-      "testament": "NT",
-      "key": "9:3",
-      "kind": "verse",
-      "label": "Иоанна 9:3",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "Тот же отказ от простой схемы звучит и в Евангелии: об уроженце слепом Христос говорит, что «не согрешил ни он, ни родители его, но это для того, чтобы на нём явились дела Божии» (Ин. 9:3). Значит, страдание не читается напрямую как ценник за конкретный грех. Но здесь нужна и вторая половина правды: из того, что боль — не всегда наказание, не следует, что…",
-          "anchor": "ne-vsyakaya-bol-nakazanie",
-          "raw": "Ин. 9:3",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -37132,6 +37467,106 @@
       ]
     },
     {
+      "id": "ioanna:11:1–3",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "11:1–3",
+      "kind": "verse-range",
+      "label": "Иоанна 11:1–3",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "ершенно определённо. Так просили Марфа и Мария. Болен их брат. Они знают, Кого позвать, и для всего, что хотят сказать о больном, им достаточно напомнить Иисусу, что Он его любит (Ин. 11:1–3). Потом Иоанн собственным голосом подтверждает то, на что сослались сёстры. На этот раз евангелист перечисляет всех троих. Иисус любил Марфу, её сестру и Лазаря. Имен…",
+          "anchor": "uteshenie-bez-deshevyh-otvetov",
+          "raw": "Ин. 11:1–3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "ioanna:11:1–44",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "11:1–44",
+      "kind": "verse-range",
+      "label": "Иоанна 11:1–44",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Пс. 12:1–6 и Пс. 87:1–19 по нумерации Синодального перевода. Ин. 11:1–44 , 1 Фес. 4:13–18 . Кальвин, толкование Ин. 11:28–38 , особенно стих 33. Августин,",
+          "anchor": null,
+          "raw": "Ин. 11:1–44",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "ioanna:11:23–27",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "11:23–27",
+      "kind": "verse-range",
+      "label": "Иоанна 11:23–27",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "ого может знать плачущий человек из того, что я пришёл ему рассказать! Иисус подводит Марфу к исповеданию веры в Него Самого. Тот, Кто стоит перед нею, и есть воскресение и жизнь (Ин. 11:23–27). А когда к Его ногам припадёт Мария, мы прочтём, что Он увидел её слёзы и слёзы пришедших с ней иудеев, восскорбел, спросил, где положили Лазаря, и Сам заплакал. М…",
+          "anchor": null,
+          "raw": "Ин. 11:23–27",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "ioanna:11:28–38",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "11:28–38",
+      "kind": "verse-range",
+      "label": "Иоанна 11:28–38",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Ин. 11:1–44 , 1 Фес. 4:13–18 . Кальвин, толкование Ин. 11:28–38 , особенно стих 33. Августин, «Исповедь», книга IX, глава 12, §§ 29–33 . Рассказ о смерти Моники передан в пересказе. Чего мы не знаем и что зн",
+          "anchor": null,
+          "raw": "Ин. 11:28–38",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "ioanna:11:33",
       "bookId": "ioanna",
       "testament": "NT",
@@ -37165,6 +37600,19 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-hrista/SerdceHristaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "встреч гадать, которая из сестёр верила крепче. Меня удивляет другое. Кто из всех стоявших у гроба знал вернее Иисуса, что будет через несколько минут? Кальвин в толковании Ин. 11:33 замечает, что Сын Божий разделил горе плачущих ещё до того, как подал им помощь. Эту последовательность стоит запомнить, когда мы пытаемся уговорить человека поскорее утешить…",
+          "anchor": null,
+          "raw": "Ин. 11:33",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -41377,6 +41825,81 @@
       ]
     },
     {
+      "id": "rimlyanam:5:1–11",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "5:1–11",
+      "kind": "verse-range",
+      "label": "Римлянам 5:1–11",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "1 Кор. 11:17–22, 27–32 и Евр. 12:3–13 . Терпение и надежда. Рим. 5:1–11 , Иак. 1:2–5 . Жан Кальвин, толкование Рим. 5:3–5 , о действии Духа, различии между испытанием и",
+          "anchor": "istochniki",
+          "raw": "Рим. 5:1–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:5:1–2",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "5:1–2",
+      "kind": "verse-range",
+      "label": "Римлянам 5:1–2",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "вел произнесёт слово «скорби», он успеет сказать о мире с Богом, об оправдании верою, о доступе к благодати, в которой мы стоим. И о надежде славы Божией, которой мы уже хвалимся (Рим. 5:1–2). Теперь проследи за каждым шагом дальше. От скорби происходит терпение, от терпения опытность, от опытности надежда (ст. 3–4). Но надежда только что была у нас в сам…",
+          "anchor": "ispytanie-ne-iskushenie",
+          "raw": "Рим. 5:1–2",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:5:3–5",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "5:3–5",
+      "kind": "verse-range",
+      "label": "Римлянам 5:3–5",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Рим. 5:1–11 , Иак. 1:2–5 . Жан Кальвин, толкование Рим. 5:3–5 , о действии Духа, различии между испытанием и опытностью, о любви Божией к нам. Язык плача. Пс. 12:1–6 и Пс. 87",
+          "anchor": null,
+          "raw": "Рим. 5:3–5",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "rimlyanam:5:5",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -42046,6 +42569,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "очники и сверка О сердце, руках и свободе. Синодальный перевод. Еф. 4:20–32 , Рим. 6:1–23 , Рим. 8:5–13, 22–25 , Гал. 5:13–26 . Прежняя жизнь работника и его старость — воображаемый пример по Еф. 4:28. Орудия и",
+          "anchor": "istochniki",
+          "raw": "Рим. 6:1–23",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/svoboda-vo-hriste/",
           "title": "Свобода во Христе: почему освобождённые ещё воюют",
           "context": "им. 3:8 о возражении против учения Павла. Основной отрывок начинается в Рим. 5:15–21 и охватывает Рим. 6:1–23 . О сыновстве и об ожидании искупления тела см. Рим. 8:12–17, 23 . Другие места Писания. Иез. 36:25–27 ,",
@@ -42319,8 +42855,8 @@
         {
           "url": "/articles/serdce-i-telo/",
           "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "рным приношением искупленного тела Тому, Кто купил его дорогою ценою. Источники и сверка Писание: Рим. 6:12–13, 19; 12:1; 13:12; 1 Кор. 6:19–20; 2 Кор. 10:4; Гал. 5:16–17; Мф. 4:4; Втор. 8:3; Быт. 1:31; 1 Пет. 2:11. Лексика (оригинал): σάρξ ( саркс ) в отрицательном богословском",
-          "anchor": "istochniki",
+          "context": "м человеке царя, область царствования и подданных. В смертном теле стремится царствовать грех. Он добивается послушания. В его распоряжение человек может отдать собственные члены (Рим. 6:12–13). Кого Павел зовёт к сопротивлению? Людей, о которых только что сказал, что они умерли со Христом и будут жить с Ним. Как же так? Если я умер для прежнего господина…",
+          "anchor": "chleny-oruzhie",
           "raw": "Рим. 6:12–13",
           "topics": [
             "Богословие",
@@ -42357,7 +42893,7 @@
         {
           "url": "/articles/serdce-i-telo/",
           "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "Автор-редактор: Фёдор Милованов 12 июля 2026 ⏱ 23 мин Богословие Рим 6:13 Можно удержать на языке колкое слово, встать из-за стола и так хлопнуть дверью, что все поймут, что именно ты хотел сказать. Мы уже видели, как сердце выдаёт себя",
+          "context": "Автор-редактор: Фёдор Милованов 12 июля 2026 ⏱ 19 мин Богословие Рим 6:13 У человека, который когда-то воровал, есть все основания поблагодарить Бога, если с тех пор, как он уверовал, из чужого дома он ни разу ничего не унёс. Однажды он открывает Послание к Ефесянам",
           "anchor": null,
           "raw": "Рим 6:13",
           "topics": [
@@ -42370,8 +42906,8 @@
         {
           "url": "/articles/serdce-i-telo/",
           "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "точнее, оружие Павел даёт этому сильнейший язык: «не предавайте членов ваших греху в орудия неправды, но представьте себя Богу... и члены ваши Богу в орудия праведности» (Рим. 6:13). Слово «члены» — μέλη ( меле ) — части тела; а «орудия» — ὅπλα ( хопла ) — в основе своей не нейтральные «инструменты», а оружие , боевое снаряжение: тем же с",
-          "anchor": "chleny-oruzhie",
+          "context": "ого дела щедрость за счёт обокраденного. Почему одни переводчики говорят об орудиях, а другие об оружии? В Синодальном переводе Рим. 6:13 стоит «орудия». Греческое слово ὅπλα допускает и военный образ. Прочти Рим. 13:12, где тем же словом Павел называет «оружия света». В пользу такого чтения шестой главы Генрих Мейер указывает на грех, который хочет царст",
+          "anchor": null,
           "raw": "Рим. 6:13",
           "topics": [
             "Богословие",
@@ -42383,7 +42919,20 @@
         {
           "url": "/articles/serdce-i-telo/",
           "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "е) — различение действует именно там, где плоть противопоставлена Духу; μέλη ( меле , Рим. 6:13) — «члены тела»; ὅπλα ( хопла , Рим. 6:13) — в основе «оружие, боевое снаряжение» (ср. Рим. 13:12; 2 Кор. 10:4); ναός ( наос , 1 Кор. 6:19) — «внутреннее святилище» (в отличие от ἱερόν , всего храмового комплекса);",
+          "context": "человека. Есть и возражение. В Рим. 13 сам человек облекается в оружие. Здесь я отдаю в распоряжение другого собственные члены. На эту разницу обращает внимание толкование Рим. 6:13 в английском комментарии для проповедников. Образ орудия в чьей-то руке вполне передаёт мысль о подчинении. А в стихах 16–19 Павел сам предлагает нам ещё одно сравнение и гово…",
+          "anchor": null,
+          "raw": "Рим. 6:13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "а и его старость — воображаемый пример по Еф. 4:28. Орудия и оружие. Сопоставьте греческий текст Рим. 6:13 и Рим. 13:12 , а также Синодальный перевод Рим. 13:11–14 . За военный образ приводит доводы Генрих Мейер в",
           "anchor": "istochniki",
           "raw": "Рим. 6:13",
           "topics": [
@@ -42396,7 +42945,7 @@
         {
           "url": "/articles/serdce-i-telo/",
           "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "σῶμα ( сома , тело как таковое, доброе и искупленное) — различение действует именно там, где плоть противопоставлена Духу; μέλη ( меле , Рим. 6:13) — «члены тела»; ὅπλα ( хопла , Рим. 6:13) — в основе «оружие, боевое снаряжение» (ср. Рим. 13:12; 2 Кор. 10:4); ναός ( наос , 1 Кор. 6:19) — «внутреннее святилище» (в",
+          "context": "Синодальный перевод Рим. 13:11–14 . За военный образ приводит доводы Генрих Мейер в толковании Рим. 6:13 . Другое прочтение см. в разделе Pulpit Commentary на странице комментариев к этому стиху . Тело для Господа.",
           "anchor": "istochniki",
           "raw": "Рим. 6:13",
           "topics": [
@@ -42409,7 +42958,7 @@
         {
           "url": "/articles/serdce-i-telo/",
           "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "ёдор Милованов 23 Богословие Рим 6:13 Серия «Тайны человеческого сердца» · Глава II · Сердце на войне",
+          "context": "ёдор Милованов 19 Богословие Рим 6:13",
           "anchor": "main-content",
           "raw": "Рим 6:13",
           "topics": [
@@ -45834,6 +46383,31 @@
       ]
     },
     {
+      "id": "rimlyanam:8:5–13",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "8:5–13",
+      "kind": "verse-range",
+      "label": "Римлянам 8:5–13",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "оде. Синодальный перевод. Еф. 4:20–32 , Рим. 6:1–23 , Рим. 8:5–13, 22–25 , Гал. 5:13–26 . Прежняя жизнь работника и его старость — воображаемый пример по Еф. 4:28. Орудия и оружие. Сопоставьте греческий текст",
+          "anchor": "istochniki",
+          "raw": "Рим. 8:5–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "rimlyanam:8:5–6",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -45924,6 +46498,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iduh/SerdceIDuhBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:8:5–9",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "8:5–9",
+      "kind": "verse-range",
+      "label": "Римлянам 8:5–9",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "Присутствие Духа Божия в человеке обнаруживается совсем в другом. Прочти, чем в стихе 7 выдают себя плотские помышления. Им враждебен Сам Бог, Его закону они покориться не желают (Рим. 8:5–9). Нередко эта вражда прекрасно уживается с самой строгой воздержанностью за столом. Среди дел плоти в Гал. 5:19–21 есть распри и зависть. Двое могут поссориться из-за…",
+          "anchor": "telo-ne-vrag",
+          "raw": "Рим. 8:5–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -46093,6 +46692,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iduh/SerdceIDuhBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:8:11",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "8:11",
+      "kind": "verse",
+      "label": "Римлянам 8:11",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "инания, для которого оба столько лет отказывали себе во всём. Вот и спрашивается, что уморил я в себе за эти годы, если от собственного подвига моя зависть так окрепла? А в Рим. 8:11 есть обещание, которого легко не заметить, если, торопясь добраться до наставления об умерщвлении греха, перескочишь через несколько строк. Дух Того, Кто воскресил Иисуса, жи…",
+          "anchor": "telo-ne-vrag",
+          "raw": "Рим. 8:11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -46718,6 +47342,31 @@
       ]
     },
     {
+      "id": "rimlyanam:8:18–39",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "8:18–39",
+      "kind": "verse-range",
+      "label": "Римлянам 8:18–39",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "споведь», книга IX, глава 12, §§ 29–33 . Рассказ о смерти Моники передан в пересказе. Чего мы не знаем и что знаем. Рим. 8:18–39 , 1 Кор. 15:20–26 . Вариант греческого текста и возможности перевода см. в текстологическом примечани",
+          "anchor": null,
+          "raw": "Рим. 8:18–39",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "rimlyanam:8:19–23",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -47097,7 +47746,7 @@
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "Провидение утешает, но им нельзя бить: Рим. 8:28 обещает не то, что всё происходящее само по себе хорошо, а что Бог соделывает всё вместе к доброму — и «доброе» здесь мерится не комфортом, а подобием Христу.",
+          "context": "р. 15:20–26 . Вариант греческого текста и возможности перевода см. в текстологическом примечании NET к Рим. 8:28 . Передано суждение редакторов этого издания. Провидение и наши поступки. Еккл. 7:13–14 , Быт. 50:15–21 ,",
           "anchor": null,
           "raw": "Рим. 8:28",
           "topics": [
@@ -47110,7 +47759,7 @@
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "р сострадания Первосвященника развёрнут в статье «Сердце Христа к немощным» ; здесь он лишь очерчен. Спорные и текстологические места (Рим. 8:28) показаны честно и не превращаются в уверенное суждение без оговорки.",
+          "context": "сшем Христе, ходатайствующем за нас одесную Бога (ст. 34). Вот куда попадает моя беспомощная молитва. Здесь ей и место. Что меняется, если в Рим. 8:28 прочитать «Бог»? В некоторых греческих рукописях, в том числе в папирусе 46, после глагола «содействует» прямо назван Бог. В других этих слов нет. В примечании к английскому переводу NET предпочтено более к",
           "anchor": null,
           "raw": "Рим. 8:28",
           "topics": [
@@ -47123,60 +47772,9 @@
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "лексиконам (BDAG, BDB) и общедоступным комментариям. Синодальный Пс. 12 соответствует евр./англ. Пс. 13 (сдвиг нумерации по Септуагинте). Экзегетическая честность (Рим. 8:28): стих читается «Бог соделывает всё вместе ко благу», а не «всё происходящее само по себе хорошо»; в части рукописей подлежащее «Бог» стоит явно (ср. 𝔓46, Ватиканский и Александрийск…",
-          "anchor": "istochniki",
-          "raw": "Рим. 8:28",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "и ждать Господа. Провидение: утешение, но не молоток «Знаем, что любящим Бога, призванным по Его изволению, всё содействует ко благу» (Рим. 8:28) — стих, которым чаще всего и утешают, и калечат. Утешают верно, когда читают точно; калечат, когда превращают в пластырь поверх незалеченной раны. Важно услышать, что именно обещано. Апостол не говорит, что всё…",
+          "context": ". Чего мы не знаем за два стиха до обещания Пожалуй, из всех слов, с которыми мне хочется прийти в дом скорбящего, я скорее всего выберу Рим. 8:28. Здесь есть то, чего я больше всего хочу для человека, потерявшего близкого. Знать, что даже это не выпало из рук Божиих. Но попробуй прочесть вслух сначала то, чего мы, по словам апостола, не знаем в стихе 26. А",
           "anchor": "providenie-ne-molotok",
           "raw": "Рим. 8:28",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "сё воля Божья» до того, как названа его боль, — не утешение, а удар доктриной. Сначала присутствие и правда о зле, потом — тайна провидения. Четвёртая — превратить Рим. 8:28 в пластырь. «Всё к лучшему» в устах, спешащих закрыть чужую боль, звучит как отмена самой боли. Стих обещает не то, что зло не зло, а что Бог сплетёт и его в узор, ведущий к Христу, —…",
-          "anchor": "tverdo-ne-dubinkoy",
-          "raw": "Рим. 8:28",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "rimlyanam:8:28–29",
-      "bookId": "rimlyanam",
-      "testament": "NT",
-      "key": "8:28–29",
-      "kind": "verse-range",
-      "label": "Римлянам 8:28–29",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "покину тебя». Источники и сверка Писание: Иов. 1–2; 38–41; 42:7; Иак. 1:2–4, 12–15; 2 Кор. 1:3–4; Рим. 8:28–29; Пс. 12; Ин. 9:1–3; Евр. 4:15–16; Еккл. 7:13. Лексика (оригинал): πειρασμός ( пейрасмос , Иак. 1:2, 12) — и «испытание», и «искушение» (смысл решает контекст);",
-          "anchor": "istochniki",
-          "raw": "Рим. 8:28–29",
           "topics": [
             "Богословие",
             "сердце"
@@ -47376,19 +47974,6 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iduh/SerdceIDuhBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "вещи не «содействуют» слепо.) И само «благо» тут же определено следующим стихом — не как комфорт и не как беспечальная жизнь, а как то, чтобы нам «быть подобными образу Сына Его» (Рим. 8:29). Из этого — двойной предохранитель. Во-первых, провидением нельзя бить. Доктрина о том, что Бог управляет всем, истинна и драгоценна; но применить её к страдающему пр…",
-          "anchor": "providenie-ne-molotok",
-          "raw": "Рим. 8:29",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -47657,6 +48242,19 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iduh/SerdceIDuhBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "мне понадобятся и плач восемьдесят седьмого псалма, и обещание, данное у гроба Лазаря, и тихая уверенность Павла, что даже смерть не отлучит нас от любви Божией во Христе Иисусе (Рим. 8:38–39). Когда после похорон все разойдутся, у человека впервые за много дней может выдаться свободный вечер. Именно тогда он так живо представит себе, как сейчас рассказал…",
+          "anchor": null,
+          "raw": "Рим. 8:38–39",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -48307,34 +48905,46 @@
       ]
     },
     {
-      "id": "rimlyanam:12:1",
+      "id": "rimlyanam:12:1–16",
       "bookId": "rimlyanam",
       "testament": "NT",
-      "key": "12:1",
-      "kind": "verse",
-      "label": "Римлянам 12:1",
+      "key": "12:1–16",
+      "kind": "verse-range",
+      "label": "Римлянам 12:1–16",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/serdce-i-telo/",
           "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "его храмового комплекса); ἀγοράζω ( агоразо , 1 Кор. 6:20) — «выкупить на торгу» (образ выкупа раба); θυσία ζῶσα ( тюсиа зоса , Рим. 12:1) — «живая жертва» (единственное такое выражение в Писании); λατρεία ( латрейа ) — «богослужебное служение, поклонение»; λογικός ( логикос ) — «разумное / духовное» (об",
-          "anchor": "istochniki",
-          "raw": "Рим. 12:1",
+          "context": "ведание, гл. 31, § 2 . Жертва, отдых и нужда ближнего. Рим. 12:1–16 , 3 Цар. 19:1–18 , Мк. 6:30–44 , Мк. 3:1–6 , Рим. 14:1–23",
+          "anchor": null,
+          "raw": "Рим. 12:1–16",
           "topics": [
             "Богословие",
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
           "sourceKind": "astro-source"
-        },
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:12:3–8",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "12:3–8",
+      "kind": "verse-range",
+      "label": "Римлянам 12:3–8",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
         {
           "url": "/articles/serdce-i-telo/",
           "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "к живая жертва: телесное — это поклонение Павел договаривает до предела: «представьте тела ваши в жертву живую, святую, благоугодную Богу, для разумного служения вашего» (Рим. 12:1). В самой фразе спрятан парадокс: жертва по определению умирала на жертвеннике, а здесь — «жертва живая» ( θυσία ζῶσα , тюсиа зоса ), единственное такое выражение во всём Писан…",
+          "context": "ой снова не будет ни минуты передышки, и старший сын, опять укладывающий младших. Об их согласии мне даже не пришло в голову спросить. Мне ведь предлагали послужить Богу. В Рим. 12:3–8 человеку предложено взглянуть на себя в составе целого тела. Дары розданы разным людям. У других есть то, чего у меня нет. Дальше найдётся место и для усердия, и для участи…",
           "anchor": "zhivaya-zhertva",
-          "raw": "Рим. 12:1",
+          "raw": "Рим. 12:3–8",
           "topics": [
             "Богословие",
             "сердце"
@@ -48551,6 +49161,19 @@
           "sourceKind": "mdx-source"
         },
         {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "ружия света». В пользу такого чтения шестой главы Генрих Мейер указывает на грех, который хочет царствовать и берёт на вооружение способности человека. Есть и возражение. В Рим. 13 сам человек облекается в оружие. Здесь я отдаю в распоряжение другого собственные члены. На эту разницу обращает внимание толкование Рим. 6:13 в английском комментарии для проп…",
+          "anchor": null,
+          "raw": "Рим. 13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
           "title": "Тексты Писания, которыми манипулируют",
           "context": "пециальное основание церковной иерархии нельзя. Пастырская власть в Новом Завете обосновывается другими текстами и имеет другие средства. И обратная ошибка возможна: из того, что Рим. 13 не является текстом о пасторах, не следует, что у пасторов вообще нет власти. 5. 1 Пет. 2:18 — слуги и суровые господа. Пётр наставляет людей в реально существующем социа…",
@@ -48757,6 +49380,31 @@
       ]
     },
     {
+      "id": "rimlyanam:13:11–14",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "13:11–14",
+      "kind": "verse-range",
+      "label": "Римлянам 13:11–14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "Рим. 6:13 и Рим. 13:12 , а также Синодальный перевод Рим. 13:11–14 . За военный образ приводит доводы Генрих Мейер в толковании Рим. 6:13 . Другое прочтение см. в разделе Pulpit Commentary на странице",
+          "anchor": "istochniki",
+          "raw": "Рим. 13:11–14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "rimlyanam:13:12",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -48769,8 +49417,8 @@
         {
           "url": "/articles/serdce-i-telo/",
           "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "а; а «орудия» — ὅπλα ( хопла ) — в основе своей не нейтральные «инструменты», а оружие , боевое снаряжение: тем же словом названы «оружия света» (Рим. 13:12) и «оружия воинствования нашего» (2 Кор. 10:4). Образ военный: члены тела — не безучастные инструменты, а оружие, которое каждый день служит одному из двух господ. (Русский и другие переводы законно в…",
-          "anchor": "chleny-oruzhie",
+          "context": "очему одни переводчики говорят об орудиях, а другие об оружии? В Синодальном переводе Рим. 6:13 стоит «орудия». Греческое слово ὅπλα допускает и военный образ. Прочти Рим. 13:12, где тем же словом Павел называет «оружия света». В пользу такого чтения шестой главы Генрих Мейер указывает на грех, который хочет царствовать и берёт на вооружение способности ч…",
+          "anchor": null,
           "raw": "Рим. 13:12",
           "topics": [
             "Богословие",
@@ -48782,7 +49430,7 @@
         {
           "url": "/articles/serdce-i-telo/",
           "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "поставлена Духу; μέλη ( меле , Рим. 6:13) — «члены тела»; ὅπλα ( хопла , Рим. 6:13) — в основе «оружие, боевое снаряжение» (ср. Рим. 13:12; 2 Кор. 10:4); ναός ( наос , 1 Кор. 6:19) — «внутреннее святилище» (в отличие от ἱερόν , всего храмового комплекса); ἀγοράζω ( агоразо , 1 Кор. 6:20)",
+          "context": "оружие. Сопоставьте греческий текст Рим. 6:13 и Рим. 13:12 , а также Синодальный перевод Рим. 13:11–14 . За военный образ приводит доводы Генрих Мейер в толковании Рим. 6:",
           "anchor": "istochniki",
           "raw": "Рим. 13:12",
           "topics": [
@@ -48888,6 +49536,106 @@
       ]
     },
     {
+      "id": "rimlyanam:14:1–23",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "14:1–23",
+      "kind": "verse-range",
+      "label": "Римлянам 14:1–23",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "3 Цар. 19:1–18 , Мк. 6:30–44 , Мк. 3:1–6 , Рим. 14:1–23 , Рим. 15:1–7 , 1 Кор. 11:17–22 . Разговор о двух братьях, ухаживающих за отцом, придуман для этой главы. Удовольствие",
+          "anchor": null,
+          "raw": "Рим. 14:1–23",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:14:1–3",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "14:1–3",
+      "kind": "verse-range",
+      "label": "Римлянам 14:1–3",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "т принять немощного и не унижать его. Ему же велит не осуждать едящего, которого Бог принял. Позже апостол скажет нам обоим, чтобы мы принимали друг друга, как Христос принял нас (Рим. 14:1–3, 15:1–7). А в Рим. 14:6 я с удивлением узнаю, что у нас за столом уже нашлось кое-что общее. Я благодарю Бога за пищу. Брат, который воздерживается, тоже благодарит…",
+          "anchor": "ne-hlebom-odnim",
+          "raw": "Рим. 14:1–3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:14:2",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "14:2",
+      "kind": "verse",
+      "label": "Римлянам 14:2",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "что может есть всё, другой ел овощи. У первого была особенно веская причина дорожить своей свободой. Он знал, что ничто само по себе не скверно, и в этом Павел был с ним согласен (Рим. 14:2, 14). И вот рядом с этим человеком садится брат, который пока не может есть того же со спокойной совестью. Мне, считающему себя сильным, Павел велит принять немощного…",
+          "anchor": "ne-hlebom-odnim",
+          "raw": "Рим. 14:2",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:14:6",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "14:6",
+      "kind": "verse",
+      "label": "Римлянам 14:6",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "нижать его. Ему же велит не осуждать едящего, которого Бог принял. Позже апостол скажет нам обоим, чтобы мы принимали друг друга, как Христос принял нас (Рим. 14:1–3, 15:1–7). А в Рим. 14:6 я с удивлением узнаю, что у нас за столом уже нашлось кое-что общее. Я благодарю Бога за пищу. Брат, который воздерживается, тоже благодарит Бога. Если бы я прислушалс…",
+          "anchor": "ne-hlebom-odnim",
+          "raw": "Рим. 14:6",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "rimlyanam:14:10",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -48909,6 +49657,31 @@
             "Нагорная проповедь"
           ],
           "sourceOwner": "src/components/nagornaya/chast-3/NagornayaChast3MainShell.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:15:1–7",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "15:1–7",
+      "kind": "verse-range",
+      "label": "Римлянам 15:1–7",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "Мк. 6:30–44 , Мк. 3:1–6 , Рим. 14:1–23 , Рим. 15:1–7 , 1 Кор. 11:17–22 . Разговор о двух братьях, ухаживающих за отцом, придуман для этой главы. Удовольствие и воздержание.",
+          "anchor": null,
+          "raw": "Рим. 15:1–7",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -49840,6 +50613,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "комментариев к этому стиху . Тело для Господа. Быт. 2:18–25 , 1 Кор. 6:9–20 , 1 Кор. 12:12–27 , 1 Кор. 15:35–54 . Жан Кальвин, о связи чело",
+          "anchor": "istochniki",
+          "raw": "1 Кор. 6:9–20",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya/",
           "title": "Взрослый ребёнок дома: правила, деньги, помощь и последствия",
           "context": "1 Тим. 5:4, 8 — реальные семейные обязанности и обеспечение зависимых. 2 Фес. 3:6–12 — ответственность способного человека и различение нежелания работать от неспособности. 1 Кор. 6:9–20; 1 Фес. 4:3–8; Евр. 13:4 — сексуальная святость не отменяется взрослым статусом. Еф. 4:25, 28; Кол. 3:9 — ложь и воровство. Притч. 6:1–5; 22:26–27 — предупреждение против…",
@@ -49926,6 +50712,69 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-dvoynaya-zhizn.mdx",
           "sourceKind": "mdx-source"
+        },
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "тем, что один из двух людей в нём бесследно исчезает. Есть моя потребность и нечто, способное её удовлетворить. Женщине отвели место кушанья. Посмотри, как движется мысль в 1 Кор. 6:12–20. Пища и желудок составляют понятную нам пару. Можно сколько угодно спорить, какую часть слов о пище Павел повторяет за самими коринфянами. Кавычками этого вопроса мы не…",
+          "anchor": "hram-kuplennyj",
+          "raw": "1 Кор. 6:12–20",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:6:13–14",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "6:13–14",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 6:13–14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "7 , 1 Кор. 15:35–54 . Жан Кальвин, о связи человека с Господом в 1 Кор. 6:13–14 . Иоанн Златоуст, беседа XVIII на Первое послание к Коринфянам , объяснение стиха 18. Второе Лондонское баптистское исповедание,",
+          "anchor": null,
+          "raw": "1 Кор. 6:13–14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:6:15–17",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "6:15–17",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 6:15–17",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "и мать и прилепляется к жене. Блудник хотел бы взять себе телесную близость, избавив себя от всякой верности той, к кому прилепился. И вот слово о плоти настигает его даже здесь (1 Кор. 6:15–17). Иоанн Златоуст в восемнадцатой беседе на это послание замечает, с какой настойчивостью Павел зовёт человека бежать от блуда (ст. 18). Бывают минуты, когда послуш…",
+          "anchor": null,
+          "raw": "1 Кор. 6:15–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -50066,82 +50915,6 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iduh/SerdceIDuhBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": ") — «члены тела»; ὅπλα ( хопла , Рим. 6:13) — в основе «оружие, боевое снаряжение» (ср. Рим. 13:12; 2 Кор. 10:4); ναός ( наос , 1 Кор. 6:19) — «внутреннее святилище» (в отличие от ἱερόν , всего храмового комплекса); ἀγοράζω ( агоразо , 1 Кор. 6:20) — «выкупить на торгу» (образ выкупа раба); θυσία ζῶσ",
-          "anchor": "istochniki",
-          "raw": "1 Кор. 6:19",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "1korinfyanam:6:19–20",
-      "bookId": "1korinfyanam",
-      "testament": "NT",
-      "key": "6:19–20",
-      "kind": "verse-range",
-      "label": "1 Коринфянам 6:19–20",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "знаете ли, что тела ваши суть храм живущего в вас Святого Духа, Которого имеете вы от Бога, и вы не свои? Ибо вы куплены дорогою ценою. Посему прославляйте Бога и в телах ваших» (1 Кор. 6:19–20). «Храм» здесь — ναός ( наос ) — не весь храмовый комплекс с дворами ( ἱερόν , хиерон ), а внутреннее святилище, святая святых, где обитает Сам Бог: тело верующего…",
-          "anchor": "hram-kuplennyj",
-          "raw": "1 Кор. 6:19–20",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "ела Тому, Кто купил его дорогою ценою. Источники и сверка Писание: Рим. 6:12–13, 19; 12:1; 13:12; 1 Кор. 6:19–20; 2 Кор. 10:4; Гал. 5:16–17; Мф. 4:4; Втор. 8:3; Быт. 1:31; 1 Пет. 2:11. Лексика (оригинал): σάρξ ( саркс ) в отрицательном богословском смысле (падшее начало против Духа",
-          "anchor": "istochniki",
-          "raw": "1 Кор. 6:19–20",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "1korinfyanam:6:20",
-      "bookId": "1korinfyanam",
-      "testament": "NT",
-      "key": "6:20",
-      "kind": "verse",
-      "label": "1 Коринфянам 6:20",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "ναός ( наос , 1 Кор. 6:19) — «внутреннее святилище» (в отличие от ἱερόν , всего храмового комплекса); ἀγοράζω ( агоразо , 1 Кор. 6:20) — «выкупить на торгу» (образ выкупа раба); θυσία ζῶσα ( тюсиа зоса , Рим. 12:1) — «живая жертва» (единственное такое выражение в Писании); λατρεία ( латрейа ) — «бого",
-          "anchor": "istochniki",
-          "raw": "1 Кор. 6:20",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -50554,6 +51327,56 @@
             "Никея"
           ],
           "sourceOwner": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionLie1.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:9:1–27",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "9:1–27",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 9:1–27",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "Кор. 11:17–22 . Разговор о двух братьях, ухаживающих за отцом, придуман для этой главы. Удовольствие и воздержание. 1 Кор. 9:1–27 . Ричард Бакстер, «Христианское руководство» , гл. IV, часть VII об угождении плоти, раздел II, пункты 4, 8, 12–13 и 17. Джон Оуэн,",
+          "anchor": null,
+          "raw": "1 Кор. 9:1–27",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:9:4–14",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "9:4–14",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 9:4–14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "словно добивается, чтобы коринфяне немедленно начали его содержать. Напоминает о воине, виноградаре, пастухе. Приводит заповедь из закона Моисеева. Ссылается на повеление Господа (1 Кор. 9:4–14). А затем сообщает, что сам этим правом не воспользовался. Он готов терпеть лишения, лишь бы не поставить преграды благовествованию. Будучи свободным от всех, Паве…",
+          "anchor": "tverdo-ne-dubinkoy",
+          "raw": "1 Кор. 9:4–14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -50997,6 +51820,45 @@
           ],
           "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
           "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "Мк. 3:1–6 , Рим. 14:1–23 , Рим. 15:1–7 , 1 Кор. 11:17–22 . Разговор о двух братьях, ухаживающих за отцом, придуман для этой главы. Удовольствие и воздержание. 1 Кор. 9:1–27 . Ричард Бакстер,",
+          "anchor": null,
+          "raw": "1 Кор. 11:17–22",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "прямо связывает его с Его любовью. Иногда Писание называет и конкретный грех. В Коринфе Павел связал болезни и смерти среди христиан с тем, как они приступали к Вечере Господней (1 Кор. 11:17–22, 27–32). Отнять у церкви это предостережение мы не вправе. Но кем и на каком основании установлена эта связь в Коринфе? Апостол назвал и проступок, и суд. Когда ж…",
+          "anchor": null,
+          "raw": "1 Кор. 11:17–22",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Иов. 6:1–14, 24–30 , Иов. 42:1–11 , Ин. 9:1–3 , 1 Кор. 11:17–22, 27–32 и Евр. 12:3–13 . Терпение и надежда. Рим. 5:1–11 , Иак. 1:2–5 .",
+          "anchor": "istochniki",
+          "raw": "1 Кор. 11:17–22",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -51026,6 +51888,56 @@
       ]
     },
     {
+      "id": "1korinfyanam:11:22",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "11:22",
+      "kind": "verse",
+      "label": "1 Коринфянам 11:22",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "ся голодным, другой напивался. Можно предположить, что кто-нибудь из сытых пил в меру. Этого ещё очень мало, чтобы он мог со спокойной совестью уйти домой. Прислушайся к вопросу в 1 Кор. 11:22. Кого они пристыдили? Неимущих. И вот человек, которому никогда не приходилось каяться в пьянстве, узнал о своём обеде то, чего ему не скажут никакие весы. У меня п…",
+          "anchor": null,
+          "raw": "1 Кор. 11:22",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:12:12–27",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "12:12–27",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 12:12–27",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "Тело для Господа. Быт. 2:18–25 , 1 Кор. 6:9–20 , 1 Кор. 12:12–27 , 1 Кор. 15:35–54 . Жан Кальвин, о связи человека с Господом в 1 Кор. 6:13–14 . Иоанн Златоуст,",
+          "anchor": "istochniki",
+          "raw": "1 Кор. 12:12–27",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1korinfyanam:12:13",
       "bookId": "1korinfyanam",
       "testament": "NT",
@@ -51046,6 +51958,31 @@
           ],
           "sourceOwner": "src/content/articles/duhi-v-temnice-noi-kreshchenie-pobeda.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:12:21–26",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "12:21–26",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 12:21–26",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "очет сказать ногам голова. Апостол останавливает обоих. Члены, которые кажутся нам слабейшими, особенно нужны. Бог устроил тело так, чтобы члены одинаково заботились друг о друге (1 Кор. 12:21–26). Обрати внимание, кому пришлось выслушать это наставление. Тому, кто уже взялся определять, без кого ему можно обойтись. Как часто, читая эту главу, я стараюсь…",
+          "anchor": "vyhod",
+          "raw": "1 Кор. 12:21–26",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -51613,6 +52550,31 @@
       ]
     },
     {
+      "id": "1korinfyanam:15:20–26",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "15:20–26",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 15:20–26",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "ерти Моники передан в пересказе. Чего мы не знаем и что знаем. Рим. 8:18–39 , 1 Кор. 15:20–26 . Вариант греческого текста и возможности перевода см. в текстологическом примечании NET к Рим. 8:28 . Передано суждение редакторов этого и",
+          "anchor": null,
+          "raw": "1 Кор. 15:20–26",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1korinfyanam:15:21–22",
       "bookId": "1korinfyanam",
       "testament": "NT",
@@ -51685,6 +52647,19 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "остигнут ли Его дети славы? Ни при одном из чтений мне не придётся искать в самой смерти какой-то скрытой благотворной силы. В другом письме Павел назовёт смерть последним врагом (1 Кор. 15:26). Дважды услышанные слова Бывает, что я знаю, о чём просить, и прошу совершенно определённо. Так просили Марфа и Мария. Болен их брат. Они знают, Кого позва",
+          "anchor": null,
+          "raw": "1 Кор. 15:26",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -51779,6 +52754,56 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:15:35–44",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "15:35–44",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 15:35–44",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "ь ещё не успел. В пятнадцатой главе того же послания наконец задан вопрос, с каким телом придут умершие. О том, что сеется в немощи, Павел говорит, что оно восстаёт в силе (1 Кор. 15:35–44). Даже там, где он называет воскресшее тело духовным, существительное остаётся на месте. А если нас озадачат его дальнейшие слова о том, что плоть и кровь не могут насл…",
+          "anchor": "vyhod",
+          "raw": "1 Кор. 15:35–44",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:15:35–54",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "15:35–54",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 15:35–54",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "Быт. 2:18–25 , 1 Кор. 6:9–20 , 1 Кор. 12:12–27 , 1 Кор. 15:35–54 . Жан Кальвин, о связи человека с Господом в 1 Кор. 6:13–14 . Иоанн Златоуст, беседа XV",
+          "anchor": null,
+          "raw": "1 Кор. 15:35–54",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -51940,6 +52965,31 @@
       ]
     },
     {
+      "id": "2korinfyanam:1:3–11",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "1:3–11",
+      "kind": "verse-range",
+      "label": "2 Коринфянам 1:3–11",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Источники и сверка Павел и Тит. Синодальный перевод. Сопоставьте 2 Кор. 1:3–11 , 2 Кор. 2:12–13 и 2 Кор. 7:5–16 . О молитве Павла об избавлении см. 2 Кор. 12:7–10 . Обстояте",
+          "anchor": "istochniki",
+          "raw": "2 Кор. 1:3–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "2korinfyanam:1:3–4",
       "bookId": "2korinfyanam",
       "testament": "NT",
@@ -51952,34 +53002,8 @@
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "«терпение, стойкое пребывание-под»; ἐπιθυμία ( эпитюмиа , Иак. 1:14) — «собственная похоть, желание»; παράκλησις ( параклесис , 2 Кор. 1:3–4) — «утешение, приход рядом» (корень «Параклет»); θλῖψις ( тлипсис ) — «скорбь, давление»; עַד־אָנָה ( ад-ана , Пс. 12:1) — «доколе», рефрен плача. Значения сверены пои",
-          "anchor": "istochniki",
-          "raw": "2 Кор. 1:3–4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "влю тебя и не покину тебя». Источники и сверка Писание: Иов. 1–2; 38–41; 42:7; Иак. 1:2–4, 12–15; 2 Кор. 1:3–4; Рим. 8:28–29; Пс. 12; Ин. 9:1–3; Евр. 4:15–16; Еккл. 7:13. Лексика (оригинал): πειρασμός ( пейрасмос , Иак. 1:2, 12) — и «испытание», и «искушение» (смысл решает контек",
-          "anchor": "istochniki",
-          "raw": "2 Кор. 1:3–4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "цом милосердия и Богом всякого утешения, утешающим нас во всякой скорби нашей, чтобы и мы могли утешать находящихся во всякой скорби тем утешением, которым Бог утешает нас самих» (2 Кор. 1:3–4). «Утешение» — παράκλησις ( параклесис ) — буквально «призывание к себе, приход рядом»: не отговорка издалека, а присутствие вплотную (тот же корень, что и «Утешите…",
-          "anchor": "uteshenie-bez-deshevyh-otvetov",
+          "context": "ешение пришло к нему от той самой церкви, которой он пишет. В первом же рассказе об избавлении от смерти он нашёл место и для молитвы этих братьев, и для их будущей благодарности (2 Кор. 1:3–4, 10–11). Может быть, человеку, к которому я собирался идти с наставлением, сейчас особенно нужна весть, которая есть у меня. Я обещал съездить к его сыну. Съездил л…",
+          "anchor": "vyhod",
           "raw": "2 Кор. 1:3–4",
           "topics": [
             "Богословие",
@@ -52036,6 +53060,45 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Автор-редактор: Фёдор Милованов 12 июля 2026 ⏱ 20 мин Богословие 2 Кор 1:8–11 В Троаде у Павла была открыта дверь для проповеди Евангелия. Зная его по другим письмам, можно представить, как он обрадовался такой возможности. Но Павел простился с людьми и ушёл в Македонию",
+          "anchor": null,
+          "raw": "2 Кор 1:8–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "ёдор Милованов 20 Богословие 2 Кор 1:8–11",
+          "anchor": "main-content",
+          "raw": "2 Кор 1:8–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "тигла Павла и его спутников в Асии. Какая именно опасность им угрожала, он здесь не уточняет. Зато он совершенно определённо говорит, о чём не хочет оставлять братьев в неведении (2 Кор. 1:8–11). О том, как им было тяжело. Я бы, пожалуй, рассказал в церкви, как Господь избавил меня от смерти. Ведь я и пришёл затем, чтобы все могли вместе со мной поблагода…",
+          "anchor": "stradanie-vskryvaet",
+          "raw": "2 Кор. 1:8–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -52460,6 +53523,44 @@
           ],
           "sourceOwner": "src/content/articles/kogda-chelovek-uhodit-ot-very.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "2korinfyanam:2:12–13",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "2:12–13",
+      "kind": "verse-range",
+      "label": "2 Коринфянам 2:12–13",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "ла была открыта дверь для проповеди Евангелия. Зная его по другим письмам, можно представить, как он обрадовался такой возможности. Но Павел простился с людьми и ушёл в Македонию (2 Кор. 2:12–13). Он искал в городе одного человека. Открыть дверь для благовествования мог Господь. Так и пишет Павел. А отчего же у самого благовестника не было покоя? Потому ч…",
+          "anchor": null,
+          "raw": "2 Кор. 2:12–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "очники и сверка Павел и Тит. Синодальный перевод. Сопоставьте 2 Кор. 1:3–11 , 2 Кор. 2:12–13 и 2 Кор. 7:5–16 . О молитве Павла об избавлении см. 2 Кор. 12:7–10 . Обстоятельства скорби в Асии апостол здесь не называет.",
+          "anchor": "istochniki",
+          "raw": "2 Кор. 2:12–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -53037,6 +54138,56 @@
       ]
     },
     {
+      "id": "2korinfyanam:7:5–16",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "7:5–16",
+      "kind": "verse-range",
+      "label": "2 Коринфянам 7:5–16",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "дальный перевод. Сопоставьте 2 Кор. 1:3–11 , 2 Кор. 2:12–13 и 2 Кор. 7:5–16 . О молитве Павла об избавлении см. 2 Кор. 12:7–10 . Обстоятельства скорби в Асии апостол здесь не называет. Спор о вине.",
+          "anchor": "istochniki",
+          "raw": "2 Кор. 7:5–16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "2korinfyanam:7:6",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "7:6",
+      "kind": "verse",
+      "label": "2 Коринфянам 7:6",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Извне нападения, внутри страхи. И затем, посреди рассказа о своих страхах, апостол вдруг начинает говорить о Боге. «Но Бог, утешающий смиренных, утешил нас прибытием Тита» (2 Кор. 7:6). Мне кажется, я мог бы остановиться здесь и сказать братьям в церкви, что иногда лучшее наше служение состоит в том, чтобы приехать. Но прочтём ещё один стих. Сам Тит приех…",
+          "anchor": "vyhod",
+          "raw": "2 Кор. 7:6",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "2korinfyanam:7:8",
       "bookId": "2korinfyanam",
       "testament": "NT",
@@ -53496,57 +54647,6 @@
       ]
     },
     {
-      "id": "2korinfyanam:10:4",
-      "bookId": "2korinfyanam",
-      "testament": "NT",
-      "key": "10:4",
-      "kind": "verse",
-      "label": "2 Коринфянам 10:4",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "хопла ) — в основе своей не нейтральные «инструменты», а оружие , боевое снаряжение: тем же словом названы «оружия света» (Рим. 13:12) и «оружия воинствования нашего» (2 Кор. 10:4). Образ военный: члены тела — не безучастные инструменты, а оружие, которое каждый день служит одному из двух господ. (Русский и другие переводы законно выбирают мягкое «орудия»…",
-          "anchor": "chleny-oruzhie",
-          "raw": "2 Кор. 10:4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "пил его дорогою ценою. Источники и сверка Писание: Рим. 6:12–13, 19; 12:1; 13:12; 1 Кор. 6:19–20; 2 Кор. 10:4; Гал. 5:16–17; Мф. 4:4; Втор. 8:3; Быт. 1:31; 1 Пет. 2:11. Лексика (оригинал): σάρξ ( саркс ) в отрицательном богословском смысле (падшее начало против Духа) ≠",
-          "anchor": "istochniki",
-          "raw": "2 Кор. 10:4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "уху; μέλη ( меле , Рим. 6:13) — «члены тела»; ὅπλα ( хопла , Рим. 6:13) — в основе «оружие, боевое снаряжение» (ср. Рим. 13:12; 2 Кор. 10:4); ναός ( наос , 1 Кор. 6:19) — «внутреннее святилище» (в отличие от ἱερόν , всего храмового комплекса); ἀγοράζω ( агоразо , 1 Кор. 6:20) — «выкупить",
-          "anchor": "istochniki",
-          "raw": "2 Кор. 10:4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "2korinfyanam:11",
       "bookId": "2korinfyanam",
       "testament": "NT",
@@ -53615,6 +54715,44 @@
           ],
           "sourceOwner": "src/content/articles/sem-tipov-razlichenie-uchiteley.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "2korinfyanam:12:7–10",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "12:7–10",
+      "kind": "verse-range",
+      "label": "2 Коринфянам 12:7–10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "ода об избавлении? Тот же самый человек. Мы узнали бы гораздо меньше о благодати, если бы Павел решил, что при таком полезном для смирения деле обращаться к Богу ему уже не с чем (2 Кор. 12:7–10). Иногда этот вопрос о покорности задаёт совсем другой человек. Работодатель задержал плату за несколько месяцев и советует верующему научиться довольству. Разгов…",
+          "anchor": null,
+          "raw": "2 Кор. 12:7–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "2 Кор. 2:12–13 и 2 Кор. 7:5–16 . О молитве Павла об избавлении см. 2 Кор. 12:7–10 . Обстоятельства скорби в Асии апостол здесь не называет. Спор о вине. Иов. 1:1–22 , Иов. 2:1–13 ,",
+          "anchor": "istochniki",
+          "raw": "2 Кор. 12:7–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -54482,31 +55620,21 @@
       ]
     },
     {
-      "id": "galatam:5:16–17",
+      "id": "galatam:5:13–26",
       "bookId": "galatam",
       "testament": "NT",
-      "key": "5:16–17",
+      "key": "5:13–26",
       "kind": "verse-range",
-      "label": "Галатам 5:16–17",
-      "canonicalText": "Я же говорю: поступайте по Духу и вы не будете совершать похоти плоти. Ибо плоть желает противного Духу, а Дух — противного плоти; они друг другу противятся, чтобы вы делали не то, что хотели бы.",
-      "canonicalSource": {
-        "translation": "Перевод еп. Кассиана (Безобразова)",
-        "source": "сверено по открытым публикациям перевода через веб-поиск, 2026-07",
-        "sourceUrl": null,
-        "rights": null,
-        "rightsState": "RIGHTS_UNKNOWN",
-        "publicationState": "BLOCKED",
-        "holds": [],
-        "completeness": "full",
-        "file": "data/bible/kassian/galatam.json"
-      },
+      "label": "Галатам 5:13–26",
+      "canonicalText": null,
+      "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/serdce-i-telo/",
           "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "ою ценою. Источники и сверка Писание: Рим. 6:12–13, 19; 12:1; 13:12; 1 Кор. 6:19–20; 2 Кор. 10:4; Гал. 5:16–17; Мф. 4:4; Втор. 8:3; Быт. 1:31; 1 Пет. 2:11. Лексика (оригинал): σάρξ ( саркс ) в отрицательном богословском смысле (падшее начало против Духа) ≠ σῶμα",
+          "context": "Еф. 4:20–32 , Рим. 6:1–23 , Рим. 8:5–13, 22–25 , Гал. 5:13–26 . Прежняя жизнь работника и его старость — воображаемый пример по Еф. 4:28. Орудия и оружие. Сопоставьте греческий текст Рим. 6:13",
           "anchor": "istochniki",
-          "raw": "Гал. 5:16–17",
+          "raw": "Гал. 5:13–26",
           "topics": [
             "Богословие",
             "сердце"
@@ -54784,6 +55912,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-hrista/SerdceHristaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "galatam:5:19–21",
+      "bookId": "galatam",
+      "testament": "NT",
+      "key": "5:19–21",
+      "kind": "verse-range",
+      "label": "Галатам 5:19–21",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "Им враждебен Сам Бог, Его закону они покориться не желают (Рим. 8:5–9). Нередко эта вражда прекрасно уживается с самой строгой воздержанностью за столом. Среди дел плоти в Гал. 5:19–21 есть распри и зависть. Двое могут поссориться из-за того, кому из них принадлежит честь начинания, для которого оба столько лет отказывали себе во всём. Вот и спрашивается,…",
+          "anchor": "telo-ne-vrag",
+          "raw": "Гал. 5:19–21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -56476,6 +57629,19 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya.mdx",
           "sourceKind": "mdx-source"
+        },
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "Источники и сверка О сердце, руках и свободе. Синодальный перевод. Еф. 4:20–32 , Рим. 6:1–23 , Рим. 8:5–13, 22–25 , Гал. 5:13–26 . Прежняя жизнь работника и его старость — воо",
+          "anchor": "istochniki",
+          "raw": "Еф. 4:20–32",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -56719,6 +57885,45 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "историю. Но как рано в этом стихе она у него кончается! «Кто крал, вперёд не кради, а лучше трудись, делая своими руками полезное, чтобы было из чего уделять нуждающемуся» (Еф. 4:28). Прочтём до последнего слова. На что теперь надеется человек, идя на работу? Ему хотелось бы, чтобы к концу недели в его руках осталось кое-что для другого. Когда-то ближний…",
+          "anchor": null,
+          "raw": "Еф. 4:28",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "перь он дожидается, когда вернётся хозяин, и спрашивает, что с этим остатком делать. Ему может стоить немалого труда разжать руку, в которой уже лежит такая нужная дома вещь. А из Еф. 4:28 он узнаёт ещё кое-что о свободе. Сколько раз, затевая работу, он прикидывал, чем удастся поживиться. Нынче он сам выбирает, чем послужить, и заранее думает о нужде сосе…",
+          "anchor": null,
+          "raw": "Еф. 4:28",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "Рим. 8:5–13, 22–25 , Гал. 5:13–26 . Прежняя жизнь работника и его старость — воображаемый пример по Еф. 4:28. Орудия и оружие. Сопоставьте греческий текст Рим. 6:13 и Рим. 13:12",
+          "anchor": "istochniki",
+          "raw": "Еф. 4:28",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
           "sourceKind": "astro-source"
         },
         {
@@ -59818,6 +61023,44 @@
             "Body of Divinity"
           ],
           "sourceOwner": "src/components/article-pilots/gill-spravochnik/GillSpravochnikSectionTimeline.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1fessalonikiytsam:4:13–18",
+      "bookId": "1fessalonikiytsam",
+      "testament": "NT",
+      "key": "4:13–18",
+      "kind": "verse-range",
+      "label": "1 Фессалоникийцам 4:13–18",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "при Его пришествии. Даже живые, которые встретят этот день, не опередят их. И дальше, дойдя до встречи с Господом, апостол произносит такое дорогое для разлучённых слово. Вместе (1 Фес. 4:13–18). Можно ли просить, чтобы Господь это убрал У человека, который верит в Божие провидение, есть ещё одно основание медлить с просьбой о помощи. Он боится помешать Б…",
+          "anchor": null,
+          "raw": "1 Фес. 4:13–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Пс. 87:1–19 по нумерации Синодального перевода. Ин. 11:1–44 , 1 Фес. 4:13–18 . Кальвин, толкование Ин. 11:28–38 , особенно стих 33. Августин, «Исповедь», книга",
+          "anchor": null,
+          "raw": "1 Фес. 4:13–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -65845,44 +67088,6 @@
           ],
           "sourceOwner": "src/components/article-pilots/serdce-hrista/SerdceHristaBody.astro",
           "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "доктрина, а Лицо. Христос — не только суверенный Управитель истории, но и «Первосвященник, могущий сострадать нам в немощах наших», Который Сам был «искушён во всём, кроме греха» (Евр. 4:15). Он не смотрит на страдающего с недосягаемой высоты, а прошёл через слёзы, оставленность и крест. Поэтому к Нему можно приступать «с дерзновением... чтобы получить ми…",
-          "anchor": "uteshenie-bez-deshevyh-otvetov",
-          "raw": "Евр. 4:15",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "evreyam:4:15–16",
-      "bookId": "evreyam",
-      "testament": "NT",
-      "key": "4:15–16",
-      "kind": "verse-range",
-      "label": "Евреям 4:15–16",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "Источники и сверка Писание: Иов. 1–2; 38–41; 42:7; Иак. 1:2–4, 12–15; 2 Кор. 1:3–4; Рим. 8:28–29; Пс. 12; Ин. 9:1–3; Евр. 4:15–16; Еккл. 7:13. Лексика (оригинал): πειρασμός ( пейрасмос , Иак. 1:2, 12) — и «испытание», и «искушение» (смысл решает контекст); ὑπομονή ( хюпомоне",
-          "anchor": "istochniki",
-          "raw": "Евр. 4:15–16",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
         }
       ]
     },
@@ -65896,19 +67101,6 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "емой высоты, а прошёл через слёзы, оставленность и крест. Поэтому к Нему можно приступать «с дерзновением... чтобы получить милость и обрести благодать для благовременной помощи» (Евр. 4:16). Об этом сострадающем сердце Христа к немощным — отдельный разговор в статье «Сердце Христа к немощным» ; здесь довольно сказать: изгиб в уделе лежит не в руке безраз…",
-          "anchor": null,
-          "raw": "Евр. 4:16",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        },
         {
           "url": "/articles/starye-dorozhki-serdca/",
           "title": "Старые дорожки сердца: привычка, «вторая натура», детство и стыд",
@@ -67670,6 +68862,31 @@
       ]
     },
     {
+      "id": "evreyam:12:3–13",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "12:3–13",
+      "kind": "verse-range",
+      "label": "Евреям 12:3–13",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "Иов. 42:1–11 , Ин. 9:1–3 , 1 Кор. 11:17–22, 27–32 и Евр. 12:3–13 . Терпение и надежда. Рим. 5:1–11 , Иак. 1:2–5 . Жан Кальвин,",
+          "anchor": "istochniki",
+          "raw": "Евр. 12:3–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "evreyam:12:5–11",
       "bookId": "evreyam",
       "testament": "NT",
@@ -67694,6 +68911,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/krajne/KrajneBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "evreyam:12:5–13",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "12:5–13",
+      "kind": "verse-range",
+      "label": "Евреям 12:5–13",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "йти к Богу. Теперь мне надо попросить его пойти к Богу за меня. Разве Отец не наказывает Своих детей? Это серьёзное возражение. Евр. 12:5–13 учит верующих принимать отеческое воспитание Господа и прямо связывает его с Его любовью. Иногда Писание называет и конкретный грех. В Коринфе Павел связал болезни и смерти среди христиан с тем, как они приступали к Веч",
+          "anchor": null,
+          "raw": "Евр. 12:5–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -68425,56 +69667,6 @@
       ]
     },
     {
-      "id": "iakova:1:2",
-      "bookId": "iakova",
-      "testament": "NT",
-      "key": "1:2",
-      "kind": "verse",
-      "label": "Иакова 1:2",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": ":2–4, 12–15; 2 Кор. 1:3–4; Рим. 8:28–29; Пс. 12; Ин. 9:1–3; Евр. 4:15–16; Еккл. 7:13. Лексика (оригинал): πειρασμός ( пейрасмос , Иак. 1:2, 12) — и «испытание», и «искушение» (смысл решает контекст); ὑπομονή ( хюпомоне , Иак. 1:3) — «терпение, стойкое пребывание-под»; ἐπιθυμία ( эпитюмиа , Иак. 1:14) — «с",
-          "anchor": "istochniki",
-          "raw": "Иак. 1:2",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "iakova:1:2–3",
-      "bookId": "iakova",
-      "testament": "NT",
-      "key": "1:2–3",
-      "kind": "verse-range",
-      "label": "Иакова 1:2–3",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "в делает тонкое, но спасительное различение. «С великою радостью принимайте, братия мои, когда впадаете в различные искушения, зная, что испытание вашей веры производит терпение» (Иак. 1:2–3). Слово, переведённое здесь как «искушение», — πειρασμός ( пейрасмос ) — по-гречески одно и то же и для «испытания», и для «искушения»: контекст решает, о чём речь. И…",
-          "anchor": "ispytanie-ne-iskushenie",
-          "raw": "Иак. 1:2–3",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "iakova:1:2–4",
       "bookId": "iakova",
       "testament": "NT",
@@ -68500,35 +69692,9 @@
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "Автор-редактор: Фёдор Милованов 12 июля 2026 ⏱ 28 мин Богословие Иак 1:2–4 Эта статья — о тьме, которая приходит снаружи : о потере, болезни, ударе, несправедливости. О тьме, которая поднимается изнутри без видимой причины — об унынии и меланхолии, —",
-          "anchor": null,
-          "raw": "Иак 1:2–4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "ам сказал: «не оставлю тебя и не покину тебя». Источники и сверка Писание: Иов. 1–2; 38–41; 42:7; Иак. 1:2–4, 12–15; 2 Кор. 1:3–4; Рим. 8:28–29; Пс. 12; Ин. 9:1–3; Евр. 4:15–16; Еккл. 7:13. Лексика (оригинал): πειρασμός ( пейрасмос , Иак. 1:2, 12) — и «испытание», и «искушение»",
-          "anchor": "istochniki",
+          "context": "ь идти к ней такой дорогой? Жан Кальвин в толковании этих стихов вспоминает, что Иаков рассуждает как будто в обратном порядке. У Иакова испытание веры производит терпение (Иак. 1:2–4). У Павла получается, что сначала человек терпит и лишь затем обретает опытность. Разница хорошо видна, если подумать о том, что мы называем испытанием вещи, и о том, что им…",
+          "anchor": "ispytanie-ne-iskushenie",
           "raw": "Иак. 1:2–4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "ёдор Милованов 28 Богословие Иак 1:2–4 Серия «Тайны человеческого сердца» · Глава II · Сердце на войне",
-          "anchor": "main-content",
-          "raw": "Иак 1:2–4",
           "topics": [
             "Богословие",
             "сердце"
@@ -68560,25 +69726,13 @@
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
           "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "iakova:1:3",
-      "bookId": "iakova",
-      "testament": "NT",
-      "key": "1:3",
-      "kind": "verse",
-      "label": "Иакова 1:3",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
+        },
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "л): πειρασμός ( пейрасмос , Иак. 1:2, 12) — и «испытание», и «искушение» (смысл решает контекст); ὑπομονή ( хюпомоне , Иак. 1:3) — «терпение, стойкое пребывание-под»; ἐπιθυμία ( эпитюмиа , Иак. 1:14) — «собственная похоть, желание»; παράκλησις ( параклесис , 2 Кор. 1:3–4) — «утешение, приход ря",
+          "context": "Евр. 12:3–13 . Терпение и надежда. Рим. 5:1–11 , Иак. 1:2–5 . Жан Кальвин, толкование Рим. 5:3–5 , о действии Духа, различии между испытанием и опытностью, о любви Божией к нам. Язы",
           "anchor": "istochniki",
-          "raw": "Иак. 1:3",
+          "raw": "Иак. 1:2–5",
           "topics": [
             "Богословие",
             "сердце"
@@ -68682,56 +69836,6 @@
       ]
     },
     {
-      "id": "iakova:1:13",
-      "bookId": "iakova",
-      "testament": "NT",
-      "key": "1:13",
-      "kind": "verse",
-      "label": "Иакова 1:13",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "ние — не искушение. Одна и та же тяжесть может быть Божьим испытанием, которое растит стойкость, и поводом, который плоть обращает в искушение ко греху; но искушает ко злу не Бог (Иак. 1:13). Плач — не отсутствие веры, а её форма под болью: он говорит Богу «я не пони",
-          "anchor": "summary-title-auto",
-          "raw": "Иак. 1:13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "iakova:1:13–14",
-      "bookId": "iakova",
-      "testament": "NT",
-      "key": "1:13–14",
-      "kind": "verse-range",
-      "label": "Иакова 1:13–14",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": ": «в искушении никто не говори: „Бог меня искушает“; потому что Бог не искушается злом и Сам не искушает никого. Но каждый искушается, увлекаясь и обольщаясь собственною похотью» (Иак. 1:13–14). «Похоть» — ἐπιθυμία ( эпитюмиа ) — собственное желание, которое, «зачав, рождает грех, а сделанный грех рождает смерть» (Иак. 1:15). Отсюда важный вывод для сердц…",
-          "anchor": "ispytanie-ne-iskushenie",
-          "raw": "Иак. 1:13–14",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "iakova:1:13–15",
       "bookId": "iakova",
       "testament": "NT",
@@ -68790,19 +69894,6 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "«искушение» (смысл решает контекст); ὑπομονή ( хюпомоне , Иак. 1:3) — «терпение, стойкое пребывание-под»; ἐπιθυμία ( эпитюмиа , Иак. 1:14) — «собственная похоть, желание»; παράκλησις ( параклесис , 2 Кор. 1:3–4) — «утешение, приход рядом» (корень «Параклет»); θλῖψις ( тлипсис ) — «скорбь, давление»;",
-          "anchor": "istochniki",
-          "raw": "Иак. 1:14",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
           "sourceKind": "astro-source"
         },
         {
@@ -68967,19 +70058,6 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iskushenie/SerdceIskushenieBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-pod-skorbyu/",
-          "title": "Сердце под скорбью: страдание, провидение и плач",
-          "context": "твенною похотью» (Иак. 1:13–14). «Похоть» — ἐπιθυμία ( эпитюмиа ) — собственное желание, которое, «зачав, рождает грех, а сделанный грех рождает смерть» (Иак. 1:15). Отсюда важный вывод для сердца под ударом: одна и та же внешняя тяжесть может стать двумя разными вещами. Как испытание от Бога она растит «терпение» — ὑπομονή ( хюпомоне ),",
-          "anchor": "ispytanie-ne-iskushenie",
-          "raw": "Иак. 1:15",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -70037,6 +71115,19 @@
           ],
           "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
           "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "ение и наши поступки. Еккл. 7:13–14 , Быт. 50:15–21 , Иак. 5:1–6 . Томас Бостон, «Изгиб в уделе» , первое положение о длительных последствиях беды и второе о желании избавиться от неё, дозволенных средствах и моли",
+          "anchor": null,
+          "raw": "Иак. 5:1–6",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -70061,6 +71152,19 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-sokrovishche/SerdceSokrovishcheBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "ерующему научиться довольству. Разговор о провидении здесь обойдётся работодателю на удивление дёшево. Писание уже сказало ему, что Бог слышит крик работников, чью плату удержали (Иак. 5:4). Долг остаётся долгом, даже если Господь научил обиженного многому за это время. Во Втором Лондонском баптистском исповедании наши братья поставили рядом две мысли, ко…",
+          "anchor": null,
+          "raw": "Иак. 5:4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -70697,31 +71801,6 @@
             "Чау"
           ],
           "sourceOwner": "src/components/article-pilots/hermenevtika/HermenevtikaBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "1petra:2:11",
-      "bookId": "1petra",
-      "testament": "NT",
-      "key": "2:11",
-      "kind": "verse",
-      "label": "1 Петра 2:11",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/serdce-i-telo/",
-          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
-          "context": "Источники и сверка Писание: Рим. 6:12–13, 19; 12:1; 13:12; 1 Кор. 6:19–20; 2 Кор. 10:4; Гал. 5:16–17; Мф. 4:4; Втор. 8:3; Быт. 1:31; 1 Пет. 2:11. Лексика (оригинал): σάρξ ( саркс ) в отрицательном богословском смысле (падшее начало против Духа) ≠ σῶμα ( сома , тело как таковое, доброе и",
-          "anchor": "istochniki",
-          "raw": "1 Пет. 2:11",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
           "sourceKind": "astro-source"
         }
       ]

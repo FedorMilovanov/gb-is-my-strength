@@ -194,6 +194,8 @@ for (const [id, dir, stem, slug, minutes] of [
   ['religioznoe', 'religioznoe', 'Religioznoe', 'religioznoe-serdce', 14],
   ['sokrovishche', 'serdce-sokrovishche', 'SerdceSokrovishche', 'serdce-i-sokrovishche', 16],
   ['strah', 'strah-bozhij', 'StrahBozhij', 'strah-bozhij-rabskij-ili-synovnij', 16],
+  ['telo', 'serdce-telo', 'SerdceTelo', 'serdce-i-telo', 19],
+  ['skorb', 'serdce-skorb', 'SerdceSkorb', 'serdce-pod-skorbyu', 20],
   ['iskushenie', 'serdce-iskushenie', 'SerdceIskushenie', 'serdce-i-iskushenie', 20],
   ['hranit', 'kak-hranit', 'KakHranit', 'kak-hranit-serdce', 18],
   ['odinochku', 'ne-v-odinochku', 'NeVOdinochku', 'serdce-ne-v-odinochku', 20],
@@ -275,10 +277,10 @@ for (const pageDef of bookSequence) {
 }
 if (monotonic) ok('book progress is strictly cumulative across every article');
 else bad('book progress is not strictly cumulative');
-if (doneMin === 668) ok('full heart-book reading total is exactly 668 minutes');
-else bad(`heart-book total drift: ${doneMin} minutes (expected 668)`);
+if (doneMin === 656) ok('full heart-book reading total is exactly 656 minutes');
+else bad(`heart-book total drift: ${doneMin} minutes (expected 656)`);
 const lastPage = bookSequence.at(-1);
-if (lastPage?.id === 'spravochnik' && doneMin - lastPage.minutes === 645 && doneMin === 668) ok('last page completes progress exactly at 668 minutes');
+if (lastPage?.id === 'spravochnik' && doneMin - lastPage.minutes === 633 && doneMin === 656) ok('last page completes progress exactly at 656 minutes');
 else bad(`last-page progress contract failed: ${JSON.stringify(lastPage)} / ${doneMin}`);
 
 // Route wrappers must use the same book owner, not the old six-page
