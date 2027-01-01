@@ -557,7 +557,7 @@ function overview(w, h) {
 function family(w, h, id, layer = null) {
   const mobile = w < 670,
     mid = w / 2,
-    y = h * (id === 'jacob' && mobile && h < 350 ? 0.366 : 0.435);
+    y = h * (id === 'jacob' && mobile && h < 350 ? (h < 285 ? 0.338 : 0.366) : 0.435);
   let s = svgOpen(w, h),
     faces = '';
   const d = Math.min(w * 0.21, h * 0.205, 130);
@@ -703,8 +703,13 @@ function family(w, h, id, layer = null) {
   const columns = Math.max(1, stems.length);
   const rows = Math.max(1, ...stems.map((group) => group.length));
   const slot = Math.min((w - 12) / columns, 196),
-    first = h * (splitFamily && mobile && h < 350 ? 0.595 : shortPortrait ? 0.62 : rows > 3 ? 0.665 : 0.69),
-    gap = Math.min(48, rows > 3 ? (h * 0.96 - first) / (rows - 1) : (h * 0.325) / rows);
+    // Fit the final half target inside the chart without stealing height
+    // from all four rows on a short portrait phone.
+    first = splitFamily && mobile && h < 350
+      ? Math.min(h * 0.595, Math.max(h * 0.565, h - 2 - 32.25 * (rows - 0.5)))
+      : h * (shortPortrait ? 0.62 : rows > 3 ? 0.665 : 0.69),
+    gap = Math.min(48, rows > 3 ? Math.min((h * 0.96 - first) / (rows - 1),
+      (h - first - 2) / (rows - 0.5)) : (h * 0.325) / rows);
   if (rows > 1) {
     const bus = y + d * 0.5 + (first - h * 0.02 - y - d * 0.5) * 0.32;
     s += line('M' + mid + ' ' + y + 'V' + bus, gold);
@@ -721,7 +726,7 @@ function family(w, h, id, layer = null) {
         while (col + span < columns && otherParent(id, stems[col + span][0]) === key) span++;
         if (span > 1 && !textMothers)
           s += line('M' + ax + ' ' + bus + 'h' + ((span - 1) * slot), tone);
-        const center = x + 4 + Math.floor((span - 1) / 2) * slot;
+        const center = x + (slot < 96 ? 0 : 4) + Math.floor((span - 1) / 2) * slot;
         const mother = textMothers && families.find((f) => group.every((child) => f.ids.includes(child.id)));
         const caption = mother ? mother.name + ' · ' + sources.passages[mother.keyVerse][0] :
           key === 'unknown'
@@ -730,7 +735,7 @@ function family(w, h, id, layer = null) {
         const yy = first - Math.min(25, (first - bus) * 0.57);
         const fsHead = Math.min(
           13,
-          (slot * 0.93) / (caption.length * 0.58),
+          (slot * 0.78) / (caption.length * 0.58),
           Math.max(9, (first - bus) * 0.4),
         );
         s +=

@@ -172,6 +172,69 @@ async function run(file) {
       }));
       return bad;
     }), []);
+
+    await size(390, 844);
+    await go('mode=3d');
+    await tap('.familyJump');
+    await tap('[data-family=jacob]');
+    await tap('.branchOutline .branchStart');
+    assert.equal(new URL(p.url()).searchParams.get('child'), 'reuben');
+    await tap('[data-advance="-1"]');
+    await tap('#lens [data-act=right]');
+    assert.equal(await p.locator('.branchThread polyline').count(), 2);
+    assert.deepEqual(await p.locator('.joint[data-person]:visible').evaluateAll(
+      (els) => els.map((el) => el.dataset.person).sort()), ['benjamin', 'jacob']);
+    const yaw = await p.evaluate(() => view.cam.yaw);
+    await tap('#modes [data-mode="2d"]');
+    assert.equal(await p.locator('#stage .kinStroke.kinPeer').getAttribute('data-kin-trace'), 'benjamin');
+    await tap('[data-act=branch-proof]');
+    const verse = await p.locator('dialog').innerText();
+    assert.match(verse, /Быт 35:24/);
+    assert.doesNotMatch(verse, /не указан стих/);
+    await tap('dialog [data-act=close]');
+    const sheet = await p.pdf({ preferCSSPageSize: true });
+    assert.equal(sheet.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length, 1);
+    await tap('#modes [data-mode="3d"]');
+    assert.equal(await p.evaluate(() => view.cam.yaw), yaw);
+    await tap('.branchWalk [data-person]');
+    assert.equal(await p.evaluate(() => [view.id, reader.hidden].join()), 'benjamin,false');
+    await p.goBack();
+    await tick();
+    assert.equal(await p.evaluate(() => view.child), 'benjamin');
+    await p.keyboard.press('Escape');
+    await tick();
+    assert.equal(await p.evaluate(() => view.child), null);
+    await go('person=jacob&layer=rachel&child=dan');
+    assert.equal(await p.locator('.branchWalk').count(), 0);
+    await go('person=jacob&layer=unknown&child=dan');
+    await tap('[data-act=branch-proof]');
+    assert.match(await p.locator('dialog').innerText(), /Валла/);
+    await tap('dialog [data-act=close]');
+    await go('person=jacob&child=benjamin');
+    for (const [w, h] of [[320, 568], [740, 360], [1366, 768]]) {
+      await size(w, h);
+      const failures = await p.evaluate(() => {
+        const bad = [];
+        for (const { id } of people) {
+          const steps = branchSteps(id);
+          if (steps.length < 2) continue;
+          move({ id, child: steps[0].id }, false);
+          for (const step of steps) {
+            const frame = stage.getBoundingClientRect();
+            const tip = stage.querySelector('g[data-person="' + step.id + '"]')?.getBoundingClientRect();
+            const trace = stage.querySelector('.kinStroke.kinPeer');
+            if (trace?.dataset.kinTrace !== step.id || view.child !== step.id || !tip ||
+                tip.bottom > frame.bottom + 3 || tip.top < frame.top - 2 ||
+                tip.left < -2 || tip.right > innerWidth + 2 ||
+                document.querySelector('.branchWalk').getBoundingClientRect().bottom > frame.top + 1)
+              bad.push([id, step.id, innerWidth]);
+            stepBranch(1);
+          }
+        }
+        return bad;
+      });
+      assert.deepEqual(failures, []);
+    }
     assert.deepEqual(errors, []);
     console.log(file, checks);
   } finally {

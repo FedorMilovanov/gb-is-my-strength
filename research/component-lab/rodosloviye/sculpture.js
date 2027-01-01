@@ -829,6 +829,11 @@ function grove(id, chapter, layer, portable) {
         // The child's twig can be grafted halfway up a shared limb. Record
         // actual spline indices so the light stops before the next sibling.
         joint.approach = new Map([[bearing, bearing.length - 1]]);
+        // The legible overlay follows exactly the same wood, including the
+        // partial lateral, even when another bough crosses it in projection.
+        joint.familyRun = [...bearing, ...(tiers ? spine.slice(1, spine.indexOf(origin) + 1) : []),
+          ...path.slice(1)];
+        joint.pending = !verified(e) || interpretation(e) || variantLink(e);
         if (tiers) {
           joint.arm = j % 2 ? 1 : -1;
           const graft = spine.indexOf(origin);
@@ -2940,7 +2945,7 @@ function renderer(el, model, w, h, dark, yScale, bare = false) {
     submitted = 0;
   function busy() {
     if (!pending || contextLost) return false;
-    if (performance.now() - submitted < 72 && gl.clientWaitSync(pending, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
+    if (performance.now() - submitted < 220 && gl.clientWaitSync(pending, 0, 0) === gl.TIMEOUT_EXPIRED) return true;
     gl.deleteSync(pending);
     pending = null;
     return false;
@@ -3464,7 +3469,7 @@ function sculpture(
         '<button data-guide="sons"><span>IV</span>Четыре матери</button><p>Наведите на имя, чтобы увидеть его ветвь.</p><button class="branches" data-space="1"><small>От Давида ко Христу</small><span class="copper">Матфей</span><span class="turquoise">Лука</span></button></div>',
     );
   }
-  const moreNames = id ? document.createElement('button') : null;
+  const moreNames = id && !view.child ? document.createElement('button') : null;
   if (moreNames) {
     moreNames.hidden = true;
     moreNames.dataset.act = 'hidden-names';
@@ -3864,7 +3869,8 @@ function sculpture(
       ox += (clamp(landing.x - origin.left, w * 0.2, w * 0.8) - at.x) * approach;
       oy += (clamp(landing.y - origin.top, h * 0.21, h * 0.72) - at.y) * approach;
     }
-    const focusTarget = hoverName || (approach && landing.name) || id || null;
+    const chosen = id && view.child;
+    const focusTarget = chosen || hoverName || (approach && landing.name) || id || null;
     const focusPt = focusTarget ? model.points.find((m) => m.name === focusTarget)?.p || null : null;
     const pathVec = new Float32Array(48);
     let pathCount = 0;
@@ -3896,7 +3902,7 @@ function sculpture(
       oy,
       project,
       focus: focusPt,
-      traceName: !temporal && !pathCount ? hoverName : null,
+      traceName: !temporal && !pathCount ? chosen || hoverName : null,
       pathVec,
       pathCount,
       amCount,
@@ -3905,6 +3911,16 @@ function sculpture(
     onScreen = [];
     let marks = onTree ? contextInk(project, routeIndex) : '',
       count = 0;
+    if (chosen) {
+      const joint = model.points.find((m) => m.name === chosen);
+      if (joint?.familyRun) {
+        const d = joint.familyRun.map(project).map(({ x, y }) => x.toFixed(1) + ',' + y.toFixed(1)).join(' ');
+        marks += `<g class="branchThread" fill="none" stroke-linecap="round" stroke-linejoin="round"
+          ${joint.pending ? 'stroke-dasharray="5 5"' : ''}>
+          <polyline points="${d}" stroke="#3b2411" stroke-width="4" opacity=".8"/>
+          <polyline points="${d}" stroke="#fff1a3" stroke-width="2"/></g>`;
+      }
+    }
     const studying = !id && !temporal && !c.chapter && c.z > 1.16;
     stage.classList.toggle('treeStudy', studying && reserved > 0);
     stage.classList.toggle('treeCrop', !pathIds && (c.z > 1.16 || Math.abs(c.y) > 8));
@@ -3927,7 +3943,7 @@ function sculpture(
             : c.z >= 1.35
               ? 46
               : 30;
-    const highlights = temporal
+    const highlights = chosen ? [id, chosen] : temporal
       ? amIds
       : counter
         ? steps.map((ids) => ids[Math.round(((c.position ?? 1) / 42) * (ids.length - 1))])
@@ -3979,6 +3995,7 @@ function sculpture(
       // A filtered-out name has no hit target, even under a visible label.
       if (temporal && !amIds.includes(item.name)) continue;
       // The rest of the tree is context while a pair is being read.
+      if (chosen && !highlights.includes(item.name)) continue;
       if (pathIds && !highlights.includes(item.name) && !ends.includes(item.name)) continue;
       const gk = Math.floor(item.x / PICK_CELL) + ',' + Math.floor(item.y / PICK_CELL);
       let b = pickGrid.get(gk);
@@ -4027,6 +4044,13 @@ function sculpture(
         el = nodes[i],
         p = joints[i],
         big = el.classList.contains('primary');
+      if (chosen) {
+        el.classList.toggle('branchTip', m.name === chosen);
+        if (!highlights.includes(m.name)) {
+          el.hidden = true;
+          continue;
+        }
+      }
       const endpoint = ends.includes(m.name) && !pathIds.includes(m.name);
       if (pathIds) {
         el.classList.toggle('routeEnd', endpoint);
@@ -4367,7 +4391,7 @@ function sculpture(
       });
   }
   function setHover(name) {
-    if (retired) return;
+    if (retired || view.child) return;
     if (hoverName === name) return;
     overlay.querySelector('.joint.tracing')?.classList.remove('tracing');
     hoverName = name || null;
@@ -4378,10 +4402,10 @@ function sculpture(
     }
     const i = sorted.findIndex((m) => m.name === hoverName);
     if (i >= 0) nodes[i].classList.add('tracing');
-    paintNow();
+    paint();
   }
   overlay.addEventListener('pointerover', (e) => {
-    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch' || fingers.size) return;
     const b = e.target.closest('.joint[data-person]');
     if (b) setHover(b.dataset.person);
   });
@@ -4410,7 +4434,7 @@ function sculpture(
       const u = clamp((time - begin) / 390, 0, 1);
       if (u >= 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return settle();
       approach = (1 - u) ** 3;
-      paintNow();
+      paint();
       flight = requestAnimationFrame(advance);
     };
     flight = requestAnimationFrame(advance);
@@ -4426,8 +4450,9 @@ function sculpture(
       return { name, x: rect.left + point.x, y: rect.top + point.y };
     },
     measureNames() {
+      const old = extents;
       measureNames();
-      paintNow();
+      if (extents.some(({ bw, bh }, i) => old[i].bw !== bw || old[i].bh !== bh)) paint();
     },
     pickLink,
     pickRoute,

@@ -96,6 +96,7 @@ function readState() {
     );
   return {
     id: person,
+    child: branchSteps(person, cam.layer).find((s) => s.id === q.get('child'))?.id || null,
     mode,
     ring,
     atlas,
@@ -137,6 +138,7 @@ function writeState(push = false) {
   ])
     set(k, null);
   set('person', view.id);
+  set('child', view.child);
   set(
     'mode',
     view.mode === '3d' ? '3d' : view.kings ? 'kings' : !view.id && !view.ring && !view.atlas ? '2d' : '',
@@ -187,7 +189,7 @@ function move(data, push = true) {
       ? { ...view.panel, place: 'split' }
       : same
         ? view.panel
-        : target && (data.familyOnly || (from && fullFamily))
+        : target && (data.familyOnly || (from && fullFamily && !view.child))
           ? { place: 'chart' }
           : null;
 
@@ -298,6 +300,8 @@ function move(data, push = true) {
     depth: view.depth + Number(push),
   };
   delete view.familyOnly;
+  if ((!same && !data.child) || (view.child && !branchSteps(view.id, view.cam.layer).some((t) => t.id === view.child)))
+    view.child = null;
   if (view.id || view.ring || view.mode === '3d') view.kings = view.atlas = false;
   if (view.atlas) view.kings = false;
   if (!view.kings) {
@@ -544,6 +548,7 @@ window.addEventListener('blur', stopPull);
 
 function setPanel(place, focusSwitch = false) {
   if (!view.id) return;
+  view.child = null;
   rememberPanel();
   view.panel = { ...view.panel, place };
   writeState();
@@ -806,8 +811,9 @@ function draw(changed = false, landing = null) {
   document.body.classList.toggle('kingsMode', showKings);
   document.body.classList.toggle('atlasMode', !space && !id && !ring && !!atlas);
   stage.setAttribute('aria-label', showKings ? 'Цари и пророки' : 'Родословное древо');
-  fullFamily = id && view.panel?.place === 'chart' ? id : null;
-  const expanded = !!id && view.panel?.place === 'read' && compactPanel.matches;
+  document.body.classList.toggle('branchStudy', !!view.child);
+  fullFamily = id && (view.child || view.panel?.place === 'chart') ? id : null;
+  const expanded = !!id && !view.child && view.panel?.place === 'read' && compactPanel.matches;
   $('main').classList.toggle('readerExpanded', expanded);
   document
     .querySelectorAll('#modes button')
@@ -824,9 +830,11 @@ function draw(changed = false, landing = null) {
   // Jacob's text-only group offers two chapter links instead of one.
   // Refresh only across that boundary, using the usual article scroll/details restoration.
   const textMothers = id === 'jacob' && view.cam.layer === 'unknown';
-  const changedSources = reader.hasAttribute('data-text-mothers') !== textMothers;
+  const changedSources = reader.hasAttribute('data-text-mothers') !== textMothers ||
+    (id && reader.dataset.layer !== (view.cam.layer || ''));
   if (readerKey && (changedSources || reader.dataset.name !== readerKey || (id && reader.dataset.mode !== mode))) {
     reader.toggleAttribute('data-text-mothers', textMothers);
+    reader.dataset.layer = view.cam.layer || '';
     reader.dataset.mode = mode;
     reader.innerHTML = id ? essay(id) : kingEssay(selectedKing);
     if (id) {
@@ -923,7 +931,8 @@ function draw(changed = false, landing = null) {
     );
     $('#field').classList.toggle('mapOpen', !!view.pathMap);
   }
-  if (id && !expanded) familyKey(id, view.cam);
+  if (view.child) drawBranch();
+  else if (id && !expanded) familyKey(id, view.cam);
   const w = stage.clientWidth,
     h = stage.clientHeight;
   // A zoomed portrait plate can clip both outer columns when the phone turns.
@@ -1188,6 +1197,7 @@ function draw(changed = false, landing = null) {
       '</div>' +
       extras;
     world = stage.firstElementChild;
+    if (view.child) markBranch();
     if (atlasOut) {
       const first = activePathIds?.[0] || atlasOut.tour[view.atlasTourIdx || 0]?.id;
       const target = view.atlasThread || activePathIds ? first : 'abram';
@@ -1206,8 +1216,9 @@ function draw(changed = false, landing = null) {
     }
   }
   if (changed) {
-    $('#status').textContent = passage ? document.title : head;
-    if (fullFamily) stage.focus(focusOptions);
+    if (!view.child) $('#status').textContent = passage ? document.title : head;
+    if (view.child) $('.branchWalk [data-person]').focus(focusOptions);
+    else if (fullFamily) stage.focus(focusOptions);
     else if (id || showKingReader) reader.querySelector('h2').focus(focusOptions);
     else if (passage) $('.passHead h1 button').focus(focusOptions);
     else stage.focus(focusOptions);
@@ -1484,6 +1495,77 @@ function centerBrother(node) {
       track.getBoundingClientRect().left +
       (node.offsetWidth - track.clientWidth) / 2;
 }
+
+function branchEntry(id) {
+  const count = branchSteps(id, id === view.id ? view.cam.layer : '').length;
+  if (count < 2) return '';
+  const text = id === 'jacob' ? 'Сыновья по одному' : 'Связи по одной';
+  return `<button class="branchStart" data-act="branch-start" data-owner="${id}">${icon('path', 17)} ${text} · ${count} ${icon('right', 16)}</button>`;
+}
+function branchSelection() {
+  const steps = branchSteps(view.id, view.cam.layer);
+  const pos = steps.findIndex((t) => t.id === view.child);
+  const { id, e } = steps[pos];
+  const family = view.id === 'jacob' && families.find((f) => f.ids.includes(id));
+  const role = label(e, view.id);
+  const parent = ['Отец', 'Мать'].includes(role) ? role + ' · ' + short(view.id) : short(view.id);
+  const context = family ? parent + '   /   Мать · ' + family.name : parent;
+  const ref = family ? sources.passages[family.keyVerse][0] : edgeRef(e);
+  return { steps, pos, id, e, family, context, ref, relation: label(e, id) };
+}
+function drawBranch() {
+  const { steps, pos, id, e, context, ref, relation } = branchSelection();
+  const arrow = (n) => {
+    const next = steps[(pos + steps.length + n) % steps.length];
+    const hint = n < 0 ? 'Назад' : 'Вперёд';
+    return `<button data-advance="${n}" aria-label="${hint} · ${title(next.id)}" ${steps.length === 1 ? 'disabled' : ''}>
+      ${icon(n < 0 ? 'prev' : 'next', 20)}</button>`;
+  };
+  $('#mast').innerHTML = `<div class="branchWalk">
+    <div><button data-act="branch-end">${icon('back', 16)} Семья</button>
+    <button data-act="branch-proof" aria-haspopup="dialog">${icon('book', 15)}
+    ${ref ? escapeHTML(ref) + ' · ' : ''}${status(e)}</button></div>
+    <nav aria-label="Связи по одной">${arrow(-1)}
+      <h1><button data-person="${id}" aria-label="Открыть карточку · ${title(id)}">
+      <small>${context}</small>
+      <span>${short(id)} ${icon('right', 16)}</span>
+      <small>${relation} · ${pos + 1} из ${steps.length}</small></button></h1>
+      ${arrow(1)}</nav></div>`;
+  document.title = sceneCaption() + ' · Родословие';
+  $('#status').textContent = context + '. ' + relation + ' · ' + short(id) + '. ' +
+    (pos + 1) + ' из ' + steps.length + '. ' + status(e);
+}
+function markBranch(root = stage) {
+  for (const el of root.querySelectorAll('[data-person],[data-kin-trace]')) {
+    const name = el.dataset.person || el.dataset.kinTrace;
+    el.classList.toggle('kinPeer', name === view.id || name === view.child);
+  }
+}
+function stepBranch(n) {
+  const { steps, pos } = branchSelection();
+  view.child = steps[(pos + n + steps.length) % steps.length].id;
+  writeState();
+  drawBranch();
+  if (scene) scene.paint();
+  else markBranch();
+  const control = $('header [data-act="print"]');
+  if (control) {
+    control.title = 'Печать семьи · ' + sceneCaption();
+    control.setAttribute('aria-label', control.title);
+  }
+  $('.branchWalk [data-advance="' + n + '"]').focus(focusOptions);
+}
+function branchProof() {
+  const { id, e, family, relation } = branchSelection();
+  // A chapter on the bookshelf and a reviewed edge have different provenance.
+  const note = family ? scripture(family.keyVerse) +
+    '<p>Мать · ' + family.name + (family.key ? '' : '. Здесь она названа по стиху. Отдельной записи в дереве пока нет') + '.</p>' : '';
+  modalOpen(short(view.id) + ' → ' + short(id),
+    '<p>' + relation + ' · ' + status(e) + '</p>' + note +
+    (family && !edgeRef(e)
+      ? '<p class="recordNote">В Быт 35 сыновья Иакова перечислены по матерям. Ссылка приведена для чтения. Сама связь ещё ожидает редакторской сверки.</p>'
+      : proof(e, !family)), 'info');
+}
 function familyLinks(id, links) {
   const family = links.filter(({ e }) => !conflict(e));
   const parents = family.filter(({ e }) => e.kind !== 'spouse' && e.to === id);
@@ -1511,6 +1593,7 @@ function familyLinks(id, links) {
           : 'Следующие в родословии';
   return `<nav class="familyLinks" aria-label="Близкие связи · ${short(id)}">
   ${pair(parents)}${brothers(id)}${pair(partners)}
+  ${branchEntry(id)}
   ${next.length > 2 ? `<details><summary>${heading} · ${next.length}${birthOrder ? ' по порядку рождения' : ''}</summary>${pair(next)}</details>` : pair(next)}
   <small class="kinKey">${family.some(({ e }) => !verified(e)) ? 'Пунктир — на сверке · ' : ''}Удерживайте имя ${view.mode === '3d' ? 'на дереве' : 'на схеме'}, чтобы увидеть связь</small>
   </nav>`;
@@ -2020,7 +2103,7 @@ function renderBranch(id) {
       .join('');
   dialog.querySelector('.branchOutline').innerHTML =
     `<button class="branchOpen" data-person="${id}"><b>${short(id)}</b><span>Вся семья ${icon('right', 15)}</span></button>
-   <div class="branchPairs">${links(relatives)}${fold ? '' : links(children)}</div>
+   ${branchEntry(id)}<div class="branchPairs">${links(relatives)}${fold ? '' : links(children)}</div>
    ${fold ? `<details><summary>Сыновья · ${children.length} по порядку рождения</summary><div class="branchPairs">${links(children)}</div></details>` : ''}
    <p>Выберите имя, чтобы увидеть связь на древе.${list.some(({ e }) => !verified(e)) ? ' Пунктиром отмечены связи, ожидающие сверки.' : ''}</p>`;
   dialog.scrollTop = 0;
@@ -2054,7 +2137,7 @@ function chooseLayer() {
   modalOpen(
     jacob ? 'Сыновья Иакова' : 'Дети по второму родителю',
     '<p>Выберите ветвь. Она останется открытой и в 2D, и в 3D.</p>' +
-      options +
+      (view.child ? '' : branchEntry(view.id)) + options +
       '<button class="action" data-layer="">Показать всех ' + icon('branch') + '</button>' +
       (groups.has('unknown')
         ? '<p class="recordNote">' + (jacob
@@ -2279,6 +2362,7 @@ function printSheet(one = false) {
 }
 function sceneCaption() {
   const { id, cam } = view;
+  if (view.child) return book[id].name.ru + ' → ' + book[view.child].name.ru;
   if (id) return book[id].name.ru + (cam.layer ? ' · ' + layerName(cam.layer, id) : '');
   if (cam.chapter) return 'Матфей и Лука · от Давида до Христа';
   if (Number.isInteger(cam.am)) return 'Современники · ' + cam.am + ' AM';
@@ -2287,6 +2371,10 @@ function sceneCaption() {
 }
 function sceneNotes() {
   const { id, cam } = view;
+  if (view.child) {
+    const { e, context, ref, relation } = branchSelection();
+    return [context, [relation, status(e), ref].filter(Boolean).join(' · ')];
+  }
   if (id === 'jacob' && cam.layer === 'unknown')
     return ['Валла — Дан и Неффалим (Быт 35:25). Зелфа — Гад и Асир (Быт 35:26).'];
   if (id) return ['Подписи с пунктиром обозначают связи на сверке или толкование.'];
@@ -2414,18 +2502,23 @@ addEventListener('beforeprint', () => {
     return;
   }
   const { id, ring } = view;
+  if (view.child) $('#paper').className = 'branchPrint';
   $('#paper').innerHTML =
     '<h1>' +
     (id ? escapeHTML(sceneCaption()) : ring ? 'Двенадцать сыновей Иакова' : 'От Адама до Христа') +
     '</h1><div id="printgraph">' +
-    (id ? family(1020, 490, id, view.cam.layer) : ring ? fan(1020, 490) : overview(1020, 490)) +
+    (id ? family(1020, view.child ? 394 : 490, id, view.cam.layer) : ring ? fan(1020, 490) : overview(1020, 490)) +
     '</div>' +
     '<p>' +
     (id
       ? escapeHTML(book[id].ref) + ' · Пунктир — ожидает сверки или толкование. Штрих с точкой — брак.'
       : 'Цифра между именами показывает число промежуточных имён. Евангельские перечни отражают порядок текста. Пунктир — связь с оговоркой или в ожидании сверки.') +
     '</p>' +
-    (id
+    (view.child
+      ? '<section><p><strong>' + sceneNotes().map(escapeHTML).join(' · ') + '</strong></p>' +
+        (branchSelection().family ? scripture(branchSelection().family.keyVerse) : '') +
+        '<p>' + escapeHTML(reading(view.child)) + '</p></section>'
+      : id
       ? '<section><h2>' +
         title(id) +
         '</h2><p>' +
@@ -2450,6 +2543,7 @@ addEventListener('beforeprint', () => {
           .join('') +
         '</section>'
       : '');
+  if (view.child) markBranch($('#printgraph'));
 });
 addEventListener('afterprint', () => {
   allPrint = false;
@@ -2634,7 +2728,7 @@ function exportCurrentPNG() {
     const box = el.getBoundingClientRect();
     const id = el.dataset.person;
     if (!box.width || !box.height || getComputedStyle(el).visibility === 'hidden') {
-      if (view.id) missing.push(book[id].name.ru);
+      if (view.id && (!view.child || id === view.id || id === view.child)) missing.push(book[id].name.ru);
       continue;
     }
     const x = box.left - rect.left, y = box.top - rect.top;
@@ -2731,6 +2825,10 @@ function savePNG(out, filename) {
 function action(a) {
   const c = view.cam;
   switch (a) {
+    case 'branch-end':
+      return move({ child: null, cam: c }, false);
+    case 'branch-proof':
+      return branchProof();
     case 'hidden-names': {
       const hidden = [...stage.querySelectorAll('.joint[hidden][data-person]')];
       const choices = hidden.map(({ dataset: { person } }) => {
@@ -2922,6 +3020,13 @@ document.addEventListener('click', (ev) => {
   }
   if (!el) return;
   const d = el.dataset;
+  if (d.act === 'branch-start' && known(d.owner)) {
+    const layer = d.owner === view.id ? view.cam.layer : '';
+    const first = branchSteps(d.owner, layer)[0];
+    if (first) move({ id: d.owner, child: first.id, cam: { ...originalCam(), layer, bare: view.cam.bare } });
+    return;
+  }
+  if (d.advance && view.child) return stepBranch(Number(d.advance));
   if (d.word) return openWord(d.word);
   if (d.segment !== undefined) {
     const r = pathReading();
@@ -2960,7 +3065,7 @@ document.addEventListener('click', (ev) => {
     });
     return;
   }
-  if (d.layer !== undefined) return move({ cam: { ...originalCam(), layer: d.layer } }, false);
+  if (d.layer !== undefined) return move({ child: null, cam: { ...originalCam(), layer: d.layer } }, false);
   if (d.jumpX !== undefined && d.jumpY !== undefined) {
     jumpToAtlasPoint(+d.jumpX, +d.jumpY, 1.07);
     return;
@@ -3173,6 +3278,13 @@ document.addEventListener('keydown', (e) => {
     search();
     return;
   }
+  if (!page && !dialog.open && view.child) {
+    if (e.key === 'Escape') return action('branch-end');
+    if (e.target.closest('.branchWalk') && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      return stepBranch(e.key === 'ArrowLeft' ? -1 : 1);
+    }
+  }
   if (e.key === 'Escape' && !dialog.open && $('#kinPreview')) {
     scene?.setHover(null);
     showKinPreview(null);
@@ -3321,6 +3433,7 @@ function kinEdge(name) {
   return view.id && name && index.get(view.id)?.find((step) => step.id === name && !conflict(step.e))?.e;
 }
 function showKinPreview(name, pointY) {
+  if (view.child && name) return;
   const prior = $('#kinPreview');
   const e = kinEdge(name);
   if (!e && !prior) return;

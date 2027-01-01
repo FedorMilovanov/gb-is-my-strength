@@ -340,3 +340,14 @@ function layersFor(parent) {
 }
 const layerName = (k, parent) => k !== 'unknown' ? title(k)
   : parent === 'jacob' ? 'Валла и Зелфа' : 'Нет записи';
+
+
+// Walk only the outgoing records in the visible family. A list entry can
+// span generations. Keep its original role, even alongside direct children.
+function branchSteps(parent, layer) {
+  if (!parent) return [];
+  const steps = index.get(parent).filter((t) => t.e.from === parent && t.e.kind === 'parent' &&
+    !interpretation(t.e) && !conflict(t.e) && (!layer || otherParent(parent, t) === layer));
+  if (parent === 'jacob') steps.sort((a, b) => sons.indexOf(a.id) - sons.indexOf(b.id));
+  return steps;
+}
