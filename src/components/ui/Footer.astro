@@ -5,8 +5,57 @@ interface Props {
   note?: string;
 }
 const { note } = Astro.props;
+const domain = SITE.url.replace('https://', '');
 ---
 <footer class="astro-footer">
-  <a href="/">{SITE.url.replace('https://', '')}</a>
-  {note && <><span>·</span><span>{note}</span></>}
+  <a href="/" aria-label={`${domain} — на главную`}>
+    <svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9" />
+    </svg>
+    {domain}
+  </a>
+  {note && <span class="astro-footer__note">{note}</span>}
 </footer>
+
+<style>
+  /* Updates and Genesis keep the shell's dark canvas around the main content
+     even in light mode. Only Favorites changes the shell itself. */
+  .astro-footer {
+    --footer-link: #e6d6bc;
+    --footer-note: #b7b9bf;
+    --footer-line: #34383e;
+    width: min(960px, calc(100% - 32px));
+    padding-block: 14px;
+    color: var(--footer-note);
+    border-top: 1px solid var(--footer-line);
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    text-align: center;
+    font: 400 14px/1.5 "Source Sans 3", system-ui, sans-serif;
+  }
+  :global(body.page-izbrannoe) .astro-footer {
+    --footer-link: var(--h-ink);
+    --footer-line: var(--h-border);
+  }
+  .astro-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 8px;
+    min-height: 44px;
+    border-radius: 8px;
+    color: var(--footer-link);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .astro-footer a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .astro-footer a:hover { text-decoration: underline; text-underline-offset: .23em; }
+  .astro-footer__note { text-wrap: balance; overflow-wrap: anywhere; }
+  @media (min-width: 480px) {
+    .astro-footer__note { border-inline-start: 1px solid var(--footer-line); padding-inline-start: 20px; }
+  }
+  @media (max-width: 479px) {
+    .astro-footer { flex-direction: column; }
+  }
+</style>
