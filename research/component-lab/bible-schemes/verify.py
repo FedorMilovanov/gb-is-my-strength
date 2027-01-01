@@ -508,6 +508,134 @@ with sync_playwright() as pw:
         page.click('#chart0 .extremes [data-ties]:nth-child(2)')
         assert page.input_value('#chart0 .chosen select')==str(expected)
     print('Chapter distribution, percentages, all 1189 results, 24 layouts, aliases and tied extrema tested',flush=True)
+    # Rebuild the inverse map from the original ranges without calling the app's index.
+    page.evaluate("history.replaceState(null,'','#library?view=verses');qa.render()")
+    mapping=page.evaluate("""()=>{
+      const $=s=>document.querySelector(s),data=JSON.parse($('#source').textContent),byChapter=new Map();
+      for(const p of qa.sheets){
+        const witnesses=data.witnesses[p.slug]||[];
+        for(const [id,ch,label] of [...p.refs,...witnesses.flatMap(w=>w.links)]){
+          const book=data.books[id-1],key=book.code+'.'+ch;
+          if(!byChapter.has(key))byChapter.set(key,Array.from({length:book.chapters[ch-1]},()=>new Map()));
+          for(const piece of label.split(':')[1].split(',')){
+            const [a,b=a]=piece.split('–').map(Number);
+            for(let v=a;v<=b;v++){
+              const ref=book.short+' '+ch+':'+v;
+              let direct=witnesses.some(w=>w.verse[2]===ref);
+              if(p.slug==='gospels')direct=data.sequences.some(s=>s.occurrences.some(o=>o.ref===ref));
+              if(p.slug==='churches')direct=p.spots.some(([,,,r])=>ch===r.ch&&
+                 (r.quotes.some(([n])=>n===v)||(v>=r.promiseStart&&v<=r.last)));
+              byChapter.get(key)[v-1].set(p.slug,direct);
+            }
+          }
+        }
+      }
+      const jump=$('#guide-jump'),slider=$('#guide-slider');
+      if(jump.options.length!==byChapter.size+1)throw Error('wrong chapter list');
+      let total=0,links=0,quotes=0,slots=0,extras=0;
+      const drawings=new Set();
+      for(const [key,rows] of byChapter){
+        const [code,ch]=key.split('.'),book=data.books.find(b=>b.code===code);
+        jump.value=key;jump.dispatchEvent(new Event('change'));
+        if($('#guide-book').value!==code||$('#guide-ch').value!==ch||+slider.max!==rows.length)throw Error(key);
+        const bars=[...document.querySelectorAll('#guide-bars i')],top=Math.max(...rows.map(r=>r.size));
+        for(const [i,row] of rows.entries()){
+          const ref=book.short+' '+ch+':'+(i+1),direct=[...row.values()].filter(Boolean).length;
+          slots++;links+=row.size;quotes+=direct;if(row.size)total++;
+          if(+bars[i].dataset.count!==row.size||+bars[i].dataset.direct!==direct||
+             Math.abs(parseFloat(bars[i].style.getPropertyValue('--height'))-100*row.size/top)>0.001)throw Error('bar '+ref);
+          slider.value=i+1;slider.dispatchEvent(new Event('input'));
+          if($('#guide-quote').textContent!==qa.chapterText(book,+ch)[i]||$('#guide-ref').textContent!==ref||
+             !bars[i].classList.contains('current'))throw Error('verse '+ref);
+          const targets=[...document.querySelectorAll('.source-link')];
+          if(targets.length!==row.size||new Set(targets.map(a=>a.dataset.sheet)).size!==row.size)throw Error('count '+ref);
+          for(const a of targets){
+            const slug=a.dataset.sheet,params=new URL(a.href).hash.split('?'),args=new URLSearchParams(params[1]);
+            if(!row.has(slug)||params[0]!=='#'+slug||args.get('q')!==ref||args.get('view')!=='verses')throw Error('link '+ref);
+            const quoted=a.querySelector('.source-meta').textContent.startsWith('Цитата');
+            if(quoted!==row.get(slug))throw Error('key '+ref+' '+slug);
+            drawings.add(slug);
+            const pick=+args.get('pick');
+            if(slug==='churches'&&+ch!==1){
+              const letter=qa.sheets.find(p=>p.slug===slug).spots[pick-1][3];
+              if(letter.ch!==+ch||i+1<letter.first||i+1>letter.last)throw Error('church '+ref);
+            }else if(slug!=='gospels'&&quoted&&data.witnesses[slug]?.[pick-1]?.verse[2]!==ref)throw Error('target '+ref);
+          }
+          for(const a of document.querySelectorAll('.alternative')){
+            const [slug,q]=a.hash.slice(1).split('?'),args=new URLSearchParams(q);
+            const spot=data.witnesses[slug][+args.get('pick')-1];
+            if(args.get('q')!==ref||!spot.links.some(([id,no,label])=>{
+              const [start,end=start]=label.split(':')[1].split('–').map(Number);
+              return data.books[id-1].code===code&&no===+ch&&i+1>=start&&i+1<=end;
+            }))throw Error('alternative '+ref);
+            extras++;
+          }
+        }
+      }
+      return {total,slots,links,quotes,extras,chapters:byChapter.size,drawings:drawings.size};
+    }""")
+    print('Independent concordance of drawings',mapping,flush=True)
+    assert mapping['chapters']==46 and mapping['total']==617 and mapping['drawings']==27 and mapping['extras']>0
+    assert page.evaluate("""()=>{
+      const original=window.print;
+      let calls=0;
+      try{
+        window.print=()=>calls++;
+        for(const p of qa.sheets){
+          history.replaceState(null,'','#'+p.slug);qa.render();
+          document.querySelector('#print').click();
+        }
+      }finally{window.print=original}
+      return calls;
+    }""")==27
+    page.evaluate("history.replaceState(null,'','#library?view=verses');qa.render()")
+    page.set_viewport_size(dict(width=1366,height=940))
+    for sample in ['Мф 1:6','Быт 10:7','Лк 3:30','Мк 8:19','Откр 2:17']:
+        page.click('[data-sample="'+sample+'"]')
+        assert page.text_content('#guide-ref')==sample
+    page.click('[data-sample="Мф 1:6"]')
+    page.focus('#guide-slider')
+    page.keyboard.press('ArrowLeft')
+    assert page.input_value('#guide-v')=='5'
+    page.keyboard.press('End')
+    assert page.input_value('#guide-v')=='25'
+    page.keyboard.press('Home')
+    page.keyboard.press('Enter')
+    assert page.locator('.emphasis[data-v="1"]').count()==1
+    page.keyboard.press('Escape')
+    page.wait_for_selector('dialog',state='hidden')
+    for num in (2,7,13,22,25,1):
+        width=page.locator('#guide-slider').bounding_box()['width']
+        page.locator('#guide-slider').click(position={'x':width*(num-.5)/25,'y':35})
+        assert page.input_value('#guide-v')==str(num),(num,page.input_value('#guide-v'))
+    guide_widths=[320,345,360,361,375,390,412,440,470,471,520,560,630,631,700,750,751,800,860,900,901,970,1024,1050,1280,1920]
+    for code,ch,v in [('MAT',1,6),('PSA',118,176),('1CH',3,5),('GEN',48,14),('JHN',3,16),('REV',2,17)]:
+        page.select_option('#guide-book',code)
+        page.select_option('#guide-ch',str(ch))
+        page.select_option('#guide-v',str(v))
+        for width in guide_widths:
+            page.set_viewport_size(dict(width=width,height=930))
+            bad=page.evaluate("""()=>{
+              const $=s=>document.querySelector(s),ctx=document.createElement('canvas').getContext('2d');
+              const all=[...document.querySelectorAll('.guide-tools,.plot-title,.plot-foot,.source-link,.guide-line,.guide-actions,.guide-body,.guide-examples,.other-spots')];
+              const bad=all.filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.className);
+              if(document.documentElement.scrollWidth>innerWidth+1)bad.push('page');
+              for(const el of document.querySelectorAll('.guide-tools select')){
+                const style=getComputedStyle(el);
+                ctx.font=style.fontSize+' '+style.fontFamily;
+                if(ctx.measureText(el.selectedOptions[0].textContent).width+parseFloat(style.paddingLeft)+18>el.clientWidth)bad.push(el.id);
+              }
+              const bars=$('#guide-bars').getBoundingClientRect();
+              if(!$('.plot-zone.no-citations'))for(const label of document.querySelectorAll('#guide-levels span')){
+                const r=document.createRange();r.selectNodeContents(label);
+                if(r.getBoundingClientRect().right>bars.left)bad.push('y axis');
+              }
+              const link=$('#back-catalog').getBoundingClientRect(),h=$('h1').getBoundingClientRect();
+              if(link.bottom>h.top&&link.top<h.bottom&&link.left<h.right&&link.right>h.left)bad.push('heading');
+              return bad;
+            }""")
+            if bad:problems.append(('guide',code,width,bad))
+    print('Guide navigation, 26 layouts and 27 print triggers tested',flush=True)
     browser.close()
     browser=launch()
     # Use the deliverable (no test hooks) for a touch flow, including browser history.
@@ -1067,6 +1195,88 @@ with sync_playwright() as pw:
             }""")
             if bad:problems.append(('pair layout',a[:4],width,bad))
     print('11 comparisons with independent verse sets, 26 widths, overlapping phrases, touch, keyboard and chapter return tested',flush=True)
+    # Use real section navigation and the raw delivered HTML for restoration checks.
+    touch.set_viewport_size(dict(width=390,height=844))
+    touch.goto(file.as_uri()+'#library')
+    touch.wait_for_selector('#verse-link')
+    def find_tiles(text):
+        touch.fill('.toolbar input',text)
+        return touch.locator('.tile').evaluate_all('xs=>xs.map(el=>el.dataset.sheet)')
+    assert find_tiles('Семь церквей')==['churches']
+    assert find_tiles('Иона')==['jonah']
+    assert len(find_tiles('генеалогия'))==20
+    noah=find_tiles('Ной')
+    assert {'noah','lifetimes','nations'}.issubset(noah) and not {'moses','david','rebecca'}.intersection(noah)
+    assert len(find_tiles('Мф 1:6'))==4
+    touch.press('.toolbar input','Enter')
+    assert touch.evaluate('document.activeElement.matches(".tile")')
+    find_tiles('Пергам')
+    touch.press('.toolbar input','Enter')
+    assert touch.inner_text('.selected-heading strong')=='Пергам'
+    tap('[data-return]')
+    tap('[data-layout=list]')
+    tap('#verse-link')
+    assert touch.inner_text('#guide-ref')=='Откр 2:13'
+    touch.select_option('#guide-v','17')
+    tap('[data-sheet=churches]')
+    assert touch.inner_text('.selected-heading strong')=='Пергам'
+    tap('#compare-sources')
+    tap('#swap')
+    tap('.return-link')
+    tap('[data-return]')
+    assert touch.inner_text('#guide-ref')=='Откр 2:17'
+    tap('#back-catalog')
+    assert touch.input_value('.toolbar input')=='Пергам' and touch.locator('.grid.list').count()==1
+    tap('#clear')
+    find_tiles('Быт 48:14')
+    tap('#verse-link')
+    assert touch.locator('.source-link').count()==1 and touch.locator('.alternative').count()==1
+    tap('.source-link')
+    assert touch.inner_text('.lit strong')=='Правая рука'
+    tap('[data-return]')
+    tap('.alternative')
+    assert touch.get_attribute('[data-choice="1"]','aria-pressed')=='true'
+    touch.go_back()
+    touch.wait_for_selector('#guide-ref')
+    tap('[data-sample="Лк 3:30"]')
+    tap('[data-sheet=gospels]')
+    assert touch.get_attribute('.name-pane:last-child .name-source button','aria-label').startswith('Лк 3:30')
+    tap('[data-return]')
+    assert touch.inner_text('#guide-ref')=='Лк 3:30'
+    tap('#guide-stats')
+    tap('#length-link')
+    tap('#comparison-link')
+    tap('.return-link')
+    assert touch.inner_text('#guide-ref')=='Лк 3:30'
+    tap('[data-sample="Мф 1:6"]')
+    touch.locator('#guide-slider').tap(position=dict(x=touch.locator('#guide-slider').bounding_box()['width']*4.5/25,y=30))
+    assert touch.input_value('#guide-v')=='5'
+    touch.reload()
+    assert touch.inner_text('#guide-ref')=='Мф 1:5'
+    touch.select_option('#guide-jump','PSA.118')
+    touch.select_option('#guide-v','176')
+    assert touch.is_disabled('[data-advance="1"]')
+    tap('#guide-open')
+    assert touch.locator('.emphasis[data-v="176"]').count()==1
+    touch.go_back()
+    touch.wait_for_selector('dialog',state='hidden')
+    assert touch.input_value('#guide-v')=='176'
+    tap('#back-catalog')
+    find_tiles('Ин 3:16')
+    touch.press('.toolbar input','Enter')
+    assert touch.locator('.emphasis[data-v="16"]').is_visible()
+    tap('#close')
+    touch.wait_for_selector('dialog',state='hidden')
+    tap('#verse-link')
+    assert touch.inner_text('#guide-ref')=='Ин 3:16' and not touch.locator('.source-link').count()
+    tap('.guide-missing button:first-of-type')
+    assert touch.inner_text('#guide-ref')=='Мф 1:6'
+    tap('#lookup')
+    touch.fill('#find','Мф 1:6')
+    tap('.hit')
+    tap('.to-sheets')
+    assert touch.inner_text('#guide-ref')=='Мф 1:6'
+    print('Name search, shared witnesses, all guide return paths, church evidence, touch and reload tested',flush=True)
     browser.close()
     print('All verse positions and touch paths tested',flush=True)
     print('geometry:',problems,'errors:',errors,flush=True)

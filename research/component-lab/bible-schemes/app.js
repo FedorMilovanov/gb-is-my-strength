@@ -21,7 +21,29 @@ const catalog=[...featured,...sheets.filter(q=>!featured.includes(q))];
 const supporting=p=>(source.witnesses[p.slug]||[]).flatMap(w=>w.links);
 const allRefs=p=>p.refs.concat(supporting(p));
 const hint=p=>allRefs(p).map(a=>a[2]).join(' · ');
-const index=new Map(sheets.map(p=>[p,simplify([p.section,p.title,p.deck,p.caption,p.slug==='gospels'?source.sequences.flatMap(s=>s.occurrences.flatMap(o=>[o.name,o.sourceForm])).join(' '):'',p.spots.map(([n,d])=>n+' '+d).join(' '),hint(p),p.render(false)[1].replace(/<[^>]*>/g,' '),...allRefs(p).map(r=>books[r[0]-1].name)].join(' '))]));
+// Keep author names distinct from incidental word endings and index common Russian forms.
+const keywordFamilies=[
+ 'ной ноя ною ноем ное','иона ионы иону ионе ионой','церковь церкви церквей церквам церквях церковью',
+ 'скиния скинии скинию скинией','родословие родословия родословных родословную генеалогия генеалогии',
+ 'семь семи 7','израиль израиля израилю израилем','моисей моисея моисею моисеем','иаков иакова иакову иаковом',
+ 'мать матери матерей','руфь руфи руфью','псалом псалмы псалмов псалтирь',
+ 'авраам аврааму авраама авраамом','мария марии марию марией','адам адама адаму адамом','сын сыновья сына сыновей'
+];
+const families=new Map(keywordFamilies.flatMap(s=>s.split(' ').map(key=>[key,s.split(' ')[0]])));
+const catalogWord=key=>families.get(key)||key;
+const index=new Map(sheets.map(p=>{
+ const names=p.slug==='gospels'?source.sequences.flatMap(s=>s.occurrences.flatMap(o=>[o.name,o.sourceForm])).join(' '):'';
+ const keywords=[p.section,p.title,p.deck,p.caption,names,p.spots.map(([n,d])=>n+' '+d).join(' '),
+   hint(p),p.render(false)[1].replace(/<[^>]*>/g,' '),...allRefs(p).map(r=>books[r[0]-1].name),
+   ...tags(p).map(i=>labels[i]),p.slug==='churches'?'семь церквей апокалипсис':''];
+ return [p,new Set(simplify(keywords.join(' ')).split(' ').map(catalogWord))];
+}));
+function hasKeyword(words,key){
+ if(words.has(catalogWord(key)))return true;
+ if(families.has(key)||/^\d+$/.test(key))return false;
+ for(const t of words)if(t.startsWith(key))return true;
+ return false;
+}
 const getBook=code=>books.find(b=>b.code===code);
 const pad=i=>String(i).padStart(2,'0');
 function word(n,a,b,c){return n%100>=11&&n%100<=14?c:n%10===1?a:n%10>1&&n%10<5?b:c}
@@ -43,8 +65,8 @@ function replace(name,data){
 }
 let active=null,highlight=-1,filter=0,search='',sourceBook='',view='';
 const topics=['','numbers','family','gospels','structure'];
-const criteria=()=>({topic:topics[filter],q:search,in:sourceBook,view});
-const routed=p=>anchor(p.slug,criteria());
+const criteria=()=>view==='verses'?{view,q:search,back:catalogReturn()}:{topic:topics[filter],q:search,in:sourceBook,view};
+const routed=p=>matchedSheet(p,criteria());
 const distinct=list=>[...new Set(list)];
 const cited=books.filter((b,i)=>catalog.some(p=>allRefs(p).some(r=>r[0]===i+1)));
 const verseNumbers=ref=>ref.split(':')[1].split(',').flatMap(chunk=>{
@@ -69,7 +91,7 @@ function matches(){
    const sources=citations.get(p);
    if(sourceBook&&!sources.some(r=>r.code===sourceBook))return false;
    if(ref)return cites(p,ref);
-   return !q||parts.every(k=>index.get(p).includes(k))||sources.some(r=>r.names.includes(q));
+   return !q||parts.every(k=>hasKeyword(index.get(p),k))||sources.some(r=>r.names.includes(q));
  });
 }
 function diagram(p,m=false,thumbnail=false){
@@ -93,21 +115,25 @@ function specificSpot(p,ref){
  return candidates.length===1?candidates[0]:null;
 }
 function matchedSheet(p,options){
- const pick=p.slug==='gospels'&&nameMatches(options.q).length?null:specificSpot(p,parseReference(options.q));
+ const ref=parseReference(options.q),key=simplify(options.q);
+ const named=p.spots.findIndex(([title])=>key&&simplify(title)===key);
+ const pick=p.slug==='gospels'&&nameMatches(options.q).length?null:
+   options.view==='verses'&&ref?.a?guideBranches(p,ref.book,ref.ch,ref.a)[0]?.pick:
+   named>=0?named+1:specificSpot(p,ref);
  return anchor(p.slug,{...options,pick});
 }
 function tile(p,filtered=false){
  const summary=distinct(allRefs(p).map(([,,ref])=>ref.split(':')[0]));
  const key=summary.join(' · ');
  return '<a class="tile" data-sheet="'+p.slug+'" href="'+e(filtered?matchedSheet(p,criteria()):'#'+p.slug)+'"><figure><svg class="cover" viewBox="0 0 360 164" aria-hidden="true">'+p.cover()+'</svg></figure>'+
-   '<div class="tile-copy"><div class="tag">'+e(p.section)+'</div><h3>'+e(p.title)+'</h3><p>'+e(p.deck)+'</p><span class="byline">'+e(key)+'</span></div></a>';
+   '<div class="tile-copy"><div class="tag">'+e(p.section)+'<svg viewBox="0 0 24 24" class="button-icon" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></div><h3>'+e(p.title)+'</h3><p>'+e(p.deck)+'</p><span class="byline">'+e(key)+'</span></div></a>';
 }
 function metrics() {
  return '<div class="metrics">'+[[books.length,'книг'],[books.flatMap(b=>b.chapters).length,'глав'],[sum(books.flatMap(b=>b.chapters)),'стихов'],[sheets.length,'схем']].map(([n,s],i)=>'<a href="'+(i===3?'#library':i===2?'#home?n=15585':i===1?'#books?panel=lengths':'#books')+'"><b class="num">'+fmt(n)+'</b>'+s+'</a>').join('')+'</div>';
 }
 function front(){
  main.innerHTML='<div class="front"><div class="kicker">Синодальный перевод</div><h1>Библия <span>в схемах и числах</span></h1><p class="lead">Проследите родство, сопоставьте два рассказа или посмотрите, как устроена каждая книга.</p><div class="center"><a class="cta" href="#library">Выбрать схему  →</a><a class="textlink" href="#books">Сравнить книги</a></div></div>'+metrics()+
- '<div class="row section-head"><h2>С чего начать</h2><a class="textlink" href="#library">Все схемы →</a></div><div class="feature">'+featured.slice(0,3).map(p=>tile(p)).join('')+'</div>'+
+ '<div class="row section-head"><h2>С чего начать</h2><div class="home-routes"><a class="textlink" href="#library?view=verses">Схемы по стихам →</a><a class="textlink" href="#library">Все схемы →</a></div></div><div class="feature">'+featured.slice(0,3).map(p=>tile(p)).join('')+'</div>'+
  '<section id="sequence"></section>'+
  '<a class="word-portal" href="'+anchor('words',{q:'свят',double:1})+'"><div><div class="kicker">Слова в Писании</div><h2>Трижды «Свят» в одном стихе</h2><p>Слово «свят» встречается 36 раз в 30 стихах. Найдите стихи, где оно звучит несколько раз.</p><span class="textlink">Посмотреть по книгам →</span></div><blockquote><span>«Свят, Свят, Свят</span> Господь Саваоф!<br>вся земля полна славы Его!»<cite>Исаия 6:3</cite></blockquote></a>'+
 
@@ -130,7 +156,9 @@ function libraryReading(ref){
  panel.querySelector('button').onclick=()=>readPassage(citation,!!a);
 }
 function library(){
- main.innerHTML='<div class="intro"><div class="kicker">Библия в схемах и числах</div><h1>Схемы и диаграммы</h1></div><div class="toolbar"><input autocomplete="off" type="search" maxlength="120" aria-label="Поиск по схемам" placeholder="Иосиф, скиния или Быт 48:14" value="'+e(search)+'"><select id="book-filter" aria-label="Книга в источниках"><option value="">Все книги</option>'+cited.map(b=>'<option value="'+b.code+'">'+e(b.name)+'</option>').join('')+'</select><button class="btn" id="clear">Сбросить</button></div><div class="filters">'+labels.map((n,i)=>'<button data-tag="'+i+'">'+n+'</button>').join('')+'</div><section id="catalog-passage" aria-label="По ссылке" hidden></section><div class="row sortline"><p role="status" class="result"></p><div class="view"><button data-layout="">Галерея</button><button data-layout="list">Список</button></div></div><div class="grid"></div>';
+ if(view==='verses')return verseGuide();
+ main.innerHTML='<section class="study catalog-head"><div class="intro"><div class="kicker">Библия в схемах и числах</div><h1>Схемы и диаграммы</h1>'+
+   '<a class="guide-launch" id="verse-link" href="#library?view=verses"><svg class="button-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#mark" width="38" height="38" transform="translate(0 1) scale(.6)"/></svg>По стихам <span aria-hidden="true">→</span></a></div></section><div class="toolbar"><input autocomplete="off" type="search" maxlength="120" aria-label="Поиск по схемам" placeholder="Иосиф, скиния или Быт 48:14" value="'+e(search)+'"><select id="book-filter" aria-label="Книга в источниках"><option value="">Все книги</option>'+cited.map(b=>'<option value="'+b.code+'">'+e(b.name)+'</option>').join('')+'</select><button class="btn" id="clear">Сбросить</button></div><div class="filters">'+labels.map((n,i)=>'<button data-tag="'+i+'">'+n+'</button>').join('')+'</div><section id="catalog-passage" aria-label="По ссылке" hidden></section><div class="row sortline"><p role="status" class="result"></p><div class="view"><button data-layout="">Галерея</button><button data-layout="list">Список</button></div></div><div class="grid"></div>';
  const inp=$('.toolbar input'),select=$('#book-filter');
  select.value=sourceBook;
  const apply=(save=true)=>{
@@ -139,13 +167,24 @@ function library(){
    document.querySelectorAll('[data-layout]').forEach(el=>el.setAttribute('aria-pressed',String(view===el.dataset.layout)));
    const list=matches(),ref=parseReference(search);
    libraryReading(ref);
+   const first=guideTarget(list,ref);
+   const addr=first?first.book.short+' '+first.ch+(first.a?':'+first.a:''):'';
+   $('#verse-link').href=anchor('library',{view:'verses',q:addr,back:catalogQuery(criteria())});
+   $('#verse-link').title=addr?'Показать на шкале · '+addr:'Открыть указатель по стихам';
    $('.result').textContent=list.length===sheets.length?'Все '+sheets.length+' схем':list.length+' из '+sheets.length;
    $('.grid').classList.toggle('list',view==='list');
    $('.grid').innerHTML=list.length?list.map(p=>tile(p,true)).join(''):'<div class="empty"><h3>Совпадений нет</h3><p>'+e(ref?.error||(ref?.book?'В этой подборке нет схем со ссылкой на выбранный текст.':'Выберите другую тему или проверьте ссылку. Поиск учитывает отрывки схемы и стихи в пояснениях.'))+'</p><button class="textlink" id="reset">Показать все схемы</button></div>';
    if($('#reset'))$('#reset').onclick=()=>$('#clear').click();
  };
  inp.oninput=()=>{search=inp.value;apply()};
- inp.onkeydown=ev=>{if(ev.key==='Enter'&&$('.grid .tile'))$('.grid .tile').click()};
+ inp.onkeydown=ev=>{
+   if(ev.key!=='Enter'||ev.isComposing)return;
+   ev.preventDefault();
+   const links=document.querySelectorAll('.grid .tile');
+   if(links.length===1)links[0].click();
+   else if(links.length)links[0].focus();
+   else $('#catalog-passage button')?.click();
+ };
  select.onchange=()=>{sourceBook=select.value;apply()};
  $('#clear').onclick=()=>{search=inp.value=sourceBook=select.value='';filter=0;apply();inp.focus()};
  $('.filters').onclick=ev=>{const b=ev.target.closest('button');if(b){filter=+b.dataset.tag;apply()}};
@@ -182,7 +221,7 @@ function readPassage(r,context=false,returnToSearch=null,phrase=''){
  const query=full?book.short+' '+ch:ref;
  const offer=related.length&&(target()!=='library'||returnToSearch)&&(related.length>1||related[0]!==active);
  const single=related.length===1;
- const destination=single?matchedSheet(related[0],{q:query}):anchor('library',{q:query});
+ const destination=single?matchedSheet(related[0],{q:query}):anchor('library',{q:query,view:first===last?'verses':''});
  const schemes=offer?'<a class="to-sheets" href="'+e(destination)+'">'+(single?'К схеме →':'Схемы · '+related.length)+'</a>':'';
  const show=all=>{
    const focus=new Set(selected),nums=all?Array.from({length:count},(_,i)=>i+1):selected;
@@ -277,7 +316,7 @@ function sheetBody(p,m){
 function plate(p){
  active=p;
  let list=matches();
- if(!list.includes(p)){filter=0;search=sourceBook='';list=catalog}
+ if(!list.includes(p)){filter=0;search=sourceBook='';if(view==='verses')view='';list=catalog}
  const i=list.indexOf(p),prev=list[(i+list.length-1)%list.length],next=list[(i+1)%list.length],solo=list.length===1;
  const related=tags(p).includes(2)?['rodosloviye/','Родословие']:['camp','silver','jeremiah'].includes(p.slug)?['karty/','Библейские карты']:['hard-texts/','Трудные тексты'];
  const link=(q,name,s,rel)=>'<a aria-label="'+name+'" rel="'+rel+'" title="'+e(q.title)+'" href="'+e(routed(q))+'">'+s+'</a>';
@@ -286,10 +325,11 @@ function plate(p){
  const pick=inRange(params().get('pick'),0,p.spots.length);
  highlight=pick-1;
  const firstRef=primaryReference(p);
- main.innerHTML='<div class="row topline"><a href="'+e(back)+'" data-return="'+p.slug+'">← '+(list.length<catalog.length?'К подборке':'Все схемы')+'</a><div class="arrows">'+arrows+'</div></div>'+sheetBody(p,compact.matches)+
+ main.innerHTML='<div class="row topline"><a href="'+e(back)+'" data-return="'+p.slug+'">← '+(view==='verses'?'К стиху '+e(search):list.length<catalog.length?'К подборке':'Все схемы')+'</a><div class="arrows">'+arrows+'</div></div>'+sheetBody(p,compact.matches)+
  '<div class="row bottom"><a href="https://gospod-bog.ru/'+related[0]+'">'+related[1]+' ↗︎</a><a id="compare-sources" href="'+e(statsFor(books[firstRef[0]-1].code,firstRef[1]))+'">Сравнить главы</a><button type="button" class="btn" id="print">Печать</button>'+
  (solo?'<a class="textlink" href="#library">Все схемы →</a>':'<a class="textlink" href="'+e(routed(next))+'">'+e(next.title)+' →</a>')+'</div>';
 
+ $('#print').onclick=()=>window.print();
  if(p.slug==='churches'){
    $('.sheet').onclick=evt=>handleLetters(evt,p);
    if(pick)showSpot(pick-1);
@@ -317,7 +357,6 @@ function plate(p){
  if(p.slug==='gospels')bindNames();
  else connectNames(p);
  if(pick){positionNote(compact.matches&&p.slug!=='gospels');showSpot(pick-1)}
- $('#print').onclick=()=>window.print();
 }
 function redrawPaper(print){
  if(!active)return;
@@ -365,8 +404,9 @@ function render(){
  const hash=target(),p=bySlug(hash),area=p?'library':['books','library','words'].includes(hash)?hash:'home',q=params();
  filter=Math.max(0,topics.indexOf(q.get('topic')));
  search=(q.get('q')||'').slice(0,120);
- view=q.get('view')==='list'?'list':'';
+ view=['list','verses'].includes(q.get('view'))?q.get('view'):'';
  sourceBook=cited.find(b=>b.code===q.get('in'))?.code||'';
+ if(view==='verses'){filter=0;sourceBook=''}
  if(dialog.open)dialog.close();
  if(['books','library','words'].includes(hash))remembered['#'+hash]=location.hash;
  document.querySelectorAll('nav a').forEach(el=>{if(el.hash==='#'+area)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
