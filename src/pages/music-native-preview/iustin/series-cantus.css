@@ -210,3 +210,8 @@ html[data-reader-theme] body[data-series-theme="cantus"] [data-gill-v16] .mobile
   color:var(--gill-mobile-bar-ink);
   border-color:var(--gill-mobile-bar-border);
 }
+
+/* Section links arrive from the chronology and from outside the reading view. */
+body[data-series-theme="cantus"] .cantus-prose :is(h2,h3)[id] {
+  scroll-margin-block-start: calc(86px + env(safe-area-inset-top, 0px));
+}

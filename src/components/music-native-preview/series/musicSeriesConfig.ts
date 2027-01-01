@@ -10,10 +10,16 @@ export const localRoute = '/music-native-preview/iustin/';
 export const veniId = 'veni-emmanuel';
 export const veniTitle = 'Приди, приди, Эммануил';
 export const veniCover = hub + 'img/scores.jpg';
-// 1240 words, including sources and imprint. The preview notice is excluded.
-export const veniMinutes = 7;
+// 1287 words, including sources and imprint. The preview notice is excluded.
+export const veniMinutes = 8;
 export const veniRoute = '/music-native-preview/veni-emmanuel/';
-const totalMinutes = readingMinutes + veniMinutes;
+export const voiceId = 'golos-obshchiny';
+export const voiceTitle = 'Когда поёт вся церковь';
+export const voiceCover = hub + 'img/choir.jpg';
+// 1484 words, including sources and imprint. The preview notice is excluded.
+export const voiceMinutes = 9;
+export const voiceRoute = '/music-native-preview/golos-obshchiny/';
+const totalMinutes = readingMinutes + veniMinutes + voiceMinutes;
 
 export const MUSIC = defineSeriesConfig({
   seriesId: 'music-preview',
@@ -28,6 +34,7 @@ export const MUSIC = defineSeriesConfig({
     {id:'ot',mark:{kind:'label',value:'Ветхий Завет'},title:'Музыка Ветхого Завета',shortTitle:'Ветхий Завет',href:hub+'ot/index.html',readingTime:'Раздел'},
     {id:pageId,mark:{kind:'roman',value:'I'},title,shortTitle:'Иустин Мученик',href:localRoute,readingTime:`${readingMinutes} мин`},
     {id:veniId,mark:{kind:'roman',value:'II'},title:veniTitle,shortTitle:'Приди, приди, Эммануил',href:veniRoute,readingTime:`${veniMinutes} мин`},
+    {id:voiceId,mark:{kind:'roman',value:'III'},title:voiceTitle,shortTitle:voiceTitle,href:voiceRoute,readingTime:`${voiceMinutes} мин`},
     {id:'sources',mark:{kind:'label',value:'Источники'},title:'Каталог источников',shortTitle:'Источники',href:hub+'psalms/index.html#istochniki',readingTime:'Справочник'},
   ],
   pages: {
@@ -59,6 +66,21 @@ export const MUSIC = defineSeriesConfig({
         {href:'#russian',label:'Что сохранилось в переводе',level:2},
         {href:'#expectation',label:'Почему мы всё ещё просим Христа прийти',level:2},
         {href:'#sources',label:'Источники и сверка',level:2},
+      ]
+    },
+    [voiceId]: {
+      id:voiceId,label:voiceTitle,title:voiceTitle,mobileSection:'Пение общины',
+      partLabel:'Содержание статьи',readingProgressDoneMin:readingMinutes+veniMinutes,readingProgressPartMin:voiceMinutes,readingProgressTotalMin:totalMinutes,
+      railNowTitle:voiceTitle,railCover:voiceCover,partDialogLabel:voiceTitle,
+      partToc:[
+        {href:'#novyi-zavet',label:'Три голоса у Луки',level:2,current:true},
+        {href:'#kolossy',label:'Кто ещё слушает',level:2},
+        {href:'#milan',label:'Почему в Милане пели по ночам',level:2},
+        {href:'#ostia',label:'Псалтирь в руках Еводия',level:2},
+        {href:'#ustav',label:'Зачем замедляли пение',level:2},
+        {href:'#psalm-118',label:'Один псалом на два дня',level:2},
+        {href:'#segodnya',label:'Что слышно в последнем ряду',level:2},
+        {href:'#sources',label:'Источники и примечания',level:2},
       ]
     }
   }

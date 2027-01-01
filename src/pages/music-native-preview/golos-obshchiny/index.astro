@@ -1,0 +1,17 @@
+---
+import MusicArticle from '@/components/music-native-preview/MusicArticle.astro';
+import CongregationArticleBody from '@/components/music-native-preview/CongregationArticleBody.astro';
+import { voiceId as pageId } from '@/components/music-native-preview/series/musicSeriesConfig';
+import '../iustin/series-cantus.css';
+---
+<MusicArticle
+  pageId={pageId}
+  section="Пение общины"
+  description="Кто слышал пение Павла и Силы, какой псалом пели в доме Августина и зачем в монастыре дожидались опоздавших."
+  coverAlt="Художественная иллюстрация к очерку о совместном пении"
+  width={1408}
+  date="2027-01-01"
+  dateLabel="1 января 2027"
+>
+  <CongregationArticleBody/>
+</MusicArticle>
