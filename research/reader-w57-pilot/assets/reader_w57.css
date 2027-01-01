@@ -989,7 +989,12 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
    --rate-hover:var(--np-u-red-soft);--rate-active:var(--np-w57-edition-ink);
   }
   & #npUniversalDemo #npUChapterList {
-   & .np-u-major-link {font-size:14px;line-height:1.35}
+   /* A permanent numeral column costs a full word on a narrow rail.
+      Reserve the chevron gutter only for headings with children. */
+   & .np-u-major-link {display:block;font-size:14px;line-height:1.38;text-wrap:pretty}
+   & .np-u-group:not(:has(> .np-u-sub)) .np-u-major-link {padding-right:7px}
+   & .np-u-numeral {display:inline;margin-right:.45em;font-size:12px;color:var(--np-u-red)}
+   & .np-u-major-name {display:inline;hyphens:auto;hyphenate-limit-chars:8 4 3}
    & .np-u-child {font-size:13px;line-height:1.4}
    & .is-current .np-u-major-link {color:var(--np-u-red);background:var(--np-u-red-soft)}
   }

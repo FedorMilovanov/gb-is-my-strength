@@ -269,5 +269,27 @@ async function checkEdition(page,slug){
     await page.evaluate(s=>document.querySelector(s).removeAttribute('data-series-theme'),host);
   }
   assert.equal((await sample()).ink,first.ink);
+  // Test the fallback chain synchronously so the application's stored theme
+  // is never changed by a simulated preference.
+  const colours=await page.evaluate(()=>{
+    const host=document.body,root=document.documentElement;
+    const saved=host.getAttribute('style'),theme=root.getAttribute('data-reader-theme');
+    const read=prop=>getComputedStyle(host).getPropertyValue(prop).trim();
+    try{
+      host.style.setProperty('--rail-surface','#203542');
+      host.style.setProperty('--rail-action','#a9d8e6');
+      const day=read('--np-u-red');
+      root.dataset.readerTheme='dark';
+      const night=read('--np-u-red');
+      host.style.setProperty('--reader-edition-light','#c4f7d8');
+      const custom=read('--np-u-red');
+      root.dataset.readerTheme='sepia';
+      return [day,night,custom,read('--np-w57-edition-ink')];
+    }finally{
+      if(saved===null)host.removeAttribute('style');else host.setAttribute('style',saved);
+      if(theme===null)delete root.dataset.readerTheme;else root.dataset.readerTheme=theme;
+    }
+  });
+  assert.deepEqual(colours,['#203542','#a9d8e6','#c4f7d8',''],slug);
   console.log('EDITION PASS',slug,first.size);
 }
