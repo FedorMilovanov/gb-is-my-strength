@@ -171,7 +171,8 @@ html[data-reader-theme="sepia"] .article-body table thead th {
 /* Keep punctuation inside the gap between adjacent items. At a line start
    the gap is outside the byline. Never clip a focusable descendant. */
 .article-header .article-byline:has(> .article-byline__sep):not(:has(a, button, [tabindex])) {
-  gap: .4rem 1.125rem;
+  --byline-half-gap: .5625rem;
+  gap: .4rem calc(2 * var(--byline-half-gap));
   overflow: clip;
   line-height: 1.45;
 }
@@ -187,7 +188,7 @@ html[data-reader-theme="sepia"] .article-body table thead th {
 .article-header .article-byline:not(:has(a, button, [tabindex])) > .article-byline__sep + :is(span, time)::before {
   content: "";
   position: absolute;
-  inset-inline-start: -.5625rem;
+  inset-inline-start: calc(-1 * var(--byline-half-gap));
   top: 50%;
   transform: translate(-50%, -50%);
   width: 3px;
@@ -209,6 +210,66 @@ html[data-reader-theme="sepia"] .article-body table thead th {
   border-radius: .6rem;
   padding-block: .25rem;
   text-wrap: balance;
+}
+
+@media screen {
+  main .article-header > .article-byline:has(> .article-byline__sep ~ .article-byline__sep):not(:has(a, button, [tabindex])) {
+    container: article-byline / inline-size;
+    inline-size: 100%;
+    box-sizing: border-box;
+    font-size: max(13px, .8125rem);
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  main .article-header > .article-byline > .article-byline__updated {
+    font-size: inherit;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  main .article-header > .article-byline > .article-byline__duration svg {
+    flex: none;
+    width: 1.08em;
+    height: 1.08em;
+  }
+
+  main .article-header > .article-byline > .article-byline__badge {
+    font-size: max(12px, .75rem);
+    box-sizing: border-box;
+  }
+}
+
+@container article-byline (width < 38em) {
+  /* Keep the credit above the dates and minutes, including date-first
+     templates. No controls or links are reordered. */
+  .article-byline:has(> .article-byline__updated) > .article-byline__strong {
+    order: -1;
+    flex-basis: 100%;
+  }
+  main .article-header > .article-byline:has(> .article-byline__updated)
+    > :is(time, .article-byline__duration, .article-byline__updated) {
+    font-size: clamp(.75rem, 5cqi, .8125rem);
+  }
+}
+
+@container article-byline (width < 32em) {
+  .article-byline:not(:has(> .article-byline__updated)) > .article-byline__strong {
+    order: -1;
+    flex-basis: 100%;
+  }
+}
+
+@container article-byline (width < 18.5em) {
+  .article-byline:has(> .article-byline__updated) > time {
+    flex-basis: 100%;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  main .article-header > .article-byline:has(> .article-byline__updated):not(:has(a, button, [tabindex])) {
+    --byline-half-gap: .375rem;
+  }
 }
 
 /* Chronology: align years and markers to the first line of each event.

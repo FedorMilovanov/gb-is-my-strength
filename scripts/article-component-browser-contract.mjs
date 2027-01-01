@@ -14,10 +14,12 @@ import { chromium, webkit } from 'playwright';
 const arg = name => process.argv.find(item => item.startsWith('--' + name + '='))?.split('=').slice(1).join('=');
 const headings = process.argv.includes('--headings');
 const faq = process.argv.includes('--faq');
+const bylines = process.argv.includes('--bylines');
 const engine = arg('browser') || 'chromium';
 if (!['chromium', 'webkit'].includes(engine)) throw new Error('Expected --browser=chromium or --browser=webkit');
 const related = process.argv.includes('--related');
 const modules = new Map();
+if (bylines) modules.set('/__contract/byline.js', 'article-byline.js');
 if (related) modules.set('/__contract/related.js', 'article-related.js');
 if (headings) modules.set('/__contract/anchors.js', 'article-heading-anchors.js');
 if (faq) modules.set('/__contract/faq.js', 'article-faq-accordion.js');
@@ -39,7 +41,7 @@ function discover(dir) {
 }
 
 function inspect() {
-  const counts = { sources: 0, author: 0, feedback: 0, anchors: 0, summaries: 0, numbers: 0, questions: 0, related: 0, collections: 0 };
+  const counts = { sources: 0, author: 0, feedback: 0, anchors: 0, summaries: 0, numbers: 0, questions: 0, related: 0, collections: 0, bylines: 0, durations: 0 };
   const errors = [];
   const rect = node => node.getBoundingClientRect();
   const style = node => getComputedStyle(node);
@@ -135,6 +137,33 @@ function inspect() {
     check(icon.top < last.bottom && icon.bottom > last.top && gap >= 4 &&
       icon.left >= heading.left - 1 && icon.right <= heading.right + 1,
     'Detached or overlapping heading link ' + link.hash);
+  }
+  for (const line of document.querySelectorAll('main .article-header > .article-byline')) {
+    counts.bylines++;
+    const box = rect(line);
+    check(box.left >= -1 && box.right <= innerWidth + 1 &&
+      line.scrollWidth <= line.clientWidth + 1 && line.scrollHeight <= line.clientHeight + 1, 'Byline bounds');
+    const published = line.querySelector(':scope > time');
+    const updated = line.querySelector('.article-byline__updated time');
+    if (published && updated) {
+      check(style(published).fontSize === style(updated).fontSize, 'Inconsistent byline dates');
+    }
+    const duration = line.querySelector(':scope > .article-byline__duration');
+    if (!duration) continue;
+    counts.durations++;
+    const clocks = duration.querySelectorAll(':scope > svg[aria-hidden="true"]');
+    check(clocks.length === 1 && rect(clocks[0]).width > 0 &&
+      Math.abs((rect(clocks[0]).top + rect(clocks[0]).bottom) - (rect(duration).top + rect(duration).bottom)) <= 2,
+    'Missing, duplicate or off-centre byline clock');
+    const date = line.querySelector(':scope > .article-byline__updated') || published;
+    if (date && !line.querySelector('a, button, [tabindex]')) {
+      const gap = parseFloat(style(line).columnGap);
+      if (rect(date).width + gap + rect(duration).width < box.width - 1) {
+        const sameRow = [...line.children].some(el => el !== duration && rect(el).width > 0 &&
+          rect(duration).top < rect(el).bottom && rect(el).top < rect(duration).bottom);
+        check(sameRow, 'Reading time stranded below the date');
+      }
+    }
   }
   for (const section of document.querySelectorAll('main .related-articles')) {
     const cards = section.querySelectorAll('.related-articles__item');
@@ -311,6 +340,23 @@ try {
   for (const route of routes) {
     missingStyles.clear();
     await page.goto(origin + route);
+    const bylineErrors = bylines ? await page.evaluate(async () => {
+      const { installArticleBylines } = await import('/__contract/byline.js');
+      const lines = [...document.querySelectorAll('main .article-header > .article-byline')];
+      const snapshot = () => lines.map(line => [
+        line.textContent.replace(/[⏳⏱]\uFE0F?/gu, '').replace(/\s+/gu, ' ').trim(),
+        ...[...line.querySelectorAll('time, a, button')].map(node => node.outerHTML)
+      ]);
+      const before = JSON.stringify(snapshot());
+      installArticleBylines();
+      const once = lines.map(line => line.innerHTML);
+      installArticleBylines();
+      const errors = [];
+      if (JSON.stringify(snapshot()) !== before) errors.push('Byline text or metadata changed');
+      if (lines.some((line, i) => line.innerHTML !== once[i])) errors.push('Repeated byline installation');
+      if (lines.some(line => /[⏳⏱]/u.test(line.textContent))) errors.push('Unconverted byline emoji');
+      return errors;
+    }) : [];
     if (headings) {
       await page.evaluate(async () => {
         const { installArticleHeadingAnchors } = await import('/__contract/anchors.js');
@@ -353,7 +399,7 @@ try {
       await page.setViewportSize({ width, height: 1024 });
       await page.evaluate(async () => { void document.body.offsetWidth; await document.fonts.ready; });
       const result = await page.evaluate(inspect);
-      result.errors.push(...relatedErrors);
+      result.errors.push(...relatedErrors, ...bylineErrors);
       if (faq && result.counts.questions) result.errors.push(...await page.evaluate(exerciseFaq));
       for (const path of missingStyles) result.errors.push('Missing stylesheet ' + path);
       results.push({ route, width, ...result });
@@ -365,6 +411,7 @@ try {
 
 const missing = ['author', 'sources', 'feedback'].filter(key => !results.some(r => r.counts[key]));
 if (faq && !results.some(r => r.counts.questions)) missing.push('questions');
+if (bylines && !results.some(r => r.counts.durations)) missing.push('durations');
 if (related && !results.some(r => r.counts.related)) missing.push('related');
 if (headings && !results.some(r => r.counts.anchors)) missing.push('anchors');
 const failures = results.filter(r => r.errors.length);
