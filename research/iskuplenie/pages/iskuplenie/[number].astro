@@ -4,6 +4,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 import { assetUrl } from '@/lib/asset-version';
 import { questions } from '../../review';
+import WordStudy from '../../WordStudy.astro';
 import '../../veil.css';
 
 export function getStaticPaths() {
@@ -46,6 +47,7 @@ const next = chapters[index+1], previous = chapters[index-1];
           <p class="article-byline"><span>Автор-редактор: Фёдор Милованов</span> <span>{c.minutes} мин · Черновик</span></p>
         </header>
         <div class="genesis6-prose" id="article-content" set:html={c.body} />
+        {c.n === 9 && <WordStudy />}
         <aside class="at-discuss" aria-label="Вопрос к главе">
           <span class="at-kicker">Вопрос к главе {c.roman}</span>
           <p>{prompt.question}</p>

@@ -177,3 +177,37 @@ html.dark body[data-series-theme="veil"] {
   .at-review .at-kicker { grid-column:1/-1; }
 }
 @media print { .at-discuss, .at-review { display:none; } }
+
+.at-lex { --leaf:#fae3b9; --leaf-line:#705461; scroll-margin-top:96px; padding:clamp(16px,4vw,36px); margin:2.5rem 0 1.5rem; color:#fff6e8; background:radial-gradient(ellipse at 93% 0%,#562631 0%,transparent 65%),#291a25; border:0; text-align:left; font:400 17px/1.53 Lora,Georgia,serif; }
+.at-lex a { color:inherit; text-decoration:none; }
+.at-lex a:focus-visible { outline:2px solid var(--leaf); outline-offset:-2px; }
+.at-lex-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.3em 1em; color:var(--leaf); border-bottom:1px solid var(--leaf-line); padding-bottom:1em; font:600 11px/1.4 Inter,sans-serif; text-transform:uppercase; letter-spacing:.09em; }
+.at-lex-top span { font:400 28px/1.2 Georgia,serif; text-transform:none; letter-spacing:.02em; }
+.at-lex figcaption { text-align:left; color:inherit; font:inherit; margin:0; }
+.at-lex figcaption strong { display:block; font-size:clamp(24px,3vw,34px); font-weight:500; line-height:1.26; margin:.78em 0 .4em; text-wrap:balance; }
+.at-lex-intro, .at-lex-empty { display:block; font:400 15px/1.6 Inter,sans-serif; color:#e7d6ce; }
+.at-lex-rows { margin:1.35em 0; border-top:1px solid var(--leaf-line); }
+.at-lex-row { display:grid; grid-template-columns:24% 1fr; align-items:center; padding:5px 0; border-bottom:1px solid var(--leaf-line); }
+.at-lex .at-lex-chapter { color:var(--leaf); padding:10px 0; width:fit-content; }
+.at-lex .at-lex-chapter:hover, .at-lex nav a:hover { text-decoration:underline; text-underline-offset:.2em; }
+.at-lex-verses { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
+.at-lex-verses a { display:grid; place-content:center; text-align:center; min-height:48px; gap:6px; font:500 16px/1.25 Inter,sans-serif; font-variant-numeric:tabular-nums; }
+.at-lex-verses a:hover { background:#ffffff15; }
+.at-lex-verses span { display:flex; justify-content:center; gap:3px; }
+.at-lex-verses i { width:6px; height:6px; border-radius:50%; background:var(--leaf); }
+.at-lex-note strong { color:var(--leaf); font-weight:500; }
+.at-lex .at-lex-note p { font:inherit; color:inherit; margin:.4em 0 .8em; }
+.at-lex nav { display:flex; flex-wrap:wrap; gap:0 1.5em; border-top:1px solid var(--leaf-line); padding-top:.35em; }
+.at-lex nav a { display:block; color:var(--leaf); padding:12px 0; font:600 14px/1.5 Inter,sans-serif; }
+@media (max-width:660px) {
+  .at-lex-row { display:block; }
+  .at-lex .at-lex-chapter { display:block; padding:8px 0; font-size:16px; }
+  .at-lex-empty { padding-bottom:8px; }
+  .at-lex-top span { font-size:22px; }
+  .at-lex .at-lex-note p { font-size:16px; }
+}
+@media print {
+  .at-lex { break-inside:avoid; color:#241d24; background:white; --leaf:#632537; --leaf-line:#96888c; }
+  .at-lex-intro, .at-lex-empty { color:#241d24; }
+  .at-lex-verses i { border:3px solid var(--leaf); box-sizing:border-box; }
+}

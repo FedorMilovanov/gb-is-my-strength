@@ -45,7 +45,18 @@ try {
     assert.deepEqual(returns,cases.map(c=>c.url));
     await check(page);
     if (width===390) {
-      await shelf.locator('.at-parallel').click();
+      await shelf.locator('.at-word-link').click();
+      await page.waitForSelector('figure#kosmos:target');
+      await check(page);
+      const chart = page.locator('#kosmos');
+      assert.equal(await chart.locator('.at-lex-verses a').count(),17);
+      assert.equal(await chart.locator('i').count(),23);
+      await chart.locator('nav a').first().click();
+      await page.waitForSelector('#article-content h3:target');
+      assert.match(await page.locator('h3:target').textContent(),/значение слова/);
+      await page.goto(url.href);
+      await page.locator('#sources summary').click();
+      await shelf.locator('.at-parallel:not(.at-word-link)').click();
       await page.waitForSelector('#article-content h3:target');
       assert.match(await page.locator('h3:target').textContent(),/Дело или цена/);
       assert.equal(await page.locator('#article-content table tbody tr').count(),3);
@@ -96,6 +107,7 @@ try {
       assert(await body.locator('h2[id]').count());
       assert.doesNotMatch(await body.textContent(), /Научное приложение|PUBLICATION_HOLD|RIGHTS_HOLD|publicationEligible/);
       assert.equal(await page.locator('.at-neighbours a').count(),2);
+      assert.equal(await page.locator('#kosmos').count(),index===8?1:0);
       const reference = page.locator('.at-discuss a');
       const question = questions[index];
       assert.equal((await page.locator('.at-discuss p').textContent()).trim(),question.text);

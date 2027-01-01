@@ -87,3 +87,31 @@ export function sourceFor(id:string, chapter:typeof chapters[number], section:st
   }
   return target.href;
 }
+
+type StudyRow = {chapter:number, source:string, verses:number, hits:{verse:number, forms:string[]}[]};
+function readWordStudy() {
+  const sources = comparison.sources.filter((s:RecordSource)=>s.id==='1jn-kosmos' && s.chapters.includes(9));
+  const rows: StudyRow[] = sources[0]?.occurrenceIndex;
+  if (sources.length!==1 || !Array.isArray(rows) || rows.length!==5) throw Error('Проверьте указатель 1 Ин.');
+  const forms = new Set(['κόσμου','κόσμος','κόσμον','κόσμῳ']);
+  let verseCount = 0, useCount = 0;
+  for (const [i,row] of rows.entries()) {
+    if (row.chapter!==i+1 || row.source!=='https://biblehub.com/sbl/1_john/'+row.chapter+'.htm' ||
+        row.verses!==[10,29,24,21,21][i] || !Array.isArray(row.hits)) throw Error('Проверьте главу 1 Ин. ' + (i+1));
+    let previous = 0, uses = 0;
+    for (const hit of row.hits) {
+      if (!Number.isInteger(hit.verse) || hit.verse<=previous || hit.verse>row.verses ||
+          !Array.isArray(hit.forms) || !hit.forms.length || hit.forms.some(form=>!forms.has(form))) {
+        throw Error('Проверьте вхождение в 1 Ин. '+row.chapter+':'+hit.verse);
+      }
+      previous=hit.verse;
+      uses+=hit.forms.length;
+    }
+    if (uses!==[0,7,3,9,4][i]) throw Error('Изменился подсчёт κόσμος в 1 Ин. '+row.chapter);
+    verseCount+=row.hits.length;
+    useCount+=uses;
+  }
+  if (verseCount!==17 || useCount!==23) throw Error('Проверьте подсчёт стихов и слов');
+  return {rows, verseCount, useCount};
+}
+export const wordStudy = readWordStudy();
