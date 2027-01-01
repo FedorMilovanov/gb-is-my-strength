@@ -236,6 +236,12 @@
     return Math.max(1, Math.round(words / 200));
   }
 
+  function headingLabel(heading) {
+    // The accessible name of a summary stays stable as its counter and arrow change.
+    var summary = heading.closest && heading.closest('.summary-card,.summary-card__head');
+    return normalizeText((summary && heading.getAttribute('aria-label')) || heading.textContent);
+  }
+
   function measureGeometry() {
     if (!root) return range;
     var scrollY = window.scrollY || window.pageYOffset || 0;
@@ -255,7 +261,7 @@
       var rect = heading.getBoundingClientRect();
       return {
         id: heading.id || '',
-        title: normalizeText(heading.textContent),
+        title: headingLabel(heading),
         top: rect.top + scrollY,
         element: heading
       };
@@ -496,7 +502,7 @@
     var wanted = normalizeText(saved.sectionTitle).toLowerCase();
     if (!wanted) return null;
     for (var i = 0; i < headings.length; i++) {
-      var title = normalizeText(headings[i].textContent).toLowerCase();
+      var title = headingLabel(headings[i]).toLowerCase();
       if (title === wanted || title.indexOf(wanted) >= 0 || wanted.indexOf(title) >= 0) return headings[i];
     }
     return null;

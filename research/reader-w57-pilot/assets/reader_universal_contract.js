@@ -8,14 +8,20 @@
  if(window.GBReaderContract?.version==='1.0.0')return;
  const normalize=(s)=>String(s??'').replace(/\s+/g,' ').trim();
  const numerals=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
- const entry=(el,level)=>({id:el.id,level:level||Number(el.tagName.slice(1)),label:normalize(el.id==='summary-title-auto' ? el.getAttribute('aria-label')||el.textContent : el.textContent)});
+ function entry(el,level){
+  // Authored cards keep their own fragment ID. Counters and chevrons are UI.
+  const summary=el.id==='summary-title-auto'||!!el.closest?.('.summary-card,.summary-card__head');
+  return {id:el.id,level:level||Number(el.tagName.slice(1)),
+   label:normalize((summary&&el.getAttribute('aria-label'))||el.textContent),
+   ...(summary?{summary:true}:{})};
+ }
  function escapeBookHeading(h){
   return /^(?:\d+[\.\)]\s*|(?:часть|глава)\s+[IVXLCDM\d]+[:.\s—–-]*)/i.test(h.label);
  }
  function supplemental(h){
   const s=h.label.toLowerCase(),id=h.id;
   // The disclosure adds its count and chevron after hydration. It is not chapter I.
-  return id==='summary-title-auto'||/^sec-quiz$|^spravka$|^gbrelations|^gill-search-p-(?:0\d\d|1\d\d)$|^read-next-/.test(id) && /содержан|вопрос|проверь|источник|сверк|связ|чита|исследован|литератур|тест/i.test(s)
+  return h.summary||id==='summary-title-auto'||/^sec-quiz$|^spravka$|^gbrelations|^gill-search-p-(?:0\d\d|1\d\d)$|^read-next-/.test(id) && /содержан|вопрос|проверь|источник|сверк|связ|чита|исследован|литератур|тест/i.test(s)
     || /^(?:краткое содержание|часто задаваемые вопросы|проверь себя|источники|источники и сверка|источники и литература|продолжить исследование|контекст и связи|читателю|похожие материалы)/i.test(s)
     || /^sources-|^bibliography-|^footnotes-|^endnotes-/.test(id);
  }

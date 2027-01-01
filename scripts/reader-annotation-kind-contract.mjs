@@ -55,3 +55,21 @@ for (const label of ['Коротко','Коротко5 тезисов›','Кр�
   assert.equal(chapters[0].items[1].id,'section');
 }
 console.log('PASS: hydrated article summary does not renumber chapters');
+
+// Both generated and authored IDs occur on the site. Keep genuine prose named «Коротко».
+for (const id of ['summary-title-auto','kortko','custom-intro']) {
+  const anchors = [
+    {id,tagName:'H2',textContent:'Коротко5 тезисов›',
+      closest:selector=>selector.includes('.summary-card')?{}:null,
+      getAttribute:name=>name==='aria-label'?'Коротко':null},
+    {id:'real',tagName:'H2',textContent:'Коротко',closest:()=>null},
+    {id:'next',tagName:'H2',textContent:'Далее',closest:()=>null}
+  ];
+  const article = {querySelector:()=>null, querySelectorAll:sel=>sel.startsWith('h2[id]')?anchors:[]};
+  const doc = {title:'Проверка',location:{pathname:'/articles/example/'},
+    querySelector:sel=>sel.startsWith('article[')?article:null,querySelectorAll:()=>[]};
+  const model=host.GBReaderContract.inspect(doc);
+  assert.deepEqual(model.groups.map(g=>g.id),['real','next']);
+  assert.equal(model.appendices.find(a=>a.id===id).label,'Коротко');
+}
+console.log('PASS: user-defined summary IDs and standalone headings');
