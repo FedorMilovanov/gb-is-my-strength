@@ -472,6 +472,18 @@ function checkPackageScripts(scripts) {
     ['workflows:lint', /actionlint/, 'must run actionlint'],
   ]) mustScript(scripts, name, pattern, message);
 
+  // Only reuse dist immediately after the strict audit has built it successfully.
+  for (const name of ['validate:static-publication', 'validate:static-publication:light']) {
+    const steps = (scripts[name] || '').split(/\s*&&\s*/);
+    const series = 'npm run astro:audit:baptisty-series:no-build';
+    const checks = steps.filter(step => step.startsWith('npm run astro:audit:baptisty-series'));
+    if (checks.length !== 1 || steps[steps.indexOf(series) - 1] !== 'npm run astro:audit:article-mdx:strict') {
+      issues.push(`package.json scripts.${name}: run the series audit once on the fresh strict article build`);
+    }
+  }
+  mustScript(scripts, 'astro:audit:article-mdx:strict', /^node scripts\/article-mdx-pilot-audit\.js --require-content-parity$/, 'must build and check article content before reuse');
+  mustScript(scripts, 'astro:audit:baptisty-series:no-build', /^node scripts\/baptisty-series-shadow-audit\.js --no-build$/, 'must check series on the existing dist');
+
   const cacheBust = scripts['cache-bust'];
   if (typeof cacheBust !== 'string') issues.push('package.json scripts.cache-bust: missing');
   else if (/--write\b/.test(cacheBust)) issues.push('package.json scripts.cache-bust: default command must remain read-only');

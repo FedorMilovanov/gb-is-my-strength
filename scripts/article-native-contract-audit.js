@@ -190,9 +190,19 @@ function expectedCanonical(route) {
 }
 
 function loadBaseline() {
-  if (!fs.existsSync(BASELINE_FILE)) return new Map();
+  // Individual new pages can lack a migration witness. Losing the file itself
+  // must never turn every comparison into an allowed new page.
   const data = JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf8'));
-  return new Map((data.pages || []).filter((page) => page?.url).map((page) => [page.url, page]));
+  if (!Array.isArray(data.pages) || !data.pages.length) throw new Error('Empty public content baseline');
+  const pages = new Map();
+  for (const page of data.pages) {
+    const words = page?.words ?? page?.wordCount;
+    if (!page?.url || pages.has(page.url) || !Number.isSafeInteger(words) || words < 0) {
+      throw new Error(`Invalid or duplicate public content baseline entry: ${page?.url}`);
+    }
+    pages.set(page.url, words);
+  }
+  return pages;
 }
 
 function assertSelfConsistentMetadata(label, html, expectedUrl) {
@@ -238,7 +248,7 @@ function routeTypeSelected(routeType) {
   return true;
 }
 
-function auditArticle(record, baselineByUrl) {
+function auditArticle(record, baselineByUrl, coverage) {
   const { route, profile, matrix } = record;
   const label = profile.slug || route;
   const rel = routeToRel(route);
@@ -300,13 +310,18 @@ function auditArticle(record, baselineByUrl) {
   // count remains useful diagnostics but must not be compared to a body baseline.
   const currentBodyWords = wordCount(bodyHtml(html));
   const currentArticleWords = wordCount(articleHtml(html));
-  const baseline = baselineByUrl.get(expectedUrl);
-  if (!baseline) {
+  const oldWords = baselineByUrl.get(expectedUrl);
+  if (oldWords === undefined) {
+    coverage.missing++;
     warn(`${label}: no immutable migration baseline found for content floor`);
+  } else if (oldWords < 80) {
+    coverage.short++;
+    console.log(`ℹ️ ${label}: content floor not applicable (baseline ${oldWords} words, minimum 80)`);
   } else {
-    const oldWords = Number(baseline.words ?? baseline.wordCount ?? 0);
+    coverage.compared++;
     const floor = Math.max(25, Math.floor(oldWords * 0.72));
-    if (oldWords >= 80 && currentBodyWords < floor) {
+    if (currentBodyWords < floor) {
+      coverage.below++;
       const message = `${label}: body content floor failed ${oldWords} -> ${currentBodyWords} (floor ${floor}; article ${currentArticleWords})`;
       REQUIRE_CONTENT_PARITY ? bad(message) : warn(message);
     } else {
@@ -333,9 +348,22 @@ function main() {
     record.profile?.migrationMode === 'strict-native' &&
     routeTypeSelected(record.profile?.routeType)
   );
+  for (const type of ARTICLE_ROUTE_TYPES) {
+    if (routeTypeSelected(type) && !articles.some(record => record.profile.routeType === type)) {
+      bad(`No production routes selected for ${type}`);
+    }
+  }
   const baselineByUrl = loadBaseline();
+  const coverage = { compared: 0, below: 0, missing: 0, short: 0 };
+  for (const record of articles) auditArticle(record, baselineByUrl, coverage);
 
-  for (const record of articles) auditArticle(record, baselineByUrl);
+  const { compared, below, missing, short } = coverage;
+  const skipped = articles.length - compared - missing - short;
+  const summary = `Migration content floor (${scope}, ${REQUIRE_CONTENT_PARITY ? 'blocking' : 'advisory'})`
+    + ` — compared ${compared}/${articles.length}, below floor ${below}, no baseline ${missing},`
+    + ` baseline under 80 words ${short}, blocked before comparison ${skipped}.`;
+  console.log(summary);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n\n');
 
   console.log('');
   if (errors.length) {
