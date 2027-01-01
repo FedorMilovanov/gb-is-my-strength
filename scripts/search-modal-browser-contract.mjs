@@ -539,7 +539,10 @@ async function runContinuationContract(browserType, browserName, port, viewport)
         '      data: async () => ({',
         '        url,',
         "        meta: { title: 'Fixture Pagefind ' + index, author: '', readTime: '1', category: 'Fixture', scripture: '' },",
-        "        excerpt: 'Fixture Pagefind excerpt ' + index,",
+        "        excerpt: index === 0 ? 'Глава4 Fixture <mark>Pagefind</mark> 0. Коротко. Первое <mark>совпадение</mark>.'",
+        "          : index === 2 ? 'Другой текст. Коротко. Обычная цитата.'",
+        "          : index === 4 ? 'Fixture Pagefind 4. Коротко. Начало без конца'",
+        "          : 'Fixture Pagefind excerpt ' + index,",
         '      }),',
         '    })),',
         '  };',
@@ -557,6 +560,12 @@ async function runContinuationContract(browserType, browserName, port, viewport)
       await page.waitForFunction(() => window.__pagefind__?.__fixture === 'pagefind-continuation', null, { timeout: 30_000 });
       await input.fill('fixture-pagefind');
       summary.pagefind = await assertPaged(page, 27, 'рез.');
+      const excerpts = page.locator('.cp-item-sub');
+      assert.equal(await excerpts.nth(0).textContent(), 'Первое совпадение.');
+      assert.equal(await excerpts.nth(0).locator('mark').textContent(), 'совпадение');
+      assert.equal(await excerpts.nth(1).textContent(), 'Другой текст. Коротко. Обычная цитата.');
+      assert.equal(await excerpts.nth(2).textContent(), 'Fixture Pagefind excerpt 3');
+      assert.equal(await excerpts.nth(3).textContent(), 'Начало без конца…');
       await context.close();
     }
 
