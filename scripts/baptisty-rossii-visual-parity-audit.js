@@ -62,7 +62,97 @@ mustContain('route imports native head', page, 'BaptistyRossiiPageHead');
 mustContain('route imports config-derived book body', page, 'BaptistyRossiiBookLanding');
 mustNotContain('route retires flat body from production', page, 'BaptistyRossiiBody');
 mustContain('route explicit body class', page, 'class="gbs-world"');
-mustContain('route explicit total minutes', page, 'data-gbs2-total-min="229"');
+// Read the finished HTML with --dist. Raw Astro contains component calls,
+// while the rendered text also includes evidence and captions from imports.
+function checkBuiltArticle(slug) {
+  const { parse } = require('parse5');
+  const doc = parse(read('dist/baptisty-rossii/' + slug + '/index.html'));
+  const attr = (node, key) => node.attrs?.find(a => a.name === key)?.value;
+  const articles = [], headings = [], sections = [];
+  function collect(node, inArticle = false, inContents = false) {
+    if (node.tagName === 'article' && attr(node, 'data-pagefind-body') !== undefined) {
+      articles.push(node);
+      inArticle = true;
+    }
+    if (attr(node, 'id') === 'gbs2PartToc') inContents = true;
+    if (inArticle && ['h2', 'h3'].includes(node.tagName) && attr(node, 'id')) headings.push(node);
+    // Links to other articles in the accordion have a path before the fragment.
+    if (inContents && node.tagName === 'a' && attr(node, 'href')?.startsWith('#')) sections.push(node);
+    for (const child of node.childNodes || []) collect(child, inArticle, inContents);
+  }
+  collect(doc);
+  if (articles.length !== 1) throw new Error(slug + ': expected one article[data-pagefind-body]');
+  const skip = new Set(['style', 'script', 'template', 'svg', 'noscript', 'nav', 'button', 'sup']);
+  const chrome = /(?:^|\s)(?:reading-list-section|gtip|author-card|gbs2-vignette|gbs2-timeline|gbs2-tl|gbs2-atlas|gbs2-next|gbs2-book-nav|gbs2-footer|footnotes)\b/;
+  const block = /^(p|article|section|h[1-6]|li|figure|blockquote|dl|dd|dt|tr|th|td|div|br|summary|details|figcaption)$/;
+  function prose(node) {
+    if (node.nodeName === '#text') return node.value;
+    if (skip.has(node.tagName) || attr(node, 'hidden') !== undefined ||
+        attr(node, 'aria-hidden') === 'true' || chrome.test(attr(node, 'class') || '')) return '';
+    const inner = (node.childNodes || []).map(prose).join('');
+    return block.test(node.tagName) ? ' ' + inner + ' ' : inner;
+  }
+  // Compare the entire sequence. Checking only link targets misses omitted sections.
+  const label = node => prose(node).replace(/\s+/g, ' ').trim();
+  const ids = headings.map(node => attr(node, 'id'));
+  if (!ids.length || new Set(ids).size !== ids.length) bad(slug + ': missing or duplicate section IDs');
+  const mismatch = headings.findIndex((heading, i) => !sections[i] ||
+    attr(sections[i], 'href') !== '#' + ids[i] || label(sections[i]) !== label(heading));
+  if (mismatch >= 0 || headings.length !== sections.length) {
+    const i = mismatch < 0 ? headings.length : mismatch;
+    const expected = headings[i] ? '#' + ids[i] + ' ' + label(headings[i]) : '(end)';
+    const actual = sections[i] ? attr(sections[i], 'href') + ' ' + label(sections[i]) : '(end)';
+    bad(slug + ': TOC entry ' + (i + 1) + ' expected ' + expected + ', found ' + actual);
+  } else if (ids.length) ok(slug + ': TOC matches ' + ids.length + ' sections');
+  // Core prose and expandable explanations, without reference lists or reader UI.
+  const words = (prose(articles[0]).match(/[\p{L}\p{N}]+(?:[-‑][\p{L}\p{N}]+)*/gu) || []).length;
+  return { words, minutes: Math.ceil(words / 200) };
+}
+
+function checkBookTime() {
+  const parts = JSON.parse(read('data/series.json'))['russian-baptism'].parts;
+  const search = JSON.parse(read('data/search-manifest.json')).items;
+  const checkDist = process.argv.includes('--dist');
+  if (parts.map(part => part.slug).join('/') !== ARTICLE_SLUGS.join('/') ||
+      parts.some(part => !Number.isInteger(part.readingTime) || part.readingTime < 1)) {
+    bad('invalid reading times or order in russian-baptism');
+    return;
+  }
+  const total = parts.reduce((sum, part) => sum + part.readingTime, 0);
+  function checkRoute(slug, before, minutes) {
+    const url = '/baptisty-rossii/' + (slug ? slug + '/' : '');
+    const cards = search.filter(item => item.url === url);
+    if (cards.length !== 1 || cards[0].readTime !== (slug ? minutes : total)) bad(url + ' search minutes');
+    const files = ['src/pages' + url + 'index.astro'];
+    if (checkDist) files.push('dist' + url + 'index.html');
+    for (const file of files) {
+      const tag = read(file).match(/<body\b[^>]*>/)?.[0] || '';
+      for (const [key, count] of Object.entries({ done: before, part: minutes, total })) {
+        if (!tag.includes('data-gbs2-' + key + '-min="' + count + '"')) bad(file + ': incorrect ' + key + ' minutes');
+      }
+    }
+  }
+  checkRoute('', 0, 0);
+  const [items, pages] = flatConfig.split('const BAPTIST_PAGES:');
+  let done = 0;
+  for (const { slug, readingTime } of parts) {
+    checkRoute(slug, done, readingTime);
+    const id = "id: '" + slug + "',";
+    const item = items.split(id)[1]?.split('\n  },')[0];
+    const chrome = pages?.split(id)[1]?.split('\n  },')[0];
+    if (!item?.includes("readingTime: '" + readingTime + " мин'")) bad(slug + ': wrong article minutes');
+    for (const [key, count] of Object.entries({ Done: done, Part: readingTime, Total: total })) {
+      if (!chrome?.includes('readingProgress' + key + 'Min: ' + count + ',')) bad(slug + ': wrong ' + key + ' progress');
+    }
+    if (checkDist) {
+      const { words, minutes } = checkBuiltArticle(slug);
+      if (minutes !== readingTime) bad(slug + ': expected ' + minutes + ' min for ' + words + ' words, found ' + readingTime);
+      else ok(slug + ': ' + words + ' words, ' + minutes + ' min');
+    }
+    done += readingTime;
+  }
+}
+checkBookTime();
 mustContain('route pagefind body marker', body, 'data-pagefind-body');
 for (const marker of ['rel="canonical"','window.SITE_CONFIG','application/ld+json','mc.yandex.ru']) mustContain('head contract', head, marker);
 for (const marker of ['gbs2-mobile-head','gbs2-rail','gbs2-hero','article-body','gbs2-bbar','gbs2-sheet']) mustContain('landing body marker', body, marker);
@@ -78,8 +168,9 @@ mustContain('landing renders chapter registry', body, 'BAPTIST_BOOK_CHAPTERS.map
 mustContain('landing renders chapter articles', body, 'chapter.articles.map');
 mustContain('landing preserves reference endpaper', body, "itemById.get('spravochnik')");
 mustContain('landing states published inventory honestly', body, 'девять самостоятельных исторических статей');
-mustContain('landing distinguishes editorial roadmap', body, 'это редакционный диапазон, а не заявление');
-mustContain('landing states evidence-sized roadmap', body, '17–20 статей');
+mustContain('landing distinguishes future publishing plans', body, 'В плане расширения книги предусмотрено 17–20 статей');
+mustContain('landing separates plans from current inventory', body, 'Сейчас доступны девять статей и справочник');
+mustContain('landing links to the dated epilogue', body, 'href="spravochnik/#november-1992"');
 mustContain('landing states media verification gate', body, 'проверку прав на публикацию');
 
 mustContain('public config uses canonical book shape', bookConfig, "shape: 'book'");
@@ -91,7 +182,6 @@ mustContain('public config validates through engine', bookConfig, 'defineSeriesC
 mustContain('public config exports landing metadata', bookConfig, 'export const BAPTIST_BOOK_META');
 mustContain('public config exports chapter registry', bookConfig, 'export const BAPTIST_BOOK_CHAPTERS');
 mustContain('public config preserves flat source inventory', bookConfig, "from './baptistFlatSeriesConfig'");
-mustContain('flat source preserves total minutes', flatConfig, 'readingProgressTotalMin: 229');
 for (const id of [
   'origins-and-first-brotherhood',
   'awakening-unions-and-conscience',
