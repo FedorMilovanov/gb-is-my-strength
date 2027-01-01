@@ -356,6 +356,40 @@ async function headerControlInkCase(browser, base, route, width, colorScheme) {
   }
 }
 
+async function checkShortDrawer(page) {
+  const initial = page.viewportSize();
+  const toggle = page.locator('#astroNavToggle');
+  const links = page.locator('#astroNavDrawer .astro-nav-drawer__list a');
+  const openMenu = async () => {
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(
+      () => document.activeElement === document.querySelector('#astroNavDrawer .astro-nav-drawer__list a'),
+      null, { timeout: 5000 },
+    );
+  };
+  // Bounding boxes alone miss a link hidden under the drawer heading.
+  const exposed = (element) => {
+    const rect = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return rect.top >= 0 && rect.bottom <= innerHeight && element.contains(hit);
+  };
+
+  await page.setViewportSize({ width: 390, height: 310 });
+  await openMenu();
+  await links.last().focus();
+  await links.last().evaluate((link) => link.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  const closeVisible = await page.locator('#astroNavClose').evaluate(exposed);
+  await page.keyboard.press('Escape');
+  await openMenu();
+  const firstVisible = await links.first().evaluate(exposed);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize(initial);
+
+  assert.ok(firstVisible, 'short drawer: focused first link is obscured on reopen');
+  assert.ok(closeVisible, 'short drawer: close button scrolled away');
+}
+
 async function interactionCase(browser, base, contextSpec) {
   const context = await browser.newContext({ viewport: { width: 390, height: 900 }, ...contextSpec.extra });
   const page = await context.newPage();
@@ -434,6 +468,8 @@ async function interactionCase(browser, base, contextSpec) {
         && main?.inert === false && header?.inert === false
         && document.activeElement === toggle;
     }, null, { timeout: 5_000 });
+
+    await checkShortDrawer(page);
 
     // Home renders its own control cluster (HomePageChrome.astro). The theme
     // toggle focus indicator was reported missing site-wide, so the same
