@@ -602,7 +602,7 @@
    }
    audio.classList.remove('np-u-wave15-speed-open');
    const popup=audio.querySelector('.gb-ember-expand');
-   if(popup)popup.inert=false;
+   if(popup)popup.inert=!popup.classList.contains('is-open');
    nativeSeriesRoot.insertBefore(theme,top);
    nativeSeriesRoot.insertBefore(search,top);
    nativeSeriesRoot.insertBefore(audio,top);
@@ -671,7 +671,7 @@
    }
    if(popup){
     (audio.querySelector('.gb-ember-wrap')||audio).append(popup);
-    popup.inert=false;
+    popup.inert=!popup.classList.contains('is-open');
    }
    nativeLegacyRoot.classList.remove('np-u-argon-audio','np-u-argon-rate-open');
    nativeLegacyRoot.insertBefore(theme,audio);

@@ -17,7 +17,7 @@
   // Lazy range owner, synchronous once loaded.
   function ensureRanges() {
     if (rangeRuntime) return Promise.resolve(rangeRuntime);
-    return rangeLoad ||= import('/js/reader-library-ranges.js?v=7a37302d')
+    return rangeLoad ||= import('/js/reader-library-ranges.js?v=c1f39cff')
       .then(m=>{
         const runtime=m.createRangeRuntime({normalizeText,quotes,annotationKind,annotationColor,gbHighlightPath,gbHighlightKey,MARK_COLORS,cancelScheduledPaint,rememberShareText});
         GBReaderAnchors=runtime.GBReaderAnchors;

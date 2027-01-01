@@ -117,10 +117,10 @@ body.np-u-preview .np-u-central-overview .np-u-central-points li{
 
 /* Responsive research header: preserve the real action row and move the
    heading below it when the rail cannot fit both inline. */
-@media screen and (min-width:1121px) and (max-width:1635px){
+@media screen and (min-width:1121px) and (max-width:1359px){
  body.np-u-preview.np-u-inline-header-actions{
-  --np-u-research-head-height:96px;
-  --np-u-research-head-top:68px;
+  --np-u-research-head-height:100px;
+  --np-u-research-head-top:72px;
   --np-u-research-title-inset:0px;
  }
  body.np-u-preview.np-u-inline-header-actions #npUniversalDemo.np-u-argon #npUResearch .np-u-right-head{

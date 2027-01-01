@@ -40,23 +40,30 @@ export function createRangeRuntime({normalizeText,quotes,annotationKind,annotati
             } else lines.push({left:r.left,right:r.right,top:r.top,height:r.height});
           }
           for (const line of lines) {
-            const x = Math.round(line.left - bounds.left);
-            const y = Math.round(line.top - bounds.top + line.height * .31);
-            const w = Math.max(2,Math.round(line.right - line.left));
-            const h = Math.max(4,Math.round(line.height * .57));
-            // A slanted nib, a second translucent pass and a few dry fibres.
-            const nib = Math.min(7,w/5);
-            const bend = y%5 - 2 || 1;
+            // Round outward. The chisel cuts belong outside the selected glyphs,
+            // even for a single letter and at the paragraph's left/right edge.
+            const x = Math.max(0, Math.floor(line.left - bounds.left));
+            const w = Math.min(bounds.width, Math.ceil(line.right - bounds.left)) - x;
+            if (w <= 0) continue;
+            const y = Math.floor(line.top - bounds.top + line.height * .19);
+            const h = Math.max(4, Math.ceil(line.height * .71));
+            const bleed = Math.min(1.5, h * .09, w * .25);
+            const nib = Math.min(4, h * .23, w * .25);
+            const left = amount => -Math.min(x, bleed + nib * amount);
+            const right = amount => w + Math.min(bounds.width - x - w, bleed + nib * amount);
+            const bend = (y % 5 - 2 || 1) * Math.min(1, h / 14);
             const dye = {amber:'#edb22b',sage:'#76aa56',blue:'#509dcd',lime:'#a3bc2e',rose:'#cf637e'}[color];
-            const stroke = `M${nib} 1 Q${w*.4} ${bend*2} ${w} 0 l-4 2 3 -1 -4 4 3 -1
-              L${w-nib} ${h} Q${w*.6} ${h-bend*2} 0 ${h} l3 -2 -3 1 5 -5 -3 1Z`;
+            const stroke = `M${left(0)} 0 Q${w*.4} ${bend*2} ${right(1)} 0
+              L${right(.32)} ${h*.2} ${right(.88)} ${h*.14} ${right(.13)} ${h*.49} ${right(.55)} ${h*.42} ${right(0)} ${h}
+              Q${w*.6} ${h-bend*2} ${left(1)} ${h}
+              L${left(.38)} ${h*.77} ${left(.95)} ${h*.86} ${left(.12)} ${h*.46} ${left(.52)} ${h*.53}Z`;
             paths.push(`<g transform="translate(${x} ${y})" fill="${dye}">
               <path opacity=".29" d="${stroke}"/>
-              <path opacity=".12" transform="translate(-1 2)" d="${stroke}"/>
+              <path opacity=".12" transform="translate(0 1)" d="${stroke}"/>
               <path fill="none" stroke="${dye}" stroke-width=".7" opacity=".48"
-                d="M2 ${h+1} Q${w*.4} ${h-bend*2} ${w-3} ${h+1} M5 0 Q${w*.5} ${bend*2} ${w-9} -1"/>
-              <path opacity=".23" d="M1 3 Q${w*.4} ${bend-3} ${w+1} -1 L${w-2} 1Z
-                M-1 ${h+2} Q${w*.5} ${h-1} ${w} ${h-3} L${w-nib} ${h+1}Z"/>
+                d="M${left(.6)} ${h+1} Q${w*.4} ${h-bend*2} ${w*.96} ${h+1} M${w*.04} 0 Q${w*.5} ${bend*2} ${right(.6)} -1"/>
+              <path opacity=".23" d="M0 2 Q${w*.4} ${bend-2} ${right(.8)} -1 L${w} 1Z
+                M${left(.75)} ${h+1} Q${w*.5} ${h-1} ${w} ${h-2} L${w} ${h+1}Z"/>
             </g>`);
           }
         }

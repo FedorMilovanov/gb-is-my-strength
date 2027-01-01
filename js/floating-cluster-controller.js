@@ -2843,6 +2843,9 @@
     // visible one by scroll progress. railKick() drives a short rAF loop so the
     // spine + fill follow the expand/collapse animation frame-by-frame.
     var _gbs2ActiveGrp = null, _railKickUntil = 0, _railKicking = false;
+    // Signed distances from the same reading line that selects the current row.
+    // Reuse during the fold animation instead of remeasuring article headings.
+    var railDistances = new Map();
     function _nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
 
     /* SYS-GILL-NAV-COLLAPSED-FOCUS-EXPOSURE: folded regions must leave Tab/AX.
@@ -2900,8 +2903,8 @@
       var tgt = function (idx) { var id = (links[idx].getAttribute('href') || '').slice(1); return id ? document.getElementById(id) : null; };
       var ta = tgt(ai), tn = ni < dots.length ? tgt(ni) : null;
       if (ta && tn) {
-        var secStart = ta.offsetTop, secEnd = tn.offsetTop;
-        var secProg = secEnd > secStart ? Math.max(0, Math.min(1, (window.scrollY - secStart + 120) / (secEnd - secStart))) : 0;
+        var secStart = railDistances.get(ta), secEnd = railDistances.get(tn);
+        var secProg = secEnd > secStart ? Math.max(0, Math.min(1, -secStart / (secEnd - secStart))) : 0;
         fill.style.height = (curH + (center(ni) - curH) * secProg) + 'px';
       } else {
         fill.style.height = curH + 'px';
@@ -3080,11 +3083,13 @@
         var scrollRoot = document.scrollingElement || document.documentElement;
         var scrollPadding = parseFloat(getComputedStyle(scrollRoot).scrollPaddingTop) || 0;
         var activeIdx = phase === 'after-content' ? represented.length - 1 : 0;
+        railDistances.clear();
         if (phase !== 'before-content' && phase !== 'after-content') {
           for (var ri = 0; ri < represented.length; ri++) {
             var targetTop = represented[ri].target.getBoundingClientRect().top + (window.scrollY || 0);
             var scrollMargin = parseFloat(getComputedStyle(represented[ri].target).scrollMarginTop) || 0;
             var railLine = scrollY + Math.max(readingLine, scrollPadding + scrollMargin);
+            railDistances.set(represented[ri].target, targetTop - (railLine + 2));
             if (targetTop <= railLine + 2) activeIdx = ri;
           }
         }
