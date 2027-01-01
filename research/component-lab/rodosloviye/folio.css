@@ -2416,10 +2416,18 @@ dialog.spread {
     height: 6px;
   }
 }
-@media (max-height: 700px) {
-  .branchKey {
+@media (max-height: 639px) and (orientation: portrait) {
+  .space .branchKey {
     display: none;
   }
+}
+@media (max-height: 549px) {
+  .branchKey { display: none; }
+}
+.caption .epoch {
+  color: var(--gold);
+  font-size: 11px;
+  margin-top: 9px;
 }
 @media (max-width: 355px) {
   .space.detail #lens {

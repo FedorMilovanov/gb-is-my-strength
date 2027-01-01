@@ -95,7 +95,7 @@ function portrait(id, d) {
   );
 }
 const reference = (id) => (id === 'jesus' ? 'Мф 1:16' : escapeHTML(book[id].first));
-function seat(id, x, y, d, size, caption = true) {
+function seat(id, x, y, d, size, caption = true, era = '') {
   const p = book[id];
   return (
     '<button class="seat" data-person="' +
@@ -117,7 +117,7 @@ function seat(id, x, y, d, size, caption = true) {
         escapeHTML(p.name.he) +
         '</b> <small>' +
         reference(id) +
-        '</small></span>'
+        '</small>' + (era ? '<small class="epoch">' + era + '</small>' : '') + '</span>'
       : '') +
     '</button>'
   );
@@ -236,18 +236,10 @@ function overview(w, h) {
         'Раскрыть пропущенные имена, ' + length,
       );
     }
-    faces += seat(id, x, y, d, Math.min(w * 0.024, h * 0.071, 37) * (id === 'jesus' ? 0.83 : 1), !phone);
-    if (!phone && h >= 420) {
-      const eraTags = [
-        'I · Творение',
-        'II · Потоп',
-        'III · Завет',
-        'IV · 12 колен',
-        'V · Царство',
-        'VI · Воплощение',
-      ];
-      s += textAt(x, y + r + (h >= 560 ? 114 : 94), eraTags[i], 'note', Math.min(12, w * 0.0095));
-    }
+    // Keep the era in the same flow as the verse, including during font swaps.
+    const eras = ['I · Творение', 'II · Потоп', 'III · Завет', 'IV · 12 колен', 'V · Царство', 'VI · Воплощение'];
+    faces += seat(id, x, y, d, Math.min(w * 0.024, h * 0.071, 37) * (id === 'jesus' ? 0.83 : 1),
+      !phone, h >= 420 ? eras[i] : '');
     if (phone) {
       let tx = (x - r - 9) * 0.5;
       let name = id === 'jesus' ? 'Иисус Христос' : short(id);
@@ -564,7 +556,7 @@ function overview(w, h) {
 function family(w, h, id, layer = null) {
   const mobile = w < 670,
     mid = w / 2,
-    y = h * 0.435;
+    y = h * (id === 'jacob' && mobile && h < 350 ? 0.366 : 0.435);
   let s = svgOpen(w, h),
     faces = '';
   const d = Math.min(w * 0.21, h * 0.205, 130);
@@ -690,10 +682,11 @@ function family(w, h, id, layer = null) {
     sortedGroups.get(key).push(t);
   }
   const splitFamily = id === 'jacob' && multiMother;
+  const textMothers = filtered && id === 'jacob' && layer === 'unknown';
   // Three stems leave enough room for names on narrow portrait screens.
   // Reserve six rows only when each touch target can keep its own baseline.
   const shortPortrait = splitFamily && w < 380 && h >= 352 && h < 500;
-  const perColumn = splitFamily
+  const perColumn = textMothers ? 2 : splitFamily
     ? capacity >= 6
       ? 2
       : h >= 500 || shortPortrait
@@ -709,7 +702,7 @@ function family(w, h, id, layer = null) {
   const columns = Math.max(1, stems.length);
   const rows = Math.max(1, ...stems.map((group) => group.length));
   const slot = Math.min((w - 12) / columns, 196),
-    first = h * (shortPortrait ? 0.62 : rows > 3 ? 0.665 : 0.69),
+    first = h * (splitFamily && mobile && h < 350 ? 0.595 : shortPortrait ? 0.62 : rows > 3 ? 0.665 : 0.69),
     gap = Math.min(48, rows > 3 ? (h * 0.96 - first) / (rows - 1) : (h * 0.325) / rows);
   if (rows > 1) {
     const bus = y + d * 0.5 + (first - h * 0.02 - y - d * 0.5) * 0.32;
@@ -722,18 +715,19 @@ function family(w, h, id, layer = null) {
       const key = filtered ? layer : multiMother ? otherParent(id, group[0]) : null;
       const tone = key === 'leah' ? blue : key === 'rachel' ? green : gold;
       s += line('M' + ax + ' ' + bus + ' V' + (first + gap * (group.length - 1)), tone, 'twig');
-      if (multiMother && h > 255 && (col === 0 || key !== otherParent(id, stems[col - 1][0]))) {
+      if (h > 206 && (textMothers || (multiMother && (col === 0 || key !== otherParent(id, stems[col - 1][0]))))) {
         let span = 1;
         while (col + span < columns && otherParent(id, stems[col + span][0]) === key) span++;
         const center = x + 4 + Math.floor((span - 1) / 2) * slot;
-        const caption =
+        const mother = textMothers && families.find((f) => group.every((child) => f.ids.includes(child.id)));
+        const caption = mother ? mother.name + ' · ' + sources.passages[mother.keyVerse][0] :
           key === 'unknown'
-            ? 'Нет записи'
+            ? layerName(key, id)
             : short(key) + (span > 1 ? ' · ' + sortedGroups.get(key).length : '');
         const yy = first - Math.min(25, (first - bus) * 0.57);
         const fsHead = Math.min(
           13,
-          (slot * 0.88) / (caption.length * 0.63),
+          (slot * 0.93) / (caption.length * 0.58),
           Math.max(9, (first - bus) * 0.4),
         );
         s +=
@@ -756,10 +750,10 @@ function family(w, h, id, layer = null) {
           dot(ax, yy, wireTone, 2.4);
         s += kid(
           t.id,
-          x + 5,
+          x + (splitFamily && mobile ? 3 : 5),
           yy,
           slot * 0.92,
-          Math.min(fs, slot * 0.13),
+          Math.min(fs, slot * (splitFamily ? 0.146 : 0.13)),
           '',
           t.id === 'judah'
             ? wine

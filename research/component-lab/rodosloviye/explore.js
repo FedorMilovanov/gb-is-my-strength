@@ -925,6 +925,7 @@ const explore = (() => {
       case 'path2':
         return enter(null, key === 'path' ? '3d' : '2d', {
           atlasPath: value.split(','),
+          pathVia: selectedRoute(...value.split(','))?.key || '',
           atlas: key === 'path2',
         });
       case 'tab':

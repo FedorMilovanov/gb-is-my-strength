@@ -2051,3 +2051,34 @@ dialog .recordNote {
     font-size: 12px;
   }
 }
+
+@media screen and (orientation: portrait) and (max-height: 735px) {
+  /* Keep the first row of parents, reserve the rest for the diagram. */
+  body.detail:not(.space) main:not(.readerExpanded,.movingSheet) #reader[data-name='jacob'] {
+    height: clamp(97px, 100dvh - 510px, 194px);
+  }
+}
+@media (max-width: 400px) {
+  .branchKey { gap: clamp(3px, 1.65vw, 7px); }
+  .branchKey button { white-space: nowrap; gap: 3px; }
+  .branchKey button::before { display: none; }
+}
+#mast h1 [data-act='hidden-names'] {
+  margin-left: 5px;
+  vertical-align: middle;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding-inline: 5px;
+  min-height: 28px;
+  min-width: 30px;
+  font: 600 12px var(--ui);
+  color: var(--green);
+  background: var(--surface);
+}
+
+/* An orbit changes the count, never the number of title rows. */
+body.space.detail:not(.kingsMode) #mast:has(.familyView) h1:has([data-act='hidden-names']) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

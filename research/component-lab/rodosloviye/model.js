@@ -334,4 +334,5 @@ function layersFor(parent) {
   }
   return groups;
 }
-const layerName = (k) => (k === 'unknown' ? 'Нет записи' : title(k));
+const layerName = (k, parent) => k !== 'unknown' ? title(k)
+  : parent === 'jacob' ? 'Валла и Зелфа' : 'Нет записи';

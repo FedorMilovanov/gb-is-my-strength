@@ -3151,10 +3151,11 @@ function renderer(el, model, w, h, dark, yScale, bare = false) {
 
 function layerButton(id, c, w) {
   const groups = layersFor(id);
-  const compact = matchMedia('(max-height: 700px)').matches;
-  const label = compact && c.layer && groups.has(c.layer)
-    ? layerName(c.layer) + ' · ' + groups.get(c.layer).length
-    : w < 730 ? 'Сравнить' : 'Сравнить ветви';
+  const total = [...groups.values()].flat().length;
+  const label = c.layer && groups.has(c.layer)
+    ? (c.layer === 'unknown' && id === 'jacob' ? 'Ветви' : layerName(c.layer, id)) +
+        ' · ' + groups.get(c.layer).length + '/' + total
+    : w < 730 ? 'Ветви · ' + total : 'Сравнить ветви';
   const chart = '<svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15">' +
     '<path d="M2 3H15M2 8H11M2 13H7" stroke="currentColor" stroke-width="2"/></svg>';
   return '<button data-act="layers" aria-haspopup="dialog" class="layerNote familyStats" ' +
@@ -3173,11 +3174,11 @@ function familyKey(id, c) {
     .sort(([a], [b]) => layerRank(a) - layerRank(b))
     .map(([k, ids]) => {
       const current = k === c.layer;
-      const name = k === 'unknown' ? 'Второй родитель не указан в данных' : layerName(k);
+      const name = k === 'unknown' && id !== 'jacob' ? 'Второй родитель не указан в данных' : layerName(k, id);
       const action = current ? 'Показать всех' : 'Показать отдельно';
       return '<button aria-pressed="' + current + '" data-branch="' + k + '" title="' + name + ' · ' +
         action + '" aria-label="' + name + ', ' + ids.length + ' из ' + total + '. ' + action + '">' +
-        layerName(k) + '<b>' + ids.length + '</b></button>';
+        layerName(k, id) + '<b>' + ids.length + '</b></button>';
     })
     .join('');
   $('#mast').insertAdjacentHTML(
@@ -3462,6 +3463,13 @@ function sculpture(
           .join('') +
         '<button data-guide="sons"><span>IV</span>Четыре матери</button><p>Наведите на имя, чтобы увидеть его ветвь.</p><button class="branches" data-space="1"><small>От Давида ко Христу</small><span class="copper">Матфей</span><span class="turquoise">Лука</span></button></div>',
     );
+  }
+  const moreNames = id ? document.createElement('button') : null;
+  if (moreNames) {
+    moreNames.hidden = true;
+    moreNames.dataset.act = 'hidden-names';
+    moreNames.setAttribute('aria-haspopup', 'dialog');
+    $('#mast h1').append(moreNames);
   }
   const countBadge = document.createElement('span');
   countBadge.className = 'labelMeter';
@@ -4315,8 +4323,18 @@ function sculpture(
       if (degEl) degEl.textContent = deg + '°';
       compassEl.setAttribute('aria-label', deg + '° · Сбросить вид 3D');
     }
+    if (moreNames) {
+      const hidden = nodes.filter((n) => n.hidden);
+      const names = hidden.map((n) => short(n.dataset.person)).join(', ');
+      if (moreNames.title !== names) {
+        moreNames.hidden = !hidden.length;
+        moreNames.title = names;
+        moreNames.textContent = '+' + hidden.length;
+        moreNames.setAttribute('aria-label', 'Скрытые имена · ' + names);
+      }
+    }
     countBadge.textContent =
-      model.points.length > count && !tiny ? 'Подписано ' + count + ' из ' + model.points.length : '';
+      !id && model.points.length > count && !tiny ? 'Подписано ' + count + ' из ' + model.points.length : '';
     if (femaleLayer) countBadge.textContent = 'Женщин в книге · ' + amIds.length;
     if (timelineActive) countBadge.textContent = 'Возраст в годах · ' + c.am + ' AM';
     countBadge.title = 'Число подписей и узлов в текущем виде. В книге всего имён — ' + people.length;

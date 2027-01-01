@@ -234,7 +234,7 @@ async function check(browser, [label, width, height, colorScheme]) {
     } else {
       assert.deepEqual(
         await page.locator('#stage .lineage').allTextContents(),
-        phone ? ['Лия', 'Нет записи', 'Рахиль'] : ['Лия · 6', 'Нет записи', 'Рахиль'],
+        phone ? ['Лия', 'Валла и Зелфа', 'Рахиль'] : ['Лия · 6', 'Валла и Зелфа', 'Рахиль'],
       );
     }
     await click('.familyView');

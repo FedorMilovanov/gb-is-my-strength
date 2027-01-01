@@ -1988,7 +1988,7 @@ function chooseLayer() {
     .sort(([a], [b]) => layerRank(a) - layerRank(b))
     .map(([key, ids]) => {
       const selected = view.cam.layer === key;
-      const label = key === 'unknown' ? 'Нет записи' : layerName(key);
+      const label = layerName(key, view.id);
       // The graph and the list in Genesis are separate witnesses. Text-only
       // mothers explain the gap without creating any inferred parent edges.
       const ordered = jacob ? [...ids].sort((a, b) => sons.indexOf(a) - sons.indexOf(b)) : ids;
@@ -2013,7 +2013,7 @@ function chooseLayer() {
       '<button class="action" data-layer="">Показать всех ' + icon('branch') + '</button>' +
       (groups.has('unknown')
         ? '<p class="recordNote">' + (jacob
-          ? 'В Быт 35:25–26 названы обе матери. «Нет записи» относится только к связям в дереве.'
+          ? 'Валла и Зелфа названы в Быт 35:25–26. В дереве для них пока нет отдельных записей. Четверо сыновей собраны здесь по тексту.'
           : '«Нет записи» означает, что в данных проекта нет связи со вторым родителем.') + '</p>'
         : '') +
       (jacob
@@ -2506,6 +2506,16 @@ function savePNG(out, filename) {
 function action(a) {
   const c = view.cam;
   switch (a) {
+    case 'hidden-names': {
+      const hidden = [...stage.querySelectorAll('.joint[hidden][data-person]')];
+      const choices = hidden.map(({ dataset: { person } }) => {
+        const link = index.get(view.id).find((s) => s.id === person);
+        return personButton(person, link ? label(link.e, person) + ' · ' : '');
+      });
+      return modalOpen('Скрытые имена',
+        '<p>При этом повороте часть имён не помещается. Выберите человека или верните исходный вид.</p>' +
+        choices.join('') + '<button class="action" data-act="reset">Исходный вид</button>', 'info');
+    }
     case 'stories':
       return storybook(episodes[view.id] ? view.id : 'abram');
     case 'search':
@@ -2642,13 +2652,15 @@ function action(a) {
     case 'layers':
       return chooseLayer();
     case 'reset':
+      if (dialog.open) dialog.close();
       if (pathReading()) {
         if (scene) Object.assign(view.cam, originalCam());
         centerPair(pathReading());
         writeState();
         return;
       }
-      if (scene) return easeCam({ ...originalCam(), chapter: c.chapter });
+      if (scene) return easeCam({ ...originalCam(), chapter: c.chapter, layer: c.layer,
+        position: c.position, am: c.am, women: c.women, bare: c.bare });
       if (view.atlas && !view.id && view.mode === '2d') return move({ cam: originalCam() }, false);
       return move({ cam: { ...originalCam(), chapter: c.chapter, layer: c.layer } }, false);
     case 'plus':
@@ -3285,8 +3297,20 @@ else if (['matthew-1', 'luke-3'].includes(initialCluster) && !view.id) gospel(tr
 addEventListener('resize', () => {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => {
+    const previous = document.activeElement;
+    const scope = previous.closest('#stage, #bookGuide, #mast, #legend, #lens');
+    const key = scope && ['trace', 'person', 'branch', 'act', 'strand', 'walk', 'segment'].find(
+      (k) => previous.dataset[k] !== undefined);
     if (page) savePlace();
     draw();
+    // Mobile browser chrome can resize the viewport between two arrow keys.
+    // Only restore a control actually removed by this redraw.
+    if (key && !previous.isConnected && document.activeElement === document.body) {
+      const selector = previous.localName + '[data-' + key + '="' + CSS.escape(previous.dataset[key]) + '"]';
+      const target = [...(document.getElementById(scope.id)?.querySelectorAll(selector) || [])]
+        .find((el) => el.getClientRects().length);
+      target?.focus(focusOptions);
+    }
   });
 });
 document.fonts.ready.then(() => {
