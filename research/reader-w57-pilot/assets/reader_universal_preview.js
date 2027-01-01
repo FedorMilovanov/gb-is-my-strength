@@ -1413,6 +1413,31 @@
   }
   return matches[0]||null;
  }
+ async function revealScriptureSource(native){
+  closeMobile();
+  // A clipped FAQ answer still has DOM coordinates. Ask its existing
+  // disclosure to open it before scrolling, including when a pin survives.
+  const answer=native.closest('.faq-accordion__body');
+  if(answer){
+   const question=answer.closest('.faq-accordion__item')?.querySelector('.faq-accordion__q');
+   if(question?.getAttribute('aria-expanded')==='false')question.click();
+   const transitions=answer.getAnimations?.().filter(a=>a.transitionProperty)||[];
+   if(transitions.length)await Promise.allSettled(transitions.map(a=>a.finished));
+   if(!native.isConnected||question?.getAttribute('aria-expanded')==='false')return;
+  }
+  native.scrollIntoView({behavior:'instant',block:'center'});
+  // Native Product opens a tooltip on FOCUS, not just on click.
+  // Focus the contextual paragraph instead, keeping the source
+  // discoverable without opening a second floating Bible reader.
+  const paragraph=native.closest('p,blockquote')||native.parentElement;
+  paragraph.setAttribute('tabindex','-1');
+  paragraph.focus({preventScroll:true});
+  // Highlight the exact original citation. Do NOT reopen a second long
+  // tooltip over the article: the full passage is already in «Писание».
+  article.querySelector('button.bref.np-u-source-flash')?.classList.remove('np-u-source-flash');
+  void native.offsetWidth;
+  native.classList.add('np-u-source-flash');
+ }
  function renderScriptureAt(module,index){
   const pick=module?.querySelector('[data-np-u-scripture-picker]');
   if(!pick||!pick.options.length)return;
@@ -2030,21 +2055,7 @@
   if(target.matches('[data-np-u-scripture-source]')){
    const module=target.closest('.np-u-research-module');
    const native=scriptureSource(module?.querySelector('[data-np-u-scripture-picker]'));
-   if(native){
-    closeMobile();
-    native.scrollIntoView({behavior:'instant',block:'center'});
-    // Native Product opens a tooltip on FOCUS, not just on click.
-    // Focus the contextual paragraph instead, keeping the source
-    // discoverable without opening a second floating Bible reader.
-    const paragraph=native.closest('p,blockquote')||native.parentElement;
-    paragraph.setAttribute('tabindex','-1');
-    paragraph.focus({preventScroll:true});
-    // Highlight the exact original citation. Do NOT reopen a second long
-    // tooltip over the article: the full passage is already in «Писание».
-    native.classList.remove('np-u-source-flash');
-    void native.offsetWidth;
-    native.classList.add('np-u-source-flash');
-   }
+   if(native)revealScriptureSource(native);
    return;
   }
   if(target.matches('[data-np-u-scripture-copy]')){

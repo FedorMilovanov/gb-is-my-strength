@@ -166,18 +166,28 @@ async function checkArticleContext(page,slug) {
     const refs=page.locator('main article button.bref[data-ref="2 Тимофею 2:15"]');
     assert.ok(await refs.count()>1);
     const last=refs.last();
-    await last.evaluate(b=>b.scrollIntoView({block:'center',behavior:'instant'}));
+    const answer=last.locator('xpath=ancestor::div[contains(@class,"faq-accordion__body") and @role="region"][1]');
+    const question=page.locator('button.faq-accordion__q[aria-controls="'+await answer.getAttribute('id')+'"]');
+    await question.click();
+    await last.scrollIntoViewIfNeeded();
     await page.waitForFunction(()=>document.querySelector('.np-u-reading-context')?.dataset.npUGoto==='sec-conclusion');
-    await last.evaluate(b=>b.click());
+    await last.click();
     const pick=page.locator('#npUScripturePick');
     assert.equal(await pick.inputValue(),'2 Тимофею 2:15');
     await page.locator('[data-np-u-pin=scripture]').click();
+    await question.click();
+    await page.waitForFunction(el=>el.getBoundingClientRect().height<1,await answer.elementHandle());
     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
     await page.waitForFunction(()=>document.querySelector('.np-u-reading-context')?.dataset.npUGoto!=='sec-conclusion');
     assert.equal(await pick.inputValue(),'2 Тимофею 2:15');
     await page.locator('[data-np-u-scripture-source]').click();
-    assert.ok(await last.evaluate(b=>b.classList.contains('np-u-source-flash')&&
-      b.getBoundingClientRect().top>=0&&b.getBoundingClientRect().bottom<=innerHeight));
+    // A clipped element can report an on-screen box. Hit-test the actual verse.
+    await page.waitForFunction(b=>{
+      const r=b.getBoundingClientRect();
+      return b.classList.contains('np-u-source-flash')&&r.top>=0&&r.bottom<=innerHeight&&
+        b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    },await last.elementHandle());
+    assert.equal(await question.getAttribute('aria-expanded'),'true');
   }
   console.log('CONTEXT PASS',engine.name(),slug);
 }
