@@ -917,7 +917,7 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
   --toc-past:color-mix(in srgb,var(--np-u-red) 76%,var(--np-u-paper));
   --toc-now:var(--np-u-red);
   --toc-axis:-5px;
-  --toc-center:17px;
+  --toc-center:18px;
  }
  body.np-u-preview.np-w57-ready #npUniversalDemo #npUChapterList .np-u-major::before {content:none}
  body.np-u-preview.np-w57-ready #npUniversalDemo #npUChapterList > .np-u-group::before {
@@ -955,14 +955,33 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
 /* Reading size and wrapping also apply to illustrated editions. Their actual
    typefaces, chapter art and colours stay with the publication. */
 @media screen and (min-width:1121px) {
- body.np-u-preview.np-w57-ready.np-u-argon-shell #npUniversalDemo #npUChapterList {
-  /* A permanent numeral column costs a full word on a narrow rail.
-     Reserve the chevron gutter only for headings with children. */
-  & .np-u-major-link {display:block;font-size:14px;line-height:1.38;text-wrap:pretty}
-  & .np-u-group:not(:has(> .np-u-sub)) .np-u-major-link {padding-right:7px}
-  & .np-u-numeral {display:inline;margin-right:.45em;font-size:12px}
-  & .np-u-major-name {display:inline;hyphens:auto;hyphenate-limit-chars:8 4 3}
-  & .np-u-child {font-size:13px;line-height:1.4}
+ body.np-u-preview.np-w57-ready.np-u-argon-shell #npUniversalDemo #npUOutline[data-reader-integrated-rail=article] {
+  & .np-u-left-full {padding:16px 14px 16px 18px}
+  & .reader-document {padding:7px 4px 17px;margin-bottom:16px;gap:7px}
+  & .reader-document strong {font-size:17px;line-height:1.35;text-wrap:pretty}
+  & #npUReadingPosition {color:var(--np-u-red);font:600 12px/1.35 'Source Sans 3',system-ui,sans-serif}
+  & .np-u-toc-head {border:0;padding:0 0 0 4px;margin-bottom:10px}
+  & .np-u-toc-label {gap:4px}
+  & .np-u-paper-title {font-size:11px;letter-spacing:.08em}
+  & .np-u-rail-stat {font-size:12px}
+  & #npUChapterList {
+   /* Reserve the progress track inside the scrollable list, including
+      the outside radius of the current marker. */
+   padding-left:10px;
+   & .np-u-major-link {
+    display:grid;grid-template-columns:minmax(20px,max-content) minmax(0,1fr);
+    gap:6px;align-content:start;padding-left:9px;font-size:14px;line-height:1.42;
+   }
+   & .np-u-group:not(:has(> .np-u-sub)) .np-u-major-link {padding-right:7px}
+   & .np-u-numeral {min-width:0;width:auto;margin:0;font:italic 14px/1.42 Georgia,serif;letter-spacing:-.03em}
+   & .np-u-major-name {display:block;text-wrap:pretty;hyphens:manual;overflow-wrap:anywhere}
+   & .np-u-children {margin:1px 3px 9px 18px;padding:0;border-color:var(--np-u-rule)}
+   & .np-u-child {font-size:13px;line-height:1.4;padding:6px 6px 6px 17px;margin-left:-1px;border-radius:0 5px 5px 0;text-wrap:pretty}
+   & .np-u-child.np-u-h4 {padding-left:24px}
+   & .np-u-child.np-u-h5 {padding-left:32px}
+   & .np-u-child.np-u-h6 {padding-left:40px}
+   & .np-u-child[aria-current=location] {background:linear-gradient(90deg,var(--np-u-red-soft),transparent);box-shadow:inset 2px 0 var(--np-u-red)}
+  }
  }
  body.np-u-preview.np-w57-ready.np-u-argon-shell
  .gbs2-world[data-reader-engine=series] > .gbs-rail[data-reader-integrated-rail=series] {
@@ -1051,7 +1070,7 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
    & .is-current .np-u-numeral {color:inherit}
    & :is(.np-u-major-link,.np-u-child,summary):hover {color:var(--np-u-red);background:var(--np-u-red-soft)}
    & .np-u-child[aria-current=location] {
-    color:var(--np-u-red);font-weight:600;box-shadow:inset 2px 0 var(--np-u-red);
+    color:var(--np-u-red);font-weight:600;
    }
   }
   & #npUniversalDemo #npUResearch {

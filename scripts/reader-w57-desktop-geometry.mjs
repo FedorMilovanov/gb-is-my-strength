@@ -87,6 +87,17 @@ try {
       for (const [width,height] of [[1121,300],[1280,720],[1359,768],[1121,640],[1199,600],[1200,650],[1366,768],[1440,840],[1440,300]]) {
         const label = [engine.name(),slug,inline?'header':'rail',width,height].join(' ');
         await page.setViewportSize({width,height});
+        if(slug===pages[1]){
+          const outline=await page.locator('#npUChapterList').evaluate(list=>{
+            const rail=list.closest('#npUOutline').getBoundingClientRect();
+            const row=list.querySelector('.np-u-group.is-current');
+            const dot=getComputedStyle(row,'::before');
+            const inset=row.getBoundingClientRect().left-rail.left+parseFloat(dot.left);
+            const labels=[...list.querySelectorAll('.np-u-major-name,.np-u-major-link,.np-u-child')].filter(el=>el.clientWidth);
+            return {inset,overflow:labels.some(el=>el.scrollWidth>el.clientWidth+1),count:labels.length};
+          });
+          assert.ok(outline.inset>=14&&outline.count>0&&!outline.overflow,label+' outline '+JSON.stringify(outline));
+        }
         await page.mouse.move(8,10);
         await play.hover();
         await menu.waitFor();
