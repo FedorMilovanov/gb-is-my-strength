@@ -228,10 +228,21 @@ function cspHasScriptSource(tag, source) {
 // Retain the site policy for all other origins, resources and documents.
 const lawsonRoute = path.join(DIST, 'articles', 'steven-lawson-samoobman-i-publichnyy-golos', 'index.html');
 const sermonPlayers = require('../src/data/journal/sermonPlayers.json');
-for (const [source, player] of Object.entries(sermonPlayers)) {
+const streams = Object.values(sermonPlayers).map(r => r.stream);
+const frames = Object.values(sermonPlayers).map(r => r.player);
+for (const [source, {player, stream, cues}] of Object.entries(sermonPlayers)) {
   const match = /^https:\/\/www\.sermonaudio\.com\/sermons\/(\d+)$/.exec(source);
-  if (!match || player !== 'https://www.sermonaudio.com/embed/classic/player/v/' + match[1])
+  if (!match || stream !== 'https://cloud.sermonaudio.com/media/video/abr/' + match[1] + '.m3u8' ||
+      player !== 'https://www.sermonaudio.com/embed/classic/player/v/' + match[1])
     throw new Error('Unexpected external player: ' + player);
+  let previous = 0;
+  if (!Array.isArray(cues) || !cues.length) throw new Error('Missing RU subtitles');
+  for (const [begin, end, text] of cues) {
+    if (!Number.isFinite(begin) || !Number.isFinite(end) || begin < previous || end <= begin ||
+        typeof text !== 'string' || !text.trim() || text.split('\n').length > 2 || text.length / (end - begin) > 18)
+      throw new Error('Invalid subtitle at ' + begin);
+    previous = end;
+  }
 }
 function hardenCsp(html, file) {
   const unchanged = { html, changed: false, injected: false, formFixed: false, wasmFixed: false };
@@ -243,7 +254,8 @@ function hardenCsp(html, file) {
     return next === current ? unchanged : { html: html.replace(current, next), changed: true, injected: false, formFixed: next !== withWasm, wasmFixed: withWasm !== current };
   }
   const policy = file === lawsonRoute
-    ? DEFAULT_DIST_CSP.replace("frame-src 'self'", "frame-src 'self' " + Object.values(sermonPlayers).join(' '))
+    ? DEFAULT_DIST_CSP.replace("frame-src 'self'", "frame-src 'self' " + frames.join(' '))
+      .replace(/(media-src|connect-src) 'self'/g, "$1 'self' " + streams.join(' ') + " https://mall-video-cloud.sermonaudio.com")
     : DEFAULT_DIST_CSP;
   const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
   return /<meta\s+charset=/i.test(html)

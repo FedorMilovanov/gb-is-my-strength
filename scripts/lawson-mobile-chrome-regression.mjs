@@ -318,27 +318,50 @@ async function checkRecordings(page) {
     throw new Error('Lawson native recovery and mobile controls should share the article palette: ' + palette);
   const cards = page.locator('.news-recording');
   const frames = cards.locator('iframe');
-  const requests = () => page.requests().then(items => items.filter(r => r.url().startsWith('https://www.sermonaudio.com/')));
+  const requests = () => page.requests().then(items => items.filter(r => new URL(r.url()).hostname.endsWith('.sermonaudio.com')));
   if (await cards.count() !== 2 || await frames.count() || (await requests()).length)
     throw new Error('Expected two recordings with no preloaded provider');
+  for (const card of await cards.all()) {
+    const source = await card.locator('a').getAttribute('href');
+    const spec = sources[source];
+    const clip = card.locator('[data-clip]');
+    if (!spec || await clip.getAttribute('data-media') !== spec.stream ||
+        await card.locator('.recording-lines time').count() !== spec.cues.length)
+      throw new Error('Unmatched Russian transcript');
+    await clip.click();
+    const bound = await card.locator('video').evaluate((video, spec) => {
+      const track = video.textTracks[0];
+      const width = video.getBoundingClientRect().width;
+      return video.src === spec.stream + '#t=' + spec.cues[0][0] && track.language === 'ru'
+        && track.mode === 'hidden' && track.cues.length === spec.cues.length
+        && spec.cues.every(([a,b,text],i) => track.cues[i].startTime === a &&
+          track.cues[i].endTime === b && track.cues[i].text === text)
+        && width > 180 && width <= innerWidth;
+    },spec);
+    if(!bound || await cards.locator('video').count() !== 1 || await frames.count())
+      throw new Error('Missing, mistimed or duplicate Russian track');
+    await clip.press('Escape');
+    if(await cards.locator('video').count() || await clip.getAttribute('aria-expanded') !== 'false')
+      throw new Error('Closed clip retained a media element');
+  }
   const visited = new Set();
   for (const card of await cards.all()) {
     const source = await card.locator('a').getAttribute('href');
     if (!sources[source] || visited.has(source)) throw new Error('Unknown or repeated recording');
     visited.add(source);
-    const button = card.locator('button');
-    const request = page.waitForRequest(r => r.url() === sources[source], {timeout:5000});
+    const button = card.locator('[data-full]');
+    const request = page.waitForRequest(r => r.url() === sources[source].player, {timeout:5000});
     await Promise.all([request, button.click()]);
     const fits = await card.locator('iframe').evaluate(video => {
       const box = video.getBoundingClientRect();
       return box.left >= 0 && box.right <= innerWidth + 1 && box.width > 180 &&
         Math.abs(box.height - box.width * 9/16) < 2;
     });
-    if (!fits || await frames.count() !== 1 || await frames.getAttribute('src') !== sources[source] ||
+    if (!fits || await frames.count() !== 1 || await frames.getAttribute('src') !== sources[source].player ||
         await button.getAttribute('aria-expanded') !== 'true')
       throw new Error('Incorrect player, duplicate playback or clipped frame');
   }
-  const button = cards.last().locator('button');
+  const button = cards.last().locator('[data-full]');
   await button.press('Escape');
   if (await frames.count() || await button.getAttribute('aria-expanded') !== 'false' ||
       !await button.evaluate(el => document.activeElement === el))
