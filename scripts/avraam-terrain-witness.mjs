@@ -62,6 +62,14 @@ async function witness(page,width,index,plate='samaria',region=plate) {
   const stage=page.locator('#stage'),layer=page.locator('#'+plate+'Dem')
   assert(await layer.isVisible())
   const box=await view(page)
+  if(['harran','ur','nile','kadesh'].includes(region)){
+    const [cols,rows]={harran:[3670,3299],ur:[3495,2882],nile:[3670,3126],kadesh:[3554,3230]}[region]
+    const rect=await layer.boundingBox(),crop=await stage.boundingBox()
+    const dx=rect.width*240/cols,dy=rect.height*240/rows
+    assert(rect.x+dx<=crop.x+1&&rect.y+dy<=crop.y+1&&
+      rect.x+rect.width-dx>=crop.x+crop.width-1&&rect.y+rect.height-dy>=crop.y+crop.height-1,
+      'Frame exposes a blurred edge of '+region+' at '+width)
+  }
   const label=(region==='samaria'?'':region+'-')+width+'-'+'ABCDEFGH'[index]
   const shot=part=>stage.screenshot({path:out+'/'+label+'-'+part+'.png',animations:'disabled'})
   const after=await shot('detail')

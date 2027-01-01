@@ -171,6 +171,10 @@ window.abrahamAtlasEdition = {
      data.meta.viewport_init={cx:950,cy:735,w:Math.max(1900,1050*main.clientWidth/main.clientHeight)}
      data.stories[0].viewport=[950,735,data.meta.viewport_init.w]
     }
+    // A tall viewport can fit the detailed relief only at a narrower world width.
+    for(const field of ['story_min_widths','mobile_story_min_widths']){
+      data.meta[field]={...data.meta[field],main:24}
+    }
     if(innerWidth<=560 && main.clientHeight<475)data.meta.mobile_viewport_init.cy=843
     return {
       archaeologyProjection: study.corpus.projection,
@@ -253,9 +257,23 @@ function attachEdition(map, data, study) {
     if(id==='ur'||id==='harran')return 1
     return id==='egypt'?3:2
   }
-  function focusRegion({center}) {
+  function detailFrame({center,key},aspect) {
+    const [x,y]=project(...center)
+    let width=72
+    // Keep portrait frames inside the opaque core of isolated sheets. The
+    // four adjoining Canaan sheets already meet above a regional relief.
+    if(['harran','nile','ur','kadesh'].includes(key)){
+      const {bounds:[west,north,east,south],size:[cols,rows]}=study.terrain.find(p=>p.id===key)
+      const [left,top]=project(west,north),[right,bottom]=project(east,south)
+      const dx=Math.min(x-left,right-x)-240*(right-left)/cols
+      const dy=Math.min(y-top,bottom-y)-240*(bottom-top)/rows
+      width=Math.max(24,Math.min(width,2*dx,2*dy*aspect))
+    }
+    return [x,y,width]
+  }
+  function focusRegion(view) {
     terrain.retry()
-    map.flyTo(...project(...center),72,matchMedia('(prefers-reduced-motion: reduce)').matches?0:450,{avoidControls:true})
+    map.flyTo(...detailFrame(view,main.clientWidth/main.clientHeight),matchMedia('(prefers-reduced-motion: reduce)').matches?0:450,{avoidControls:true})
   }
   area.onchange=()=>{
    const local=areas.find(view=>view.key===area.value)
@@ -1401,10 +1419,20 @@ function attachEdition(map, data, study) {
     if(w===lastWidth&&lastHeight===main.clientHeight)return
     if(!results.hidden)positionResults()
     const previousFit=Math.max(1900,1430*lastWidth/lastHeight)
+    const local=areas.find(view=>view.key===area.value)
+    const previous=local&&detailFrame(local,lastWidth/lastHeight)
     lastHeight=main.clientHeight
     lastWidth=w
     if(area.selectedIndex===0&&current<0&&tray.hidden&&Math.abs(camera.viewBox.baseVal.width-previousFit)<1&&main.dataset.activeStory==='main'){
      map.flyTo(950,715,Math.max(1900,1430*w/main.clientHeight),0)
+    }else if(previous&&tray.hidden&&main.dataset.activeStory==='main'){
+     // Refocus only an unchanged preset. Preserve the reader's own pan or zoom.
+     const box=camera.viewBox.baseVal
+     const [x,y,width]=previous
+     const next=detailFrame(local,w/main.clientHeight)
+     if(Math.abs(width-next[2])>.01&&Math.abs(box.width-width)<.01&&
+        Math.abs(box.x+box.width/2-x)<.01&&Math.abs(box.y+box.height/2-y)<.01)
+       map.flyTo(...next,0,{avoidControls:true})
     }
    }).observe(main)
   }
