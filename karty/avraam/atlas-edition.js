@@ -1091,9 +1091,10 @@ function attachEdition(map, data, study) {
     main.classList.toggle("no-etchings",!value)
    }
    function setClean(value){
-    if(value){endJourney();leaveComparison();closeDossier();restore.hidden=true;selected=null}
+    if(value){leaveComparison();closeDossier();restore.hidden=true;selected=null}
     clean=value;main.classList.toggle('bare',clean);document.body.classList.toggle('bare-mode',clean)
     menu.textContent=clean?'Музей +':'Музей'
+    menu.setAttribute('aria-label',clean?'Музей + · Вернуть подписи и иллюстрации':'Музей')
     layout()
    }
    function research(id){
@@ -1290,10 +1291,10 @@ function attachEdition(map, data, study) {
    main.addEventListener('click',e=>{if(!layer.contains(e.target)&&e.target!==restore){selected=null;schedule()}})
    main.addEventListener('click',e=>{if(e.target.closest('.me-story-chip,[data-zoom=reset],[data-place-id]'))restore.hidden=true})
    for(const el of [artwork,area,sites])el.addEventListener('change',schedule)
-   for(const el of [get('begin'),get('chapters'),get('versions')]){
-    el.addEventListener('click',()=>{selected=null;if(clean)setClean(false);schedule()})
+   for(const el of [get('begin'),get('chapters'),get('versions'),get('jump'),get('previous'),get('next'),get('end')]){
+    el.addEventListener('click',()=>{selected=null;if(clean)setClean(false);schedule()},true)
    }
-   sites.addEventListener('input',()=>{selected=null;if(clean&&sites.value==='versions')setClean(false)})
+   sites.addEventListener('input',()=>{selected=null;if(clean)setClean(false)})
    window.addEventListener('beforeprint',layout)
    schedule()
    return {setClean,schedule,inspect,revealLayers}

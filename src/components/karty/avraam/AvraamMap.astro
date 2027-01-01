@@ -164,6 +164,22 @@ import MapRuntimeFallback from '@/components/karty/_shared/MapRuntimeFallback.as
   body #journey #jump, body #cross [data-close], body #compare #twoSites { min-height: 44px; }
   body:is([data-art=G], [data-art=H]) #compare:not([hidden]) { background: #112338; }
   body #cross [data-close] { min-width: 44px; }
+  /* Reading without ink keeps the current stop, camera and footer geometry. */
+  #stage.bare #me-base-geo > :not(#relief, #detailDem, #samariaDem, #modern-hydrography) {
+    display: none;
+  }
+  body.bare-mode .map-document > footer span:first-child {
+    font-size: inherit;
+    visibility: hidden;
+    position: relative;
+  }
+  body.bare-mode .map-document > footer span:first-child::before {
+    content: 'Вернуть подписи — «Музей +»';
+    position: absolute;
+    inset: 0;
+    visibility: visible;
+    font: inherit;
+  }
   #stage .me-toast#terrainNotice {
     display: block;
     top: 50%;
