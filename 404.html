@@ -72,40 +72,246 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="/css/command-palette.css?v=ad690c3b">
+  <link rel="stylesheet" href="/css/command-palette.css?v=953bb4cf">
     <link rel="stylesheet" href="/css/mobile-hotfix.css?v=7e8cac2e">
+  <style>
+    html body.lost-page, html.gb-consent-flow body.lost-page {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100svh;
+      --lost-ui: "Source Sans 3", system-ui, sans-serif;
+      --lost-ink: #251e1a;
+      --lost-muted: #645e56;
+      --lost-line: #dbd3c8;
+      --lost-paper: #faf7f1;
+      --lost-mark: #802f30;
+      background: var(--lost-paper);
+      color: var(--lost-ink);
+      margin: 0;
+    }
+    html.dark body.lost-page {
+      --lost-ink: #f0e9dd;
+      --lost-muted: #c1b8ab;
+      --lost-line: #423b32;
+      --lost-paper: #191613;
+      --lost-mark: #e8bc83;
+    }
+    .lost-header {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: min(960px, calc(100% - 32px));
+      min-height: 64px;
+      margin-inline: auto;
+      border-bottom: 1px solid var(--lost-line);
+    }
+    .lost-header a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--lost-ink);
+      text-decoration: none;
+      font: 600 15px/1.35 Lora, Georgia, serif;
+    }
+    .lost-header .theme-toggle { position: relative; inset: auto; margin: 0 -8px 0 0; color: var(--lost-ink); }
+    /* The masthead fills the first 64px of the existing 128px reservation. */
+    .lost-page > :is(.gb-consent,.gb-consent__manage) { margin-top: 8px; }
+    html.gb-consent-decided .lost-page > main { margin-top: 64px; }
+    .lost-page .not-found-wrap {
+      box-sizing: border-box;
+      min-height: 0;
+      flex: 1 0 auto;
+      grid-template-columns: minmax(0,1fr);
+      padding: clamp(20px,5vh,56px) 16px;
+    }
+    .lost-page > .gb-consent:not([hidden]) ~ main.not-found-wrap { padding-block: 24px; }
+    .lost-page .not-found-card {
+      width: min(100%, 600px);
+      text-align: center;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      background: none;
+    }
+    .lost-page .not-found-code {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      margin: 0;
+      font: 400 clamp(54px,9vw,88px)/1 Lora, Georgia, serif;
+      color: var(--lost-mark);
+      font-variant-numeric: lining-nums;
+    }
+    .not-found-code::before, .not-found-code::after {
+      content: "";
+      width: clamp(26px,6vw,60px);
+      height: 1px;
+      background: currentColor;
+      opacity: .46;
+    }
+    .lost-page .not-found-title {
+      font: 600 clamp(24px, 5vw, 39px)/1.22 Lora, Georgia, serif;
+      letter-spacing: -.025em;
+      color: var(--lost-ink);
+      margin: 18px 0 12px;
+      text-wrap: balance;
+    }
+    .lost-page .not-found-text {
+      font: 400 clamp(16px,2vw,18px)/1.48 var(--lost-ui);
+      color: var(--lost-muted);
+      text-align: center;
+      text-wrap: balance;
+      max-width: 42ch;
+      margin: 0 auto;
+    }
+    .lost-search {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 12px 22px;
+      margin: 26px 0;
+      min-height: 50px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: var(--lost-mark);
+      color: var(--lost-paper);
+      font: 600 17px/1.25 var(--lost-ui);
+      cursor: pointer;
+    }
+    .lost-search kbd { font: 500 14px/1.2 var(--lost-ui); padding-left: 12px; border-left: 1px solid currentColor; }
+    .lost-page .not-found-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px 22px;
+      border-top: 1px solid var(--lost-line);
+      padding-top: 12px;
+    }
+    .lost-page .not-found-actions a {
+      min-width: 0;
+      min-height: 44px;
+      gap: 8px;
+      padding: 4px;
+      border: 0;
+      border-radius: 6px;
+      font: 500 16px/1.4 var(--lost-ui);
+      color: var(--lost-ink);
+      background: none;
+    }
+    .not-found-actions a svg { flex: none; color: var(--lost-mark); }
+    .lost-page :is(.lost-header, .not-found-card) :is(button,a):focus-visible {
+      outline: 2px solid var(--lost-mark);
+      outline-offset: 3px;
+    }
+    @media (hover: hover) {
+      .lost-header a:hover, .lost-page .not-found-actions a:hover { color: var(--lost-mark); }
+      .lost-search:hover { background: color-mix(in srgb, var(--lost-mark) 88%, var(--lost-ink)); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .lost-search { transition: background-color .16s ease; }
+      .not-found-actions a svg { transition: transform .16s ease; }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .not-found-actions a:hover svg { transform: translateX(3px); }
+    }
+    @media (max-width: 565px) {
+      .lost-page > .gb-consent:not([hidden]) ~ main.not-found-wrap { padding-block: 24px; }
+    .lost-page .not-found-card { max-width: 380px; }
+      .lost-search { width: 100%; margin-block: 22px 18px; }
+      .lost-page .not-found-actions { flex-direction: column; padding: 0; gap: 0; }
+      .lost-page .not-found-actions a { justify-content: space-between; padding-inline: 5px; min-height: 48px; }
+      .lost-page .not-found-actions a + a {
+        background: linear-gradient(var(--lost-line),var(--lost-line)) top center / 100% 1px no-repeat;
+        border-radius: 0;
+      }
+    }
+    @media (max-width: 565px), (pointer: coarse) { .lost-search kbd { display: none; } }
+    @media (max-height: 610px) {
+      .lost-page .not-found-wrap { padding-block: 14px; }
+      .lost-page .not-found-title { margin-block: 10px 8px; }
+      .lost-search { margin-block: 16px; }
+      .lost-page .not-found-code { font-size: 44px; }
+    }
+    @media (min-width: 566px) and (max-height: 460px) {
+      .lost-page .not-found-wrap { padding-block: 10px 6px; }
+      .lost-page .not-found-code, .lost-page .not-found-title {
+        display: inline;
+        font-size: 24px;
+        margin: 0;
+      }
+      .lost-page .not-found-code { margin-right: 10px; }
+      .not-found-code::before, .not-found-code::after { display: none; }
+      .lost-page .not-found-text { font-size: 15px; max-width: none; margin-top: 6px; }
+      .lost-search { margin-block: 12px; min-height: 44px; padding-block: 8px; }
+      .lost-page .not-found-actions { padding: 0; }
+    }
+    @media print {
+      .lost-page .not-found-wrap { min-height: 0; }
+      .lost-search { display: none; }
+    }
+  </style>
+  <noscript><style>.lost-search,.lost-header .theme-toggle{display:none}.lost-page .not-found-actions{margin-top:24px}</style></noscript>
 </head>
-<body>
+<body class="lost-page">
 <a href="#main-content" class="skip-link">Перейти к содержимому</a>
 
-  <button id="themeToggle" class="theme-toggle" aria-label="Переключить тему">
-    <svg class="icon-moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/>
-    </svg>
-    <svg class="icon-sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="5"/>
-      <line x1="12" y1="1" x2="12" y2="4"/>
-      <line x1="12" y1="20" x2="12" y2="23"/>
-      <line x1="1" y1="12" x2="4" y2="12"/>
-      <line x1="20" y1="12" x2="23" y2="12"/>
-      <line x1="4.2" y1="4.2" x2="6.3" y2="6.3"/>
-      <line x1="17.7" y1="17.7" x2="19.8" y2="19.8"/>
-      <line x1="4.2" y1="19.8" x2="6.3" y2="17.7"/>
-      <line x1="17.7" y1="6.3" x2="19.8" y2="4.2"/>
-    </svg>
-  </button>
+  <header class="lost-header">
+    <a href="/">Господь Бог — Сила Моя</a>
+    <button id="themeToggle" class="theme-toggle" aria-label="Переключить тему">
+      <svg class="icon-moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/>
+      </svg>
+      <svg class="icon-sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="4"/>
+        <line x1="12" y1="20" x2="12" y2="23"/>
+        <line x1="1" y1="12" x2="4" y2="12"/>
+        <line x1="20" y1="12" x2="23" y2="12"/>
+        <line x1="4.2" y1="4.2" x2="6.3" y2="6.3"/>
+        <line x1="17.7" y1="17.7" x2="19.8" y2="19.8"/>
+        <line x1="4.2" y1="19.8" x2="6.3" y2="17.7"/>
+        <line x1="17.7" y1="6.3" x2="19.8" y2="4.2"/>
+      </svg>
+    </button>
+  </header>
 
-  <main id="main-content" class="not-found-wrap" role="main">
+  <main id="main-content" class="not-found-wrap" role="main" tabindex="-1">
     <section class="not-found-card">
       <p class="not-found-code">404</p>
       <h1 class="not-found-title">Страница не найдена</h1>
-      <p class="not-found-text">Возможно, ссылка устарела, материал был перемещён или адрес введён с ошибкой. Если вы пришли по старой внешней ссылке, попробуйте перейти на главную, открыть каталог статей или выбрать одну из ключевых серий сайта.</p>
-      <div class="not-found-actions">
-        <a href="/">На главную</a>
-        <a href="/articles/">Все статьи</a>
-        <a href="/nagornaya/">Нагорная проповедь</a>
-      </div>
-      <p class="not-found-text" style="margin-top:16px;font-size:0.95rem;">Подсказка: на сайте работает поиск по библиотеке — его можно открыть через <strong>Ctrl/⌘ + K</strong>.</p>
+      <p class="not-found-text">Возможно, ссылка устарела. Попробуйте найти материал по названию или теме.</p>
+      <button id="gbSearchBtn" type="button" class="lost-search" aria-haspopup="dialog"
+        data-search-shortcut data-search-shortcut-label="Поиск по сайту" aria-keyshortcuts="Control+K Meta+K">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
+        </svg>
+        Поиск по сайту
+        <kbd data-search-shortcut-value aria-hidden="true">Ctrl+K / ⌘K</kbd>
+      </button>
+      <nav class="not-found-actions" aria-label="Разделы сайта">
+        <a href="/">На главную
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12h16m-6-6 6 6-6 6"/>
+          </svg>
+        </a>
+        <a href="/articles/">Все статьи
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12h16m-6-6 6 6-6 6"/>
+          </svg>
+        </a>
+        <a href="/nagornaya/">Нагорная проповедь
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12h16m-6-6 6 6-6 6"/>
+          </svg>
+        </a>
+      </nav>
     </section>
   </main>
 
@@ -113,6 +319,6 @@
     <script src="/js/scroll-perf.js?v=454d6f7b" defer></script>
     <script src="/js/site.js?v=72a0db03" defer></script>
 <script src="/js/sw-register.js?v=921dd6a2" defer></script>
-<script>!function(){if(window.__gbSearchLazyBound)return;window.__gbSearchLazyBound=1;var src="/js/search.js?v=eb0cb3bd";function load(open){if(window.GBSearch&&window.GBSearch.open&&window.GBSearch.__ready){open&&window.GBSearch.open();return}if(open)window.__gbSearchOpenAfterLoad=true;if(window.__gbSearchLoading)return;window.__gbSearchLoading=true;window.__gbSearchBootRequested=true;var s=document.createElement("script");s.defer=true;s.src=src;s.onload=function(){window.__gbSearchLoading=false;if(open&&window.GBSearch&&window.GBSearch.open)window.GBSearch.open()};s.onerror=function(){window.__gbSearchLoading=false};document.head.appendChild(s)}function click(e){var sel="#gbSearchBtn,[data-gbs2-search],["+"data-fc-"+"action='search'],.gb-nav-search-icon,.gb-search-btn",t=e.target&&e.target.closest&&e.target.closest(sel);if(t){e.preventDefault();load(true)}}document.addEventListener("click",click,true);window.addEventListener("gb:openSearch",function(){load(true)})}();</script>
+<script>!function(){if(window.__gbSearchLazyBound)return;window.__gbSearchLazyBound=1;var src="/js/search.js?v=70445d1d";function load(open){if(window.GBSearch&&window.GBSearch.open&&window.GBSearch.__ready){open&&window.GBSearch.open();return}if(open)window.__gbSearchOpenAfterLoad=true;if(window.__gbSearchLoading)return;window.__gbSearchLoading=true;window.__gbSearchBootRequested=true;var s=document.createElement("script");s.defer=true;s.src=src;s.onload=function(){window.__gbSearchLoading=false;if(open&&window.GBSearch&&window.GBSearch.open)window.GBSearch.open()};s.onerror=function(){window.__gbSearchLoading=false};document.head.appendChild(s)}function click(e){var sel="#gbSearchBtn,[data-gbs2-search],["+"data-fc-"+"action='search'],.gb-nav-search-icon,.gb-search-btn",t=e.target&&e.target.closest&&e.target.closest(sel);if(t){e.preventDefault();load(true)}}document.addEventListener("click",click,true);window.addEventListener("gb:openSearch",function(){load(true)})}();</script>
 </body>
 </html>
