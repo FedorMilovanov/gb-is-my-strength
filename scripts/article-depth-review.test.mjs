@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { inventory, checklist, missing } from './article-depth-review.mjs';
+
+const fixture = '<nav><a href="/skip">x</a></nav><article id="i">До заголовка<h2>Спор</h2>' +
+  '<p>1 Ин. <b>2:1–2</b> <a href="/a">A</a></p><h3>Довод</h3>' +
+  '<ol><li>Первый<ul><li>Другой</li></ul></li></ol><table><tr><td>Лк.</td><td>2:1</td></tr></table>' +
+  '<details><summary>Примечание</summary><p><a href="/a">A</a></p></details>' +
+  '<figure><figcaption>Подпись</figcaption></figure></article><article>Эпилог</article>';
+const pages = [inventory('one.html', Buffer.from(fixture))];
+function filled() {
+  const result = checklist(pages);
+  for (const u of result.pages[0].units) {
+    u.review = { kind: 'support', purpose: u.id, basis: 'b', limit: 'l', where: 'w' };
+    for (const b of u.blocks) b.review = 'unit';
+    for (const ref of [...u.links, ...u.passages]) ref.review = { locator: 'a', use: 'b' };
+  }
+  return result;
+}
+const study = { kind: 'argument', claim: 'x', context: 'c', reason: 'r', where: 'w',
+  limit: 'l', objection: 'o', reply: 'a', readings: [{ work: 'x', locator: 'y', argument: 'z' }] };
+
+test('multiple articles, prose before headings, nested lists, notes and inline Bible references', () => {
+  const u = checklist(pages).pages[0].units;
+  assert.deepEqual(u.map(x => x.heading), ['', 'Спор', 'Довод', '']);
+  assert.deepEqual(u[2].blocks.map(x => x.excerpt), ['Довод', 'Первый', 'Другой', 'Лк. 2:1', 'Примечание', 'A', 'Подпись']);
+  assert.deepEqual(u.flatMap(x => x.passages.map(y => y.text)), ['1 Ин. 2:1–2', 'Лк. 2:1']);
+  assert.deepEqual(u.flatMap(x => x.links.map(y => y.href)), ['/a','/a']);
+});
+test('a blank scan or deleting a subordinate heading, block or repeat reference fails', () => {
+  assert.ok(missing(pages, checklist(pages)).length);
+  for (const key of ['blocks', 'links', 'passages', 'units']) {
+    const notes = filled();
+    const u = notes.pages[0].units;
+    (key === 'units' ? u : u[2][key]).splice(key === 'units' ? 2 : 0, 1);
+    assert.ok(missing(pages, notes).length);
+  }
+});
+test('ten bibliographic entries cannot stand in for reasoning or a reply', () => {
+  const n = filled();
+  const r = n.pages[0].units[2].review = { ...study, reason: ' ', reply: null, readings: Array(10).fill(study.readings[0]) };
+  assert.equal(missing(pages, n).length, 2);
+  Object.assign(r, study);
+  assert.deepEqual(missing(pages, n), []);
+  n.pages[0].units[1].review = r;
+  assert.match(missing(pages,n).join(), /duplicated/);
+});
+test('several arguments in one paragraph can each be required and checked', () => {
+  const n = filled();
+  const b = n.pages[0].units[2].blocks[2];
+  b.review = [study, { ...study, claim: 'second', limit: '' }];
+  assert.equal(missing(pages, n).length, 1);
+  b.review[1].limit = 'boundary';
+  assert.deepEqual(missing(pages, n), []);
+});
+test('stale reviews, empty bodies, repeated files, changed locators and missing targets', () => {
+  assert.ok(missing([inventory('one.html', fixture.replace('Другой','Друг'))], filled()).length);
+  assert.throws(() => inventory('x','<article><h2>x</h2></article>'));
+  assert.throws(() => inventory('x','<div>x</div>'));
+  assert.throws(() => checklist([...pages,...pages]));
+  const n = filled();
+  n.pages[0].units[2].links[0].href = '/b';
+  n.pages[0].units[2].passages[0].review.locator = '';
+  assert.equal(missing(pages,n).length, 2);
+  const empty = [inventory('x','<div id="article-content"><a href="">A</a></div>')];
+  assert.match(missing(empty,checklist(empty)).join(),/empty target/);
+});
+test('CLI separates review gaps from bad input and detects path aliases', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'gb-depth-'));
+  t.after(() => rmSync(cwd, { force: true, recursive: true }));
+  const cli = fileURLToPath(new URL('./article-depth-review.mjs', import.meta.url));
+  const run = (...args) => spawnSync(process.execPath, [cli, ...args], { cwd, encoding:'utf8' });
+  writeFileSync(join(cwd, 'one.html'), fixture);
+  const scan = run('scan','one.html');
+  assert.equal(scan.status,0);
+  writeFileSync(join(cwd,'notes'), scan.stdout);
+  assert.equal(run('check','notes','one.html').status,1);
+  writeFileSync(join(cwd,'notes'), JSON.stringify(filled()));
+  assert.equal(run('check','notes','one.html').status,0);
+  assert.equal(run('scan','one.html','./one.html').status,2);
+  assert.equal(run('check','one.html','one.html').status,2);
+});

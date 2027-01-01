@@ -116,5 +116,6 @@ console.log(`Scanned ${files.length} article files.\n`);
 for (const e of errors) console.log(`❌ ${e}`);
 for (const w of warnings) console.log(`⚠️  ${w}`);
 console.log(`\n${errors.length} error(s), ${warnings.length} warning(s).`);
+console.log('Глубина разбора и обоснованность ссылок не проверялись. См. docs/ARTICLE-DEPTH-REVIEW.md.');
 if (errors.length || (STRICT && warnings.length)) process.exit(1);
 process.exit(0);
