@@ -72,11 +72,23 @@ async function stabilizeVisualState(page) {
   await page.waitForTimeout(100);
 }
 
-async function pinMobileChromeForScreenshotEvidence(page) {
-  const pin = await page.evaluate((pinId) => {
+async function pinReaderChromeForScreenshotEvidence(page, profile) {
+  const pin = await page.evaluate(({pinId, mobile}) => {
     const topBar = document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
-    if (!topBar || getComputedStyle(topBar).display === 'none') {
-      return { applicable:false, active:true, owner:'none' };
+    const rail = document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
+    // W57 hides the mobile wrapper on desktop. A child's computed display
+    // alone cannot tell whether it actually has a box on this viewport.
+    const visible = element => {
+      if (!element || element.closest('[inert]') || getComputedStyle(element).visibility !== 'visible') return false;
+      const box = element.getBoundingClientRect();
+      return box.width > 0 && box.height > 0 && box.right > 0 && box.left < innerWidth;
+    };
+    const barVisible = visible(topBar);
+    const railVisible = visible(rail);
+    const target = mobile ? topBar : rail;
+    const owner = mobile ? 'top-bar-focus-containment' : 'series-rail-focus-containment';
+    if (mobile ? !barVisible : (!railVisible || barVisible)) {
+      return { applicable:true, active:false, owner, barVisible, railVisible };
     }
 
     let sink = document.getElementById(pinId);
@@ -100,16 +112,16 @@ async function pinMobileChromeForScreenshotEvidence(page) {
         'pointer-events:none',
         'background:transparent',
       ].join(';');
-      topBar.appendChild(sink);
     }
+    target.appendChild(sink);
     sink.focus({ preventScroll:true });
     return {
       applicable:true,
-      active:topBar.contains(document.activeElement),
-      owner:'top-bar-focus-containment',
+      active:document.activeElement === sink && target.contains(sink),
+      owner, barVisible, railVisible,
       activeElementId:document.activeElement?.id || '',
     };
-  }, MOBILE_CHROME_EVIDENCE_PIN_ID);
+  }, {pinId:MOBILE_CHROME_EVIDENCE_PIN_ID, mobile:profile.mobile});
   await page.waitForTimeout(100);
   return pin;
 }
@@ -267,7 +279,7 @@ async function convergeScrollGeometry(page) {
 }
 
 async function captureSegmentedScreenshot(page, engine, profile) {
-  const mobileChromePin = await pinMobileChromeForScreenshotEvidence(page);
+  const mobileChromePin = await pinReaderChromeForScreenshotEvidence(page, profile);
   const preconditioning = await convergeScrollGeometry(page);
   const metrics = await page.evaluate(() => {
     const scrollingElement = document.scrollingElement || document.documentElement;
