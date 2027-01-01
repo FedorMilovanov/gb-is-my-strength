@@ -65,6 +65,15 @@ try {
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
       const position = await page.evaluate(() => window.scrollY);
       assert(position > 0, 'start away from the top');
+      // Strict-native editorial mastheads choose their own fallback opener
+      // when the document body has focus. It may be above the viewport.
+      if (await page.locator('.ae-masthead, .je-masthead').count()) {
+        await page.keyboard.press('Control+k');
+        await page.locator('.cp-backdrop.is-open .cp-input').waitFor({ timeout: 5000 });
+        await page.keyboard.press('Escape');
+        await page.locator('.cp-backdrop.is-open').waitFor({ state: 'hidden' });
+        assert(Math.abs(await page.evaluate(() => window.scrollY) - position) < 2, 'shortcut reset scroll');
+      }
       await search.tap();
       await page.locator('.cp-backdrop.is-open .cp-input').waitFor({ timeout: 5000 });
       await page.keyboard.press('Escape');
