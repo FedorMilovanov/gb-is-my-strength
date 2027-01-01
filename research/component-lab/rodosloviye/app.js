@@ -305,6 +305,7 @@ function move(data, push = true) {
     depth: view.depth + Number(push),
   };
   delete view.familyOnly;
+  if (!view.child) delete view.branchOrigin;
   if ((!same && !data.child) || (view.child && !branchSteps(view.id, view.cam.layer).some((t) => t.id === view.child)))
     view.child = null;
   if (view.id || view.ring || view.mode === '3d') view.kings = view.atlas = false;
@@ -2981,6 +2982,9 @@ function action(a) {
   const c = view.cam;
   switch (a) {
     case 'branch-end':
+      // Entering from a family pushes exactly one history entry for the
+      // whole reading. Direct child URLs have no in-app family to go back to.
+      if (view.child && view.branchOrigin === view.id && view.depth) return history.back();
       return move({ child: null, cam: c }, false);
     case 'branch-proof':
       return branchProof();
@@ -3178,8 +3182,11 @@ document.addEventListener('click', (ev) => {
   if (d.act === 'branch-start' && known(d.owner)) {
     const layer = d.owner === view.id ? view.cam.layer : '';
     const first = branchSteps(d.owner, layer)[0];
-    if (first) move({ id: d.owner, child: first.id, cam: { ...originalCam(), layer, bare: view.cam.bare } },
-      d.owner !== view.id || !!page);
+    if (first) move({
+      id: d.owner, child: first.id,
+      branchOrigin: d.owner === view.id && !view.child && !page ? d.owner : null,
+      cam: { ...originalCam(), layer, bare: view.cam.bare },
+    });
     return;
   }
   if (d.advance && view.child) return stepBranch(Number(d.advance));

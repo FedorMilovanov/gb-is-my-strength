@@ -247,6 +247,18 @@ async function run(file) {
     await tick();
     assert.equal(await p.locator('dialog[open] .wordStudy mark').innerText(), 'Иосиев');
     assert(await p.locator('dialog dd button').evaluate((el) => el === document.activeElement));
+    await go('person=jacob');
+    for (const exit of ['back', 'button']) {
+      const depth = await p.evaluate(() => view.depth);
+      await tap('#legend [data-act=layers]');
+      await tap('dialog .branchStart');
+      await tap('[data-advance="-1"]');
+      if (exit === 'back') await p.goBack();
+      else await tap('[data-act=branch-end]');
+      await p.waitForFunction(() => view.id === 'jacob' && !view.child);
+      assert.equal(await p.evaluate(() => view.depth), depth);
+      assert.equal(new URL(p.url()).search, '?person=jacob');
+    }
     await go('person=jacob&child=judah');
     const proofLabel = await p.locator('[data-act=branch-proof]').innerText();
     assert.match(proofLabel, /Мф 1:2 · Сверено/);
