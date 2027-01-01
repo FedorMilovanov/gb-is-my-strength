@@ -41,7 +41,15 @@ const first=Number(cues[0][0]), last=Number(cues[cues.length-1][1]);
   <details class="recording-transcript">
     <summary>Прочитать перевод отрывка</summary>
     <div class="recording-lines">
-      {cues.map(([start,,text])=><div><time>{stamp(Number(start))}</time><span>{String(text).replace(/\n/g,' ')}</span></div>)}
+      {cues.map(([start,,text],index)=>(
+        <div>
+          <button type="button" disabled data-cue={index} aria-controls={id+'-screen'}
+            aria-label={'Смотреть с '+stamp(Number(start))} aria-describedby={id+'-line-'+index}>
+            <time>{stamp(Number(start))}</time>
+          </button>
+          <span id={id+'-line-'+index}>{String(text).replace(/\n/g,' ')}</span>
+        </div>
+      ))}
     </div>
   </details>
   <div class="recording-more">
@@ -112,9 +120,17 @@ const first=Number(cues[0][0]), last=Number(cues[cues.length-1][1]);
 .recording-transcript summary::-webkit-details-marker{display:none}
 .recording-transcript summary:before{content:"＋";font-size:1.15rem}
 .recording-transcript[open] summary:before{content:"−"}
-.recording-lines{display:grid;gap:.78rem;padding:.75rem 0 1.1rem}
-.recording-lines>div{display:grid;grid-template-columns:4.7em 1fr;gap:.5em;align-items:baseline}
-.recording-lines time{color:var(--accent);font-size:.85em;font-variant-numeric:tabular-nums}
+.recording-lines{display:grid;gap:.2rem;padding:.6rem 0 1rem}
+.recording-lines>div{display:grid;grid-template-columns:max(4.7em,76px) minmax(0,1fr);gap:.45em;align-items:baseline;border-inline-start:3px solid transparent;padding-inline:.35rem}
+.recording-lines button{background:none;border:0;text-align:start;padding:0;min-height:44px;font:inherit;color:var(--accent);cursor:pointer}
+.recording-lines time{font-size:.85em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.recording-lines button:enabled time{text-decoration:underline;text-underline-offset:.2em}
+.recording-lines button:disabled{opacity:1;cursor:default}
+.recording-lines span{padding-block:.42rem;overflow-wrap:anywhere}
+.recording-lines>div:has([aria-current=time]),.recording-lines>div:has(button:enabled:is(:hover,:focus-visible)){
+  border-inline-start-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)
+}
+.recording-lines [aria-current=time]{font-weight:700}
 .recording-more{border-top:1px solid var(--border);padding-top:.25rem}
 .recording-more a{font-size:.84rem;text-underline-offset:.2em}
 .recording-screen{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;container-type:inline-size;background:#08121c;color:white;width:100%;border-radius:8px;overflow:hidden;scroll-margin-block:5rem}
@@ -144,7 +160,9 @@ const first=Number(cues[0][0]), last=Number(cues[cues.length-1][1]);
   .clip-caption{font-size:clamp(14px,4.35cqw,18px)}
 }
 @media print{
+  .recording-lines button{min-height:0}
+  .recording-lines button:enabled time{text-decoration:none}
   .news-recording{break-inside:avoid;display:block}
-  .news-recording :is(button,small,.recording-screen,.recording-auto){display:none!important}
+  .news-recording :is(.recording-actions,small,.recording-screen,.recording-auto){display:none!important}
 }
 </style>

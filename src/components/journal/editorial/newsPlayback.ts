@@ -107,12 +107,17 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
   const frame = host.querySelector<HTMLTemplateElement>('[data-iframe]')!;
   const film = host.querySelector<HTMLTemplateElement>('[data-film]')!;
   const cues: Caption[] = JSON.parse(clip.dataset.clip!);
+  const jumps = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-cue]'));
+  let returnTo: HTMLButtonElement | undefined;
+  let seekClip: ((time: number) => void) | undefined;
   let active: HTMLButtonElement | undefined;
   let dispose: (() => void) | undefined;
 
   function close() {
     dispose?.();
     dispose = undefined;
+    seekClip = undefined;
+    returnTo = undefined;
     stage.replaceChildren();
     stage.hidden = true;
     if (active) active.setAttribute('aria-expanded', 'false');
@@ -121,7 +126,7 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
     closeActive = undefined;
   }
 
-  function playClip(automatic: boolean) {
+  function playClip(automatic: boolean, initial = cues[0][0]) {
     const from = automatic ? 0 : cues[0][0];
     let to = automatic ? 0 : cues[cues.length-1][1];
     stage.append(film.content.cloneNode(true));
@@ -152,9 +157,23 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
     video.textTracks.addEventListener('addtrack', e=>{if(e.track)disableExternal(e.track as TextTrack);},opts);
     for (const [start, end, text] of cues) track.addCue(new VTTCue(start, end, text));
     track.mode='hidden';
+    let highlighted: HTMLButtonElement | undefined;
+    function highlight(next?: HTMLButtonElement) {
+      if (next === highlighted) return;
+      highlighted?.removeAttribute('aria-current');
+      highlighted = next;
+      highlighted?.setAttribute('aria-current', 'time');
+    }
     function paint() {
-      const current=track.activeCues?.[0] as VTTCue | undefined;
-      const text=track.mode==='hidden' && current ? current.text : '';
+      const now = video.currentTime;
+      // Native HLS may leave activeCues stale after a seek. Resolve the
+      // reviewed subtitle and its transcript row from the same media time.
+      const index = cues.findIndex(([a,b]) => a <= now && now < b);
+      highlight(jumps[index]);
+      const inExcerpt = now >= cues[0][0] && now < cues[cues.length-1][1];
+      const generated = automatic && !inExcerpt ? track.activeCues?.[0] as VTTCue | undefined : undefined;
+      const line = cues[index]?.[2] ?? generated?.text ?? '';
+      const text = track.mode === 'hidden' ? line : '';
       if(overlay.textContent!==text)overlay.textContent=text;
     }
     track.addEventListener('cuechange',paint,opts);
@@ -209,7 +228,13 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
     // A native HLS rendition switch can finish a seek at the previous
     // segment boundary. Retry that explicit user selection once, never
     // advance the subtitles independently of the actual decoder clock.
-    let requested: number | undefined;
+    let requested: number | undefined = automatic ? undefined : initial;
+    if (!automatic) seekClip = time => {
+      ended = false;
+      requested = time;
+      video.currentTime = time;
+      start();
+    };
     timeline.oninput=() => {
       ended=false;
       requested=from+Number(timeline.value);
@@ -234,17 +259,30 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
         to=video.duration;
         timeline.max=String(to);
       }
-      if (video.currentTime < from) video.currentTime=from;
+      if (!automatic) {
+        const target = requested ?? from;
+        if (Math.abs(video.currentTime - target) > .05) video.currentTime = target;
+      }
     },opts);
     video.addEventListener('playing', () => { timeline.disabled=false; status.textContent=''; },opts);
     video.addEventListener('waiting', () => { status.textContent='Загрузка…'; },opts);
     video.addEventListener('canplay', () => { timeline.disabled=false; status.textContent=''; },opts);
     video.addEventListener('error', () => {
+      seekClip = undefined;
+      highlight();
       status.textContent='Видео недоступно. Ниже есть русский текст. Полную запись можно открыть на SermonAudio.';
-      stage.querySelector<HTMLElement>('.clip-controls')!.hidden=true;
+      // A stalled provider must not strand keyboard users on the document
+      // body when we remove the focused playback controls.
+      const controls = stage.querySelector<HTMLElement>('.clip-controls')!;
+      if (controls.contains(document.activeElement)) {
+        status.tabIndex = -1;
+        status.focus({preventScroll:true});
+      }
+      controls.hidden=true;
     },opts);
     dispose=() => {
       controller.abort();
+      highlight();
       cancelAnimationFrame(frameId);
       translator?.destroy();
       video.pause();
@@ -255,7 +293,7 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
     sync();
     const src=clip.dataset.media!;
     if(!automatic){
-      video.src=src+'#t='+from;
+      video.src=src+'#t='+initial;
       start();
       return;
     }
@@ -287,27 +325,46 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
     });
   }
 
+  function open(btn: HTMLButtonElement, initial?: number) {
+    closeActive?.();
+    active=btn;
+    closeActive=close;
+    btn.setAttribute('aria-expanded','true');
+    privacy.hidden=true;
+    stage.hidden=false;
+    if (btn===full) stage.append(frame.content.cloneNode(true));
+    else playClip(btn===auto, initial);
+  }
+  function showStage() {
+    const rect=stage.getBoundingClientRect();
+    if (rect.bottom > innerHeight - 80 || rect.top < 80)
+      stage.scrollIntoView({block:'center',behavior:'instant'});
+  }
   for (const btn of [clip,full,auto]) {
     btn.hidden=false;
     btn.addEventListener('click', () => {
       if (active===btn) { close(); return; }
-      closeActive?.();
-      active=btn;
-      closeActive=close;
-      btn.setAttribute('aria-expanded','true');
-      privacy.hidden=true;
-      stage.hidden=false;
-      if (btn===full) stage.append(frame.content.cloneNode(true));
-      else playClip(btn===auto);
-      if (stage.getBoundingClientRect().bottom > innerHeight - 80 || stage.getBoundingClientRect().top < 0)
-        stage.scrollIntoView({block:'center',behavior:'instant'});
+      open(btn);
+      showStage();
+    });
+  }
+  for (const jump of jumps) {
+    const [time] = cues[Number(jump.dataset.cue)];
+    jump.disabled = false;
+    jump.addEventListener('click', () => {
+      if (active===clip && seekClip) seekClip(time);
+      else open(clip, time);
+      returnTo = jump;
+      showStage();
+      stage.querySelector<HTMLButtonElement>('[data-toggle]')?.focus({preventScroll:true});
     });
   }
   host.addEventListener('keydown', ev => {
     if (ev.key!=='Escape' || !active || document.fullscreenElement) return;
-    const back=active;
+    const back=returnTo?.closest('details[open]') ? returnTo : active;
     close();
-    back.focus({preventScroll:true});
+    back.focus();
+    if (back.hasAttribute('data-cue')) back.scrollIntoView({block:'center',behavior:'instant'});
   });
   privacy.hidden=false;
 }

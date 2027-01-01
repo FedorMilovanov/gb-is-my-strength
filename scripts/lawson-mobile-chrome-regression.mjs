@@ -328,6 +328,25 @@ async function checkRecordings(page) {
     if (!spec || await clip.getAttribute('data-media') !== spec.stream ||
         await card.locator('.recording-lines time').count() !== spec.cues.length)
       throw new Error('Unmatched Russian transcript');
+    const transcript = card.locator('.recording-transcript');
+    const before = (await requests()).length;
+    await transcript.locator('summary').click();
+    const jumps = transcript.locator('[data-cue]');
+    const labels = await jumps.evaluateAll(buttons => buttons.map(btn =>
+      [btn.disabled, btn.dataset.cue, document.getElementById(btn.getAttribute('aria-describedby'))?.textContent]));
+    if (labels.length !== spec.cues.length || labels.some(([disabled, index, line], i) =>
+      disabled || Number(index) !== i || line !== spec.cues[i][2].replace(/\n/g, ' ')) || (await requests()).length !== before)
+      throw new Error('Transcript must be readable before loading media and match each translated cue');
+    const chosen = Math.floor(spec.cues.length / 2);
+    const jump = jumps.nth(chosen);
+    await jump.press('Enter');
+    if (await card.locator('video').getAttribute('src') !== spec.stream + '#t=' + spec.cues[chosen][0] ||
+        await cards.locator('video').count() !== 1 || await frames.count())
+      throw new Error('Selected transcript line did not start its own excerpt');
+    await page.keyboard.press('Escape');
+    if (await cards.locator('video').count() || !await jump.evaluate(el => document.activeElement === el))
+      throw new Error('Escape did not return to selected transcript line');
+    await transcript.locator('summary').click();
     await clip.click();
     const bound = await card.locator('video').evaluate((video, spec) => {
       const track = video.textTracks[0];
