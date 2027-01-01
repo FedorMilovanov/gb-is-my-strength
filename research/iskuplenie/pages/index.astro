@@ -1,8 +1,10 @@
 ---
+import { covers } from '../media';
 import { chapters, groups, series, sourceFor } from '../corpus';
 import { assetUrl } from '@/lib/asset-version';
 import '../veil.css';
 import { heading, questions } from '../review';
+const cover = covers[0];
 const comparison = heading(15,3,'Дело или цена');
 const discussion = heading(16,2,'Три ответа');
 const selections = [
@@ -26,12 +28,16 @@ const authors = selections.map(([n, name, key, topic, locator, page]) => {
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="robots" content="noindex,nofollow,noarchive" />
   <title>{series.seriesTitleFull}</title>
+  <meta property="og:image" content={new URL(cover.src,Astro.url).href} />
+  <meta property="og:image:alt" content={cover.alt} />
+  <meta property="og:image:width" content={String(cover.width)} />
+  <meta property="og:image:height" content={String(cover.height)} />
   <link rel="stylesheet" href={assetUrl('fonts/fonts.css')} />
 </head>
 <body class="at-cover" data-series-theme="veil">
 <main>
   <header class="at-title">
-    <img class="at-print" alt="" src="/veil.svg" width="1600" height="760" />
+    <img class="at-print" alt={cover.alt} src={cover.src} srcset={cover.srcset} sizes="100vw" width={cover.width} height={cover.height} fetchpriority="high" />
     <div>
       <p class="at-imprint">Господь Бог — Сила Моя</p>
       <h1>Искупление</h1>
@@ -107,7 +113,10 @@ const authors = selections.map(([n, name, key, topic, locator, page]) => {
           <p>{group.blurb}</p>
         </header>
         <ol start={group.start}>{chapters.filter(c=>c.group === group).map(c=>(
-          <li><a href={c.href}><span>{c.roman}</span>{c.title}<small>{c.minutes} мин</small></a></li>
+          <li><a href={c.href}>
+            <img src={c.cover.thumb} width="600" height="315" loading="lazy" decoding="async" alt="" />
+            <span class="at-entry"><small>Глава {c.roman} · {c.minutes} мин</small>{c.title}</span>
+          </a></li>
         ))}</ol>
       </section>
     ))}

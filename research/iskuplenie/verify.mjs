@@ -16,6 +16,16 @@ try {
     await page.goto(href);
     return page;
   };
+  // Check the final cascade, including the shared rail and mobile toolbar.
+  const checkPalette = (page, dark = false) => page.waitForFunction(isDark => {
+    const css = selector => getComputedStyle(document.querySelector(selector));
+    const paper = isDark ? '16, 25, 39' : '246, 248, 252';
+    if (css('.gbs2-world').backgroundColor !== 'rgb(' + paper + ')') return false;
+    if (innerWidth < 1121) return css('.mobile-bottom-bar').backgroundColor === 'rgba(' + paper + ', 0.96)';
+    const bg = css('.gbs-rail').backgroundImage;
+    return bg.includes('rgb(17, 31, 53)') && bg.includes('rgb(9, 19, 35)') &&
+      css('.gbs2-toc a:not(.gbs2-active)').color === 'rgb(192, 207, 228)';
+  }, dark, {timeout:5000});
   const desktop = async page => {
     await page.waitForFunction(() => document.body.classList.contains('np-w57-ready') &&
       window.__NP_UNIVERSAL_PREVIEW__?.ready && window.__NP_W57_ANNOTATIONS__?.ready, null, {timeout:10000});
@@ -28,7 +38,7 @@ try {
     const compact = rail.locator('.np-u-native-roman-compact');
     assert.equal(await compact.locator('.np-u-roman-shortcut').count(),18);
     assert.equal(await compact.locator('[aria-current="page"]').textContent(),
-      await page.locator('.at-sigil i').textContent());
+      (await page.locator('.gbs2-hero-cap').textContent()).trim().split(' ').at(-1));
     assert(await page.locator('#railSettingsBtn').isVisible());
     assert(await page.locator('.gb-ember.gbs-rail-ember').isVisible());
   };
@@ -43,6 +53,9 @@ try {
     assert.equal(await page.locator('[data-gb-reader-desktop-bootstrap]').count(),0);
     const links = await page.locator('.at-group li a').evaluateAll(nodes => nodes.map(n => n.href));
     assert.equal(new Set(links).size,18);
+    const cards = await page.locator('.at-group li img').evaluateAll(nodes=>nodes.map(n=>n.src));
+    assert.equal(new Set(cards).size,18);
+    assert(!cards.includes(await page.locator('.at-print').evaluate(n=>n.src)));
     const authors = page.locator('.at-focus nav a');
     assert.equal(await authors.count(),5);
     const cases = await authors.evaluateAll(nodes => nodes.map(n => ({
@@ -118,6 +131,7 @@ try {
     }
     if (width === 390) {
       assert.equal((await page.locator('#mobPartTocBtn').boundingBox()).height,54);
+      await checkPalette(page);
       await page.locator('#mobPartTocBtn').click();
       await page.waitForSelector('#partTocOverlay[aria-hidden="false"]');
       await page.keyboard.press('Escape');
@@ -138,7 +152,17 @@ try {
         }
         await desktop(reader);
         await check(reader);
+        const photo = await reader.locator('#gbs2Hero img').evaluate(async img=>{
+          await img.decode();
+          return [img.src, img.alt, img.naturalWidth];
+        });
+        assert.equal(photo[0],cards[i].replace('-600w.webp','.webp'));
+        const og = await reader.locator('meta[property="og:image"]').getAttribute('content');
+        assert.equal(new URL(photo[0]).pathname,new URL(og).pathname);
+        assert(photo[1] && photo[2] >= 600);
+        assert.equal(await reader.locator('.at-credit a').count(),[13,14].includes(i)?1:0);
         if (i !== 8) continue;
+        await checkPalette(reader);
         const toggle = reader.locator('[data-reader-rail-toggle]');
         await toggle.click();
         await reader.waitForSelector('.reader-integrated-rail--compact .np-u-roman-shortcut[aria-current="page"]');
@@ -161,8 +185,10 @@ try {
         },hash,{timeout:5000});
         await reader.locator('#gbFcTheme').click();
         await reader.waitForSelector('html.dark');
+        await checkPalette(reader, true);
         await reader.locator('#gbFcTheme').click();
         await reader.waitForSelector('html:not(.dark)');
+        await checkPalette(reader);
         await reader.locator('.gb-ember.gbs-rail-ember').hover();
         await reader.locator('.gb-ember-expand.is-open [data-speed="1.25"]').click();
         await reader.waitForSelector('[data-speed="1.25"][aria-checked="true"]',{state:'attached'});

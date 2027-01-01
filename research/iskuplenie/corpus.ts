@@ -1,3 +1,4 @@
+import { covers } from './media';
 import { prepareReading } from './reading';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -11,6 +12,7 @@ const files = resolve(root, 'ИСКУПЛЕНИЕ');
 const registry = JSON.parse(readFileSync(resolve(files, 'evidence/synchronization_2026-11-02.json'), 'utf8'));
 const plan = readFileSync(resolve(files, 'synthesis/01_SERIES_PLAN_AND_ARTICLE_COUNT.md'), 'utf8');
 const inventory = [...plan.matchAll(/^\|\s*(\d+)\s*\|.*?\(drafts\/(article\d\d_[\w-]+\.md)\)/gm)];
+if (covers.length !== inventory.length + 1) throw Error('Нужна обложка книги и каждой главы');
 if (registry.publicationEligible !== false || inventory.length !== 18 || registry.postReviewDrafts.length !== inventory.length) {
   throw new Error('Проверьте канонический план и статус черновиков.');
 }
@@ -72,7 +74,7 @@ const read = async ([,num,filename]: RegExpMatchArray, index: number) => {
   if (!toc.length || words < 600) throw new Error('Неполная глава ' + n);
   const group = groups.filter(g=>g.start <= n).at(-1)!;
   const [subject, deck] = introductions[index];
-  return { subject, deck, id:'iskuplenie-'+num, n, roman:roman[index], title:heading.slice(2), group, body, toc, links,
+  return { cover:covers[n], subject, deck, id:'iskuplenie-'+num, n, roman:roman[index], title:heading.slice(2), group, body, toc, links,
     minutes: Math.ceil(words/180), href:chapterLink(n) };
 };
 export const chapters = await Promise.all(inventory.map(read));
@@ -88,7 +90,7 @@ for (const c of chapters) {
     readingProgressDoneMin:done, readingProgressPartMin:minutes, readingProgressTotalMin:total,
     // The shared compact rail identifies the current part by the same
     // "Часть IX." prefix as in GillSeriesRail.
-    railNowTitle:'Часть ' + c.roman + '. ' + c.subject, railCover:'/veil.svg', partDialogLabel:label+' · '+title, partToc:c.toc };
+    railNowTitle:'Часть ' + c.roman + '. ' + c.subject, railCover:c.cover.thumb, partDialogLabel:label+' · '+title, partToc:c.toc };
   done += minutes;
 }
 export const series = defineSeriesConfig({
