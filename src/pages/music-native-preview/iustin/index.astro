@@ -1,0 +1,15 @@
+---
+import MusicArticle from '@/components/music-native-preview/MusicArticle.astro';
+import IustinArticleBody from '@/components/music-native-preview/IustinArticleBody.astro';
+import { pageId } from '@/components/music-native-preview/series/musicSeriesConfig';
+import './series-cantus.css';
+---
+<MusicArticle
+  pageId={pageId}
+  section="Ранняя Церковь · Богослужение II века"
+  description="Плиний пишет императору, что христиане пели до рассвета. Иустин подробно описывает воскресное собрание. Можно ли соединить эти два рассказа?"
+  date="2027-01-01"
+  dateLabel="1 января 2027"
+>
+  <IustinArticleBody/>
+</MusicArticle>

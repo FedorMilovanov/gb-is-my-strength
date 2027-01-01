@@ -1,0 +1,27 @@
+{
+  "route": "/music-worship-arena/music/psalms/",
+  "profiledAt": "2026-12-16",
+  "migrationLane": "landing",
+  "routeType": "series-landing",
+  "surfaceContractVersion": 1,
+  "surface": "series",
+  "seriesShape": "flat",
+  "section": "music",
+  "slug": "psalms",
+  "currentStatus": "build-only",
+  "source": "music-worship-arena/music/psalms/index.html",
+  "risk": 1,
+  "sourceContractVersion": 1,
+  "contentSourceMode": "legacy-runtime",
+  "renderSource": "music-worship-arena/music/psalms/index.html",
+  "metadataSourceMode": "inline-head",
+  "hasMDX": false,
+  "mdxStatus": "absent",
+  "mdxPath": null,
+  "legacyStatus": "absent",
+  "legacyPath": null,
+  "publicationContract": {
+    "participatesIn": []
+  },
+  "statusDetail": "Isolated build-only design HTML is its own render source, not a migrated production shadow. No separate legacy reference ledger entry, no public publication."
+}

@@ -1,0 +1,15 @@
+---
+import MusicArticle from '@/components/music-native-preview/MusicArticle.astro';
+import CongregationArticleBody from '@/components/music-native-preview/CongregationArticleBody.astro';
+import { voiceId as pageId } from '@/components/music-native-preview/series/musicSeriesConfig';
+import '../iustin/series-cantus.css';
+---
+<MusicArticle
+  pageId={pageId}
+  section="Пение общины"
+  description="От спора о пении Павла и Силы до русских песенников. Как в общей песне услышать брата, который сегодня не может петь от радости?"
+  date="2027-01-01"
+  dateLabel="1 января 2027"
+>
+  <CongregationArticleBody/>
+</MusicArticle>

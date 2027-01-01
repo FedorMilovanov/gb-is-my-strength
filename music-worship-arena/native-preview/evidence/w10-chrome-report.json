@@ -1,0 +1,2268 @@
+{
+  "candidate": "fee5bb6106a12056335db780266ac8e161368d8c",
+  "main": "7de3dfafc06a7b47a8902dd52b565997db2fbcff",
+  "sha256": {
+    "series-cantus.css": "615ce32507605bb99ca783ca6c98e3e679c7c6bb22d5053cef40690027697225",
+    "astro.music-preview.config.mjs": "71ba401129481e1ecfc4435ff4903dfdbca49bc2a37f98e8cc0656e4c7909bc2",
+    "verify-chrome.py": "621cbf09b829c511ca62c9378963399651fc2bbfe088f6759b7ca15361da43b6",
+    "verify-paper.py": "e7074a74f125a8c73c18b3d0ad5bd9309fd154d3598c2f17b92e6e7af9cdacca"
+  },
+  "chrome": {
+    "main": "7de3dfafc06a7b47a8902dd52b565997db2fbcff",
+    "css_sha256": "615ce32507605bb99ca783ca6c98e3e679c7c6bb22d5053cef40690027697225",
+    "results": [
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "light",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(252, 247, 234)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(252, 247, 234)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true,
+          "selected": "light"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "light",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "light",
+        "check": "partTocPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(252, 247, 234)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(252, 247, 234)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "light",
+        "check": "seriesTocPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(252, 247, 234)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(252, 247, 234)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "light",
+        "check": "seriesTocClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "light",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "light",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "sepia",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(247, 236, 213)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(247, 236, 213)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true,
+          "selected": "sepia"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "sepia",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "sepia",
+        "check": "partTocPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(247, 236, 213)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(247, 236, 213)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "sepia",
+        "check": "seriesTocPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(247, 236, 213)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(247, 236, 213)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "sepia",
+        "check": "seriesTocClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "sepia",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "sepia",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "dark",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(26, 35, 56)",
+          "ink": "rgb(236, 226, 203)",
+          "expectedBg": "rgb(26, 35, 56)",
+          "expectedInk": "rgb(236, 226, 203)",
+          "within": true,
+          "selected": "dark"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "dark",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "dark",
+        "check": "partTocPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(26, 35, 56)",
+          "ink": "rgb(236, 226, 203)",
+          "expectedBg": "rgb(26, 35, 56)",
+          "expectedInk": "rgb(236, 226, 203)",
+          "within": true
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "dark",
+        "check": "seriesTocPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(26, 35, 56)",
+          "ink": "rgb(236, 226, 203)",
+          "expectedBg": "rgb(26, 35, 56)",
+          "expectedInk": "rgb(236, 226, 203)",
+          "within": true
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "dark",
+        "check": "seriesTocClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "dark",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "theme": "dark",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "light",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(252, 247, 234)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(252, 247, 234)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true,
+          "selected": "light"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "light",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "light",
+        "check": "railPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(52, 75, 112)",
+          "expected": "rgb(52, 75, 112)",
+          "shadow": "none"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "light",
+        "check": "railToggle",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "light",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "light",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "sepia",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(247, 236, 213)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(247, 236, 213)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true,
+          "selected": "sepia"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "sepia",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "sepia",
+        "check": "railPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(52, 75, 112)",
+          "expected": "rgb(52, 75, 112)",
+          "shadow": "none"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "sepia",
+        "check": "railToggle",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "sepia",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "sepia",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "dark",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(26, 35, 56)",
+          "ink": "rgb(236, 226, 203)",
+          "expectedBg": "rgb(26, 35, 56)",
+          "expectedInk": "rgb(236, 226, 203)",
+          "within": true,
+          "selected": "dark"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "dark",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "dark",
+        "check": "railPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(60, 67, 85)",
+          "expected": "rgb(60, 67, 85)",
+          "shadow": "none"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "dark",
+        "check": "railToggle",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "dark",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "theme": "dark",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "light",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(252, 247, 234)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(252, 247, 234)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true,
+          "selected": "light"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "light",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "light",
+        "check": "railPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(52, 75, 112)",
+          "expected": "rgb(52, 75, 112)",
+          "shadow": "none"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "light",
+        "check": "railToggle",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "light",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "light",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "sepia",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(247, 236, 213)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(247, 236, 213)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true,
+          "selected": "sepia"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "sepia",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "sepia",
+        "check": "railPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(52, 75, 112)",
+          "expected": "rgb(52, 75, 112)",
+          "shadow": "none"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "sepia",
+        "check": "railToggle",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "sepia",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "sepia",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "dark",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(26, 35, 56)",
+          "ink": "rgb(236, 226, 203)",
+          "expectedBg": "rgb(26, 35, 56)",
+          "expectedInk": "rgb(236, 226, 203)",
+          "within": true,
+          "selected": "dark"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "dark",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "dark",
+        "check": "railPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(60, 67, 85)",
+          "expected": "rgb(60, 67, 85)",
+          "shadow": "none"
+        }
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "dark",
+        "check": "railToggle",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "dark",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "chromium",
+        "width": 1920,
+        "theme": "dark",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "light",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(252, 247, 234)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(252, 247, 234)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true,
+          "selected": "light"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "light",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "light",
+        "check": "partTocPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(252, 247, 234)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(252, 247, 234)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "light",
+        "check": "seriesTocPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(252, 247, 234)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(252, 247, 234)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "light",
+        "check": "seriesTocClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "light",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "light",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "sepia",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(247, 236, 213)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(247, 236, 213)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true,
+          "selected": "sepia"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "sepia",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "sepia",
+        "check": "partTocPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(247, 236, 213)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(247, 236, 213)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "sepia",
+        "check": "seriesTocPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(247, 236, 213)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(247, 236, 213)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "sepia",
+        "check": "seriesTocClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "sepia",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "sepia",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(26, 35, 56)",
+          "ink": "rgb(236, 226, 203)",
+          "expectedBg": "rgb(26, 35, 56)",
+          "expectedInk": "rgb(236, 226, 203)",
+          "within": true,
+          "selected": "dark"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "check": "partTocPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(26, 35, 56)",
+          "ink": "rgb(236, 226, 203)",
+          "expectedBg": "rgb(26, 35, 56)",
+          "expectedInk": "rgb(236, 226, 203)",
+          "within": true
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "check": "seriesTocPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(26, 35, 56)",
+          "ink": "rgb(236, 226, 203)",
+          "expectedBg": "rgb(26, 35, 56)",
+          "expectedInk": "rgb(236, 226, 203)",
+          "within": true
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "check": "seriesTocClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "light",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(252, 247, 234)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(252, 247, 234)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true,
+          "selected": "light"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "light",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "light",
+        "check": "railPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(52, 75, 112)",
+          "expected": "rgb(52, 75, 112)",
+          "shadow": "none"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "light",
+        "check": "railToggle",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "light",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "light",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "sepia",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(247, 236, 213)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(247, 236, 213)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true,
+          "selected": "sepia"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "sepia",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "sepia",
+        "check": "railPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(52, 75, 112)",
+          "expected": "rgb(52, 75, 112)",
+          "shadow": "none"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "sepia",
+        "check": "railToggle",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "sepia",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "sepia",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "dark",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(26, 35, 56)",
+          "ink": "rgb(236, 226, 203)",
+          "expectedBg": "rgb(26, 35, 56)",
+          "expectedInk": "rgb(236, 226, 203)",
+          "within": true,
+          "selected": "dark"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "dark",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "dark",
+        "check": "railPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(60, 67, 85)",
+          "expected": "rgb(60, 67, 85)",
+          "shadow": "none"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "dark",
+        "check": "railToggle",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "dark",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "theme": "dark",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "light",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(252, 247, 234)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(252, 247, 234)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true,
+          "selected": "light"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "light",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "light",
+        "check": "railPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(52, 75, 112)",
+          "expected": "rgb(52, 75, 112)",
+          "shadow": "none"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "light",
+        "check": "railToggle",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "light",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "light",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "sepia",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(247, 236, 213)",
+          "ink": "rgb(38, 32, 26)",
+          "expectedBg": "rgb(247, 236, 213)",
+          "expectedInk": "rgb(38, 32, 26)",
+          "within": true,
+          "selected": "sepia"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "sepia",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "sepia",
+        "check": "railPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(52, 75, 112)",
+          "expected": "rgb(52, 75, 112)",
+          "shadow": "none"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "sepia",
+        "check": "railToggle",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "sepia",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "sepia",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "dark",
+        "check": "settingsPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(26, 35, 56)",
+          "ink": "rgb(236, 226, 203)",
+          "expectedBg": "rgb(26, 35, 56)",
+          "expectedInk": "rgb(236, 226, 203)",
+          "within": true,
+          "selected": "dark"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "dark",
+        "check": "settingsClose",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "dark",
+        "check": "railPaint",
+        "pass": true,
+        "detail": {
+          "bg": "rgb(60, 67, 85)",
+          "expected": "rgb(60, 67, 85)",
+          "shadow": "none"
+        }
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "dark",
+        "check": "railToggle",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "dark",
+        "check": "flatCentralPlane",
+        "pass": true,
+        "detail": null
+      },
+      {
+        "engine": "webkit",
+        "width": 1920,
+        "theme": "dark",
+        "check": "runtimeResources",
+        "pass": true,
+        "detail": {
+          "errors": [],
+          "bad": []
+        }
+      }
+    ],
+    "total": 114,
+    "passed": 114
+  },
+  "paper": [
+    {
+      "engine": "chromium",
+      "width": 320,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "textStress160": {
+        "before": 20,
+        "after": 25.6,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "print": true,
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "textStress160": {
+        "before": 25,
+        "after": 40.96,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "print": true,
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "textStress160": {
+        "before": 27.875,
+        "after": 45.6704,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 768,
+      "print": true,
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 834,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 834,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 834,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 834,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 834,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 834,
+      "textStress160": {
+        "before": 28.125,
+        "after": 46.08,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 834,
+      "print": true,
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1024,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1024,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1024,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1024,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1024,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1024,
+      "textStress160": {
+        "before": 28.125,
+        "after": 46.08,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1024,
+      "print": true,
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": true,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": true,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": true,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "textStress160": {
+        "before": 28.125,
+        "after": 46.08,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "print": true,
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1920,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1920,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": true,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1920,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": true,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1920,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": true,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1920,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1920,
+      "textStress160": {
+        "before": 28.125,
+        "after": 46.08,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1920,
+      "print": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "textStress160": {
+        "before": 20,
+        "after": 25.6,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "print": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "textStress160": {
+        "before": 25,
+        "after": 40.959999,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "print": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "textStress160": {
+        "before": 27.875,
+        "after": 45.670403,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 768,
+      "print": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 834,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 834,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 834,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 834,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 834,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 834,
+      "textStress160": {
+        "before": 28.125,
+        "after": 46.079998,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 834,
+      "print": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1024,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1024,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1024,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1024,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": false,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1024,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1024,
+      "textStress160": {
+        "before": 28.125,
+        "after": 46.079998,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1024,
+      "print": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": true,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": true,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": true,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "textStress160": {
+        "before": 28.125,
+        "after": 46.079998,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "print": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1920,
+      "editorialOrder": true,
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1920,
+      "theme": "light",
+      "contrast": 13.92,
+      "staff": true,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1920,
+      "theme": "sepia",
+      "contrast": 12.33,
+      "staff": true,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1920,
+      "theme": "dark",
+      "contrast": 13.58,
+      "staff": true,
+      "flat": true,
+      "shield": true,
+      "overflow": 0,
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1920,
+      "zoom": {
+        "scale": 1.25,
+        "overflow": 0,
+        "staffInProse": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1920,
+      "textStress160": {
+        "before": 28.125,
+        "after": 46.079998,
+        "overflow": 0,
+        "staff": false,
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1920,
+      "print": true,
+      "pass": true
+    }
+  ]
+}

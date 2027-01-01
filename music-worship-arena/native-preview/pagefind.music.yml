@@ -1,0 +1,2 @@
+exclude_selectors:
+  - 'body[data-music-preview="private"]'
