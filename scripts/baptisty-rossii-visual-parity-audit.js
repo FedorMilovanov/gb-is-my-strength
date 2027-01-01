@@ -78,8 +78,9 @@ mustContain('landing renders chapter registry', body, 'BAPTIST_BOOK_CHAPTERS.map
 mustContain('landing renders chapter articles', body, 'chapter.articles.map');
 mustContain('landing preserves reference endpaper', body, "itemById.get('spravochnik')");
 mustContain('landing states published inventory honestly', body, 'девять самостоятельных исторических статей');
-mustContain('landing distinguishes editorial roadmap', body, 'это редакционный диапазон, а не заявление');
-mustContain('landing states evidence-sized roadmap', body, '17–20 статей');
+mustContain('landing distinguishes future publishing plans', body, 'В плане расширения книги предусмотрено 17–20 статей');
+mustContain('landing separates plans from current inventory', body, 'Сейчас доступны девять статей и справочник');
+mustContain('landing links to the dated epilogue', body, 'href="spravochnik/#november-1992"');
 mustContain('landing states media verification gate', body, 'проверку прав на публикацию');
 
 mustContain('public config uses canonical book shape', bookConfig, "shape: 'book'");

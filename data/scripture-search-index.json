@@ -14,10 +14,10 @@
     "manifestItems": 106,
     "indexedRoutes": 105,
     "scannedSourceFiles": 572,
-    "references": 1398,
-    "occurrences": 3573,
+    "references": 1406,
+    "occurrences": 3583,
     "canonicalTextRecords": 148,
-    "referencesWithoutCanonicalText": 1250,
+    "referencesWithoutCanonicalText": 1258,
     "chapterRanges": 45,
     "manifestOccurrences": 32,
     "kartyHubOccurrences": 1,
@@ -20645,6 +20645,33 @@
       ]
     },
     {
+      "id": "iizikil:37:15–22",
+      "bookId": "iizikil",
+      "testament": "OT",
+      "key": "37:15–22",
+      "kind": "verse-range",
+      "label": "Иезекииль 37:15–22",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/vsehib-1944/",
+          "title": "ВСЕХБ 1944: один союз под надзором — Баптисты России",
+          "context": "инадлежали истории их собственных церквей. Два жезла Жидкова 27 октября после перерыва слово об объединении взял Яков Иванович Жидков. Он обратился к Иез. 37:15–22. Пророку велено взять два жезла, один для Иуды, другой для Иосифа, и сложить их вместе. Значение этого знака объясняет Сам Господь. Он соберёт рассеянных сынов Израиля и сделает их одним народо…",
+          "anchor": "two-sticks",
+          "raw": "Иез. 37:15–22",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiVsehib1944Body.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "daniil:1:8",
       "bookId": "daniil",
       "testament": "OT",
@@ -25316,6 +25343,21 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/baptisty-rossii/goneniya-i-sovest/",
+          "title": "Свобода совести и военный вопрос — Баптисты России",
+          "context": "явления сочли эту надежду самообманом. Человек, надевший мундир и взявший винтовку, уже помогает вести войну, даже если его пуля никого не заденет. Для них заповедь любить врагов (Мф. 5:44) касалась и противника, в которого велят стрелять. Так в одной части московской церкви созрело убеждение, что отказаться нужно от участия в самой военной службе. А если…",
+          "anchor": "world-war-i",
+          "raw": "Мф. 5:44",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiGoneniyaISovestBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/nagornaya/chast-5/",
           "title": "Закон, Евангелие и Нагорная проповедь — итог серии",
           "context": "велико, но достижимый путь есть. Пример 3: Любовь к врагам (Мф 5:44) Верующий пострадал от несправедливости на работе. Первое чувство — месть. Нагорная проповедь говорит: «Любите врагов ваших». Как? Он начинает молиться за врага — не от",
@@ -26951,6 +26993,33 @@
             "Нагорная проповедь"
           ],
           "sourceOwner": "src/components/nagornaya/chast-1/NagornayaChast1MainShell.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:8:5–10",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "8:5–10",
+      "kind": "verse-range",
+      "label": "Матфея 8:5–10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/goneniya-i-sovest/",
+          "title": "Свобода совести и военный вопрос — Баптисты России",
+          "context": "стианин и родина» ответ на вопрос об оружии занимает одну строку. «Христианин, любящий свою родину, должен защищать ее с оружием в руках». В пример приведены сотник из Капернаума (Мф. 8:5–10) и сотник Корнилий (Деян. 10:1–2). В первом рассказе Христос удивляется вере военного, просящего за больного слугу. Во втором Лука отмечает благочестие, милосердие и…",
+          "anchor": "postwar-line",
+          "raw": "Мф. 8:5–10",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiGoneniyaISovestBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -34844,6 +34913,21 @@
           ],
           "sourceOwner": "src/components/article-pilots/gill-part4/GillPart4ArticleBody.astro",
           "sourceKind": "astro-source"
+        },
+        {
+          "url": "/baptisty-rossii/peterburgskaya-liniya/",
+          "title": "Петербургское пробуждение: Редсток, Пашков и Проханов — Баптисты России",
+          "context": "заграничных гостей — зелёные. Люди называли себя и свои общины. Потом преломляли хлеб. На другое утро, записал Павлов, Каргель проповедовал о любви Божией по Евангелию от Иоанна (Ин. 3:16). Каким Жидков запомнил Проханова В 1945 году читатели «Братского вестника» могли знать наизусть песни Проханова, хотя самого его никогда не видели. Яков Иванович Жидков",
+          "anchor": null,
+          "raw": "Ин. 3:16",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiPeterburgskayaLiniyaBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -36459,6 +36543,33 @@
       ]
     },
     {
+      "id": "ioanna:17:22",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "17:22",
+      "kind": "verse",
+      "label": "Иоанна 17:22",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/vsehib-1944/",
+          "title": "ВСЕХБ 1944: один союз под надзором — Баптисты России",
+          "context": "перед кем они отвечали. Москва, 26 октября 1944 В четверг 26 октября спели гимн из «Гуслей». Орлов напомнил слова молитвы Христа о единстве учеников (Ин. 17:22). После молитвы проверили полномочия делегатов. В напечатанном списке сорок пять человек с решающим голосом. Под пятым номером стоит П. И. Малин. С пятнадцатого по двадцать первый номер идут имена…",
+          "anchor": "moscow-26",
+          "raw": "Ин. 17:22",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiVsehib1944Body.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "ioanna:18:31–33",
       "bookId": "ioanna",
       "testament": "NT",
@@ -37353,6 +37464,33 @@
       ]
     },
     {
+      "id": "deyaniya:6:1–6",
+      "bookId": "deyaniya",
+      "testament": "NT",
+      "key": "6:1–6",
+      "kind": "verse-range",
+      "label": "Деяния 6:1–6",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/sovetskaya-noch/",
+          "title": "Советская ночь: закон 1929 года и репрессии — Баптисты России",
+          "context": "ди первых забот иерусалимской церкви была ежедневная раздача помощи вдовам. Когда одних стали обходить, апостолы созвали учеников и поручили им выбрать семерых для этого служения (Деян. 6:1–6). Можно представить, с каким недоумением читал статью 17 человек, привыкший по этому рассказу судить об обязанностях церкви. В Тамбове в беде оказался пастырь. Местн…",
+          "anchor": "what-was-lost",
+          "raw": "Деян. 6:1–6",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiSovetskayaNochBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "deyaniya:7",
       "bookId": "deyaniya",
       "testament": "NT",
@@ -37612,6 +37750,33 @@
             "Сперджен"
           ],
           "sourceOwner": "src/components/article-pilots/gill-part3/GillPart3ArticleBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "deyaniya:10:1–2",
+      "bookId": "deyaniya",
+      "testament": "NT",
+      "key": "10:1–2",
+      "kind": "verse-range",
+      "label": "Деяния 10:1–2",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/goneniya-i-sovest/",
+          "title": "Свобода совести и военный вопрос — Баптисты России",
+          "context": "ос об оружии занимает одну строку. «Христианин, любящий свою родину, должен защищать ее с оружием в руках». В пример приведены сотник из Капернаума (Мф. 8:5–10) и сотник Корнилий (Деян. 10:1–2). В первом рассказе Христос удивляется вере военного, просящего за больного слугу. Во втором Лука отмечает благочестие, милосердие и молитвы Корнилия. В обоих случа…",
+          "anchor": "postwar-line",
+          "raw": "Деян. 10:1–2",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiGoneniyaISovestBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -39606,6 +39771,33 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-dvoynaya-zhizn.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:4:25",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "4:25",
+      "kind": "verse",
+      "label": "Римлянам 4:25",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/peterburgskaya-liniya/",
+          "title": "Петербургское пробуждение: Редсток, Пашков и Проханов — Баптисты России",
+          "context": "ола Павла о явившейся всем людям спасительной благодати (Тит. 2:11), он включил в это «всем» и себя. В словах о Христе, преданном за наши грехи и воскресшем для нашего оправдания (Рим. 4:25), он говорил уже от первого лица — за мои грехи, для моего оправдания. Что в таком случае остаётся добрым делам? В письме Пашков отводит им место плода веры. Оправдани…",
+          "anchor": null,
+          "raw": "Рим. 4:25",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiPeterburgskayaLiniyaBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -46740,33 +46932,6 @@
       ]
     },
     {
-      "id": "rimlyanam:13:1–5",
-      "bookId": "rimlyanam",
-      "testament": "NT",
-      "key": "13:1–5",
-      "kind": "verse-range",
-      "label": "Римлянам 13:1–5",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/baptisty-rossii/goneniya-i-sovest/",
-          "title": "Свобода совести и военный вопрос — Баптисты России",
-          "context": "Олега Борноволокова зафиксирован точный газетный след: «Известия», №180, 12 августа 1923, с. 3. В послании говорилось о повиновении власти «не из страха, но по чистой совести» по Рим. 13:1–5, но далее звучала жёсткая организационная формула: пропаганда отказа от военной службы и неплатежа налогов категорически осуждается, а таких лиц Высший Совет не будет…",
-          "anchor": "ogpu-1923",
-          "raw": "Рим. 13:1–5",
-          "topics": [
-            "баптисты",
-            "Баптисты России",
-            "ЕХБ",
-            "история"
-          ],
-          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiGoneniyaISovestBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "rimlyanam:13:1–7",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -46837,6 +47002,21 @@
           ],
           "sourceOwner": "src/content/articles/teksty-pisaniya-kotorymi-manipuliruyut.mdx",
           "sourceKind": "mdx-source"
+        },
+        {
+          "url": "/baptisty-rossii/goneniya-i-sovest/",
+          "title": "Свобода совести и военный вопрос — Баптисты России",
+          "context": ". Авторы ссылались на тринадцатую главу Послания к Римлянам. Павел учит повиноваться власти по совести, говорит о податях и о том, что каждому следует отдать должное (Рим. 13:1–7). Вопрос, из-за которого разделились верующие, заключался в том, входит ли в это должное участие в войне. Послание отвечало утвердительно и осуждало агитацию за отказ от службы и…",
+          "anchor": "ogpu-1923",
+          "raw": "Рим. 13:1–7",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiGoneniyaISovestBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -49250,21 +49430,6 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-chto-delat-tserkvi.mdx",
           "sourceKind": "mdx-source"
-        },
-        {
-          "url": "/baptisty-rossii/vsehib-1944/",
-          "title": "ВСЕХБ 1944: один союз под надзором — Баптисты России",
-          "context": "говорится, что представители ХВЕ — И. К. Панько, С. И. Вашкевич, Д. И. Пономарчук и А. И. Бидаш — подписали соглашение о слиянии. Условие по языкам было сформулировано через 1 Кор. 14: незнакомый язык без истолкования остаётся без плода; если нет истолкователя — молчи в церкви. Стороны согласились воздерживаться от незнакомых языков в общественных собрани…",
-          "anchor": "pentecostals",
-          "raw": "1 Кор. 14",
-          "topics": [
-            "баптисты",
-            "Баптисты России",
-            "ЕХБ",
-            "история"
-          ],
-          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiVsehib1944Body.astro",
-          "sourceKind": "astro-source"
         }
       ]
     },
@@ -49364,6 +49529,33 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-chto-delat-tserkvi.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:14:27–28",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "14:27–28",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 14:27–28",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/vsehib-1944/",
+          "title": "ВСЕХБ 1944: один союз под надзором — Баптисты России",
+          "context": "ристианами и баптистами, зависела и возможность открыто собираться. В опубликованном соглашении ответили на более узкий вопрос. Как поступать во время общего богослужения? В 1 Кор. 14:27–28 Павел требует истолкования сказанного и велит говорящему молчать в церкви, когда истолкователя нет. Участники сослались и на стихи 6–9, где речь идёт о пользе для слуш…",
+          "anchor": null,
+          "raw": "1 Кор. 14:27–28",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiVsehib1944Body.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -53676,6 +53868,33 @@
           ],
           "sourceOwner": "src/content/articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "efesyanam:4:5",
+      "bookId": "efesyanam",
+      "testament": "NT",
+      "key": "4:5",
+      "kind": "verse",
+      "label": "Ефесянам 4:5",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/vsehib-1944/",
+          "title": "ВСЕХБ 1944: один союз под надзором — Баптисты России",
+          "context": "о Союзе Карев объяснил десять пунктов Положения. Первые четыре касались Союза, его Совета, президиума и печати. Вместо двух жезлов внутри печати должны были стоять слова из Еф. 4:5 о едином Господе, единой вере и едином крещении. Пятый и шестой пункты касались уже каждой церкви. Раздельные общины предполагалось соединить, а всем входящим в Союз дать общее…",
+          "anchor": "position",
+          "raw": "Еф. 4:5",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiVsehib1944Body.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -61585,6 +61804,33 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-ot-very-iuda-evreyam-6.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "titu:2:11",
+      "bookId": "titu",
+      "testament": "NT",
+      "key": "2:11",
+      "kind": "verse",
+      "label": "Титу 2:11",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/baptisty-rossii/peterburgskaya-liniya/",
+          "title": "Петербургское пробуждение: Редсток, Пашков и Проханов — Баптисты России",
+          "context": "ил Его и тем заслужил ответную любовь. Тогда всякий проступок давал повод сомневаться в любви Божией. Теперь, читая у апостола Павла о явившейся всем людям спасительной благодати (Тит. 2:11), он включил в это «всем» и себя. В словах о Христе, преданном за наши грехи и воскресшем для нашего оправдания (Рим. 4:25), он говорил уже от первого лица — за мои гр…",
+          "anchor": "pashkov",
+          "raw": "Тит. 2:11",
+          "topics": [
+            "баптисты",
+            "Баптисты России",
+            "ЕХБ",
+            "история"
+          ],
+          "sourceOwner": "src/components/baptisty-rossii/BaptistyRossiiPeterburgskayaLiniyaBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
