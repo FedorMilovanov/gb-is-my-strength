@@ -73,3 +73,19 @@ for (const id of ['summary-title-auto','kortko','custom-intro']) {
   assert.equal(model.appendices.find(a=>a.id===id).label,'Коротко');
 }
 console.log('PASS: user-defined summary IDs and standalone headings');
+
+// Full article identity must be independent of the number of shortcuts on the spine.
+for (const length of [1,2,7,8,9,11,19,23]) {
+  const chapters = Array.from({length},(_,i)=>({id:'s'+i,label:'Заголовок '+(i+1),level:2}));
+  const model = host.GBReaderContract.buildGroups(chapters.flatMap(h=>[h,
+    {level:3,id:h.id+'-a',label:'Подраздел'}]),'article');
+  assert.deepEqual(model.map(g=>g.id),chapters.map(h=>h.id));
+  assert.ok(model.every(g=>g.items.length===2&&g.items[1].id===g.id+'-a'));
+  const compact = host.GBReaderContract.compactNodes(model);
+  assert.equal(compact.length,Math.min(length,7));
+  assert.equal(compact.at(-1).id,chapters.at(-1).id);
+}
+const mixed = host.GBReaderContract.buildGroups(['Введение','I. Слово','II. Дело','Заключение']
+  .map((label,i)=>({level:2,label,id:'head-'+i})),'article');
+assert.deepEqual(mixed.slice(1,3).map(g=>g.numeral),['I','II']);
+console.log('PASS: full section identities, mixed author numbering and compact navigation');

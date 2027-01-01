@@ -1165,12 +1165,15 @@ console.log('W40: 6/6 Undo integrity cases PASS');
  const a=src.indexOf('    function onExternalLibraryStorage('),b=src.indexOf("    window.addEventListener('gb:library-committed'",a);
  assert.ok(a>=0&&b>a);
  const localStorage={},messages=[],commits=[];let listener;
- const api=new Function('window','localStorage','say','onLibraryCommit',
+ const undoHost={hidden:false,empty:false,replaceChildren(){this.empty=true}};
+ const api=new Function('window','localStorage','say','onLibraryCommit','undoHost',
   'let lastUndo={},pendingNoteId="note",noteText={value:"draft"};'+src.slice(a,b)+'return ()=>({lastUndo,pendingNoteId,draft:noteText.value});')(
-  {addEventListener:(_,fn)=>listener=fn},localStorage,x=>messages.push(x),k=>commits.push(k));
+  {addEventListener:(_,fn)=>listener=fn},localStorage,x=>messages.push(x),k=>commits.push(k),undoHost);
  listener({storageArea:{},key:null});assert.equal(commits.length,0);assert.ok(api().lastUndo);
  listener({storageArea:localStorage,key:'q'});assert.equal(commits.length,1);assert.ok(api().lastUndo);
+ assert.equal(undoHost.hidden,false);
  listener({storageArea:localStorage,key:null});assert.equal(commits.length,2);assert.equal(api().lastUndo,null);assert.equal(api().pendingNoteId,'note');assert.equal(api().draft,'draft');assert.equal(messages.length,1);
+ assert.equal(undoHost.hidden,true);assert.equal(undoHost.empty,true);
 }
 
 // W70: obsolete favorite Undo promises and timers cannot reinstall a button

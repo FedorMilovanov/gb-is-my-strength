@@ -84,9 +84,100 @@ try {
       await menu.waitFor({state:'hidden'});
       assert.equal(await play.getAttribute('aria-expanded'),'false');
     }
+    await checkArticleContext(page,slug);
     assert.deepEqual(errors,[]);
     await page.close();
   }
 } finally {
   await browser.close();
+}
+
+// Exercise the same reading state, history, picker and library as the page.
+// The browser context is disposable and the router above aborts external URLs.
+async function checkArticleContext(page,slug) {
+  await page.setViewportSize({width:1440,height:900});
+  const chapter=page.locator('.np-u-reading-context').first();
+  const id=await page.evaluate(()=>{
+    const group=window.__NP_UNIVERSAL_PREVIEW__.groups[3];
+    document.getElementById(group.id).scrollIntoView({block:'start',behavior:'instant'});
+    return group.id;
+  });
+  await page.waitForFunction(target=>document.querySelector('.np-u-reading-context')?.dataset.npUGoto===target,id);
+  if(slug===pages[0]){
+    assert.equal(id,'serdce-istochnik-samoobmana');
+    assert.match((await chapter.innerText()).trim(),/^IV\.\s+Иеремия 17:9/);
+    await page.locator('#npUHistoryButton').click();
+    assert.equal(await page.locator('#npUHistoryDrawer button').first().getAttribute('data-np-u-goto'),id);
+    await page.locator('#npUHistoryButton').click();
+    const select=async(from,through,kind)=>{
+      const p=page.locator('article p').filter({hasText:from}).first();
+      await p.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.waitForFunction(()=>window.__NP_W57_ANNOTATIONS__?.ready);
+      // Let the scroll that precedes selection settle before dispatching mouseup.
+      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+      await p.evaluate((el,[from,through])=>{
+        const iter=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+        let n;
+        while((n=iter.nextNode())){
+          const a=n.data.indexOf(from),b=n.data.indexOf(through,a);
+          if(a<0||b<a)continue;
+          const range=new Range();
+          range.setStart(n,a);range.setEnd(n,b+through.length);
+          const sel=getSelection();sel.removeAllRanges();sel.addRange(range);
+          el.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));
+          return;
+        }
+        throw Error('Selection fixture moved');
+      },[from,through]);
+      await page.locator('[data-w57-action="'+kind+'"]').click();
+    };
+    await select('Кальвин, объясняя','расчётах,','marker');
+    await page.waitForFunction(()=>window.__NP_W57_ANNOTATIONS__.count()===1);
+    await select('камень предельной','указывают на','underline');
+    await page.waitForFunction(()=>window.__NP_W57_ANNOTATIONS__.count()===2);
+    const query=page.locator('.np-w57-find input');
+    const storage=()=>page.evaluate(()=>localStorage.getItem('gb-highlights-v1'));
+    const snapshot=await storage();
+    await query.fill('расчетах');
+    assert.equal(await page.locator('.np-w57-annotation-quote mark:visible').innerText(),'расчётах');
+    await query.fill('');
+    await page.locator('[data-order=text]').click();
+    assert.match(await page.locator('.np-w57-annotation-quote').first().innerText(),/^Кальвин/);
+    assert.equal(await storage(),snapshot,'search and order are view state only');
+    await page.locator('#npW57NotesList [data-action=goto]').first().click();
+    await page.waitForFunction(()=>{
+      const range=CSS.highlights.get('np-w57-arrival')?.values().next().value;
+      return range&&Math.abs(range.getClientRects()[0].top-window.ReaderState.getReadingLine())<2;
+    });
+    await select('Кальвин, объясняя','расчётах,','note');
+    const draft=page.locator('#npW57NoteText');
+    await draft.fill('Сохранить эту мысль');
+    await select('камень предельной','указывают на','note');
+    await page.waitForFunction(()=>document.querySelector('#npW57NotesStatus').textContent.includes('открытую заметку'));
+    assert.equal(await draft.inputValue(),'Сохранить эту мысль');
+    assert.match(await page.locator('.np-w57-origin').innerText(),/^Кальвин/);
+    await page.locator('#npW57CancelNote').click();
+    await page.locator('#npW57NotesList [data-action=delete]').first().click();
+    await page.locator('#npW57Undo button').waitFor();
+    await page.locator('#npW57Palette [data-color=blue]').click();
+    await page.locator('#npW57Undo button').click();
+    await page.waitForFunction(()=>window.__NP_W57_ANNOTATIONS__.count()===2);
+  }else{
+    const refs=page.locator('main article button.bref[data-ref="2 Тимофею 2:15"]');
+    assert.ok(await refs.count()>1);
+    const last=refs.last();
+    await last.evaluate(b=>b.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.waitForFunction(()=>document.querySelector('.np-u-reading-context')?.dataset.npUGoto==='sec-conclusion');
+    await last.evaluate(b=>b.click());
+    const pick=page.locator('#npUScripturePick');
+    assert.equal(await pick.inputValue(),'2 Тимофею 2:15');
+    await page.locator('[data-np-u-pin=scripture]').click();
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    await page.waitForFunction(()=>document.querySelector('.np-u-reading-context')?.dataset.npUGoto!=='sec-conclusion');
+    assert.equal(await pick.inputValue(),'2 Тимофею 2:15');
+    await page.locator('[data-np-u-scripture-source]').click();
+    assert.ok(await last.evaluate(b=>b.classList.contains('np-u-source-flash')&&
+      b.getBoundingClientRect().top>=0&&b.getBoundingClientRect().bottom<=innerHeight));
+  }
+  console.log('CONTEXT PASS',engine.name(),slug);
 }

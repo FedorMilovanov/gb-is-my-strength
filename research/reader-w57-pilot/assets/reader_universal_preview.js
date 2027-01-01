@@ -27,15 +27,17 @@
  const types={'article':'СТАТЬЯ','series-chapter':'ГЛАВА СЕРИИ','book-chapter':'ГЛАВА КНИГИ','reference':'СПРАВОЧНИК'};
  const plural=(n,a,b,c)=>{const rem=n%100;const v=n%10;return rem>10&&rem<20?c:v===1?a:v>=2&&v<=4?b:c;};
  const sections=model.groups;
+ // Keep authored title text for identity. Show its ordinal only once in the UI.
+ const sectionLabel=s=>s.title.replace(new RegExp('^'+s.numeral+'\\s*[.):]\\s+','i'),'');
  const compact=model.compactOutline||sections.slice(0,7);
  const h1=document.querySelector('h1');
  const pageTitle=h1?.textContent?.replace(/\s+/g,' ').trim()||document.title;
  const draftTitle=model.kind==='reference'?'Разделы справочника':model.kind==='article'?'Оглавление статьи':'Оглавление главы';
  const outlineEntries=sections.map((s,i)=>({s,i,sub:s.items.filter(t=>t.id!==s.id)}));
  const navCards=outlineEntries.map(({s,i,sub})=>
-  '<div class="np-u-group" data-np-u-group="'+i+'"><div class="np-u-major"><span class="np-u-numeral">'+escape(s.numeral)+'</span><a href="#'+escape(s.id)+'" class="np-u-major-link" data-np-u-goto="'+escape(s.id)+'">'+escape(s.title)+'</a></div>'+
+  '<div class="np-u-group" data-np-u-group="'+i+'"><div class="np-u-major"><span class="np-u-numeral">'+escape(s.numeral)+'</span><a href="#'+escape(s.id)+'" class="np-u-major-link" data-np-u-goto="'+escape(s.id)+'">'+escape(sectionLabel(s))+'</a></div>'+
   (sub.length?'<details class="np-u-sub"'+(sections.length<=3?' open':'')+'><summary>'+sub.length+' '+plural(sub.length,'подпункт','подпункта','подпунктов')+' <span aria-hidden="true">⌄</span></summary><div class="np-u-children">'+sub.map(t=>'<a href="#'+escape(t.id)+'" data-np-u-goto="'+escape(t.id)+'" class="np-u-child np-u-h'+t.level+'">'+escape(t.label)+'</a>').join('')+'</div></details>':'')+'</div>').join('');
- const spine=compact.map(s=>'<button type="button" class="np-u-spine-item" data-np-u-goto="'+escape(s.id)+'" title="'+escape(s.title)+'" aria-label="Раздел '+escape(s.numeral)+': '+escape(s.title)+'">'+escape(s.numeral)+'</button>').join('');
+ const spine=compact.map(s=>'<button type="button" class="np-u-spine-item" data-np-u-goto="'+escape(s.id)+'" title="'+escape(sectionLabel(s))+'" aria-label="Раздел '+escape(s.numeral)+': '+escape(sectionLabel(s))+'">'+escape(s.numeral)+'</button>').join('');
  const appx=model.appendices?.length?'<details class="np-u-appendices"><summary>Дополнительные материалы</summary><div>'+model.appendices.map(t=>'<a data-np-u-goto="'+escape(t.id)+'" href="#'+escape(t.id)+'">'+escape(t.label)+'</a>').join('')+'</div></details>':'';
  root.innerHTML=
  '<aside id="npUOutline" aria-label="'+escape(draftTitle)+'" class="np-u-left">'+
@@ -112,7 +114,7 @@
  toc.innerHTML=outlineEntries.map(({s,i,sub})=>
   '<div class="np-u-group" data-np-u-group="'+i+'"><div class="np-u-major">'+
    '<a href="#'+escape(s.id)+'" class="np-u-major-link" data-np-u-goto="'+escape(s.id)+'">'+
-   '<span class="np-u-numeral">'+escape(s.numeral)+'.</span><span class="np-u-major-name">'+escape(s.title)+'</span></a>'+
+   '<span class="np-u-numeral">'+escape(s.numeral)+'.</span><span class="np-u-major-name">'+escape(sectionLabel(s))+'</span></a>'+
    '</div>'+
    (sub.length?'<details class="np-u-sub"'+(i===0?' open':'')+'><summary aria-label="Раскрыть подпункты '+escape(s.numeral)+'" title="Подразделы">'+argonSvg('chevron-right')+'</summary>'+
       '<div class="np-u-children">'+sub.map(t=>'<a href="#'+escape(t.id)+'" data-np-u-goto="'+escape(t.id)+'" class="np-u-child np-u-h'+t.level+'">'+escape(t.label)+'</a>').join('')+'</div></details>':'')+
@@ -135,7 +137,7 @@
   if(index<0||index>=sections.length)return;
   const section=sections[index];
   if(historyTrail.at(-1)?.id===section.id)return;
-  historyTrail.push({id:section.id,label:section.title.replace(new RegExp('^'+section.numeral+'[.)]\\s+','i'),''),number:section.numeral});
+  historyTrail.push({id:section.id,label:sectionLabel(section),number:section.numeral});
   if(historyTrail.length>12)historyTrail.shift();
   historyDrawer.innerHTML='<strong>История чтения</strong>'+
    '<ol>'+historyTrail.slice().reverse().map(item=>
@@ -1283,7 +1285,7 @@
   };
   const completeGroups=outlineEntries.map(({s,sub})=>{
     const mainId=resolveTocId(s.id,s.title);
-    const mainLabel='<span class="np-u-toc-roman">'+escape(s.numeral)+'.</span><strong>'+escape(s.title)+'</strong>';
+    const mainLabel='<span class="np-u-toc-roman">'+escape(s.numeral)+'.</span><strong>'+escape(sectionLabel(s))+'</strong>';
     const header=mainId?'<a class="np-u-toc-chapter-link" href="#'+escape(mainId)+'">'+mainLabel+'</a>':
       '<span class="np-u-toc-chapter-link">'+mainLabel+'</span>';
     const children=sub.filter(t=>t.id&&t.label&&t.id!==s.id);
@@ -1394,6 +1396,23 @@
  // The native Product tooltip is the only authority for biblical text and
  // translation. Read it through the SAME original verse-button controller,
  // then close the temporary popup; do not fabricate verses or copy ARGON demo.
+ // A verse can occur several times. Retain the exact source on the real
+ // option so pinning (which snapshots the markup) keeps the return address.
+ function scriptureSource(pick){
+  const option=pick?.selectedOptions?.[0];
+  if(!option)return null;
+  const matches=$$('button.bref[data-ref]',article).filter(el=>el.dataset.ref===option.value);
+  const occurrence=option.dataset.npUOccurrence;
+  if(occurrence!==undefined&&matches[Number(occurrence)])return matches[Number(occurrence)];
+  const index=Number(pick.dataset.npUSourceGroup);
+  if(matches.length>1&&sections[index]){
+   const start=document.getElementById(sections[index].id);
+   const end=sections[index+1]?document.getElementById(sections[index+1].id):null;
+   const local=matches.find(el=>inRange(el,start,end));
+   if(local)return local;
+  }
+  return matches[0]||null;
+ }
  function renderScriptureAt(module,index){
   const pick=module?.querySelector('[data-np-u-scripture-picker]');
   if(!pick||!pick.options.length)return;
@@ -1412,7 +1431,7 @@
     n+Number(button.dataset.npUScriptureStep)>=pick.options.length;
   }
   const spot=module.querySelector('[data-np-u-scripture-reading]');
-  const native=$$('button.bref[data-ref]',article).find(el=>el.dataset.ref===ref);
+  const native=scriptureSource(pick);
   // Read Product's ALREADY-RENDERED, inert citation source directly.
   // Opening/closing the native tooltip as a data API caused giant
   // transient overlays, stale popups and jank on both browser engines.
@@ -1595,7 +1614,7 @@
   const snippets=data.extracts.length?excerpt(data.extracts[0]):'';
   const extraCount=Math.min(Math.max(0,data.extracts.length-1),2);
   const extras=extraCount?'<details class="np-u-source-extra"><summary>Читать ещё '+extraCount+' '+plural(extraCount,'фрагмент','фрагмента','фрагментов')+'</summary>'+data.extracts.slice(1,3).map(excerpt).join('')+'</details>':'';
-  const heading=group.title.replace(new RegExp('^'+group.numeral+'[.)]\\s+','i'),'');
+  const heading=sectionLabel(group);
   const stats=[];
   if(data.refs.length)stats.push('<span>'+data.refs.length+' '+plural(data.refs.length,'ссылка','ссылки','ссылок')+' Писания</span>');
   if(data.notes.length)stats.push('<span>'+data.notes.length+' '+plural(data.notes.length,'сноска','сноски','сносок')+'</span>');
@@ -1614,14 +1633,18 @@
   // The three ARGON research windows stay in a stable order. If this
   // section has no tags, show sourced article-wide research immediately
   // rather than three empty windows. Provenance is displayed explicitly.
-  const studyRefs=data.refs.length?data.refs:articleStudyRefs;
+  // For the article-wide fallback, prefer a printed book and chapter that
+  // literally begin the heading. Never synthesize a passage or change its scope.
+  const fromHeading=ref=>ref.includes(':')&&heading.startsWith(ref.split(':')[0]+':');
+  const studyRefs=data.refs.length?data.refs:
+   [...articleStudyRefs].sort((a,b)=>Number(fromHeading(b))-Number(fromHeading(a)));
   const studyTerms=data.terms.length?data.terms:(collectArticleTerms(),articleStudyTerms);
   const scriptureScope=data.refs.length?'Места текущего раздела':'Из других разделов этой статьи';
   const lexiconScope=data.terms.length?'Понятия текущего раздела':'Понятия из всей статьи';
   const scriptureContent=studyRefs.length
    ?'<p class="np-u-research-data-caption">'+scriptureScope+'</p>'+
     '<div class="np-u-study-picker"><label for="npUScripturePick">Место Писания</label>'+
-    '<div class="np-u-study-picker-row"><select id="npUScripturePick" data-np-u-scripture-picker aria-label="Выбрать место Писания">'+
+    '<div class="np-u-study-picker-row"><select id="npUScripturePick" data-np-u-scripture-picker data-np-u-source-group="'+index+'" aria-label="Выбрать место Писания">'+
       studyRefs.map(ref=>'<option value="'+escape(ref)+'">'+escape(ref)+'</option>').join('')+
     '</select><span class="np-u-study-picker-counter" data-np-u-scripture-count>1 / '+studyRefs.length+'</span>'+
     '<button type="button" data-np-u-scripture-step="-1" aria-label="Предыдущее место Писания">‹</button>'+
@@ -2006,8 +2029,7 @@
   }
   if(target.matches('[data-np-u-scripture-source]')){
    const module=target.closest('.np-u-research-module');
-   const ref=module?.querySelector('[data-np-u-scripture-picker]')?.value;
-   const native=$$('button.bref[data-ref]',article).find(el=>el.dataset.ref===ref);
+   const native=scriptureSource(module?.querySelector('[data-np-u-scripture-picker]'));
    if(native){
     closeMobile();
     native.scrollIntoView({behavior:'instant',block:'center'});
@@ -2094,8 +2116,8 @@
  // Product's original tooltip markup remains untouched and is read-only.
  // The same exact source coverage governs native tooltip delegation and
  // explicit study activation. Sources outside the projection stay native.
- function scriptureGroupIndex(ref){
-  const matches=$$('button.bref[data-ref]',article).filter(el=>el.dataset.ref===ref);
+ function scriptureGroupIndex(ref,citation){
+  const matches=citation?[citation]:$$('button.bref[data-ref]',article).filter(el=>el.dataset.ref===ref);
   return sections.findIndex((group,i)=>{
    const start=document.getElementById(group.id),end=sections[i+1]?document.getElementById(sections[i+1].id):null;
    return matches.some(el=>inRange(el,start,end));
@@ -2127,7 +2149,7 @@
    if(meta)meta.textContent=String(pick.options.length);
   }
   if(idx<0){
-   const groupIndex=scriptureGroupIndex(ref);
+   const groupIndex=scriptureGroupIndex(ref,citation);
    if(groupIndex<0)return false;
    show(groupIndex);
    mod=sectionHost.querySelector('.np-u-research-module[data-np-u-module="scripture"]');
@@ -2140,6 +2162,8 @@
   window.GBArticleTooltips?.close?.('argon-study');
   focusedModule=null;syncModuleFocus();
   mod.querySelector(':scope>details').open=true;
+  const occurrences=$$('button.bref[data-ref]',article).filter(el=>el.dataset.ref===ref);
+  pick.options[idx].dataset.npUOccurrence=String(occurrences.indexOf(citation));
   renderScriptureAt(mod,idx);
   if(isMobile())openMobile('right');
   else setRightOpen(true);
@@ -2287,7 +2311,7 @@
  window.addEventListener('pageshow',event=>{if(event.persisted)scheduleLexiconRefresh();});
  window.__NP_UNIVERSAL_PREVIEW__={
   ready:true,source:'real-article',kind:model.kind,counts:model.counts,
-  groups:sections.map(s=>({id:s.id,roman:s.numeral})),
+  groups:sections.map(s=>({id:s.id,roman:s.numeral,title:sectionLabel(s)})),
   features:model.supports,hasNativeReader:model.supports.nativeRail,
   ownsScriptureCitation,
   // Single research owner for desktop and mobile; do not clone panels.

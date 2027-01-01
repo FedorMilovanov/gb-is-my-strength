@@ -36,11 +36,16 @@
        '<p class="np-w57-tool-help">Цвет следующего выделения</p>'+
        '<div class="np-w57-palette" role="group" aria-label="Цвет выделения" id="npW57Palette"></div>'+
        '<div id="npW57NotesStatus" role="status" aria-live="polite" class="np-w57-tool-help"></div>'+
+       '<div id="npW57Undo" class="np-w57-tool-help" role="status" hidden></div>'+
        '<div id="npW57NoteEditor" class="np-w57-comment" hidden><label for="npW57NoteText">Заметка к выбранной цитате</label>'+
+       '<blockquote class="np-w57-origin"></blockquote>'+
        '<textarea id="npW57NoteText" maxlength="12000" placeholder="Ваша мысль, вопрос или наблюдение"></textarea>'+
-       '<div class="np-w57-note-actions"><button type="button" id="npW57SaveNote">Сохранить заметку</button>'+
+       '<div class="np-w57-note-actions"><button type="button" id="npW57SaveNote" aria-label="Сохранить заметку">Сохранить</button>'+
        '<button type="button" id="npW57CancelNote">Отмена</button></div></div>'+
-       '<div class="np-w57-find" hidden><input type="search" aria-label="Поиск по фрагментам этой статьи" placeholder="Найти в пометах" autocomplete="off" maxlength="160" aria-controls="npW57NotesList">'+
+       '<div class="np-w57-find" hidden><input type="search" aria-label="Найти в пометах по тексту, разделу или цвету" placeholder="Текст, раздел или цвет" autocomplete="off" maxlength="160" aria-controls="npW57NotesList">'+
+       '<div class="np-w57-order" role="group" aria-label="Порядок помет">'+
+       '<button type="button" aria-pressed="true" data-order="recent">Сначала новые</button>'+
+       '<button type="button" aria-pressed="false" data-order="text">По тексту</button></div>'+
        '<output aria-live="polite"></output></div>'+
        '<ol id="npW57NotesList" class="np-w57-annotation-list"></ol></div>';
     rightScroll.insertBefore(section,rightScroll.firstElementChild);
@@ -48,6 +53,7 @@
     const list=section.querySelector('#npW57NotesList');
     const count=section.querySelector('#npW57NotesCount');
     const status=section.querySelector('#npW57NotesStatus');
+    const undoHost=section.querySelector('#npW57Undo');
     const editor=section.querySelector('#npW57NoteEditor');
     const noteText=section.querySelector('#npW57NoteText');
     const toolbar=document.createElement('div');
@@ -108,56 +114,116 @@
     function say(text){status.textContent=text;status.hidden=!text}
     // Only view state: the saved quote/note remains intact in Product's library.
     const expandedAnnotationText=new Set();
+    const find=section.querySelector('.np-w57-find');
+    const query=find.querySelector('input');
+    const results=find.querySelector('output');
+    const order=find.querySelector('.np-w57-order');
+    const searchable=new WeakMap();
+    const fold=value=>normalize(value).toLocaleLowerCase('ru').replace(/ё/g,'е');
+    let byText=false;
+    // Search only this article's public excerpts and labels. Keep personal notes
+    // in the Library. Never resolve a range or write a record on a keystroke.
+    function showMatch(node,plain,term,at,compact){
+      const start=compact?Math.max(0,at-28):0;
+      const end=compact?Math.min(plain.length,Math.max(96,at+term.length+45)):plain.length;
+      const mark=document.createElement('mark');
+      mark.textContent=plain.slice(at,at+term.length);
+      node.replaceChildren((start?'…':'')+plain.slice(start,at),mark,
+        plain.slice(at+term.length,end)+(end<plain.length?'…':''));
+    }
     function appendCompactText(host,className,value,limit,key){
-      const full=String(value||'');
-      const plain=full.replace(/\s+/gu,' ').trim();
+      const full=String(value||''),plain=normalize(full),folded=fold(plain);
       const long=plain.length>limit||full.split(/\r?\n/u).length>4;
       const text=document.createElement('span');text.className=className;
       host.append(text);
-      if(!long){text.textContent=full;return}
       const short=plain.slice(0,limit);
       const boundary=short.lastIndexOf(' ');
       const preview=(boundary>limit*.65?short.slice(0,boundary):short)+'…';
       const toggle=document.createElement('button');toggle.type='button';
       toggle.className='np-w57-text-disclosure';
-      const sync=()=>{
-        const open=expandedAnnotationText.has(key);
-        text.textContent=open?full:preview;
-        text.classList.toggle('np-w57-preview-collapsed',!open);
+      const sync=term=>{
+        const open=expandedAnnotationText.has(key),collapsed=long&&!open;
+        const at=term?folded.indexOf(term):-1;
+        if(at>=0)showMatch(text,plain,term,at,collapsed);
+        else text.textContent=collapsed?preview:full;
+        text.classList.toggle('np-w57-preview-collapsed',collapsed&&at<0);
         toggle.textContent=open?'Свернуть':'Читать полностью';
         toggle.setAttribute('aria-expanded',String(open));
       };
-      toggle.addEventListener('click',()=>{
-        if(expandedAnnotationText.has(key))expandedAnnotationText.delete(key);
-        else expandedAnnotationText.add(key);
-        sync();
-      });
-      sync();host.append(toggle);
+      if(long){
+        toggle.addEventListener('click',()=>{
+          if(expandedAnnotationText.has(key))expandedAnnotationText.delete(key);
+          else expandedAnnotationText.add(key);
+          sync(fold(query.value));
+        });
+        host.append(toggle);
+      }
+      return {folded,sync};
     }
-    // Filter the full saved text, including the part behind «Читать полностью».
-    // Never re-anchor or rewrite records on a search keystroke.
-    const find=section.querySelector('.np-w57-find');
-    const query=find.querySelector('input');
-    const results=find.querySelector('output');
-    const searchable=new WeakMap();
-    const fold=value=>normalize(value).toLocaleLowerCase('ru').replace(/ё/g,'е');
     function filterCards(){
       const term=fold(query.value);
       let visible=0;
       for(const row of list.children){
-        row.hidden=!!term&&!(searchable.get(row)||'').includes(term);
-        if(!row.hidden)visible++;
+        const info=searchable.get(row);
+        if(!info)continue;
+        row.hidden=!!term&&!info.fields.some(field=>field.includes(term));
+        if(row.hidden)continue;
+        visible++;info.sync(term);
+        if(info.context){
+          const at=term?info.labelFolded.indexOf(term):-1;
+          info.context.classList.toggle('is-match',at>=0);
+          if(at>=0)showMatch(info.context,info.label,term,at,true);
+          else info.context.textContent=info.label;
+        }
       }
       results.textContent=term?(visible?visible+' из '+list.children.length:'Нет совпадений'):'';
     }
     query.addEventListener('input',filterCards);
+    query.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&query.value){
+        e.stopPropagation();e.preventDefault();query.value='';filterCards();
+      }
+    });
+    function sortCards(){
+      const rows=Array.from(list.children);
+      rows.sort((a,b)=>{
+        const x=searchable.get(a),y=searchable.get(b);
+        if(!x||!y)return 0;
+        if(byText){
+          if(x.range&&y.range){
+            const position=x.range.compareBoundaryPoints(Range.START_TO_START,y.range);
+            if(position)return position;
+          }else if(x.range||y.range)return x.range?-1:1;
+        }
+        return y.time-x.time;
+      });
+      list.replaceChildren(...rows);
+    }
+    order.addEventListener('click',e=>{
+      const button=e.target.closest('[data-order]');
+      if(!button||button.getAttribute('aria-pressed')==='true')return;
+      byText=button.dataset.order==='text';
+      for(const item of order.children)item.setAttribute('aria-pressed',String(item===button));
+      sortCards();
+    });
+    // The existing outline supplies the labels. Compare its heading nodes to
+    // the already resolved source range, independent of the current scroll.
+    function sourceSection(range,headings){
+      if(!range)return '';
+      for(let i=headings.length-1;i>=0;i--){
+        const {node,roman,title}=headings[i];
+        if(node&&article.contains(node)&&range.comparePoint(node,0)<=0)
+          return roman+'. '+title;
+      }
+      return '';
+    }
     let rangeRepaintPending=false;
     function repaint(){
       const saved=entries();
       const validKeys=new Set(saved.map(r=>String(r.id)+':quote'));
       for(const key of expandedAnnotationText)if(!validKeys.has(key))expandedAnnotationText.delete(key);
       count.textContent=String(saved.length);
-      find.hidden=!saved.length;
+      find.hidden=!saved.length;order.hidden=saved.length<2;
       if(!saved.length){query.value='';results.textContent=''}
       if(saved.length&&!window.GBReaderAnchors){
         if(rangeRepaintPending)return;
@@ -179,7 +245,10 @@
         msg.textContent='Выделите фразу в статье и выберите «Маркер», «Подчеркнуть» или «Цитата».';
         list.append(msg);return;
       }
-      for(const record of saved.slice().sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))){
+      const headings=(window.__NP_UNIVERSAL_PREVIEW__?.groups||[]).map(g=>({
+        ...g,node:document.getElementById(g.id)
+      }));
+      for(const record of saved){
         const li=document.createElement('li');li.dataset.id=record.id;
         li.className='np-w57-annotation-card';
         li.dataset.kind=record.annotation.kind;
@@ -195,7 +264,13 @@
         }
         li.append(heading);
         const quoteHost=document.createElement('div');quoteHost.className='np-w57-quote-host';
-        appendCompactText(quoteHost,'np-w57-annotation-quote',record.text,96,String(record.id)+':quote');
+        const range=rangeById.get(record.id);
+        const label=sourceSection(range,headings);
+        const context=label?document.createElement('span'):null;
+        if(context){
+          context.className='np-w57-section-name';context.title=label;li.append(context);
+        }
+        const excerpt=appendCompactText(quoteHost,'np-w57-annotation-quote',record.text,96,String(record.id)+':quote');
         li.append(quoteHost);
         // Saved fragments are a compact index. Personal notes remain in the
         // canonical Library; this list neither duplicates nor deletes them.
@@ -212,10 +287,12 @@
         const snippet=normalize(record.text).slice(0,60);
         remove.setAttribute('aria-label','Удалить помету «'+snippet+'»');
         goto.setAttribute('aria-label','К тексту «'+snippet+'»');
-        searchable.set(li,fold([record.text,heading.textContent,type.textContent].join(' ')));
+        const labelFolded=fold(label);
+        searchable.set(li,{...excerpt,context,label,labelFolded,range,time:record.savedAt||0,
+          fields:[excerpt.folded,labelFolded,fold(type.textContent),fold(heading.lastElementChild.textContent)]});
         li.append(meta);list.append(li);
       }
-      filterCards();
+      sortCards();filterCards();
       if(missing)say('Часть выделений не удалось уверенно привязать. Исходные записи сохранены.');
     }
     async function save(selection,kind){
@@ -292,12 +369,26 @@
         noteState:linked?JSON.stringify(linked):null
       });
     }
+    let originalNoteText='';
+    function protectDraft(){
+      if(editor.hidden||!pendingNoteSnapshot)return false;
+      const saving=noteSaves.has(pendingNoteSnapshot);
+      if(!saving&&noteText.value===originalNoteText)return false;
+      section.open=true;
+      window.__NP_UNIVERSAL_PREVIEW__?.openResearchForAnnotation?.();
+      say(saving?'Заметка ещё сохраняется.':'Сначала сохраните или отмените открытую заметку.');
+      requestAnimationFrame(()=>{editor.scrollIntoView({block:'nearest'});noteText.focus({preventScroll:true})});
+      return true;
+    }
     function openNoteEditor(record){
       pendingNoteId=record.id;
       pendingNoteSnapshot=captureNoteSnapshot(record);
       noteText.readOnly=false;
       section.querySelector('#npW57SaveNote').disabled=false;
       noteText.value=linkedNote(record)?.text||'';
+      originalNoteText=noteText.value;
+      const origin=normalize(record.text);
+      editor.querySelector('.np-w57-origin').textContent=origin.length>116?origin.slice(0,113)+'…':origin;
       editor.hidden=false;section.open=true;
       window.__NP_UNIVERSAL_PREVIEW__?.openResearchForAnnotation?.();
       requestAnimationFrame(()=>noteText.focus({preventScroll:true}));
@@ -358,7 +449,17 @@
       // On narrow screens only the overlay closes; its accordion stays open.
       window.__NP_UNIVERSAL_PREVIEW__?.closeResearchForAnnotation?.();
       const el=r.startContainer.parentElement?.closest('p,li,blockquote')||r.startContainer.parentElement;
-      el?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'center'});
+      const rect=Array.from(r.getClientRects()).find(box=>box.width&&box.height);
+      const behavior=matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth';
+      if(rect){
+        const line=window.ReaderState?.getReadingLine?.()||innerHeight*.32;
+        window.scrollBy({top:rect.top-line,behavior});
+        if(typeof CSS!=='undefined'&&CSS.highlights&&typeof Highlight!=='undefined'){
+          const key='np-w57-arrival',flash=new Highlight(r);
+          CSS.highlights.set(key,flash);
+          setTimeout(()=>{if(CSS.highlights.get(key)===flash)CSS.highlights.delete(key)},2200);
+        }
+      }else el?.scrollIntoView({behavior,block:'center'});
       if(el){if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','-1');el.focus?.({preventScroll:true})}
       say('Переход к выделенному фрагменту.');
     }
@@ -434,6 +535,9 @@
       const s=capture(article);
       dismissSelection();
       if(!s)return;
+      // A second note request must never overwrite a dirty or saving draft,
+      // or create a stray quote when the user cannot open its editor.
+      if(kind==='note'&&protectDraft()){window.getSelection()?.removeAllRanges();return}
       const generation=++actionGeneration,url=location.href;
       const record=await save(s,kind==='note'?'quote':kind);
       if(!record||generation!==actionGeneration||url!==location.href||!article.isConnected)return;
@@ -441,6 +545,7 @@
       if(!live||!window.GBReaderAnchors?.sameRange(s.range,live.range)||s.text!==live.text)return;
       if(query.value){query.value='';filterCards()}
       if(kind==='note'&&record){
+        if(protectDraft())return;
         openNoteEditor(record);
         requestAnimationFrame(()=>editor.scrollIntoView({block:'nearest'}));
       }else if(record){
@@ -466,6 +571,10 @@
       if(!record)return;
       if(action==='goto'){locate(record.id);return}
       if(action==='delete'){
+        if(!editor.hidden&&sameId(pendingNoteId,record.id)){
+          if(!protectDraft())say('Закройте заметку перед удалением цитаты.');
+          return;
+        }
         const owner=window.GBHighlights;
         if(typeof owner?.mutateLibrary!=='function'||typeof owner?.restoreDeleted!=='function'){say('Безопасное удаление недоступно.');return}
         const deleted=await owner.mutateLibrary([qKey],stores=>{
@@ -479,7 +588,11 @@
         if(!deleted.ok){say('Не удалось безопасно удалить помету. Повторите попытку.');return}
         // An open draft is never discarded as a side effect of deletion.
         const receipt=deleted.receipt;
-        lastUndo=receipt;repaint();say('Помета удалена. Связанная заметка остаётся в библиотеке. ');
+        lastUndo=receipt;repaint();say('');
+        // Keep the receipt separate from transient palette/navigation feedback.
+        const status=undoHost;
+        status.hidden=false;status.textContent=linkedNote(record)?
+          'Помета удалена. Заметка осталась в библиотеке. ':'Помета удалена. ';
         const undo=document.createElement('button');undo.type='button';undo.textContent='Отменить';
         undo.setAttribute('aria-label','Восстановить удалённую помету');
         let restoring=false;
@@ -489,10 +602,16 @@
           const result=await owner.restoreDeleted(receipt);
           restoring=false;
           if(lastUndo!==receipt){if(result.ok)repaint();return}
-          if(result.ok){lastUndo=null;repaint();say('Помета восстановлена.')}
+          if(result.ok){
+            lastUndo=null;status.hidden=true;status.replaceChildren();
+            repaint();say('Помета восстановлена.');
+            const back=Array.from(list.children).find(row=>row.dataset.id===id&&!row.hidden);
+            (back?.querySelector('[data-action=goto]:enabled')||section.querySelector('summary')).focus();
+          }
           else status.replaceChildren(document.createTextNode('Восстановление не удалось. Повторите попытку. '),undo);
         });
         status.append(undo);
+        undo.focus({preventScroll:true});status.scrollIntoView({block:'nearest'});
       }
     });
     section.querySelector('#npW57CancelNote').addEventListener('click',()=>{
@@ -503,7 +622,7 @@
     });
     section.querySelector('#npW57SaveNote').addEventListener('click',async()=>{
       const value=noteText.value.trim(),id=pendingNoteId,snapshot=pendingNoteSnapshot;
-      if(!value||!id||!snapshot){say('Введите текст заметки.');return}
+      if(!value||id==null||!snapshot){say('Введите текст заметки.');return}
       if(noteSaves.has(snapshot))return;
       const record=entries().find(x=>sameId(x.id,id));
       if(!record){say('Исходное выделение не найдено. Текст остаётся в редакторе.');return}
@@ -533,7 +652,7 @@
       if (event.key === null) {
         const hadUndo = lastUndo !== null;
         lastUndo = null;
-        // say() replaces the obsolete Undo button, but not the note editor.
+        undoHost.hidden=true;undoHost.replaceChildren();
         if (hadUndo || pendingNoteId !== null)
           say(pendingNoteId !== null
             ? 'Данные библиотеки очищены в другой вкладке. Текст заметки остаётся в редакторе.'

@@ -60,24 +60,19 @@
   let primary=items.filter(h=>h.level===2&&!supplemental(h));
   if(!primary.length)primary=items.filter(h=>!supplemental(h));
   if(!primary.length)return [];
-  const romanAlready=primary.every(h=>properRoman(h.label));
-  // Do not invent 6 chapters for a 2-part biography or a 9-part reference work.
-  // The full TOC is exhaustive; the collapsed rail must never carry 20
-  // individual nodes. Preserve explicit Roman chapters as authored.
-  const groupLimit=romanAlready?primary.length:primary.length>8?7:primary.length;
-  const chunkSize=Math.ceil(primary.length/groupLimit);
-  const out=[];
-  for(let i=0;i<primary.length;i+=chunkSize){
-   const part=primary.slice(i,i+chunkSize);
-   const first=part[0],end=primary[i+chunkSize];
-   const startIndex=items.findIndex(h=>h.id===first.id);
-   const endIndex=end?items.findIndex(h=>h.id===end.id):items.length;
-   const children=items.slice(startIndex,endIndex).filter(h=>!supplemental(h));
-   const numeral=romanAlready?properRoman(first.label):(numerals[out.length]||String(out.length+1));
-   out.push({id:first.id,numeral,title:first.label,grouped:part.length>1,
-     primaryIds:part.map(h=>h.id),items:children,kind});
-  }
-  return out;
+  // Only compactNodes may sample headings. Merging adjacent H2s here also
+  // merges their Scripture, reading history, glossary and annotation context.
+  const positions=new Map(items.map((h,i)=>[h,i]));
+  const authored=primary.map(h=>properRoman(h.label));
+  const mixed=authored.some((n,i)=>n&&n!==numerals[i]);
+  return primary.map((first,i)=>{
+   const next=primary[i+1];
+   const children=items.slice(positions.get(first),next?positions.get(next):items.length)
+    .filter(h=>!supplemental(h));
+   const numeral=authored[i]||(!mixed&&numerals[i])||String(i+1);
+   return {id:first.id,numeral,title:first.label,grouped:false,
+     primaryIds:[first.id],items:children,kind};
+  });
  }
  function hermeneuticsGroups(items){
   const ids=['sec-definitions','sec-explanation','sec-assessment','sec-consequences','sec-sufficiency','sec-conclusion'];

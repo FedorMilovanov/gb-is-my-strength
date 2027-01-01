@@ -925,3 +925,65 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
   box-shadow:inset 0 0 0 2px var(--toc-base),0 0 0 1px var(--toc-base);
  }
 }
+
+/* Saved fragments use the same rail in standalone articles and series. */
+#npUniversalDemo #npW57NotesDetails .np-w57-find {margin-bottom:10px}
+#npUniversalDemo #npW57NotesDetails .np-w57-order:not([hidden]){
+ display:flex;gap:18px;border-bottom:1px solid var(--np-u-rule);margin-top:5px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-order button{
+ position:relative;min-height:34px;border:0;padding:2px 0;background:none;color:var(--np-u-muted);
+ font:500 13px/1.35 'Source Sans 3',system-ui,sans-serif;cursor:pointer;box-shadow:none;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-order button[aria-pressed=true]{
+ color:var(--np-u-red);font-weight:600;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-order button[aria-pressed=true]::after{
+ content:"";position:absolute;inset:auto 0 -1px;height:2px;background:currentColor;border-radius:2px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-order button:hover{color:var(--np-u-ink)}
+#npUniversalDemo #npW57NotesDetails .np-w57-order button:focus-visible,
+#npUniversalDemo #npW57NotesDetails #npW57Undo button:focus-visible{
+ outline:2px solid var(--np-u-red);outline-offset:2px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-section-name{
+ display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;
+ color:var(--np-u-muted);font:500 12px/1.4 'Source Sans 3',system-ui,sans-serif;
+ margin-bottom:5px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-section-name.is-match{white-space:normal;overflow-wrap:anywhere}
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-list {grid-template-columns:minmax(0,1fr)}
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-card mark{
+ color:inherit;background:color-mix(in srgb,#ebb340 43%,transparent);
+ padding:0;border-radius:2px;box-decoration-break:clone;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-origin{
+ padding:1px 0 1px 9px;margin:6px 0 10px;border:0;border-left:2px solid var(--np-u-red);
+ font:400 13px/1.5 'Lora',Georgia,serif;color:var(--np-u-ink);overflow-wrap:anywhere;
+}
+#npUniversalDemo #npW57NotesDetails #npW57Undo:not([hidden]){
+ display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 9px;
+ margin:7px 0 12px;border-radius:6px;background:var(--np-u-red-soft);color:var(--np-u-ink);
+}
+#npUniversalDemo #npW57NotesDetails #npW57Undo button{
+ color:var(--np-u-red);font:600 13px 'Source Sans 3',system-ui,sans-serif;padding:4px;
+ background:none;border:0;cursor:pointer;min-height:34px;
+}
+@media (pointer:coarse),(max-width:1120px){
+ #npUniversalDemo #npW57NotesDetails .np-w57-order button,
+ #npUniversalDemo #npW57NotesDetails #npW57Undo button{min-height:44px}
+}
+::highlight(np-w57-arrival){
+ background-color:rgba(235,178,55,.34);text-decoration:underline solid #b67a29;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-comment{margin:12px 0 18px}
+#npUniversalDemo #npW57NotesDetails .np-w57-comment label{font-size:13px;font-weight:600;color:var(--np-u-ink)}
+#npUniversalDemo #npW57NotesDetails .np-w57-comment textarea{font-size:14px;min-height:94px}
+#npUniversalDemo #npW57NotesDetails .np-w57-note-actions button{font-size:13px;padding:7px;min-height:38px}
+#npUniversalDemo #npW57NotesDetails #npW57SaveNote{background:var(--np-u-red);color:var(--np-u-paper);border-color:var(--np-u-red)}
+#npUniversalDemo #npW57NotesDetails .np-w57-note-actions button:focus-visible{
+ outline:2px solid var(--np-u-red);outline-offset:2px
+}
+@media (pointer:coarse),(max-width:1120px){
+ #npUniversalDemo #npW57NotesDetails .np-w57-note-actions button{min-height:44px}
+}
