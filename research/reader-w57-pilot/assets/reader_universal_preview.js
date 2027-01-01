@@ -1839,13 +1839,21 @@
  // Restore the active row on reveal, including a persisted fold on reload.
  // Reflow while browsing an already open panel must not undo manual scrolling.
  if(typeof ResizeObserver==='function'){
-  const visible=new Set();
+  const heights=new Map();
   const onReveal=new ResizeObserver(entries=>{
    for(const {target,contentRect} of entries){
-    if(!contentRect.height||!contentRect.width){visible.delete(target);continue;}
-    if(visible.has(target))continue;
-    visible.add(target);
-    revealRow(target,target.querySelector('[aria-current]'),true);
+    if(!contentRect.height||!contentRect.width){heights.delete(target);continue;}
+    const before=heights.get(target);
+    heights.set(target,target.clientHeight);
+    // A shorter window can clip a previously visible shortcut. Preserve
+    // deliberate manual scrolling when the active item was already offscreen.
+    if(before&&target.clientHeight>=before)continue;
+    const row=target.querySelector('[aria-current]');
+    if(before&&row){
+     const top=row.getBoundingClientRect().top-target.getBoundingClientRect().top;
+     if(top<0||top>=before)continue;
+    }
+    revealRow(target,row,true);
    }
   });
   if(shortcuts)onReveal.observe(shortcuts);
