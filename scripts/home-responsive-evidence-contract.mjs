@@ -245,19 +245,49 @@ async function assertVisualRegressionContracts(page, width, height) {
 
 async function assertResponsiveLayout(page, width, height) {
   await page.setViewportSize({ width, height });
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(async () => {
+    window.scrollTo(0, 0);
+    await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
   await page.waitForTimeout(100);
 
   const state = await page.evaluate(() => {
     const routes = document.querySelector('.h-home-routes');
     const gateway = document.getElementById('issledovat');
     const menu = document.getElementById('hMobileMenuBtn');
+    const brand = document.querySelector('.h-nav-logo');
+    const brandInner = document.querySelector('.h-navbar__inner');
+    const brandControls = document.querySelector('.mobile-controls');
     const style = routes ? getComputedStyle(routes) : null;
     const rect = gateway?.getBoundingClientRect();
     const cards = routes ? [...routes.querySelectorAll('.h-home-route')] : [];
     const dividers = routes ? [...routes.querySelectorAll('.h-home-route__divider')] : [];
+    const box = (element) => {
+      if (!element) return null;
+      const value = element.getBoundingClientRect();
+      return { left: value.left, right: value.right, top: value.top, bottom: value.bottom, width: value.width, height: value.height };
+    };
     return {
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+      brand: brand ? {
+        text: brand.textContent?.replace(/\s+/g, ' ').trim() || '',
+        clientWidth: brand.clientWidth,
+        scrollWidth: brand.scrollWidth,
+        rect: box(brand),
+        innerRect: box(brandInner),
+        controlsRect: box(brandControls),
+        parts: [...brand.querySelectorAll('span')].map((node) => ({
+          text: node.textContent?.replace(/\s+/g, ' ').trim() || '',
+          clientWidth: node.clientWidth,
+          scrollWidth: node.scrollWidth,
+          rect: box(node),
+          visible: getComputedStyle(node).display !== 'none' && node.getClientRects().length > 0,
+        })),
+        controls: brandControls ? [...brandControls.querySelectorAll('button')]
+          .filter((node) => getComputedStyle(node).display !== 'none' && node.getClientRects().length > 0)
+          .map((node) => ({ ...box(node), id: node.id })) : [],
+      } : null,
       display: style?.display || '',
       columns: style?.gridTemplateColumns?.split(' ').filter(Boolean).length || 0,
       overflowX: style?.overflowX || '',
@@ -283,6 +313,37 @@ async function assertResponsiveLayout(page, width, height) {
         .filter((node) => getComputedStyle(node).display !== 'none').length,
     };
   });
+
+  assert.ok(state.brand, `${width}×${height}: Home brand is missing`);
+  assert.equal(state.brand.parts.length, 3, `${width}×${height}: Home brand parts changed`);
+  assert.match(state.brand.text, /^Господь Бог\s+—\s+Сила Моя$/, `${width}×${height}: Home brand text changed`);
+  assert.ok(state.brand.rect && state.brand.innerRect && state.brand.controlsRect,
+    `${width}×${height}: Home brand geometry is incomplete`);
+  assert.ok(state.brand.scrollWidth <= state.brand.clientWidth + 1,
+    `${width}×${height}: Home brand is clipped (${state.brand.clientWidth}/${state.brand.scrollWidth})`);
+  for (const part of state.brand.parts) {
+    assert.equal(part.visible, true, `${width}×${height}: Home brand part is hidden: ${part.text}`);
+    assert.ok(part.clientWidth > 0, `${width}×${height}: Home brand part has no width: ${part.text}`);
+    assert.ok(part.scrollWidth <= part.clientWidth + 1,
+      `${width}×${height}: Home brand part is clipped: ${part.text} (${part.clientWidth}/${part.scrollWidth})`);
+    assert.ok(part.rect.left >= state.brand.rect.left - 1 && part.rect.right <= state.brand.rect.right + 1,
+      `${width}×${height}: Home brand part escapes horizontally: ${part.text}`);
+    assert.ok(part.rect.top >= state.brand.rect.top - 1 && part.rect.bottom <= state.brand.rect.bottom + 1,
+      `${width}×${height}: Home brand part escapes vertically: ${part.text}`);
+  }
+  assert.ok(state.brand.rect.top >= state.brand.innerRect.top - 1
+    && state.brand.rect.bottom <= state.brand.innerRect.bottom + 1,
+  `${width}×${height}: Home brand is clipped by the navbar`);
+  assert.ok(state.brand.rect.right <= state.brand.controlsRect.left + 1,
+    `${width}×${height}: Home brand overlaps the controls`);
+  for (const control of state.brand.controls) {
+    assert.ok(control.width >= 43.5 && control.height >= 43.5,
+      `${width}×${height}: ${control.id} touch target is below 44px`);
+    if (width <= 760) {
+      assert.ok(control.left >= state.brand.innerRect.left - 1 && control.right <= state.brand.innerRect.right + 1,
+        `${width}×${height}: ${control.id} escapes the mobile navbar`);
+    }
+  }
 
   const compactCatalogue = width <= 900;
   assert.equal(state.overflow, false, `${width}×${height}: page-level horizontal overflow`);

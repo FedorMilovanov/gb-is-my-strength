@@ -67,8 +67,14 @@ function buildItem(source, { highlight = value => `<mark>${value}</mark>`, icon 
 
 const reference = { id: 'test:1', label: 'Бытие 1:1' };
 
-function cardFor(item, occurrence) {
-  return item(reference, occurrence, 0, 'бытие');
+function cardFor(item, occurrence, entry = reference) {
+  return item(entry, occurrence, 0, 'бытие');
+}
+
+function referenceFieldsMatch(card, entry, occurrence) {
+  return card.title === entry.label
+    && card.article.scripture === entry.label
+    && card.article.title === (occurrence.title || entry.label);
 }
 
 // --- truth table on hand-built occurrences ------------------------------------------------------
@@ -120,7 +126,11 @@ if (!routeOnly.length) fail('live index has no route-only occurrence: the route-
   // Every occurrence is checked, not a sample: the card text is cheap to evaluate, and a sample is
   // exactly how the C2 class of defect survives a green gate.
   for (const { reference: entry, occurrence } of anchored) {
-    const card = cardFor(item, occurrence);
+    const card = cardFor(item, occurrence, entry);
+    if (!referenceFieldsMatch(card, entry, occurrence)) {
+      fail(`anchored card reference/title drift: ${entry.id} ${occurrence.url}#${occurrence.anchor}`);
+      break;
+    }
     const expectedUrl = `${occurrence.url}#${encodeURIComponent(occurrence.anchor)}`;
     if (card.article.url !== expectedUrl) {
       fail(`anchored card href drift: ${entry.id} ${occurrence.url} expected ${expectedUrl}, got ${card.article.url}`);
@@ -136,7 +146,11 @@ if (!routeOnly.length) fail('live index has no route-only occurrence: the route-
     }
   }
   for (const { reference: entry, occurrence } of routeOnly) {
-    const card = cardFor(item, occurrence);
+    const card = cardFor(item, occurrence, entry);
+    if (!referenceFieldsMatch(card, entry, occurrence)) {
+      fail(`route-only card reference/title drift: ${entry.id} ${occurrence.ref || occurrence.url}`);
+      break;
+    }
     if (card.article.url !== occurrence.url) {
       fail(`route-only card href drift: ${entry.id} ${occurrence.url} got ${card.article.url}`);
       break;
@@ -150,7 +164,33 @@ if (!routeOnly.length) fail('live index has no route-only occurrence: the route-
       break;
     }
   }
-  console.log(`Live index verified: ${anchored.length} anchored and ${routeOnly.length} route-only cards agree with their href, tag, meta and accessible name.`);
+    console.log(`Live index verified: ${anchored.length} anchored and ${routeOnly.length} route-only cards agree with their reference/title, href, tag, meta and accessible name.`);
+}
+
+// --- negative controls: entry-specific title and Scripture fields must be bound to the live entry -
+{
+  const source = fs.readFileSync(SEARCH_JS, 'utf8');
+  const { reference: entry, occurrence } = occurrences[0] || {};
+  if (!entry || !occurrence) fail('live index has no occurrence for reference-field negative controls');
+  else {
+    const titleNeedle = 'title:e.label,titleHtml:';
+    if (!source.includes(titleNeedle)) fail('js/search.js no longer builds card title from the reference; title negative control cannot be built');
+    else {
+      const titleMutated = buildItem(source.replace(titleNeedle, 'title:"BROKEN_REFERENCE",titleHtml:'));
+      if (referenceFieldsMatch(cardFor(titleMutated, occurrence, entry), entry, occurrence)) {
+        fail('negative control: a card title detached from its live Scripture reference was not detected');
+      } else console.log('Negative control 5 verified: a reference-independent card title is caught.');
+    }
+
+    const scriptureNeedle = 'scripture:e.label,excerpt:';
+    if (!source.includes(scriptureNeedle)) fail('js/search.js no longer builds the card Scripture label from the reference; Scripture negative control cannot be built');
+    else {
+      const scriptureMutated = buildItem(source.replace(scriptureNeedle, 'scripture:"BROKEN_REFERENCE",excerpt:'));
+      if (referenceFieldsMatch(cardFor(scriptureMutated, occurrence, entry), entry, occurrence)) {
+        fail('negative control: a card Scripture label detached from its live reference was not detected');
+      } else console.log('Negative control 6 verified: a reference-independent Scripture label is caught.');
+    }
+  }
 }
 
 // --- negative control: the contract must fail on the C2 defect it exists for --------------------
@@ -211,4 +251,4 @@ if (failures.length) {
   console.error(`\n${failures.length} failure(s).`);
   process.exit(1);
 }
-console.log('Search Scripture occurrence card contract passed: href, tag, meta and accessible name of every card agree with the destination.');
+console.log('Search Scripture occurrence card contract passed: reference/title, href, tag, meta and accessible name of every card agree with the destination.');

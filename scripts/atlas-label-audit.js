@@ -32,7 +32,25 @@ const GATE = process.argv.includes('--gate');
 const FONT = 10;
 const PAD_H = 6;
 const H = 14;
+// Геометрия маркера. Числа НЕ произвольные — они сняты с движка
+// (karty/_engine/map-engine.js), и здесь записаны с ссылкой, чтобы аудит и
+// рантайм не разъезжались молча:
+//   baseMarkerR = isFocusRole ? 4.8 : (context ? 3.5 : 3.2)   (map-engine.js:2684)
+//   активная точка: r = 7 (map-engine.js:2766)
+//   ring активного места: r = 12 (map-engine.js:2749)
+//   бейдж номера этапа: r = 8 (map-engine.js:2756)
+//   hit-target (тап): r = 22 — это НЕ визуальный радиус, в аудите не участвует
+//
+// Визуальный «занятый» радиус маркера в СОСТОЯНИИ ПОКОЯ — 8, то есть радиус
+// бейджа номера этапа. Ring r=12 сюда НЕ входит: он рисуется с
+// `opacity = isActive ? 0.5 : 0` (map-engine.js:2751), то есть виден ровно у
+// одного активного места и не может участвовать в попарном наложении. Именно
+// поэтому 8 — верная модель, а r=12 дал бы ложные находки на каждой паре
+// ближе 24 units.
 const MARKER_R = 8;
+// Чистое наложение самих точек (без декораций): 2 * r точки фокуса.
+const DOT_R = 4.8;
+const DOT_OVERLAP = DOT_R * 2;
 const DEFAULT_W = 1900;
 const DEFAULT_H = 1430;
 const SAFE_INSET = 24;
@@ -115,11 +133,29 @@ function markerPair(a, b) {
   const dx = Number(a.x) - Number(b.x);
   const dy = Number(a.y) - Number(b.y);
   const distance = Math.sqrt(dx * dx + dy * dy);
-  return distance < MARKER_R * 2 ? { a: a.id, b: b.id, distance: Math.round(distance * 10) / 10 } : null;
+  if (!Number.isFinite(distance)) return null; // защита в глубину: невалидные координаты отчитываются в auditGeometry
+  if (distance >= MARKER_R * 2) return null;
+  // Классификация важна для ремонта: «точки наложились» (точки читаются как
+  // одна) и «маркер задевает чужую декорацию» (точки читаются раздельно) —
+  // разные дефекты с разной ценой исправления.
+  const overlap = distance < DOT_OVERLAP;
+  return {
+    a: a.id,
+    b: b.id,
+    distance: Math.round(distance * 10) / 10,
+    kind: overlap ? 'dot-overlap' : 'decoration-clash',
+  };
 }
 
 function auditGeometry(route, slug = 'fixture') {
-  const places = route.places || [];
+  const allPlaces = Array.isArray(route.places) ? route.places : [];
+  // Integrity preflight: места с невалидными координатами не участвуют в
+  // геометрии (все сравнения с NaN бессмысленны), но и не исчезают молча —
+  // они считаются дефектом, попадают в issueCount и в отчёт.
+  const invalid = allPlaces
+    .filter((p) => !p || !Number.isFinite(p.x) || !Number.isFinite(p.y))
+    .map((p) => (p && p.id) || '?');
+  const places = allPlaces.filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y));
   const bounds = mapBounds(route);
   const boxes = places.map((p) => labelBox(p, places));
   const pairs = [];
@@ -149,10 +185,11 @@ function auditGeometry(route, slug = 'fixture') {
   pairs.sort((a, b) => b.area - a.area);
   markerPairs.sort((a, b) => a.distance - b.distance);
 
-  const issueCount = pairs.length + markerHits.length + markerPairs.length + clippedLabels.length + safeAreaHits.length;
+  const issueCount = invalid.length + pairs.length + markerHits.length + markerPairs.length + clippedLabels.length + safeAreaHits.length;
   return {
     slug,
     places: places.length,
+    invalid,
     shifted: boxes.filter((box) => box.shifted).length,
     bounds,
     pairs,
@@ -215,9 +252,10 @@ function main() {
   for (const result of results) {
     if (!result.issueCount) continue;
     lines.push(`### ${result.slug}`);
-    for (const pair of result.pairs) lines.push(`- подписи \`${pair.a}\` ⟂ \`${pair.b}\` (площадь ${pair.area})`);
+    for (const id of result.invalid) lines.push(`- ⚠ место \`${id}\` с невалидными координатами — исключено из геометрии, но считается дефектом`);
+  for (const pair of result.pairs) lines.push(`- подписи \`${pair.a}\` ⟂ \`${pair.b}\` (площадь ${pair.area})`);
     for (const hit of result.markerHits) lines.push(`- подпись \`${hit.label}\` накрывает маркер \`${hit.marker}\``);
-    for (const pair of result.markerPairs) lines.push(`- маркеры \`${pair.a}\` ⟂ \`${pair.b}\` (расстояние ${pair.distance})`);
+    for (const pair of result.markerPairs) lines.push(`- маркеры \`${pair.a}\` ⟂ \`${pair.b}\` — ${pair.kind} (расстояние ${pair.distance})`);
     for (const id of result.clippedLabels) lines.push(`- подпись \`${id}\` выходит за canvas ${result.bounds.w}×${result.bounds.h}`);
     for (const id of result.safeAreaHits) lines.push(`- подпись \`${id}\` входит в edge safe-area ${SAFE_INSET}`);
     lines.push('');
@@ -235,13 +273,13 @@ function main() {
   for (const result of results) {
     const mark = result.issueCount ? '⚠️ ' : '✅ ';
     console.log(
-      `  ${mark}${result.slug}: labels=${result.pairs.length}, label→marker=${result.markerHits.length}, ` +
-      `marker↔marker=${result.markerPairs.length}, clipped=${result.clippedLabels.length}, safe=${result.safeAreaHits.length}`
+      `  ${mark}${result.slug}: invalid=${result.invalid.length}, labels=${result.pairs.length}, label→marker=${result.markerHits.length}, ` +
+      `marker↔marker=${result.markerPairs.length} (dot ${result.markerPairs.filter(x=>x.kind==="dot-overlap").length}), clipped=${result.clippedLabels.length}, safe=${result.safeAreaHits.length}`
     );
     if (process.argv.includes('--pairs')) {
       for (const pair of result.pairs) console.log(`       ✂ ${pair.a} × ${pair.b} (area ${pair.area})`);
       for (const hit of result.markerHits) console.log(`       ⊙ «${hit.label}» наезжает на «${hit.marker}»`);
-      for (const pair of result.markerPairs) console.log(`       ◉ ${pair.a} × ${pair.b} (distance ${pair.distance})`);
+      for (const pair of result.markerPairs) console.log(`       ◉ ${pair.a} × ${pair.b} — ${pair.kind} (distance ${pair.distance})`);
       for (const id of result.clippedLabels) console.log(`       ⛔ ${id} clipped`);
       for (const id of result.safeAreaHits) console.log(`       ◫ ${id} edge-safe-area`);
     }
@@ -255,4 +293,8 @@ module.exports = {
   auditGeometry,
   labelBox,
   mapBounds,
+  // Константы модели маркеров (F5). Экспортируются, чтобы контракты проверяли
+  // ОДИН источник, а не переписывали 8 и 4.8 у себя.
+  MARKER_R,
+  DOT_R,
 };

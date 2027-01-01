@@ -25,6 +25,7 @@ const response = ({
   contentType = 'text/html',
   method = 'HEAD',
   body = Buffer.alloc(0),
+  peerCertificate = null,
 } = {}) => ({
   status,
   location,
@@ -32,7 +33,24 @@ const response = ({
   headers: contentType ? { 'content-type': contentType } : {},
   bodyPrefix: Buffer.isBuffer(body) ? body : Buffer.from(body),
   bytesRead: Buffer.byteLength(body),
+  peerCertificate,
 });
+
+const transportError = (code) => Object.assign(new Error(code), { code });
+
+// A leaf that an incomplete-chain origin could legitimately present: unexpired,
+// host-matching, issued by a third party, with the intermediate missing.
+const leafCertificate = (overrides = {}) => {
+  const now = Date.now();
+  return {
+    subject: { CN: 'allowed.example' },
+    issuer: { CN: 'InCommon RSA Server CA', O: 'InCommon' },
+    valid_from: new Date(now - 86400000).toUTCString(),
+    valid_to: new Date(now + 86400000).toUTCString(),
+    subjectaltname: 'DNS:allowed.example',
+    ...overrides,
+  };
+};
 
 function scripted(entries, calls = []) {
   const queues = new Map(
@@ -165,6 +183,85 @@ async function main() {
     assert.equal(result.result, 'pass');
     assert.equal(result.hops.length, 2);
     assert.equal(result.final, 'https://allowed.example/final');
+  });
+
+  await test('incomplete TLS chain that still serves the page is a warning', async () => {
+    const calls = [];
+    const requestImpl = scripted({
+      'HEAD https://allowed.example/a': [
+        transportError('UNABLE_TO_VERIFY_LEAF_SIGNATURE'),
+        response({ status: 200, contentType: 'text/html', peerCertificate: leafCertificate() }),
+      ],
+      'GET https://allowed.example/a': transportError('UNABLE_TO_VERIFY_LEAF_SIGNATURE'),
+    }, calls);
+    const result = await auditUrl('https://allowed.example/a', { requestImpl, lookupImpl: publicLookup });
+    assert.equal(result.result, 'warn');
+    assert.equal(result.code, 'incomplete-chain');
+    assert.equal(result.status, 200);
+    assert.match(result.reason, /UNABLE_TO_VERIFY_LEAF_SIGNATURE/);
+    assert.equal(calls.length, 3, 'probe runs once over the unverified handshake');
+  });
+
+  await test('incomplete TLS chain with an expired leaf stays hard', async () => {
+    const requestImpl = scripted({
+      'HEAD https://allowed.example/a': [
+        transportError('UNABLE_TO_VERIFY_LEAF_SIGNATURE'),
+        response({ status: 200, peerCertificate: leafCertificate({ valid_to: new Date(Date.now() - 86400000).toUTCString() }) }),
+      ],
+      'GET https://allowed.example/a': transportError('UNABLE_TO_VERIFY_LEAF_SIGNATURE'),
+    });
+    const result = await auditUrl('https://allowed.example/a', { requestImpl, lookupImpl: publicLookup });
+    assert.equal(result.result, 'hard');
+    assert.match(result.reason, /expired/);
+  });
+
+  await test('incomplete TLS chain with a foreign leaf stays hard', async () => {
+    const requestImpl = scripted({
+      'HEAD https://allowed.example/a': [
+        transportError('UNABLE_TO_VERIFY_LEAF_SIGNATURE'),
+        response({ status: 200, peerCertificate: leafCertificate({ subject: { CN: 'other.example' }, subjectaltname: 'DNS:other.example' }) }),
+      ],
+      'GET https://allowed.example/a': transportError('UNABLE_TO_VERIFY_LEAF_SIGNATURE'),
+    });
+    const result = await auditUrl('https://allowed.example/a', { requestImpl, lookupImpl: publicLookup });
+    assert.equal(result.result, 'hard');
+    assert.match(result.reason, /does not match/);
+  });
+
+  await test('incomplete TLS chain with a self-signed leaf stays hard', async () => {
+    const requestImpl = scripted({
+      'HEAD https://allowed.example/a': [
+        transportError('UNABLE_TO_VERIFY_LEAF_SIGNATURE'),
+        response({ status: 200, peerCertificate: leafCertificate({ issuer: { CN: 'allowed.example' } }) }),
+      ],
+      'GET https://allowed.example/a': transportError('UNABLE_TO_VERIFY_LEAF_SIGNATURE'),
+    });
+    const result = await auditUrl('https://allowed.example/a', { requestImpl, lookupImpl: publicLookup });
+    assert.equal(result.result, 'hard');
+    assert.match(result.reason, /self-signed/);
+  });
+
+  await test('incomplete TLS chain whose page is gone stays hard', async () => {
+    const requestImpl = scripted({
+      'HEAD https://allowed.example/a': [
+        transportError('UNABLE_TO_VERIFY_LEAF_SIGNATURE'),
+        response({ status: 404 }),
+      ],
+      'GET https://allowed.example/a': transportError('UNABLE_TO_VERIFY_LEAF_SIGNATURE'),
+    });
+    const result = await auditUrl('https://allowed.example/a', { requestImpl, lookupImpl: publicLookup });
+    assert.equal(result.result, 'hard');
+    assert.equal(result.status, 404);
+  });
+
+  await test('other TLS failures are not downgraded', async () => {
+    const requestImpl = scripted({
+      'HEAD https://allowed.example/a': transportError('CERT_HAS_EXPIRED'),
+      'GET https://allowed.example/a': transportError('CERT_HAS_EXPIRED'),
+    });
+    const result = await auditUrl('https://allowed.example/a', { requestImpl, lookupImpl: publicLookup });
+    assert.equal(result.result, 'hard');
+    assert.match(result.reason, /CERT_HAS_EXPIRED/);
   });
 
   await test('redirect loop is blocking', async () => {

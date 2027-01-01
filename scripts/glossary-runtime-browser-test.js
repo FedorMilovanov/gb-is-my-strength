@@ -162,6 +162,23 @@ function conceptFixtureHtml() {
 </html>`;
 }
 
+function morphologyFixtureHtml() {
+  const gap = Array.from({ length: 20 }, (_, block) =>
+    `<p class="reveal">${Array.from({ length: 65 }, (_, word) => `проверка${block}_${word}`).join(" ")}</p>`
+  ).join("");
+  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Russian theological morphology</title></head>
+    <body><article data-pagefind-body>
+      <p id="union">Писание ведёт к спасительному единению со Христом.</p>
+      ${gap}
+      <p id="adoption-neuter">Сердце уже усыновлено и оживлено Духом.</p>
+      ${gap}
+      <p id="adoption-plural">Они не были усыновлены и соединены со Христом.</p>
+      <p id="negative">Проверочные неслова: единение со Христомский и переусыновление.</p>
+    </article><script>
+      window.SiteUtils={initGlossaryTooltips(root){root.querySelectorAll('.gterm').forEach(term=>term.dataset.tooltipReady='1')}};
+    </script><script src="/js/glossary.js"></script></body></html>`;
+}
+
 function startServer() {
   const server = http.createServer((request, response) => {
     const url = new URL(request.url, "http://127.0.0.1");
@@ -196,6 +213,15 @@ function startServer() {
         "cache-control": "no-store"
       });
       response.end(conceptFixtureHtml());
+      return;
+    }
+
+    if (url.pathname === "/morphology-fixture/") {
+      response.writeHead(200, {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store"
+      });
+      response.end(morphologyFixtureHtml());
       return;
     }
 
@@ -451,6 +477,7 @@ async function portalAssertions(browser, origin, modern, mobile) {
       "all hydrated terms must enter the shared tooltip initializer"
     );
 
+
     await page.goto(`${origin}/gill-fixture/`, { waitUntil: "networkidle" });
     await page.waitForFunction(() => {
       const first = document.querySelector("#gill-horsley-first .gterm");
@@ -639,6 +666,29 @@ async function portalAssertions(browser, origin, modern, mobile) {
       ],
       "deduplicated sheet headings must expose only nominative display lemmas"
     );
+    await page.goto(`${origin}/morphology-fixture/`, { waitUntil: "networkidle" });
+    await page.waitForFunction(() =>
+      document.querySelectorAll("article .gterm[data-glossary-auto='1']").length === 3
+    );
+    const morphology = await page.locator("article .gterm[data-glossary-auto='1']").evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        block: node.closest("p")?.id,
+        surface: Array.from(node.childNodes)
+          .filter((child) => child.nodeType === Node.TEXT_NODE)
+          .map((child) => child.textContent || "")
+          .join("")
+          .trim(),
+        term: node.dataset.term,
+        conceptId: node.dataset.conceptId,
+      }))
+    );
+    assert.deepEqual(morphology, [
+      { block: "union", surface: "единению со Христом", term: "союз со Христом", conceptId: "union-with-christ" },
+      { block: "adoption-neuter", surface: "усыновлено", term: "усыновление", conceptId: "adoption-in-christ" },
+      { block: "adoption-plural", surface: "усыновлены", term: "усыновление", conceptId: "adoption-in-christ" },
+    ], "theologically contextualized inflections must retain visible forms while resolving to distinct canonical concepts");
+    assert.equal(await page.locator("#negative .gterm").count(), 0,
+      "word-boundary controls must not tag malformed derivatives as theological concepts");
     assert.deepEqual(pageErrors, [], `page errors: ${pageErrors.join("; ")}`);
 
     for (const modern of [false, true]) for (const mobile of [false, true]) await portalAssertions(browser, origin, modern, mobile);
