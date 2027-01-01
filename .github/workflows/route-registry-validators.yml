@@ -85,6 +85,8 @@ on:
       - "scripts/lib/effective-route-registry.js"
       - "scripts/sync-route-migration-matrix.js"
       - ".github/workflows/route-registry-validators.yml"
+      - ".github/workflows/browser-test-dist.yml"
+      - "scripts/browser-dist-proof*.mjs"
       - ".github/workflows/search-manifest-policy.yml"
   workflow_dispatch:
 
@@ -96,6 +98,12 @@ permissions:
   contents: read
 
 jobs:
+  site:
+    uses: ./.github/workflows/browser-test-dist.yml
+    with:
+      source_sha: ${{ github.event.pull_request.head.sha || github.sha }}
+      pagefind: false
+
   registry-contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -195,6 +203,7 @@ jobs:
           retention-days: 7
 
   public-surface-browser-matrix:
+    needs: site
     runs-on: ubuntu-24.04
     timeout-minutes: 40
 
@@ -215,8 +224,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build production-like dist
-        run: npm run strangler:build:production-like
+      - name: Require a single test artifact and a clean destination
+        env:
+          DIST_ID: ${{ needs.site.outputs.artifact_id }}
+        run: '[[ "$DIST_ID" =~ ^[1-9][0-9]*$ && ! -e dist && ! -L dist ]]'
+      - name: Download this run's site
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          artifact-ids: ${{ needs.site.outputs.artifact_id }}
+          path: dist
+          digest-mismatch: error
+      - name: Verify the site against this checkout
+        env:
+          EXPECTED_TREE: ${{ needs.site.outputs.tree_digest }}
+        run: node scripts/browser-dist-proof.mjs verify
 
       - name: Audit registry-derived production SEO
         shell: bash
@@ -293,6 +314,7 @@ jobs:
           retention-days: 14
 
   public-surface-cross-browser:
+    needs: site
     name: Public surfaces — ${{ matrix.engine }} touch/scroll
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -318,8 +340,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build production-like dist
-        run: npm run strangler:build:production-like
+      - name: Require a single test artifact and a clean destination
+        env:
+          DIST_ID: ${{ needs.site.outputs.artifact_id }}
+        run: '[[ "$DIST_ID" =~ ^[1-9][0-9]*$ && ! -e dist && ! -L dist ]]'
+      - name: Download this run's site
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          artifact-ids: ${{ needs.site.outputs.artifact_id }}
+          path: dist
+          digest-mismatch: error
+      - name: Verify the site against this checkout
+        env:
+          EXPECTED_TREE: ${{ needs.site.outputs.tree_digest }}
+        run: node scripts/browser-dist-proof.mjs verify
 
       - name: Install Playwright ${{ matrix.engine }}
         run: npx playwright install --with-deps ${{ matrix.engine }}

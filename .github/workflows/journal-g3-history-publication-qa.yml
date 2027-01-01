@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/journal-g3-history-publication-qa.yml'
+      - '.github/workflows/browser-test-dist.yml'
+      - 'scripts/browser-dist-proof*.mjs'
       - 'src/pages/journal/**'
       - 'src/components/journal/**'
       - 'src/styles/editorial-edition.css'
@@ -51,6 +53,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/journal-g3-history-publication-qa.yml'
+      - '.github/workflows/browser-test-dist.yml'
+      - 'scripts/browser-dist-proof*.mjs'
       - 'src/pages/journal/**'
       - 'src/components/journal/**'
       - 'src/styles/editorial-edition.css'
@@ -102,7 +106,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  site:
+    uses: ./.github/workflows/browser-test-dist.yml
+    with:
+      source_sha: ${{ github.sha }}
+      pagefind: true
+
   native-mobile-navigation:
+    needs: site
     # Match the canonical Pages runner; ubuntu-latest/Resolute exhausted the 55-minute three-engine browser gate.
     name: G3/JOURNAL mobile keyboard and sources (${{ matrix.engine }})
     runs-on: ubuntu-24.04
@@ -115,7 +126,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v4.4.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '22.23.4'
           cache: npm
@@ -131,10 +142,20 @@ jobs:
           tar -xzf "${axe_root}/axe-core-4.10.3.tgz" -C "${axe_root}" package/axe.min.js
           test -s "${axe_root}/package/axe.min.js"
           echo "G3_AXE_PATH=${axe_root}/package/axe.min.js" >> "${GITHUB_ENV}"
-      - name: Canonical production-like build
-        run: |
-          npm run strangler:build:production-like
-          npm run pagefind:build:dist
+      - name: Require a single test artifact and a clean destination
+        env:
+          DIST_ID: ${{ needs.site.outputs.artifact_id }}
+        run: '[[ "$DIST_ID" =~ ^[1-9][0-9]*$ && ! -e dist && ! -L dist ]]'
+      - name: Download this run's site
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          artifact-ids: ${{ needs.site.outputs.artifact_id }}
+          path: dist
+          digest-mismatch: error
+      - name: Verify the site against this checkout
+        env:
+          EXPECTED_TREE: ${{ needs.site.outputs.tree_digest }}
+        run: node scripts/browser-dist-proof.mjs verify
       - name: Install real browser engine
         run: npx playwright install --with-deps ${{ matrix.engine }}
       - name: Provision and verify isolated Firefox CI audio sink
@@ -228,7 +249,7 @@ jobs:
           fi
       - name: Retain exact-head browser JSON and real screenshots
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4.4.3
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: journal-g3-history-mobile-${{ matrix.engine }}-${{ github.sha }}
           path: reports/g3-history-mobile-${{ matrix.engine }}/
@@ -236,6 +257,7 @@ jobs:
           retention-days: 14
 
   actual-paper:
+    needs: site
     name: G3/JOURNAL real PDF A4/Letter JS/noJS
     runs-on: ubuntu-24.04
     timeout-minutes: 55
@@ -244,7 +266,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v4.4.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '22.23.4'
           cache: npm
@@ -252,10 +274,20 @@ jobs:
         run: npm ci
       - name: Verify approved G3 history and unchanged crisis evidence with installed dependencies
         run: node scripts/journal-editorial-contract.mjs --source-only --output=reports/g3-history-source-acceptance
-      - name: Canonical production-like build
-        run: |
-          npm run strangler:build:production-like
-          npm run pagefind:build:dist
+      - name: Require a single test artifact and a clean destination
+        env:
+          DIST_ID: ${{ needs.site.outputs.artifact_id }}
+        run: '[[ "$DIST_ID" =~ ^[1-9][0-9]*$ && ! -e dist && ! -L dist ]]'
+      - name: Download this run's site
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          artifact-ids: ${{ needs.site.outputs.artifact_id }}
+          path: dist
+          digest-mismatch: error
+      - name: Verify the site against this checkout
+        env:
+          EXPECTED_TREE: ${{ needs.site.outputs.tree_digest }}
+        run: node scripts/browser-dist-proof.mjs verify
       # Source-only contracts cannot certify dist; require the built route, SEO,
       # Pagefind query hits, citation links and immutable 2025–26 crisis dossier.
       - name: Verify exact-head built G3 publication and search projection
@@ -295,7 +327,7 @@ jobs:
             --output reports/g3-history-paper/print/semantic-pagination.json
       - name: Retain PDF text/page findings and 24 original print captures
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4.4.3
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: journal-g3-history-paper-${{ github.sha }}
           path: reports/g3-history-paper/
@@ -314,7 +346,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v4.4.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '22.23.4'
           cache: npm
@@ -406,7 +438,7 @@ jobs:
           exit "$failed"
       - name: Retain NEWS fixture reports, screenshots and physical PDFs
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4.4.3
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: news-document-exhibit-${{ matrix.engine }}-${{ github.sha }}
           path: reports/news-document-exhibit-${{ matrix.engine }}/
