@@ -9,6 +9,11 @@ function statistics(){
  const origin=from?{...criteria(),pick:inRange(q.get('pick'),0,from.spots.length)||null,
    line:from.slug==='gospels'?namePositions(q.get('line'))?.join('.'):null,
    side:from.slug==='gospels'&&/^[01]$/.test(q.get('side'))?q.get('side'):null}:{};
+ if(from?.slug==='psalms'){
+   origin.pss=inRange(q.get('pss'),1,2);
+   origin.psv=inRange(q.get('psv'),1,176);
+   origin.mask=source.psalm.terms.find(t=>t.key===q.get('mask'))?.key;
+ }
  if(from?.slug==='loaves'){
    for(const key of ['pair','fact','verses','recall']){
      const value=q.get(key);
@@ -53,8 +58,8 @@ function statistics(){
  '<div class="after-chart"><span id="related"></span><button id="method" class="textlink">Как считали стихи</button></div></section>'+
 
  '<section id="all-books"><div class="section-head row"><h2 tabindex="-1">Все книги Библии</h2><span class="scale">Выберите строку, чтобы сравнить книгу</span></div>'+
- '<div class="toolbar"><input class="booksearch" type="search" aria-label="Найти книгу" placeholder="Книга или глава, например Пс 118" maxlength="80"><select id="scope" aria-label="Завет"><option>Вся Библия</option><option>Ветхий Завет</option><option>Новый Завет</option></select><select id="measure" aria-label="Что считать"><option value="verses">Стихи</option><option value="chapters">Главы</option></select><select id="sort" aria-label="Порядок"><option value="size">По убыванию</option><option value="text">По порядку книг</option></select></div>'+
- '<div class="row rank-row"><div class="result" role="status"></div><select id="assign" aria-label="Какую книгу заменить"><option>Заменить первую книгу</option><option>Заменить вторую книгу</option></select></div><div class="ranking"></div><button class="btn load">Все книги</button></section>';
+ '<div class="toolbar"><input class="booksearch" type="search" aria-label="Найти книгу, главу или стих" placeholder="Книга, глава или стих, например Пс 118:105" maxlength="80"><select id="scope" aria-label="Завет"><option>Вся Библия</option><option>Ветхий Завет</option><option>Новый Завет</option></select><select id="measure" aria-label="Что считать"><option value="verses">Стихи</option><option value="chapters">Главы</option></select><select id="sort" aria-label="Порядок"><option value="size">По убыванию</option><option value="text">По порядку книг</option></select></div>'+
+ '<div class="row rank-row"><div class="result" role="status"></div><select id="assign" aria-label="Какую книгу заменить"><option>Заменить первую книгу</option><option>Заменить вторую книгу</option></select></div><section id="catalog-passage" aria-label="По ссылке" hidden></section><div class="ranking"></div><button class="btn load">Все книги</button></section>';
  const sel=[$('#book0'),$('#book1')],cards=[...document.querySelectorAll('.stats article')];
  const bookQuery=$('.booksearch'),scope=$('#scope'),metric=$('#measure'),sort=$('#sort'),assign=$('#assign'),ranking=$('.ranking');
  bookQuery.value=initial.name;
@@ -168,7 +173,13 @@ function statistics(){
        button.innerHTML=readIcon+(ps?'Читать псалом ':'Читать главу ')+s.no;
        if(notify){report();save()}
      };
-     button.onclick=()=>readPassage(chapterRef(b,s.no));
+     button.onclick=()=>{
+       const ref=parseReference(bookQuery.value);
+       if(ref?.book===b&&ref.ch===s.no&&ref.a){
+         const part=ref.a===ref.b?ref.a:ref.a+'–'+ref.b;
+         readPassage(chapterRef(b,s.no,part),true);
+       }else readPassage(chapterRef(b,s.no));
+     };
      const details=el.querySelector('details');
      details.ontoggle=()=>{
        if(!details.open)return;
@@ -236,6 +247,7 @@ function statistics(){
    if(sort.value==='size')list.sort((a,b)=>value(b)-value(a));
    const max=Math.max(...books.map(value)),total=sum(list.map(value));
    $('.result').textContent=list.length?'Книг — '+list.length+' · '+(metric.value==='verses'?'стихов':'глав')+' — '+fmt(total):'Книга не найдена. Измените запрос или выберите другой Завет.';
+   libraryReading(list.length&&ref?.a?ref:null,true);
    if(ref?.error)$('.result').textContent=ref.error;
    $('.load').hidden=list.length<=10;
    if(ref?.book&&list.length){
@@ -258,7 +270,7 @@ function statistics(){
    cards[i].scrollIntoView({block:'start'});
  };
  bookQuery.onkeydown=ev=>{
-   if(ev.key==='Enter'&&ranking.childElementCount===1)ranking.firstElementChild.click();
+   if(ev.key==='Enter'&&!ev.isComposing&&ranking.childElementCount===1)ranking.firstElementChild.click();
  };
  expand(!!initial.all);rank();syncLinks();
 }

@@ -63,7 +63,10 @@ function sequence(){
    $('.location').textContent=place+' · До него — '+fmt(pos-1)+', после — '+fmt(total-pos)+'.';
    $('#ord-chart').href=anchor('books',{a:book.code+'.'+ch,b:book.code==='PSA'&&ch===118?'PSA.116':'PSA.118'});
    $('#ord-text').onclick=()=>readPassage([id+1,ch,book.short+' '+ch+':'+v],true);
-   if(save)history.replaceState(null,'',anchor('home',{n:pos}));
+   if(save){
+     const psword=params().get('psword');
+     replace('home',{n:pos,psword,at:psword?'sequence':null});
+   }
  }
  slider.oninput=()=>update(+slider.value);
  $('#jump').onclick=()=>{if(number.reportValidity())update(+number.value)};

@@ -38,6 +38,7 @@ const index=new Map(sheets.map(p=>{
    hint(p),p.render(false)[1].replace(/<[^>]*>/g,' '),...allRefs(p).map(r=>books[r[0]-1].name),
    ...tags(p).map(i=>labels[i]),
    p.slug==='loaves'?'насыщение чудо умножение хлеба хлебов хлебами 12 5000 4000 пять тысяч четыре тысячи мальчик ячменные рыбы рыба рыбки корзины короба остаток остатки филипп андрей мужей женщин детей ячменных':'',
+   p.slug==='psalms'?['акростих алфавит буквы иврит еврейский строфы строфа 22 8 псалом светильник',...source.psalm.terms.flatMap(t=>t.words),...source.psalm.groups.map(g=>g.name)].join(' '):'',
    p.slug==='churches'?'семь церквей апокалипсис':''];
  return [p,new Set(simplify(keywords.join(' ')).split(' ').map(catalogWord))];
 }));
@@ -140,12 +141,12 @@ function front(){
  '<section id="sequence"></section>'+
  '<a class="word-portal" href="'+anchor('words',{q:'свят',double:1})+'"><div><div class="kicker">Слова в Писании</div><h2>Трижды «Свят» в одном стихе</h2><p>Слово «свят» встречается 36 раз в 30 стихах. Найдите стихи, где оно звучит несколько раз.</p><span class="textlink">Посмотреть по книгам →</span></div><blockquote><span>«Свят, Свят, Свят</span> Господь Саваоф!<br>вся земля полна славы Его!»<cite>Исаия 6:3</cite></blockquote></a>'+
 
- '<section class="full-row"><div><div class="kicker">Сравнение · Псалтирь</div><h2>Два стиха и сто семьдесят шесть</h2><p>Псалмы 116 и 118 разделяет всего один псалом. Как выглядит разница между ними, если каждый стих обозначить ромбом?</p><a class="textlink" href="#psalms">Открыть схему →</a> <a class="textlink" href="#books?a=PSA.116&amp;b=PSA.118">Сравнить псалмы →</a></div><a href="#psalms" aria-label="Сравнить псалмы">'+diagram(bySlug('psalms'),false,true)+'</a></section>'+
+ '<section id="ps-preview"></section>'+
  '<div class="row section-head"><h2>Читаем по темам</h2><a class="textlink" href="#books">По всем 66 книгам →</a></div><div class="feature">'+['jeremiah','gospels','churches'].map(x=>tile(bySlug(x))).join('')+'</div>';
- sequence();
+ sequence();psalmPreview();
 }
 // A valid Scripture address remains readable even when no diagram cites it.
-function libraryReading(ref){
+function libraryReading(ref,offerGuide=false){
  const panel=$('#catalog-passage');
  panel.hidden=!ref?.book;
  panel.replaceChildren();
@@ -157,6 +158,16 @@ function libraryReading(ref){
    (a?'<blockquote>'+e(lines[a-1])+'</blockquote>':'')+
    (a&&a!==b?'<small>Показан первый стих из '+(b-a+1)+'.</small>':'');
  panel.querySelector('button').onclick=()=>readPassage(citation,!!a);
+ if(offerGuide&&a){
+   const links=catalog.filter(p=>cites(p,ref));
+   if(!links.length)return;
+   const one=links.length===1;
+   const link=document.createElement('a');
+   link.className='textlink';
+   link.href=one?matchedSheet(links[0],{q:label}):anchor('library',{q:label,view:a===b?'verses':''});
+   link.textContent=one?'Схема «'+links[0].title+'» →':'Схемы · '+links.length+' →';
+   panel.append(link);
+ }
 }
 function library(){
  if(view==='verses')return verseGuide();
@@ -308,8 +319,8 @@ function primaryReference(p){
  return source.witnesses[p.slug]?.[highlight]?.links[0]||p.refs[0];
 }
 function sheetBody(p,m){
- if(p.slug==='loaves')return '<article class="sheet loaves-sheet"><div class="kicker">'+e(p.section)+'</div><h1>'+e(p.title)+'</h1><p class="lead">'+e(p.deck)+'</p>'+
-   '<figure class="canvas">'+diagram(p,m)+'</figure><p class="caption">'+e(p.caption)+'</p>'+mealScreen()+
+ if(['psalms','loaves'].includes(p.slug))return '<article class="sheet '+(p.slug==='psalms'?'ps-sheet':'loaves-sheet')+'"><div class="kicker">'+e(p.section)+'</div><h1>'+e(p.title)+'</h1><p class="lead">'+e(p.deck)+'</p>'+
+   '<figure class="canvas">'+diagram(p,m)+'</figure><p class="caption">'+e(p.caption)+'</p>'+(p.slug==='psalms'?psalmScreen():mealScreen())+
    '<div class="refs">'+p.refs.map((r,j)=>'<button data-ref="'+j+'">'+e(r[2])+'</button>').join('')+'</div></article>';
  const church=p.slug==='churches',gospels=p.slug==='gospels';
  return '<article class="sheet'+(church?' letters':gospels?' gospel-sheet':'')+'"><div class="kicker">'+e(p.section)+'</div><h1>'+e(p.title)+'</h1><p class="lead">'+e(p.deck)+'</p><figure class="canvas">'+diagram(p,m)+'</figure>'+
@@ -336,12 +347,13 @@ function plate(p){
  (solo?'<a class="textlink" href="#library">Все схемы →</a>':'<a class="textlink" href="'+e(routed(next))+'">'+e(next.title)+' →</a>')+'</div>';
 
  $('#print').onclick=()=>window.print();
- if(p.slug==='loaves'){
+ if(['psalms','loaves'].includes(p.slug)){
    $('.refs').onclick=ev=>{
      const el=ev.target.closest('[data-ref]');
      if(el)readPassage(p.refs[+el.dataset.ref]);
    };
-   bindMeals();return;
+   if(p.slug==='psalms')bindPsalm();else bindMeals();
+   return;
  }
  if(p.slug==='churches'){
    $('.sheet').onclick=evt=>handleLetters(evt,p);
@@ -374,7 +386,8 @@ function plate(p){
 function redrawPaper(print){
  if(!active)return;
  $('.canvas').innerHTML=diagram(active,!print&&compact.matches);
- if(!['churches','loaves'].includes(active.slug))showSpot(print?-1:highlight);
+ if(print&&active.slug==='psalms')$('#ps-study')?.printSelection?.();
+ if(!['churches','loaves','psalms'].includes(active.slug))showSpot(print?-1:highlight);
 }
 compact.addEventListener('change',()=>redrawPaper(false));
 let before;
@@ -387,6 +400,10 @@ function statsFor(code,ch,wordUrl=location.hash,verse=0){
    const origin=target()==='library'?{...criteria(),from:'library'}:
      target()==='words'?{from:'words',backWords:wordUrl,verse:verse||null}:{};
    return anchor('books',{a:code+'.'+ch,b:b===code+'.'+ch?latestPair[0]:b,...origin});
+ }
+ if(active.slug==='psalms'&&$('#ps-study')?.dataset.mode){
+   const ps=JSON.parse($('#ps-study').dataset.mode);
+   return anchor('books',{a:code+'.'+ch,b:'PSA.'+(ch===118?116:118),from:'psalms',...criteria(),...ps});
  }
  if(active.slug==='loaves'&&$('#meal-study')?.dataset.mode){
    const state=JSON.parse($('#meal-study').dataset.mode);
@@ -440,6 +457,11 @@ function render(){
      if(matchMedia('(max-width:920px)').matches)$('#letter-proof').scrollIntoView({block:'start'});
    }else if(parseReference(search)?.a)$('.explanation').scrollIntoView({block:'nearest'});
  }
+ if(state?.y==null&&p?.slug==='psalms'){
+   const where=$('#ps-study').dataset.jump;
+   if(where==='short')$('.ps-brief').scrollIntoView({block:'nearest'});
+   else if(where==='long')$('.ps-proof').scrollIntoView({block:'nearest'});
+ }
  if(state?.y==null&&p?.slug==='loaves'){
    const where=$('#meal-study').dataset.jump;
    if(where==='memory')$('.meal-memory').scrollIntoView({block:'start'});
@@ -459,7 +481,9 @@ function render(){
    const el=Array.from(document.querySelectorAll('[data-verse]')).find(n=>n.dataset.verse===state.wordResult)||$('#lines-title');
    if(el){el.focus({preventScroll:true});el.scrollIntoView({block:el.id?'start':'center'})}
  }
- if(state?.y==null&&area==='home'&&q.has('n')){
+ if(state?.y==null&&area==='home'&&q.has('psword')&&q.get('at')!=='sequence'){
+   $('#ps-preview').scrollIntoView({block:'center'});
+ }else if(state?.y==null&&area==='home'&&q.has('n')){
    $('#sequence').scrollIntoView({block:'center'});
    $('#sequence').setAttribute('tabindex','-1');$('#sequence').focus({preventScroll:true});
  }

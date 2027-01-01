@@ -29,6 +29,12 @@ function guideTarget(list,ref){
    return hit?{book:namedBook,ch:hit.ch,a:hit.nums[0]}:guideStart(namedBook);
  }
  if(!search.trim()&&!filter)return;
+ if(list[0]?.slug==='psalms'){
+   const key=simplify(search);
+   const term=source.psalm.terms.find(t=>t.words.includes(key));
+   const group=source.psalm.groups.find(g=>g.name.toLowerCase()===key);
+   if(term||group)return {book:getBook('PSA'),ch:118,a:term?.hits[0].v||group.first};
+ }
  for(const p of list){
    const at=p.spots.findIndex(([title])=>simplify(title)===simplify(search));
    if(at===-1)continue;
@@ -55,6 +61,7 @@ function catalogReturn(){
  });
 }
 function guideBranches(p,book,ch,v){
+ if(p.slug==='psalms')return psalmBranch(book,ch,v);
  if(p.slug==='loaves')return mealBranch(book,ch,v);
  if(p.slug==='churches'){
    const i=specificSpot(p,{book,ch,a:v,b:v});
