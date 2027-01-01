@@ -69,8 +69,24 @@ async function verifyStudy(page) {
   const source = page.locator('main .group > .flex > h2').nth(1);
   await source.evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
   await page.waitForTimeout(380);
-  const title = await source.boundingBox();
-  await page.locator('#npUEdgeToggle').click();
+  // A browser can compensate for the first header reflow via scroll
+  // anchoring yet lose a full line after several open/close cycles.
+  const geometry = () => source.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    const h1 = document.querySelector('main h1').getBoundingClientRect();
+    return {x:rect.x, y:rect.y, width:rect.width, pageY:rect.y+scrollY, titleHeight:h1.height};
+  });
+  const title = await geometry();
+  const edge = page.locator('#npUEdgeToggle');
+  for (const expanded of [true,false,true,false,true]) {
+    await edge.click();
+    assert.equal(await edge.getAttribute('aria-expanded'), String(expanded));
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const after = await geometry();
+    for (const key of Object.keys(title)) {
+      assert(Math.abs(after[key]-title[key])<=0.5, 'Reader drift on '+key+' '+JSON.stringify({title,after}));
+    }
+  }
   await page.locator('#npUHistoryButton').click();
   const id = await source.getAttribute('id');
   await page.waitForFunction(id => [...document.querySelectorAll('#npUHistoryDrawer [data-np-u-goto]')]

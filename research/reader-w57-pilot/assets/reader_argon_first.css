@@ -432,10 +432,7 @@ body.np-u-preview.np-u-argon-shell > .page-wrap{
  #npUniversalDemo.np-u-argon :is(.np-u-sub>summary svg,.np-u-window-chevron svg){transition:none!important}
 }
 
-/* W18: ONE geometry owner for all Product page types.
-   Open: paper centered BETWEEN navigation and research rails.
-   Closed: paper centered AFTER the remaining left rail, up to viewport right.
-   Smooth clamp widths replace the abrupt 1320/1321 breakpoint. */
+/* The article keeps the same width and position when either rail folds. */
 @media(min-width:1121px) {
   body.np-u-preview.np-u-argon-shell:not(.np-u-compact){
     --np-u-left:var(--np-u-expanded-left)!important;
@@ -2154,7 +2151,8 @@ body.np-u-preview.np-u-argon-shell article[data-reader-projection] > section > p
 /* W18 typography: narrow paper never hyphenates a display title mid-word.
    Prose stays readable with normal word breaks instead of justified rivers. */
 @media(min-width:1121px) and (max-width:1500px){
- body.np-u-preview.np-u-argon-shell:not(.np-u-hide-right) article[data-reader-projection] h1{
+ /* A title resize above the viewport accumulates scroll drift after each fold. */
+ body.np-u-preview.np-u-argon-shell article[data-reader-projection] h1{
   font-size:clamp(35px,2.83vw,42px)!important;
   line-height:1.13!important;
   hyphens:none!important;overflow-wrap:normal!important;
@@ -2767,14 +2765,6 @@ body.np-u-preview.np-u-w40-space .gbs2-world > .gbs-rail{box-shadow:none!importa
  }
 }
 
-@media(min-width:1121px) and (max-width:1500px){
- body.np-u-preview:is(.np-u-w40-space,.np-u-w40-book)
- .gbs2-world[data-gill-v16] main.np-u-reader-main > .article-header h1{
- max-width:min(100%,545px)!important;
- }
-}
-
-
 /* W41 - Seamless Editorial Reader, opt-in preview, no extra paper boundary.
    Distinct content axes: hero bleeds 18px; editorial text and breadcrumbs
    share clamp(22px,2.7vw,38px); one divider instead of stacked lines. */
@@ -2803,10 +2793,6 @@ body.np-u-preview.np-u-w40-space .gbs2-world > .gbs-rail{box-shadow:none!importa
  body.np-u-preview.np-u-w40-space #npUResearch{
   border-left:0!important;
   box-shadow:none!important;
- }
- body.np-u-preview.np-u-w40-space.np-u-hide-right
- .gbs2-world[data-gill-v16] main.np-u-reader-main>.article-header h1{
-  max-width:100%!important;
  }
 }
 /* At narrow widths, preserve natural image clipping while keeping the

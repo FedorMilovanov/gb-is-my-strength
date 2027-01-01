@@ -276,10 +276,11 @@ async function sectionFollowChecks(browser,name){
   await page.waitForFunction(()=>!document.body.classList.contains('np-u-hide-right'));
   const spacing=await page.evaluate(()=>{
    const root=document.querySelector('#npUResearch .np-u-right-scroll');
-   const cards=[...root.querySelectorAll('#npW57NotesDetails,.np-u-research-module')].filter(el=>el.getClientRects().length);
-   return {supplemental:cards.some(el=>el.dataset.npUModule==='sources'),
+   const cards=[...root.querySelectorAll('#npW57NotesDetails,.np-u-reading-context,.np-u-research-module')].filter(el=>el.getClientRects().length);
+   return {context:cards.filter(el=>el.matches('.np-u-reading-context')).length,supplemental:cards.some(el=>el.dataset.npUModule==='sources'),
     gaps:cards.slice(1).map((el,i)=>el.getBoundingClientRect().top-cards[i].getBoundingClientRect().bottom)};
   });
+  assert.equal(spacing.context,1,'one visible research heading between notes and modules');
   assert.ok(spacing.supplemental,'fixture must include supplemental sources');
   assert.ok(spacing.gaps.length>1&&spacing.gaps.every(g=>Math.abs(g-9)<1),
    'research stack gaps, including notes and sources: '+JSON.stringify(spacing));
@@ -358,30 +359,32 @@ async function sectionFollowChecks(browser,name){
     return state?.sectionId===id&&Math.abs(scrollY-y)<3;
    },{id,y},{timeout:10000});
   };
-  const active=()=>page.locator('#npUOutline .np-u-major-link[aria-current="location"]');
+  // The visible research heading owns the pinned group. Independently
+  // verify that the single active TOC link follows the actual reading line.
+  const active=()=>page.locator('#npUSectionHost .np-u-reading-context');
   const verifyGroup=async id=>{
    const expected=fixture.groups.indexOf(id);
    assert.ok(expected>=0);
-   await page.waitForFunction(({id,index})=>{
-    const link=document.querySelector('#npUOutline .np-u-major-link[aria-current="location"]');
-    const group=window.__NP_UNIVERSAL_PREVIEW__.groups[index];
-    // W55 moved history/library into the follow row and hid its duplicate
-    // chapter label. The visible thought-module summary now owns the numeral.
+   await page.waitForFunction(({id,index,native})=>{
+    const groups=window.__NP_UNIVERSAL_PREVIEW__.groups,group=groups[index];
+    const heading=document.querySelector('#npUSectionHost .np-u-reading-context');
     const legacy=document.querySelector('#npUFollowChapter');
     const summary=document.querySelector('#npUSectionHost [data-np-u-module="section"] > details > summary');
-    // When pinned, the research group stays fixed but the native reading
-    // marker must continue to track the visible article in both directions.
-    const toc=document.querySelector('.gbs-rail #gbs2Toc');
     const state=window.ReaderState.getSnapshot();
+    const toc=document.querySelector(native?'.gbs-rail #gbs2Toc':'#npUOutline');
     const current=toc?.querySelectorAll('a[aria-current="location"]');
-    const visibleOwner=toc ? toc.getClientRects().length>0&&current.length===1&&
-     (state.phase==='before-content'||current[0].hash==='#'+state.sectionId)
-     : link?.getClientRects().length>0;
-    return link?.dataset.npUGoto===id&&visibleOwner&&
-     legacy?.hidden&&legacy.textContent==='Раздел '+group.roman&&
+    const followsText=current?.length===1&&current[0].getClientRects().length&&
+     (state.phase==='before-content'||current[0].hash==='#'+state.sectionId);
+    // A curated series TOC can skip primary headings. It must not be
+    // assigned artificial section numbers from an unrelated outline.
+    const number=native?'':group.roman;
+    return followsText&&group.displayNumber===number&&
+     heading?.getClientRects().length&&heading.dataset.npUGoto===id&&
+     heading.textContent.trim()===(number?number+'. ':'')+group.title&&
+     legacy?.hidden&&legacy.textContent===(number?'Раздел '+number:'Текущий раздел')&&
      summary?.getClientRects().length>0&&
-     summary.textContent.replace(/\s+/g,' ').includes(group.roman+' / '+window.__NP_UNIVERSAL_PREVIEW__.groups.length);
-   },{id,index:expected},{timeout:5000});
+     summary.querySelector('.np-u-window-meta')?.textContent===(number?number+' / '+groups.length:'');
+   },{id,index:expected,native:fixture.suffix==='gill'},{timeout:5000});
    assert.equal(await active().count(),1);
    assert.equal(await active().getAttribute('data-np-u-goto'),id);
   };
