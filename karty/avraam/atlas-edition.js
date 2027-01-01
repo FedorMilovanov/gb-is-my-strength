@@ -8,7 +8,144 @@
 'use strict';
 
 (() => {
+// The plate is cartographic data in W13's cylindrical projection. Only the
+// existing MapEngine camera moves it. The outer two levels stay underneath.
+const samaria = {
+  bounds: [34.96,32.58,35.92,31.90], // west, north, east, south
+  size: [2796,2361],
+  images: [
+    '/karty/avraam/atlas-w13/samaria0-86d314b9cc6bb4f0.webp',
+    '/karty/avraam/atlas-w13/samaria1-29b530e450e664d6.webp',
+    '/karty/avraam/atlas-w13/samaria2-79b446ca55408f7f.webp',
+    '/karty/avraam/atlas-w13/samaria3-ee72383d515bc191.webp',
+    '/karty/avraam/atlas-w13/samaria4-0ac16fafcf792fea.webp',
+    '/karty/avraam/atlas-w13/samaria5-1860f84f51ab3f84.webp',
+    '/karty/avraam/atlas-w13/samaria6-20d68ac0cf223922.webp',
+    '/karty/avraam/atlas-w13/samaria7-0e2d9f9104d67e42.webp'
+  ]
+}
+
+function project(lon,lat) {
+  const scale=1900/23
+  return [(lon-27)*scale,(41.2-lat)*scale/Math.cos(33*Math.PI/180)]
+}
+
+async function loadPlate(url,width,height) {
+  const image=new Image()
+  // Let the browser sample at the displayed size. Forcing a full 6.6 MP decode
+  // here can fail on memory-constrained devices even for a valid WebP.
+  await new Promise((resolve,reject)=>{
+    image.onload=resolve
+    image.onerror=reject
+    image.src=url
+  })
+  if(image.naturalWidth!==width||image.naturalHeight!==height)
+    throw Error('Неверные размеры слоя рельефа')
+  return image
+}
+
+async function verifyPair(study,index) {
+  return Promise.all([
+    loadPlate(study.images[index],2094,1576),
+    loadPlate(study.detail[index],1456,2214)
+  ])
+}
+
+function mountTerrain(main,study,plate) {
+  const camera=main.querySelector('.me-canvas svg')
+  const base=camera.querySelector('#me-base-geo')
+  const overview=base.querySelector('#relief'),canaan=base.querySelector('#detailDem')
+  if(!overview||!canaan||!base.querySelector('#modern-hydrography path'))
+    throw Error('Неполная географическая основа Авраама')
+  const [west,north,east,south]=plate.bounds
+  const [left,top]=project(west,north),[right,bottom]=project(east,south)
+  const inset=document.createElementNS('http://www.w3.org/2000/svg','image')
+  // Attach between the Canaan plate and the shared rivers, never over labels.
+  for(const [key,value] of Object.entries({
+    id:'samariaDem',x:left,y:top,width:right-left,height:bottom-top,
+    preserveAspectRatio:'none','pointer-events':'none','aria-hidden':'true'
+  }))inset.setAttribute(key,value)
+  canaan.after(inset)
+  const status=document.createElement('div')
+  status.id='terrainNotice'
+  status.className='me-toast'
+  status.setAttribute('role','status')
+  main.append(status)
+  let timeout
+  function notify(message) {
+    clearTimeout(timeout)
+    status.textContent=message
+    status.classList.add('me-toast--visible')
+    timeout=setTimeout(()=>status.classList.remove('me-toast--visible'),4400)
+  }
+
+  let selected=-1, generation=0, requested=false
+  function clearInset() {
+    generation++
+    inset.onload=inset.onerror=null
+    inset.removeAttribute('href')
+    inset.setAttribute('visibility','hidden')
+    main.dataset.terrainDetail='base'
+  }
+  function update() {
+    const view=camera.viewBox.baseVal
+    if(!view.width||!view.height||selected<0)return
+    const inside=view.x<right&&view.x+view.width>left&&view.y<bottom&&view.y+view.height>top
+    const density=Math.min(camera.clientWidth/view.width,camera.clientHeight/view.height)
+    // Blend in as the display approaches the sampling limit of the Canaan plate.
+    const zoom=density*Math.min(2,window.devicePixelRatio||1)
+    const opacity=inside?Math.min(1,Math.max(0,(zoom-2.8)/2.4)):0
+    if(!opacity) {
+      if(requested)clearInset()
+      requested=false
+      return
+    }
+    inset.setAttribute('opacity',opacity*opacity*(3-2*opacity))
+    if(requested)return
+    requested=true
+    main.dataset.terrainDetail='loading'
+    const ticket=++generation
+    const url=plate.images[selected]
+    function unavailable() {
+      if(ticket!==generation||!inset.isConnected)return
+      clearInset()
+      main.dataset.terrainDetail='unavailable'
+      notify('Подробный рельеф недоступен. Показана основа Ханаана.')
+    }
+    loadPlate(url,...plate.size).then(loaded=>{
+      if(ticket!==generation||!inset.isConnected)return
+      // Wait for this SVG element to load, including when a dialog hides the map.
+      inset.onload=()=>{
+        if(ticket!==generation||!inset.isConnected)return
+        inset.onload=inset.onerror=null
+        inset.setAttribute('visibility','visible')
+        main.dataset.terrainDetail='samaria'
+      }
+      inset.onerror=unavailable
+      inset.setAttribute('href',loaded.src)
+    }).catch(unavailable)
+  }
+  function select(index) {
+    if(selected!==index) {
+      clearInset()
+      requested=false
+      selected=index
+      overview.setAttribute('href',study.images[index])
+      canaan.setAttribute('href',study.detail[index])
+    }
+    update()
+  }
+  function retry() {
+    if(main.dataset.terrainDetail==='unavailable')requested=false
+    update()
+  }
+  new MutationObserver(update).observe(camera,{attributes:true,attributeFilter:['viewBox']})
+  new ResizeObserver(update).observe(camera)
+  return {select,retry,notify}
+}
+
 window.abrahamAtlasEdition = {
+  terrain: samaria,
   coordinateSpace: {
     status: 'active', mapId: 'avraam', family: 'ane-core-study', maps: ['avraam'],
     viewBox: '0 0 1900 1430', W0: 1900, H0: 1430, pad: {x: 0, y: 0},
@@ -34,7 +171,12 @@ window.abrahamAtlasEdition = {
       searchMode: 'external', labelCallouts: true, contextDossiers: true, notifyTab: true
     };
   },
-  afterCreate({instance, route, resources}) {
+  async afterCreate({instance, route, resources}) {
+    try {
+      await verifyPair(resources.study,7)
+    } catch {
+      throw Error('Не удалось прочитать обзор или рельеф Ханаана')
+    }
     attachEdition(instance, route, resources.study);
     document.getElementById('recovery')?.remove();
   },
@@ -42,11 +184,33 @@ window.abrahamAtlasEdition = {
 };
 
 function attachEdition(map, data, study) {
-  const {images, detail, corpus} = study;
+  const {images, corpus} = study;
   map.applyMapTheme('light',false,false)
   const main=document.querySelector('#stage'),sites=document.querySelector('#sites'),area=document.querySelector('#area')
-  const artwork=document.querySelector('#artwork');artwork.onchange=()=>{art(artwork.selectedIndex);map.refreshLabels()};let chosen=7
-  function art(i){chosen=i;document.body.dataset.art='ABCDEFGH'[i];artwork.selectedIndex=i;document.querySelector('#relief')?.setAttribute('href',images[i]);document.querySelector('#detailDem')?.setAttribute('href',detail[i])}
+  const artwork=document.querySelector('#artwork')
+  const terrain=mountTerrain(main,study,samaria)
+  let chosen=7,themeRequest=0,screenArt=null
+  function art(i) {
+    chosen=i
+    document.body.dataset.art='ABCDEFGH'[i]
+    artwork.selectedIndex=i
+    terrain.select(i)
+    document.querySelector('#finder image')?.setAttribute('href',images[i])
+  }
+  artwork.onchange=async()=>{
+    const i=artwork.selectedIndex,ticket=++themeRequest
+    try {
+      await verifyPair(study,i)
+      if(ticket!==themeRequest)return
+      if(screenArt!==null)screenArt=i
+      else art(i)
+      map.refreshLabels()
+    } catch {
+      if(ticket!==themeRequest)return
+      artwork.selectedIndex=chosen
+      terrain.notify('Оформление не загрузилось. Сохранена прежняя карта.')
+    }
+  }
   art(chosen)
   const dlg=document.querySelector('dialog')
   document.querySelector('#sequence').onclick=()=>dlg.showModal()
@@ -65,7 +229,20 @@ function attachEdition(map, data, study) {
   for(const p of data.places)sites.add(new Option(p.name,p.id))
   sites.onchange=()=>{if(sites.value==="versions")compare("ur",sites);else if(sites.value)map.open(sites.value);sites.selectedIndex=0}
   function closeDossier(){if(main.querySelector('.me-panel--open'))map.close()}
-  area.onchange=()=>{endJourney();leaveComparison();if(main.dataset.activeStory!=='main')map.setStory('main');else closeDossier();let [x,y,w,h]=[[950,715,1900,1430],[1280,694,1050,900],[680,937,396,334],[349,1110,630,435],[525,1130,440,390]][area.selectedIndex];map.flyTo(x,y,Math.max(w,h*main.clientWidth/main.clientHeight),450)}
+  area.add(new Option('Сихем · Иордан','samaria'))
+  const focusFrame=[...project(35.435,32.21),72]
+  function focusSamaria() {
+    terrain.retry()
+    map.flyTo(...focusFrame,matchMedia('(prefers-reduced-motion: reduce)').matches?0:450,{avoidControls:true})
+  }
+  area.onchange=()=>{
+   endJourney();leaveComparison()
+   if(main.dataset.activeStory!=='main')map.setStory('main')
+   else closeDossier()
+   if(area.value==='samaria')return focusSamaria()
+   const [x,y,w,h]=[[950,715,1900,1430],[1280,694,1050,900],[680,937,396,334],[349,1110,630,435],[525,1130,440,390]][area.selectedIndex]
+   map.flyTo(x,y,Math.max(w,h*main.clientWidth/main.clientHeight),450)
+  }
   if(innerWidth<=560)area.selectedIndex=2
   if(main.clientWidth/main.clientHeight>1.92 && !location.search)map.flyTo(950,715,Math.max(1900,1430*main.clientWidth/main.clientHeight),100)
 
@@ -157,7 +334,10 @@ function attachEdition(map, data, study) {
    document.querySelector('#stepRef').textContent=(i+1)+' / '+sequence.length+'   ·   Быт '+ref
    // Measure after the new heading and reference have wrapped on narrow screens.
    const ratio=main.clientWidth/main.clientHeight
-   map.flyTo(x,y-(innerWidth<=560?32:0),Math.max(w,260*ratio),420,{avoidControls:true})
+   if(id==='shechem'){
+    area.value='samaria'
+    focusSamaria()
+   }else map.flyTo(x,y-(innerWidth<=560?32:0),Math.max(w,260*ratio),420,{avoidControls:true})
    document.querySelector('#jump').onclick=()=>{if(place)map.open(place.id);else{dlg.showModal();document.querySelectorAll('#steps section')[chapter].scrollIntoView()}}
   }
   document.querySelector('#previous').onclick=()=>travel(current-1)
@@ -280,11 +460,9 @@ function attachEdition(map, data, study) {
    finder.querySelector('path').setAttribute('d','M0 0H1900V1430H0Z M'+l+' '+t+'H'+r+'V'+b+'H'+l+'Z')
    finder.hidden=r-l>1830&&b-t>1340
   }
-  function locateArt(){finder.querySelector('image').setAttribute('href',images[chosen])}
-  artwork.addEventListener('change',locateArt)
   finder.onclick=()=>{leaveComparison();endJourney();area.selectedIndex=0;area.onchange()}
   new MutationObserver(locate).observe(camera,{attributes:true,attributeFilter:['viewBox']})
-  locateArt();locate()
+  locate()
   // versions
   // Comparison is an independent selection. It never writes to the place registry.
   const tray=document.querySelector('#compare'),target=document.querySelector('#target'),reading=document.querySelector('#reading')
@@ -1198,7 +1376,6 @@ function attachEdition(map, data, study) {
     }
    }).observe(main)
   }
-  let screenArt=null
   window.addEventListener('beforeprint',()=>{
    if(screenArt===null)screenArt=chosen
    art(5);ruler();main.append(document.querySelector('#ruler'))

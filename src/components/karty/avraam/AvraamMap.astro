@@ -164,6 +164,17 @@ import MapRuntimeFallback from '@/components/karty/_shared/MapRuntimeFallback.as
   body #journey #jump, body #cross [data-close], body #compare #twoSites { min-height: 44px; }
   body:is([data-art=G], [data-art=H]) #compare:not([hidden]) { background: #112338; }
   body #cross [data-close] { min-width: 44px; }
+  #stage .me-toast#terrainNotice {
+    display: block;
+    top: 50%;
+    max-width: calc(100% - 32px);
+    width: max-content;
+    border-radius: 12px;
+    padding: 10px 14px;
+    white-space: normal;
+    text-align: center;
+    font: 14px/1.35 pt-sans, sans-serif;
+  }
   #stage .me-layers:not(.me-layers--expanded) { bottom: 8px; max-height: none; }
   body #stage[data-folio-margin] #overviewTitle {
     position: absolute;

@@ -536,6 +536,7 @@ try {
     await page.waitForTimeout(300);
     for (const index of [0, 6, 7]) {
       await page.selectOption('#artwork', { index });
+      await page.waitForFunction(i => document.body.dataset.art === 'ABCDEFGH'[i], index);
       const ratio = await page.evaluate(() => {
         const title = document.querySelector('#overviewTitle');
         if (!title?.getClientRects().length || !document.querySelector('#reader')?.getClientRects().length) return 0;
@@ -695,6 +696,7 @@ try {
     const { page, pageErrors } = await openReadyPage(context, base);
     const label = width + ' ' + reducedMotion;
     await page.selectOption('#artwork', { index: 1 });
+    await page.waitForFunction(() => document.body.dataset.art === 'B');
     const print = await page.evaluate(() => {
       const relief = () => document.querySelector('#relief')?.getAttribute('href');
       const screen = relief();
@@ -705,6 +707,7 @@ try {
     });
     check(label + ' artwork survives print', print);
     await page.selectOption('#artwork', { index: 7 });
+    await page.waitForFunction(() => document.body.dataset.art === 'H');
     for (const [control, id] of [['begin','ur'], ['next','harran'], ['previous','ur']]) {
       await page.locator('#' + control).click();
       // Sample after the complete 420ms flight and responsive layout change.

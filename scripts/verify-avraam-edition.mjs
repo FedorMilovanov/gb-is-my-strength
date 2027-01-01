@@ -40,6 +40,18 @@ for (const [file, hash] of Object.entries(entries)) {
   const bytes = readFileSync(join(folder,registry.package,file));
   assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,file);
 }
+// The zoomed-in view is loaded on demand, so a smoke of the overview alone cannot check it.
+const edition = readFileSync(app.slice(1), 'utf8');
+const focus = Object.keys(entries).filter(name => name.startsWith('samaria')).sort();
+assert.equal(focus.length, 8, 'One focus raster per W13 theme');
+for (const [i, name] of focus.entries()) {
+  assert.equal(name, 'samaria' + i + '-' + entries[name].slice(0, 16) + '.webp');
+  assert(edition.includes("'" + base + name + "'"), 'Unreferenced terrain plate ' + name);
+  const bytes = readFileSync(join(folder, registry.package, name));
+  assert.equal(bytes.toString('ascii', 8, 16), 'WEBPVP8X', name);
+  assert(bytes[20] & 16, 'Missing alpha at the edge of ' + name);
+  assert.deepEqual([bytes.readUIntLE(24, 3) + 1, bytes.readUIntLE(27, 3) + 1], [2796, 2361], name);
+}
 const sheet = readFileSync(join(folder, registry.package, styles[0].slice(base.length)), 'utf8');
 assert.doesNotMatch(sheet, /sodomRange|data-travel=sodom[^}]*opacity:\s*0\b/iu,
   'The regional stop must remain visible after removing the obsolete uncertainty ellipse');
