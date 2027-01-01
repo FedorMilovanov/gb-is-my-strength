@@ -1,8 +1,7 @@
 // From the repository root:
 // node scripts/astro-cli.mjs build --config scripts/reformation/astro.config.mjs
 // Serve only the printed site directory, on 127.0.0.1. Never serve the source tree.
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
@@ -10,26 +9,50 @@ import { parse } from 'parse5';
 
 const source = fileURLToPath(new URL('./', import.meta.url));
 const root = resolve(source, '../..');
-const workspace = mkdtempSync(join(tmpdir(), 'gb-reformation-'));
+// Astro resolves external dependencies from the prerender directory.
+// Keep it below the project root and outside every public output.
+const scratch = join(root, '.astro');
+mkdirSync(scratch, { recursive: true });
+const workspace = mkdtempSync(join(scratch, 'gb-reformation-'));
 const output = join(workspace, 'site');
 
-// The shared chrome mounts the production offline cache. A manuscript proof
-// must never register a worker or put reading pages in that cache. Remove only
-// the registration tag, preserving the rest of the generated document verbatim.
-function omitOfflineRegistration(file) {
-  const html = readFileSync(file, 'utf8');
-  const document = parse(html, { sourceCodeLocationInfo: true });
-  const nodes = [document];
+// Serve the book alone on localhost. The reader's site-wide navigation
+// still points to the public site, without a Referer. Never install its
+// production service worker on the preview origin.
+function checkPage(file, pathname) {
+  let html = readFileSync(file, 'utf8');
+  const nodes = [parse(html, { sourceCodeLocationInfo: true })];
+  const edits = [];
+  let titles = 0, engines = 0, witnesses = 0;
+  const local = new URL(pathname, 'https://gospod-bog.ru');
+  const leaf = local.pathname !== '/reformation/';
   while (nodes.length) {
     const node = nodes.pop();
     if (node.childNodes) nodes.push(...node.childNodes);
-    if (node.tagName !== 'script') continue;
-    const src = node.attrs.find((attr) => attr.name === 'src')?.value;
-    if (src?.split('?')[0] !== '/js/sw-register.js') continue;
-    const { startOffset, endOffset } = node.sourceCodeLocation;
-    writeFileSync(file, html.slice(0, startOffset) + html.slice(endOffset));
-    return;
+    if (!node.tagName) continue;
+    const attr = (name) => node.attrs.find((a) => a.name === name)?.value;
+    if (node.tagName === 'h1') titles++;
+    if (attr('data-reader-engine') === 'series') engines++;
+    if (attr('class')?.split(/\s+/).includes('rf-sources')) witnesses++;
+    if (node.tagName === 'script' && attr('src')?.split('?')[0] === '/js/sw-register.js') {
+      edits.push({ ...node.sourceCodeLocation, replacement: '' });
+    }
+    const href = attr('href');
+    if (node.tagName === 'a' && href && /^(?:\/|\.\.\/)/.test(href)) {
+      const url = new URL(href, local);
+      if (url.origin === local.origin && !url.pathname.startsWith('/reformation/')) {
+        edits.push({ ...node.sourceCodeLocation.attrs.href, replacement: 'href="' + url.href.replaceAll('&', '&amp;') + '"' });
+      }
+    }
   }
+  if (titles !== 1 || engines !== Number(leaf) || witnesses !== Number(leaf)) {
+    throw new Error('Проверьте заголовок, оболочку и указатели к источникам на ' + pathname);
+  }
+  for (const { startOffset, endOffset, replacement } of edits.sort((a,b) => b.startOffset - a.startOffset)) {
+    html = html.slice(0, startOffset) + replacement + html.slice(endOffset);
+  }
+  if (html.includes('/js/sw-register.js')) throw new Error('Изолируйте просмотр от офлайн-кеша сайта.');
+  writeFileSync(file, html);
 }
 
 export default defineConfig({
@@ -57,11 +80,11 @@ export default defineConfig({
           throw new Error('В просмотр должны войти только оглавление и 14 частей книги.');
         }
         for (const { pathname } of pages) {
-          omitOfflineRegistration(join(destination, pathname, 'index.html'));
+          checkPage(join(destination, pathname, 'index.html'), pathname);
         }
         // The GB build normally projects these asset directories from the root.
         // Do not run its publication stage, sitemap, search or analytics here.
-        for (const name of ['css', 'fonts', 'icons', 'js']) {
+        for (const name of ['css', 'fonts', 'icons', 'js', 'data/glossary.json', 'data/glossary-policy.json']) {
           cpSync(join(root, name), join(destination, name), { recursive: true });
         }
         console.log('REFORMATION_PREVIEW=' + output);

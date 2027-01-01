@@ -7,7 +7,7 @@ const prose = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong
 const paras = (a: string[]) => a.map(s=>'<p>'+prose(s)+'</p>').join('');
 const number = (p: Part) => String(p.number).padStart(2,'0');
 const link = (p: Part) => root + p.id + '/';
-const kind = (p: Part) => p.number === 0 || p.number===13 ? p.date : 'Глава '+number(p)+' · '+p.date;
+const kind = (p: Part) => p.number === 0 || p.number===13 ? p.date : 'Эпизод '+number(p)+' · '+p.date;
 
 // Original type ornament. It neither depicts nor reproduces an archival object.
 function device(era: Part['era'], large=false) {
@@ -37,9 +37,9 @@ export function renderHub(parts: Part[], config: SeriesConfig) {
     '</section>').join('');
   return '<div class="rf rf-hub"><div class="rf-mast"><span>Господь Бог — Сила Моя</span><span>Редакторский просмотр</span></div>'+
     '<header class="rf-cover"><div class="rf-copy"><div class="rf-label">История церкви</div><h1>Реформация <i>XVI века</i></h1>'+
-    '<p>Как спор о покаянии дошёл до императорского суда, разделил друзей за одним столом и изменил жизнь европейских городов?</p>'+
+    '<p>Как спор о покаянии дошёл до императорского суда? Почему реформаторы не смогли договориться о Вечере Господней? Что изменилось в школе, в церкви и дома?</p>'+
     '<a href="'+link(parts[0])+'">Читать с введения <span aria-hidden="true">→</span></a></div>'+device('press',true)+'</header>'+
-    '<section class="rf-contents"><header><h2>Оглавление</h2><span>4 цикла · 12 глав</span></header>'+
+    '<section class="rf-contents"><header><h2>Оглавление</h2><span>4 цикла · 12 эпизодов</span></header>'+
     end(parts[0])+'<div class="rf-grid">'+list+'</div>'+end(parts.at(-1)!)+
     '</section><footer>Рукопись для чтения и сверки · Указатели к документам есть в каждой части</footer></div>';
 }

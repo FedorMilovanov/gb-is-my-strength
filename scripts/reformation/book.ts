@@ -17,7 +17,7 @@ const ghdi = 'https://germanhistorydocs.org/de/von-den-reformationen-bis-zum-dre
 const bible = 'https://ebible.org/russyn/';
 
 // Editorial captions only. The manuscripts, running order, headings, cycle
-// boundaries and witness URLs come from the supplied local Research checkout.
+// boundaries and registered witness URLs come from the supplied local Research checkout.
 type Link = [string, string, string, string];
 const entries: [string, string, string, string, Link[]][] = [
   ['vvedenie', 'От Эдема до Европы', 'Введение', 'Кто вправе исправлять царя, когда царь решил исправить богослужение?', [
@@ -69,7 +69,7 @@ const entries: [string, string, string, string, Link[]][] = [
 ];
 
 const marks = ['I', 'II', 'III', 'IV'];
-const label = (n: number) => n === 0 ? 'Введение' : n === 13 ? 'Эпилог' : 'Глава ' + n;
+const label = (n: number) => n === 0 ? 'Введение' : n === 13 ? 'Эпилог' : 'Эпизод ' + n;
 
 function cover(era: Part['era'], number: number) {
   const bg = {ancient:'#194641', press:'#712636', hope:'#223754'}[era];
@@ -140,7 +140,7 @@ export function loadBook(checkout = process.env.GB_REFORMATION_RESEARCH) {
     if (group && n%3===1) {
       const length = parts.slice(n,n+3).reduce((m,a)=>m+a.minutes,0);
       items.push({id:parent!, mark:{kind:'roman',value:group[1]}, title:group[3][0].toUpperCase()+group[3].slice(1),
-        shortTitle:group[2], href, readingTime:'3 главы · '+length+' мин', tier:'chapter'});
+        shortTitle:group[2], href, readingTime:'3 статьи · '+length+' мин', tier:'chapter'});
     }
     const mark: SeriesItem['mark'] = group ? {kind:'arabic', value:String((n-1)%3+1)} : {kind:'label',value:label(n)};
     items.push({id,mark,title:short,shortTitle:p.date,href,readingTime:minutes+' мин',tier:'core',parent});
