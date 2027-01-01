@@ -1,3 +1,4 @@
+import { prepareReading } from './reading';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -41,20 +42,14 @@ const read = async ([,num,filename]: RegExpMatchArray, index: number) => {
   const markdown = lines.join('\n').replace(/\n---\s*$/,'').trim();
   if (/PUBLICATION_HOLD|RIGHTS_HOLD|^## Научное приложение|<\/?[a-z][^>]*>/im.test(markdown)) throw new Error('Проверьте текст: ' + filename);
   const { code, metadata } = await renderer.render(markdown);
-  // Editorial cross-references have no public destination. Retain the label.
-  const body = code.replace(/<a href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, (a,url,label) => {
-    if (url.startsWith('https://') || url.startsWith('http://')) return a;
-    const target = map.get(url.replace(/^\.\//,'').split('#')[0]);
-    if (!target && !url.startsWith('../')) throw new Error('Проверьте ссылку ' + url + ' в ' + filename);
-    return target ? '<a href="' + target + '">' + label + '</a>' : label;
-  });
+  const { body, links } = prepareReading(code, map, filename);
   const toc = metadata.headings.filter(h=>h.depth === 2 || h.depth === 3).map(h=>({
     href: '#' + h.slug, label: h.text.replace(/^\d+\.\s+/,''), level: h.depth as 2 | 3,
   }));
-  const words = body.replace(/<[^>]*>/g, ' ').match(/[\p{L}\p{M}]+/gu)?.length ?? 0;
+  const words = code.replace(/<[^>]*>/g, ' ').match(/[\p{L}\p{M}]+/gu)?.length ?? 0;
   if (!toc.length || words < 600) throw new Error('Неполная глава ' + n);
   const group = groups.filter(g=>g.start <= n).at(-1)!;
-  return { id:'iskuplenie-'+num, n, roman:roman[index], title:heading.slice(2), group, body, toc,
+  return { id:'iskuplenie-'+num, n, roman:roman[index], title:heading.slice(2), group, body, toc, links,
     minutes: Math.ceil(words/180), href:chapterLink(n) };
 };
 export const chapters = await Promise.all(inventory.map(read));
@@ -77,3 +72,18 @@ export const series = defineSeriesConfig({
   items, pages, quiz:[],
 });
 SERIES_CONFIGS[series.seriesId] = series;
+
+// Pick a verified link actually cited under this heading. A chapter-wide
+// match could send a reader to the wrong edition or to another author's argument.
+type RecordSource = {id:string, url:string, chapters:number[]};
+const comparison = JSON.parse(readFileSync(resolve(files,'evidence/source_controls_2026-11-05.json'),'utf8')).modernComparison20270101;
+export function sourceFor(id:string, chapter:typeof chapters[number], section:string, page?:number) {
+  const entries = (comparison.sources as RecordSource[]).filter(s=>s.id===id && s.chapters.includes(chapter.n));
+  if (entries.length!==1) throw Error('Проверьте запись источника ' + id);
+  const target = new URL(entries[0].url);
+  if (page) target.hash = 'page=' + page;
+  if (target.protocol!=='https:' || !chapter.links.some(l=>l.heading===section && l.url===target.href)) {
+    throw Error('Ссылка не совпадает с источником в разделе ' + section + ' — ' + id);
+  }
+  return target.href;
+}

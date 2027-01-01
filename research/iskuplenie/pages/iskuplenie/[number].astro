@@ -3,6 +3,7 @@ import { chapters, series } from '../../corpus';
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
 import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 import { assetUrl } from '@/lib/asset-version';
+import { questions } from '../../review';
 import '../../veil.css';
 
 export function getStaticPaths() {
@@ -11,6 +12,7 @@ export function getStaticPaths() {
 const {index} = Astro.props;
 const c = chapters[index];
 const page = series.pages[c.id];
+const prompt = questions[index];
 const siteConfig = {
   version:1, site:{id:'gb-strength', name:'Господь Бог — Сила Моя', baseUrl:Astro.url.origin, locale:'ru-RU', themeStorageKey:'theme', debug:false},
   page:{ type:'article',id:c.id,title:c.title },
@@ -44,6 +46,11 @@ const next = chapters[index+1], previous = chapters[index-1];
           <p class="article-byline"><span>Автор-редактор: Фёдор Милованов</span> <span>{c.minutes} мин · Черновик</span></p>
         </header>
         <div class="genesis6-prose" id="article-content" set:html={c.body} />
+        <aside class="at-discuss" aria-label="Вопрос к главе">
+          <span class="at-kicker">Вопрос к главе {c.roman}</span>
+          <p>{prompt.question}</p>
+          <a href={prompt.href}>{prompt.target} <span aria-hidden="true">↑</span></a>
+        </aside>
         <nav class="at-neighbours" aria-label="Продолжение чтения">
           <a href={previous?.href ?? '/'}>← {previous ? 'Глава '+previous.roman : 'К оглавлению'}</a>
           <a href={next?.href ?? '/'}>{next ? 'Глава '+next.roman : 'К оглавлению'} →</a>
