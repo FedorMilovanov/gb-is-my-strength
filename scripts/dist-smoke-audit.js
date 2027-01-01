@@ -79,7 +79,9 @@ function smokeBoundary({ DEFAULT_CURRENT_YANDEX_METRIKA_COUNTER: counter, metrik
   return raw => {
     const url = new URL(raw);
     if (url.origin === BASE) return null;
-    if (tag.test(raw) && url.pathname === '/metrika/tag.js' && url.searchParams.getAll('id').length === 1) {
+    if (tag.test(raw) && url.pathname === '/metrika/tag.js' &&
+        url.searchParams.get('id') === String(counter) &&
+        [...url.searchParams.keys()].filter(key => key.toLowerCase() === 'id').length === 1) {
       return 'Metrika tag before consent';
     }
     if (pixel.test(raw) && url.pathname === '/watch/' + counter) return 'Metrika pixel before consent';
@@ -88,7 +90,14 @@ function smokeBoundary({ DEFAULT_CURRENT_YANDEX_METRIKA_COUNTER: counter, metrik
 }
 
 async function isolateSmoke(context, classify, report) {
-  await context.route('**/*', async route => {
+  // HTTP routing cannot intercept a WebSocket handshake.
+  await context.routeWebSocket('**/*', socket => {
+    const url = new URL(socket.url());
+    report('unexpected WebSocket: ' + url.origin + url.pathname);
+    return socket.close();
+  });
+  const pending = new Set();
+  async function handle(route) {
     const raw = route.request().url();
     const problem = classify(raw);
     const url = new URL(raw);
@@ -103,18 +112,30 @@ async function isolateSmoke(context, classify, report) {
       report('unexpected ' + method + ': ' + url.pathname);
       return route.abort('blockedbyclient');
     }
-    let response;
-    try {
-      response = await context.request.fetch(LOCAL + url.pathname + url.search, { method, maxRedirects: 0 });
-      if (!response.ok()) report('HTTP ' + response.status() + ': ' + url.pathname);
-      await route.fulfill({ response });
-    } catch (error) {
+    // The local read must outlive a navigation or browser context teardown.
+    // An APIResponse owned by the context can no longer be disposed after close.
+    const response = await fetch(LOCAL + url.pathname + url.search, {
+      method, redirect: 'manual', signal: AbortSignal.timeout(15000),
+    });
+    const body = Buffer.from(await response.arrayBuffer());
+    if (!response.ok) {
+      report('HTTP ' + response.status + ': ' + url.pathname);
+      return route.abort('failed');
+    }
+    await route.fulfill({ status: response.status, contentType: response.headers.get('content-type'), body });
+  }
+  await context.route('**/*', async route => {
+    const task = handle(route).catch(async error => {
+      const url = new URL(route.request().url());
       report('local response failed: ' + url.pathname + ' ' + error.message.split('\n')[0]);
       await route.abort('failed').catch(() => {});
-    } finally {
-      if (response) await response.dispose();
-    }
+    });
+    pending.add(task);
+    try { await task; } finally { pending.delete(task); }
   });
+  return async () => {
+    while (pending.size) await Promise.all(pending);
+  };
 }
 
 function captureDiagnostics(page) {
@@ -143,6 +164,9 @@ function verifyBoundary(classify, fixture) {
     [fixture.canonicalTagUrl(retired), external],
     [fixture.canonicalPixelUrl(retired), external],
     [tag + '&id=' + retired, external],
+    [tag.replace('?id=', '?ID=') + '&id=' + retired, external],
+    [tag + '&Id=' + retired, external],
+    [tag + '&%49D=' + current, external],
     [tag.replace('https:', 'http:'), external],
     [tag.replace('.ru/', '.ru.example.org/'), external],
     [tag.replace('.ru/', '.ru:8443/'), external],
@@ -197,7 +221,6 @@ function safeName(routePath) {
   return routePath === '/' ? 'root' : routePath.replace(/^\//, '').replace(/\/$/, '').replace(/[^a-z0-9_-]+/gi, '-');
 }
 async function inspect(page, route, viewportName) {
-  const finishDiagnostics = captureDiagnostics(page);
   const response = await page.goto(BASE + route.path, { waitUntil: 'load', timeout: 45000 });
   await page.waitForTimeout(route.kind.includes('map') ? 900 : 350);
   const data = await page.evaluate(() => ({
@@ -216,9 +239,42 @@ async function inspect(page, route, viewportName) {
   }
   return {
     status: response ? response.status() : 0,
-    ...finishDiagnostics(),
     ...data,
   };
+}
+
+async function visit(page, route, viewport, drain) {
+  const finish = captureDiagnostics(page);
+  let result;
+  try {
+    result = await inspect(page, route, viewport);
+  } catch (error) {
+    // Preserve events observed before goto/evaluate failed. Without a DOM
+    // snapshot we cannot make any claims about the canonical, H1 or layout.
+    result = { failure: error.message || String(error) };
+  } finally {
+    await drain();
+  }
+  return { ...finish(), ...result };
+}
+
+async function verifyInterruptedVisit() {
+  const handlers = new Map();
+  const page = {
+    on: (name, handler) => handlers.set(name, handler),
+    goto: async () => {
+      handlers.get('pageerror')(new Error('early exception'));
+      handlers.get('requestfailed')({ url: () => BASE + '/app.js', failure: () => ({ errorText: 'aborted' }) });
+      throw new Error('interrupted');
+    },
+  };
+  let drained = false;
+  const r = await visit(page, ROUTES[0], 'test', async () => { drained = true; });
+  if (!drained || r.failure !== 'interrupted' || r.errors.length !== 2 ||
+      !r.errors[0].includes('early exception') || !r.errors[1].includes('/app.js') || 'canonical' in r) {
+    throw new Error('Dist smoke lost evidence from interrupted visit');
+  }
+  console.log('Dist smoke interrupted visit: PASS');
 }
 
 (async () => {
@@ -237,6 +293,7 @@ async function inspect(page, route, viewportName) {
   const fixture = await import('./lib/metrika-fixture-core.mjs');
   const classify = smokeBoundary(fixture);
   verifyBoundary(classify, fixture);
+  await verifyInterruptedVisit();
   let chromium;
   try { ({ chromium } = require('playwright')); }
   catch (error) { console.error('❌ Playwright import failed; dist smoke cannot run.', error); process.exit(1); }
@@ -253,28 +310,35 @@ async function inspect(page, route, viewportName) {
       // Fresh context, no stored consent. A service worker must not be able to
       // answer a request ahead of the test route. Offline behavior has its own suite.
       const context = await browser.newContext({ ...vp.options, serviceWorkers: 'block' });
-      await isolateSmoke(context, classify, problem => problems.push(`[${vp.name}] ${problem}`));
+      let label = `[${vp.name}]`;
+      const drain = await isolateSmoke(context, classify, problem => problems.push(`${label} ${problem}`));
       for (const route of ROUTES) {
         const before = problems.length;
         const page = await context.newPage();
-        const r = await inspect(page, route, vp.name).catch(e => ({ status: 0, errors: [e.message], title: '', canonical: '', h1: [], text: '', overflow: 0, iframeCount: 0, canvasCount: 0, robots: '' }));
+        label = `[${vp.name}] ${route.path}`;
+        const r = await visit(page, route, vp.name, drain);
         await page.close();
-        const label = `[${vp.name}] ${route.path}`;
-        if (r.status !== 200) problems.push(`${label}: status ${r.status}`);
-        if (route.canonical && r.canonical !== route.canonical) problems.push(`${label}: canonical ${JSON.stringify(r.canonical)} != ${route.canonical}`);
-        if (route.h1 && !r.h1.includes(route.h1)) problems.push(`${label}: expected h1 ${JSON.stringify(route.h1)}, got ${JSON.stringify(r.h1)}`);
-        if (r.overflow !== 0) problems.push(`${label}: horizontal overflow ${r.overflow}`);
-        if (route.forbidText && route.forbidText.test(r.text)) problems.push(`${label}: forbidden technical text present`);
-        if (route.mustNoindex && !/\bnoindex\b/i.test(r.robots)) problems.push(`${label}: expected noindex robots, got ${JSON.stringify(r.robots)}`);
-        if (!route.allowNoindex && !route.mustNoindex && /\bnoindex\b/i.test(r.robots)) problems.push(`${label}: unexpected noindex`);
-        if (route.kind === 'iframe-app-wrapper' && r.iframeCount < 1) problems.push(`${label}: iframe missing`);
-        if (r.errors.length) problems.push(`${label}: page/console errors: ${r.errors.slice(0, 2).join(' | ')}`);
+        await drain();
+        if (r.failure) {
+          problems.push(`${label}: inspection failed: ${r.failure}`);
+        } else {
+          if (r.status !== 200) problems.push(`${label}: status ${r.status}`);
+          if (route.canonical && r.canonical !== route.canonical) problems.push(`${label}: canonical ${JSON.stringify(r.canonical)} != ${route.canonical}`);
+          if (route.h1 && !r.h1.includes(route.h1)) problems.push(`${label}: expected h1 ${JSON.stringify(route.h1)}, got ${JSON.stringify(r.h1)}`);
+          if (r.overflow !== 0) problems.push(`${label}: horizontal overflow ${r.overflow}`);
+          if (route.forbidText && route.forbidText.test(r.text)) problems.push(`${label}: forbidden technical text present`);
+          if (route.mustNoindex && !/\bnoindex\b/i.test(r.robots)) problems.push(`${label}: expected noindex robots, got ${JSON.stringify(r.robots)}`);
+          if (!route.allowNoindex && !route.mustNoindex && /\bnoindex\b/i.test(r.robots)) problems.push(`${label}: unexpected noindex`);
+          if (route.kind === 'iframe-app-wrapper' && r.iframeCount < 1) problems.push(`${label}: iframe missing`);
+        }
+        if (r.errors.length) problems.push(`${label}: page/console errors: ${r.errors.join(' | ')}`);
         if (problems.length === before) {
           console.log(`✔ ${label} status=${r.status} h1=${r.h1[0] || '-'} overflow=${r.overflow}`);
         } else {
           console.error(`✘ ${label} ${problems.slice(before).join(' | ')}`);
         }
       }
+      await context.unrouteAll({ behavior: 'wait' });
       await context.close();
     }
   } finally {
