@@ -14,7 +14,9 @@ import { chromium } from 'playwright';
 const arg = name => process.argv.find(item => item.startsWith('--' + name + '='))?.split('=').slice(1).join('=');
 const headings = process.argv.includes('--headings');
 const faq = process.argv.includes('--faq');
+const related = process.argv.includes('--related');
 const modules = new Map();
+if (related) modules.set('/__contract/related.js', 'article-related.js');
 if (headings) modules.set('/__contract/anchors.js', 'article-heading-anchors.js');
 if (faq) modules.set('/__contract/faq.js', 'article-faq-accordion.js');
 const root = resolve(arg('dist') || 'dist');
@@ -35,7 +37,7 @@ function discover(dir) {
 }
 
 function inspect() {
-  const counts = { sources: 0, author: 0, feedback: 0, anchors: 0, summaries: 0, numbers: 0, questions: 0, related: 0 };
+  const counts = { sources: 0, author: 0, feedback: 0, anchors: 0, summaries: 0, numbers: 0, questions: 0, related: 0, collections: 0 };
   const errors = [];
   const rect = node => node.getBoundingClientRect();
   const style = node => getComputedStyle(node);
@@ -134,12 +136,18 @@ function inspect() {
   }
   for (const section of document.querySelectorAll('main .related-articles')) {
     const cards = section.querySelectorAll('.related-articles__item');
+    const shared = section.querySelector(':scope > .related-articles__collection > .related-articles__img-wrap');
+    if (shared) {
+      counts.collections++;
+      const visible = [...section.querySelectorAll('.related-articles__img-wrap')].filter(el => rect(el).height > 0);
+      check(visible.length === 1 && visible[0] === shared, 'Shared cover missing or duplicated');
+    }
     check(cards.length && section.scrollWidth <= section.clientWidth + 1, 'Related list bounds');
     let previous;
     for (const card of cards) {
       const label = 'related[' + (++counts.related) + '] ';
       const link = card.querySelector('a.related-articles__link[href]');
-      const cover = card.querySelector('.related-articles__img-wrap');
+      const cover = shared || card.querySelector('.related-articles__img-wrap');
       const tag = card.querySelector('.related-articles__tag');
       const meta = card.querySelector('.related-articles__meta');
       if (!link || !cover || !tag || !meta) {
@@ -151,7 +159,9 @@ function inspect() {
         card.scrollWidth <= card.clientWidth + 1, label + 'bounds');
       check(link.scrollHeight <= link.clientHeight + 1 && link.scrollWidth <= link.clientWidth + 1 &&
         rect(link).right <= box.right + 1 && rect(link).left >= box.left - 1, label + 'title clipped');
-      check(rect(cover).height > 0 && rect(cover).bottom <= rect(tag).top + 1 &&
+      const image = rect(cover);
+      check(image.height > 0 && image.width > 0 &&
+        (shared ? image.right <= box.left + 1 || image.bottom <= box.top + 1 : image.bottom <= rect(tag).top + 1) &&
         rect(tag).bottom <= rect(link).top + 1 && rect(link).top - rect(tag).bottom <= parseFloat(style(link).fontSize) &&
         rect(link).bottom <= rect(meta).top + 1 && rect(meta).bottom <= box.bottom + 1, label + 'spacing');
       if (previous && Math.abs(box.top - previous.top) <= 1) {
@@ -273,10 +283,34 @@ try {
         installArticleFaqAccordions();
       });
     }
+    const relatedErrors = related ? await page.evaluate(async () => {
+      const { installArticleRelatedCovers } = await import('/__contract/related.js');
+      const lists = [...document.querySelectorAll('main .related-articles > .related-articles__list')];
+      const links = list => [...list.querySelectorAll('a')].map(a => [a.href, a.textContent]);
+      const expected = lists.map(list => {
+        const urls = [...list.querySelectorAll('.related-articles__img-wrap > img:not([srcset])')].map(img => img.src);
+        const plain = !list.querySelector('.related-articles__img-wrap:is([role], [tabindex]), .related-articles__img-wrap :is([tabindex], [usemap])');
+        return { links: links(list), shared: plain && urls.length === list.children.length &&
+          urls.length > 1 && !!urls[0] && new Set(urls).size === 1 };
+      });
+      installArticleRelatedCovers();
+      installArticleRelatedCovers();
+      const errors = [];
+      lists.forEach((list, i) => {
+        if (!list.isConnected || JSON.stringify(links(list)) !== JSON.stringify(expected[i].links)) {
+          errors.push('Related links changed');
+        }
+        if (list.parentElement?.matches('.related-articles__collection') !== expected[i].shared) {
+          errors.push('Incorrect grouping of related covers');
+        }
+      });
+      return errors;
+    }) : [];
     for (const width of widths) {
       await page.setViewportSize({ width, height: 1024 });
       await page.evaluate(async () => { void document.body.offsetWidth; await document.fonts.ready; });
       const result = await page.evaluate(inspect);
+      result.errors.push(...relatedErrors);
       if (faq && result.counts.questions) result.errors.push(...await page.evaluate(exerciseFaq));
       for (const path of missingStyles) result.errors.push('Missing stylesheet ' + path);
       results.push({ route, width, ...result });
@@ -288,6 +322,7 @@ try {
 
 const missing = ['author', 'sources', 'feedback'].filter(key => !results.some(r => r.counts[key]));
 if (faq && !results.some(r => r.counts.questions)) missing.push('questions');
+if (related && !results.some(r => r.counts.related)) missing.push('related');
 if (headings && !results.some(r => r.counts.anchors)) missing.push('anchors');
 const failures = results.filter(r => r.errors.length);
 if (arg('report')) writeFileSync(arg('report'), JSON.stringify({ missing, results }, null, 2) + '\n');

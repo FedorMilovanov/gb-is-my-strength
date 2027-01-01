@@ -978,3 +978,70 @@ html[data-reader-theme="sepia"] .article-body table thead th {
     transition: border-color .18s ease;
   }
 }
+
+/* One series illustration for a set of independent article links. */
+@media screen {
+  main .related-articles__collection {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+  }
+
+  main .related-articles__collection > .related-articles__img-wrap {
+    border-radius: 14px;
+  }
+
+  main .related-articles__collection .related-articles__list {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: .625rem;
+  }
+
+  main .related-articles__collection .related-articles__item > .related-articles__img-wrap {
+    display: none;
+  }
+
+  main .related-articles__collection .related-articles__body {
+    padding: .875rem 1rem;
+    gap: .375rem;
+  }
+
+  main .related-articles__collection .related-articles__tag {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+
+  main .related-articles__collection .related-articles__tag::after {
+    content: "";
+    flex: none;
+    width: .42rem;
+    height: .42rem;
+    margin-inline-end: .125rem;
+    border-block-start: 1.5px solid currentColor;
+    border-inline-end: 1.5px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  main .related-articles:has(> .related-articles__collection) {
+    container: recommendations / inline-size;
+  }
+
+  @container recommendations (min-width: 34rem) {
+    main .related-articles__collection {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 1rem;
+    }
+
+    main .related-articles__collection > .related-articles__img-wrap {
+      aspect-ratio: auto;
+      position: relative;
+    }
+
+    main .related-articles__collection > .related-articles__img-wrap img {
+      position: absolute;
+      inset: 0;
+    }
+  }
+}
