@@ -118,6 +118,7 @@ function writeState(push = false) {
   const set = (k, v) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
   for (const k of [
     'guide',
+    'chapter',
     'birth',
     'mother',
     'plane',
@@ -556,7 +557,7 @@ function setPanel(place, focusSwitch = false) {
 // Two equally short routes can go through different parents. Choose once
 // for an unordered pair so reversing a reading retraces the very same edges.
 function readingRoute(a, b) {
-  return a === b ? [] : selectedRoute(a, b, '')?.steps || null;
+  return a === b ? [] : selectedRoute(a, b)?.steps || null;
 }
 // The same indexed edge drives the names, the citation and both renderers.
 function pathReading() {
@@ -575,7 +576,7 @@ function pathReading() {
 function passageHeader(r, updating = false) {
   const { a, b, steps, i, x, y, e } = r;
   const nr = steps.length;
-  const witness = e.evidence.refs[0] || e.textualAssertions.find((t) => t.fromRef)?.fromRef;
+  const witness = edgeRef(e);
   const link = (id) =>
     `<button data-person="${id}" aria-label="${title(id)} · ${label(e, id)}"><b>${short(id)}</b><small>${label(e, id)}</small></button>`;
   return `<div class="passage">
@@ -597,7 +598,7 @@ function passageLine(r) {
     `<button data-person="${id}" class="linePerson">${portrait(id, 46)}<span><b>${short(id)}</b><small>${homonymHint(id) ? escapeHTML(homonymHint(id)) + ' · ' : ''}${reference(id)}</small></span><i lang="he" dir="rtl">${escapeHTML(book[id].name.he || '')}</i></button>`;
   const edges = r.steps
     .map(({ id, e }, i) => {
-      const source = e.evidence.refs[0] || e.textualAssertions.find((t) => t.fromRef)?.fromRef;
+      const source = edgeRef(e);
       const verb = e.kind === 'spouse' ? 'Супружество' : interpretation(e) ? 'Толкование' : label(e, id);
       return (
         `<button class="lineEdge ${verified(e) ? '' : 'pending'}" data-segment="${i}" aria-label="${verb}${source ? ' · ' + escapeHTML(source) : ''}${!verified(e) ? ' · На сверке' : ''} · ${short(id)} · Шаг ${i + 1}"><span>${verb}${source ? ' · ' + escapeHTML(source) : ''}</span>${!verified(e) ? '<small>На сверке</small>' : ''}</button>` +
@@ -1338,7 +1339,7 @@ function edgeReadings(e, openFirst) {
 function proof(e, openFirst = false) {
   const detail = conflict(e)
     ? 'В этом срезе смешаны два Нахора. В Быт 22:20–23 назван брат Авраама. Связь исключена из путей.'
-    : e.note || '';
+    : variantLink(e) ? variantText : e.note || '';
   const nature = relationNature(e);
   const readings = edgeReadings(e, openFirst);
   return (
@@ -1748,6 +1749,7 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
         ? royalSelection('all', q).map((r) => [r.label, r.realm + ' · ' + spanBC(r), false, r.id])
         : register.filter(([name, ref]) => normalize(name + ' ' + ref).includes(q));
       const heading = document.createElement('p');
+      if (!q || hits.length !== 1) input.dataset.ambiguous = 'true';
       heading.className = 'registerHint';
       heading.setAttribute('role', 'presentation');
       heading.textContent =
@@ -1807,7 +1809,11 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
         ? 'Быстрый переход'
         : 'Найдено · ' + items.length;
     count.textContent = caption;
-    if (ambiguous) input.dataset.ambiguous = 'true';
+    // A name can exist in the full index even when only one person
+    // has a connected card in this particular slice.
+    const extra = activeFilter === 'all' && query
+      ? register.filter(([name, , , id]) => !id && normalize(name) === query) : [];
+    if (direct.size !== 1 || extra.length) input.dataset.ambiguous = 'true';
     list.replaceChildren();
     const fragment = document.createDocumentFragment();
     items.forEach((id, idx) => {
@@ -1831,12 +1837,16 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
         hint = homonymHint(id);
       const ref = /\d+:\d+/.test(hint) ? '' : person.first;
       const date = dates.get(id);
-      const info = hint || person.name.altName || person.name.birthName || '';
+      const match = nameRows.find((o) => o.sourcePersonId === id &&
+        [o.sourceForm, o.name].some((word) => normalize(word) === query));
+      const form = match && normalize(short(id)) !== query ? match :
+        query && normalize(short(id)) === query && nameRows.find((o) => o.sourcePersonId === id && normalize(o.name) !== query);
+      const info = (form && 'В стихе «' + form.sourceForm + '» · ' + form.ref) || hint || person.name.altName || person.name.birthName || '';
 
       const verse = lukeLocations.has(id) && hint === lukeLocations.get(id) ? hint.split(' · ')[0] : ref;
       const context = verse && info.startsWith(verse + ' · ') ? info.slice(verse.length + 3) : info;
       b.classList.add('nameEntry');
-      const detail = choosing && date ? date.filter((n) => n != null).join('–') + ' AM' : verse;
+      const detail = choosing && date ? date.filter((n) => n != null).join('–') + ' AM' : form ? '' : verse;
       b.innerHTML =
         '<span><b>' +
         short(id) +
@@ -1853,7 +1863,24 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
       }
       fragment.append(b);
     });
-    if (!items.length) fragment.append('Совпадений нет. Попробуйте часть имени.');
+    const mother = activeFilter === 'all' && families.find((f) => !f.key && normalize(f.name) === query);
+    if (!path && !choosing && (extra.length || mother)) {
+      const offer = (name, hint, data) => {
+        const b = document.createElement('button');
+        b.className = 'entry';
+        b.id = 'sr-opt-' + fragment.querySelectorAll('.entry').length;
+        b.setAttribute('role', 'option');
+        b.setAttribute('aria-selected', 'false');
+        Object.assign(b.dataset, data);
+        b.innerHTML = '<span>' + escapeHTML(name) + '</span><small>' + escapeHTML(hint) + '</small>' + icon('right', 16);
+        fragment.append(b);
+      };
+      for (const row of extra) offer(row[0], row[1] + ' · Только в указателе', { reference: register.indexOf(row) });
+      if (mother) offer(mother.name, sources.passages[mother.keyVerse][0] + ' · Сыновья Иакова', { guide: 'sons', from: mother.ids[0] });
+      count.textContent = 'Выберите запись · ' + fragment.querySelectorAll('.entry').length;
+    } else if (extra.length && direct.size) {
+      count.textContent = 'Есть тёзка вне схемы. Выберите имя для пути';
+    } else if (!items.length) fragment.append('Совпадений нет. Попробуйте часть имени.');
     list.append(fragment);
   };
   input.addEventListener('keydown', (e) => {
@@ -1861,6 +1888,7 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
     if (e.key === 'Enter' && activeIdx < 0 && input.dataset.ambiguous) {
       e.preventDefault();
       e.stopPropagation();
+      count.hidden = false;
       count.textContent = 'Уточните имя или выберите строку в списке';
       return;
     }
@@ -1995,6 +2023,7 @@ function chooseLayer() {
   );
 }
 function describeKinship(a, b, path) {
+  if (crossedReadings(path)) return 'Путь соединяет разные чтения. ' + variantText;
   let down = 0,
     up = 0,
     spouses = 0,
@@ -2847,7 +2876,7 @@ document.addEventListener('click', (ev) => {
     return pathway(
       d.from,
       d.to,
-      d.choice ?? (view.atlasPath?.join(',') === d.from + ',' + d.to ? view.pathVia : ''),
+      d.choice ?? (view.atlasPath?.join(',') === d.from + ',' + d.to ? view.pathVia : undefined),
       false,
       Number(d.atStep ?? (view.atlasPath?.join(',') === d.from + ',' + d.to ? view.pathStep : 0)),
     );

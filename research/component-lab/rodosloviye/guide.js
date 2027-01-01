@@ -467,9 +467,15 @@ function sourceStudy(id) {
     readingLinks[id] ||
     (sons.includes(id) ? 'sons' : id.startsWith('king:') && judahLine.includes(id.slice(5)) ? 'gap' : null);
   if (!key && !link) return '';
-  const words = key
-    ? `<details><summary>${glyph('book', 17)} Читать стих · ${escapeHTML(sources.passages[key][0])}</summary>${scripture(key)}<p class="studyNote">Ссылка из указателя имён. Имя в переводе может отличаться.</p></details>`
-    : '';
+  const related = {
+    jesus: ['MAT.1.16'], arphaxad: ['GEN.10.24'], cainan_2: ['GEN.10.24'],
+    shem: ['GEN.10.22'], aaron: ['EXO.6.20', 'EXO.6.23'], kohath: ['EXO.6.18'], amram: ['EXO.6.20'],
+  };
+  const words = [...new Set([...(related[id] || []), key])].filter((k) => sources.passages[k]).map((k) => {
+    const topic = id === 'jesus' ? (k === 'MAT.1.16' ? 'Родословие' : 'Пророчество') : 'Читать стих';
+    const note = topic === 'Читать стих' && k === key ? '<p class="studyNote">Ссылка из указателя имён. Имя в переводе может отличаться.</p>' : '';
+    return `<details><summary>${glyph('book', 17)} ${topic} · ${escapeHTML(sources.passages[k][0])}</summary>${scripture(k)}${note}</details>`;
+  }).join('');
   const next = id === 'jacob' && view.cam.layer === 'unknown'
     ? sonsEntry('', '')
     : link

@@ -436,7 +436,7 @@ const explore = (() => {
     const maximum = Math.max(1, ...sides.flat().map((g) => g.length));
     const arm = (group) =>
       `<span class="arm"><b>${group.length}</b><span>${group.map(({ e }) => '<i class="' + (interpretation(e) ? 'interpreted' : verified(e) ? 'checked' : 'waiting') + '" style="width:' + 100 / maximum + '%"></i>').join('')}</span></span>`;
-    const labels = ['Предки', 'Супруги', 'Потомки'];
+    const labels = ['Выше', 'Супруги', 'Ниже'];
     const rows = labels
       .map(
         (role, i) =>
@@ -466,9 +466,9 @@ const explore = (() => {
           '</div>',
       )
       .join('');
-    return `<section class="familyBalance"><h2>Семьи в записях</h2>
-      <div class="familyHeads">${ids.map((id, i) => '<span>' + short(id) + ' · ' + total[i] + '</span>').join('')}</div>
-      ${rows}<p class="xFine">Одно деление соответствует одной связи. Сплошная заливка — сверено, штриховка — на сверке, точки — толкование. Учтены только прямые связи в схеме, включая записи в перечнях.</p>
+    return `<section class="familyBalance"><h2>Семьи в записях</h2><p class="xFine">Только ближайшие связи на схеме. Выше — к предкам, ниже — к потомкам. В перечнях возможны пропуски поколений.</p>
+      <div class="familyHeads">${ids.map((id, i) => '<span>' + short(id) + (short(ids[0]) === short(ids[1]) ? ' (' + (homonymHint(id) || book[id].first) + ')' : '') + ' · ' + total[i] + '</span>').join('')}</div>
+      ${rows}<p class="xFine">Одно деление соответствует одной связи. Сплошная заливка — сверено, штриховка — на сверке, точки — толкование.</p>
       <details><summary>Имена и статусы связей</summary><div class="balanceDetails">${listed}</div></details></section>`;
   }
   // Only infer a family term when both steps themselves describe parenthood.
@@ -491,11 +491,12 @@ const explore = (() => {
     const first = steps[0].e;
     if (steps.length === 1)
       return roles(label(first, a).toLowerCase(), label(first, b).toLowerCase(), status(first));
-    const note = steps.some((s) => interpretation(s.e))
-      ? 'Есть толкование'
-      : steps.every((s) => verified(s.e))
-        ? 'Все связи сверены'
-        : 'Есть связи на сверке';
+    const note = [
+      steps.some((s) => interpretation(s.e)) ? 'Есть толкование' : '',
+      steps.every((s) => verified(s.e)) ? 'Все связи сверены' : 'Есть связи на сверке',
+    ].filter(Boolean).join(' · ');
+    if (crossedReadings(steps))
+      return '<div class="pairRoles">Два чтения родословия<br><small>' + variantText + ' ' + note + '</small></div>';
     if (
       steps.length === 2 &&
       steps.every(({ e }) => e.kind === 'parent' && ['Отец', 'Мать'].includes(label(e, e.from)))
@@ -507,8 +508,13 @@ const explore = (() => {
         younger = (id) => kin(id, 'внук', 'внучка');
       if (first.from === a && second.to === b) return roles(elder(a), younger(b), note);
       if (first.to === a && second.from === b) return roles(younger(a), elder(b), note);
-      if (first.from === middle && second.from === middle)
-        return roles(kin(a, 'брат', 'сестра'), kin(b, 'брат', 'сестра'), note);
+      if (first.from === middle && second.from === middle) {
+        const shared = kinshipOptions(a, b)
+          .filter(({ steps: s }) => s.every(({ e }) => e.kind === 'parent' &&
+            e.from === s[0].id && ['Отец', 'Мать'].includes(label(e, e.from))))
+          .map(({ steps: s }) => short(s[0].id) + (s.every(({ e }) => verified(e)) ? ' — сверено' : ' — на сверке'));
+        return roles(kin(a, 'брат', 'сестра'), kin(b, 'брат', 'сестра'), shared.join(' · ') || note);
+      }
     }
     const names = [a, ...steps.map((x) => x.id)];
     const path =

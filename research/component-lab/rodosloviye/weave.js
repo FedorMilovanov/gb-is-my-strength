@@ -274,7 +274,7 @@ function weaveLine(r) {
         const across = enter ? !split : !diverge;
         return `<svg aria-hidden="true" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M${across ? 50 : x} 0 C${across ? 50 : x} 12 ${x} 3 ${x} 20" stroke="currentColor" fill="none" vector-effect="non-scaling-stroke" stroke-width="1.8" ${verified(e) ? '' : 'stroke-dasharray="4 3"'}/></svg>`;
       };
-      const ref = e.evidence.refs[0] || e.textualAssertions[0]?.fromRef;
+      const ref = edgeRef(e);
       const role = e.kind === 'spouse' ? 'Супружество' : label(e, id);
       const note = [
         ref ? escapeHTML(ref) : '',

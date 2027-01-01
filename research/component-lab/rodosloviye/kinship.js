@@ -47,9 +47,19 @@ function kinshipOptions(start, end) {
     return { steps, via: flipped ? via.reverse() : via, key: i ? key(path) : '' };
   });
 }
-function selectedRoute(a, b, key) {
-  const paths = kinshipOptions(a, b);
+// A missing choice starts a new reading. An explicit empty key still means
+// the historical first route, including in an old link without a via parameter.
+function chooseRoute(paths, key) {
+  if (key === undefined && paths.length > 1 && paths.every(({ steps }) =>
+      steps.length === 2 && steps[0].e.from === steps[1].e.from &&
+      steps.every(({ e }) => e.kind === 'parent' && ['Отец', 'Мать'].includes(label(e, e.from))))) {
+    const checked = paths.find(({ steps }) => steps.every(({ e }) => verified(e)));
+    if (checked) return checked;
+  }
   return paths.find((p) => p.key === key) || paths[0];
+}
+function selectedRoute(a, b, key) {
+  return chooseRoute(kinshipOptions(a, b), key);
 }
 function routeTotal(n) {
   return n + ' ' + (n === 1 ? 'путь' : n < 5 ? 'пути' : 'путей');
@@ -84,7 +94,7 @@ function routeDiagram(a, b, options, choice) {
 }
 function pathway(a, b, key, focusFork = false, at = 0) {
   const options = kinshipOptions(a, b);
-  const choice = options.find((p) => p.key === key) || options[0];
+  const choice = chooseRoute(options, key);
   if (!choice) return modalOpen('Разрыв в данных', '<p>В этом срезе нет пути между именами.</p>', 'journey');
   const path = choice.steps;
   const n = path.length;
@@ -391,7 +401,7 @@ async function exportTrailPNG(src, r) {
   const y = top + h;
   caption(short(r.x) + '  →  ' + short(r.y), y + size * 1.35, heading, ink);
   caption(label(r.e, r.x) + '  ·  ' + label(r.e, r.y), y + size * 2.85, ui, tint);
-  const ref = r.e.evidence.refs[0] || r.e.textualAssertions[0]?.fromRef;
+  const ref = edgeRef(r.e);
   caption([status(r.e), ref].filter(Boolean).join('  ·  '), y + size * 4.13, ui, gold);
   if (r.companion && view.pathWide) {
     weaveOrder(r).forEach((path, j) => {
