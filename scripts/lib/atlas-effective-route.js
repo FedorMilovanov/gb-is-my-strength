@@ -16,7 +16,7 @@ const CONTRACTS = Object.freeze({
   })
 });
 
-const { PATH_PAIR, regionTint, assertRegions } = require('./regions-grammar');
+const { PATH_PAIR, regionTint, assertRegions, regionLinks } = require('./regions-grammar');
 
 const authorityFileForMap = slug => CONTRACTS[slug]?.file || null;
 const requireValue = (ok, message) => {
@@ -243,7 +243,10 @@ const isRenderableStop = (place) => !!place && typeof place.stage === 'number' &
 
 function assertRenderInputGeometry(route, uncertainty) {
   assertRouteCollections(route);
-  if (Object.hasOwn(route, 'regions')) assertRegions(route.regions, requireValue);
+  if (Object.hasOwn(route, 'regions')) {
+    assertRegions(route.regions, requireValue);
+    regionLinks(route, requireValue);
+  }
   const places = route.places;
   // W401: the frame is validated here, before the renderer derives anything from it.
   // A declared viewport that is not a positive finite frame, or a fallback that has no

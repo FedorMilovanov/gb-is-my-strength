@@ -110,6 +110,8 @@
         "additionalProperties": true,
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+          "dossierId": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+          "within": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
           "name": { "type": "string" },
           "d": { "type": "string", "maxLength": 65536 },
           "tint": { "type": "string", "enum": ["judah", "benjamin", "ephraim", "manasseh", "dan", "simeon", "gad", "reuben", "asher", "naphtali", "zebulun", "issachar", "levi", "israel", "judah_k", "other", "edom"] },

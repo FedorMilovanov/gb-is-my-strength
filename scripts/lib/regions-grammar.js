@@ -81,4 +81,29 @@ function assertRegions(regions, requireValue = requireRegion) {
   }
 }
 
-module.exports = { PATH_NUMBER, PATH_PAIR, REGION_TINTS, regionTint, validRegionOutline, assertRegions };
+
+// Shape IDs are stable on the drawing. A dossier can have a different stable
+// place ID. Never derive it from a suffix or a translated display name.
+function regionLinks(route, requireValue = requireRegion) {
+  const regions = route.regions || [];
+  const regional = (route.places || []).filter(p => p?.asRegion);
+  const links = new Map();
+  if (!regions.length || !regional.length && !regions.some(r => r.dossierId != null)) return links;
+  const byId = new Map(regional.map(p => [p.id, p]));
+  const taken = new Set();
+  for (const [index, region] of regions.entries()) {
+    const key = region.dossierId;
+    const place = byId.get(key);
+    requireValue(text(key) && place && !taken.has(key) &&
+      Number.isInteger(place.stage) && route.stages?.[place.stage],
+      `regions[${index}].dossierId must name a unique regional place with a valid stage`);
+    requireValue(region.within === undefined || links.has(region.within),
+      `regions[${index}].within must name an earlier containing region`);
+    taken.add(key);
+    links.set(region.id, place);
+  }
+  requireValue(taken.size === regional.length, 'every regional place needs one outline');
+  return links;
+}
+
+module.exports = { regionLinks, PATH_NUMBER, PATH_PAIR, REGION_TINTS, regionTint, validRegionOutline, assertRegions };

@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getKartyHubInventory, isAtlasSheetDraft } = require('../src/lib/karty-hub-inventory.cjs');
-const { assertRegions } = require('./lib/regions-grammar');
+const { assertRegions, regionLinks } = require('./lib/regions-grammar');
 const { checkRouteFiles } = require('./lib/map-copy-integrity.js');
 const { checkRouteVerseFiles } = require('./lib/map-verse-quotes.js');
 const { checkPrimarySourceFiles } = require('./lib/map-primary-source-facts.js');
@@ -141,6 +141,7 @@ function validateMapContract(route, label, file) {
   if (Object.prototype.hasOwnProperty.call(route, 'regions')) {
     try {
       assertRegions(route.regions);
+      regionLinks(route);
     } catch (error) {
       bad(`${label}: ${error.message}`);
     }
