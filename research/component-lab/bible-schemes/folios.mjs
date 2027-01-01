@@ -615,5 +615,84 @@ export function folios({book, research, sequences, books, timeline}) {
       });
       return [m?513:422,s]
     }));
+  // Covers have their own composition. Only the full plate carries the detailed key.
+  const row=(items,draw)=>items.map(draw).join('');
+  const repeat=(count,draw)=>row(Array.from({length:count},(_,i)=>i),draw);
+  const seal=(x,y,r)=>ring(x,y,r+6,'line',.8,'stroke-dasharray="1 4"')+ring(x,y,r,'gold',1.2)+ring(x,y,r-4,'line',.8);
+  const garland=flourish(163,144,.84,-1,6)+rose(180,144,6)+flourish(197,144,.84,1,-6);
+  const pair=(a,b,id)=>sweep(50,85,180,69,blue)+sweep(310,85,180,69,red)+
+    cameo(id,180,75,47)+t(63,62,a,17,blue)+t(297,62,b,17,red)+cut(50,85,blue,4)+cut(310,85,red,4)+garland;
+  const triple=ids=>row(ids,(id,i)=>cameo(id,180+(i-1)*96,i===1?73:89,i===1?49:33))+rose(180,143,7);
+  const split=(a,b,n1,n2)=>rail(180,22,180,142,'rule')+rose(180,82,9)+row([blue,red],(c,i)=>{
+    const x=95+i*170;
+    return cap(x,40,i?b:a,c,13)+t(x,93,i?n2:n1,21,c)+cut(x,132,c,4)+rail(x-34,132,x-10,132,'line',1)+rail(x+10,132,x+34,132,'line',1);
+  });
+  const covers={
+    camp:()=>seal(180,82,42)+rose(180,53,5)+line('M148 91l32 -29 32 29h-64v13h64V91m-32 -29v42m-11 0l11 -17 11 17m-22 -13 22 -29 22 29m-36 0 14 -29 14 29m-38 0v13m48 -13v13m-42 -13v13m36 -13v13',gold,1.3)+
+      row(camps,([dir,,,,,,,c],i)=>{
+        const x=[285,180,75,180][i],y=[82,143,82,21][i];
+        return cap(x,y+(i%2?0:-14),dir,c,12)+(i%2?'':t(x,y+9,fmt(soldiers[i]),22,c,'figure'))+
+          repeat(3,j=>cut(i%2?x+Math.sign(j-1)*49:x+(j-1)*14,i%2?y:y+34,c,i%2&&j===1?0:3.5));
+      }),
+    jacob:()=>cameo('jacob',180,82,51)+rose(180,16,6)+rose(180,148,6)+row(sons,([name,c,kids],i)=>{
+      const x=i%2?293:67,y=i<2?43:112;
+      return sweep(i%2?243:117,i<2?65:99,i%2?257:103,y,c,1.5)+t(x,y,name,18,c)+
+        repeat(kids.length,j=>cut(x+(j-(kids.length-1)/2)*10,y+21,c,3));
+    }),
+    loaves:()=>rail(180,26,180,138,'rule')+rose(180,84,8)+row([5,7],(n,i)=>{
+      const c=i?red:blue,x=95+170*i;
+      return repeat(n,j=>{
+        const count=j<4?4:n-4;
+        return '<g transform="translate('+(x+32*(j%4-(count-1)/2))+' '+(j<4?43:73)+') rotate(-23)">'+
+          line('M-14 0C-14 -14 14 -14 14 0S-14 14 -14 0ZM-7 -6l4 4m1 -6 4 5m1 -4 4 4M-9 4Q0 10 10 3',c,1.4)+'</g>';
+      })+t(x,116,n+' хлебов',20,c);
+    }),
+    david:()=>pair('Соломон','Нафан','david'),
+    rebecca:()=>triple(['isaac','rebekah','jacob']),
+    names:()=>pair('Каин','Сиф','adam'),
+    moses:()=>pair('Аарон','Мариам','moses'),
+    abraham:()=>cameo('abram',180,49,35)+row(['Агарь','Сарра','Хеттура'],(a,i)=>{
+      const x=75+i*105,c=[blue,red,green][i];
+      return path(180,90,x,101,c)+t(x,118,a,17,c)+repeat(i===2?6:1,j=>cut(x+(i===2?j-2.5:0)*12,141,c,4));
+    }),
+    noah:()=>cameo('noah',180,57,38)+row(['Иафет','Хам','Сим'],(a,i)=>{
+      const x=80+100*i,c=[blue,green,red][i];
+      return path(180,101,x,120,c)+t(x,136,a,18,c);
+    }),
+    overlap:()=>triple(['abram','isaac','jacob']),
+    blessing:()=>cameo('jacob',180,50,33)+path(134,58,233,113,blue,2)+path(226,58,127,113,red,2)+
+      t(99,133,'Манассия',19,red)+t(260,133,'Ефрем',19,blue),
+    terah:()=>split('Дед','Внук','Нахор','Нахор'),
+    twins:()=>split('От Хама','От Сима','Хавила','Хавила'),
+    ruth:()=>split('Мать','Нянька','Руфь','Ноеминь'),
+    gospels:()=>split('Матфей','Лука','Авраам →','Иисус →'),
+    cainan:()=>split('Лк 3:35–36','Лк 3:37–38','Каинан','Каинан'),
+    exile:()=>row([blue,red],(c,i)=>{
+      const y=49+66*i;
+      return cap(55,y,i?'Лк 3':'Мф 1',c,12)+t(145,y,i?'Зоровавель':'Салафииль',16,c)+t(213,y,'→',16,gold)+t(279,y,i?'Салафииль':'Зоровавель',16,c);
+    })+rail(34,82,326,82,'rule'),
+    lifetimes:()=>row(time,([,a,b],i)=>rail(45+a*.134,24+i*12,45+b*.134,24+i*12,i===6?red:blue,5))+
+      rail(45,144,315,144,'line',1)+cut(45,144)+cut(315,144),
+    births:()=>row(births,(v,i)=>{
+      const x=42+i*23,y=35+v*30,c=sons[v][1];
+      return (i?rail(x-23,35+births[i-1]*30,x,y,'line',1.5):'')+disk(x,y,7,c);
+    }),
+    bethlehem:()=>repeat(9,i=>disk(41+i*22,80,5,i===0?red:blue))+rail(41,80,236,80,'line',1)+cameo('david',263,80,38)+t(70,115,'Фарес',17),
+    josephs:()=>cap(180,35,'Иосиф   ·   Лк 3')+rail(60,94,300,94,'line')+row(josephs,(j,i)=>icon(69+i*74,94,25,j+1,[blue,red,green,plum][i])),
+    nations:()=>t(180,81,'70',47,ink,'figure')+row(counts,(group,i)=>repeat(group.length,j=>{
+      const a=(j+[0,14,44][i])*Math.PI/35;
+      return disk(180+101*Math.sin(a),82-61*Math.cos(a),2.3,colors[i]);
+    })),
+    silver:()=>seal(180,79,51)+t(180,69,'½',43,gold,'figure')+cap(180,104,'сикля',gold,11)+garland,
+    jeremiah:()=>cap(180,32,'До Р. Х.')+rail(61,99,299,99,'line')+row([627,586],(d,i)=>{
+      const x=80+i*200,c=i?red:blue;
+      return t(x,71,d,34,c,'figure')+cut(x,99,c,6)+rail(x,116,280,116,c,4);
+    }),
+    jonah:()=>row(jon,(v,i)=>repeat(v,j=>rail(55+i*68,135-j*6,101+i*68,135-j*6,[blue,green,gold,red][i],3))+note(78+i*68,121-v*6,v,16)),
+    psalms:()=>row([ps[115],ps[117]],(v,i)=>t(i?229:65,37,v,30,i?blue:red,'figure')+
+      repeat(v,k=>cut(i?134+9*(k%22):58+k*14,i?65+10*Math.floor(k/22):100,i?blue:red,i?3.2:5))),
+    churches:()=>row(churches,([,,a,b],i)=>repeat(b-a+1,k=>cut(180+(k-(b-a)/2)*20,28+i*18,i<3?blue:red,6)))
+  };
+  all.forEach(p=>{p.cover=covers[p.slug]});
   return all;
 }

@@ -19,159 +19,267 @@ const order=['camp','jacob','loaves','psalms','jeremiah','churches','nations','j
 const featured=order.map(bySlug);
 const catalog=[...featured,...sheets.filter(q=>!featured.includes(q))];
 const hint=p=>p.refs.map(a=>a[2]).join(' · ');
-const index=new Map(sheets.map(p=>[p,simplify([p.section,p.title,p.deck,p.caption,p.spots.flat().join(' '),hint(p),p.render(false)[1].replace(/<[^>]*>/g,' '),...p.refs.map(r=>books[r[0]-1].name)].join(' '))]));
+const index=new Map(sheets.map(p=>[p,simplify([p.section,p.title,p.deck,p.caption,p.spots.map(([n,d])=>n+' '+d).join(' '),hint(p),p.render(false)[1].replace(/<[^>]*>/g,' '),...p.refs.map(r=>books[r[0]-1].name)].join(' '))]));
+const getBook=code=>books.find(b=>b.code===code);
 const pad=i=>String(i).padStart(2,'0');
-let active=null,highlight=-1,filter=0,search='',first='MAT',second='LUK',chapter=[0,0],metric='verses',testament=0,rankText='',rankSort='size';
+function word(n,a,b,c){return n%100>=11&&n%100<=14?c:n%10===1?a:n%10>1&&n%10<5?b:c}
+const verses=n=>fmt(n)+' '+word(n,'стих','стиха','стихов');
+const chapters=n=>fmt(n)+' '+word(n,'глава','главы','глав');
+const inRange=(s,min,max,base=min)=>s!==null&&Number.isInteger(+s)&&+s>=min&&+s<=max?+s:base;
+const anchor=(page,params={})=>{
+ const q=new URLSearchParams();
+ for(const [key,val] of Object.entries(params))if(val!=null&&val!=='')q.set(key,val);
+ const str=q.toString();
+ return '#'+page+(str?'?'+str:'');
+};
+const target=()=>location.hash.slice(1).split('?')[0]||'home';
+const params=()=>new URLSearchParams(location.hash.slice(1).split('?')[1]||'');
+const replace=(name,data)=>history.replaceState(history.state,'',anchor(name,data));
+let active=null,highlight=-1,filter=0,search='',sourceBook='',view='';
+const topics=['','numbers','family','gospels','structure'];
+const criteria=()=>({topic:topics[filter],q:search,in:sourceBook,view});
+const routed=p=>anchor(p.slug,criteria());
+const distinct=list=>[...new Set(list)];
+const cited=books.filter((b,i)=>catalog.some(p=>p.refs.some(r=>r[0]===i+1)));
+const verseNumbers=ref=>ref.split(':')[1].split(',').flatMap(chunk=>{
+ const r=chunk.split('–').map(Number);
+ return Array.from({length:1+r.at(-1)-r[0]},(_,i)=>r[0]+i);
+});
+const citations=new Map(catalog.map(p=>[p,p.refs.map(([id,ch,ref])=>{
+ const b=books[id-1],long=b.name.replace(/^От /,'');
+ return {code:b.code,ch,nums:verseNumbers(ref),names:[ref.replace(/\s*\d+:.*/,'') ,b.name,long,b.code,
+   ...({MAT:['Матфей','Мат'],LUK:['Лука','Лук'],MRK:['Марк','Мар'],PSA:['Псалом','Псалмы'],RUT:['Руф'],GEN:['Бытия']}[b.code]||[])].map(simplify)};
+})]));
+function matches(){
+ const q=simplify(search);
+ const ref=search.trim().match(/^(.+?[а-яёa-z])\.?\s*(\d+)(?:\s*[:.,]\s*(\d+)(?:\s*[–—-]\s*(\d+))?)?$/i);
+ const parts=q.split(' ');
+ return catalog.filter(p=>{
+   if(filter&&!tags(p).includes(filter))return false;
+   const sources=citations.get(p);
+   if(sourceBook&&!sources.some(r=>r.code===sourceBook))return false;
+   if(ref){
+     const key=simplify(ref[1]),a=+ref[3],b=+(ref[4]||a);
+     return sources.some(r=>r.names.includes(key)&&r.ch===+ref[2]&&(!ref[3]||(a>0&&r.nums.some(n=>n>=a&&n<=b))));
+   }
+   return !q||parts.every(k=>index.get(p).includes(k))||sources.some(r=>r.names.includes(q));
+ });
+}
 function diagram(p,m=false,thumbnail=false){
  const [h,g]=p.render(m);
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(m?360:1000)+' '+h+'" '+(thumbnail?'aria-hidden="true"':'role="img" aria-label="'+e(p.title+'. '+p.caption)+'"')+'>'+g+'</svg>';
 }
-function tile(p){
- return '<a class="tile" href="#'+p.slug+'"><figure>'+diagram(p,false,true)+'</figure><div class="tag">'+e(p.section)+'</div><h3>'+e(p.title)+'</h3><p>'+e(p.deck)+'</p></a>';
+function tile(p,filtered=false){
+ const summary=distinct(p.refs.map(([,,ref])=>ref.split(':')[0]));
+ const key=summary.join(' · ');
+ return '<a class="tile" data-sheet="'+p.slug+'" href="'+e(filtered?routed(p):'#'+p.slug)+'"><figure><svg class="cover" viewBox="0 0 360 164" aria-hidden="true">'+p.cover()+'</svg></figure>'+
+   '<div class="tile-copy"><div class="tag">'+e(p.section)+'</div><h3>'+e(p.title)+'</h3><p>'+e(p.deck)+'</p><span class="byline">'+e(key)+'</span></div></a>';
 }
 function metrics() {
- return '<div class="metrics">'+[[books.length,'книг'],[books.flatMap(b=>b.chapters).length,'глав'],[sum(books.flatMap(b=>b.chapters)),'стихов'],[sheets.length,'схем']].map(([n,s],i)=>'<a href="'+(i===3?'#library':'#books')+'"><b class="num">'+fmt(n)+'</b>'+s+'</a>').join('')+'</div>';
+ return '<div class="metrics">'+[[books.length,'книг'],[books.flatMap(b=>b.chapters).length,'глав'],[sum(books.flatMap(b=>b.chapters)),'стихов'],[sheets.length,'схем']].map(([n,s],i)=>'<a href="'+(i===3?'#library':i===2?'#home?n=15585':i===1?'#books?measure=chapters':'#books')+'"><b class="num">'+fmt(n)+'</b>'+s+'</a>').join('')+'</div>';
 }
 function front(){
  main.innerHTML='<div class="front"><div class="kicker">Синодальный перевод</div><h1>Библия <span>в схемах и числах</span></h1><p class="lead">Проследите родство, сопоставьте два рассказа или посмотрите, как устроена каждая книга.</p><div class="center"><a class="cta" href="#library">Выбрать схему  →</a><a class="textlink" href="#books">Сравнить книги</a></div></div>'+metrics()+
- '<div class="row section-head"><h2>С чего начать</h2><a class="textlink" href="#library">Все схемы →</a></div><div class="feature">'+featured.slice(0,3).map(tile).join('')+'</div>'+
- '<section class="full-row"><div><div class="kicker">Сравнение · Псалтирь</div><h2>От двух стихов до 176</h2><p>Между псалмами 116 и 118 всего один псалом. Сколько места занял бы каждый из них, если обозначить один стих одним знаком?</p><a class="textlink" href="#psalms">Посмотреть ответ →</a></div><a href="#psalms" aria-label="Сравнить псалмы">'+diagram(bySlug('psalms'),false,true)+'</a></section>'+
+ '<div class="row section-head"><h2>С чего начать</h2><a class="textlink" href="#library">Все схемы →</a></div><div class="feature">'+featured.slice(0,3).map(p=>tile(p)).join('')+'</div>'+
+ '<section id="sequence"></section>'+
+ '<section class="full-row"><div><div class="kicker">Сравнение · Псалтирь</div><h2>Два стиха и сто семьдесят шесть</h2><p>Псалмы 116 и 118 разделяет всего один псалом. Как выглядит разница между ними, если каждый стих обозначить ромбом?</p><a class="textlink" href="#psalms">Открыть схему →</a> <a class="textlink" href="#books?a=PSA.116&amp;b=PSA.118">Сравнить псалмы →</a></div><a href="#psalms" aria-label="Сравнить псалмы">'+diagram(bySlug('psalms'),false,true)+'</a></section>'+
  '<div class="row section-head"><h2>Читаем по темам</h2><a class="textlink" href="#books">По всем 66 книгам →</a></div><div class="feature">'+['jeremiah','david','churches'].map(x=>tile(bySlug(x))).join('')+'</div>';
+ sequence();
 }
 function library(){
- main.innerHTML='<div class="intro"><div class="kicker">Библия в схемах и числах</div><h1>Схемы и диаграммы</h1></div><div class="toolbar"><input autocomplete="off" type="search" aria-label="Поиск по схемам" placeholder="Имя, книга или тема. Например, Иосиф" value="'+e(search)+'"><button class="btn" id="clear">Сбросить</button></div><div class="filters">'+labels.map((n,i)=>'<button data-tag="'+i+'">'+n+'</button>').join('')+'</div><p role="status" class="result"></p><div class="grid"></div>';
- const inp=$('.toolbar input');
- const apply=()=>{
+ main.innerHTML='<div class="intro"><div class="kicker">Библия в схемах и числах</div><h1>Схемы и диаграммы</h1></div><div class="toolbar"><input autocomplete="off" type="search" maxlength="120" aria-label="Поиск по схемам" placeholder="Иосиф, скиния или Быт 48:14" value="'+e(search)+'"><select id="book-filter" aria-label="Книга в источниках"><option value="">Все книги</option>'+cited.map(b=>'<option value="'+b.code+'">'+e(b.name)+'</option>').join('')+'</select><button class="btn" id="clear">Сбросить</button></div><div class="filters">'+labels.map((n,i)=>'<button data-tag="'+i+'">'+n+'</button>').join('')+'</div><div class="row sortline"><p role="status" class="result"></p><div class="view"><button data-layout="">Галерея</button><button data-layout="list">Список</button></div></div><div class="grid"></div>';
+ const inp=$('.toolbar input'),select=$('#book-filter');
+ select.value=sourceBook;
+ const apply=(save=true)=>{
+   if(save)replace('library',criteria());
    document.querySelectorAll('[data-tag]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===filter)));
-   const list=catalog.filter(p=>(!filter||tags(p).includes(filter))&&simplify(search).split(' ').every(k=>index.get(p).includes(k)));
-   $('.result').textContent=list.length?'Показано '+list.length+' из '+sheets.length:'Таких схем пока нет. Попробуйте другое имя или снимите фильтр.';
-   $('.grid').innerHTML=list.map(tile).join('');
+   document.querySelectorAll('[data-layout]').forEach(el=>el.setAttribute('aria-pressed',String(view===el.dataset.layout)));
+   const list=matches();
+   $('.result').textContent=list.length===sheets.length?'Все '+sheets.length+' схем':list.length+' из '+sheets.length;
+   $('.grid').classList.toggle('list',view==='list');
+   $('.grid').innerHTML=list.length?list.map(p=>tile(p,true)).join(''):'<div class="empty"><h3>Совпадений нет</h3><p>Проверьте ссылку или выберите другую тему. По номеру стиха ищем среди отрывков под схемами.</p><button class="textlink" id="reset">Показать все схемы</button></div>';
+   if($('#reset'))$('#reset').onclick=()=>$('#clear').click();
  };
  inp.oninput=()=>{search=inp.value;apply()};
- $('#clear').onclick=()=>{search=inp.value='';filter=0;apply();inp.focus()};
+ inp.onkeydown=ev=>{if(ev.key==='Enter'&&$('.grid .tile'))$('.grid .tile').click()};
+ select.onchange=()=>{sourceBook=select.value;apply()};
+ $('#clear').onclick=()=>{search=inp.value=sourceBook=select.value='';filter=0;apply();inp.focus()};
  $('.filters').onclick=ev=>{const b=ev.target.closest('button');if(b){filter=+b.dataset.tag;apply()}};
- apply();
-}
-function linesOf([id,ch,ref]){
- const text=ref.split(':')[1],xs=[];
- for(const a of text.split(',')){
-   const r=a.split('–').map(Number);
-   for(let j=r[0];j<=r.at(-1);j++){
-     const [label,verse]=readings[books[id-1].code+'.'+ch+'.'+j];
-     xs.push('<p><sup>'+e(label)+'</sup>'+e(verse)+'</p>');
-   }
- }
- return xs.join('');
+ $('.view').onclick=ev=>{const b=ev.target.closest('button');if(b){view=b.dataset.layout;apply()}};
+ apply(false);
 }
 function modal(title,message){
  $('#dialog-title').textContent=title;
  $('#passage').innerHTML=message;
- dialog.showModal();dialog.scrollTop=0;
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
 }
+function readPassage(r,context=false){
+ const [id,ch,ref]=r,book=books[id-1],selected=verseNumbers(ref),count=book.chapters[ch-1];
+ const full=selected.length===count,heading=book.name+' · '+(book.code==='PSA'?'Псалом ':'Глава ')+ch;
+ const show=all=>{
+   const focus=new Set(selected),nums=all?Array.from({length:count},(_,i)=>i+1):selected;
+   const lines=nums.map((j,i)=>{
+     const [label,verse]=readings[book.code+'.'+ch+'.'+j];
+     const gap=i>0&&nums[i-1]+1<j?'<div class="gap" aria-label="Пропуск">···</div>':'';
+     return gap+'<p data-v="'+j+'"'+(all&&focus.has(j)?' class="emphasis"':'')+'><sup title="'+e(label)+'">'+j+'</sup>'+e(verse)+'</p>';
+   }).join('');
+   modal(all?heading:ref,'<div class="read-tools"><span class="hint">Синодальный перевод</span>'+
+     (!full?'<button class="textlink" id="context" aria-pressed="'+all+'">'+(all?'Только отрывок':'Вся глава')+'</button>':'')+
+     (target()==='books'?'':'<a href="'+e(statsFor(book.code,ch))+'">На диаграмме →</a>')+'</div>'+lines);
+   dialog.style.setProperty('--reading-top',$('.dialogbar').offsetHeight+'px');
+   if(!full)$('#context').onclick=()=>{show(!all);$('#context').focus({preventScroll:true})};
+   if(all){
+     const top=$('.emphasis').getBoundingClientRect().top-$('.read-tools').getBoundingClientRect().bottom;
+     dialog.scrollTop=Math.max(0,top-5);
+   }
+ };
+ show(context&&!full);
+}
+new ResizeObserver(()=>{
+ if(dialog.open)dialog.style.setProperty('--reading-top',$('.dialogbar').offsetHeight+'px');
+}).observe($('.dialogbar'));
+dialog.addEventListener('click',ev=>{
+ if(ev.target!==dialog)return;
+ const b=dialog.getBoundingClientRect();
+ if(ev.clientX<b.left||ev.clientX>b.right||ev.clientY<b.top||ev.clientY>b.bottom)dialog.close();
+});
 $('#close').onclick=()=>dialog.close();
-$('#about').onclick=()=>modal('Как считали стихи','<p>Использовано издание <a href="https://ebible.org/find/details.php?id=russyn">eBible.org RUSSYN</a> от 25 ноября 2022 года. В нём 66 книг Синодального перевода.</p><p>Мы посчитали каждую непустую запись с номером главы и стиха. Если надписание псалма имеет номер, как Пс 3:1, оно вошло в сумму. В других изданиях нумерация может отличаться.</p><p>Ветхий Завет — 39 книг, 929 глав, 23 214 стихов. Новый Завет — 27 книг, 260 глав, 7 955 стихов.</p><p>Число стихов не равно объёму текста в словах или времени чтения.</p><p>Графика родословий использует гравюры из «Книги родов» ГБ. На листах с народами и хронологией основание расчёта указано отдельно.</p>');
+$('#about').onclick=()=>modal('Как считали стихи','<p>Использовано издание <a href="https://ebible.org/find/details.php?id=russyn">eBible.org RUSSYN</a> от 25 ноября 2022 года. В нём 66 книг Синодального перевода.</p><p>Мы посчитали каждую непустую запись с номером главы и стиха. Если надписание псалма имеет номер, как Пс 3:1, оно вошло в сумму. В других изданиях нумерация может отличаться. На обзорной шкале стихи идут в порядке книг этого издания. Автономная версия содержит числа для всех глав и полный текст 49 глав, связанных со схемами и отметками шкалы.</p><p>Ветхий Завет — 39 книг, 929 глав, 23 214 стихов. Новый Завет — 27 книг, 260 глав, 7 955 стихов.</p><p>Число стихов не равно объёму текста в словах или времени чтения.</p><p>Графика родословий использует гравюры из «Книги родов» ГБ. На листах с народами и хронологией основание расчёта указано отдельно.</p>');
+function positionNote(above=false){
+ const note=$('.explanation'),canvas=$('.canvas');
+ if(above){
+   if(note.nextElementSibling!==canvas)canvas.before(note);
+ }else if(note.previousElementSibling!==$('.spotbar'))$('.spotbar').after(note);
+}
+function showSpot(i){
+ if(i<0)positionNote();
+ highlight=i;
+ document.querySelectorAll('.canvas [data-spot]').forEach(el=>{
+   const selected=Number(el.dataset.spot)===i;
+   el.classList.toggle('faint',i!==-1&&!selected);
+   el.classList.toggle('picked',selected);
+ });
+ document.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.choice)===i)));
+ const panel=$('.explanation'),spot=active.spots[i];
+ panel.classList.toggle('lit',!!spot);
+ panel.style.setProperty('--tone',spot?'var(--'+spot[2]+')':'var(--gold)');
+ $('.explanation strong').textContent=spot?spot[0]:'';
+ $('.caption').textContent=spot?spot[1]:active.caption;
+ panel.scrollTop=0;
+}
 function selectSpot(i){
- highlight=i===highlight?-1:i;
- document.querySelectorAll('.canvas [data-spot]').forEach(el=>el.classList.toggle('faint',highlight!==-1&&Number(el.dataset.spot)!==highlight));
- document.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.choice)===highlight)));
- $('.caption').textContent=highlight<0?active.caption:active.spots[highlight][1];
+ showSpot(i===highlight?-1:i);
+ replace(active.slug,{...criteria(),pick:highlight+1||null});
+ const [id,ch]=active.refs[0];
+ $('#compare-sources').href=statsFor(books[id-1].code,ch);
 }
 function sheetBody(p,m){
  return '<article class="sheet"><div class="kicker">'+e(p.section)+'</div><h1>'+e(p.title)+'</h1><p class="lead">'+e(p.deck)+'</p><figure class="canvas">'+diagram(p,m)+'</figure>'+
- '<div class="spotbar"><button data-choice="-1" aria-pressed="true">Вся схема</button>'+p.spots.map(([n,,c],i)=>'<button data-choice="'+i+'" style="--tone:var(--'+c+')" aria-pressed="false">'+e(n)+'</button>').join('')+'</div><p class="caption" aria-live="polite">'+e(p.caption)+'</p><div class="refs">'+p.refs.map((r,j)=>'<button title="Прочитать текст" data-ref="'+j+'">'+e(r[2])+'</button>').join('')+'</div></article>';
+ '<div class="spotbar"><button data-choice="-1" aria-pressed="true">Вся схема</button>'+p.spots.map(([n,,c],i)=>'<button data-choice="'+i+'" style="--tone:var(--'+c+')" aria-pressed="false">'+e(n)+'</button>').join('')+'</div>'+
+ '<div class="explanation" aria-live="polite"><strong></strong><p class="caption">'+e(p.caption)+'</p><button class="dismiss noprint" aria-label="Снять выделение">×</button></div>'+
+ '<div class="refs">'+p.refs.map((r,j)=>'<button title="Прочитать текст" data-ref="'+j+'">'+e(r[2])+'</button>').join('')+'</div></article>';
 }
 function plate(p){
- active=p;const i=sheets.indexOf(p),prev=sheets[(i+sheets.length-1)%sheets.length],next=sheets[(i+1)%sheets.length];
+ active=p;
+ let list=matches();
+ if(!list.includes(p)){filter=0;search=sourceBook='';list=catalog}
+ const i=list.indexOf(p),prev=list[(i+list.length-1)%list.length],next=list[(i+1)%list.length],solo=list.length===1;
  const related=tags(p).includes(2)?['rodosloviye/','Родословие']:['camp','silver','jeremiah'].includes(p.slug)?['karty/','Библейские карты']:['hard-texts/','Трудные тексты'];
- main.innerHTML='<div class="row topline"><a href="#library">← Все схемы</a><div class="arrows"><a aria-label="Предыдущая схема" href="#'+prev.slug+'">←</a><span>'+pad(i+1)+' / '+sheets.length+'</span><a aria-label="Следующая схема" href="#'+next.slug+'">→</a></div></div>'+sheetBody(p,compact.matches)+
- '<div class="row bottom"><a href="https://gospod-bog.ru/'+related[0]+'">'+related[1]+' ↗︎</a><button type="button" class="btn" id="print">Печать</button><a class="textlink" href="#'+next.slug+'">'+e(next.title)+' →</a></div>';
+ const link=(q,name,s,rel)=>'<a aria-label="'+name+'" rel="'+rel+'" title="'+e(q.title)+'" href="'+e(routed(q))+'">'+s+'</a>';
+ const arrows=solo?'<span>1 из 1</span>':link(prev,'Предыдущая схема','←','prev')+'<span>'+pad(i+1)+' / '+pad(list.length)+'</span>'+link(next,'Следующая схема','→','next');
+ const firstRef=p.refs[0],back=anchor('library',criteria());
+ const pick=inRange(params().get('pick'),0,p.spots.length);
+ highlight=pick-1;
+ main.innerHTML='<div class="row topline"><a href="'+e(back)+'" data-return="'+p.slug+'">← '+(list.length<catalog.length?'К подборке':'Все схемы')+'</a><div class="arrows">'+arrows+'</div></div>'+sheetBody(p,compact.matches)+
+ '<div class="row bottom"><a href="https://gospod-bog.ru/'+related[0]+'">'+related[1]+' ↗︎</a><a id="compare-sources" href="'+e(statsFor(books[firstRef[0]-1].code,firstRef[1]))+'">Сравнить главы</a><button type="button" class="btn" id="print">Печать</button>'+
+ (solo?'<a class="textlink" href="#library">Все схемы →</a>':'<a class="textlink" href="'+e(routed(next))+'">'+e(next.title)+' →</a>')+'</div>';
+
  $('.sheet').onclick=evt=>{
-   const el=evt.target.closest('[data-spot],[data-choice],[data-ref]');
+   const el=evt.target.closest('[data-spot],[data-choice],[data-ref],.dismiss');
    if(!el)return;
-   if(el.hasAttribute('data-ref')){
-     const r=p.refs[+el.dataset.ref];
-     modal(r[2],'<p class="hint">Синодальный перевод · RUSSYN</p>'+linesOf(r));return;
-   }
+   if(el.hasAttribute('data-ref')){readPassage(p.refs[+el.dataset.ref]);return}
+   if(el.matches('.dismiss')){selectSpot(-1);return}
+   const box=$('.canvas').getBoundingClientRect();
+   const high=el.hasAttribute('data-spot')&&evt.clientY<box.top+box.height/2&&box.height>innerHeight*.62;
+   positionNote(high);
    selectSpot(Number(el.dataset.choice??el.dataset.spot));
+   if(highlight>=0){
+     $('.explanation').scrollIntoView({block:'nearest'});
+   }
  };
+ if(pick){positionNote(compact.matches);showSpot(pick-1)}
  $('#print').onclick=()=>window.print();
 }
 function redrawPaper(print){
  if(!active)return;
- const i=highlight;
  $('.canvas').innerHTML=diagram(active,!print&&compact.matches);
- highlight=-1;selectSpot(print?-1:i)
+ showSpot(print?-1:highlight);
 }
 compact.addEventListener('change',()=>redrawPaper(false));
 let before;
-window.addEventListener('beforeprint',()=>{before=[highlight,document.documentElement.dataset.theme];setTheme(false);redrawPaper(true)});
-window.addEventListener('afterprint',()=>{if(before){setTheme(before[1]==='dark');highlight=before[0];redrawPaper(false)}});
-const getBook=code=>books.find(b=>b.code===code);
-function statistics(){
- const options=books.map(b=>'<option value="'+b.code+'">'+e(b.name)+'</option>').join('');
- main.innerHTML='<div class="intro"><div class="kicker">Синодальный перевод · 66 книг</div><h1>Сколько стихов в книге?</h1><p class="lead">Выберите две книги. На обеих диаграммах один столбец соответствует одной главе, а высота показывает число стихов.</p></div>'+
- '<div class="stats">'+[0,1].map(i=>'<article style="--tone:var(--'+(i?'green':'blue')+')"><label class="tag" for="book'+i+'">'+(i?'Вторая книга':'Первая книга')+'</label><select id="book'+i+'">'+options+'</select><div id="chart'+i+'"></div></article>').join('')+'</div>'+
- '<p class="difference" role="status"></p><div class="center"><button id="method" class="textlink">Как считали стихи</button></div>'+
- '<div class="section-head row"><h2>Книги Библии</h2><span class="scale">Выберите строку для первой диаграммы</span></div>'+
- '<div class="toolbar"><input class="booksearch" type="search" aria-label="Найти книгу" placeholder="Название книги"><select id="scope" aria-label="Завет"><option>Вся Библия</option><option>Ветхий Завет</option><option>Новый Завет</option></select><select id="measure" aria-label="Что считать"><option value="verses">Стихи</option><option value="chapters">Главы</option></select><select id="sort" aria-label="Порядок"><option value="size">По убыванию</option><option value="text">По порядку книг</option></select></div><div class="result" role="status"></div><div class="ranking"></div><button class="btn load">Все книги</button>';
- const sel=[$('#book0'),$('#book1')];
- const draw=()=>{
-   const a=[getBook(first),getBook(second)],max=Math.max(...a.flatMap(b=>b.chapters));
-   a.forEach((b,i)=>{
-     sel[i].value=b.code;
-     const el=$('#chart'+i),vs=b.chapters;
-     el.innerHTML='<h3>'+fmt(sum(vs))+' '+word(sum(vs),'стих','стиха','стихов')+'</h3><p class="scale">'+vs.length+' '+word(vs.length,'глава','главы','глав')+' · шкала до '+max+' '+word(max,'стиха','стихов','стихов')+'</p>'+
-     '<div class="bars" aria-hidden="true">'+vs.map((v,k)=>'<i title="'+(k+1)+' — '+v+'" style="height:'+(v*100/max)+'%"></i>').join('')+'</div>'+
-     '<span class="chosen"><span></span><b></b></span><input type="range" min="1" max="'+vs.length+'" aria-label="Глава, '+e(b.name)+'" class="scrub" value="'+(chapter[i]+1)+'"><details><summary>Число стихов по главам</summary><p class="note">'+vs.map((v,k)=>'Гл. '+(k+1)+' — '+v).join(' · ')+'</p></details>';
-     const range=el.querySelector('input'),bars=el.querySelector('.bars');
-     const read=k=>{
-       chapter[i]=k;range.value=k+1;
-       [...bars.children].forEach((x,j)=>x.classList.toggle('hot',j===k));
-       el.querySelector('.chosen span').textContent=(b.code==='PSA'?'Псалом ':'Глава ')+(k+1);
-       el.querySelector('.chosen b').textContent=vs[k]+' '+word(vs[k],'стих','стиха','стихов');
-       range.setAttribute('aria-valuetext',el.querySelector('.chosen span').textContent+', '+el.querySelector('.chosen b').textContent)
-     };
-     read(chapter[i]);range.disabled=vs.length===1;
-     range.oninput=()=>read(+range.value-1);
-     bars.onclick=ev=>{const box=bars.getBoundingClientRect();read(Math.max(0,Math.min(vs.length-1,Math.floor((ev.clientX-box.left)*vs.length/box.width))))};
-   });
-   const d=sum(a[0].chapters)-sum(a[1].chapters);
-   $('.difference').textContent=!d?'В выбранных книгах поровну стихов.':'В '+(d>0?'первой':'второй')+' книге на '+fmt(Math.abs(d))+' '+word(Math.abs(d),'стих','стиха','стихов')+' больше.';
- };
- sel.forEach((s,i)=>s.onchange=()=>{if(i)second=s.value;else first=s.value;chapter[i]=0;draw()});
- draw();$('#method').onclick=()=>$('#about').click();
- $('.load').onclick=()=>{const open=$('.ranking').classList.toggle('expand');$('.load').textContent=open?'Свернуть список':'Показать все книги';if(!open) $('.ranking').scrollIntoView()};
- const rank=()=>{
-   const value=b=>metric==='verses'?sum(b.chapters):b.chapters.length;
-   const list=books.filter((b,i)=>(!testament||(testament===1?i<39:i>=39))&&simplify(b.name).includes(simplify(rankText)));
-   if(rankSort==='size')list.sort((a,b)=>value(b)-value(a));
-   const max=Math.max(1,...list.map(value)),total=sum(list.map(value));
-   $('.result').textContent=list.length?'Книг — '+list.length+' · '+(metric==='verses'?'стихов':'глав')+' — '+fmt(total):'Книга не найдена. Измените запрос или выберите другой Завет.';
-   $('.load').hidden=list.length<=10;$('.ranking').classList.remove('expand');$('.load').textContent='Показать все книги';
-   $('.ranking').innerHTML=list.map(b=>'<button data-book="'+b.code+'" style="--tone:var(--'+(books.indexOf(b)<39?'blue':'green')+')"><span>'+e(b.name)+'</span><span class="track"><i style="width:'+(value(b)*100/max)+'%"></i></span><b>'+fmt(value(b))+'</b></button>').join('');
- };
- $('.booksearch').value=rankText;$('#scope').selectedIndex=testament;$('#measure').value=metric;$('#sort').value=rankSort;
- $('.toolbar').oninput=()=>{rankText=$('.booksearch').value;testament=$('#scope').selectedIndex;metric=$('#measure').value;rankSort=$('#sort').value;rank()};
- $('.ranking').onclick=ev=>{const el=ev.target.closest('[data-book]');if(!el)return;first=el.dataset.book;chapter[0]=0;draw();sel[0].focus({preventScroll:true});$('.stats').scrollIntoView({block:'start'})};
- rank()
+window.addEventListener('beforeprint',()=>{before=[highlight,document.documentElement.dataset.theme,active&&$('.explanation').nextElementSibling===$('.canvas')];setTheme(false);redrawPaper(true)});
+window.addEventListener('afterprint',()=>{if(before){setTheme(before[1]==='dark');highlight=before[0];redrawPaper(false);if(before[2])positionNote(true);before=null}});
+function statsFor(code,ch){
+ if(!active)return $('#ord-chart').getAttribute('href');
+ const other=active.refs.find(([id])=>books[id-1].code!==code)||active.refs.find(([,n])=>n!==ch);
+ const b=other?books[other[0]-1].code+'.'+other[1]:code==='LUK'?'MAT.1':'LUK.3';
+ return anchor('books',{a:code+'.'+ch,b,from:active.slug,pick:highlight+1||null,...criteria()});
 }
-function word(n,a,b,c){return n%100>=11&&n%100<=14?c:n%10===1?a:n%10>1&&n%10<5?b:c}
-function setTheme(dark){document.documentElement.dataset.theme=dark?'dark':'light';$('#theme').setAttribute('aria-pressed',String(dark))}
-$('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme!=='dark');
+function setTheme(dark){
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ $('#theme').setAttribute('aria-pressed',String(dark));
+ $('#theme').title=dark?'Включить светлую тему':'Включить тёмную тему';
+}
+const systemTheme=matchMedia('(prefers-color-scheme:dark)');
+let savedTheme;
+try{savedTheme=localStorage.getItem('gb.schemes.theme')}catch{}
+setTheme(savedTheme?savedTheme==='dark':systemTheme.matches);
+systemTheme.addEventListener('change',()=>{if(!savedTheme)setTheme(systemTheme.matches)});
+$('#theme').onclick=()=>{
+ setTheme(document.documentElement.dataset.theme!=='dark');
+ savedTheme=document.documentElement.dataset.theme;
+ try{localStorage.setItem('gb.schemes.theme',savedTheme)}catch{}
+};
 function render(){
- const hash=location.hash.slice(1),p=bySlug(hash),area=p?'library':hash==='library'||hash==='books'?hash:'home';
+ const hash=target(),p=bySlug(hash),area=p?'library':hash==='library'||hash==='books'?hash:'home',q=params();
+ filter=Math.max(0,topics.indexOf(q.get('topic')));
+ search=(q.get('q')||'').slice(0,120);
+ view=q.get('view')==='list'?'list':'';
+ sourceBook=cited.find(b=>b.code===q.get('in'))?.code||'';
  if(dialog.open)dialog.close();
  document.querySelectorAll('nav a').forEach(el=>{if(el.hash==='#'+area)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  active=null;highlight=-1;
  if(p)plate(p);else if(area==='library')library();else if(area==='books')statistics();else front();
  document.title=main.querySelector('h1').textContent+' · Господь Бог';
- window.scrollTo(0,0);main.focus({preventScroll:true});
+ const state=history.state,back=state?.tile&&Array.from(document.querySelectorAll('[data-sheet]')).find(el=>el.dataset.sheet===state.tile);
+ window.scrollTo(0,state?.y||0);(back||main).focus({preventScroll:true});
+ if(back&&state.y==null)back.scrollIntoView({block:'center'});
+ if(state?.y==null&&area==='home'&&q.has('n')){
+   $('#sequence').scrollIntoView({block:'center'});
+   $('#number').focus({preventScroll:true});
+ }
 }
-window.addEventListener('hashchange',()=>{if(location.hash!=='#content')render()});
+// Keep the address usable as a standalone link, and scroll positions local to the tab.
+history.scrollRestoration='manual';
+document.addEventListener('click',ev=>{
+ const a=ev.target.closest('a[href^="#"]');
+ if(!a||ev.defaultPrevented||ev.button!==0||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
+ ev.preventDefault();
+ if(a.matches('.skip')){main.focus();main.scrollIntoView();return}
+ history.replaceState({y:scrollY,tile:a.dataset.sheet},'');
+ const url=a.getAttribute('href');
+ if(location.hash!==url)history.pushState({tile:a.dataset.return},'',url);
+ else history.replaceState(null,'');
+ render();
+});
+window.addEventListener('popstate',render);
 window.addEventListener('keydown',evt=>{
- if(!active||dialog.open||evt.altKey||evt.ctrlKey||evt.metaKey)return;
+ if(!active||dialog.open||evt.altKey||evt.ctrlKey||evt.metaKey||evt.shiftKey||evt.defaultPrevented)return;
  if(evt.key==='Escape')selectSpot(-1);
- if(evt.key==='ArrowRight'||evt.key==='ArrowLeft')location.hash=sheets[(sheets.indexOf(active)+sheets.length+(evt.key==='ArrowLeft'?-1:1))%sheets.length].slug;
+ if(evt.key==='ArrowRight'||evt.key==='ArrowLeft'){
+   evt.preventDefault();$(evt.key==='ArrowLeft'?'[rel="prev"]':'[rel="next"]')?.click();
+ }
 });
 render();
 
