@@ -206,16 +206,29 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
     function togglePlay() { if (video.paused) start(); else video.pause(); }
     toggle.onclick=togglePlay;
     video.onclick=togglePlay;
+    // A native HLS rendition switch can finish a seek at the previous
+    // segment boundary. Retry that explicit user selection once, never
+    // advance the subtitles independently of the actual decoder clock.
+    let requested: number | undefined;
     timeline.oninput=() => {
       ended=false;
-      video.currentTime=from+Number(timeline.value);
-      sync();
+      requested=from+Number(timeline.value);
+      video.currentTime=requested;
       state();
     };
     video.addEventListener('play', () => {state(); cancelAnimationFrame(frameId);render();},opts);
     video.addEventListener('pause', () => {cancelAnimationFrame(frameId);state();},opts);
     video.addEventListener('timeupdate',sync,opts);
-    video.addEventListener('seeked',sync,opts);
+    video.addEventListener('seeked',()=>{
+      if(video.seeking)return;
+      const target=requested;
+      requested=undefined;
+      if(target!==undefined && Math.abs(video.currentTime-target)>1 && target<to){
+        video.currentTime=target;
+        return;
+      }
+      sync();
+    },opts);
     video.addEventListener('loadedmetadata', () => {
       if(automatic && Number.isFinite(video.duration)){
         to=video.duration;
