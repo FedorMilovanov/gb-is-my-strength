@@ -2985,7 +2985,16 @@ a.action.mapBridge {
   color: var(--gold);
 }
 @media (max-width: 520px) {
-  .space.detail .exportPng { display: none; }
+  .space.detail #legend { gap: 4px; }
+  .space.detail #legend :is(.viewAbove, .exportPng) {
+    padding: 0 4px;
+    min-width: 34px;
+    justify-content: center;
+  }
+}
+@media (max-width: 389px) {
+  .space.detail #legend .familyStats { max-width: 73px; padding: 2px 3px; justify-content: center; }
+  .space.detail #legend .familyStats svg { display: none; }
 }
 @media (max-height: 480px) {
   .kingsChart { display: none; }
@@ -3309,3 +3318,28 @@ a.action.mapBridge {
 
 .chronicle>.gapLink {justify-self:start;text-align:left;color:var(--green);font:600 13px/1.3 var(--ui);padding:6px var(--gutter);min-height:36px}
 .chronicle>.gapLink:hover {text-decoration:underline}
+
+@media print {
+  #paper.selectionPrint { padding: 2mm 7mm; text-align: left; }
+  .selectionPrint h1 { font: 600 32px var(--serif); color: var(--green); }
+  .selectionPrint h2 { font: 600 21px var(--serif); margin: 18px 0 8px; break-after: avoid; }
+  .paperLists { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; }
+  .paperRow {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    column-gap: 3mm;
+    border-top: 1px solid #d5c9b0;
+    padding: 6px 0;
+    font: 14px/1.35 var(--serif);
+    break-inside: avoid;
+  }
+  .paperRow b { color: var(--green); }
+}
+
+@media print {
+  .paperWalk { width: 100%; display: block; break-inside: avoid; margin: 4mm auto; }
+  .paperGospel + .paperGospel { break-before: page; }
+  #paper .paperGospel p { display: inline; margin-right: 1.5em; }
+  .paperGospel .paperRow { padding-block: 3px; grid-template-columns: 41% 1fr; }
+  .paperGospel u { text-underline-offset: 3px; text-decoration-color: var(--gold); }
+}

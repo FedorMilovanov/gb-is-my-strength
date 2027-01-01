@@ -346,6 +346,13 @@ function royalPrint() {
     const page = document.createElement('div');
     page.innerHTML = kingEssay(view.selectedKing);
     page.querySelector('.capline').remove();
+    page.querySelectorAll('button.action, .sourceStudy button').forEach((b) => b.remove());
+    page.querySelectorAll('details').forEach((el) => { el.open = true; });
+    page.querySelectorAll('button.royalEvent').forEach((b) => {
+      const row = document.createElement('p');
+      row.textContent = b.querySelector('b').textContent + ' до Р. Х. — ' + b.lastChild.textContent;
+      b.replaceWith(row);
+    });
     page.querySelectorAll('button').forEach((b) => b.replaceWith(' ' + b.textContent + ' '));
     return title + page.innerHTML;
   }

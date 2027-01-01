@@ -52,9 +52,11 @@ async function check(browser, mobile, colorScheme) {
     await stamp(page);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, name);
     const filename = label + '-' + name + '.png';
-    await page.screenshot({ path: join(output, filename) });
+    const captureStart = Date.now();
+    await page.screenshot({ path: join(output, filename), timeout: 60000 });
+    const captureMs = Date.now() - captureStart;
     inventory.push({
-      filename,
+      filename, captureMs,
       viewport: { ...viewport },
       colorScheme,
       state: await page.evaluate(() => ({
@@ -385,8 +387,9 @@ async function appendix(browser) {
     }
     await stamp(page);
     const filename = name + '.png';
-    await page.screenshot({ path: join(dir, filename) });
-    extra.push({ filename, viewport, colorScheme, entry, state: name });
+    const captureStart = Date.now();
+    await page.screenshot({ path: join(dir, filename), timeout: 60000 });
+    extra.push({ filename, captureMs: Date.now() - captureStart, viewport, colorScheme, entry, state: name });
     await page.close();
   }
   writeFileSync(join(dir, 'extra.json'), JSON.stringify(extra, null, 2));

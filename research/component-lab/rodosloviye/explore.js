@@ -491,9 +491,10 @@ const explore = (() => {
     const first = steps[0].e;
     if (steps.length === 1)
       return roles(label(first, a).toLowerCase(), label(first, b).toLowerCase(), status(first));
+    const pending = steps.filter((s) => !verified(s.e)).length;
     const note = [
       steps.some((s) => interpretation(s.e)) ? 'Есть толкование' : '',
-      steps.every((s) => verified(s.e)) ? 'Все связи сверены' : 'Есть связи на сверке',
+      pending ? 'На сверке · ' + pending : 'Все связи сверены',
     ].filter(Boolean).join(' · ');
     if (crossedReadings(steps))
       return '<div class="pairRoles">Два чтения родословия<br><small>' + variantText + ' ' + note + '</small></div>';

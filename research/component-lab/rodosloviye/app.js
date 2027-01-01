@@ -902,6 +902,13 @@ function draw(changed = false, landing = null) {
   let atlasOut = null;
   let activePathIds = null;
   const passage = pathReading();
+  const printControl = $('header [data-act="print"]');
+  if (printControl) {
+    const what = passage ? 'Печать пути родства' : id ? 'Печать семьи · ' + sceneCaption() :
+      !space && !ring && !showKings ? 'Печать всей книги · ' + sheets.length + ' листов' : 'Печать · ' + head;
+    printControl.title = what;
+    printControl.setAttribute('aria-label', what);
+  }
   if (passage) {
     view.pathStep = passage.i;
     activePathIds = [passage.a, ...passage.steps.map((s) => s.id)];
@@ -1329,6 +1336,9 @@ function edgeReadings(e, openFirst) {
     return `<details class="edgeReading"${openFirst && i === 0 ? ' open' : ''}><summary>${escapeHTML(ref)}</summary><blockquote>${verses}<cite>Синодальный перевод</cite></blockquote></details>`;
   }
   return (
+    (variantLink(e) ? '<details class="edgeReading"' + (openFirst ? ' open' : '') +
+      '><summary>Сопоставить чтения · Быт 10:24 и Лк 3:35–36</summary>' +
+      ['GEN.10.24', 'LUK.3.35', 'LUK.3.36'].map(scripture).join('') + '</details>' : '') +
     refs.map(reading).join('') +
     (order.length
       ? '<div class="orderContext">Порядок имён в перечне</div>' +
@@ -1525,7 +1535,8 @@ function essay(id) {
         escapeHTML(occ.ref) +
         ' · «' +
         escapeHTML(occ.sourceForm) +
-        '»</span></div>'
+        '»' + (normalize(occ.name) === normalize(short(id)) ? '' :
+          '<small>Имя в перечне · ' + escapeHTML(occ.name) + '</small>') + '</span></div>'
       );
     })
     .filter(Boolean)
@@ -1587,10 +1598,8 @@ function essay(id) {
         '</div>'
       : '') +
     royalWitness(id) +
-    (id === 'cainan_2'
-      ? '<p class="witnessBox">В Лк 3:36 Каинан назван между Салой и Арфаксадом. Ср. Быт 11:12.</p>'
-      : id === 'jeconiah' || id === 'jehoiakim'
-        ? '<p class="witnessBox">В Синодальном переводе Мф 1:11 Иоаким стоит между Иосией и Иехонией. Ср. 1 Пар 3:15–16.</p>'
+    (id === 'jeconiah' || id === 'jehoiakim'
+      ? '<p class="witnessBox">В Синодальном переводе Мф 1:11 Иоаким стоит между Иосией и Иехонией. Ср. 1 Пар 3:15–16.</p>'
         : '') +
     (episodes[id]
       ? '<button class="storyLink" data-story="' +
@@ -1826,11 +1835,11 @@ function search(path = false, all = false, from = view.id || 'abram', picker = n
         b.dataset.from = from;
         b.dataset.to = id;
       } else b.dataset.person = id;
-      if (ambiguous && direct.size && idx === direct.size) {
+      if (direct.size && idx === direct.size) {
         const more = document.createElement('p');
         more.className = 'nameCount';
         more.setAttribute('role', 'presentation');
-        more.textContent = 'Другие совпадения';
+        more.textContent = 'Другие совпадения в записях';
         fragment.append(more);
       }
       const person = book[id],
@@ -2232,6 +2241,97 @@ function printSheet(one = false) {
   if (dialog.open) dialog.close();
   window.print();
 }
+function sceneCaption() {
+  const { id, cam } = view;
+  if (id) return book[id].name.ru + (cam.layer ? ' · ' + layerName(cam.layer, id) : '');
+  if (cam.chapter) return 'Матфей и Лука · от Давида до Христа';
+  if (Number.isInteger(cam.am)) return 'Современники · ' + cam.am + ' AM';
+  if (cam.women) return 'Женщины родословия';
+  return 'От Адама до Христа';
+}
+function sceneNotes() {
+  const { id, cam } = view;
+  if (id === 'jacob' && cam.layer === 'unknown')
+    return ['Валла — Дан и Неффалим (Быт 35:25). Зелфа — Гад и Асир (Быт 35:26).'];
+  if (id) return ['Подписи с пунктиром обозначают связи на сверке или толкование.'];
+  if (cam.chapter) return recordsFromDavid().map((line, i) => {
+    const item = line[Math.round(((cam.position ?? 1) / 42) * (line.length - 1))];
+    return (i ? 'Лука' : 'Матфей') + ' · ' + item.name + ' · ' + item.ref;
+  }).concat('Сопоставлена доля текста. Порядок Луки развёрнут.');
+  if (Number.isInteger(cam.am)) {
+    const ages = explore.lives(cam.am).map((key) => book[key].name.ru + ' · ' +
+      (cam.am - research.dates.find(([person]) => person === key)[1]));
+    return [ages.join('    ') || 'Нет датированных имён в этом году.',
+      'Возраст в годах по шкале от Адама. Совпадение лет не означает встречи.'];
+  }
+  if (cam.women) return [people.filter((p) => p.gender === 'f').map((p) => p.name.ru).join(', ')];
+  return ['Избранные имена · ' + people.length + ' в книге родов'];
+}
+// Each strip is a walk through the recorded links, not a parent-to-child axis.
+// Repeat the last name at the start of the next strip on long paths.
+function paperTrail(start, steps, selected) {
+  const ids = [start, ...steps.map((s) => s.id)];
+  const strips = [];
+  for (let i = 0; i < steps.length; i += 4) {
+    const group = ids.slice(i, i + 5);
+    const gap = 800 / (group.length - 1);
+    const points = group.map((id, j) => {
+      const x = 95 + gap * j;
+      const active = i + j === selected || i + j === selected + 1;
+      const edge = j && steps[i + j - 1].e;
+      const segment = !edge ? '' : `<line x1="${x - gap}" x2="${x}" y1="32" y2="32"
+        stroke="${i + j === selected + 1 ? '#925c17' : '#55776b'}" stroke-width="2"
+        stroke-dasharray="${edge.kind === 'spouse' ? '10 4 2 4' : verified(edge) && !interpretation(edge) ? 'none' : '4 5'}"/>`;
+      return segment + `<g transform="translate(${x},32)">
+        <circle r="8" fill="${active ? '#925c17' : '#225947'}" stroke="white" stroke-width="2"/>
+        <text y="33" font-size="21" font-weight="600">${short(id)}</text>
+        <text y="54" font-size="14" fill="#604e39">${reference(id)}</text></g>`;
+    });
+    strips.push(`<svg class="paperWalk" viewBox="0 0 990 105" text-anchor="middle" fill="#184b41">${points.join('')}</svg>`);
+  }
+  return strips.join('');
+}
+function printSelection(path) {
+  const rows = (items) => items.map(([name, text]) =>
+    `<div class="paperRow"><b>${name}</b><span>${text}</span></div>`).join('');
+  if (path) {
+    const { a, b, i, primary, companion } = path;
+    return `<h1>${title(a)} → ${title(b)}</h1>` +
+      [primary, companion].filter(Boolean).map(({ steps }, lane) => {
+        const links = steps.map(({ e, id }, j) => {
+          const prev = j ? steps[j - 1].id : a;
+          return [`${j + 1}. ${title(prev)} → ${title(id)}`,
+            [label(e, prev) + ' → ' + label(e, id), status(e), edgeRef(e)].filter(Boolean).map(escapeHTML).join(' · ')];
+        });
+        return `<h2>${lane ? 'Второй путь' : 'Выбранный путь'} · шаг ${i + 1} из ${steps.length}</h2>
+          <p>${escapeHTML(describeKinship(a, b, steps))}</p>${paperTrail(a, steps, i)}
+          <p>Порядок чтения слева направо. Под именами даны ссылки на людей. Основания связей приведены отдельно.</p>${rows(links)}
+          ${steps.some((s) => variantLink(s.e)) && !crossedReadings(steps) ? '<p>' + variantText + '</p>' : ''}`;
+      }).join('');
+  }
+  const header = '<h1>' + escapeHTML(sceneCaption()) + '</h1>' +
+    sceneNotes().map((note) => '<p>' + escapeHTML(note) + '</p>').join('');
+  if (view.cam.chapter) {
+    const lines = recordsFromDavid();
+    return [0, 1].map((part) => {
+      const lists = lines.map((line, i) => {
+        const half = Math.ceil(line.length / 2);
+        const first = half * part;
+        const chosen = Math.round(((view.cam.position ?? 1) / 42) * (line.length - 1));
+        const values = line.slice(first, first + half).map((o, j) => {
+          const label = (first + j + 1) + '. ' + escapeHTML(o.name);
+          return [first + j === chosen ? '<u>' + label + '</u>' : label,
+            '«' + escapeHTML(o.sourceForm) + '» · ' + o.ref];
+        });
+        return '<div><h2>' + (i ? 'Лука' : 'Матфей') + ' · ' + (first + 1) + '–' +
+          (first + values.length) + ' из ' + line.length + '</h2>' + rows(values) + '</div>';
+      });
+      return '<div class="paperGospel">' + header + '<div class="paperLists">' + lists.join('') + '</div></div>';
+    }).join('');
+  }
+  const ids = view.cam.women ? people.filter((p) => p.gender === 'f').map((p) => p.id) : explore.lives(view.cam.am);
+  return header + rows(ids.map((id) => [title(id), reference(id) + ' · ' + escapeHTML(reading(id))]));
+}
 addEventListener('beforeprint', () => {
   if (page && page.name !== 'book' && !dialog.open) {
     $('#paper').className = 'guidePrint ' + page.name;
@@ -2240,6 +2340,13 @@ addEventListener('beforeprint', () => {
   }
   if (view.kings && !allPrint && singlePrintSheet < 0 && !(dialog.open && modal === 'spread')) {
     $('#paper').innerHTML = royalPrint();
+    return;
+  }
+  const path = !page && pathReading();
+  if (!page && !allPrint && singlePrintSheet < 0 && !(dialog.open && modal === 'spread') &&
+      (path || (!view.id && (view.cam.chapter || view.cam.women || Number.isInteger(view.cam.am))))) {
+    $('#paper').className = 'selectionPrint';
+    $('#paper').innerHTML = printSelection(path);
     return;
   }
   const wholeBook =
@@ -2273,9 +2380,9 @@ addEventListener('beforeprint', () => {
   const { id, ring } = view;
   $('#paper').innerHTML =
     '<h1>' +
-    (id ? title(id) : ring ? 'Двенадцать сыновей Иакова' : 'От Адама до Христа') +
+    (id ? escapeHTML(sceneCaption()) : ring ? 'Двенадцать сыновей Иакова' : 'От Адама до Христа') +
     '</h1><div id="printgraph">' +
-    (id ? family(1020, 490, id) : ring ? fan(1020, 490) : overview(1020, 490)) +
+    (id ? family(1020, 490, id, view.cam.layer) : ring ? fan(1020, 490) : overview(1020, 490)) +
     '</div>' +
     '<p>' +
     (id
@@ -2290,6 +2397,8 @@ addEventListener('beforeprint', () => {
         '</p>' +
         index
           .get(id)
+          .filter((t) => !conflict(t.e) && (!view.cam.layer || t.e.kind === 'spouse' ||
+            t.e.to === id || otherParent(id, t) === view.cam.layer))
           .map(
             (t) =>
               '<p><b>' +
@@ -2299,7 +2408,7 @@ addEventListener('beforeprint', () => {
               '</b> — ' +
               status(t.e) +
               ' ' +
-              escapeHTML(t.e.evidence.refs.join(', ')) +
+              escapeHTML(t.e.evidence.refs.join(', ') || edgeRef(t.e)) +
               '</p>',
           )
           .join('') +
@@ -2380,7 +2489,8 @@ function exportCurrentSVG() {
   if (vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 180 && vb[3] > 120) {
     const [vx, vy, vw, vh] = vb;
     const sc = clamp(Math.min(vw / 1200, vh / 700), 0.72, 1.45);
-    const title =
+    const sheet = dialog.open && modal === 'spread' && sheets[Number(dialog.dataset.sheet)];
+    const title = sheet ? 'Лист ' + (Number(dialog.dataset.sheet) + 1) + ' · ' + sheet.name :
       'Родословие · ' +
       (view.atlasPath
         ? short(view.atlasPath[0]) + ' → ' + short(view.atlasPath[1])
@@ -2460,7 +2570,8 @@ function exportCurrentSVG() {
   const blob = new Blob([data], { type: 'image/svg+xml;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = (view.id || (view.atlas ? 'atlas' : 'rodosloviye')) + '.svg';
+  a.download = dialog.open && modal === 'spread' ? 'list-' + (Number(dialog.dataset.sheet) + 1) + '.svg'
+    : (view.id || (view.atlas ? 'atlas' : 'rodosloviye')) + '.svg';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -2471,27 +2582,105 @@ function exportCurrentPNG() {
   else paint();
   const reading = pathReading();
   if (reading) return exportTrailPNG(src, reading);
+  // Composite the current projection synchronously, before WebGL discards its buffer.
+  // Use the positions chosen by the collision solver, not a second label layout.
+  const rect = src.getBoundingClientRect();
+  const { width: w, height: h } = rect;
+  if (!w || !h) return;
+  const dark = theme === 'dark';
+  const ink = dark ? '#fff4da' : '#2c251d';
+  const gold = dark ? '#edc783' : '#875722';
+  const ground = dark ? '#10242c' : '#fff8e9';
   const out = document.createElement('canvas');
-  out.width = src.width;
-  out.height = src.height;
   const ctx = out.getContext('2d');
-  ctx.fillStyle = theme === 'dark' ? '#0b181f' : '#f8f2e5';
-  ctx.fillRect(0, 0, out.width, out.height);
-  ctx.drawImage(src, 0, 0);
-  const label =
-    'Родословие · ' +
-    (view.atlasPath
-      ? short(view.atlasPath[0]) + ' → ' + short(view.atlasPath[1])
-      : view.id
-        ? book[view.id].name.ru.split(' (')[0]
-        : view.cam.chapter
-          ? 'Матфей и Лука'
-          : 'От Адама до Христа');
-  const fs = Math.max(15, Math.round(out.height * 0.021));
-  ctx.font = '600 ' + fs + 'px Georgia, serif';
-  ctx.fillStyle = theme === 'dark' ? 'rgba(232,201,126,0.82)' : 'rgba(113,95,75,0.84)';
-  ctx.fillText(label, Math.round(fs * 1.1), out.height - Math.round(fs * 1.0));
-  savePNG(out, (view.id || 'rodosloviye') + '-3d.png');
+  const labels = [], missing = [];
+  for (const el of stage.querySelectorAll('.joint[data-person]')) {
+    const box = el.getBoundingClientRect();
+    const id = el.dataset.person;
+    if (!box.width || !box.height || getComputedStyle(el).visibility === 'hidden') {
+      if (view.id) missing.push(book[id].name.ru);
+      continue;
+    }
+    const x = box.left - rect.left, y = box.top - rect.top;
+    labels.push({ el, x, y, width: box.width, height: box.height, point: scene?.point(id) });
+  }
+  const notes = sceneNotes();
+  if (missing.length) notes.push('Вне подписей этого ракурса · ' + missing.join(', '));
+  const pad = w < 500 ? 14 : 26;
+  const fs = w < 500 ? 13 : 16;
+  const bodyFont = fs + 'px Georgia, serif';
+  ctx.font = bodyFont;
+  const lines = [];
+  for (const note of notes) {
+    let line = '';
+    for (const word of note.split(' ')) {
+      if (line && ctx.measureText(line + ' ' + word).width > w - pad * 2) {
+        lines.push(line);
+        line = '';
+      }
+      line += (line ? ' ' : '') + word;
+    }
+    if (line) lines.push(line);
+  }
+  const scale = Math.max(src.width / w, Math.min(2, 3600 / Math.max(w, h)));
+  const total = h + 4.4 * fs + lines.length * fs * 1.36;
+  out.width = Math.ceil(w * scale);
+  out.height = Math.ceil(total * scale);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, 0, w + 1, total + 1);
+  const sky = ctx.createRadialGradient(w / 2, h * 0.4, 0, w / 2, h * 0.4, Math.max(w, h) * 0.66);
+  sky.addColorStop(0, dark ? '#244653' : '#ffedcb');
+  sky.addColorStop(1, dark ? '#081821' : '#faf5ec');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(src, 0, 0, w, h);
+  for (const { x, y, width, height, point } of labels) {
+    if (!point) continue;
+    const px = point.x - rect.left, py = point.y - rect.top;
+    ctx.strokeStyle = ctx.fillStyle = gold;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(clamp(px, x, x + width), clamp(py, y, y + height));
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(px, py, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const { el, x, y, width, height } of labels) {
+    const chosen = el.classList.contains('chosen');
+    const waiting = el.classList.contains('unreviewed');
+    ctx.fillStyle = chosen ? '#195f55' : ground;
+    ctx.strokeStyle = chosen ? '#7ec8ae' : gold;
+    ctx.setLineDash(waiting ? [2, 3] : []);
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, Math.min(12, height * 0.44));
+    ctx.fill();
+    ctx.stroke();
+    for (const part of el.querySelectorAll('span, small')) {
+      const row = part.getBoundingClientRect();
+      if (!row.height) continue;
+      const style = getComputedStyle(part);
+      ctx.fillStyle = chosen ? '#fff9e4' : part.localName === 'small' ? gold : ink;
+      ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+      ctx.fillText(part.textContent, x + width / 2, row.y - rect.top + row.height / 2, Math.max(1, width - 6));
+    }
+  }
+  ctx.setLineDash([]);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = gold;
+  ctx.fillRect(pad, h + 5, w - pad * 2, 1);
+  ctx.font = '600 ' + fs * 1.46 + 'px Georgia, serif';
+  ctx.fillText(sceneCaption(), pad, h + fs * 2.1, w - pad * 2);
+  ctx.font = bodyFont;
+  ctx.fillStyle = ink;
+  lines.forEach((s, i) => ctx.fillText(s, pad, h + fs * (3.9 + 1.36 * i), w - pad * 2));
+  const suffix = view.id || (view.cam.chapter ? 'gospels' : view.cam.women ? 'women' :
+    Number.isInteger(view.cam.am) ? 'am-' + view.cam.am : 'rodosloviye');
+  savePNG(out, suffix + '-3d.png');
 }
 function savePNG(out, filename) {
   out.toBlob((blob) => {

@@ -237,8 +237,9 @@ function displayGuide(focus = false) {
   explore.disconnect();
   guide.innerHTML = page.name === 'book' ? cover() : page.name === 'explore' ? explore.render() : lesson();
   if (page.name === 'explore') explore.mount();
-  host.querySelector('[data-act=print]').title =
-    page.name === 'book' ? 'Печать всех 13 листов' : 'Печать главы';
+  const printControl = host.querySelector('[data-act=print]');
+  printControl.title = page.name === 'book' ? 'Печать всех ' + sheets.length + ' листов' : 'Печать главы';
+  printControl.setAttribute('aria-label', printControl.title);
   document.title = guide.querySelector('h1').innerText.replace(/\s+/g, ' ') + ' · Родословие';
   const box = guide.querySelector('.orbit');
   if (box) orbit = orbitMount(box, page.name, page);
@@ -468,7 +469,7 @@ function sourceStudy(id) {
     (sons.includes(id) ? 'sons' : id.startsWith('king:') && judahLine.includes(id.slice(5)) ? 'gap' : null);
   if (!key && !link) return '';
   const related = {
-    jesus: ['MAT.1.16'], arphaxad: ['GEN.10.24'], cainan_2: ['GEN.10.24'],
+    jesus: ['MAT.1.16'], arphaxad: ['GEN.10.24'], cainan_2: ['GEN.10.24', 'LUK.3.35'], shelah: ['GEN.10.24', 'LUK.3.35', 'LUK.3.36'],
     shem: ['GEN.10.22'], aaron: ['EXO.6.20', 'EXO.6.23'], kohath: ['EXO.6.18'], amram: ['EXO.6.20'],
   };
   const words = [...new Set([...(related[id] || []), key])].filter((k) => sources.passages[k]).map((k) => {
