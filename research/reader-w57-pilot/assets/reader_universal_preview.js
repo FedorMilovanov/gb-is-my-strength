@@ -13,6 +13,13 @@
  const article=c.articleRoot(document);
  const main=article?.matches('main')?article:article?.closest('main');
  if(!article||!main)return;
+ const nativeSeriesRail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
+ const articleRail=document.querySelector('aside.hrail');
+ // Never fabricate a fallback toolbar when served stale or incomplete markup.
+ const frame=nativeSeriesRail||articleRail;
+ if(!frame?.querySelector('[data-reader-rail-bar="navigation"] [data-reader-rail-toggle]')||
+    !frame.querySelector('[data-reader-rail-bar="actions"] [data-reader-rail-settings]')||
+    (!nativeSeriesRail&&!document.getElementById('gbFloatingControls')))return;
  if(article.matches('article'))article.setAttribute('data-reader-projection','');
  main.classList.add('np-u-reader-main');
  // W40 opt-in A/B visual mode, real Product controls unchanged.
@@ -34,19 +41,14 @@
  const pageTitle=h1?.textContent?.replace(/\s+/g,' ').trim()||document.title;
  const draftTitle=model.kind==='reference'?'Разделы справочника':model.kind==='article'?'Оглавление статьи':'Оглавление главы';
  const outlineEntries=sections.map((s,i)=>({s,i,sub:s.items.filter(t=>t.id!==s.id)}));
- const navCards=outlineEntries.map(({s,i,sub})=>
-  '<div class="np-u-group" data-np-u-group="'+i+'"><div class="np-u-major"><span class="np-u-numeral">'+escape(s.numeral)+'</span><a href="#'+escape(s.id)+'" class="np-u-major-link" data-np-u-goto="'+escape(s.id)+'">'+escape(sectionLabel(s))+'</a></div>'+
-  (sub.length?'<details class="np-u-sub"'+(sections.length<=3?' open':'')+'><summary>'+sub.length+' '+plural(sub.length,'подпункт','подпункта','подпунктов')+' <span aria-hidden="true">⌄</span></summary><div class="np-u-children">'+sub.map(t=>'<a href="#'+escape(t.id)+'" data-np-u-goto="'+escape(t.id)+'" class="np-u-child np-u-h'+t.level+'">'+escape(t.label)+'</a>').join('')+'</div></details>':'')+'</div>').join('');
- const spine=compact.map(s=>'<button type="button" class="np-u-spine-item" data-np-u-goto="'+escape(s.id)+'" title="'+escape(sectionLabel(s))+'" aria-label="Раздел '+escape(s.numeral)+': '+escape(sectionLabel(s))+'">'+escape(s.numeral)+'</button>').join('');
- const appx=model.appendices?.length?'<details class="np-u-appendices"><summary>Дополнительные материалы</summary><div>'+model.appendices.map(t=>'<a data-np-u-goto="'+escape(t.id)+'" href="#'+escape(t.id)+'">'+escape(t.label)+'</a>').join('')+'</div></details>':'';
+ const spine=nativeSeriesRail?'':compact.map(s=>'<button type="button" class="np-u-spine-item" data-np-u-goto="'+escape(s.id)+'" title="'+escape(sectionLabel(s))+'" aria-label="Раздел '+escape(s.numeral)+': '+escape(sectionLabel(s))+'">'+escape(s.numeral)+'</button>').join('');
  root.innerHTML=
+ (nativeSeriesRail?'<div id="npUOutline" hidden></div>':
  '<aside id="npUOutline" aria-label="'+escape(draftTitle)+'" class="np-u-left">'+
-  '<header class="np-u-left-head"><span class="np-u-monogram">GB</span><div class="np-u-left-title"><span class="np-u-eyebrow">'+escape(types[model.kind]||'МАТЕРИАЛ')+'</span><strong>'+escape(draftTitle)+'</strong></div><button type="button" id="npUFold" class="np-u-fold" aria-label="Свернуть оглавление" aria-expanded="true" title="Свернуть оглавление">'+
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2.2"/><path d="M9.4 4.6v14.8m6.1-10.5-3.1 3.1 3.1 3.1"/></svg></button></header>'+
   '<div class="np-u-left-full"><div class="np-u-paper-title">'+escape(pageTitle)+'</div><div class="np-u-rail-stat">'+model.counts.headings+' заголовков · '+sections.length+' узлов</div>'+
-    '<nav class="np-u-nav" aria-label="'+escape(draftTitle)+'">'+navCards+appx+'</nav></div>'+
+    '<nav class="np-u-nav" aria-label="'+escape(draftTitle)+'"></nav></div>'+
   '<div class="np-u-rail-spine"><div class="np-u-spine-line" aria-hidden="true"></div>'+spine+'</div>'+
-  '<footer class="np-u-left-foot"><span>Навигация Reader</span><span class="np-u-foot-mark">I — '+escape(compact.at(-1)?.numeral||'I')+'</span></footer></aside>'+
+  '</aside>')+
  '<aside id="npUResearch" aria-label="Аналитика" class="np-u-right"><header class="np-u-right-head"><div><span class="np-u-eyebrow">АНАЛИТИКА · '+escape(types[model.kind]||'МАТЕРИАЛ')+'</span><strong>Исследовательский контекст</strong></div><button type="button" id="npUCloseRight" aria-label="Свернуть Аналитика" title="Свернуть Аналитика"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2.2"/><path d="M15 4.6v14.8m-3.3-10.5 3.1 3.1-3.1 3.1"/></svg></button></header>'+
  '<div class="np-u-right-scroll"><div id="npUSectionHost"></div><div id="npUOtherHost"></div>'+
   '<div class="np-u-source-note">Фрагменты и ссылки — из текста этой статьи.</div></div></aside>'+
@@ -56,15 +58,12 @@
  // ARGON UPDATE: actual source-based visual structure, no new article content.
  const argonSvg=(id)=>{
   const paths={
-   'panel-left-close':'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m7-12-3 3 3 3"/>',
-   'panel-left-open':'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m4-9 3 3-3 3"/>',
    'panel-right-close':'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18m-7-12 3 3-3 3"/>',
    'panel-right-open':'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18m-4-9-3 3 3 3"/>',
    'list':'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
    'book-open':'<path d="M12 7v14M3 18V5c3-1 6-1 9 1v14c-3-2-6-2-9-1zM21 18V5c-3-1-6-1-9 1v14c3-2 6-2 9-1z"/>',
    'chevron-down':'<path d="m6 9 6 6 6-6"/>',
    'chevron-right':'<path d="m9 18 6-6-6-6"/>',
-   'bookplate':'<path d="M12 3v18M7.5 7.5h9M5 19.5c2.2-1.1 4.5-1.1 7 0 2.5-1.1 4.8-1.1 7 0V5.5c-2.2-1.1-4.5-1.1-7 0-2.5-1.1-4.8-1.1-7 0v14z"/>',
    'play':'<path d="m8 5 11 7-11 7V5z"/>',
    'pause':'<path d="M8 5v14M16 5v14"/>',
    'notebook-pen':'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18m3-10 5-5 2 2-5 5-3 1 1-3Z"/>',
@@ -75,15 +74,14 @@
  };
  root.classList.add('np-u-argon');
  document.body.classList.add('np-u-argon-shell');
- root.querySelector('.np-u-left-head').innerHTML=
-  '<span class="np-u-argon-bookmark">'+argonSvg('bookplate')+'</span>'+
-  '<div class="np-u-left-title"><strong class="np-u-argon-wordmark">Господь Бог<span>Сила моя</span></strong><span class="np-u-argon-library">Богословская библиотека</span></div>'+
-  '<button type="button" id="npUFold" class="np-u-fold" aria-label="Свернуть оглавление" aria-expanded="true" title="Свернуть оглавление">'+argonSvg('panel-left-close')+'</button>';
- root.querySelector('.np-u-paper-title').textContent='Оглавление';
- root.querySelector('.np-u-rail-stat').textContent=sections.length+' '+plural(sections.length,'глава','главы','глав')+' · '+model.counts.headings+' §';
+ const tocBody=root.querySelector('.np-u-left-full');
+ const toc=root.querySelector('.np-u-nav');
+ let tocPeek;
+ if(toc){
+ root.querySelector('.np-u-paper-title').textContent=draftTitle;
+ root.querySelector('.np-u-rail-stat').textContent=sections.length+' '+plural(sections.length,'раздел','раздела','разделов')+' · '+model.counts.headings+' §';
  // The ORIGINAL ARGON BookTOC has independent nested chapter toggles. Add
  // a lightweight top-level TOC disclosure, distinct from closing the rail.
- const tocBody=root.querySelector('.np-u-left-full');
  const tocHead=document.createElement('div');
  tocHead.className='np-u-toc-head';
  const tocText=document.createElement('div');tocText.className='np-u-toc-label';
@@ -96,7 +94,7 @@
  tocToggle.setAttribute('aria-controls','npUChapterList');
  tocToggle.innerHTML=argonSvg('chevron-down');
  tocHead.append(tocText,tocToggle);tocBody.prepend(tocHead);
- const tocPeek=document.createElement('div');
+ tocPeek=document.createElement('div');
  tocPeek.className='np-u-toc-peek';
  tocPeek.innerHTML='<span class="np-u-peek-eyebrow">СЕЙЧАС ЧИТАЕТЕ</span>'+
    '<a href="#" class="np-u-peek-current" data-np-u-toc-peek data-np-u-goto=""></a>'+
@@ -111,7 +109,6 @@
    tocToggle.setAttribute('aria-label',closed?'Развернуть разделы оглавления':'Свернуть разделы оглавления');
  });
 
- const toc=root.querySelector('.np-u-nav');
  toc.innerHTML=outlineEntries.map(({s,i,sub})=>
   '<div class="np-u-group" data-np-u-group="'+i+'"><div class="np-u-major">'+
    '<a href="#'+escape(s.id)+'" class="np-u-major-link" data-np-u-goto="'+escape(s.id)+'">'+
@@ -120,6 +117,7 @@
    (sub.length?'<details class="np-u-sub"'+(i===0?' open':'')+'><summary aria-label="Раскрыть подпункты '+escape(s.numeral)+'" title="Подразделы">'+argonSvg('chevron-right')+'</summary>'+
       '<div class="np-u-children">'+sub.map(t=>'<a href="#'+escape(t.id)+'" data-np-u-goto="'+escape(t.id)+'" class="np-u-child np-u-h'+t.level+'">'+escape(t.label)+'</a>').join('')+'</div></details>':'')+
   '</div>').join('');
+ }
  root.querySelector('.np-u-right-head').innerHTML=
   '<div class="np-u-argon-right-heading"><strong>Аналитика</strong><span>Работа с текстом</span></div>'+
   '<div class="np-u-right-actions" role="group" aria-label="Инструменты панели">'+
@@ -199,7 +197,6 @@
  const rightMobile=root.querySelector('#npUOpenResearch');
  tocMobile.innerHTML=argonSvg('list')+'<span>Оглавление</span>';
  rightMobile.innerHTML=argonSvg('book-open')+'<span>Аналитика</span>';
- root.querySelector('.np-u-left-foot > span:first-child').textContent='Чтение';
 
  // Left controls are views of the site-wide canonical preferences only.
  // W57's one-time legacy migration remains in reader_w57.js.
@@ -239,21 +236,16 @@
   '<button type="button" data-np-u-type-motion="reduced">Спокойная</button></div></div>'+
   '<div class="np-u-type-group np-u-type-options">'+
   '<button type="button" data-np-u-type-reset><svg class="np-w57-reset-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.65 6.36 M3 5v7h7"/></svg>Сбросить настройки</button></div>';
- const fullFontButton=document.createElement('button');
- fullFontButton.type='button';fullFontButton.className='np-u-type-open';
- fullFontButton.textContent='Аа · Настройки';fullFontButton.setAttribute('aria-label','Настройки чтения');
- const compactFontButton=document.createElement('button');
- compactFontButton.type='button';compactFontButton.className='np-u-type-compact';
- compactFontButton.textContent='Аа';compactFontButton.setAttribute('aria-label','Настройки чтения');
- // Only the opt-in preview replaces the native settings action. Keep its
- // presentation and position, not its listener/ARIA binding to the old sheet.
- const nativeSettings=[...document.querySelectorAll('[data-gill-settings-open]')].map(original=>{
+ // The same server-rendered settings button opens the desktop typography panel
+ // in every reading family. Retire only its binding to the native mobile sheet.
+ const fontToggles=[...document.querySelectorAll('[data-gill-settings-open],[data-reader-rail-settings]')].map(original=>{
   const trigger=original.cloneNode(true);
   trigger.removeAttribute('data-gill-settings-open');
+  trigger.removeAttribute('aria-haspopup');
+  if(trigger.hasAttribute('data-reader-rail-settings'))trigger.id='railSettingsBtn';
   original.replaceWith(trigger);
   return trigger;
  });
- const fontToggles=[fullFontButton,compactFontButton,...nativeSettings];
  let fontOpener=null;
  const restoreFontFocus=()=>fontOpener?.focus({preventScroll:true});
  for(const b of fontToggles){
@@ -265,8 +257,6 @@
    if(fontPanel.hidden)restoreFontFocus();
   },true);
  }
- root.querySelector('.np-u-left-foot').prepend(fullFontButton);
- root.querySelector('.np-u-rail-spine').append(compactFontButton);
  // The mobile TOC has aria-modal=true. Reparent the SAME popup into it;
  // on desktop keep it outside the clipped left rail.
  const fontScrim=document.createElement('div');
@@ -369,41 +359,53 @@
  });
  // Canonical bootstrap and W57 subscription set the initial presentation.
 
- // Optional native Product adapter for older hrail/FloatingControls pages.
- // Move the original controls, not copies. Core event owners and TTS state remain
- // unchanged; suppress duplicated visual navigation ONLY after all controls dock.
- function collectReaderUtilityActions(host){
-  return ['#hMobileMenuBtn','[data-action="print"]','[data-action="share"]']
-   .map(selector=>host.querySelector(':scope > '+selector)).filter(Boolean);
+ // Use the Reader frame in both projections. Only the middle changes:
+ // authored article groups or the series/book navigation with its progress.
+ function alignReaderActions(footer){
+  const settings=footer?.querySelector('[data-reader-rail-settings]');
+  if(settings)footer.prepend(settings);
  }
- function dockLegacyChrome(){
+ function dockArticleFrame(){
   if(document.body.classList.contains('np-u-legacy-chrome-docked'))return true;
-  const legacy=document.querySelector('aside.hrail');
+  const legacy=articleRail;
   const floater=document.getElementById('gbFloatingControls');
-  const bottom=legacy?.querySelector('.hrail-bottom');
-  if(!legacy||!floater||!bottom)return false;
+  const top=legacy?.querySelector('[data-reader-rail-bar="navigation"]');
+  const bottom=legacy?.querySelector('[data-reader-rail-bar="actions"]');
+  if(!legacy||!floater||!top||!bottom)return false;
   const left=root.querySelector('#npUOutline');
-  const header=left?.querySelector('.np-u-left-head');
-  const foot=left?.querySelector('.np-u-left-foot');
-  if(!header||!foot)return false;
   const shelf=document.createElement('section');
   shelf.id='npUNativeTools';
   shelf.className='np-u-native-tools';
   shelf.setAttribute('aria-label','Инструменты чтения');
   shelf.innerHTML='<div class="np-u-native-tools-title">ИНСТРУМЕНТЫ ЧТЕНИЯ</div><div class="np-u-native-toolrows"></div>';
   const actions=shelf.querySelector('.np-u-native-toolrows');
-  left.insertBefore(shelf,foot);
-  actions.append(floater,bottom);
-  // The native tools shelf is hidden by ARGON product mode. Keep the actual
-  // menu/share/export owners in the permanent left utility row instead.
-  const utilityActions=collectReaderUtilityActions(bottom);
-  if(utilityActions.length){
-    const utility=document.createElement('div');
-    utility.className='np-u-legacy-utility-actions';
-    utility.setAttribute('role','group');utility.setAttribute('aria-label','Меню сайта и действия с чтением');
-    left.insertBefore(utility,foot);
-    utility.append(...utilityActions);
-  }
+  left.append(shelf);
+  actions.append(floater);
+  // Preserve native Back, Home, menu, PDF and Share, including their listeners.
+  // Discard the native-only fold binding before moving into the integrated frame.
+  const nativeFold=top.querySelector('[data-reader-rail-toggle]');
+  const frameFold=nativeFold.cloneNode(true);
+  frameFold.id='npUFold';
+  frameFold.className='reader-rail-fold-toggle';
+  frameFold.hidden=false;
+  frameFold.setAttribute('aria-controls','npUArticleContents');
+  nativeFold.replaceWith(frameFold);
+  const contents=left.querySelector('.np-u-left-full');
+  contents.id='npUArticleContents';
+  contents.setAttribute('data-reader-fold-content','');
+  left.dataset.readerIntegratedRail='article';
+  left.dataset.readerPalette=legacy.dataset.readerPalette;
+  const identity=document.createElement('div');
+  identity.className='reader-document';
+  const position=document.createElement('span');
+  position.id='npUReadingPosition';
+  const title=document.createElement('strong');
+  title.textContent=pageTitle;
+  identity.append(position,title);
+  contents.prepend(identity);
+  left.prepend(top);
+  alignReaderActions(bottom);
+  left.append(bottom);
   // ARGON LEFTNAV: the REAL Product Play, its rate buttons, a compact
   // audio caption and an inline speed chooser. All Product handlers persist.
   const playWrap=floater.querySelector('.gb-ember-playwrap');
@@ -489,13 +491,6 @@
       if(toc)left.insertBefore(researchActions,toc);
     }
   }
-  const back=legacy.querySelector('.hrail-back');
-  if(back){
-    // Argon has exactly ONE folding button in its header. Keep native Back
-    // functional, but put it in the existing Product utility row.
-    back.classList.add('np-u-native-back');
-    bottom.append(back);
-  }
   legacy.inert=true;
   legacy.setAttribute('aria-hidden','true');
   legacy.dataset.npPilotDocked='true';
@@ -510,7 +505,6 @@
   // when a previously folded rail is restored on navigation. Find both
   // direct and nested ownership: this must work on EVERY series chapter.
   const nativeSeriesRoot=document.querySelector('.gbs2-world .gbs-theme-corner[data-fc-root]');
- const nativeSeriesRail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
  // A curated series outline may skip a preface or combine several headings.
  // Keep every source section for navigation, search and notes. Only display
  // generated numbers beside the native outline if its anchors agree in order.
@@ -520,13 +514,7 @@
  const contextNumber=s=>curatedOutline&&sectionLabel(s)===s.title?'':s.numeral;
  const numberMarkup=n=>n?'<span>'+escape(n)+'.</span> ':'';
  const nativeSeriesFooter=nativeSeriesRail?.querySelector('.gbs-rail-foot');
-  const nativeSeriesUtilityActions=nativeSeriesFooter?collectReaderUtilityActions(nativeSeriesFooter):[];
-  function syncNativeSeriesUtilityActions(){
-   // Owner-approved W57 composition: keep original action nodes in the native
-   // series rail footer at every desktop width; never create a second outline slot.
-   if(nativeSeriesFooter&&nativeSeriesUtilityActions.length)
-    nativeSeriesFooter.append(...nativeSeriesUtilityActions);
-  }
+ alignReaderActions(nativeSeriesFooter);
   const nativeLegacyRoot=document.getElementById('gbFloatingControls');
  const nativeLegacyHome=nativeLegacyRoot?.parentElement;
  function dockSeriesChrome(){
@@ -570,7 +558,7 @@
     shelf.setAttribute('data-fc-controls',nativeAudioScope.getAttribute('data-fc-controls'));
    }
    const wrap=document.createElement('div');wrap.className='np-u-native-toolrows';
-   shelf.append(wrap);left.insertBefore(shelf,left.querySelector('.np-u-left-foot'));
+   shelf.append(wrap);left.append(shelf);
    wrap.append(audio);
    // Product's Stop command was delegated to the original .gbs-theme-corner.
    // Moving the authentic playwrap preserves direct Play/rate handlers, but
@@ -741,7 +729,7 @@
    restoreFocus();
    return true;
   }
-  const host=isMobile()?$('.np-u-mobilebar-title',root):$('.np-u-left-foot',root);
+  const host=isMobile()?$('.np-u-mobilebar-title',root):$('[data-reader-rail-bar="actions"]',root);
   if(!host)return false;
   if(fab.parentElement!==host)host.prepend(fab);
   fab.classList.remove('gb-hl-fab--docked','hrail-bottom-btn','hmbar-btn','gb-icon','bar-icon-btn');
@@ -934,9 +922,9 @@
   shelf.dataset.npW15Audio='1';
  }
 
- dockLegacyChrome();
- dockSeriesChrome();
- syncNativeSeriesUtilityActions();
+ if(nativeSeriesRail)dockSeriesChrome();
+ else dockArticleFrame();
+
  mountNativeCompactRomans();
  mountWave15Audio();
  syncNativeSeriesControlMode();
@@ -979,10 +967,11 @@
   }).observe(nativeLegacyHome,{childList:true});
  }
  const left=$('#npUOutline',root),right=$('#npUResearch',root),sectionHost=$('#npUSectionHost',root);
- const backdrop=$('#npUBackdrop',root), fold=$('#npUFold',root);
+ const backdrop=$('#npUBackdrop',root), fold=(nativeSeriesRail||root).querySelector('[data-reader-rail-toggle]');
  // Reuse the original Product series rail when its native desktop layout exists.
  // Its real progress, chapter links and persisted selection stay owned by Product.
  const seriesRail=nativeSeriesRail;
+ if(left.dataset.readerIntegratedRail==='article')document.dispatchEvent(new Event('gb:reader-frame-mounted'));
  // One native series rail at every W57 desktop width. The progress ring,
  // chapter links and footer stay with their original handlers across resize.
  if(seriesRail){
@@ -996,8 +985,7 @@
    if(useNativeSeriesRail()){
      if(shelf.parentElement!==right)right.append(shelf);
    }else{
-     const foot=left.querySelector('.np-u-left-foot');
-     if(foot&&shelf.parentElement!==left)left.insertBefore(shelf,foot);
+     if(shelf.parentElement!==left)left.append(shelf);
    }
  }
  function positionProductGlobalActions(){
@@ -1848,7 +1836,6 @@
    syncModuleFocus();
    const scriptureModule=sectionHost.querySelector('.np-u-research-module[data-np-u-module="scripture"]');
    if(scriptureModule!==keptScripture&&scriptureModule&&!pinnedMarkup.has('scripture'))renderScriptureAt(scriptureModule,0);
-
  }
  function supplemental(){
   let html='';
@@ -1860,16 +1847,19 @@
    syncModuleFocus();
   }
  // The outline follows the text even when the study pane is pinned.
- const outlineGroups=$$('.np-u-group',toc);
+ const outlineGroups=toc?$$('.np-u-group',toc):[];
  let outlineIndex=-1,outlineTarget='';
  const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
  function syncOutline(i,id,refresh=false){
+  if(nativeSeriesRail){outlineIndex=i;outlineTarget=id;return;}
   const group=outlineGroups[i];
   if(!group||(!refresh&&outlineIndex===i&&outlineTarget===id))return;
   const changed=outlineIndex!==i;
   outlineTarget=id;
   if(changed){
    outlineIndex=i;
+   const position=root.querySelector('#npUReadingPosition');
+   if(position)position.textContent='Раздел '+(i+1)+' из '+sections.length;
    const section=sections[i],ordinal=contextNumber(section);
    const peek=tocPeek.querySelector('[data-np-u-toc-peek]');
    peek.textContent=(ordinal?ordinal+'. ':'')+sectionLabel(section);
@@ -1895,7 +1885,7 @@
   const delta=row.top<box.top+8?row.top-box.top-8:Math.max(0,row.bottom-box.bottom+8);
   if(delta)tocBody.scrollBy({top:delta,behavior:reducedMotion.matches?'instant':'smooth'});
  }
- toc.addEventListener('toggle',event=>{
+ toc?.addEventListener('toggle',event=>{
   if(!event.target.matches('.np-u-group.is-current > .np-u-sub'))return;
   syncOutline(outlineIndex,outlineTarget,true);
  },true);
@@ -1992,7 +1982,7 @@
   document.body.classList.toggle('np-u-inline-header-actions',
    !mobile&&!rightHidden&&!!((nativeSeriesRoot||nativeLegacyRoot)?.dataset.npUNativeFloating==='1'));
   for(const [el,visible] of [
-    [left,!mobile||leftOpen],
+    [left,!nativeSeriesRail&&(!mobile||leftOpen)],
     [right,mobile?rightOpen:!rightHidden]
   ]){
     el.inert=!visible;
@@ -2033,19 +2023,6 @@
   $('#npUOpenResearch',root).setAttribute('aria-expanded',String(side==='right'));
   syncInteractivity();
   if(side==='left')fold?.focus({preventScroll:true});else $('#npUCloseRight',root)?.focus({preventScroll:true});
- }
- function toggleLeft(){
-  if(isMobile()){
-    if(root.classList.contains('np-u-show-left'))closeMobile();
-    else openMobile('left');
-    return;
-  }
-  document.body.classList.toggle('np-u-compact');
-  const expanded=!document.body.classList.contains('np-u-compact');
-  fold.setAttribute('aria-expanded',String(expanded));
-  fold.innerHTML=argonSvg(expanded?'panel-left-close':'panel-left-open');
-  fold.title=expanded?'Свернуть оглавление':'Развернуть оглавление';
-  fold.setAttribute('aria-label',fold.title);
  }
  root.addEventListener('click',event=>{
   const target=event.target.closest('button,a');
@@ -2288,7 +2265,6 @@
   tabs[index]?.focus({preventScroll:true});
   tabs[index]?.click();
  },true);
- $('#npUFold',root).addEventListener('click',toggleLeft);
  const setRightOpen=(isOpen)=>{
   manualRightChoice=true;
   root.classList.toggle('np-u-hide-right',!isOpen);
@@ -2354,7 +2330,7 @@
   syncFontDialog(false);
   if(!isMobile()&&hadMobilePanel)closeMobile(false);
   syncNativeSeriesControlMode();syncNativeLegacyControlMode();
-  syncNativeSeriesUtilityActions();
+
   positionProductGlobalActions();positionSeriesAudio();applyIntermediateWidth();syncInteractivity();
   requestAnimationFrame(dockNativeLibrary);
   // Only repair displaced focus. Never take it from an unrelated active dialog.

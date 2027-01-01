@@ -564,12 +564,11 @@ html[data-reader-theme="dark"] body.np-u-preview.np-u-argon-shell.np-w57-ready{
 @media screen and (min-width:1121px) {
  body.np-u-preview.np-w57-ready.np-u-native-product-actions >
  :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float) {
-  --rate-tip:#405c73;
-  --rate-paper:#fdfbf9;
-  --rate-text:#342e28;
-  --rate-edge:#ddd5cb;
-  --rate-hover:#eee7dd;
-  --rate-active:#853744;
+  --rate-tip:var(--reader-edition-ink,var(--rail-surface,#255677));
+  --rate-paper:var(--reader-player-paper,var(--np-u-w40-canvas,#fdfcf9));
+  --rate-text:#283139;--rate-on:#fff;
+  --rate-edge:color-mix(in srgb,var(--rate-tip) 24%,var(--rate-paper));
+  --rate-hover:color-mix(in srgb,var(--rate-tip) 9%,var(--rate-paper));
 
   /* Pin the centre of the text to the ring, independent of digit count.
      The outer grid can be 36 or 40px wide, the inner Play stays 32px. */
@@ -581,7 +580,7 @@ html[data-reader-theme="dark"] body.np-u-preview.np-u-argon-shell.np-w57-ready{
    padding:0 4px!important;white-space:nowrap;pointer-events:none!important;
    font:700 10px/15px "Source Sans 3",system-ui,sans-serif!important;
    font-variant-numeric:lining-nums tabular-nums!important;
-   background:var(--rate-tip)!important;color:white!important;
+   background:var(--rate-tip)!important;color:var(--rate-on)!important;
    border:none!important;border-radius:10px!important;box-shadow:none!important;
   }
 
@@ -617,7 +616,7 @@ html[data-reader-theme="dark"] body.np-u-preview.np-u-argon-shell.np-w57-ready{
   }
   & .gb-ember-expand [data-speed]:hover {background:var(--rate-hover)!important}
   & .gb-ember-expand [data-speed][aria-checked=true] {
-   background:var(--rate-active)!important;color:#fffaf6!important;
+   background:var(--rate-tip)!important;color:var(--rate-on)!important;
   }
   & .gb-ember-expand [data-speed]:focus-visible {
    outline:2px solid currentColor!important;outline-offset:-3px;
@@ -625,9 +624,13 @@ html[data-reader-theme="dark"] body.np-u-preview.np-u-argon-shell.np-w57-ready{
  }
  html:is(.dark,[data-reader-theme=dark]) body.np-u-preview.np-w57-ready.np-u-native-product-actions >
  :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float) {
-  --rate-tip:#863c49;--rate-paper:var(--np-u-white,#262320);
-  --rate-text:#efe5d5;--rate-edge:var(--np-u-rule,#504941);
-  --rate-hover:#413934;--rate-active:#893c49;
+  --rate-tip:var(--reader-edition-light,var(--rail-action,#a2d9fa));
+  --rate-paper:var(--reader-player-night,#1b232b);
+  --rate-text:#edf2f6;--rate-on:#161a21;
+ }
+ html[data-reader-theme=sepia] body.np-u-preview.np-w57-ready.np-u-native-product-actions >
+ :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float) {
+  --rate-tip:#724622;--rate-paper:#fbf1df;--rate-text:#362812;--rate-on:#fff;
  }
  /* Preserve the two existing anchors. Cover only the narrow pointer gap
     between the ring and the open menu, including slow diagonal movements. */
@@ -779,12 +782,12 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
 /* Fine Orbit: keep the existing hit area, glyph, rate controls and native --p. */
 @media screen and (forced-colors:none) {
  body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember {
-  --orbit-track:#748da3;
-  --orbit-ink:#365775;
+  --orbit-ink:var(--rate-tip,#365775);
+  --orbit-track:color-mix(in srgb,var(--orbit-ink) 70%,var(--rate-paper,#fff));
  }
  html:is(.dark,[data-reader-theme=dark]) body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember {
-  --orbit-track:#91abc2;
-  --orbit-ink:#d3e6f5;
+  --orbit-ink:var(--rate-tip,#d3e6f5);
+  --orbit-track:color-mix(in srgb,var(--orbit-ink) 70%,var(--rate-paper,#161a21));
  }
  body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember .gb-ember__ring-track,
  body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember .gb-ember__ring-progress {
@@ -1005,11 +1008,6 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
    --np-w57-settings-selected:var(--np-u-red-soft);
    --np-w57-settings-panel:var(--np-u-paper);
    --np-w57-settings-card:var(--np-u-white);
-  }
-  & > :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float) {
-   --rate-tip:var(--np-w57-edition-ink);--rate-paper:var(--np-u-white);
-   --rate-text:var(--np-u-ink);--rate-edge:var(--np-u-rule);
-   --rate-hover:var(--np-u-red-soft);--rate-active:var(--np-w57-edition-ink);
   }
   /* Keep the outline on the reading canvas. Scope its colours to the
      two existing left rails so the study panel and player keep their palette. */

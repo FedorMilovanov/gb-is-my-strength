@@ -24,8 +24,66 @@
     transition:width .52s cubic-bezier(.32,.72,0,1),padding .52s cubic-bezier(.32,.72,0,1);
     z-index:var(--z-sticky,1000);
   }
+  /* Reading controls have a single geometry. Colour belongs to the
+     publication, using its canonical series key even on deep links. */
+  body[data-gbs2-series] {
+    --rail-surface:#243038;
+    --rail-bottom:#151d24;
+    --rail-action:#c1d7de;
+  }
+  body[data-gbs2-series="dzhon-gill"] {
+    --rail-surface:#1f1c18;
+    --rail-bottom:#16130f;
+    --rail-action:#c4a882;
+    --reader-edition-ink:#77532f;
+    --reader-edition-light:#edd3a9;
+    --reader-player-paper:#fbf4e6;
+    --reader-player-night:#28221c;
+  }
+  body[data-gbs2-series="hard-texts"] {
+    --rail-surface:#402331;
+    --rail-bottom:#231721;
+    --rail-action:#f4c9cf;
+  }
+  body[data-gbs2-series="russian-baptism"] {
+    --rail-surface:#182f4b;
+    --rail-bottom:#101d31;
+    --rail-action:#bddcf5;
+  }
+  body[data-gbs2-series="pastor-series"] {
+    --rail-surface:#17372e;
+    --rail-bottom:#0e231f;
+    --rail-action:#bde5ca;
+  }
+  body[data-gbs2-series="genesis-6"] {
+    --rail-surface:#292a45;
+    --rail-bottom:#19192e;
+    --rail-action:#d2d4ff;
+  }
+  body[data-gbs2-series="teen-double-life"] {
+    --rail-surface:#13393e;
+    --rail-bottom:#0e2429;
+    --rail-action:#b2e2e8;
+  }
+  body[data-gbs2-series="apostasy-series"] {
+    --rail-surface:#333746;
+    --rail-bottom:#1b1d29;
+    --rail-action:#d5dcf4;
+  }
+  body[data-gbs2-series] .gbs2-world[data-gill-v16] > .gbs-rail[data-reader-integrated-rail] {
+    --gbs2-accent2:var(--rail-action);
+    border-right-color:color-mix(in srgb,var(--rail-action) 22%,transparent);
+  }
+  body[data-gbs2-series] .gbs2-world [data-reader-integrated-rail="series"]
+    :is([data-reader-rail-bar] > button,.gbs-rail-home,.reader-rail-more-trigger,.gbs-rail-card__chevron) {
+    color:var(--rail-action);
+  }
+  body[data-gbs2-series] .gbs2-world [data-reader-rail-bar] > :is(button,a):focus-visible {
+    outline:2px solid currentColor;
+    outline-offset:-3px;
+  }
   .gbs2-world[data-gill-v16] > .gbs-rail[data-reader-integrated-rail]{
-    background:linear-gradient(180deg,#1f1c18,#16130f);
+    background:linear-gradient(180deg,var(--rail-surface,#243038),var(--rail-bottom,#151d24));
     overflow:visible;
   }
   body.gbs-world .gbs2-world > .gbs2-rail[data-reader-integrated-rail]{

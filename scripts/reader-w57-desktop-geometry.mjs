@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { chromium, webkit } from 'playwright';
 
+const sharedControlShapes = new Map();
 const dist = resolve(process.argv[2] || 'dist');
 const engine = process.argv.includes('--webkit') ? webkit : chromium;
 const site = 'https://gospod-bog.ru';
@@ -45,6 +46,7 @@ try {
     const deny = page.getByRole('button', {name:'Отклонить',exact:true}).first();
     if (await deny.isVisible()) await deny.click();
     if(route===lateRail)await checkLateRail(page);
+    else await sharedFrame(page,engine,route);
     if(editionPages.has(slug)){
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
       const info=await page.locator('[data-reader-integrated-rail=series]').evaluate(rail=>({
@@ -437,4 +439,59 @@ async function checkOutlineNavigation(page,slug){
     assert.equal(await page.locator('.np-u-reading-context').first().getAttribute('data-np-u-goto'),'sec-definitions');
   }
   console.log('NAVIGATION PASS',engine.name(),slug);
+}
+
+async function sharedFrame(page, engine, route) {
+  const snapshot = await page.evaluate(() => {
+    const rail = document.querySelector('[data-reader-integrated-rail="article"],[data-reader-integrated-rail="series"]');
+    const nodes = [...rail.querySelectorAll('[data-reader-rail-bar] > :is(button,a)')].filter(el => el.offsetWidth);
+    const count = selector => rail.querySelectorAll(selector).length;
+    const signatures = nodes.map(el => [...el.querySelectorAll('svg :is(path,circle,line,rect,polyline)')].map(shape =>
+      ['d','x','y','x1','y1','x2','y2','cx','cy','r','points'].map(key => shape.getAttribute(key)).join(':')).join('|'));
+    return {
+      signatures,
+      controls: nodes.map(el => [el.getAttribute('aria-label'), el.offsetWidth, el.offsetHeight]),
+      counts: ['[data-reader-rail-settings]', '#hMobileMenuBtn', '[data-action="print"]', '[data-action="share"]'].map(count),
+      ready: rail.dataset.readerRailFoldReady,
+      duplicate: !!document.querySelector('.np-u-legacy-utility-actions,.np-u-type-open,.np-u-type-compact,.np-u-left-foot,.np-u-left-head') ||
+        (rail.dataset.readerIntegratedRail === 'series' && !!document.querySelector('#npUChapterList')),
+    };
+  });
+  assert.equal(snapshot.controls.length, 7, route);
+  assert.deepEqual(snapshot.counts, [1,1,1,1], route);
+  assert.ok(snapshot.controls.every(([label,w,h]) => label && w >= 44 && h >= 44), JSON.stringify(snapshot.controls));
+  assert.ok(snapshot.signatures.every(Boolean), route);
+  if (!sharedControlShapes.has(engine)) sharedControlShapes.set(engine, snapshot.signatures);
+  assert.deepEqual(snapshot.signatures, sharedControlShapes.get(engine), 'Shared SVG control paths on ' + route);
+  assert.equal(snapshot.ready,'1',route);
+  assert.equal(snapshot.duplicate,false,route);
+  const rail=page.locator('[data-reader-integrated-rail]:visible');
+  const toggle=rail.locator('[data-reader-rail-toggle]');
+  for(const expanded of ['false','true']){
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'),expanded,route);
+  }
+  const settings=rail.locator('[data-reader-rail-settings]');
+  await settings.click();
+  await page.waitForSelector('#npUFontPanel:visible',{timeout:3000});
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#npUFontPanel',{state:'hidden',timeout:3000});
+  assert.ok(await settings.evaluate(el=>document.activeElement===el),route+' restore focus');
+  const play=page.locator('.gb-ember:visible');
+  await play.hover();
+  const menu=page.locator('.gb-ember-expand.is-open:visible');
+  await menu.waitFor({timeout:3000});
+  const badge=page.locator('.gbs-rail-spdbadge:visible,.gb-ember-speed-echo:visible');
+  const ink=await badge.evaluate(el=>getComputedStyle(el).backgroundColor);
+  const active=await menu.locator('[data-speed][aria-checked=true]').evaluate(el=>getComputedStyle(el).backgroundColor);
+  const ring=await play.locator('.gb-ember__ring-track').evaluate(el=>getComputedStyle(el).strokeWidth);
+  const glyph=await play.locator('.gb-ember__glyph path').first().evaluate(el=>getComputedStyle(el).fill);
+  assert.equal(ink,active,route+' badge and speed');
+  assert.equal(ink,glyph,route+' badge and play');
+  assert.equal(ring,'1.2px',route+' ring');
+  if(route.includes('dzhon-gill-'))assert.equal(ink,'rgb(119, 83, 47)',route);
+  if(route.includes('hermenevticheskaya-'))assert.equal(ink,'rgb(37, 86, 119)',route);
+  await page.mouse.move(8,10);
+  await menu.waitFor({state:'hidden',timeout:3000});
+  console.log('FRAME PASS', engine.name(),route,ink);
 }

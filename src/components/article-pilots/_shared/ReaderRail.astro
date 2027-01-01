@@ -7,7 +7,7 @@
  */
 import SiteSectionsMenu from './SiteSectionsMenu.astro';
 import GrokReaderTree from './GrokReaderTree.astro';
-import ReaderPdfIcon from './ReaderPdfIcon.astro';
+import ReaderRailFrame from './ReaderRailFrame.astro';
 import ReaderTocHeading from './ReaderTocHeading.astro';
 import type { ReaderTocNode } from './series/readerTocProjection';
 
@@ -30,33 +30,9 @@ interface Props {
 const { eyebrow, title, backHref, toc, palette = 'default', settingsTrigger = 'hm', tocLabel = 'Оглавление статьи', grokPilot = false, grokNodes } = Astro.props;
 ---
 <SiteSectionsMenu />
-<aside class:list={{ hrail: true, 'hrail--ink-gold': palette === 'ink-gold', 'hrail--grok': grokPilot && !!grokNodes?.length }} aria-label={title} data-fc-root data-fc-variant="single" data-fc-mode="single" data-reader-state-heading-selector={toc.some((item) => item.level >= 4) ? "h2[id], h3[id], h4[id]" : "h2[id], h3[id]"}>
-  <!-- Верх рейла: только назад — Поиск/PLAY/Сохранить уехали в угловой
-       кластер справа сверху, как у Гилла (owner: "должно быть как в Гилле,
-       справа сверху PLAY, а не в левом меню... стандарт Гилла с адаптацией
-       цветовой только" — MOBILE_CHROME_ENGINE_UNIFICATION_2026-07-12,
-       SingleArticleCluster.astro). -->
-  <div class="hrail-top">
-    <button class="hrail-back" type="button" aria-label="Назад" data-home-href={backHref}>
-      <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-    </button>
-    {grokPilot && !!grokNodes?.length && (
-      <button class="hrail-layout-toggle" id="hrailLayoutToggle" type="button"
-        aria-label="Свернуть оглавление" aria-controls="hrailToc" aria-expanded="true"
-        title="Свернуть или развернуть оглавление">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <g class="hrail-fold-collapse">
-            <path d="M7.75 6v12" />
-            <path d="m16.1 7.7-4.3 4.3 4.3 4.3" />
-          </g>
-          <g class="hrail-fold-expand" opacity="0">
-            <path d="M16.25 6v12" />
-            <path d="m7.9 7.7 4.3 4.3-4.3 4.3" />
-          </g>
-        </svg>
-      </button>
-    )}
-  </div>
+<aside class:list={{ hrail: true, 'hrail--ink-gold': palette === 'ink-gold', 'hrail--grok': grokPilot && !!grokNodes?.length }} aria-label={title} data-reader-palette={palette === 'ink-gold' ? palette : grokPilot ? 'paper' : 'default'} data-fc-root data-fc-variant="single" data-fc-mode="single" data-reader-state-heading-selector={toc.some((item) => item.level >= 4) ? "h2[id], h3[id], h4[id]" : "h2[id], h3[id]"}>
+  <ReaderRailFrame kind="article" backHref={backHref} settingsTrigger={settingsTrigger}
+    nativeFold={!!(grokPilot && grokNodes?.length)}>
   <div class="hrail-meta">
     <div class="hrail-meta__eyebrow">{eyebrow}</div>
     <p class="hrail-meta__title">{title}</p>
@@ -76,31 +52,7 @@ const { eyebrow, title, backHref, toc, palette = 'default', settingsTrigger = 'h
       </ul>
     )}
   </div>
-  <div class="hrail-bottom">
-    {grokPilot && !!grokNodes?.length && (
-      <div class="grok-compact-tools" id="grokCompactTools" aria-label="Инструменты чтения" />
-    )}
-    <button class="hrail-bottom-btn" id="hMobileMenuBtn" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="hMobileNav" data-tip="Меню сайта">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-    </button>
-    <!-- Настройки чтения. 'hm' → id=hrailSettingsBtn, шлём CustomEvent
-         'hm:open-settings' (ReaderSettings). 'gill' →
-         data-gill-settings-open, контроллер сам открывает GillReaderSettingsSheet. -->
-    <button class="hrail-bottom-btn" type="button" aria-label="Настройки чтения" aria-haspopup="dialog" data-tip="Настройки"
-      id={settingsTrigger === 'hm' ? 'hrailSettingsBtn' : undefined}
-      data-gill-settings-open={settingsTrigger === 'gill' ? '' : undefined}
-      aria-controls={settingsTrigger === 'gill' ? 'gillSettingsOverlay' : undefined}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg>
-    </button>
-    <button class="hrail-bottom-btn" id="hrailShare" data-action="share" data-tip="Поделиться" type="button" aria-label="Поделиться">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" /><path d="M8.3 10.7l7.4-4.2M8.3 13.3l7.4 4.2" /></svg>
-    </button>
-    <button class="hrail-bottom-btn" data-action="print" type="button" aria-label="Скачать PDF">
-      <ReaderPdfIcon />
-    </button>
-    <!-- A−/A+ убраны (владелец 2026-07-17: «настройки в отдельном значке»):
-         размер текста живёт в листе настроек, открываемом ⚙ выше. -->
-  </div>
+  </ReaderRailFrame>
 </aside>
 
 <style is:global>
@@ -130,6 +82,7 @@ const { eyebrow, title, backHref, toc, palette = 'default', settingsTrigger = 'h
   }
   /* ---- top bar: back only — Search/Play/Save moved to the corner cluster
      (SingleArticleCluster.astro, top-right, Gill's standard). ---- */
+  .hrail-home {display:none}
   .hrail-top{display:flex;align-items:center;gap:6px;margin:0 0 12px;position:relative}
   .hrail-back{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--rail-accent,#7a2e2e);opacity:.85;
     transition:transform .3s,color .3s;cursor:pointer;background:none;border:0;padding:0;font:inherit}
