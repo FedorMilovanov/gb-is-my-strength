@@ -207,6 +207,7 @@ html.dark .cp-preview-btn.primary{color:#1d1811}
   .cp-history-clear{margin-inline:11px}
 }
 @media(max-width:359px){
+  .cp-input::placeholder{font-size:14px}
   .cp-scope-icon{display:none}
   .cp-box .cp-scope-chips .cp-scope-chip{padding-inline:3px}
   .cp-empty{padding:26px 12px}
