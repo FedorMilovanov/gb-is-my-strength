@@ -91,6 +91,7 @@ if not (target / "node_modules/astro/bin/astro.mjs").is_file():
 
 editorial_contract = P / "iustin-editorial-contract.json"
 counts = stage_music(ARENA / "music", static, body_file, component_source, REPO / LEGACY_REFERENCE, editorial_contract)
+shutil.copytree(P / "plates", static / "plates")
 shutil.copy2(REPO / components / "MusicArticle.astro", target / components / "MusicArticle.astro")
 for url, (article_dir, profile_rel, component, meta) in entries.items():
     shutil.copytree(REPO / article_dir, target / article_dir)
@@ -108,6 +109,7 @@ for name in ["favicon.ico", "favicon-48.png", "favicon-120.png", "apple-touch-ic
     if f.exists():
         shutil.copy2(f, target / "public" / name)
 shutil.copy2(P / "astro.music-preview.config.mjs", config)
+shutil.copy2(P / "build-music-preview.mjs", target / "build-music-preview.mjs")
 
 print(json.dumps({
     "main": MAIN_SHA,

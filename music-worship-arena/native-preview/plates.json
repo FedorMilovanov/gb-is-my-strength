@@ -1,0 +1,41 @@
+{
+  "Veni": {
+    "file": "neale.jpg",
+    "section": "english",
+    "width": 600,
+    "height": 1000,
+    "credit": "Unknown photographer, John Mason Neale. Book reproduction dated 1910. Date of sitting unknown.",
+    "rights": "PD-old + published before 1931",
+    "collectionId": "File:John_Mason_Neale_2.jpg",
+    "record": "https://commons.wikimedia.org/wiki/File:John_Mason_Neale_2.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/6/6e/John_Mason_Neale_2.jpg",
+    "processing": "Web rendition, full frame, no crop",
+    "sha256": "e264d7f59f551fe56e6819d5ed1b245e553f8734dceff56ccb2f39afab94dd52"
+  },
+  "Congregation": {
+    "file": "ostia.jpg",
+    "section": "ostia",
+    "width": 556,
+    "height": 691,
+    "credit": "Ary Scheffer, Saint Augustine and Saint Monica, 1845. Muzeum Narodowe w Warszawie.",
+    "rights": "PD-Art / PD-old",
+    "collectionId": "File:Scheffer_Saint_Augustine_and_Saint_Monica.jpg",
+    "record": "https://commons.wikimedia.org/wiki/File:Scheffer_Saint_Augustine_and_Saint_Monica.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Scheffer_Saint_Augustine_and_Saint_Monica.jpg",
+    "processing": "Web rendition, full frame, no crop",
+    "sha256": "bedb22067cd31196f6a861970c2c20a46d022dcc2e556037d6bcf5d822f99389"
+  },
+  "Iustin": {
+    "file": "pius.png",
+    "section": "apology",
+    "width": 663,
+    "height": 1000,
+    "credit": "Unknown sculptor, Bust of Antoninus Pius, c. 150. Glyptothek Munich, Inv. 337. Bibi Saint-Pol, 2007-02-08.",
+    "rights": "PD-self",
+    "collectionId": "File:Antoninus_Pius_Glyptothek_Munich_337.jpg",
+    "record": "https://commons.wikimedia.org/wiki/File:Antoninus_Pius_Glyptothek_Munich_337.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Antoninus_Pius_Glyptothek_Munich_337.jpg",
+    "processing": "Web rendition, full frame, no crop",
+    "sha256": "5238dfd316e5ec7b56adca42bf9f0fe28d94aaba42ff270ed237fc5e34cf8781"
+  }
+}

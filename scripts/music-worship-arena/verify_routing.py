@@ -324,12 +324,30 @@ class MusicEdition(unittest.TestCase):
         count = editorial_word_count(text)
         self.assertEqual(count, 3211)
         self.assertIn(f"export const veniMinutes = {(count + 179) // 180};", cfg)
-        self.assertNotRegex(text, r'<(audio|video|iframe|embed|object|img)\b')
+        self.assertNotRegex(text, r'<(audio|video|iframe|embed|object)\b')
         for locator in ("bible.by/syn/52/15/", "bsb10261880?page=276", "bsb11374120?page=92", "Latin 10581", "Latin 17436",
                         "ГХ94Я", "noty-bratstvo.org", ".pdf#page=9", ".pdf#page=140", "bub_gb_2E3Dya5ON5oC", "IA_jstor-3354823", "syn/23/8/", "syn/19/136/", "syn/53/11/",
                         "bJI8AAAAcAAJ&amp;pg=PA244", "5CcPAAAAIAAJ&amp;pg=PA336", "thesaurushymnol02danigoog", "mediaevalhymnsse00neal", "baptist-volga.ru"):
             self.assertIn(locator, text)
 
+
+    def test_local_historical_plates(self):
+        native = self.components.parents[2] / "music-worship-arena/native-preview"
+        records = json.loads((native / "plates.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(records), {"Iustin", "Veni", "Congregation"})
+        self.assertEqual({p.name for p in (native / "plates").iterdir()},
+                         {r["file"] for r in records.values()})
+        for stem, r in records.items():
+            body = (self.components / (stem + "ArticleBody.astro")).read_text(encoding="utf-8")
+            data = (native / "plates" / r["file"]).read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(), r["sha256"])
+            self.assertEqual(len(re.findall(r'<img\b', body, re.I)), 1)
+            section = body.split('<h2 id="' + r['section'] + '">')[1].split('<h2')[0]
+            self.assertIn(f'<img src="/music-worship-arena/music/plates/{r["file"]}" '
+                          f'width="{r["width"]}" height="{r["height"]}"', section)
+            self.assertRegex(section, r'<img [^>]*alt="[^"]+"')
+            self.assertIn(f'<a href="{r["record"]}">Источник изображения</a>', section)
+            self.assertTrue(r['credit'] and r['rights'] and r['original'].startswith('https://upload.wikimedia.org/'))
 
     def test_iustin_chapters_and_sources(self):
         article = (self.components / "IustinArticleBody.astro").read_text(encoding="utf-8")
@@ -347,7 +365,7 @@ class MusicEdition(unittest.TestCase):
         self.assertEqual(len(toc), 14)
         self.assertEqual(toc, re.findall(r"href:'#([^']+)',label:'([^']+)'", cfg.split('[voiceId]:')[1]))
         self.assertEqual(text.count('class="demo-note"'), 1)
-        self.assertNotRegex(text, r'<(audio|video|iframe|embed|object|img)\b')
+        self.assertNotRegex(text, r'<(audio|video|iframe|embed|object)\b')
         count = editorial_word_count(text)
         self.assertEqual(count, 4449)
         self.assertIn(f"export const voiceMinutes = {(count + 179) // 180};", cfg)

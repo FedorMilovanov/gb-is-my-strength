@@ -3,7 +3,7 @@
   "state": "editorial-draft-not-approved",
   "historicalFixtureSha256": "48186eab52c5ed3c32fc628e69968e06d51ef0f513460a5df1f6bf2b8292ecea",
   "historicalBodySha256": "617efcbabc538392bb447b62a4da244b3e7922ecce54a1c845278ace8b8f31ff",
-  "activeBodySha256": "92d4f5aa97011527f9db9f0882881823742c0715e1eca5c18369fd87d18dcdb5",
+  "activeBodySha256": "9cc62d1065b756174835f9dadae1243b88a36f657811dd7cfe31d73f2aa4a369",
   "anchors": [
     "philosoph",
     "apology",
@@ -23,10 +23,10 @@
   "readingMinutes": 21,
   "previousDraft": {
     "commit": "cb5d33332e12996427be4f3359d1fad92775621d",
-    "activeBodySha256": "7cfc2462bc62c20bac24af08c2ff0532b80e7779f6bc25e9d375a05be842b1f0",
+    "activeBodySha256": "9cc62d1065b756174835f9dadae1243b88a36f657811dd7cfe31d73f2aa4a369",
     "earlierDraft": {
       "commit": "951abd76042e41fbb129e3b7e7f0dee7c863399c",
-      "activeBodySha256": "d595f7c5039ff2f9925347f179cae726bd5edeec165860d43418bcf5acc1dea6",
+      "activeBodySha256": "9cc62d1065b756174835f9dadae1243b88a36f657811dd7cfe31d73f2aa4a369",
       "reviewReceipt": {
         "pullRequest": 2573,
         "commentId": 7820974840

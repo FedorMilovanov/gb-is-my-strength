@@ -215,3 +215,49 @@ html[data-reader-theme] body[data-series-theme="cantus"] [data-gill-v16] .mobile
 body[data-series-theme="cantus"] .cantus-prose :is(h2,h3)[id] {
   scroll-margin-block-start: calc(86px + env(safe-area-inset-top, 0px));
 }
+
+/* Use the available reading measure, including narrow desktop preferences. */
+body[data-series-theme="cantus"] .cantus-prose {
+  container: cantus-text / inline-size;
+}
+body[data-series-theme="cantus"] .cantus-prose .cantus-plate {
+  margin: 1.6em auto;
+  width: min(100%, 15rem);
+  break-inside: avoid;
+}
+body[data-series-theme="cantus"] .cantus-prose .cantus-plate--center {
+  width: min(100%, 24rem);
+}
+body[data-series-theme="cantus"] .cantus-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+body[data-series-theme="cantus"] .cantus-plate figcaption {
+  font: 400 max(.875rem, .76em)/1.5 system-ui, sans-serif;
+  text-align: start;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  margin: .75em 0 0;
+}
+body[data-series-theme="cantus"] .cantus-plate figcaption a {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+body[data-series-theme="cantus"] .cantus-prose .cantus-plate ~ :is(h2,h3,aside,blockquote) {
+  clear: both;
+}
+@container cantus-text (min-width: 31em) {
+  body[data-series-theme="cantus"] .cantus-prose .cantus-plate--right {
+    float: right;
+    width: 32%;
+    margin: .35em 0 1em 1.4em;
+  }
+  body[data-series-theme="cantus"] .cantus-prose .cantus-plate--left {
+    float: left;
+    width: 32%;
+    margin: .35em 1.4em 1em 0;
+  }
+}

@@ -108,7 +108,9 @@ def editorial_word_count(text):
     parts = text.split('<h2 id="sources">')
     if len(parts) != 2 or not parts[0].strip():
         raise ValueError("Missing or repeated sources boundary")
-    plain = html.unescape(re.sub(r'<[^>]+>', ' ', parts[0]))
+    # Captions are an illustration credit, outside the reading estimate.
+    prose = re.sub(r'<figcaption>.*?</figcaption>', ' ', parts[0], flags=re.S)
+    plain = html.unescape(re.sub(r'<[^>]+>', ' ', prose))
     return len(re.findall(r'[^\W\d_]+', plain))
 
 
