@@ -3,7 +3,7 @@
   "state": "editorial-draft-not-approved",
   "historicalFixtureSha256": "48186eab52c5ed3c32fc628e69968e06d51ef0f513460a5df1f6bf2b8292ecea",
   "historicalBodySha256": "617efcbabc538392bb447b62a4da244b3e7922ecce54a1c845278ace8b8f31ff",
-  "activeBodySha256": "d595f7c5039ff2f9925347f179cae726bd5edeec165860d43418bcf5acc1dea6",
+  "activeBodySha256": "7cfc2462bc62c20bac24af08c2ff0532b80e7779f6bc25e9d375a05be842b1f0",
   "anchors": [
     "philosoph",
     "apology",
@@ -14,8 +14,15 @@
     "today",
     "sources"
   ],
-  "wordCount": 959,
+  "wordCount": 1509,
   "wordsPerMinute": 180,
-  "readingMinutes": 6,
-  "reviewReceipt": { "pullRequest": 2573, "commentId": 7820974840 }
+  "readingMinutes": 9,
+  "previousDraft": {
+    "commit": "951abd76042e41fbb129e3b7e7f0dee7c863399c",
+    "activeBodySha256": "d595f7c5039ff2f9925347f179cae726bd5edeec165860d43418bcf5acc1dea6",
+    "reviewReceipt": {
+      "pullRequest": 2573,
+      "commentId": 7820974840
+    }
+  }
 }

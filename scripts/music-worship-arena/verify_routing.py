@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "music-worship-aren
 from stage_music import (
     ARTICLE, LEGACY_READER, NATIVE_ROUTE, OVERVIEWS, PREFERENCE_KEY,
     bind_canonical_preview_js, bind_canonical_theme_css,
-    bind_canonical_theme_html, preview_html, stage_music, verify_editorial_body,
+    bind_canonical_theme_html, preview_html, stage_music, verify_editorial_body, editorial_word_count,
 )
 
 CANONICAL_HEAD = '<script src="/js/reader-preferences-head.js?v=12345678"></script>\n<link rel="stylesheet" href="/css/reader-preferences.css?v=12345678">'
@@ -177,7 +177,7 @@ class RoutingContract(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from"):
             verify_editorial_body(legacy, canonical)
         spec = json.loads(contract.read_text(encoding="utf-8"))
-        self.assertEqual((spec["wordCount"], spec["wordsPerMinute"], spec["readingMinutes"]), (959, 180, 6))
+        self.assertEqual((spec["wordCount"], spec["wordsPerMinute"], spec["readingMinutes"]), (1509, 180, 9))
         config = canonical.parent / "series/musicSeriesConfig.ts"
         declared = re.findall(r"^export\s+const\s+readingMinutes\s*=\s*(\d+)\s*;", config.read_text(encoding="utf-8"), re.MULTILINE)
         self.assertEqual(declared, [str(spec["readingMinutes"])])
@@ -208,7 +208,7 @@ class RoutingContract(unittest.TestCase):
             check(dict(spec, activeBodySha256=hashlib.sha256(body.read_bytes()).hexdigest()), "draft marker")
             changed = current + '<a href="missing.html">x</a>'
             body.write_text(changed, encoding="utf-8", newline="\n")
-            check(dict(spec, activeBodySha256=hashlib.sha256(body.read_bytes()).hexdigest(), wordCount=spec["wordCount"]+1), "relative assets")
+            check(dict(spec, activeBodySha256=hashlib.sha256(body.read_bytes()).hexdigest()), "relative assets")
 
     def test_reject_unknown_html(self):
         with TemporaryDirectory() as tmp:
@@ -270,19 +270,39 @@ class MusicEdition(unittest.TestCase):
             self.assertEqual((profile['route'], profile['source'], profile['currentStatus']), (route, source, 'build-only'))
             self.assertEqual(profile['publicationContract']['participatesIn'], [])
 
+    def test_reading_estimate_ignores_sources_and_imprint(self):
+        text = '<p>Слово и <em>песнь</em> 1710&nbsp;года.</p><h2 id="sources">Сноски</h2>'
+        self.assertEqual(editorial_word_count(text + '<aside>Имя редактора</aside>'), 4)
+        for malformed in (text + text, '<p>Ни одной границы</p>'):
+            with self.assertRaisesRegex(ValueError, "sources boundary"):
+                editorial_word_count(malformed)
+
+    def test_series_cards_follow_each_article(self):
+        hub = (self.base / 'index.html').read_text(encoding="utf-8")
+        cards = re.findall(r'<a class="h-article__card d-reveal" href="/music-native-preview/([^/]+)/">\s*'
+                           r'<div class="h-article__k">\s*<span class="d-over">[^<]+ · (\d+) мин</span>', hub)
+        expected = []
+        for slug, stem in (("iustin", "Iustin"), ("veni-emmanuel", "Veni"), ("golos-obshchiny", "Congregation")):
+            text = (self.components / (stem + "ArticleBody.astro")).read_text(encoding="utf-8")
+            self.assertEqual(text.count('class="demo-note"'), 1)
+            self.assertLess(text.index('id="sources"'), text.index('class="demo-note"'))
+            self.assertLess(text.index('id="sources"'), text.index('class="imprint-card"'))
+            expected.append((slug, str((editorial_word_count(text) + 179) // 180)))
+        self.assertEqual(cards, expected)
+
     def test_veni_citations_toc_and_duration(self):
         text = (self.components / "VeniArticleBody.astro").read_text(encoding="utf-8")
         cfg = (self.components / "series/musicSeriesConfig.ts").read_text(encoding="utf-8")
-        anchors = re.findall(r'<h2 id="([^"]+)"', text)
-        self.assertEqual(len(anchors), 8)
-        self.assertEqual(anchors, re.findall(r"href:'#([^']+)'", cfg.split('[veniId]:')[1].split('[voiceId]:')[0]))
+        toc = re.findall(r'<h2 id="([^"]+)"><span class="n">[^<]+</span>([^<]+)</h2>', text)
+        self.assertEqual(len(toc), 10)
+        self.assertEqual(toc, re.findall(r"href:'#([^']+)',label:'([^']+)'", cfg.split('[veniId]:')[1].split('[voiceId]:')[0]))
         self.assertEqual(text.count('class="demo-note"'), 1)
-        body = re.sub(r'<p class="demo-note">.*?</p>', '', text, flags=re.S)
-        count = len(re.findall(r'[^\W\d_]+', re.sub(r'<[^>]+>', ' ', body)))
-        self.assertEqual(count, 1287)
+        count = editorial_word_count(text)
+        self.assertEqual(count, 3133)
         self.assertIn(f"export const veniMinutes = {(count + 179) // 180};", cfg)
         self.assertNotRegex(text, r'<(audio|video|iframe|embed|object|img)\b')
         for locator in ("bible.by/syn/52/15/", "bsb10261880?page=276", "bsb11374120?page=92", "Latin 10581", "Latin 17436",
+                        "bub_gb_2E3Dya5ON5oC", "IA_jstor-3354823", "syn/23/8/", "syn/19/136/", "syn/53/11/",
                         "bJI8AAAAcAAJ&amp;pg=PA244", "5CcPAAAAIAAJ&amp;pg=PA336", "thesaurushymnol02danigoog", "mediaevalhymnsse00neal", "baptist-volga.ru"):
             self.assertIn(locator, text)
 
@@ -295,9 +315,8 @@ class MusicEdition(unittest.TestCase):
         self.assertEqual(toc, re.findall(r"href:'#([^']+)',label:'([^']+)'", cfg.split('[voiceId]:')[1]))
         self.assertEqual(text.count('class="demo-note"'), 1)
         self.assertNotRegex(text, r'<(audio|video|iframe|embed|object|img)\b')
-        body = re.sub(r'<p class="demo-note">.*?</p>', '', text, flags=re.S)
-        count = len(re.findall(r'[^\W\d_]+', re.sub(r'<[^>]+>', ' ', body)))
-        self.assertEqual(count, 1484)
+        count = editorial_word_count(text)
+        self.assertEqual(count, 1935)
         self.assertIn(f"export const voiceMinutes = {(count + 179) // 180};", cfg)
         for locator in ("syn/42/1/", "syn/41/14/", "syn/44/16/", "syn/58/3/", "conf_09_libro",
                         "Clm 19408", "Hatton 48", "regula-benedicti/15/", "regula-benedicti/45/",

@@ -103,6 +103,15 @@ def bind_canonical_preview_js(text):
     return text
 
 
+def editorial_word_count(text):
+    """Count body text and section headings, before the bibliography and imprint."""
+    parts = text.split('<h2 id="sources">')
+    if len(parts) != 2 or not parts[0].strip():
+        raise ValueError("Missing or repeated sources boundary")
+    plain = html.unescape(re.sub(r'<[^>]+>', ' ', parts[0]))
+    return len(re.findall(r'[^\W\d_]+', plain))
+
+
 def verify_editorial_body(legacy_article, canonical_body, contract_path=None):
     """Preserve the historical witness; admit only explicitly pinned draft bytes."""
     legacy_article, canonical_body = map(Path, (legacy_article, canonical_body))
@@ -133,8 +142,7 @@ def verify_editorial_body(legacy_article, canonical_body, contract_path=None):
         text, removed = re.subn(r'<p class="demo-note">[\s\S]*?</p>', "", active)
         if removed != 1:
             raise ValueError("Editorial draft marker missing or duplicated")
-        plain = html.unescape(re.sub(r'<[^>]+>', ' ', text))
-        words = len(re.findall(r'[^\W\d_]+', plain))
+        words = editorial_word_count(text)
         if contract.get("wordCount") != words or contract.get("wordsPerMinute") != 180 or contract.get("readingMinutes") != math.ceil(words / 180):
             raise ValueError("Editorial reading estimate mismatch")
     for body in (historical, active):

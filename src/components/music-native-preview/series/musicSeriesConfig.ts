@@ -3,21 +3,21 @@ import { defineSeriesConfig } from '@/components/article-pilots/_shared/series/s
 export const hub = '/music-worship-arena/music/';
 export const title = 'Иустин Мученик: богослужение и гимны II века';
 export const cover = hub + 'img/cover-iustin.jpg';
-// Editorial estimate: 959 words incl. bibliography and imprint, excluding demo note; 180 wpm, rounded up.
-export const readingMinutes = 6;
+// 1509 words through the last section before sources, 180 wpm rounded up.
+export const readingMinutes = 9;
 export const pageId = 'iustin';
 export const localRoute = '/music-native-preview/iustin/';
 export const veniId = 'veni-emmanuel';
 export const veniTitle = 'Приди, приди, Эммануил';
 export const veniCover = hub + 'img/scores.jpg';
-// 1287 words, including sources and imprint. The preview notice is excluded.
-export const veniMinutes = 8;
+// 3133 words through the last section before sources, 180 wpm rounded up.
+export const veniMinutes = 18;
 export const veniRoute = '/music-native-preview/veni-emmanuel/';
 export const voiceId = 'golos-obshchiny';
 export const voiceTitle = 'Когда поёт вся церковь';
 export const voiceCover = hub + 'img/choir.jpg';
-// 1484 words, including sources and imprint. The preview notice is excluded.
-export const voiceMinutes = 9;
+// 1935 words through the last section before sources, 180 wpm rounded up.
+export const voiceMinutes = 11;
 export const voiceRoute = '/music-native-preview/golos-obshchiny/';
 const totalMinutes = readingMinutes + veniMinutes + voiceMinutes;
 
@@ -59,9 +59,11 @@ export const MUSIC = defineSeriesConfig({
       railNowTitle:veniTitle,railCover:veniCover,partDialogLabel:veniTitle,
       partToc:[
         {href:'#name',label:'Кого зовут по имени',level:2,current:true},
-        {href:'#antiphons',label:'Почему последнее имя оказалось первым',level:2},
+        {href:'#antiphons',label:'Как последнее имя оказалось первым',level:2},
+        {href:'#images',label:'Что стало с именами из пророчеств',level:2},
         {href:'#israel',label:'О ком просят и кого утешают',level:2},
         {href:'#editions',label:'Что изменил один глагол',level:2},
+        {href:'#english',label:'Родится для тебя или придёт к тебе',level:2},
         {href:'#processional',label:'Почему след напева ведёт к погребению',level:2},
         {href:'#russian',label:'Что сохранилось в переводе',level:2},
         {href:'#expectation',label:'Почему мы всё ещё просим Христа прийти',level:2},
