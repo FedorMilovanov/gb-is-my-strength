@@ -567,6 +567,9 @@ if (!process.argv.includes('--source-only')) {
     if (route === historyRoute) {
       const segment = byId(doc, 'g3-record-2019');
       assert.ok(segment, 'Piper section is addressable');
+      const discussion = byId(doc, 'g3-piper-philippians');
+      assert.ok(discussion && text(discussion).includes('Флп. 2:17'),
+        'scripture search must target the discussion even when the optional film is absent');
       assert.doesNotMatch(html, /(?:youtube(?:-nocookie)?\.com|youtu\.be)\//i,
         'No YouTube link, player, consent placeholder or policy exception in G3 history');
       assert.equal(all(segment, n => n.tagName === 'iframe').length, 0, 'No remote player');

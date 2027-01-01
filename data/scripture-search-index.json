@@ -14,10 +14,10 @@
     "manifestItems": 106,
     "indexedRoutes": 105,
     "scannedSourceFiles": 575,
-    "references": 1398,
-    "occurrences": 3573,
+    "references": 1399,
+    "occurrences": 3574,
     "canonicalTextRecords": 148,
-    "referencesWithoutCanonicalText": 1250,
+    "referencesWithoutCanonicalText": 1251,
     "chapterRanges": 45,
     "manifestOccurrences": 32,
     "kartyHubOccurrences": 1,
@@ -55310,6 +55310,30 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "filippiytsam:2:17",
+      "bookId": "filippiytsam",
+      "testament": "NT",
+      "key": "2:17",
+      "kind": "verse",
+      "label": "Филиппийцам 2:17",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/journal/dossiers/g3/history/",
+          "title": "G3 Ministries: от конференции к служению (2011–2024)",
+          "context": "Источник · Текст проповеди на Desiring God В Флп. 2:17 Павел представляет своё служение как возлияние на жертву, которую приносят филиппийцы своей верой. Он радуется вместе с ними. В следующем стихе направление меняется. Теперь уже Павел просит их раздел",
+          "anchor": "g3-piper-philippians",
+          "raw": "Флп. 2:17",
+          "topics": [
+            "Журнал"
+          ],
+          "sourceOwner": "src/components/journal/G3HistoryFeature.astro",
           "sourceKind": "astro-source"
         }
       ]
