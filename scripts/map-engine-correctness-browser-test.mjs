@@ -281,6 +281,7 @@ try {
       const panel = document.querySelector('.me-panel.me-panel--open');
       return {
         activeStory: document.querySelector('#stage')?.getAttribute('data-active-story') || '',
+        place: new URL(location.href).searchParams.get('place'),
         panelOpen: Boolean(panel),
         panelName: panel?.querySelector('.me-panel__name')?.textContent || '',
         panelStage: panel?.querySelector('.me-panel__stage')?.textContent || '',
@@ -292,11 +293,41 @@ try {
     });
     const firstLotStage = lotStory.stages[0];
     const expectedStage = route.stages[firstLotStage];
-    const storyVisibleFirstStagePlaces = route.places.filter((place) => lotStory.places?.includes(place.id) && place.stage === firstLotStage);
-    check('Lot fixture exercises an authored stage with no story-visible dossier', storyVisibleFirstStagePlaces.length === 0, JSON.stringify(storyVisibleFirstStagePlaces.map((place) => place.id)));
-    check('Lot tour keeps the panel closed instead of opening a place outside the active story', tourFacts.activeStory === 'lot' && storyVisibleFirstStagePlaces.length === 0 && tourFacts.panelOpen === false, JSON.stringify({ tourFacts, storyVisibleFirstStagePlaces: storyVisibleFirstStagePlaces.map((place) => place.id) }));
+    const bethel = route.places.find((place) => place.id === 'bethel');
+    check('Lot chronology has no direct stage-3 place and includes Bethel at stage 1',
+      bethel?.stage === 1 && lotStory.places.includes(bethel.id) &&
+      !route.places.some((place) => lotStory.places.includes(place.id) && place.stage === firstLotStage),
+      JSON.stringify({ places: lotStory.places, originalStage: bethel?.stage }));
+    check('Web edition opens Bethel on the return visit in the Lot story',
+      tourFacts.activeStory === 'lot' && tourFacts.panelOpen && tourFacts.place === 'bethel' &&
+      tourFacts.panelName === bethel?.name && tourFacts.panelStage.startsWith('Этап 4 ·'),
+      JSON.stringify(tourFacts));
     check('Lot tour caption uses authored stage 3 content', tourFacts.captionTitle === (expectedStage?.t || '') && tourFacts.captionStage.includes(expectedStage?.n || ''), JSON.stringify({ tourFacts, expectedStage }));
     check('Lot tour animates the stage-3 dot, not sequence index 0', tourFacts.stage3Transform === 'scale(1.4)' && tourFacts.stage0Transform !== 'scale(1.4)', JSON.stringify(tourFacts));
+    // Without an editorial assignment the stage still has a caption, but
+    // must not borrow Hebron (or any other place) from the full route.
+    const unmapped = await page.evaluate((data) => {
+      delete data.stories.find((story) => story.id === 'lot').narrative_stages;
+      const fixture = document.createElement('div');
+      fixture.style.cssText = 'position:fixed;inset:0';
+      document.body.appendChild(fixture);
+      const instance = window.MapEngine.createMap(fixture, data, { showIntro: false, photoLoading: 'on-demand' });
+      try {
+        instance.setStory('lot');
+        instance.startTour();
+        return {
+          story: fixture.dataset.activeStory,
+          panel: Boolean(fixture.querySelector('.me-panel--open')),
+          caption: fixture.querySelector('.me-caption__title')?.textContent,
+        };
+      } finally {
+        instance.destroy();
+        fixture.remove();
+      }
+    }, route);
+    check('Unassigned Lot stage shows its caption without a dossier from another story',
+      unmapped.story === 'lot' && unmapped.caption === expectedStage.t && !unmapped.panel,
+      JSON.stringify(unmapped));
     check('Tour scenario has no page errors', pageErrors.length === 0, pageErrors.join(' | '));
     await context.close();
   }
