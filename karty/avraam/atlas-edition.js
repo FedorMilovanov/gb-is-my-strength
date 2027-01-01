@@ -3003,15 +3003,21 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    paint()
  }
  function pause(){
-   const wasPlaying=playing
+   // Freeze the submitted pixels. A second draw of a partially blended
+   // landscape can change the frame even with a stationary clock.
    playing=false
    cancelAnimationFrame(frame)
-   if(wasPlaying&&active)paint()
    label()
  }
  function tick(now){
    if(!active||!playing)return
-   if(!lastTick)lastTick=now
+   if(!lastTick){
+     // The first callback establishes a time origin, including on resume.
+     // Keep the frame still until there is elapsed time to advance.
+     lastTick=painted=now
+     frame=requestAnimationFrame(tick)
+     return
+   }
    // Never skip an entire transition after a stalled decode or busy frame.
    // Slow down under sustained load rather than jumping past the next view.
    const dt=Math.max(0,Math.min(160,now-lastTick))
@@ -3193,7 +3199,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
      e.preventDefault();e.stopPropagation();toggle()
    }
  },true)
- reduced.addEventListener('change',()=>{if(active)pause()})
+ reduced.addEventListener('change',()=>{if(active){pause();paint()}})
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)pause()})
  window.addEventListener('pagehide',()=>{if(active)pause()})
  window.addEventListener('beforeprint',()=>{if(active)pause()})
