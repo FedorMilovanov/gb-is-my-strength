@@ -4,7 +4,8 @@
  *
  * Truth model. This contract proves one property: the canonical
  * karty/<slug>/route.json places are rendered by the shared map engine as SVG
- * markers at exactly those coordinates, in a real browser. To that end every
+ * markers at exactly those coordinates or, for explicitly linked regional
+ * dossiers, by the authored outline without a second point. Every
  * route is mounted as a fixture in the shared engine on the /karty/ishod/
  * host page (the same shell its own lane uses).
  *
@@ -32,6 +33,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { regionLinks } from './lib/regions-grammar.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -115,6 +117,33 @@ function stageMarkerAssertion({ places, mode, id }) {
   throw new Error(`unknown stageMarkerAssertion mode: ${mode}`);
 }
 
+// Audit the data-to-SVG link independently of MapEngine's projection.
+// Compare both authored path data and screen transforms before and after zoom.
+function regionAssertion({ outlines, corrupt = false }) {
+  const svg = document.querySelector('#stage .me-canvas svg');
+  const controls = [...svg.querySelectorAll('.region[data-rid][data-place-id]')];
+  const errors = [];
+  if (controls.length !== outlines.length) errors.push('regional control count');
+  for (const { id, dossierId, d } of outlines) {
+    const matches = controls.filter(el => el.dataset.rid === id && el.dataset.placeId === dossierId);
+    if (matches.length !== 1) { errors.push(id + ': missing or duplicate region'); continue; }
+    const fill = matches[0].querySelector('.region-fill');
+    if (!fill) { errors.push(id + ': missing fill'); continue; }
+    const original = fill.getAttribute('d');
+    const mutate = corrupt && id === outlines[0].id;
+    try {
+      if (mutate) fill.setAttribute('d', 'M0 0L1 1Z');
+      if (fill.getAttribute('d') !== d) errors.push(id + ': changed outline');
+      const root = svg.getScreenCTM(), actual = fill.getScreenCTM();
+      if (!root || !actual || ['a','b','c','d','e','f'].some(k => Math.abs(root[k] - actual[k]) > 1e-4))
+        errors.push(id + ': displaced outline');
+    } finally {
+      if (mutate) fill.setAttribute('d', original);
+    }
+  }
+  return errors;
+}
+
 const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -136,12 +165,17 @@ try {
   const executablePath = process.env.GB_PLAYWRIGHT_CHROMIUM;
   if (executablePath) assert.ok(existsSync(executablePath), `browser missing: ${executablePath}`);
   browser = await chromium.launch(executablePath ? { executablePath, headless: true } : { headless: true });
-  let verified = 0;
+  let verified = 0, areas = 0;
   for (const slug of ROUTES) {
     const route = JSON.parse(await readFile(path.join(ROOT, 'karty', slug, 'route.json'), 'utf8'));
-    const expected = route.places.map(({ id, x, y }) => ({ id, x, y }));
-    assert.ok(expected.length > 0, `${slug}: empty fixture`);
-    assert.equal(new Set(expected.map((p) => p.id)).size, expected.length, `${slug}: duplicate ids`);
+    const links = regionLinks(route);
+    const outlines = (route.regions || []).filter(r => links.has(r.id))
+      .map(({ id, dossierId, d }) => ({ id, dossierId, d }));
+    const regionalIds = new Set(outlines.map(r => r.dossierId));
+    const expected = route.places.filter(p => !regionalIds.has(p.id)).map(({ id, x, y }) => ({ id, x, y }));
+    assert.ok(expected.length || outlines.length, `${slug}: empty fixture`);
+    assert.equal(new Set(route.places.map(p => p.id)).size, route.places.length, `${slug}: duplicate ids`);
+    assert.equal(expected.length + outlines.length, route.places.length, `${slug}: incomplete placement coverage`);
     assert.ok(expected.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)), `${slug}: nonnumeric coordinates`);
     for (const viewport of VIEWPORTS) {
       const page = await browser.newPage({ viewport, reducedMotion: 'reduce', serviceWorkers: 'block' });
@@ -163,33 +197,43 @@ try {
         await page.waitForFunction((n) => document.querySelectorAll('#stage [data-screen-anchor="place"]').length === n, expected.length);
         const inspect = () => page.evaluate(stageMarkerAssertion, { places: expected, mode: 'read' });
         assert.deepEqual(await inspect(), [], `${slug}/${viewport.width}: initial placement`);
-        const first = expected[0];
-        // Negative controls mutate, inspect and restore inside ONE evaluate. The shared map
-        // engine re-derives marker transforms from its model between frames, so a mutation
-        // observed across two evaluate calls is silently reverted and the control turns into a
-        // race. A single synchronous task cannot be pre-empted by rAF, a timer or an observer.
-        const attributeDrift = await page.evaluate(stageMarkerAssertion, { places: expected, mode: 'mutate-attr', id: first.id });
-        assert.ok(attributeDrift.some((error) => error.startsWith(`${first.id}:`)), `${slug}: negative control did not detect coordinate drift`);
-        assert.deepEqual(await inspect(), [], `${slug}: attribute-negative-control restoration`);
-        const matrixDrift = await page.evaluate(stageMarkerAssertion, { places: expected, mode: 'mutate-matrix', id: first.id });
-        assert.ok(matrixDrift.some((error) => error.startsWith(`${first.id}:`)), `${slug}: negative control did not detect rendered displacement`);
-        assert.deepEqual(await inspect(), [], `${slug}: matrix-negative-control restoration`);
-        const layerDrift = await page.evaluate(stageMarkerAssertion, { places: expected, mode: 'mutate-layer' });
-        assert.ok(layerDrift.some((error) => error.includes('screen drift')), `${slug}: negative control did not detect displaced marker layer`);
-        assert.deepEqual(await inspect(), [], `${slug}: layer-negative-control restoration`);
+        const checkRegions = (corrupt = false) => page.evaluate(regionAssertion, { outlines, corrupt });
+        assert.deepEqual(await checkRegions(), [], `${slug}: initial regions`);
+        if (outlines.length) {
+          assert.deepEqual(await checkRegions(true), [outlines[0].id + ': changed outline']);
+          assert.deepEqual(await checkRegions(), [], `${slug}: region restoration`);
+        }
+        if (expected.length) {
+          const first = expected[0];
+          // Negative controls mutate, inspect and restore inside ONE evaluate. The shared map
+          // engine re-derives marker transforms from its model between frames, so a mutation
+          // observed across two evaluate calls is silently reverted and the control turns into a
+          // race. A single synchronous task cannot be pre-empted by rAF, a timer or an observer.
+          const attributeDrift = await page.evaluate(stageMarkerAssertion, { places: expected, mode: 'mutate-attr', id: first.id });
+          assert.ok(attributeDrift.some((error) => error.startsWith(`${first.id}:`)), `${slug}: negative control did not detect coordinate drift`);
+          assert.deepEqual(await inspect(), [], `${slug}: attribute-negative-control restoration`);
+          const matrixDrift = await page.evaluate(stageMarkerAssertion, { places: expected, mode: 'mutate-matrix', id: first.id });
+          assert.ok(matrixDrift.some((error) => error.startsWith(`${first.id}:`)), `${slug}: negative control did not detect rendered displacement`);
+          assert.deepEqual(await inspect(), [], `${slug}: matrix-negative-control restoration`);
+          const layerDrift = await page.evaluate(stageMarkerAssertion, { places: expected, mode: 'mutate-layer' });
+          assert.ok(layerDrift.some((error) => error.includes('screen drift')), `${slug}: negative control did not detect displaced marker layer`);
+          assert.deepEqual(await inspect(), [], `${slug}: layer-negative-control restoration`);
+        }
         const initialView = await page.locator('#stage .me-canvas svg').getAttribute('viewBox');
         await page.locator('#stage .me-zoom-btn[data-zoom="in"]').evaluate((button) => button.click());
         await page.waitForFunction((before) => document.querySelector('#stage .me-canvas svg')?.getAttribute('viewBox') !== before, initialView);
         assert.deepEqual(await inspect(), [], `${slug}/${viewport.width}: placement after zoom`);
+        assert.deepEqual(await checkRegions(), [], `${slug}: regions after zoom`);
+        areas += outlines.length;
         assert.deepEqual(pageErrors, [], `${slug}/${viewport.width}: uncaught browser errors`);
         verified += expected.length;
-        console.log(`PASS ${slug} ${viewport.width}x${viewport.height} [shared-engine fixture]: ${expected.length} markers before/after zoom; negative controls detected`);
+        console.log(`PASS ${slug} ${viewport.width}x${viewport.height} [shared-engine fixture]: ${expected.length} markers and ${outlines.length} outlines before/after zoom; negative controls detected`);
       } finally {
         await page.close();
       }
     }
   }
-  console.log(`PASS runtime placement: ${verified} marker/viewport cases; browser ${browser.version()}`);
+  console.log(`PASS runtime placement: ${verified} marker and ${areas} outline/viewport cases; browser ${browser.version()}`);
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
