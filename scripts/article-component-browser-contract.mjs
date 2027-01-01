@@ -158,6 +158,17 @@ function inspect() {
     const date = line.querySelector(':scope > .article-byline__updated') || published;
     if (date && !line.querySelector('a, button, [tabindex]')) {
       const gap = parseFloat(style(line).columnGap);
+      const author = line.querySelector(':scope > .article-byline__strong:first-child');
+      if (author && published && line.querySelector(':scope > .article-byline__badge')) {
+        // Measure the text, since a forced full-row flex basis hides spare room.
+        const credit = document.createRange();
+        credit.selectNodeContents(author);
+        if (rect(author).height <= parseFloat(style(author).lineHeight) + 1 &&
+          rect(credit).width + gap + rect(published).width < box.width - 1) {
+          check(rect(author).bottom > rect(published).top && rect(published).bottom > rect(author).top,
+            'Unnecessary break between author and publication in a badged byline');
+        }
+      }
       if (rect(date).width + gap + rect(duration).width < box.width - 1) {
         const sameRow = [...line.children].some(el => el !== duration && rect(el).width > 0 &&
           rect(duration).top < rect(el).bottom && rect(el).top < rect(duration).bottom);

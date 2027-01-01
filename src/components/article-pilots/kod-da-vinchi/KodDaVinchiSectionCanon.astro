@@ -182,12 +182,19 @@
   }
 
   #canonTimeline .ctw-body {
-    container-type: inline-size;
+    container: timeline / inline-size;
     overflow-x: auto;
   }
 
   #canonTimeline .ctw-track {
+    container-type: inline-size;
     min-width: 0;
+  }
+
+  @media screen and (max-width: 640px) {
+    #canonTimeline .ctw-body {
+      overflow-x: hidden;
+    }
   }
 
   #canonTimeline .ctw-track .ctw-row,
@@ -300,7 +307,34 @@
     margin-top: .2em;
   }
 
-  /* Use the actual available column, including when a side panel is open. */
+  /* At the desktop boundary pan the scale while keeping both labels in
+     view. An enlarged font or a narrow side panel uses stacked rows. */
+  @media screen and (min-width: 641px) {
+    @container timeline (30rem <= width < 32rem) {
+      #canonTimeline .ctw-track {
+        min-width: min(32rem, calc(100% + 1rem));
+      }
+
+      #canonTimeline .ctw-track .ctw-row,
+      #canonTimeline .ctw-axis-row {
+        column-gap: 1.5rem;
+      }
+
+      #canonTimeline .ctw-row .ctw-rlabel,
+      #canonTimeline .ctw-row .ctw-pin-lbl {
+        position: sticky;
+        left: 0;
+        justify-self: start;
+      }
+
+      #canonTimeline .ctw-date {
+        position: sticky;
+        right: 0;
+        justify-self: end;
+      }
+    }
+  }
+
   @container (min-width: 31rem) {
     #canonTimeline .ctw-track .ctw-row,
     #canonTimeline .ctw-axis-row {

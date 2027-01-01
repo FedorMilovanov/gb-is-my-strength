@@ -104,13 +104,24 @@ html.dark[data-gb-article-tooltips-owner="article-inline-tooltip"] .bref:focus-v
     overflow: visible;
   }
 
-  /* The controller positions a floating card, including on mobile.
-     site.css still forces max-width: none on the former bottom sheet.
-     Match the two 16px insets used by positionDesktop before it measures. */
-  html[data-gb-article-tooltips-owner="article-inline-tooltip"] :is(.btip, .tooltip).gb-floating-tip {
-    max-width: min(34rem, calc(100vw - 32px)) !important;
+  /* Release the desktop width. The floating layer provides the viewport
+     limit and both 16px insets before positionDesktop measures the card. */
+  html[data-gb-article-tooltips-owner="article-inline-tooltip"] .btip.gb-floating-tip,
+  html[data-gb-article-tooltips-owner="article-inline-tooltip"] .tooltip.gb-floating-tip {
+    width: auto;
+    max-width: none;
     padding: .9375rem 1rem;
-    border-radius: 1rem;
+    border-radius: max(20px, 1.25rem);
+  }
+
+  /* Keep the established reading measure for long passages on tablets.
+     The legacy bottom sheet also sets important limits on footnotes. */
+  html[data-gb-article-tooltips-owner="article-inline-tooltip"] .btip.gb-floating-tip {
+    max-width: min(460px, 90vw, calc(100vw - 32px)) !important;
+  }
+
+  html[data-gb-article-tooltips-owner="article-inline-tooltip"] .tooltip.gb-floating-tip {
+    max-width: min(34rem, calc(100vw - 32px)) !important;
   }
 
   /* An old fixed scrim was blurred over the open number. The separate
