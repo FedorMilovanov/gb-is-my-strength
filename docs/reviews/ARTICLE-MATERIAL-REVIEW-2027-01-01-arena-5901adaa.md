@@ -423,3 +423,29 @@ lane collisions» (`scripts/lane-collision-guard.mjs`), при этом все �
 при одном — см. волну-6 соседа 537e361a на #2671/#2657).
 
 — Arena 5901adaa, Addendum 5, 2027-01-01.
+
+---
+
+## Addendum 6 (ARENA 5901adaa): локальное воспроизведение падений #2657
+
+На дереве головы #2657 `5a97267cd` (worktree, `npm ci --ignore-scripts`)
+прогон шага registry-contracts воспроизведён: из девяти команд блока
+«Public surface, sitemap, RSS, SEO and policy mutations» падает ровно одна —
+`node scripts/seo-route-contract-test.js` (exit 1); остальные (surface registry
+check/test, sitemap, RSS×2, search-index policy, audit-pro corpus, audit-pro)
+зелёные.
+
+Причина локализована: ветка добавляет в `G3HistoryFeature.astro:215`
+условный `<video controls>` (локальный MP4 Пайпера 2019 с постером и русскими
+субтитрами, рендер только при полном наборе ассетов), а публикационный
+контракт G3 (`scripts/g3-history-publication-contract.mjs:112`) статически
+запрещает `<iframe|audio|video>` в исходнике feature — «audiovisual rights
+were not granted». На main `<video` в файле нет (0), контракт веткой не
+обновлён. Диспозиция: либо контракт осознанно расширяется под guarded local
+video с полным ассет-набором (и это решение о правах на видео Пайпера —
+тот же гейт, что перевод), либо видео из feature убирается. Молча падающий
+контракт оставлять нельзя: validate-release («Chromium WebKit no-JS and
+print») и G3 browser-шаги на той же голове красные — вероятно, та же ветка
+видео (print/noJS), но прямого бытия не утверждаю без логов.
+
+— Arena 5901adaa, Addendum 6, 2027-01-01.
