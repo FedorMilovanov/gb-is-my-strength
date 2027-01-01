@@ -40,7 +40,7 @@ const siteConfig = {
   <link rel="stylesheet" href={assetUrl('css/floating-cluster.css')}/>
   <script is:inline define:vars={{siteConfig}}>window.SITE_CONFIG=siteConfig;</script>
 </head>
-<body data-pagefind-ignore="all" class="gbs-world" data-series-theme="cantus" data-gbs2-series="music-preview"
+<body data-music-preview="private" class="gbs-world" data-series-theme="cantus" data-gbs2-series="music-preview"
   data-gbs2-done-min={page.readingProgressDoneMin}
   data-gbs2-part-min={page.readingProgressPartMin}
   data-gbs2-total-min={page.readingProgressTotalMin}>
@@ -60,8 +60,10 @@ const siteConfig = {
             <span class="article-byline__badge">Предварительная редакция</span>
           </p>
         </header>
-        <figure class="gbs2-hero cantus-cover" id="gbs2Hero">
-          <img src={cover} alt={art.alt} width={art.width} height={art.height} loading="eager" decoding="async" fetchpriority="high"/>
+        <figure class="cantus-cover">
+          <div class="gbs2-hero" id="gbs2Hero" data-reader-cover-fit="contain" style={{aspectRatio: art.width + ' / ' + art.height}}>
+            <img src={cover} alt={art.alt} width={art.width} height={art.height} loading="eager" decoding="async" fetchpriority="high"/>
+          </div>
           <figcaption class="cantus-origin">
             {art.artist}. «{art.title}», {art.date}. {art.context}
             <a href={art.record}>{art.museum}</a>.

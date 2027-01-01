@@ -55,7 +55,7 @@ static = target / "public/music-worship-arena/music"
 config = target / "astro.music-preview.config.mjs"
 manifest_source = REPO / "migration/page-ownership.json"
 manifest_target = target / "migration/page-ownership.json"
-if static.exists() or config.exists() or body_file.parent.exists():
+if (target / "pagefind.yml").exists() or static.exists() or config.exists() or body_file.parent.exists():
     raise SystemExit("Preview paths already exist")
 if not (REPO / series_rel).is_file() or not (REPO / components / "MusicArticle.astro").is_file():
     raise SystemExit("Native reader template or series config missing")
@@ -110,6 +110,9 @@ for name in ["favicon.ico", "favicon-48.png", "favicon-120.png", "apple-touch-ic
     f = target / name
     if f.exists():
         shutil.copy2(f, target / "public" / name)
+# The Reader excludes data-pagefind-ignore ancestors from speech and annotations.
+# Set the exclusion in the private indexer's config, not on the reading root.
+shutil.copy2(P / "pagefind.music.yml", target / "pagefind.yml")
 shutil.copy2(P / "astro.music-preview.config.mjs", config)
 shutil.copy2(P / "build-music-preview.mjs", target / "build-music-preview.mjs")
 

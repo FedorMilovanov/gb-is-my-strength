@@ -109,7 +109,10 @@ html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] .gbs2-head {
    Keep the title, artwork and prose separate; no faux historical notation. */
 body[data-series-theme="cantus"] .cantus-cover {
   background:transparent;
-  margin-block:clamp(18px,3vw,32px) 12px;
+  margin:clamp(18px,3vw,32px) 0 12px;
+}
+body[data-series-theme="cantus"] .cantus-cover .gbs2-hero {
+  margin:0;
 }
 body[data-series-theme="cantus"] .cantus-cover img {
   height:auto;

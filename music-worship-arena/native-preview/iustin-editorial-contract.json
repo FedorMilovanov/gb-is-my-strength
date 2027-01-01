@@ -22,14 +22,18 @@
   "wordsPerMinute": 180,
   "readingMinutes": 21,
   "previousDraft": {
-    "commit": "cb5d33332e12996427be4f3359d1fad92775621d",
-    "activeBodySha256": "9cc62d1065b756174835f9dadae1243b88a36f657811dd7cfe31d73f2aa4a369",
+    "commit": "3f0f76135b6f66b01e2a1f27c2459581e304a14d",
+    "activeBodySha256": "92d4f5aa97011527f9db9f0882881823742c0715e1eca5c18369fd87d18dcdb5",
     "earlierDraft": {
-      "commit": "951abd76042e41fbb129e3b7e7f0dee7c863399c",
-      "activeBodySha256": "9cc62d1065b756174835f9dadae1243b88a36f657811dd7cfe31d73f2aa4a369",
-      "reviewReceipt": {
-        "pullRequest": 2573,
-        "commentId": 7820974840
+      "commit": "cb5d33332e12996427be4f3359d1fad92775621d",
+      "activeBodySha256": "7cfc2462bc62c20bac24af08c2ff0532b80e7779f6bc25e9d375a05be842b1f0",
+      "earlierDraft": {
+        "commit": "951abd76042e41fbb129e3b7e7f0dee7c863399c",
+        "activeBodySha256": "d595f7c5039ff2f9925347f179cae726bd5edeec165860d43418bcf5acc1dea6",
+        "reviewReceipt": {
+          "pullRequest": 2573,
+          "commentId": 7820974840
+        }
       }
     }
   },

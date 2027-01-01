@@ -62,7 +62,7 @@ with log.open("w",encoding="utf-8") as f:
                           totalMinutes:document.body.dataset.gbs2TotalMin,
                           readingCaption:document.querySelector('.article-byline')?.textContent.includes(document.body.dataset.gbs2PartMin+' мин чтения'),
                           headline:document.querySelector("h1")?.textContent.trim(),
-                          private:document.querySelector('meta[name=robots]')?.content.includes("noindex") && document.body.dataset.pagefindIgnore==="all",
+                          private:document.querySelector('meta[name=robots]')?.content.includes("noindex") && document.body.dataset.musicPreview==="private" && !document.body.hasAttribute("data-pagefind-ignore"),
                           done:document.body.dataset.gbs2DoneMin,
                           h1:document.querySelectorAll('h1').length, engine:document.querySelector('[data-reader-engine]')?.getAttribute('data-reader-engine'),
                           theme:document.documentElement.getAttribute('data-reader-theme'),

@@ -287,7 +287,7 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
                                   title:document.querySelectorAll('h1').length,
                                   engine:document.querySelector('[data-reader-engine]')?.getAttribute('data-reader-engine'),
                                   noindex:document.querySelector('meta[name=robots]')?.content.includes('noindex'),
-                                  ignore:document.body.getAttribute('data-pagefind-ignore'),
+                                  private:document.body.dataset.musicPreview==='private' && !document.querySelector('[data-pagefind-body]'),
                                   sources:!!document.getElementById('sources'),
                                   reader:!!window.GBReaderPreferences,
                                   preview:!!window.GBMusicPreview,
@@ -296,7 +296,7 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
                                 })""")
                                 record("native article reached", article["title"] == 1
                                        and article["engine"] == "series" and article["noindex"]
-                                       and article["ignore"] == "all" and article["sources"]
+                                       and article["private"] and article["sources"]
                                        and (article["reader"] if js else True)
                                        and not article["preview"] and not article["oldRuntime"],
                                        **case, state=article)
@@ -388,7 +388,7 @@ version = subprocess.check_output([str(NODE), str(CLI), "--version"], env=env,
 record("pinned Pagefind CLI", "pagefind 1.5.2" in version, version=version)
 proc = subprocess.run(
     [str(NODE), str(CLI), "--site", str(snapshot), "--output-path", str(snapshot / "pagefind")],
-    env=env, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=90
+    cwd=R, env=env, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=90
 )
 (OUT / "pagefind.log").write_text(proc.stdout + "\n" + proc.stderr, encoding="utf-8")
 record("real index build", proc.returncode == 0 and (snapshot / "pagefind/pagefind.js").exists(),

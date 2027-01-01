@@ -177,6 +177,13 @@ class RoutingContract(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from"):
             verify_editorial_body(legacy, canonical)
         spec = json.loads(contract.read_text(encoding="utf-8"))
+        revision = spec
+        digests = set()
+        while revision:
+            self.assertNotIn(revision["activeBodySha256"], digests)
+            digests.add(revision["activeBodySha256"])
+            revision = revision.get("previousDraft") or revision.get("earlierDraft")
+        self.assertGreaterEqual(len(digests), 4)
         self.assertEqual((spec["wordCount"], spec["wordsPerMinute"], spec["readingMinutes"]), (3727, 180, 21))
         config = canonical.parent / "series/musicSeriesConfig.ts"
         declared = re.findall(r"^export\s+const\s+readingMinutes\s*=\s*(\d+)\s*;", config.read_text(encoding="utf-8"), re.MULTILINE)
@@ -264,7 +271,10 @@ class MusicEdition(unittest.TestCase):
         hub = (self.base / 'index.html').read_text(encoding="utf-8")
         own = json.loads((self.repo / 'migration/page-ownership.json').read_text(encoding="utf-8"))["routes"]
         frame = (self.components / 'MusicArticle.astro').read_text(encoding="utf-8")
-        self.assertIn('data-pagefind-ignore="all"', frame)
+        self.assertIn('data-music-preview="private"', frame)
+        self.assertNotIn('<body data-pagefind-ignore', frame)
+        self.assertIn('data-reader-cover-fit="contain"', frame)
+        self.assertIn('</div>\n          <figcaption class="cantus-origin">', frame)
         self.assertIn('name="robots" content="noindex, nofollow, noarchive"', frame)
         self.assertEqual(frame.count("<SeriesReaderChrome "), 1)
         for slug in ('iustin', 'veni-emmanuel', 'golos-obshchiny'):
