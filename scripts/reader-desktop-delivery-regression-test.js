@@ -47,11 +47,14 @@ try {
       matchMedia(q){if(q===MEDIA)return media;if(q==='print')return printMedia;if(q==='screen')return screenMedia;throw Error('unexpected media '+q);},
       addEventListener(type,fn){listeners[type]=fn;},removeEventListener(type){delete listeners[type];}};
     const target={
-      matches(s){return hash==='#istochniki'&&s==='section.sources-block';},
+      matches(s){
+        if (hash==='#chapter') return s==='main[data-reader-kind="series-chapter"] :is(h2,h3,figure)[id]';
+        return hash==='#istochniki'&&s==='section.sources-block';
+      },
       querySelector(s){assert.equal(s,':scope > h2');return {...this,scrollIntoView(){fragmentScrolls++;}};},
       closest(s){return s==='.faq-accordion__body'?(hash==='#faq-a'?this:null):targetHidden?this:null;},
-      getBoundingClientRect(){return {height:100,top:targetTop};},scrollIntoView(){assert.equal(hash,'#faq-a');fragmentScrolls++;}};
-    const document={getElementById(id){return ['faq-a','istochniki','paragraph'].includes(id)?target:null;},documentElement:{hasAttribute(name){assert.equal(name,'data-gb-print-prepared');return prepared;}},
+      getBoundingClientRect(){return {height:100,top:targetTop};},scrollIntoView(){assert.ok(['#faq-a','#chapter'].includes(hash));fragmentScrolls++;}};
+    const document={getElementById(id){return ['faq-a','istochniki','paragraph','chapter'].includes(id)?target:null;},documentElement:{hasAttribute(name){assert.equal(name,'data-gb-print-prepared');return prepared;}},
       readyState:ready,querySelectorAll(){return links;},addEventListener(type,fn){listeners[type]=fn;},createElement(tag){assert.equal(tag,'script');return{};},
       body:{classList:{contains(){return !notReady&&scripts.length===6;}},appendChild(script){
         const index=scripts.length;scripts.push(script);
@@ -76,8 +79,14 @@ try {
   }
   let d=run(); assert.ok(d.links.every(l=>l.media===MEDIA)); assert.equal(d.before,0);assert.deepEqual(d.scripts.map(s=>s.src),expected);assert.ok(d.scripts.every(s=>s.async===true));assert.equal(d.timers.size,0);
   const fragment=run({hash:'#faq-a'});fragment.flush();assert.equal(fragment.fragmentScrolls(),1);
+  const chapter=run({hash:'#chapter',targetTop:-193});chapter.flush();assert.equal(chapter.fragmentScrolls(),1);
+  const reading=run({hash:'#chapter',targetTop:-315,manualLoad:true});
+  reading.listeners.wheel({isTrusted:true});
+  for(let i=0;i<6;i++)reading.completeScript(i);
+  reading.flush();assert.equal(reading.fragmentScrolls(),0);
   const sources=run({hash:'#istochniki',targetTop:-590});sources.flush();assert.equal(sources.fragmentScrolls(),1);
-  for(const options of [{hash:'#istochniki',targetTop:181},{hash:'#istochniki',targetHidden:true},
+  for(const options of [{hash:'#chapter',targetTop:110},{hash:'#chapter',navigation:'back_forward'},
+    {hash:'#chapter',targetHidden:true},{hash:'#chapter',width:1120},{hash:'#istochniki',targetTop:181},{hash:'#istochniki',targetHidden:true},
     {hash:'#istochniki',navigation:'back_forward'},{hash:'#istochniki',width:1120},{hash:'#paragraph'},
     {hash:'#other'},{hash:'#faq-a',targetTop:144},{hash:'#faq-a',targetHidden:true},{hash:'#faq-a',navigation:'back_forward'},{hash:'#faq-a',navigation:'reload'},{hash:'#faq-a',width:390}]){
     const trial=run(options);trial.flush();assert.equal(trial.fragmentScrolls(),0,JSON.stringify(options));
