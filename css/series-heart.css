@@ -1,11 +1,54 @@
-/* «Тайны человеческого сердца» — киноварь, бронза и бумага. */
+/* «Тайны человеческого сердца». Киноварь, бронза и тёплая бумага. */
 body[data-series-theme="heart"] {
   --gbs2-accent: #792d32;
   --gbs2-accent2: #805226;
   --gbs2-soft: #f3e7df;
+  --gbs2-rail: #261b1c;
+  --gbs2-rail2: #362325;
+  --gbs2-rtext: #faede1;
+  --gbs2-rmuted: #c4aea2;
+  --gbs2-rline: rgba(233, 196, 159, .2);
+  --gb-accent-gold: #dfb487;
+  --gb-accent-gold-bright: #f7d8b7;
+  --gill-mobile-bar-bg: rgba(255, 249, 242, .95);
+  --gill-mobile-bar-ink: #321e20;
+  --gill-mobile-bar-muted: #66504b;
+  --gill-mobile-bar-accent: var(--gbs2-accent);
+  --gill-mobile-bar-gold: var(--gbs2-accent2);
+  --gill-mobile-fill: var(--gbs2-accent);
 }
-html.dark body[data-series-theme="heart"] {
+html:is(.dark, [data-reader-theme="dark"]) body[data-series-theme="heart"] {
   --gbs2-accent: #eeada0;
   --gbs2-accent2: #e4ba83;
   --gbs2-soft: rgba(238, 173, 160, .13);
+  --gill-mobile-bar-bg: rgba(35, 26, 27, .96);
+  --gill-mobile-bar-ink: #faede1;
+  --gill-mobile-bar-muted: #cbb6ab;
+}
+
+/* Палитра настольного Reader. Сепию и режим высокой контрастности
+   оставляем под управлением самого ридера. */
+@media screen and (forced-colors: none) {
+  html:not([data-reader-theme="sepia"]) body.np-u-preview.np-u-argon-shell[data-series-theme="heart"] {
+    --np-u-paper: #f4ede7;
+    --np-u-deep: #f6eee7;
+    --np-u-white: #fffcf8;
+    --np-u-ink: #2f2020;
+    --np-u-muted: #67524d;
+    --np-u-rule: #e1cec2;
+    --np-u-red: var(--gbs2-accent);
+    --np-u-red-soft: #f4e3de;
+    --np-u-w40-canvas: #ede3da;
+    --np-u-w40-paper: var(--np-u-white);
+  }
+  html:is(.dark, [data-reader-theme="dark"]):not([data-reader-theme="sepia"]) body.np-u-preview.np-u-argon-shell[data-series-theme="heart"] {
+    --np-u-paper: #211b1b;
+    --np-u-deep: #2e2324;
+    --np-u-white: #281f20;
+    --np-u-ink: #f3e7de;
+    --np-u-muted: #cdb9ac;
+    --np-u-rule: #503c3b;
+    --np-u-red-soft: #472e2c;
+    --np-u-w40-canvas: #191516;
+  }
 }
