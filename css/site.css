@@ -2018,24 +2018,26 @@ body .article-body .article-header > .original-author-card + .article-byline {
     border-color: currentColor;
     background-color: color-mix(in srgb, currentColor 6%, var(--color-canvas));
   }
-  /* Legacy text-only feedback has the same two actions. The mask is purely
-     decorative and disappears when the native inline icon is present. */
-  @supports (mask-image: none) {
-    .gb-accuracy-actions .gb-accuracy-btn--email:not(:has(svg)) {
-      --feedback-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='3'/%3E%3Cpath d='m2 7 10 7 10-7'/%3E%3C/svg%3E");
+  @layer components {
+    /* Legacy text-only feedback has the same two actions. The mask is purely
+       decorative and disappears when the native inline icon is present. */
+    @supports (mask-image: none) {
+      .gb-accuracy-actions .gb-accuracy-btn--email:not(:has(svg)) {
+        --feedback-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='3'/%3E%3Cpath d='m2 7 10 7 10-7'/%3E%3C/svg%3E");
+      }
+      .gb-accuracy-actions .gb-accuracy-btn--tg:not(:has(svg)) {
+        --feedback-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.5 2.5 2.5 10l7.5 2 2 7.5 9.5-17Z M10 12l10-9.5'/%3E%3C/svg%3E");
+      }
+      .gb-accuracy-actions :is(.gb-accuracy-btn--email, .gb-accuracy-btn--tg):not(:has(svg))::before {
+        content: "";
+        flex: 0 0 18px;
+        height: 18px;
+        background: currentColor;
+        mask: var(--feedback-icon) center / contain no-repeat;
+        opacity: .7;
+      }
+      .gb-accuracy-actions .gb-accuracy-btn:is(:hover, :focus-visible)::before { opacity: 1; }
     }
-    .gb-accuracy-actions .gb-accuracy-btn--tg:not(:has(svg)) {
-      --feedback-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.5 2.5 2.5 10l7.5 2 2 7.5 9.5-17Z M10 12l10-9.5'/%3E%3C/svg%3E");
-    }
-    .gb-accuracy-actions :is(.gb-accuracy-btn--email, .gb-accuracy-btn--tg):not(:has(svg))::before {
-      content: "";
-      flex: 0 0 18px;
-      height: 18px;
-      background: currentColor;
-      mask: var(--feedback-icon) center / contain no-repeat;
-      opacity: .7;
-    }
-    .gb-accuracy-actions .gb-accuracy-btn:is(:hover, :focus-visible)::before { opacity: 1; }
   }
   .author-card-desc > a[href$="/about/"] {
     display: flex;

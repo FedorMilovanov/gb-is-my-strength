@@ -1267,19 +1267,24 @@ body.home-page .h-lion-label.is-roaring .h-lion-mouth{
 body.home-page .h-lion-label.is-roaring .h-lion-label__pulse{
   animation:h-lion-pulse 1.2s ease-out;
 }
-@keyframes h-lion-roar{
-  0%{transform:scale(1)}
-  12%{transform:translateY(-7px) scale(1.04)}
-  23%{transform:translateY(-3px) scale(1.09)}
-  36%{transform:translateX(-2px) scale(1.07)}
-  46%{transform:translateX(2px) scale(1.07)}
-  58%{transform:translateX(-1px) scale(1.05)}
-  100%{transform:scale(1)}
-}
-@keyframes h-lion-mouth{0%,100%{transform:scaleY(1)}25%,55%{transform:scaleY(1.85) translateY(1px)}}
-@keyframes h-lion-pulse{
-  0%{opacity:.9;transform:translateX(-50%) scale(1)}
-  100%{opacity:0;transform:translateX(-50%) scale(22)}
+@layer components {
+  @keyframes h-lion-roar {
+    0% { transform: scale(1); }
+    12% { transform: translateY(-7px) scale(1.04); }
+    23% { transform: translateY(-3px) scale(1.09); }
+    36% { transform: translateX(-2px) scale(1.07); }
+    46% { transform: translateX(2px) scale(1.07); }
+    58% { transform: translateX(-1px) scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  @keyframes h-lion-mouth {
+    0%, 100% { transform: scaleY(1); }
+    25%, 55% { transform: scaleY(1.85) translateY(1px); }
+  }
+  @keyframes h-lion-pulse {
+    0% { opacity: .9; transform: translateX(-50%) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) scale(22); }
+  }
 }
 
 /* Quiet roadmap belongs near the footer, never above published work. */
