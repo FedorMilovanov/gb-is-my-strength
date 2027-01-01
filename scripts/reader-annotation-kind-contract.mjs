@@ -81,10 +81,13 @@ for (const length of [1,2,7,8,9,11,19,23]) {
     {level:3,id:h.id+'-a',label:'Подраздел'}]),'article');
   assert.deepEqual(model.map(g=>g.id),chapters.map(h=>h.id));
   assert.ok(model.every(g=>g.items.length===2&&g.items[1].id===g.id+'-a'));
+  if(length===23)assert.deepEqual(model.slice(19).map(g=>g.numeral),['XX','XXI','XXII','XXIII']);
   const compact = host.GBReaderContract.compactNodes(model);
   assert.equal(compact.length,Math.min(length,7));
   assert.equal(compact.at(-1).id,chapters.at(-1).id);
 }
+const late = host.GBReaderContract.buildGroups([{id:'late',label:'XLIV. Заключение главы',level:2}],'article');
+assert.equal(late[0].numeral,'XLIV');
 const mixed = host.GBReaderContract.buildGroups(['Введение','I. Слово','II. Дело','Заключение']
   .map((label,i)=>({level:2,label,id:'head-'+i})),'article');
 assert.deepEqual(mixed.slice(1,3).map(g=>g.numeral),['I','II']);

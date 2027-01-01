@@ -144,7 +144,15 @@
     '<li><button type="button" data-np-u-goto="'+escape(item.id)+'"><span>'+escape(item.number)+'.</span>'+escape(item.label)+'</button></li>').join('')+'</ol>';
  }
  const historyButton=root.querySelector('#npUHistoryButton');
+ historyDrawer.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||historyDrawer.hidden)return;
+  event.preventDefault();event.stopPropagation();
+  historyDrawer.hidden=true;
+  historyButton.setAttribute('aria-expanded','false');
+  historyButton.focus({preventScroll:true});
+ });
  historyButton.addEventListener('click',()=>{
+  if(historyDrawer.hidden)recordHistory(browserStore.active);
   historyDrawer.hidden=!historyDrawer.hidden;
   historyButton.setAttribute('aria-expanded',String(!historyDrawer.hidden));
   if(!historyDrawer.hidden)historyDrawer.querySelector('button')?.focus({preventScroll:true});
@@ -1851,7 +1859,8 @@
  function show(i,preserveStudyFocus=false){
   if(i<0||i>=sections.length)return;
   if(i!==browserStore.active){
-   browserStore.active=i;makeSection(i,preserveStudyFocus);recordHistory(i);
+   browserStore.active=i;makeSection(i,preserveStudyFocus);
+   if(!preserveStudyFocus)recordHistory(i);
    // Argon BookTOC: follow the current chapter and collapse unrelated branches.
    $$('.np-u-group',root).forEach((group,j)=>{
     const branch=group.querySelector('.np-u-sub');
@@ -1864,7 +1873,23 @@
    });
   }
  }
- function updateScroll(state){if(followEnabled)show(currentGroupIndex(state),true);}
+ // Reconcile cached headings after layout has settled. Use the existing
+ // ReaderState subscription, and keep transient chapters out of the trail.
+ let settleTimer=0,lastReadingY=null;
+ function settleReading(){
+  clearTimeout(settleTimer);
+  settleTimer=setTimeout(()=>{
+   readerState.measure?.();
+   if(followEnabled)recordHistory(browserStore.active);
+  },200);
+ }
+ function updateScroll(state){
+  if(followEnabled)show(currentGroupIndex(state),true);
+  if(lastReadingY!==state.scrollY){
+   lastReadingY=state.scrollY;
+   settleReading();
+  }
+ }
  function navigate(id){
   const el=document.getElementById(id);
   if(!el)return;
@@ -2221,7 +2246,7 @@
   manualRightChoice=true;
   root.classList.toggle('np-u-hide-right',!isOpen);
   document.body.classList.toggle('np-u-hide-right',!isOpen);
-  syncInteractivity();
+  syncInteractivity();settleReading();
  };
  // Only the edge button is visible on desktop, in both states.
  edgeToggle.addEventListener('click',()=>{
@@ -2305,6 +2330,7 @@
  installArgonCentralOverview();
  supplemental();show(currentGroupIndex());
  const unsubscribeReadingState=readerState.subscribe(updateScroll,{immediate:false});
+ document.fonts?.ready.then(settleReading);
  // Keep the subscription on BFCache entry; only a permanently leaving
  // document relinquishes the presenter subscription.
  const glossaryReady=new MutationObserver(records=>{if(records.some(glossaryMutation))scheduleLexiconRefresh();});
@@ -2315,11 +2341,12 @@
   if(deferredScripture?.live.contains(event.target))requestAnimationFrame(()=>flushDeferredScripture());
  });
  window.addEventListener('pagehide',event=>{
+  clearTimeout(settleTimer);
   if(lexiconFrame)cancelAnimationFrame(lexiconFrame);
   lexiconFrame=0;
   if(!event.persisted){unsubscribeReadingState();glossaryReady.disconnect();}
  });
- window.addEventListener('pageshow',event=>{if(event.persisted)scheduleLexiconRefresh();});
+ window.addEventListener('pageshow',event=>{if(event.persisted){scheduleLexiconRefresh();settleReading()}});
  window.__NP_UNIVERSAL_PREVIEW__={
   ready:true,source:'real-article',kind:model.kind,counts:model.counts,
   groups:sections.map(s=>({id:s.id,roman:s.numeral,title:sectionLabel(s)})),

@@ -497,8 +497,8 @@ const wGate=new Promise(resolve=>{releaseW=resolve});
 const actions={},wArea={value:'first',readOnly:false},wEditor={hidden:false},saveButton={disabled:false};
 const sectionMock={querySelector:key=>({get disabled(){return saveButton.disabled},set disabled(x){saveButton.disabled=x},addEventListener:(_,fn)=>{actions[key]=fn}})};
 const wSession=new Function('section','noteText','editor','entries','sameId','say','saveLinkedNote','repaint',
- 'let pendingNoteId="A",pendingNoteSnapshot={id:"A"};const noteSaves=new WeakSet();'+wHandlers+
- 'return {open:(id,snapshot)=>{pendingNoteId=id;pendingNoteSnapshot=snapshot;noteText.readOnly=false;editor.hidden=false;section.querySelector("#npW57SaveNote").disabled=false;},snapshot:()=>pendingNoteSnapshot};')(
+ 'let pendingNoteId="A",pendingNoteSnapshot={id:"A"};const noteSaves=new WeakSet();let clears=0;const forgetDraft=()=>clears++;'+wHandlers+
+ 'return {clears:()=>clears,open:(id,snapshot)=>{pendingNoteId=id;pendingNoteSnapshot=snapshot;noteText.readOnly=false;editor.hidden=false;section.querySelector("#npW57SaveNote").disabled=false;},snapshot:()=>pendingNoteSnapshot};')(
  sectionMock,wArea,wEditor,()=>[{id:'A'},{id:'B'}],(a,b)=>a===b,()=>{},async()=>{wCalls++;await wGate;return {ok:true,message:'saved'}},()=>{});
 const wPending=actions['#npW57SaveNote']();
 assert.equal(wArea.readOnly,true);
@@ -508,8 +508,11 @@ const wNew={id:'B'};wSession.open('B',wNew);wArea.value='new W57 draft';
 releaseW();await wPending;
 assert.equal(wSession.snapshot(),wNew);
 assert.equal(wArea.value,'new W57 draft');
+assert.equal(wSession.clears(),0,'earlier save must not remove the next session draft');
 assert.equal(wEditor.hidden,false);
 assert.equal(wArea.readOnly,false);
+actions['#npW57CancelNote']();
+assert.equal(wSession.clears(),1);
 console.log('Reader W57 notes: anchoring/edit/quota/rollback + W94a concurrent edit guards PASS');
 
 

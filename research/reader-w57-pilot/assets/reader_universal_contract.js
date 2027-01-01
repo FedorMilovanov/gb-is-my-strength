@@ -7,7 +7,16 @@
  'use strict';
  if(window.GBReaderContract?.version==='1.0.0')return;
  const normalize=(s)=>String(s??'').replace(/\s+/g,' ').trim();
- const numerals=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+ function roman(value){
+  if(value<1||value>3999)return String(value);
+  let result='';
+  for(const [unit,glyph] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],
+    [50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]){
+   result+=glyph.repeat(Math.floor(value/unit));value%=unit;
+  }
+  return result;
+ }
+ const numerals=Array.from({length:20},(_,i)=>roman(i+1));
  function entry(el,level){
   // Authored cards keep their own fragment ID. Counters and chevrons are UI.
   const summary=el.id==='summary-title-auto'||!!el.closest?.('.summary-card,.summary-card__head');
@@ -52,7 +61,7 @@
   return null;
  }
  function properRoman(label){
-  const match=/^\s*(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX)\s*[.)\:]\s+/i.exec(label);
+  const match=/^\s*((?=[IVXLCDM])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))\s*[.):]\s+/i.exec(label);
   return match?.[1].toUpperCase()||null;
  }
  function buildGroups(items,kind){
@@ -64,12 +73,12 @@
   // merges their Scripture, reading history, glossary and annotation context.
   const positions=new Map(items.map((h,i)=>[h,i]));
   const authored=primary.map(h=>properRoman(h.label));
-  const mixed=authored.some((n,i)=>n&&n!==numerals[i]);
+  const mixed=authored.some((n,i)=>n&&n!==roman(i+1));
   return primary.map((first,i)=>{
    const next=primary[i+1];
    const children=items.slice(positions.get(first),next?positions.get(next):items.length)
     .filter(h=>!supplemental(h));
-   const numeral=authored[i]||(!mixed&&numerals[i])||String(i+1);
+   const numeral=authored[i]||(!mixed&&roman(i+1))||String(i+1);
    return {id:first.id,numeral,title:first.label,grouped:false,
      primaryIds:[first.id],items:children,kind};
   });
@@ -83,7 +92,7 @@
    const start=items.findIndex(h=>h.id===major[i].id);
    const end=i+1<major.length?items.findIndex(h=>h.id===major[i+1].id):items.length;
    const nodes=items.slice(start,end).filter(h=>!supplemental(h));
-   out.push({id:major[i].id,numeral:numerals[i],title:major[i].label,
+   out.push({id:major[i].id,numeral:roman(i+1),title:major[i].label,
      grouped:false,primaryIds:[major[i].id],items:nodes,kind:'article'});
   }
   return out;

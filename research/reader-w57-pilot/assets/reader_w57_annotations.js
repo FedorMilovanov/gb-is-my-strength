@@ -42,7 +42,7 @@
        '<textarea id="npW57NoteText" maxlength="12000" placeholder="Ваша мысль, вопрос или наблюдение"></textarea>'+
        '<div class="np-w57-note-actions"><button type="button" id="npW57SaveNote" aria-label="Сохранить заметку">Сохранить</button>'+
        '<button type="button" id="npW57CancelNote">Отмена</button></div></div>'+
-       '<div class="np-w57-find" hidden><input type="search" aria-label="Найти в пометах по тексту, разделу или цвету" placeholder="Текст, раздел или цвет" autocomplete="off" maxlength="160" aria-controls="npW57NotesList">'+
+       '<div class="np-w57-find" hidden><input type="search" aria-label="Найти в пометах по цитате, заметке, разделу или цвету" placeholder="Цитата, заметка, раздел, цвет" autocomplete="off" maxlength="160" aria-controls="npW57NotesList">'+
        '<div class="np-w57-order" role="group" aria-label="Порядок помет">'+
        '<button type="button" aria-pressed="true" data-order="recent">Сначала новые</button>'+
        '<button type="button" aria-pressed="false" data-order="text">По тексту</button></div>'+
@@ -169,6 +169,11 @@
         row.hidden=!!term&&!info.fields.some(field=>field.includes(term));
         if(row.hidden)continue;
         visible++;info.sync(term);
+        if(info.noteButton){
+          const hit=!!term&&info.noteFolded.includes(term);
+          info.noteButton.classList.toggle('is-match',hit);
+          info.noteButton.textContent=hit?'В заметке':'Заметка';
+        }
         if(info.context){
           const at=term?info.labelFolded.indexOf(term):-1;
           info.context.classList.toggle('is-match',at>=0);
@@ -245,6 +250,7 @@
         msg.textContent='Выделите фразу в статье и выберите «Маркер», «Подчеркнуть» или «Цитата».';
         list.append(msg);return;
       }
+      const notes=read(nKey);
       const headings=(window.__NP_UNIVERSAL_PREVIEW__?.groups||[]).map(g=>({
         ...g,node:document.getElementById(g.id)
       }));
@@ -278,7 +284,16 @@
         const remove=document.createElement('button');remove.type='button';remove.dataset.action='delete';
         remove.textContent='Удалить';remove.setAttribute('aria-label','Удалить помету');
         const goto=document.createElement('button');goto.type='button';goto.dataset.action='goto';goto.textContent='К тексту →';
-        meta.append(remove,goto);
+        const {note}=resolveLinked(record,notes);
+        const noteFolded=fold(note?.text);
+        const noteButton=note?document.createElement('button'):null;
+        meta.append(remove);
+        if(noteButton){
+          noteButton.type='button';noteButton.dataset.action='note';
+          noteButton.setAttribute('aria-label','Открыть заметку к «'+normalize(record.text).slice(0,60)+'»');
+          meta.append(noteButton);
+        }
+        meta.append(goto);
         if(!rangeById.has(record.id)){
           goto.disabled=true;
           const warn=document.createElement('span');warn.className='np-w57-anchor-warning';
@@ -289,7 +304,7 @@
         goto.setAttribute('aria-label','К тексту «'+snippet+'»');
         const labelFolded=fold(label);
         searchable.set(li,{...excerpt,context,label,labelFolded,range,time:record.savedAt||0,
-          fields:[excerpt.folded,labelFolded,fold(type.textContent),fold(heading.lastElementChild.textContent)]});
+          noteButton,noteFolded,fields:[excerpt.folded,noteFolded,labelFolded,fold(type.textContent),fold(heading.lastElementChild.textContent)]});
         li.append(meta);list.append(li);
       }
       sortCards();filterCards();
@@ -463,6 +478,49 @@
       if(el){if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','-1');el.focus?.({preventScroll:true})}
       say('Переход к выделенному фрагменту.');
     }
+    // A desktop ↔ mobile transition reloads the document. Keep only the
+    // unfinished edit in this tab, never add it to the saved notes index.
+    const draftKey='gb:reader:note-draft:'+pathname();
+    function forgetDraft(){
+      try{sessionStorage.removeItem(draftKey)}catch(_){}
+    }
+    noteText.addEventListener('input',()=>{
+      if(editor.hidden||!pendingNoteSnapshot||noteText.readOnly)return;
+      if(noteText.value===originalNoteText){forgetDraft();return}
+      try{
+        sessionStorage.setItem(draftKey,JSON.stringify({snapshot:pendingNoteSnapshot,value:noteText.value}));
+      }catch(_){
+        forgetDraft();
+        say('Временное хранение недоступно. Сохраните заметку перед перезагрузкой.');
+      }
+    });
+    function restoreDraft(){
+      let draft;
+      try{draft=JSON.parse(sessionStorage.getItem(draftKey))}catch(_){return}
+      const snapshot=draft?.snapshot;
+      if(!editor.hidden||snapshot?.quoteId==null||typeof snapshot.quoteState!=='string'||
+         typeof draft.value!=='string'||draft.value.length>noteText.maxLength)return;
+      const matches=entries().filter(x=>sameId(x.id,snapshot.quoteId));
+      const record=matches.length===1?matches[0]:null;
+      const current=record&&captureNoteSnapshot(record);
+      const safe=current&&current.quoteState===snapshot.quoteState&&current.noteState===snapshot.noteState&&
+        current.noteId===snapshot.noteId&&!resolveLinked(record,read(nKey)).conflict;
+      if(safe){
+        openNoteEditor(record);
+        say('Черновик восстановлен. Сохраните заметку или отмените правку.');
+      }else{
+        // Never rebase an earlier edit silently onto another tab’s revision.
+        pendingNoteId=snapshot.quoteId;pendingNoteSnapshot=Object.freeze(snapshot);
+        originalNoteText=null;
+        editor.hidden=false;section.open=true;noteText.readOnly=true;
+        section.querySelector('#npW57SaveNote').disabled=true;
+        editor.querySelector('.np-w57-origin').textContent='Черновик доступен для копирования';
+        window.__NP_UNIVERSAL_PREVIEW__?.openResearchForAnnotation?.();
+        say('Цитата или заметка изменилась. Скопируйте черновик перед отменой.');
+      }
+      noteText.value=draft.value;
+      requestAnimationFrame(()=>editor.scrollIntoView({block:'nearest'}));
+    }
     function showToolbar(data){
       if(!data){toolbar.hidden=true;return}
       toolbar.hidden=false;
@@ -513,7 +571,19 @@
       },110);
     });
     document.addEventListener('keydown',e=>{
-      if(e.key==='Escape'){dismissSelection();return}
+      if(e.key==='Escape'){
+        if(toolbar.contains(e.target)){
+          if(!article.hasAttribute('tabindex'))article.tabIndex=-1;
+          article.focus({preventScroll:true});
+        }
+        dismissSelection();return;
+      }
+      if(e.key==='Tab'&&!e.shiftKey&&!toolbar.hidden&&!e.defaultPrevented&&
+         (e.target===document.body||e.target===article.closest('main')||article.contains(e.target))&&capture(article)){
+        const first=toolbar.querySelector('[data-w57-action]:not(:disabled)');
+        if(first){e.preventDefault();first.focus({preventScroll:true})}
+        return;
+      }
       if((e.shiftKey&&e.key.startsWith('Arrow'))||e.key==='Shift'){
         clearTimeout(selectionTimer);
         selectionTimer=setTimeout(selectionChanged,120);
@@ -569,6 +639,13 @@
       const b=e.target.closest('[data-action]'),li=b?.closest('li[data-id]');if(!li)return;
       const id=li.dataset.id,action=b.dataset.action,record=entries().find(x=>sameId(x.id,id));
       if(!record)return;
+      if(action==='note'){
+        if(protectDraft())return;
+        if(!linkedNote(record)){repaint();say('Связанная заметка недоступна.');return}
+        openNoteEditor(record);
+        requestAnimationFrame(()=>editor.scrollIntoView({block:'nearest'}));
+        return;
+      }
       if(action==='goto'){locate(record.id);return}
       if(action==='delete'){
         if(!editor.hidden&&sameId(pendingNoteId,record.id)){
@@ -616,6 +693,7 @@
     });
     section.querySelector('#npW57CancelNote').addEventListener('click',()=>{
       const saving=pendingNoteSnapshot&&noteSaves.has(pendingNoteSnapshot);
+      forgetDraft();
       pendingNoteId=null;pendingNoteSnapshot=null;noteText.value='';noteText.readOnly=false;editor.hidden=true;
       section.querySelector('#npW57SaveNote').disabled=false;
       say(saving?'Редактор закрыт. Начатое сохранение может завершиться.':'Редактирование отменено; сохранённые заметки не изменены.');
@@ -637,6 +715,7 @@
       }
       if(pendingNoteSnapshot!==snapshot)return;
       if(!result.ok){say(result.message);return}
+      forgetDraft();
       pendingNoteId=null;pendingNoteSnapshot=null;noteText.value='';editor.hidden=true;
       // Same-tab localStorage writes never emit a storage event: update the card.
       repaint();
@@ -665,6 +744,7 @@
     window.addEventListener('resize',dismissSelection,{passive:true});
     section.addEventListener('toggle',()=>{if(section.open&&!window.GBReaderAnchors)repaint()});
     repaint();
+    requestAnimationFrame(restoreDraft);
     window.__NP_W57_ANNOTATIONS__={
       ready:true,version:1,refresh:repaint,
       count:()=>entries().length,

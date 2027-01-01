@@ -193,6 +193,9 @@ body.np-u-preview.np-w57-ready[data-np-u-width="narrow"]{--np-u-reading-measure:
  margin-inline-start:auto;justify-content:flex-end;
 }
 #npUniversalDemo .np-w57-annotation-card .np-w57-annotation-meta button[data-action=delete]{color:var(--np-u-muted)}
+#npUniversalDemo .np-w57-annotation-card .np-w57-annotation-meta button[data-action=note].is-match{
+ color:var(--np-u-ink);text-decoration:underline;text-underline-offset:3px;font-weight:650;
+}
 #npUniversalDemo .np-w57-annotation-card .np-w57-annotation-meta button:disabled{opacity:.55;cursor:default}
 #npUniversalDemo .np-w57-annotation-card .np-w57-anchor-warning{flex:1 0 100%;color:var(--np-u-muted);font-size:11px;padding:3px 0}
 #npUniversalDemo .np-w57-annotation-card :is(.np-w57-text-disclosure,.np-w57-annotation-meta button:not(:disabled)):hover{
@@ -636,6 +639,26 @@ html[data-reader-theme="dark"] body.np-u-preview.np-u-argon-shell.np-w57-ready{
  body.np-u-preview.np-w57-ready.np-u-inline-header-actions >
  :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float)
  .gb-ember-wrap > .gb-ember-expand {top:calc(100% + 6px)!important}
+ /* On two-row headers reserve the centre for the title. Keep all six
+    native rates below their existing opener, including short viewports. */
+ @media (min-width:1121px) and (max-width:1359px) {
+  body.np-u-preview.np-w57-ready.np-u-inline-header-actions.np-u-argon-shell
+  #npUniversalDemo.np-u-argon #npUResearch .np-u-right-head .np-u-argon-right-heading {
+   margin-left:calc(50% - 45px)!important;width:90px!important;justify-content:center!important;
+  }
+  body.np-u-preview.np-w57-ready.np-u-inline-header-actions >
+  :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float) {
+   & .gb-ember-wrap > .gb-ember-expand {
+    width:68px!important;min-width:68px!important;max-width:68px!important;padding:4px!important;
+   }
+   & .gb-ember-expand [data-speed] {width:100%!important;min-width:0!important}
+  }
+ }
+ @media (max-height:350px) {
+  body.np-u-preview.np-w57-ready.np-u-inline-header-actions >
+  :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float)
+  .gb-ember-wrap > .gb-ember-expand [data-speed] {height:25px!important;min-height:25px!important}
+ }
  body.np-u-preview.np-w57-ready.np-u-hide-right.np-u-native-product-actions >
  :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float) {
   & .gb-ember-wrap > .gb-ember-expand {

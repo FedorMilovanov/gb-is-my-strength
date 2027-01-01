@@ -33,7 +33,7 @@ try {
     for (const inline of [false,true]) {
       if (inline) await page.locator('#npUEdgeToggle:visible').click();
       await page.waitForSelector(inline ? 'body.np-u-inline-header-actions' : 'body.np-u-hide-right');
-      for (const [width,height] of [[1121,640],[1199,600],[1200,650],[1366,768],[1440,840],[1440,300]]) {
+      for (const [width,height] of [[1121,300],[1280,720],[1359,768],[1121,640],[1199,600],[1200,650],[1366,768],[1440,840],[1440,300]]) {
         const label = [engine.name(),slug,inline?'header':'rail',width,height].join(' ');
         await page.setViewportSize({width,height});
         await page.mouse.move(8,10);
@@ -51,6 +51,11 @@ try {
         });
         assert.deepEqual(facts.rates,[.75,1,1.25,1.5,1.75,2],label);
         assert.ok(facts.inside && facts.stacked && facts.hits.every(Boolean),label+' '+JSON.stringify(facts));
+        if(inline){
+          const title=await page.locator('.np-u-argon-right-heading:visible').boundingBox();
+          const popup=await menu.boundingBox();
+          assert.ok(title.x>=popup.x+popup.width||title.y+title.height<=popup.y,label+' menu covers heading');
+        }
         const value = (await rate.textContent()).includes('1.25') ? '1' : '1.25';
         await menu.locator('[data-speed="'+value+'"]').click();
         await menu.waitFor({state:'hidden'});
@@ -108,7 +113,9 @@ async function checkArticleContext(page,slug) {
     assert.match((await chapter.innerText()).trim(),/^IV\.\s+Иеремия 17:9/);
     await page.locator('#npUHistoryButton').click();
     assert.equal(await page.locator('#npUHistoryDrawer button').first().getAttribute('data-np-u-goto'),id);
-    await page.locator('#npUHistoryButton').click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#npUHistoryButton').getAttribute('aria-expanded'),'false');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'npUHistoryButton');
     const select=async(from,through,kind)=>{
       const p=page.locator('article p').filter({hasText:from}).first();
       await p.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
@@ -162,6 +169,36 @@ async function checkArticleContext(page,slug) {
     await page.locator('#npW57Palette [data-color=blue]').click();
     await page.locator('#npW57Undo button').click();
     await page.waitForFunction(()=>window.__NP_W57_ANNOTATIONS__.count()===2);
+    await select('Кальвин, объясняя','расчётах,','note');
+    await draft.fill('Перечитать позднее');
+    await page.locator('#npW57SaveNote').click();
+    await draft.waitFor({state:'hidden'});
+    await query.fill('перечитать');
+    const linked=page.locator('#npW57NotesList [data-action=note].is-match');
+    await linked.click();
+    assert.equal(await draft.inputValue(),'Перечитать позднее');
+    await draft.fill('Продолжение правки');
+    for(const width of [1120,1121]){
+      await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),page.setViewportSize({width,height:800})]);
+    }
+    await draft.waitFor();
+    assert.equal(await draft.inputValue(),'Продолжение правки');
+    assert.equal(await draft.isEditable(),true);
+    await page.evaluate(()=>{
+      const key='gb-reader-notes-v1',notes=JSON.parse(localStorage.getItem(key));
+      notes.find(n=>n.text==='Перечитать позднее').text='Новая версия из другой вкладки';
+      localStorage.setItem(key,JSON.stringify(notes));
+    });
+    await page.reload({waitUntil:'domcontentloaded'});
+    await draft.waitFor();
+    assert.equal(await draft.inputValue(),'Продолжение правки');
+    assert.equal(await draft.isEditable(),false);
+    assert.ok(await page.locator('#npW57SaveNote').isDisabled());
+    await page.locator('#npW57CancelNote').click();
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>window.__NP_W57_ANNOTATIONS__?.ready);
+    assert.equal(await draft.inputValue(),'');
+    assert.equal(await page.evaluate(()=>Object.keys(sessionStorage).some(k=>k.startsWith('gb:reader:note-draft:'))),false);
   }else{
     const refs=page.locator('main article button.bref[data-ref="2 Тимофею 2:15"]');
     assert.ok(await refs.count()>1);
