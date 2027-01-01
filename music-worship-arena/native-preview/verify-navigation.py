@@ -14,7 +14,7 @@ if len(sys.argv) != 5:
 R, OUT, NODE, CLI = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
 MAIN = "432063d607300a99597cfe74584b48e1426ab8ce"
-CANTUS_SOURCE = "5641e36d15612d47ae1910745c89d6730c5f460b"
+CANTUS_SOURCE = "689bb91a6e4509cfae11f52872fb5b128675cc0c"
 HUB = "/music-worship-arena/music/"
 ARTICLE = "/music-native-preview/iustin/"
 VENI = "/music-native-preview/veni-emmanuel/"
@@ -335,13 +335,20 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
                                 page.close()
                         # Follow real links. A correct fragment URL alone does not prove that the
                         # reader did not restore another position or cover the heading with its bar.
-                        for key in CHAPTERS:
+                        voice_title = "Когда поёт вся церковь"
+                        links = [(paths[0], "a.h-row__link", VOICE, key, voice_title) for key in CHAPTERS]
+                        links.extend([
+                            (paths[1], "#audio a", ARTICLE, "sunday", "Иустин Мученик: богослужение и гимны II века"),
+                            (paths[1], "#audio a", VOICE, "psalm-118", voice_title),
+                            (paths[1], "#audio a", VENI, "israel", "Приди, приди, Эммануил"),
+                        ])
+                        for source, selector, target, key, title in links:
                             page = context.new_page()
                             case = {"engine": engine, "width": width, "javascript": js, "chapter": key}
                             try:
-                                page.goto(base + paths[0], wait_until="load")
-                                dest = VOICE + "#" + key
-                                page.locator(f'a.h-row__link[href="{dest}"]').click(timeout=8000)
+                                page.goto(base + source, wait_until="load")
+                                dest = target + "#" + key
+                                page.locator(f'{selector}[href="{dest}"]').click(timeout=8000)
                                 page.wait_for_url(base + dest, timeout=10000)
                                 page.evaluate("document.fonts.ready")
                                 page.wait_for_function("""key => {
@@ -352,8 +359,8 @@ with (OUT / "astro.log").open("w", encoding="utf-8") as log:
                                     const hit = document.elementFromPoint(x, r.top + Math.min(14, r.height/2));
                                     return r.top >= 0 && r.bottom <= innerHeight && !!hit && node.contains(hit);
                                 }""", arg=key, timeout=5000)
-                                record("chapter in view", page.locator("h1").inner_text().strip() ==
-                                       "Когда поёт вся церковь", **case)
+                                record("chapter in view", page.locator("h1").inner_text().strip() == title,
+                                       **case, target=dest)
                             except Exception as exc:
                                 record("chapter navigation exception", False, **case, url=page.url, error=str(exc))
                             finally:

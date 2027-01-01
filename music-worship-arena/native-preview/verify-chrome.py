@@ -1,4 +1,4 @@
-"""W10 native chrome candidate. Test actual panel lifecycle and record failures.
+"""Music reader controls on the disposable preview. Test actual panel lifecycle and record failures.
 Run only after stage.py in a disposable exact-MAIN checkout.
 """
 from pathlib import Path
@@ -9,7 +9,7 @@ if len(sys.argv) != 4:
     raise SystemExit("Usage: python verify-chrome.py DISPOSABLE_MAIN_CHECKOUT EVIDENCE_DIR NODE_EXECUTABLE")
 R, OUT, NODE = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
-MAIN = "e86fac109c7d6888d60c0e4c47925e387daf42ca"
+MAIN = "432063d607300a99597cfe74584b48e1426ab8ce"
 assert subprocess.check_output(["git","rev-parse","HEAD"], cwd=R, text=True).strip() == MAIN
 css = R/"src/pages/music-native-preview/iustin/series-cantus.css"
 repo_root = Path(__file__).resolve().parents[2]

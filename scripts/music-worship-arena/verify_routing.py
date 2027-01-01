@@ -270,6 +270,23 @@ class MusicEdition(unittest.TestCase):
             self.assertEqual((profile['route'], profile['source'], profile['currentStatus']), (route, source, 'build-only'))
             self.assertEqual(profile['publicationContract']['participatesIn'], [])
 
+    def test_psalter_guided_reading(self):
+        page = (self.base / "psalms/index.html").read_text(encoding="utf-8")
+        section = page.split('id="audio">', 1)[1].split('</section>', 1)[0]
+        self.assertNotRegex(page, "Аудиоархив|аудио пока нет|В подготовке|<audio")
+        self.assertEqual(section.count('class="audio-topic reveal"'), 3)
+        exercises = re.findall(r'href="/music-native-preview/([^/]+)/#([^"]+)"', section)
+        self.assertEqual(exercises, [("iustin", "sunday"), ("golos-obshchiny", "psalm-118"),
+                                     ("veni-emmanuel", "israel")])
+        for (_, anchor), stem in zip(exercises, ("Iustin", "Congregation", "Veni")):
+            body = (self.components / (stem + "ArticleBody.astro")).read_text(encoding="utf-8")
+            self.assertEqual(body.count(f'<h2 id="{anchor}">'), 1)
+        self.assertNotIn('width="1200" height="750"', page)
+        self.assertEqual(page.count('width="1408" height="768"'), 4)
+        cfg = (self.components / "series/musicSeriesConfig.ts").read_text(encoding="utf-8")
+        minutes = re.search(r'export const readingMinutes = (\d+);', cfg).group(1)
+        self.assertIn(f'Ранняя Церковь · {minutes} мин чтения', page)
+
     def test_reading_estimate_ignores_sources_and_imprint(self):
         text = '<p>Слово и <em>песнь</em> 1710&nbsp;года.</p><h2 id="sources">Сноски</h2>'
         self.assertEqual(editorial_word_count(text + '<aside>Имя редактора</aside>'), 4)
