@@ -571,3 +571,118 @@ html[data-reader-theme="sepia"] .article-body table thead th {
     text-wrap: pretty;
   }
 }
+
+/* Feedback can be a child of the article or its sibling. Keep article
+   paragraph and inline-link rules out of this component in either case. */
+@media screen {
+  main .gb-accuracy-block {
+    padding-inline: 0;
+  }
+
+  main .gb-accuracy-block > .gb-accuracy-inner {
+    padding: clamp(20px, 4vw, 36px) clamp(12px, 4vw, 32px);
+  }
+
+  main .gb-accuracy-inner > :is(.gb-accuracy-title, .gb-accuracy-desc) {
+    text-align: center;
+    text-wrap: balance;
+    hyphens: manual;
+    overflow-wrap: anywhere;
+    word-spacing: normal;
+  }
+
+  main .gb-accuracy-inner > .gb-accuracy-title {
+    margin: 0 0 .5rem;
+  }
+
+  main .gb-accuracy-inner > .gb-accuracy-desc {
+    text-wrap: pretty;
+    /* site.css forces a 24px paragraph margin inside article and .article-main. */
+    margin-bottom: 1.125rem !important;
+  }
+
+  /* Two equal columns only when both targets fit the actual container. */
+  main .gb-accuracy-inner > .gb-accuracy-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    max-inline-size: 21rem;
+    margin-inline: auto;
+    gap: .625rem;
+    align-items: stretch;
+  }
+
+  main .gb-accuracy-actions > a.gb-accuracy-btn {
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding: .625rem .75rem;
+    border-radius: 10px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  main .gb-accuracy-btn > .gb-accuracy-btn__label {
+    white-space: normal;
+  }
+
+  /* Preserve the full editorial warning above the contact options.
+     Match the explanatory section by structure, not the series name. */
+  main section[aria-labelledby]:has(> p + p + .gb-accuracy-block) > h2:first-child {
+    font: 600 1.125rem/1.35 Lora, Georgia, serif;
+    text-align: start;
+    text-wrap: balance;
+    margin-bottom: .875rem;
+  }
+
+  main section[aria-labelledby]:has(> p + p + .gb-accuracy-block) > p {
+    font: .9375rem/1.55 'Source Sans 3', system-ui, sans-serif;
+    text-align: start;
+    text-wrap: pretty;
+  }
+
+  main section[aria-labelledby] > p:has(> strong:first-child):has(+ .gb-accuracy-block) {
+    border-inline-start: 3px solid var(--color-accent);
+    padding-inline-start: .875rem;
+  }
+}
+
+/* Reserve the last inline fragment for the copy link, then put its hit
+   area in that space. The icon cannot break onto a line of its own.
+   Use only the named pair produced by the native heading module. */
+@media screen {
+  main :is(h2, h3, h4):has(> .heading-anchor__name + .heading-anchor[data-gb-heading-anchor-owner="native-v1"]) {
+    --heading-link-size: 28px;
+    --heading-link-gap: .5rem;
+    text-wrap: balance;
+  }
+
+  main :is(h2, h3, h4) > .heading-anchor__name {
+    padding-inline-end: calc(var(--heading-link-size, 0px) + var(--heading-link-gap, 0px));
+  }
+
+  main .heading-anchor__name + .heading-anchor[data-gb-heading-anchor-owner="native-v1"] {
+    inline-size: var(--heading-link-size);
+    block-size: var(--heading-link-size);
+    margin-inline-start: calc(-1 * var(--heading-link-size));
+    border-radius: 50%;
+  }
+
+  main .heading-anchor__name + .heading-anchor[data-gb-heading-anchor-owner="native-v1"]:is(:hover, :focus-visible) {
+    color: var(--color-accent);
+    transform: none;
+  }
+
+  main .heading-anchor__name + .heading-anchor[data-gb-heading-anchor-owner="native-v1"]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+    box-shadow: none;
+    background: color-mix(in srgb, currentColor 7%, transparent);
+  }
+}
+
+/* The existing compact series layout hides the link at this breakpoint. */
+@media screen and (max-width: 84.999em) {
+  [data-gill-v16] .heading-anchor__name:has(+ .heading-anchor[data-gb-heading-anchor-owner="native-v1"]) {
+    padding-inline-end: 0;
+  }
+}
