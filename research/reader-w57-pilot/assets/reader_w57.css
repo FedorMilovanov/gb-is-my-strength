@@ -1074,7 +1074,7 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
    & .gbs2-current-body {background:transparent;border-radius:8px;box-shadow:none}
    & :is(.gbs2-current-label,.gbs2-current-title) {text-shadow:none}
    & .gbs2-current-title {color:var(--np-u-ink);font-size:18px;line-height:1.3;text-wrap:pretty}
-   & .gbs2-curbar {background:var(--np-u-rule);height:2px;margin-top:13px}
+   & .gbs2-curbar {background:var(--np-u-rule);height:2px;margin-bottom:1px}
    & .gbs2-curbar i {background:var(--np-u-red);box-shadow:none}
    & .gbs2-count {color:var(--np-u-muted);background:transparent;box-shadow:none;font:600 12px/1.4 var(--rail-font)}
    & :is(.gbs2-tocscroll,.gbs2-rmid) {scrollbar-color:var(--np-u-rule) transparent}
