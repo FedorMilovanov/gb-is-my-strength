@@ -1,0 +1,33 @@
+/* NEWS 04 · Авторская цитата. Use the existing local Lora faces.
+   Keep the native track available without JS and in system fullscreen. */
+.news-recording .clip-caption,
+.journal-edition .g3-excerpt video::cue {
+  color: #fff9ed;
+  font: normal 400 min(4.6875cqw, 48px)/1.2 Lora, Georgia, serif;
+  letter-spacing: -.01em;
+  text-shadow: 0 .1em .17em #000b;
+}
+.news-recording .clip-caption {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  pointer-events: none;
+  padding: 0 5% 4.6875%;
+  box-sizing: border-box;
+  background: linear-gradient(transparent 46%, #14121966 65%, #0b0a0efa);
+  text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.news-recording .clip-caption:empty { display: none; }
+.news-recording .clip-caption em,
+.journal-edition .g3-excerpt video::cue(.focus) {
+  color: #ffdf9f;
+  font-style: italic;
+}
+.journal-edition .g3-excerpt video::cue {
+  background-color: transparent;
+  font-size: min(4.6875cqw, 30px);
+  text-shadow: 0 1px 3px #000, 0 2px 6px #000, 0 0 1px #000;
+}

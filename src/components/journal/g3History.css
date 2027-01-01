@@ -1,3 +1,4 @@
+@import './editorial/newsCaptions.css';
 /* Published G3 historical article: inherits Journal typography and theme owners. */
 .journal-edition .je-history-chapter { margin: 0; }
 .journal-edition .je-history-heading { margin-bottom: 28px; }
@@ -101,19 +102,6 @@
 .journal-edition .g3-excerpt video {
   display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: 16/9;
   background: #101923; border-radius: 3px;
-}
-.journal-edition .g3-excerpt video::cue {
-  color: #fafafa;
-  background-color: rgb(53 55 59 / 94%);
-  font-family: "Segoe UI", system-ui, sans-serif;
-  font-size: clamp(14px, 4.65cqw, 30px);
-  font-weight: 600;
-  line-height: 1.24;
-  text-shadow: none;
-}
-.journal-edition .g3-excerpt video::cue(.focus) {
-  color: #ffe4a8;
-  background-color: transparent;
 }
 .journal-edition .g3-excerpt figcaption { margin-top: .5rem; color: var(--je-muted); font: .9rem/1.45 var(--je-ui); }
 @media print {

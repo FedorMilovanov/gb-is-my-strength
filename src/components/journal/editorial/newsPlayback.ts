@@ -90,7 +90,25 @@ async function autoCaptions(src:string, translator:LocalTranslator, video:HTMLVi
 
 // Excerpts and full sermons share the same playback owner. Never estimate an
 // iframe's clock. Clip captions are native timed cues on the video element.
-type Caption = [number, number, string];
+type Caption = [number, number, string, string?];
+
+// Both reviewed cues and browser translations are plain text. The optional
+// emphasis names an exact substring, never HTML supplied by a provider.
+function renderCaption(overlay: HTMLElement, text: string, focus?: string) {
+  if (overlay.textContent === text) return;
+  overlay.replaceChildren();
+  if (!text) return;
+  const line = document.createElement('span');
+  const at = focus ? text.indexOf(focus) : -1;
+  if (focus && at >= 0) {
+    const accent = document.createElement('em');
+    accent.textContent = focus;
+    line.append(text.slice(0, at), accent, text.slice(at + focus.length));
+  } else {
+    line.textContent = text;
+  }
+  overlay.append(line);
+}
 let closeActive: (() => void) | undefined;
 
 for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
@@ -174,7 +192,7 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
       const generated = automatic && !inExcerpt ? track.activeCues?.[0] as VTTCue | undefined : undefined;
       const line = cues[index]?.[2] ?? generated?.text ?? '';
       const text = track.mode === 'hidden' ? line : '';
-      if(overlay.textContent!==text)overlay.textContent=text;
+      renderCaption(overlay, text, cues[index]?.[3]);
     }
     track.addEventListener('cuechange',paint,opts);
     cc.onclick = () => {
@@ -270,6 +288,7 @@ for (const host of document.querySelectorAll<HTMLElement>('.news-recording')) {
     video.addEventListener('error', () => {
       seekClip = undefined;
       highlight();
+      host.querySelector('details')!.open = true;
       status.textContent='Видео недоступно. Ниже есть русский текст. Полную запись можно открыть на SermonAudio.';
       // A stalled provider must not strand keyboard users on the document
       // body when we remove the focused playback controls.

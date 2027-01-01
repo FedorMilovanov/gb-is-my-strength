@@ -29,6 +29,31 @@ const byId = (doc, id) => all(doc, (node) => attr(node, 'id') === id)[0];
 const text = (node) => node.nodeName === '#text' ? node.value : (node.childNodes || []).map(text).join('');
 const normalize = (value) => value.replace(/\s+/gu, '');
 
+// Checked translations remain plain text for both the transcript and the
+// media clock. A fourth field marks a unique, verbatim emphasis, if present.
+function assertRecordingCues(cues, label) {
+  assert.ok(Array.isArray(cues) && cues.length, label + ': missing translation');
+  let previousEnd = 0;
+  for (const [start, end, line, focus] of cues) {
+    assert.ok(Number.isFinite(start) && Number.isFinite(end) && start >= previousEnd && start < end,
+      label + ': overlapping or invalid interval at ' + start);
+    previousEnd = end;
+    assert.ok(typeof line === 'string' && !/[<>]/u.test(line) &&
+      line.split(/\r?\n/u).length <= 2 && line.split(/\r?\n/u).every(part => part.trim()),
+      label + ': expected one or two plain-text lines at ' + start);
+    if (focus !== undefined) {
+      assert.ok(typeof focus === 'string' && focus.trim() && line.split(focus).length === 2,
+        label + ': emphasis must occur exactly once at ' + start);
+    }
+  }
+}
+for (const [source, recording] of Object.entries(JSON.parse(read('src/data/journal/sermonPlayers.json')))) {
+  assertRecordingCues(recording.cues, source);
+}
+assert.throws(() => assertRecordingCues([[0, 2, 'А'], [1, 3, 'Б']], 'test'), /overlapping/);
+assert.throws(() => assertRecordingCues([[0, 2, 'А\nБ\nВ']], 'test'), /plain-text/);
+assert.throws(() => assertRecordingCues([[0, 2, 'А', 'Б']], 'test'), /emphasis/);
+
 // Journal narration imports shared runtime directly. The workflow's deliberately
 // explicit quoted path lists must cover those inputs on both PR and main push.
 function assertNarrationWorkflowPaths(workflow, runtimeSource) {
@@ -471,7 +496,7 @@ for (const name of ['data/route-search-policy.json', 'data/search-manifest.json'
   assert.ok(read(name).includes(historyRoute), `${name} must register public historical article`);
   assert.ok(!read(name).includes('/_review/g3-history/'), 'review route may not leak');
 }
-const css = read('src/components/journal/journalEditorial.css') + read('src/components/journal/g3History.css');
+const css = read('src/components/journal/journalEditorial.css') + read('src/components/journal/g3History.css') + read('src/components/journal/editorial/newsCaptions.css');
 assert.ok(!css.includes('!important'), 'route-local cascade must not rely on important patches');
 
 let literalParagraphs = 0;
