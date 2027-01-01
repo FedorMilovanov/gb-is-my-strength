@@ -853,6 +853,16 @@ async function g44RouteWitness(page, js, name, controlOnly=false) {
       if(step)step.settled=await trace();
     }
     if(!controlOnly){
+      // Check the boundary as well as the seven citations. WebKit skips
+      // ordinary external links with its default keyboard preferences.
+      const films=page.locator('#g3-record-2018 a[href], #g3-record-2019 a[href]');
+      assert.deepEqual(await films.evaluateAll(items=>items.map(a=>[a.closest('aside').id,a.getAttribute('tabindex')])),
+        [['g3-record-2018','0'],['g3-record-2019','0']]);
+      await page.keyboard.press('Tab');
+      assert.ok(await films.first().evaluate(a=>a===document.activeElement&&a.matches(':focus-visible')),
+        'Tab after the final 2018 citation must reach the film');
+      await page.keyboard.press('Shift+Tab');
+      await focusState(ids.at(-1));
       for(const id of ids.slice(0,-1).reverse()){
         await page.keyboard.press('Shift+Tab');result.backward.push(await focusState(id));
       }
