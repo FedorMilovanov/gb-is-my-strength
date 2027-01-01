@@ -33,7 +33,7 @@ The complete pre-split reference remains byte-preserved for provenance. Do not u
 | Evidence / source policy | `docs/EDITORIAL-SOURCE-POLICY.md` |
 | Reader-facing quality | `docs/CONTENT-QUALITY-STANDARD.md` |
 | Search/index publication | `docs/SEARCH_INDEX_POLICY.md` and current search registries |
-| Full redesign or rejected concept | [Prototype Loop](https://github.com/FedorMilovanov/AuditRepo/blob/main/references/PROTOTYPE_LOOP_PROTOCOL.md) and the current surface brief. Check the latest owner decision before inheriting an implementation. |
+| Full redesign, changed goal or rejected concept | [Prototype Loop](https://github.com/FedorMilovanov/AuditRepo/blob/main/references/PROTOTYPE_LOOP_PROTOCOL.md#01-когда-пересмотреть-основу) and the current surface brief. Check the latest owner decision before inheriting an implementation. |
 | Reference transfer / visual parity | [Transfer policy](docs/REFERENCE_TRANSFER_POLICY.md) and [Visual Loop](https://github.com/FedorMilovanov/AuditRepo/blob/main/references/VISUAL_LOOP_PROTOCOL.md) for visible changes |
 | Release/live evidence | `docs/RELEASE-LIVE-EVIDENCE.md` |
 | External tooling | `audit/external-checks/README.md` |

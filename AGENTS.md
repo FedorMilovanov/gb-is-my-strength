@@ -14,8 +14,8 @@
 определяет актуальное поручение с учётом сохраняемых ограничений. Статус открытого
 PR или задачи сам по себе не даёт разрешения изменить их.
 
-При полной переработке или отклонении прежней концепции открой
-[Prototype Loop, §0.1](https://github.com/FedorMilovanov/AuditRepo/blob/main/references/PROTOTYPE_LOOP_PROTOCOL.md)
+При полной переработке, смене цели или отказе от прежней концепции открой
+[Prototype Loop, §0.1](https://github.com/FedorMilovanov/AuditRepo/blob/main/references/PROTOTYPE_LOOP_PROTOCOL.md#01-когда-пересмотреть-основу)
 и профильный план. Для видимых изменений применяй
 [Visual Loop](https://github.com/FedorMilovanov/AuditRepo/blob/main/references/VISUAL_LOOP_PROTOCOL.md) соразмерно задаче.
 Для точного переноса, исправления дефекта и рефакторинга с сохранением поведения

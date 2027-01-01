@@ -35,7 +35,7 @@ Exact Product main inspected: `3e884f3c1123f6c5195b0e5d4b14c15b82ced092` (2026-1
 | Etymology | 256 records, 243 distinct key values including undefined, 3 missing-key records, 79 unique curated matches; 70 records lack individual sources array; 53 overlapping records lack it. Verify and deduplicate, not publish as-is. |
 | Nations | 70 traditional counted nations + derived node + three branch roots = 74 tree nodes; 71 non-root classifications (17 certain, 19 probable, 17 disputed, 18 obscure); verify source locators, not just status labels |
 | Chronology | 15 anchors, 8 era spans; 25 curated persons with MT data, 1 with LXX data |
-| UX | current ReactFlow/Dagre, semantic zoom, search, focus, minimap, tour, comparison, details/evidence inspector; no new live/browser proof in Dec 5 audit |
+| UX | Baseline on 5 December (see [G09](#g09-direction) for the later decision) — ReactFlow/Dagre, semantic zoom, search, focus, minimap, tour, comparison, details/evidence inspector; no new live/browser proof in Dec 5 audit |
 
 PR #2137 / #2139 / #2141 / #2204 / #2211 / #2309 are historical work, not new open debt. #2211 integrated 11 name reviews (old AuditRepo 2825 count stale at this anchor). Dependency PR #2404 is separate SYSTEM work; don't update packages in this lane.
 
@@ -60,11 +60,15 @@ Packages are independently mergeable lanes, not a requirement to finish all edit
 
 ### 4.1. G09 — owner product direction (09.12.2026)
 
-**Что сохраняем при переработке.** [Поправка от 10 декабря](https://github.com/FedorMilovanov/gb-is-my-strength/issues/2520#issuecomment-7581036452) отменила требование из [исходного задания #2520](https://github.com/FedorMilovanov/gb-is-my-strength/issues/2520) сохранять ReactFlow/Dagre как целевой движок. До приёмки замены защити действующий маршрут. Архитектуру кандидата выбирай по задаче читателя в пределах актуального поручения.
+**Что сохраняем при переработке.** [Поправка от 10 декабря](https://github.com/FedorMilovanov/gb-is-my-strength/issues/2520#issuecomment-7581036452) отменила требование из [исходного задания #2520](https://github.com/FedorMilovanov/gb-is-my-strength/issues/2520) сохранять ReactFlow/Dagre как целевой движок. В этой поправке владелец выбрал собственный движок с приоритетом SVG. Перед выбором реализации сверь более поздние решения по конкретному режиму. До приёмки замены защити действующий маршрут и подтверждённые возможности.
 
 **Решение по 2D и 3D от 30 декабря.** Владелец отклонил [#2536](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2536) и [#2614](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2614) как визуальную основу. Из них можно использовать проверенные данные, тесты и отдельные решения. [#2632](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2632) объединяет новую схему и пространственное древо в лаборатории. Перед работой проверь статус, текущего исполнителя, последующие решения и источник данных в описании кандидата. Не возобновляй отклонённую линию и не переноси рабочую ветку на публичный маршрут без приёмки.
 
-**Как проверить выбор.** По [Prototype Loop](https://github.com/FedorMilovanov/AuditRepo/blob/main/references/PROTOTYPE_LOOP_PROTOCOL.md) проверь на одной семье, что даёт каждый режим. Например, найди Вениамина и Иосифа, сравни пути через Иакова и Рахиль, открой основание связи и вернись к выбранной ветви. В 2D оцени читаемость линий и имён. В 3D покажи, где глубина помогает различить семьи при повороте. На телефоне и компьютере проверь выбор, сохранение контекста и возврат. Если меняется только наклон плоской схемы, ценность пространственного режима ещё предстоит доказать.
+**Как проверить выбор.** Следуй [Prototype Loop, §0.1](https://github.com/FedorMilovanov/AuditRepo/blob/main/references/PROTOTYPE_LOOP_PROTOCOL.md#01-когда-пересмотреть-основу). На одном срезе данных в обоих режимах пройди [сценарий семьи Иакова](https://github.com/FedorMilovanov/gb-is-my-strength/blob/3dd65b6e8170df0e3fceaf49b8f664d0c6449950/research/component-lab/rodosloviye/README.md).
+
+1. Найди Иуду и Вениамина. Проследи разные ветви через Лию и Рахиль. Для сравнения найди Иосифа и Вениамина на одной ветви Рахили (Быт 35:23–24).
+2. Открой основание одной связи. Сверь роль, источник и статус с данными. Указание на библейский текст в этом примере само по себе не меняет статуса записи. Вернись к Иакову с сохранением контекста.
+3. На телефоне и компьютере сравни 2D и 3D. В какой точке глубина помогает различить линии? Проверь, сохраняется ли эта польза после поворота. Если ветви по-прежнему путаются или виден только наклон плоскости, останови доработку оформления и испытай другое размещение. Сохрани удачные решения 2D и проверенные данные.
 
 **Исходный замысел и требования к интеграции.** Владелец подтвердил первоначальную цель: отдельная мощная интерактивная родословная, не виджет внизу статьи. Стартовая страница — интересное, сдержанное редакционное вступление без служебной болтовни; ясная кнопка «Открыть атлас» ведёт в самостоятельную полноразмерную рабочую среду. Предпочтительный адрес `/rodosloviye/atlas/` является инженерным предложением, не новым утверждённым URL; текущий route owner согласует миграцию, обратную совместимость `#genealogy-tree`, SEO/discovery и интеграцию со shared chrome. Один runtime и канонический adapter, без двух конкурирующих деревьев.
 
