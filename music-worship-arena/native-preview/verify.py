@@ -13,9 +13,9 @@ assert (ROOT/"src/pages/music-native-preview/iustin/index.astro").is_file()
 assert (ROOT/"astro.music-preview.config.mjs").is_file()
 assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()=="432063d607300a99597cfe74584b48e1426ab8ce"
 articles = [
-    ("iustin", "Iustin", 8, "Иустин Мученик: богослужение и гимны II века"),
+    ("iustin", "Iustin", 12, "Иустин Мученик: богослужение и гимны II века"),
     ("veni-emmanuel", "Veni", 10, "Приди, приди, Эммануил"),
-    ("golos-obshchiny", "Congregation", 8, "Когда поёт вся церковь"),
+    ("golos-obshchiny", "Congregation", 14, "Когда поёт вся церковь"),
 ]
 minutes_by_slug = {}
 for slug, stem, _, _ in articles:

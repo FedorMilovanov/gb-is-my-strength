@@ -177,7 +177,7 @@ class RoutingContract(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from"):
             verify_editorial_body(legacy, canonical)
         spec = json.loads(contract.read_text(encoding="utf-8"))
-        self.assertEqual((spec["wordCount"], spec["wordsPerMinute"], spec["readingMinutes"]), (1509, 180, 9))
+        self.assertEqual((spec["wordCount"], spec["wordsPerMinute"], spec["readingMinutes"]), (3727, 180, 21))
         config = canonical.parent / "series/musicSeriesConfig.ts"
         declared = re.findall(r"^export\s+const\s+readingMinutes\s*=\s*(\d+)\s*;", config.read_text(encoding="utf-8"), re.MULTILINE)
         self.assertEqual(declared, [str(spec["readingMinutes"])])
@@ -199,6 +199,13 @@ class RoutingContract(unittest.TestCase):
             check(dict(spec, historicalBodySha256="0"*64), "historicalBodySha256")
             check(dict(spec, state="approved"), "Unsupported")
             check(dict(spec, anchors=spec["anchors"][::-1]), "anchor identity")
+            check(dict(spec, historicalAnchors=[]), "anchor identity")
+            for changed in (current.replace('id="singing"', 'id="renamed"'),
+                            current.replace('id="table"', 'id="voices"')):
+                body.write_bytes(changed.encode())
+                check(dict(spec, anchors=re.findall(r'\bid="([^"]+)"', changed),
+                           activeBodySha256=hashlib.sha256(body.read_bytes()).hexdigest()), "anchor identity")
+            body.write_bytes(canonical.read_bytes())
             for wrong_minutes in (spec["readingMinutes"] - 1, spec["readingMinutes"] + 1):
                 check(dict(spec, readingMinutes=wrong_minutes), "reading estimate")
             check(dict(spec, wordCount=spec["wordCount"]+1), "reading estimate")
@@ -324,20 +331,31 @@ class MusicEdition(unittest.TestCase):
             self.assertIn(locator, text)
 
 
+    def test_iustin_chapters_and_sources(self):
+        article = (self.components / "IustinArticleBody.astro").read_text(encoding="utf-8")
+        cfg = (self.components / "series/musicSeriesConfig.ts").read_text(encoding="utf-8")
+        ids = re.findall(r'<h[23] id="([^"]+)"', article)
+        self.assertEqual(ids, re.findall(r"href:'#([^']+)'", cfg.split('[pageId]:')[1].split('[veniId]:')[0]))
+        for source in ("0127.htm", "01287.htm", "0104.htm", "0301.htm", "0404.htm",
+                       "02092.htm", "syn/19/49/", "syn/65/2/", "syn/41/14/"):
+            self.assertIn(source, article)
+
     def test_congregation_article(self):
         text = (self.components / "CongregationArticleBody.astro").read_text(encoding="utf-8")
         cfg = (self.components / "series/musicSeriesConfig.ts").read_text(encoding="utf-8")
         toc = re.findall(r'<h2 id="([^"]+)"><span class="n">[^<]+</span>([^<]+)</h2>', text)
-        self.assertEqual(len(toc), 8)
+        self.assertEqual(len(toc), 14)
         self.assertEqual(toc, re.findall(r"href:'#([^']+)',label:'([^']+)'", cfg.split('[voiceId]:')[1]))
         self.assertEqual(text.count('class="demo-note"'), 1)
         self.assertNotRegex(text, r'<(audio|video|iframe|embed|object|img)\b')
         count = editorial_word_count(text)
-        self.assertEqual(count, 1935)
+        self.assertEqual(count, 4449)
         self.assertIn(f"export const voiceMinutes = {(count + 179) // 180};", cfg)
         for locator in ("syn/42/1/", "syn/41/14/", "syn/44/16/", "syn/58/3/", "conf_09_libro",
                         "Clm 19408", "Hatton 48", "regula-benedicti/15/", "regula-benedicti/45/",
-                        "regula-benedicti/20/", "regula-benedicti/21/", "the-most-important-instrument"):
+                        "regula-benedicti/20/", "regula-benedicti/21/", "the-most-important-instrument",
+                        "110110.htm", "557-currie", "Gen_Psal_intro_Calvin", "briefdisc00marl",
+                        "Benjamin%20Keach", "ivan_prohanov_", "syn/19/87/"):
             self.assertIn(locator, text)
         for rel in OVERVIEWS:
             source = (self.base / rel).read_text(encoding='utf-8')

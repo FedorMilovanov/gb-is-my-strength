@@ -137,7 +137,11 @@ def verify_editorial_body(legacy_article, canonical_body, contract_path=None):
             if contract.get(field) != digest(raw):
                 raise ValueError("Editorial identity mismatch: " + field)
         anchors = lambda text: re.findall(r'\bid="([^"]+)"', text)
-        if anchors(active) != contract.get("anchors") or anchors(historical) != contract.get("anchors"):
+        old_ids, new_ids = anchors(historical), anchors(active)
+        # New chapters may be inserted. The archived anchors must survive in order.
+        if (old_ids != contract.get("historicalAnchors") or new_ids != contract.get("anchors")
+                or len(new_ids) != len(set(new_ids))
+                or [key for key in new_ids if key in old_ids] != old_ids):
             raise ValueError("Editorial anchor identity mismatch")
         text, removed = re.subn(r'<p class="demo-note">[\s\S]*?</p>', "", active)
         if removed != 1:

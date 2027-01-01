@@ -3,8 +3,8 @@ import { defineSeriesConfig } from '@/components/article-pilots/_shared/series/s
 export const hub = '/music-worship-arena/music/';
 export const title = 'Иустин Мученик: богослужение и гимны II века';
 export const cover = hub + 'img/cover-iustin.jpg';
-// 1509 words through the last section before sources, 180 wpm rounded up.
-export const readingMinutes = 9;
+// 3727 words through the last section before sources, 180 wpm rounded up.
+export const readingMinutes = 21;
 export const pageId = 'iustin';
 export const localRoute = '/music-native-preview/iustin/';
 export const veniId = 'veni-emmanuel';
@@ -16,8 +16,8 @@ export const veniRoute = '/music-native-preview/veni-emmanuel/';
 export const voiceId = 'golos-obshchiny';
 export const voiceTitle = 'Когда поёт вся церковь';
 export const voiceCover = hub + 'img/choir.jpg';
-// 1935 words through the last section before sources, 180 wpm rounded up.
-export const voiceMinutes = 11;
+// 4449 words through the last section before sources, 180 wpm rounded up.
+export const voiceMinutes = 25;
 export const voiceRoute = '/music-native-preview/golos-obshchiny/';
 const totalMinutes = readingMinutes + veniMinutes + voiceMinutes;
 
@@ -47,6 +47,10 @@ export const MUSIC = defineSeriesConfig({
         {href:'#apology',label:'Зачем философ писал императору',level:2},
         {href:'#sunday',label:'Воскресное собрание, II век',level:2},
         {href:'#singing',label:'Пение, гимны и псалмы',level:2},
+        {href:'#bread',label:'Что делать с хлебом, который дал Бог',level:2},
+        {href:'#brothers',label:'Кого Христос называет братьями',level:2},
+        {href:'#voices',label:'Хор, светильники и два голоса дома',level:2},
+        {href:'#table',label:'Можно ли взять в руки лиру',level:2},
         {href:'#twice',label:'Кто поёт — дважды молится',level:2},
         {href:'#augustin',label:'Атрибуция Августину не подтверждена',level:3},
         {href:'#today',label:'Что мы слышим сегодня',level:2},
@@ -77,10 +81,16 @@ export const MUSIC = defineSeriesConfig({
       partToc:[
         {href:'#novyi-zavet',label:'Три голоса у Луки',level:2,current:true},
         {href:'#kolossy',label:'Кто ещё слушает',level:2},
+        {href:'#word',label:'От кого мы согласны принять наставление',level:2},
         {href:'#milan',label:'Почему в Милане пели по ночам',level:2},
+        {href:'#tears',label:'Почему Августина тревожили собственные слёзы',level:2},
         {href:'#ostia',label:'Псалтирь в руках Еводия',level:2},
         {href:'#ustav',label:'Зачем замедляли пение',level:2},
         {href:'#psalm-118',label:'Один псалом на два дня',level:2},
+        {href:'#reform',label:'Какое слово вычеркнет переводчик',level:2},
+        {href:'#baptists',label:'Можно ли выйти перед последней песней',level:2},
+        {href:'#gusli',label:'Зачем одну мелодию печатали дважды',level:2},
+        {href:'#lament',label:'Когда последняя строка остаётся скорбной',level:2},
         {href:'#segodnya',label:'Что слышно в последнем ряду',level:2},
         {href:'#sources',label:'Источники и примечания',level:2},
       ]
