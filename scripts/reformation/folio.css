@@ -48,8 +48,8 @@ body[data-series-theme="reformation"] { background-color:var(--rf-paper) }
 .rf .rf-plate { display:block; margin:0; max-width:100%; min-width:0 }
 .rf .rf-plate>a { display:block; cursor:zoom-in }
 .rf .rf-plate img { display:block; width:100%; height:auto; margin:0; object-fit:contain; border-radius:0 }
-.rf .rf-plate figcaption { margin-top:10px; text-align:left; font:400 12px/1.48 system-ui,sans-serif; color:var(--rf-quiet); text-wrap:pretty }
-.rf .rf-plate .rf-catalogue { display:block; color:var(--rf-accent); margin-top:5px; font-weight:550 }
+.rf .rf-plate figcaption { margin-top:10px; text-align:left; font:400 14px/1.55 system-ui,sans-serif; color:var(--rf-quiet); text-wrap:pretty }
+.rf .rf-plate .rf-catalogue { display:block; font-size:13px; color:var(--rf-accent); margin-top:5px; font-weight:550 }
 .rf .rf-cover .rf-plate figcaption { color:#d5e0e0 }
 .rf .rf-cover .rf-plate .rf-catalogue { color:var(--rf-metal) }
 .rf .rf-catalogue:hover { text-decoration:underline }

@@ -35,7 +35,7 @@ function artwork(key: string) {
     '<img src="'+item.src+'" width="'+item.width+'" height="'+item.height+'" alt="'+esc(item.alt)+'" fetchpriority="high"></a>'+
     '<figcaption>'+esc(item.caption)+' <span>'+esc(item.author)+', '+esc(item.date)+'.</span> '+
     '<a class="rf-catalogue" href="'+item.url+'" target="_blank" rel="noopener noreferrer" title="'+esc(item.title+' · '+item.credit)+'">'+
-    'Кливлендский музей искусств · '+item.id+' <span aria-hidden="true">↗︎</span></a></figcaption></figure>';
+    'Кливлендский музей искусств · '+item.id+'&nbsp;<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M1.5 10.5l9-9m-8 0h8v8"/></svg></a></figcaption></figure>';
 }
 
 export function renderHub(parts: Part[], cycles: Cycle[]) {
