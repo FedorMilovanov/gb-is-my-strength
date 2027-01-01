@@ -2043,3 +2043,11 @@ dialog .recordNote {
     width: 10px;
   }
 }
+/* A short laptop or landscape phone has room for the full comparison label.
+   The 94px cap for the old branch note clips the text beside the chart icon. */
+@media (min-width: 781px) and (max-height: 700px) {
+  .space.detail #legend .familyStats {
+    max-width: none;
+    font-size: 12px;
+  }
+}

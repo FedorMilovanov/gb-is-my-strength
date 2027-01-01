@@ -55,6 +55,10 @@ async function check(browser, device) {
     await tick();
     assert.deepEqual(errors, []);
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    const clipped = await p.locator('#legend .familyStats:visible').evaluateAll((buttons) =>
+      buttons.some((button) => button.scrollWidth > button.clientWidth + 1),
+    );
+    assert(!clipped, device + ' · clipped comparison button');
     if (await p.evaluate(() => Boolean(scene))) {
       const result = await p.evaluate(() => {
         const gl = stage.querySelector('canvas').getContext('webgl2');
