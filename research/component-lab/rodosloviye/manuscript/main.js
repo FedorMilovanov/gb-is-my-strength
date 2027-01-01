@@ -1,5 +1,5 @@
 import { olives } from './olive.js';
-import { openFamily, familyZoom, motherOf, mothers } from './family.js';
+import { motherOf, mothers } from './family.js';
 import { cartography, clamp, mix, ease, spread, stars, dist, order, key } from './map.js';
 import { artist } from './render.js';
 import { spots, paperGrain, daub } from './illumination.js';
@@ -182,7 +182,7 @@ function dimensions(initial = false) {
   density = Math.min(Math.max(1.33, devicePixelRatio || 1), 2.25);
   marks.width = Math.round(W * density);
   marks.height = Math.round(H * density);
-  prepareFamily();
+  sizeCard();
   const home = overview();
   if (!initial && !focus && path.length) {
     ({ x, y, z } = pathFrame());
@@ -200,7 +200,6 @@ function dimensions(initial = false) {
     x = center[0] - w * oz * fit;
     y = center[1] - h * oz * fit;
   }
-  if (sheet && z > 2.04) limit();
   if (!engine) engine = artist($('#gpu'), m, renderSoon, entry.get('renderer'));
   renderSoon();
 }
@@ -210,33 +209,11 @@ function overview() {
 function stacked() {
   return W <= 740 && H > W;
 }
-let sheet = null;
-function prepareFamily() {
-  sheet = null;
-  const kin = neighbors(focus);
-  const count = kin.filter(({ e }) => e.kind === 'parent' && e.from === focus).length;
+function sizeCard() {
+  const count = neighbors(focus).filter(({ e }) => e.kind === 'parent' && e.from === focus).length;
   leaf.classList.toggle('many', !!focus && count >= 6 && !path.length);
-  if (!focus || path.length || leaf.hidden || (stacked() && fold) || count < 3) return;
-  const rect = leaf.getBoundingClientRect();
-  const left = stacked() ? 0 : rect.right + 9,
-    bottom = stacked() ? rect.top - 10 : H - hi;
-  sheet = openFamily({
-    id: focus,
-    graph: m,
-    book: B,
-    kin,
-    short,
-    measure: width,
-    role: rel,
-    order: sonOrder,
-    left,
-    top: lo,
-    width: W - left,
-    height: bottom - lo,
-  });
 }
 function target() {
-  if (sheet) return sheet.center;
   if (!focus || leaf.hidden) return [W * 0.5, (lo + H - hi) / 2];
   // Put endpoints closer to the edge so the family stays in view.
   const right = W,
@@ -311,7 +288,8 @@ function aim(id, scale = 0, instant = false) {
     const metric = radius[Math.max(0, Math.ceil((radius.length - 1) * 0.86))] || 0.3;
     return clamp(1 / metric, V ? 1.49 : 1.65, V ? 3.5 : 3.05);
   };
-  const n = scale || (sheet ? familyZoom : familyScale());
+  // Selection moves only the camera. Never pull a reader out of a close-up.
+  const n = scale || Math.max(z, familyScale(), V ? (id === 'noah' ? 1.52 : 1.86) : 1.65);
   const [u, v] = m.locate(id, spread(n));
   fly({ x: a - u * fit * n, y: b - v * fit * n, z: n }, instant, id);
 }
@@ -322,33 +300,6 @@ function limit() {
     y = o.y;
     return;
   }
-  if (sheet && z > 2.04) {
-    const origin = m.locate(focus, spread(z)),
-      scale = z / familyZoom;
-    const rect = leaf.getBoundingClientRect();
-    const left = stacked() ? 6 : rect.right + 12,
-      bottom = stacked() ? rect.top - 10 : H - hi;
-    // Keep at least one family member in reach, even after a long flick.
-    let nearest = Infinity,
-      dx = 0,
-      dy = 0;
-    for (const node of sheet.labels) {
-      const k = clamp(scale ** 0.415, 1, 1.63);
-      const px = x + origin[0] * z * fit + scale * node.x,
-        py = y + origin[1] * z * fit + scale * node.y;
-      const u = clamp(px, left + (k * node.w) / 2, W - 6 - (k * node.w) / 2) - px;
-      const v = clamp(py, lo + 3 + (k * node.h) / 2, bottom - 3 - (k * node.h) / 2) - py;
-      const delta = u * u + v * v;
-      if (delta < nearest) {
-        nearest = delta;
-        dx = u;
-        dy = v;
-      }
-    }
-    x += dx;
-    y += dy;
-    return;
-  }
   const a = Math.min(W * 0.53, (z - 1) * W * 0.55),
     b = Math.min(H * 0.53, (z - 1) * H * 0.55);
   x = clamp(x, W - o.x - m.size[0] * fit * z - a, o.x + a);
@@ -357,19 +308,14 @@ function limit() {
 function magnify(k, at, delta = [0, 0], id = '') {
   cancel();
   const n = clamp(z * k, 1, 42);
-  if (n <= 1.0001 && section >= 0) {
+  if (n <= 1.0001 && (section >= 0 || (focus && !path.length))) {
+    focus = '';
+    fold = false;
     section = -1;
     path = [];
     panel();
   }
-  // Family arms use local coordinates about a moving anchor. Account for
-  // both offsets so a pinch stays centred on the name under the fingers.
-  const locate = (id, k) => {
-    const sheetNode = sheet && k > 2.03 && z > 2.03 && n > 2.03 && sheet.labels.find((l) => l.id === id);
-    if (!sheetNode) return m.locate(id, spread(k));
-    const a = m.locate(focus, spread(k));
-    return [a[0] + sheetNode.x / (familyZoom * fit), a[1] + sheetNode.y / (familyZoom * fit)];
-  };
+  const locate = (id, k) => m.locate(id, spread(k));
   const p = id && locate(id, z),
     q = id && locate(id, n);
   if (id) {
@@ -457,7 +403,7 @@ function adorn(chosen, zoom) {
   ctx.clearRect(0, 0, W, H);
   if (!path.length) olives(ctx, m, chosen, { W, H, x, y, zoom, z, night, top: lo, bottom: hi });
   spots(ctx, m, chosen, { W, H, x, y, zoom, z, night });
-  if ((focus && !sheet) || path.length) {
+  if (focus || path.length) {
     if (path.length && !focus && section < 0) {
       ctx.fillStyle = night ? '#140e094c' : '#f7ddac55';
       ctx.fillRect(0, 0, W, H);
@@ -466,6 +412,7 @@ function adorn(chosen, zoom) {
     for (const aux of m.auxiliaries) {
       const isRoute = activeSet.has(aux.k);
       if (!isRoute && aux.a !== focus && aux.b !== focus) continue;
+      if (!isRoute && !aux.faint && degree(focus) > 3) continue;
       if (d.conflict(aux.e)) continue;
       if (aux.qualified) {
         ctx.setLineDash([2, 5]);
@@ -635,129 +582,6 @@ function indexPassage() {
       ordered,
   );
 }
-function familyFrame() {
-  if (!sheet || z <= 1.65) return null;
-  const [a, b] = pts[focus],
-    scale = z / familyZoom;
-  const alpha = ease((z - 1.65) / 0.81);
-  // A direct crossfade compounds the opacity of dozens of ink fibres.
-  // Lower the old impression first and then let the new forks open.
-  const background = 1 - 0.988 * ease(alpha / 0.58);
-  const foreground = ease((alpha - 0.26) / 0.65);
-  return { sheet, scale, alpha, background, foreground, x: a, y: b };
-}
-function paintFamily(f) {
-  const chosen = new Map(),
-    scale = f.scale;
-  const box = leaf.getBoundingClientRect(),
-    left = stacked() ? 0 : box.right + 5,
-    bottom = stacked() ? box.top - 6 : H - hi + 3;
-  const items = sheet.labels.slice().sort((a, b) => Number(b.id === focus) - Number(a.id === focus));
-  for (const node of items) {
-    const x = f.x + scale * node.x,
-      y = f.y + scale * node.y;
-    const k = scale < 1 ? Math.max(0.908, scale) : Math.min(1.63, scale ** 0.415);
-    const rec = { ...node, x, y, w: node.w * k, h: node.h * k, font: node.font * k };
-    pts[node.id] = [x, y];
-    if (x - rec.w / 2 < left + 2 || x + rec.w / 2 > W - 2 || y - rec.h / 2 < lo - 2 || y + rec.h / 2 > bottom)
-      continue;
-    if (
-      [...chosen.values()].some(
-        (t) => Math.abs(t.x - x) * 2 < t.w + rec.w + 3 && Math.abs(t.y - y) * 2 < t.h + rec.h + 3,
-      )
-    )
-      continue;
-    chosen.set(node.id, rec);
-  }
-  ctx.setTransform(density, 0, 0, density, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  spots(ctx, sheet, chosen, { W, H, x: f.x, y: f.y, zoom: scale, z: scale, night });
-  if (scale > 1.04) {
-    // Use real ink at the edge as the anchor, also when the focus itself
-    // has left the screen. Never invent sibling-to-sibling shortcuts.
-    const inset = 7;
-    const margin = (x, y) => Math.min(x - left, W - x, y - lo, bottom - y);
-    // Rank the whole perimeter, so a long column of children cannot
-    // consume every guide before their other relatives get a turn.
-    const empty = sheet.arms.filter((a) => !chosen.has(a.id));
-    const pool = chosen.has(focus) ? empty : sheet.arms.slice();
-    const priority = (arm) => {
-      const [x, y] = pts[arm.id];
-      const distance = Math.min(
-        ...[...chosen.values()].map((q) =>
-          Math.hypot((pts[q.id][0] - x) / (W - left), (pts[q.id][1] - y) / (bottom - lo)),
-        ),
-      );
-      return (
-        (arm.gold ? 4 : arm.kind === 'parent' ? 3 : arm.kind === 'spouse' ? 2 : 0) + Math.min(1, distance)
-      );
-    };
-    let count = 0;
-    const guideLimit = bottom - lo < 420 || W - left < 355 ? 8 : W - left < 610 ? 10 : 12;
-    while (pool.length && count < guideLimit) {
-      const arm = pool.splice(
-        pool.reduce((i, candidate, j) => (priority(candidate) > priority(pool[i]) ? j : i), 0),
-        1,
-      )[0];
-      const toward = chosen.has(arm.id) && !chosen.has(focus);
-      const id = toward ? focus : arm.id;
-      if (chosen.has(id) || !arm.line || margin(...pts[id]) > 45) continue;
-      const h = 32,
-        font = W < 620 ? 16 : 18,
-        w = width(short(id), font) + 29;
-      const [tx, ty] = pts[id];
-      for (let j = 0; j < arm.line.length - (toward ? 0 : arm.start); j++) {
-        const [u, v] = arm.line[toward ? j : arm.line.length - 1 - j];
-        const x = f.x + scale * u,
-          y = f.y + scale * v;
-        if (margin(x, y) > Math.max(70, w / 2 + inset + 10)) break;
-        // A label at a fork must not straddle the gilded axis and
-        // suggest that a lateral twig belongs to the central line.
-        if (
-          !toward &&
-          !arm.gold &&
-          sheet.tracks.some((track) =>
-            track.line.some(
-              (p, i) =>
-                i % 5 === 0 &&
-                Math.abs(f.x + scale * p[0] - x) < w / 2 + 6 &&
-                Math.abs(f.y + scale * p[1] - y) < h / 2 + 4,
-            ),
-          )
-        )
-          continue;
-        if (
-          x - w / 2 < left + inset ||
-          x + w / 2 > W - inset ||
-          y - h / 2 < lo + inset ||
-          y + h / 2 > bottom - inset
-        )
-          continue;
-        if (
-          [...chosen.values()].some(
-            (t) => Math.abs(t.x - x) * 2 < t.w + w + 10 && Math.abs(t.y - y) * 2 < t.h + h + 10,
-          )
-        )
-          continue;
-        count++;
-        const guide =
-          Math.abs(tx - x) > Math.abs(ty - y) ? (tx < x ? 'left' : 'right') : ty < y ? 'top' : 'bottom';
-        chosen.set(id, { id, x, y, w, h, guide, font, role: '', big: false });
-        break;
-      }
-    }
-  }
-  olives(ctx, sheet, chosen, { W, H, x: f.x, y: f.y, zoom: scale, z: scale, night, top: lo, bottom: hi });
-  for (const arm of sheet.arms) {
-    if (!chosen.has(arm.id)) {
-      const [x, y] = pts[arm.id];
-      daub(ctx, x, y, 8, arm.id, night, arm.gold);
-    }
-  }
-  applyLabels(chosen);
-  shown = [...chosen.values()];
-  for (const b of gaps) b.hidden = true;
-}
 function paint() {
   const zoom = z * fit,
     t = spread(z);
@@ -777,13 +601,7 @@ function paint() {
   grain(x, y, z, night);
   page.classList.toggle('detail', z >= 2.9);
   page.classList.toggle('moving', !!flight || (drag && fingers.size > 0));
-  const family = familyFrame();
-  const local = family && family.alpha >= 0.45;
-  page.classList.toggle('family', !!local);
-  const pigment = local ? family.foreground : (family?.background ?? 1);
-  marks.style.opacity = String(pigment);
-  labels.style.setProperty('--reading', String(0.52 + 0.48 * pigment));
-  engine.draw({ W, H, x, y, z, fit, night, family });
+  engine.draw({ W, H, x, y, z, fit, night });
   const showLegend = !focus && !path.length && !V && W >= 880 && H >= 535 && z <= 1.16;
   $('#homeText').style.opacity = showLegend ? String(1 - ease((z - 1) * 6.25)) : '0';
   $('#mapKey').hidden = !showLegend || W < 1070 || H < 623 || z > 1.015;
@@ -791,7 +609,6 @@ function paint() {
   $('#pct').textContent = Math.round(z * 100) + '%';
   $('[data-do=out]').disabled = z <= 1.00001;
   $('[data-do=in]').disabled = z >= 41.9999;
-  if (local) return paintFamily(family);
   const kin = new Map(neighbors(focus).map((e) => [e.id, e.e]));
   const household = [...kin.keys()].sort((a, b) => score(b) - score(a));
   const trace = path.length && !focus && threadCode() === 'kin' ? path : [];
@@ -864,13 +681,18 @@ function paint() {
         : big
           ? Math.round((small ? 21 : 28) * clamp(ratio, 0.84, 1.27) * clamp(z ** 0.27, 1, 1.56))
           : (small ? 16 : 18) + Math.round(clamp(2.4 * Math.log2(z), 0, 8));
-    if (!reading && !focus && !path.length && big)
+    if (!reading && (!focus || (main && isFocus)) && !path.length && big)
       font += Math.round((small ? 11 : 16) * ease((z - 1.6) / 3.2));
     const tex = short(id);
     let role = K && z > 1.32 ? rel(kin.get(id), id) : '';
+    if (K && focus === 'jacob' && kin.get(id).from === focus && kin.get(id).kind === 'parent') {
+      const mother = motherOf(B, id);
+      if (mother) role = 'Сын ' + mother.genitive;
+    }
     if (son || (focus === 'david' && ['solomon', 'nathan_prince'].includes(id))) {
       role = son && W <= 340 ? (id === 'solomon' ? 'Мф 1' : 'Лк 3') : id === 'solomon' ? 'Матфей' : 'Лука';
     }
+    if (focus && !path.length && !K && !isFocus && !main) font = Math.max(14, font - 3);
     if (role.length > 13 && small) role = '';
     const p = priority.indexOf(id);
     const strut = big ? font * (V ? 1.67 : 1.75) : font * 1.25;
@@ -879,6 +701,13 @@ function paint() {
       (big ? (small ? 26 : 36) : small ? 20 : 25);
     const bh = Math.round((big ? strut + (small ? 13 : 19) : strut + 6) + (role ? 14 : 0));
     const rect = { x: ax, y: ay, w: bw, h: bh, id, font, big, role };
+    // Keep an existing name in place when only the new kinship caption
+    // would disappear beneath the note. Preserve the spoken relationship.
+    if (role && K && !fits(rect) && fits({ ...rect, h: bh - 14 })) {
+      rect.description = role;
+      rect.role = '';
+      rect.h -= 14;
+    }
     if (son && ax >= 0 && ax <= W && ay >= lo && ay <= H - hi && (collisions(rect) || !fits(rect))) {
       // Keep references and names together in the collision solver.
       const side = id === 'solomon' ? -1 : 1;
@@ -1013,17 +842,36 @@ function paint() {
         if (z < target && !['hezekiah', 'zerubbabel', 'naum_lk', 'shealtiel_lk'].includes(id)) continue;
       }
     }
+    if (forced && !fits(rect)) {
+      // A dragged name can leave the viewport. Never paint half a label under the article.
+      if (ax < 0 || ax > W || ay < lo || ay > H - hi) continue;
+      const left = cardBounds && !stacked() ? cardBounds.right + 6 : 6;
+      const bottom = cardBounds && stacked() ? cardBounds.top - 6 : H - hi;
+      if (ax < left || ay > bottom) continue;
+      rect.x = clamp(ax, left + bw / 2, W - 6 - bw / 2);
+      rect.y = clamp(ay, lo + bh / 2, bottom - bh / 2);
+      rect.lead = true;
+      if (!fits(rect)) continue;
+    }
     if (collisions(rect)) continue;
     taken.push(rect);
     chosen.set(id, rect);
   }
-  if (z >= 2.9 && !focus && !path.length) {
-    // At this scale spread() is 1. Follow the actual centre line up to
+  if ((z >= 2.9 || (focus && z >= 1.48)) && !path.length) {
+    // Follow the current interpolated centre line up to
     // the first visible part of a relative's branch near the boundary.
     const inset = V ? 10 : 17;
-    const edge = (x, y) => x < inset || x > W - inset || y < lo || y > H - hi;
+    const left = cardBounds && !stacked() ? cardBounds.right + 5 : inset;
+    const bottom = cardBounds && stacked() ? cardBounds.top - 5 : H - hi;
+    const edge = (x, y) => x < left || x > W - inset || y < lo || y > bottom;
     const candidates = m.auxiliaries
-      .filter((r) => r.line && !r.qualified && chosen.has(r.a) !== chosen.has(r.b))
+      .filter(
+        (r) =>
+          r.line &&
+          !r.qualified &&
+          (!focus || r.a === focus || r.b === focus) &&
+          chosen.has(r.a) !== chosen.has(r.b),
+      )
       .map((r) => {
         const forward = chosen.has(r.a);
         return { start: forward ? r.a : r.b, id: forward ? r.b : r.a, line: r.line, forward };
@@ -1040,11 +888,14 @@ function paint() {
       let entered = false;
       for (let j = 0; j < line.length; j++) {
         const [u, v] = line[forward ? line.length - 1 - j : j];
-        const px = x + u * zoom,
-          py = y + v * zoom;
+        const t = j / (line.length - 1);
+        const offset = (k) =>
+          mix(pts[start][k] - zoom * m.P[start].p[k], pts[id][k] - zoom * m.P[id].p[k], t);
+        const px = offset(0) + u * zoom,
+          py = offset(1) + v * zoom;
         if (!entered && edge(px, py)) continue;
         entered = true;
-        const margin = Math.min(px, W - px, py - lo, H - hi - py);
+        const margin = Math.min(px - left + inset, W - px, py - lo, bottom - py);
         if (margin > Math.min(96, W * 0.25) || margin < 0) break;
         const guide =
           Math.abs(a - px) > Math.abs(b - py) ? (a < px ? 'left' : 'right') : b < py ? 'top' : 'bottom';
@@ -1211,7 +1062,6 @@ function panel() {
   $('#leaf .top .small').hidden = focus === 'jacob';
   $('#leaf .sons').hidden = focus !== 'jacob';
   if (!focus) {
-    sheet = null;
     story.replaceChildren();
     if (section >= 0) {
       const s = m.spans[section];
@@ -1354,30 +1204,32 @@ function panel() {
     $('[data-do=next]').disabled = pos >= path.length - 1;
     pin.innerHTML = btn('allPath', 'path', 'Показать путь', 'edge');
   }
-  prepareFamily();
+  sizeCard();
   $('#status').textContent = name(focus) + ' · ' + (path.length ? routeRow() : d.readingRef(focus));
 }
-function select(id, push = true, immediate = false) {
+function select(id, push = true, immediate = false, tapped = false) {
   if (!Object.hasOwn(B, id)) return;
   if (modal.open) modal.close();
   if (push) remember();
-  // Start at the label the reader touched, including a marginal guide.
-  // The expanded family and the parent map have different coordinates.
-  if (!immediate && page.classList.contains('family')) {
-    const source = shown.find((n) => n.id === id);
-    if (source) {
-      const [u, v] = m.locate(id, spread(z));
-      x = source.x - u * fit * z;
-      y = source.y - v * fit * z;
-    }
-  }
   section = -1;
   focus = id;
   fold = false;
   path = [];
   pos = 0;
   panel();
-  aim(id, 0, immediate);
+  // A tap on an already legible name should only reveal its marginal note.
+  // Move by the minimum needed when the note would obscure this point.
+  if (tapped && z >= 1.5 && pts[id] && !nodes[id].dataset.guide) {
+    const [u, v] = pts[id],
+      card = leaf.getBoundingClientRect();
+    const left = stacked() ? 0 : card.right;
+    const bottom = stacked() ? card.top : H - hi;
+    const margin = Math.min((W - left) / 2, width(short(id), V ? 36 : 52) / 2 + 30);
+    const dx = clamp(u, left + margin, W - margin) - u;
+    const dy = clamp(v, lo + 54, bottom - 54) - v;
+    if (dx || dy) fly({ x: x + dx, y: y + dy, z }, false, id);
+    else renderSoon();
+  } else aim(id, 0, immediate);
   if (push) persist(true);
 }
 function fitAll(push = true) {
@@ -1686,8 +1538,8 @@ const actions = {
       leaf.classList.toggle('big', fold);
       labelZoom();
     }
-    prepareFamily();
-    aim(focus, sheet ? familyZoom : z);
+    sizeCard();
+    aim(focus, z);
     persist();
   },
   mt: () => follow(m.M),
@@ -1732,14 +1584,14 @@ dom.addEventListener('click', (e) => {
   if (!b) {
     if (page.contains(e.target) && e.detail) {
       const id = nearby([e.clientX, e.clientY], true);
-      if (id) select(id);
+      if (id) select(id, true, false, true);
     }
     return;
   }
   const a = b.dataset;
   if (a.do) actions[a.do]?.();
   else if (a.gap != null) unveil(+a.gap);
-  else if (a.id) select(a.id);
+  else if (a.id) select(a.id, true, false, page.contains(b));
   else if (a.pick) {
     if (picker === 'start') search('end', a.pick);
     else if (picker === 'end') route(origin, a.pick);
@@ -1768,7 +1620,7 @@ function nearby(a, includePoint = false) {
   if (!includePoint) return '';
   let best = 14,
     id = '';
-  for (let k of page.classList.contains('family') ? sheet?.labels.map((l) => l.id) || [] : all) {
+  for (let k of all) {
     const delta = dist(pts[k], a);
     if (delta < best) {
       best = delta;
@@ -1909,6 +1761,19 @@ window.addEventListener('resize', () => {
   labelZoom();
   settle();
 });
+// The book logo and the chart's tree button share one destination.
+base.addEventListener(
+  'click',
+  (e) => {
+    if (active || !e.target.closest('.brand,[data-go="tree"],[data-guide="book"]')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    activate();
+    stack = [];
+    fitAll(true);
+  },
+  true,
+);
 if (toggle) {
   const oldText = toggle.innerHTML;
   function switchLabel() {
@@ -1967,6 +1832,5 @@ if (launch) {
 }
 document.fonts.ready.then(() => {
   metrics.clear();
-  if (active && sheet) prepareFamily();
   renderSoon();
 });

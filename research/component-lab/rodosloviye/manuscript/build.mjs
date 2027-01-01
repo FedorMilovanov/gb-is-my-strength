@@ -12,7 +12,9 @@ assert(
   'node manuscript/build.mjs <folio.html> <new-preview.html>',
 );
 const source = read(input, 'utf8');
-assert(source.includes('id="book"') && source.includes('function treeSeal(') && !source.includes('id="ink-view"'));
+assert(
+  source.includes('id="book"') && source.includes('function treeSeal(') && !source.includes('id="ink-view"'),
+);
 const result = await build({
   entryPoints: [resolve(here, 'main.js')],
   target: 'es2022',
@@ -27,10 +29,19 @@ const result = await build({
 const bridge = `{entry:window.__gbEntry.query,launch:window.__gbEntry.open,book,edges,sequences,index,sources,reading,readingRef,edgeRef,homonymHint,conflict,interpretation,route,kinshipOptions,crossedReadings,verified,known,findPeople,label,status,icon,treeSeal,escapeHTML,enter,ownTheme,selected:()=>view.id,setNight:n=>{theme=n?'dark':'light';tint()}}`;
 const script = '((sourceBook)=>{' + result.outputFiles[0].text + '})(' + bridge + ');';
 assert(!script.toLowerCase().includes('</script'));
-const license = read(fileURLToPath(import.meta.resolve('three/webgpu')).split('/build/')[0] + '/LICENSE', 'utf8');
+const license = read(
+  fileURLToPath(import.meta.resolve('three/webgpu')).split('/build/')[0] + '/LICENSE',
+  'utf8',
+);
 const head = `<script>{
   const query=new URLSearchParams(location.search)
-  const open=query.get('mode')==='manuscript'||(!location.hash&&[...query.keys()].every(k=>k==='renderer'))
+  // Preview hosts may supply tracking keys and an unrelated fragment.
+  // Reserve only explicit folio destinations, never boot its old cover by default.
+  const mode=query.get('mode')
+  const destination=['cluster','king','focus','story','atlasPath','d','compare','chapter','layer'].some(k=>query.has(k))
+  const guide=query.get('guide')
+  const open=mode==='manuscript'||(!destination&&(!guide||guide==='book')&&(mode==='3d'||(!mode&&!query.has('person')))&&
+    (!location.hash||!/^#(person|cluster|king|story|mode|atlasPath)[=/:]/.test(location.hash)))
   window.__gbEntry={query,open}
 }</script>`;
 const tail = `<div id="ink-view" hidden></div><script>/*\n${license}\n*/\n${script}\ndelete window.__gbEntry;</script>`;

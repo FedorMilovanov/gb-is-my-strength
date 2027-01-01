@@ -105,8 +105,7 @@ function cut(index, night) {
 
 export function olives(ctx, m, chosen, { x, y, zoom, z, W, H, night, top, bottom }) {
   if (!m.sprigs?.length) return;
-  const family = !!m.arms;
-  const show = family ? ease((z - 0.7) / 0.28) : ease((z - 1.25) / 1.44);
+  const show = ease((z - 1.07) / 0.92);
   if (!show) return;
   const occupied = [];
   const pen = zoom * nibScale(z);
@@ -120,7 +119,7 @@ export function olives(ctx, m, chosen, { x, y, zoom, z, W, H, night, top, bottom
     const n = line.length - 1;
     // At intermediate zoom the non-axial names slide out from the
     // folded position. Use exactly the interpolation of the vertex shader.
-    const delta = family ? 0 : 1 - spread(z);
+    const delta = 1 - spread(z);
     const at = (i) =>
       delta === 0
         ? line[i]
@@ -134,7 +133,8 @@ export function olives(ctx, m, chosen, { x, y, zoom, z, W, H, night, top, bottom
       const sign = j % 2 ? -side : side;
       const index = Math.floor(seed() * 12);
       const angle = sign * (0.48 + seed() * 0.63);
-      const length = (family ? 58 * m.unit : 26) * z ** 0.56 * (0.8 + seed() * 0.55) * (j ? 0.79 : 1);
+      const length =
+        (26 + 11 * (1 - ease((z - 1.9) / 2.8))) * z ** 0.56 * (0.8 + seed() * 0.55) * (j ? 0.79 : 1);
       const a = show * ease((size - 52 - j * 103) / 72);
       if (!a) continue;
       const i = Math.round(n * slots[j]);
@@ -157,23 +157,12 @@ export function olives(ctx, m, chosen, { x, y, zoom, z, W, H, night, top, bottom
       }
       // A spray crossing the golden axis obscures the narrative stroke.
       // Keep that narrow band clear even when the page rotates.
-      if (family) {
+      if (fade) {
         for (const track of m.tracks) {
           for (let k = 0; k < track.line.length; k += 5) {
             const q = track.line[k];
             const d = Math.hypot(cx - x - zoom * q[0], cy - y - zoom * q[1]);
             fade = Math.min(fade, ease((d - 0.28 * track.weight * pen) / (0.32 * l)));
-          }
-        }
-      }
-      if (family && fade) {
-        // Do not lay a leaf over another relationship at a fork.
-        for (const neighbor of m.sprigs) {
-          if (neighbor === item) continue;
-          for (let k = 0; k < neighbor.line.length; k += 5) {
-            const q = neighbor.line[k];
-            const d = Math.hypot(cx - x - zoom * q[0], cy - y - zoom * q[1]);
-            fade = Math.min(fade, ease((d - 0.09 * l) / (0.23 * l)));
           }
         }
       }

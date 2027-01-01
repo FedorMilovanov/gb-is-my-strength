@@ -50,7 +50,7 @@ function granulation() {
 }
 // Store folded and open positions once. Ink width is screen-compensated
 // independently of the distance between people.
-function batch(strokes, near) {
+function batch(strokes) {
   // Allocate the final buffers once. A second JS copy of every coordinate
   // is especially expensive during a phone orientation change.
   const count = strokes.reduce((n, s) => n + s.list.length, 0);
@@ -95,7 +95,6 @@ function batch(strokes, near) {
     ['offsetInk', e, 3],
   ])
     g.setAttribute(name, new T.BufferAttribute(a, size));
-  g.setAttribute('family', new T.BufferAttribute(new Float32Array(j).fill(near ? 1 : 0), 1));
   g.setIndex(new T.BufferAttribute(ix, 1));
   return g;
 }
@@ -110,13 +109,7 @@ export function artist(holder, first, redraw, force) {
     last,
     ctx,
     queued = 0;
-  let local = null,
-    localStrokes = [];
-  const foreground = [],
-    background = [];
-  const backgroundInk = uniform(1),
-    foregroundInk = uniform(0),
-    branchScale = uniform(1);
+  const pool = [];
   const open = uniform(0),
     scale = uniform(1),
     evening = uniform(0),
@@ -135,9 +128,8 @@ export function artist(holder, first, redraw, force) {
     holder.replaceChildren(canvas);
   };
 
-  function loadMeshes(near = false) {
-    const pool = near ? foreground : background,
-      list = near ? localStrokes : strokes;
+  function loadMeshes() {
+    const list = strokes;
     for (const a of pool) {
       scene.remove(a);
       a.geometry.dispose();
@@ -146,22 +138,20 @@ export function artist(holder, first, redraw, force) {
     for (const [pen, material] of mat) {
       const group = list.filter((x) => x.pen === pen);
       if (!group.length) continue;
-      const obj = new T.Mesh(batch(group, near), material);
+      const obj = new T.Mesh(batch(group), material);
       obj.frustumCulled = false;
-      obj.renderOrder = pens.indexOf(pen) + (near ? pens.length : 0);
+      obj.renderOrder = pens.indexOf(pen);
       pool.push(obj);
       scene.add(obj);
     }
     // Mesh attributes now own the geometry. Keep only the centre lines
     // for navigation. If the device is lost, the seeded nib is reversible.
-    if (near) localStrokes = null;
-    else strokes = null;
+    strokes = null;
   }
   function fallback() {
     if (medium === 'ink') return;
     medium = 'ink';
     strokes ??= geometry(m);
-    if (local) localStrokes ??= geometry(local);
     holder.dataset.graphics = 'canvas';
     install();
     ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -202,9 +192,8 @@ export function artist(holder, first, redraw, force) {
           depthWrite: false,
           forceSinglePass: true,
         });
-        const near = attribute('family', 'float');
         material.positionNode = mix(attribute('fold', 'vec3'), positionLocal, open).add(
-          attribute('offsetInk', 'vec3').mul(mix(scale, branchScale, near)),
+          attribute('offsetInk', 'vec3').mul(scale),
         );
         const color = base.rgb;
         const gold = ['root', 'mt', 'lk'].includes(pen);
@@ -257,13 +246,10 @@ export function artist(holder, first, redraw, force) {
           const rough = fleck.sub(0.5).mul(0.6).add(shadow);
           material.colorNode = mix(color.mul(0.68), dark, evening).mul(rough);
         }
-        material.opacityNode = base.a
-          .mul(pen === 'thread' ? 0.76 : 1)
-          .mul(mix(backgroundInk, foregroundInk, near));
+        material.opacityNode = base.a.mul(pen === 'thread' ? 0.76 : 1);
         mat.set(pen, material);
       }
       loadMeshes();
-      if (local) loadMeshes(true);
       const gpu = engine.backend.isWebGPUBackend;
       canvas = readyCanvas;
       holder.replaceChildren(canvas);
@@ -283,20 +269,19 @@ export function artist(holder, first, redraw, force) {
       fallback();
     }
   }
-  function simple({ x, y, z, fit, night, W, H, family }, dpr, near = false) {
+  function simple({ x, y, z, fit, night, W, H }, dpr) {
     const k = fit * z;
     if (canvas.width !== Math.ceil(W * dpr) || canvas.height !== Math.ceil(H * dpr)) {
       canvas.width = Math.ceil(W * dpr);
       canvas.height = Math.ceil(H * dpr);
     }
     ctx.resetTransform();
-    if (!near) ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.globalAlpha = near ? family.foreground : (family?.background ?? 1);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(k * dpr, 0, 0, k * dpr, dpr * x, dpr * y);
     ctx.lineCap = ctx.lineJoin = 'round';
     const t = spread(z);
     const compensation = nibScale(z);
-    for (const { list, pen } of near ? localStrokes : strokes) {
+    for (const { list, pen } of strokes) {
       const route = ['root', 'mt', 'lk'].includes(pen);
       if (pen === 'thread' && medium === 'starting') continue;
       const points = list.map((p) => [
@@ -335,16 +320,9 @@ export function artist(holder, first, redraw, force) {
   function draw(c) {
     const { x, y, z, fit, W, H, night } = c;
     const dpr = Math.min(Math.max(1.25, devicePixelRatio || 1), 2.5, Math.sqrt(2950000 / (W * H)));
-    const f = c.family;
-    if (f && local !== f.sheet) {
-      local = f.sheet;
-      localStrokes = geometry(local);
-      if (scene && mat.size === 5 && medium !== 'ink') loadMeshes(true);
-    }
     const sz = W + ':' + H + ':' + dpr;
     if (medium === 'ink' || medium === 'starting') {
       simple(c, dpr);
-      if (f?.foreground) simple({ ...c, x: f.x, y: f.y, fit: 1, z: f.scale }, dpr, true);
       return;
     }
     try {
@@ -354,15 +332,6 @@ export function artist(holder, first, redraw, force) {
         last = sz;
       }
       const k = fit * z;
-      foregroundInk.value = f?.foreground || 0;
-      backgroundInk.value = f?.background ?? 1;
-      for (const obj of foreground) {
-        obj.visible = !!f?.foreground;
-        if (!obj.visible) continue;
-        obj.position.set((f.x - x) / k, (y - f.y) / k, 0);
-        obj.scale.setScalar(f.scale / k);
-      }
-      branchScale.value = nibScale(f?.scale || 1);
       open.value = spread(z);
       scale.value = nibScale(z);
       close.value = Math.min(1, Math.log2(z) / 3);

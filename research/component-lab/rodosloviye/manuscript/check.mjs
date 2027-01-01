@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { cartography, dist, spread, key, stars } from './map.js';
-import { mothers, motherOf, openFamily } from './family.js';
+import { mothers, motherOf } from './family.js';
 import { geometry, nibScale } from './ink.js';
 function payload(path) {
   const src = readFileSync(path, 'utf8');
@@ -41,39 +41,6 @@ for (const shape of [
 ]) {
   const layout = cartography(data, ...shape);
   const strokes = geometry(layout);
-  for (const id of ids) {
-    const kin = edges
-      .filter((e) => e.from === id || e.to === id)
-      .map((e) => ({ e, id: e.from === id ? e.to : e.from }));
-    const sheet = openFamily({
-      id,
-      kin,
-      book,
-      graph: layout,
-      left: 0,
-      top: 50,
-      width: shape[0] ? 320 : 750,
-      height: shape[0] ? 312 : 620,
-      measure: (t, n) => t.length * n * 0.58,
-      short: (k) => book[k].name.ru,
-      role: () => '',
-      order: sons,
-    });
-    if (!sheet) continue;
-    assert.deepEqual(sheet.labels.map((n) => n.id).sort(), [id, ...kin.map((k) => k.id)].sort());
-    assert(geometry(sheet).every((s) => s.list.every((n) => n.width > 0 && n.a.every(Number.isFinite))));
-    for (const arm of sheet.arms) {
-      // The guide belongs exclusively to the outer portion of this arm.
-      assert(arm.start >= 0 && arm.start < arm.line.length - 1);
-      if (arm.start > 0) {
-        const fork = arm.line[arm.start];
-        assert(sheet.arms.some((other) => other !== arm && other.line.some((p) => dist(p, fork) < 1e-5)));
-        assert(!sheet.arms.some((other) => dist(other.end, fork) < 0.001));
-      }
-      assert(dist(arm.line[0], [0, 0]) < 0.001 && dist(arm.line.at(-1), arm.end) < 0.001);
-      assert.equal(arm.gold, layout.joins.has(key(arm.e.from, arm.e.to)));
-    }
-  }
   const { P, joins, auxiliaries, M, L, missingJoins, spans, tracks } = layout;
   assert.deepEqual(Object.keys(P).sort(), ids.slice().sort());
   assert.equal(M[0], 'abram');

@@ -1217,10 +1217,6 @@ summary:hover {
     min-height: 28px;
   }
 }
-#page.family .node.pale small {
-  font-size: clamp(10px, 1vw, 13px);
-  line-height: 1;
-}
 
 .sons:not([hidden]) {
   display: flex;
@@ -1280,15 +1276,11 @@ summary:hover {
   .sons:not([hidden]) {
     font-size: 11px;
   }
-  #page.family .node.pale small {
-    font-size: 9px;
-    margin-top: 1px;
-  }
 }
 
 /* The script is always crisp. The light falls across the pigment beneath. */
 @media (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
-  #page:not(.moving):not(.family) #light::after {
+  #page:not(.moving) #light::after {
     backdrop-filter: blur(3.2px);
     mask-image: linear-gradient(
       167deg,
@@ -1300,7 +1292,7 @@ summary:hover {
       #000d
     );
   }
-  #page:not(.family) #light::before {
+  #page #light::before {
     background:
       radial-gradient(ellipse 29% 56% at 15% -11%, #fffff6fa, #ffd56869 45%, transparent 86%),
       linear-gradient(52deg, transparent 36%, #ffe8a719 49%, transparent 51%, #ffeebe42 58%, transparent 67%),

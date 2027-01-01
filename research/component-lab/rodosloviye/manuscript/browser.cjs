@@ -13,10 +13,27 @@ const errors = [];
 // Exercise the layout directly, separately from the pointer paths below.
 async function familyMatrix(p, uri) {
   const sizes = [
-    '568x320', '634x334', '667x375', '740x360', '740x480',
-    '320x540', '320x568', '320x670', '360x705', '375x680', '375x812',
-    '390x844', '412x915', '540x720', '768x1024', '810x580', '844x390',
-    '1024x768', '1280x720', '1440x900', '1920x1080',
+    '568x320',
+    '634x334',
+    '667x375',
+    '740x360',
+    '740x480',
+    '320x540',
+    '320x568',
+    '320x670',
+    '360x705',
+    '375x680',
+    '375x812',
+    '390x844',
+    '412x915',
+    '540x720',
+    '768x1024',
+    '810x580',
+    '844x390',
+    '1024x768',
+    '1280x720',
+    '1440x900',
+    '1920x1080',
   ];
   await p.goto(uri);
   await p.locator('#ink-view').locator('#gpu[data-graphics]').waitFor();
@@ -33,14 +50,19 @@ async function familyMatrix(p, uri) {
       const families = Object.keys(book).filter(
         (id) => edges.filter((e) => e.kind === 'parent' && e.from === id).length >= 3,
       );
-      const intersects = (a, b) => a.right > b.left && a.left < b.right && a.top < b.bottom && a.bottom > b.top;
+      const intersects = (a, b) =>
+        a.right > b.left && a.left < b.right && a.top < b.bottom && a.bottom > b.top;
       for (const id of families) {
         root.querySelector('.node[data-id="' + id + '"]').click();
         await draw();
         const nodes = [...root.querySelectorAll('.node:not([hidden])')];
-        const expected = edges.filter((e) => e.from === id || e.to === id).map((e) => e.to === id ? e.from : e.to);
+        const expected = edges
+          .filter((e) => e.from === id || e.to === id)
+          .map((e) => (e.to === id ? e.from : e.to));
         const shown = nodes.map((n) => n.dataset.id);
-        if (shown.sort().join() !== [id, ...expected].sort().join()) issues.push([id, 'relatives', shown]);
+        const kin = [...root.querySelectorAll('#story .r[data-id]')].map((n) => n.dataset.id);
+        if (!shown.includes(id) || expected.some((k) => !kin.includes(k)))
+          issues.push([id, 'missing relative', kin]);
         const card = root.querySelector('#leaf').getBoundingClientRect();
         for (const [i, node] of nodes.entries()) {
           const a = node.getBoundingClientRect();
@@ -66,7 +88,6 @@ async function familyMatrix(p, uri) {
     console.log(size, result.count, 'families OK');
   }
 }
-
 
 async function check(p) {
   p.setDefaultTimeout(30000);
@@ -160,6 +181,27 @@ async function check(p) {
       assert(parseInt(await el('#pct').textContent()) > 375);
       assert(await el('#leaf').isHidden());
       await shot('pinch');
+      // Selecting the same name at macro scale must preserve scale, the canvas
+      // and the spacing along the main line. No secondary family diagram.
+      const offset = async () => {
+        const a = await xy('jacob'),
+          b = await xy('judah');
+        return [b[0] - a[0], b[1] - a[1]];
+      };
+      const before = await offset();
+      const surface = await el('#gpu canvas').elementHandle();
+      const scale = await el('#pct').textContent();
+      await el('.node[data-id=jacob]').tap();
+      await wait();
+      assert.equal(await el('#pct').textContent(), scale);
+      assert(await surface.evaluate((c) => c.isConnected));
+      const tapped = await xy('jacob');
+      assert(Math.hypot(tapped[0] - u, tapped[1] - v) < 1);
+      const after = await offset();
+      assert(Math.hypot(after[0] - before[0], after[1] - before[1]) < 2, JSON.stringify([before, after]));
+      await shot('pinch-selected');
+      await click('back');
+      await wait();
       const outside = el('.node[data-guide]:visible');
       assert(await outside.isVisible());
       const relative = await outside.getAttribute('data-id');
@@ -207,15 +249,15 @@ async function check(p) {
       ];
     });
     assert.deepEqual(outline, ['1px', '0px', '0px', '0px']);
-    assert.equal(await el('.node[data-id=judah]').getAttribute('aria-description'), 'Сын Лии');
+    const relatives = async () =>
+      sr.locator('#story .r[data-id]').evaluateAll((nodes) => nodes.map((n) => n.dataset.id).sort());
     const direct = (id) =>
-      [
-        id,
-        ...payload.edges
-          .filter((e) => e.from === id || e.to === id)
-          .map((e) => (e.from === id ? e.to : e.from)),
-      ].sort();
-    assert.deepEqual((await visible()).sort(), direct('jacob'));
+      payload.edges
+        .filter((e) => e.from === id || e.to === id)
+        .map((e) => (e.from === id ? e.to : e.from))
+        .sort();
+    assert.deepEqual(await relatives(), direct('jacob'));
+    assert((await visible()).includes('jacob'));
     const rects = await el('#labels').evaluate((c) =>
       [...c.querySelectorAll('button:not([hidden])')].map((n) => {
         const r = n.getBoundingClientRect();
@@ -244,11 +286,10 @@ async function check(p) {
       assert.equal(await title(), 'Вениамин');
       await click('back');
       await wait();
-      assert.deepEqual((await visible()).sort(), direct('jacob'));
+      assert.deepEqual(await relatives(), direct('jacob'));
       await click('in');
       await shot('family-zoom');
-      for (const id of ['isaac', 'rebekah', 'judah'])
-        assert((await visible()).includes(id), 'Missing family guide ' + id);
+      assert((await visible()).includes('jacob'));
       await click('in');
       await click('in');
       await shot('family-macro');
@@ -258,11 +299,13 @@ async function check(p) {
     await el('.node[data-id=noah]').tap();
     await shot('noah');
     assert.equal(await title(), 'Ной');
-    for (const id of ['ham', 'shem', 'japheth'])
-      assert((await visible()).includes(id), 'Missing son ' + id + ' at ' + width);
+    assert.deepEqual(await relatives(), direct('noah'));
+    assert((await visible()).includes('noah'));
     if (width <= 740 && height > width)
       assert(
-        await el('#story').evaluate((s) => s.querySelector('h3').getBoundingClientRect().top >= s.getBoundingClientRect().bottom - 1),
+        await el('#story').evaluate(
+          (s) => s.querySelector('h3').getBoundingClientRect().top >= s.getBoundingClientRect().bottom - 1,
+        ),
         'Heading clipped under the summary at ' + width,
       );
     await click('family');
@@ -282,7 +325,7 @@ async function check(p) {
       await click('find');
       await el('[data-pick=shem]').tap();
       await wait();
-      assert.deepEqual((await visible()).sort(), direct('shem'));
+      assert.deepEqual(await relatives(), direct('shem'));
       await click('fit');
     }
     await click('theme');
@@ -334,7 +377,16 @@ async function check(p) {
   assert.equal(await sr.locator('#inside [data-id]').count(), 12);
   await goto('?mode=manuscript&person=jacob');
   await wait();
-  assert.equal((await visible()).length, 17);
+  assert((await visible()).includes('jacob'));
+  await click('two');
+  await p.locator('#folio .brand').first().click();
+  await wait();
+  assert(await sr.isVisible());
+  assert.equal(await el('#pct').textContent(), '100%');
+  await goto('?preview=1#embedded');
+  assert(await sr.isVisible());
+  await goto('?mode=manuscript&person=jacob');
+  await wait();
   // A lost graphics device must restore the drawing, not only the labels.
   if (medium === 'gl') {
     const loss = await el('#gpu canvas').evaluate((c) => {
@@ -345,7 +397,7 @@ async function check(p) {
     if (loss) {
       await el('#gpu[data-graphics=canvas]').waitFor();
       await wait();
-      assert.equal((await visible()).length, 17);
+      assert((await visible()).includes('jacob'));
       await shot('recovered');
     }
   }
