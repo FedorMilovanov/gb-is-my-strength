@@ -28,6 +28,12 @@
   transform: translate(-50%, 6px);
 }
 
+/* Register the empty live region before its first announcement. It is
+   transparent and inert. An expired message still uses visibility:hidden. */
+#gb-sw-toast:empty {
+  visibility: visible;
+}
+
 #gb-sw-toast.visible {
   visibility: visible;
   opacity: 1;
