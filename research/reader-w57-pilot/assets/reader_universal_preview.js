@@ -413,7 +413,9 @@
     floater.insertBefore(caption,favorite);
     floater.insertBefore(trigger,favorite);
     floater.appendChild(speeds);
+    // A stashed dock trigger no longer owns the desktop Product menu.
     const toggle=(isOpen)=>{
+      if(trigger.dataset.npUNativeStash==='1')return;
       floater.classList.toggle('np-u-argon-rate-open',!!isOpen);
       trigger.setAttribute('aria-expanded',String(!!isOpen));
       speeds.inert=!isOpen;
@@ -428,6 +430,7 @@
       if(floater.classList.contains('np-u-argon-rate-open')&&speeds.inert)speeds.inert=false;
     }).observe(speeds,{attributes:true,attributeFilter:['inert']});
     speeds.addEventListener('click',event=>{
+      if(trigger.dataset.npUNativeStash==='1')return;
       if(event.target.closest('[data-speed],[data-fc-action="stop"]')){
         requestAnimationFrame(()=>toggle(false));
         trigger.focus({preventScroll:true});
@@ -840,6 +843,7 @@
    trigger.setAttribute('aria-expanded','false');
    host.append(trigger);
    const toggle=open=>{
+    if(trigger.dataset.npUNativeStash==='1')return;
     host.classList.toggle('np-u-wave15-speed-open',open);
     trigger.setAttribute('aria-expanded',String(open));
     popup.inert=!open;
@@ -850,8 +854,13 @@
     toggle(!host.classList.contains('np-u-wave15-speed-open'));
    });
    popup.addEventListener('click',e=>{
+    if(trigger.dataset.npUNativeStash==='1')return;
     if(e.target.closest('[data-speed],[data-fc-action="stop"]')){
-     requestAnimationFrame(()=>{toggle(false);trigger.focus({preventScroll:true})});
+     requestAnimationFrame(()=>{
+      // A resize can hand ownership back to Product before this frame.
+      if(trigger.dataset.npUNativeStash==='1')return;
+      toggle(false);trigger.focus({preventScroll:true});
+     });
     }
    });
    document.addEventListener('pointerdown',e=>{
