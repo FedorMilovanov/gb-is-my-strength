@@ -64,6 +64,12 @@ async function check(p) {
       const [x, y] = await xy(id);
       assert(x > 0 && x < width && y > 0 && y < height, id);
     }
+    const fork = await visible();
+    for (const id of ['solomon', 'nathan_prince']) {
+      assert(fork.includes(id), 'Missing the fork through ' + id + ' at ' + width);
+      const role = await el('.node[data-id="' + id + '"] small').textContent();
+      assert.match(role, id === 'solomon' ? /^(Матфей|Мф 1)$/ : /^(Лука|Лк 3)$/);
+    }
     await click('find');
     const names = await sr.locator('[data-pick]').evaluateAll((list) => list.map((x) => x.dataset.pick));
     const payload = await p.locator('#book').evaluate((el) => JSON.parse(el.textContent));
@@ -88,6 +94,17 @@ async function check(p) {
       assert(parseInt(await el('#pct').textContent()) > 375);
       assert(await el('#leaf').isHidden());
       await shot('pinch');
+      const outside = el('.node[data-guide]:visible');
+      assert(await outside.isVisible());
+      const relative = await outside.getAttribute('data-id');
+      const oldScale = await el('#pct').textContent();
+      await outside.tap();
+      assert.equal(new URL(p.url()).searchParams.get('person'), relative);
+      assert(await el('#leaf').isVisible());
+      await click('back');
+      await wait();
+      assert.equal(await el('#pct').textContent(), oldScale);
+      assert(await outside.isVisible());
       await click('fit');
     }
     await wait();
@@ -105,7 +122,10 @@ async function check(p) {
       const shown = await visible();
       for (const id of list) assert(shown.includes(id), 'Missing ' + id + ' after opening');
       await click('passage');
-      assert.deepEqual(await sr.locator('#inside [data-id]').evaluateAll((a) => a.map((e) => e.dataset.id)), list);
+      assert.deepEqual(
+        await sr.locator('#inside [data-id]').evaluateAll((a) => a.map((e) => e.dataset.id)),
+        list,
+      );
       await click('dismiss');
       await click('fit');
     }

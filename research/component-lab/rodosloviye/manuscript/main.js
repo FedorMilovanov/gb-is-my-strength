@@ -1,5 +1,6 @@
 import { cartography, clamp, mix, ease, spread, stars, dist, order, key } from './map.js';
 import { artist } from './render.js';
+import { spots, paperGrain, daub } from './illumination.js';
 import style from './book.css';
 import paper from './paper.webp';
 import gold from './seal.webp';
@@ -41,7 +42,7 @@ const cell = (id, desc, action = 'id') =>
 const { entry, launch } = d;
 dom.innerHTML = `<style>${style}</style>
 <main id="page" tabindex="0" aria-label="Родословие. Приближайте имена. Стрелки перемещают лист, плюс и минус меняют масштаб.">
- <div id="stock"></div><div id="paper"></div><div id="gpu"></div><div id="light"></div>
+ <div id="stock"></div><div id="vellum" aria-hidden="true"></div><div id="paper"></div><div id="gpu"></div><div id="light"></div>
  <canvas id="marks" aria-hidden="true"></canvas>
  <div id="homeText"><div class="small">Книга родов</div><h1>От Адама до Христа</h1><p>${Object.keys(B).length} имён · ${E.length} связи</p></div>
  <div id="labels"></div>
@@ -61,7 +62,7 @@ dom.innerHTML = `<style>${style}</style>
  <div id="caption">${icon('compass')}<b>Приближайте ветви</b><span>· нажмите имя, чтобы открыть семью</span></div>
  <div class="controls">${ib('out', 'minus', 'Отдалить')}<div id="pct">100%</div>${ib('in', 'plus', 'Приблизить')}<i></i>${btn('fit', 'reset', 'Обзор', 'hide')}</div>
 </footer>
-<aside aria-label="Выбранное имя" id="leaf" hidden>
+<aside aria-label="Выбранное имя" id="leaf" hidden><div class="filigree" aria-hidden="true"></div>
  <div class="top">${ib('back', 'back', 'Вернуться').replace('<button', '<button id="back"')}<span class="small">Книга родов</span>${ib('zoom', 'reset', 'Рассмотреть')}${ib('close', 'close', 'Закрыть сведения')}</div>
  <div id="story"></div>
 </aside>
@@ -70,6 +71,7 @@ dom.innerHTML = `<style>${style}</style>
 <div id="status" role="status" class="sr"></div>`;
 host.style.setProperty('--paperimg', 'url(' + paper + ')');
 host.style.setProperty('--seal', 'url(' + gold + ')');
+const grain = paperGrain($('#vellum'));
 const page = $('#page'),
   leaf = $('#leaf'),
   story = $('#story'),
@@ -104,7 +106,9 @@ let W, H, V, x, y, z, fit, lo, hi, ratio;
 const all = Object.keys(B),
   list = document.createDocumentFragment(),
   nodes = {};
-const sonOrder = 'reuben simeon levi judah dan naphtali gad asher issachar zebulun joseph benjamin'.split(' ');
+const sonOrder = 'reuben simeon levi judah dan naphtali gad asher issachar zebulun joseph benjamin'.split(
+  ' ',
+);
 const priority =
   'jesus adam jacob abram noah david moses joseph ham japheth shem levi ruth mary cain aaron solomon nathan_prince jeconiah isaac sarah judah leah rachel seth joseph_nt eve enoch nimrod esau rahab hezekiah zerubbabel shealtiel_lk jesse boaz tamar'.split(
     ' ',
@@ -173,7 +177,7 @@ function dimensions(initial = false) {
   const [w, h] = m.size;
   fit = Math.max(0.06, Math.min((W - (V ? 1 : 24)) / w, (H - lo - hi - (V ? 4 : 0)) / h));
   ratio = clamp(fit, 0.74, 1.3);
-  density = Math.min(devicePixelRatio || 1, 2.25);
+  density = Math.min(Math.max(1.33, devicePixelRatio || 1), 2.25);
   marks.width = Math.round(W * density);
   marks.height = Math.round(H * density);
   const home = overview();
@@ -337,12 +341,16 @@ const artText = (txt, px, py, size, opacity) => {
   ctx.shadowBlur = 0;
   ctx.globalAlpha = 1;
 };
-function highlight(a, b, line, opacity = 1, fade = false) {
+function highlight(a, b, line, opacity = 1, fade = false, fixed = false) {
   const k = fit * z;
   ctx.beginPath();
   ctx.moveTo(...pts[a]);
   if (line)
     for (let i = 1; i < line.length - 1; i++) {
+      if (fixed) {
+        ctx.lineTo(x + line[i][0] * k, y + line[i][1] * k);
+        continue;
+      }
       let f = i / (line.length - 1),
         p = line[i],
         A = pts[a],
@@ -354,7 +362,7 @@ function highlight(a, b, line, opacity = 1, fade = false) {
   ctx.lineTo(...pts[b]);
   ctx.globalAlpha = opacity;
   ctx.lineCap = 'round';
-  if (fade) ctx.setLineDash([8, 5]);
+  if (fade) ctx.setLineDash([1, 3.5]);
   if (path.length && !focus && section < 0) {
     ctx.strokeStyle = night ? '#6c3613' : '#70370e';
     ctx.lineWidth = 8;
@@ -364,52 +372,25 @@ function highlight(a, b, line, opacity = 1, fade = false) {
     ctx.stroke();
   } else {
     ctx.strokeStyle = '#662d09';
-    ctx.lineWidth = 4.5;
+    ctx.lineWidth = fade ? 2.35 : 3.75;
     ctx.stroke();
   }
   ctx.strokeStyle = '#ffcb46';
   ctx.shadowColor = '#ffad09';
   ctx.shadowBlur = 7;
-  ctx.lineWidth = 2.6;
+  ctx.lineWidth = fade ? 1.65 : 2.6;
   ctx.stroke();
   ctx.shadowBlur = 0;
   ctx.lineWidth = 1;
-  ctx.strokeStyle = '#fff9c6';
+  ctx.strokeStyle = fade ? '#ffc155' : '#fff9c6';
   ctx.stroke();
   ctx.globalAlpha = 1;
   ctx.setLineDash([]);
 }
-function spot(px, py, r, c) {
-  let grad = ctx.createRadialGradient(px, py, 0, px, py, r);
-  grad.addColorStop(0, c);
-  grad.addColorStop(0.33, '#ffb30c44');
-  grad.addColorStop(1, '#ffb30c00');
-  ctx.fillStyle = grad;
-  ctx.fillRect(px - r, py - r, 2 * r, 2 * r);
-}
 function adorn(chosen, zoom) {
   ctx.setTransform(density, 0, 0, density, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  // The glints follow sampled ink, including bends between names.
-  ctx.globalCompositeOperation = night ? 'screen' : 'lighter';
-  for (const track of m.tracks) {
-    const jump = track.pen === 'root' ? 8 : 12;
-    for (let j = 2; j < track.line.length; j += jump) {
-      const u = track.line[j],
-        a = x + u[0] * zoom,
-        b = y + u[1] * zoom;
-      const r = (0.45 + 0.4 * Math.cos(j * 0.81) ** 2) * track.weight * ratio * z ** 0.32;
-      if (a < -r || a > W + r || b < -r || b > H + r) continue;
-      const g = ctx.createRadialGradient(a, b, 0, a, b, r);
-      g.addColorStop(0, '#ffb028b3');
-      g.addColorStop(0.1, '#ff93075c');
-      g.addColorStop(0.48, '#ff75051c');
-      g.addColorStop(1, '#ff750500');
-      ctx.fillStyle = g;
-      ctx.fillRect(a - r, b - r, r * 2, r * 2);
-    }
-  }
-  ctx.globalCompositeOperation = 'source-over';
+  spots(ctx, m, chosen, { W, H, x, y, zoom, z, fit, night });
   if (focus || path.length) {
     if (path.length && !focus && section < 0) {
       ctx.fillStyle = night ? '#140e094c' : '#f7ddac55';
@@ -429,7 +410,14 @@ function adorn(chosen, zoom) {
         ctx.lineTo(...pts[aux.b]);
         ctx.stroke();
         ctx.setLineDash([]);
-      } else highlight(aux.a, aux.b, aux.line, isRoute ? 1 : 0.72, !aux.companion && d.status(aux.e) !== 'Сверено');
+      } else
+        highlight(
+          aux.a,
+          aux.b,
+          aux.line,
+          isRoute ? 1 : 0.84,
+          !aux.companion && d.status(aux.e) !== 'Сверено',
+        );
     }
     for (const r of m.tracks) {
       const l = r.ids.length - 1;
@@ -441,9 +429,12 @@ function adorn(chosen, zoom) {
             a,
             b,
             r.line.slice(
-              Math.floor((i * (r.line.length - 1)) / l),
-              Math.ceil(((i + 1) * (r.line.length - 1)) / l) + 1,
+              Math.floor(r.at(i, spread(z)) * (r.line.length - 1)),
+              Math.ceil(r.at(i + 1, spread(z)) * (r.line.length - 1)) + 1,
             ),
+            1,
+            false,
+            true,
           );
       }
     }
@@ -472,40 +463,26 @@ function adorn(chosen, zoom) {
         ctx.fill();
         ctx.stroke();
       }
-      if (q.big) {
-        const r = q.h * 0.48;
-        spot(q.x, q.y - r, r * 1.1, '#fff37edb');
-        spot(q.x, q.y + r, r * 0.86, '#fff685bb');
-      }
       continue;
     }
     const q = clamp(fit ** 0.39, 0.7, 1.23);
-    let r = (on ? 2.45 : 5.25) * q * clamp(z ** 0.55, 1, 2.3);
-    if (on && z < 1.6 && !focus) r *= 0.83;
-    ctx.globalAlpha = on ? clamp(0.13 + (z - 1) * 0.52, 0.13, 1) : 1;
-    const phase = id.charCodeAt(1);
-    ctx.beginPath();
-    ctx.ellipse(px, py, r * 1.16, r * 0.98, Math.sin(phase) * 0.55, 0, 2 * Math.PI);
-    ctx.fillStyle = night ? '#5e3a18' : '#38200f';
-    ctx.fill();
-    ctx.strokeStyle = night ? '#ecb762' : '#2e1606';
-    ctx.lineWidth = 0.85;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(px + 0.2, py - 0.4, r * 0.67, 0, 2 * Math.PI);
-    ctx.lineWidth = 0.52;
-    ctx.strokeStyle = '#d3a25f';
-    ctx.stroke();
+    const r = (on ? 2.45 : 6.25) * q * clamp(z ** 0.55, 1, 2.4);
+    if (on && z < 1.2 && !focus) continue;
+    ctx.globalAlpha = on ? clamp(0.06 + (z - 1) * 0.43, 0.08, 1) : 1;
+    daub(ctx, px, py, r, id, night, on);
     ctx.globalAlpha = 1;
   }
   if (z < 1.12 && !focus && !path.length && H > 500 && !V && W > 870) {
     const a = 0.87 * (1 - ease((z - 1) * 8.33));
-    for (let [name, xx, yy] of [
-      ['До потопа', 322, 678],
-      ['По Матфею', 1141, 173],
-      ['По Луке', 1182, 382],
-    ]) {
-      artText(name, x + xx * m.stretch * fit * z, y + yy * fit * z, Math.round(20 * ratio), a);
+    for (let [name, xx, yy] of [['До потопа', 322, 678]]) {
+      const px = x + xx * m.stretch * fit * z,
+        py = y + yy * fit * z;
+      if (
+        ![...chosen.values()].some(
+          (r) => Math.abs(r.x - px) < r.w / 2 + 56 * ratio && Math.abs(r.y - py) < r.h / 2 + 13 * ratio,
+        )
+      )
+        artText(name, px, py, Math.round(20 * ratio), a);
     }
   }
 }
@@ -569,7 +546,8 @@ function unveil(i, push = true) {
   panel();
   fly(pathFrame(), !push);
   persist(push);
-  $('#status').textContent = short(s.from) + ' → ' + short(s.to) + ' · ' + plural(s.ids.length - 2) + ' между ними';
+  $('#status').textContent =
+    short(s.from) + ' → ' + short(s.to) + ' · ' + plural(s.ids.length - 2) + ' между ними';
   page.focus({ preventScroll: true });
 }
 function indexPassage() {
@@ -607,6 +585,9 @@ function paint() {
     '% ' +
     clamp((H / 2 - y) / (m.size[1] * zoom), 0, 1) * 100 +
     '%';
+  grain(x, y, z, night);
+  page.classList.toggle('detail', z >= 2.9);
+  page.classList.toggle('moving', !!flight || (drag && fingers.size > 0));
   engine.draw({ W, H, x, y, z, fit, night });
   const showLegend = !focus && !path.length && !V && W >= 880 && H >= 535 && z <= 1.16;
   $('#homeText').style.opacity = showLegend ? String(1 - ease((z - 1) * 6.25)) : '0';
@@ -619,6 +600,8 @@ function paint() {
   const family = [...kin.keys()].sort((a, b) => score(b) - score(a));
   const trace = path.length && !focus && threadCode() === 'kin' ? path : [];
   const passage = section >= 0 ? path : [];
+  // Put the two Gospel annotations ahead of nearby secondary names.
+  const fork = !focus && !path.length && z < 2.35;
   const priorityList = new Set(
     [
       locked,
@@ -628,6 +611,8 @@ function paint() {
       ...passage,
       ...stars.filter(() => !focus && !trace.length),
       !focus && !path.length && 'isaac',
+      fork && 'solomon',
+      fork && 'nathan_prince',
       path[pos - 1],
       path[pos + 1],
       ...family,
@@ -669,12 +654,13 @@ function paint() {
       K = kin.has(id) && !d.interpretation(kin.get(id)),
       main = stars.includes(id),
       forced = isFocus || id === locked;
+    const son = fork && (id === 'solomon' || id === 'nathan_prince');
     const single = id === 'isaac' && !focus && !path.length && z <= 2.4;
     const reading = passage.includes(id);
     const next = focus && path.length && (path[pos - 1] === id || path[pos + 1] === id);
     const big = main || isFocus || (trace.length && [trace[0], trace.at(-1)].includes(id));
     const small = V || tiny;
-    const font =
+    let font =
       reading && !big
         ? small
           ? 17
@@ -682,22 +668,49 @@ function paint() {
         : big
           ? Math.round((small ? 21 : 28) * clamp(ratio, 0.84, 1.27) * clamp(z ** 0.27, 1, 1.56))
           : (small ? 16 : 18) + Math.round(clamp(2.4 * Math.log2(z), 0, 8));
+    if (!reading && !focus && !path.length && big)
+      font += Math.round((small ? 11 : 16) * ease((z - 1.6) / 3.2));
     const tex = short(id);
     let role = K && z > 1.32 ? rel(kin.get(id), id) : '';
-    if (V && !focus && !path.length && z < 1.17 && H > 660) {
-      if (id === 'zerubbabel') role = 'Мф 1';
-      if (id === 'shealtiel_lk') role = 'Лк 3';
+    if (son || (focus === 'david' && ['solomon', 'nathan_prince'].includes(id))) {
+      role = son && W <= 340 ? (id === 'solomon' ? 'Мф 1' : 'Лк 3') : id === 'solomon' ? 'Матфей' : 'Лука';
     }
-    if (focus === 'david' && ['solomon', 'nathan_prince'].includes(id)) role = id === 'solomon' ? 'Матфей' : 'Лука';
-
     if (role.length > 13 && small) role = '';
     const p = priority.indexOf(id);
-    const strut = big ? font * 1.52 : font * 1.25;
+    const strut = big ? font * (V ? 1.67 : 1.75) : font * 1.25;
     const bw =
       Math.max(width(tex, font), role ? width(role, 10, true) * 1.13 : 0) +
       (big ? (small ? 26 : 36) : small ? 20 : 25);
     const bh = Math.round((big ? strut + (small ? 13 : 19) : strut + 6) + (role ? 14 : 0));
     const rect = { x: ax, y: ay, w: bw, h: bh, id, font, big, role };
+    if (son && ax >= 0 && ax <= W && ay >= lo && ay <= H - hi && (collisions(rect) || !fits(rect))) {
+      // Keep references and names together in the collision solver.
+      const side = id === 'solomon' ? -1 : 1;
+      const [cx, cy] = pts.david;
+      const large = tiny ? 40 : 56;
+      const along = clamp(zoom * 62, 33, 76);
+      const offsets = V
+        ? [
+            [side * (bw / 2 + large * 1.35), -along * 1.04],
+            [side * (bw / 2 + large * 0.84), -along * 0.91],
+            [side * (bw / 2 + large * 0.86), -along * 0.41],
+            [side * (bw / 2 + large * 0.65), -along * 1.14],
+            [side * (bw / 2 + large), 0],
+          ]
+        : [
+            [along * 1.32, side * (large + bh * 0.63)],
+            [along * 0.79, side * (large + bh * 0.45)],
+            [along * 1.76, side * (large * 0.77 + bh * 0.53)],
+            [along * 0.34, side * (large + bh * 0.46)],
+          ];
+      for (const [dx, dy] of offsets) {
+        const r = { ...rect, x: clamp(cx + dx, bw / 2 + 6, W - bw / 2 - 6), y: cy + dy };
+        if (fits(r) && !collisions(r)) {
+          Object.assign(rect, r, { lead: true });
+          break;
+        }
+      }
+    }
     // Reserve the main landmarks before admitting secondary names.
     if ((main || trace.includes(id)) && !focus && z < 1.045) {
       const gutter = V ? 7 : Math.min(26, W * 0.021),
@@ -742,7 +755,11 @@ function paint() {
         let placed = false;
         for (const off of [37, 57, 79, 103, 127, 154]) {
           for (const skew of [0, Math.PI, 0.32, Math.PI + 0.32, -0.32, Math.PI - 0.32]) {
-            const r = { ...rect, x: ax + off * Math.cos(normal + skew), y: ay + off * Math.sin(normal + skew) };
+            const r = {
+              ...rect,
+              x: ax + off * Math.cos(normal + skew),
+              y: ay + off * Math.sin(normal + skew),
+            };
             if (!fits(r) || collisions(r)) continue;
             Object.assign(rect, r, { lead: true });
             placed = true;
@@ -782,15 +799,67 @@ function paint() {
       }
       if (!fits(rect)) continue;
       if (section >= 0 && !reading && !main && z > 1.1 && !priority.slice(0, 16).includes(id)) continue;
-      if (!main && !K && !single && !path.includes(id)) {
+      if (!main && !K && !single && !son && !path.includes(id)) {
         const target =
-          p === -1 ? (m.main.has(id) ? 1.54 : 1.26) : p < 11 ? 0 : p < 16 ? (V ? 1.35 : 0) : p < 24 ? 1.24 : 1.48;
+          p === -1
+            ? m.main.has(id)
+              ? 1.54
+              : 1.26
+            : p < 11
+              ? 0
+              : p < 16
+                ? V
+                  ? 1.35
+                  : 0
+                : p < 24
+                  ? 1.24
+                  : 1.48;
         if (z < target && !['hezekiah', 'zerubbabel', 'naum_lk', 'shealtiel_lk'].includes(id)) continue;
       }
     }
     if (collisions(rect)) continue;
     taken.push(rect);
     chosen.set(id, rect);
+  }
+  if (z >= 2.9 && !focus && !path.length) {
+    // At this scale spread() is 1. Follow the actual centre line up to
+    // the first visible part of a relative's branch near the boundary.
+    const inset = V ? 10 : 17;
+    const edge = (x, y) => x < inset || x > W - inset || y < lo || y > H - hi;
+    const candidates = m.auxiliaries
+      .filter((r) => r.line && !r.qualified && chosen.has(r.a) !== chosen.has(r.b))
+      .map((r) => {
+        const forward = chosen.has(r.a);
+        return { start: forward ? r.a : r.b, id: forward ? r.b : r.a, line: r.line, forward };
+      })
+      .sort((a, b) => score(b.start) - score(a.start) || score(b.id) - score(a.id));
+    let count = 0;
+    for (const { start, id, line, forward } of candidates) {
+      if (count >= (V ? 5 : 7)) break;
+      if (chosen.has(id) || chosen.get(start)?.guide || !edge(...pts[id])) continue;
+      const font = V ? 17 : 19,
+        w = width(short(id), font) + 36,
+        h = V ? 32 : 34;
+      const [a, b] = pts[id];
+      let entered = false;
+      for (let j = 0; j < line.length; j++) {
+        const [u, v] = line[forward ? line.length - 1 - j : j];
+        const px = x + u * zoom,
+          py = y + v * zoom;
+        if (!entered && edge(px, py)) continue;
+        entered = true;
+        const margin = Math.min(px, W - px, py - lo, H - hi - py);
+        if (margin > Math.min(96, W * 0.25) || margin < 0) break;
+        const guide =
+          Math.abs(a - px) > Math.abs(b - py) ? (a < px ? 'left' : 'right') : b < py ? 'top' : 'bottom';
+        const q = { id, x: px, y: py, w, h, font, guide, big: false, role: '' };
+        if (!fits(q) || collisions(q) || margin < inset) continue;
+        taken.push(q);
+        chosen.set(id, q);
+        count++;
+        break;
+      }
+    }
   }
   for (const id of all) {
     const el = nodes[id],
@@ -800,6 +869,15 @@ function paint() {
       continue;
     }
     const { x: a, y: b, font, big, w, h, role } = rec;
+    if ((el.dataset.guide || '') !== (rec.guide || '')) {
+      if (rec.guide) {
+        el.dataset.guide = rec.guide;
+        el.setAttribute('aria-description', 'Продолжение ветви за границей экрана. Открыть семью.');
+      } else {
+        delete el.dataset.guide;
+        el.removeAttribute('aria-description');
+      }
+    }
     const cls = 'node ' + (big ? 'dark' : 'pale') + (id === focus ? ' chosen' : '');
     if (el.className !== cls) el.className = cls;
     if (el.hidden) el.hidden = false;
@@ -1002,7 +1080,10 @@ function panel() {
         '</div>' +
         (e.note ? '<p>' + esc(e.note) + '</p>' : '') +
         verses
-          .map((k) => '<p><b>' + esc(d.sources.passages[k][0]) + '</b> ' + esc(d.sources.passages[k][1]) + '</p>')
+          .map(
+            (k) =>
+              '<p><b>' + esc(d.sources.passages[k][0]) + '</b> ' + esc(d.sources.passages[k][1]) + '</p>',
+          )
           .join('') +
         '</details>'
       );
@@ -1028,7 +1109,13 @@ function panel() {
     .filter((t) => t.e.to === focus && t.e.kind !== 'spouse' && !d.interpretation(t.e))
     .map(
       ({ id, e }) =>
-        '<button class="kin" data-id="' + id + '">' + esc(rel(e, id)) + ' · <b>' + esc(short(id)) + '</b></button>',
+        '<button class="kin" data-id="' +
+        id +
+        '">' +
+        esc(rel(e, id)) +
+        ' · <b>' +
+        esc(short(id)) +
+        '</b></button>',
     )
     .join('');
   story.innerHTML =
@@ -1234,7 +1321,7 @@ function showSources() {
 function help() {
   openDialog(
     'Как читать древо',
-    '<p>Ведите по листу, чтобы перемещаться. Разведите пальцы над именем или используйте колесо. Число на золотой ветви показывает, сколько имён свёрнуто. Нажмите на него или приблизьте ветвь. Раскроются промежуточные имена и боковые ветви. Для возврата нажмите «Обзор».</p><h3>Золотая линия</h3><p>Порядок имён в евангельских перечнях. После Давида верхняя ветвь на широком листе и левая на узком идёт через Соломона. Другая проходит через Нафана. Многим поколениям на общем плане соответствует один штрих. Золото не означает биологическое отцовство или статус сверки.</p><h3>Чернильные ветви</h3><p>Семьи и связи в срезе GB. Нажмите на имя. В листке человека видны роли, источник и статус каждой связи. Точки на ветви раскрываются при приближении. Толкования не участвуют в поиске пути.</p><h3>Клавиатура</h3><p>Поиск открывается клавишей /. Стрелки сдвигают лист, + и − меняют масштаб. Home возвращает обзор. Escape закрывает окно или возвращает к прежнему месту.</p><div class="acts">' +
+    '<p>Ведите по листу, чтобы перемещаться. Разведите пальцы над именем или используйте колесо. Число на золотой ветви показывает, сколько имён свёрнуто. Нажмите на него или приблизьте ветвь. Раскроются промежуточные имена и боковые ветви. Для возврата нажмите «Обзор».</p><h3>Золотая линия</h3><p>Порядок имён в евангельских перечнях. После Давида верхняя ветвь на широком листе и левая на узком идёт через Соломона. Другая проходит через Нафана. Многим поколениям на общем плане соответствует один штрих. Золото не означает биологическое отцовство или статус сверки.</p><h3>Чернильные ветви</h3><p>Семьи и связи в срезе GB. Нажмите на имя. В листке человека видны роли, источник и статус каждой связи. Точки на ветви раскрываются при приближении. У края листа стрелка возле имени ведёт к родственнику за пределами экрана. Толкования не участвуют в поиске пути.</p><h3>Клавиатура</h3><p>Поиск открывается клавишей /. Стрелки сдвигают лист, + и − меняют масштаб. Home возвращает обзор. Escape закрывает окно или возвращает к прежнему месту.</p><div class="acts">' +
       btn('lines', 'book', 'Перечни', 'edge') +
       btn('two', 'branch', 'Схема 2D', 'edge') +
       '</div>',
@@ -1300,7 +1387,10 @@ function pathFrame() {
   for (let i = 0; i < 4; i++) {
     bounds = frame(n);
     n = clamp(
-      Math.min((W - 176) / (Math.max(1, bounds.w) * fit), (H - hi - lo - 160) / (Math.max(1, bounds.h) * fit)),
+      Math.min(
+        (W - 176) / (Math.max(1, bounds.w) * fit),
+        (H - hi - lo - 160) / (Math.max(1, bounds.h) * fit),
+      ),
       1,
       10,
     );
@@ -1426,7 +1516,7 @@ dom.addEventListener('click', (e) => {
 });
 function nearby(a, includePoint = false) {
   const u = shown.find((r) => Math.abs(a[0] - r.x) <= r.w / 2 + 4 && Math.abs(a[1] - r.y) <= r.h / 2 + 4);
-  if (u) return u.id;
+  if (u) return u.guide ? '' : u.id;
   if (!includePoint) return '';
   let best = 14,
     id = '';

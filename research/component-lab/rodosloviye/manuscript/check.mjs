@@ -59,6 +59,19 @@ for (const shape of [
     }
   }
   for (const r of tracks) {
+    // No folded names can swap places or detach from either Gospel.
+    for (const t of [0, 0.16, 0.35, 0.7, 1]) {
+      let last = -1;
+      r.ids.forEach((id, i) => {
+        const u = r.at(i, t);
+        assert(u > last && u >= 0 && u <= 1);
+        last = u;
+        const j = u * (r.line.length - 1),
+          k = Math.min(Math.floor(j), r.line.length - 2);
+        const point = r.line[k].map((x, axis) => x + (j - k) * (r.line[k + 1][axis] - x));
+        assert(dist(point, layout.locate(id, t)) < 0.32, 'Detached ' + id);
+      });
+    }
     assert(dist(r.line[0], P[r.ids[0]].p) < 1e-4);
     assert(dist(r.line.at(-1), P[r.ids.at(-1)].p) < 1e-4);
   }

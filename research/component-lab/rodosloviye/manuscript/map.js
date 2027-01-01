@@ -23,7 +23,8 @@ function curve(p, t) {
     d = p[Math.min(i + 2, n)];
   return b.map(
     (v, k) =>
-      v + 0.5 * u * (c[k] - a[k] + u * (2 * a[k] - 5 * v + 4 * c[k] - d[k] + u * (3 * (v - c[k]) + d[k] - a[k]))),
+      v +
+      0.5 * u * (c[k] - a[k] + u * (2 * a[k] - 5 * v + 4 * c[k] - d[k] + u * (3 * (v - c[k]) + d[k] - a[k]))),
   );
 }
 function sample(p, n = 200) {
@@ -80,8 +81,8 @@ export function cartography(d, portrait, aspect = 1) {
     : {
         adam: [151, 676],
         noah: [369, 534],
-        shem: [430, 518],
-        terah: [526, 423],
+        shem: [426, 514],
+        terah: [526, 424],
         abram: [578, 395],
         isaac: [651, 370],
         jacob: [735, 337],
@@ -93,10 +94,24 @@ export function cartography(d, portrait, aspect = 1) {
   function path(ids, pts, pen, weight, finish = weight) {
     const f = sample(pts),
       a = ids.length - 1;
-    ids.forEach((id, i) => mark(id, f(i / a)));
-    const steps = Math.max(50, Math.round(a * 6));
+    // Give each son of David the first clear span on his own branch.
+    // As the page opens, move *all* names monotonically along the original
+    // curve. The camera, highlights and hit targets share the same parameter.
+    const fork = pen !== 'root';
+    const first = fork ? (v ? (pen === 'mt' ? 0.363 : 0.449) : 0.261) : 1 / a;
+    const at = (i, t) => (i === 0 ? 0 : mix(first + ((1 - first) * (i - 1)) / Math.max(1, a - 1), i / a, t));
+    ids.forEach((id, i) => {
+      mark(id, f(i / a), f(at(i, 0)));
+      if (fork && i && i < a)
+        P[id].slide = (t) => {
+          const [x, y] = f(at(i, t));
+          return [x * stretch, y];
+        };
+    });
+    const length = pts.slice(1).reduce((n, p, i) => n + dist(pts[i], p), 0);
+    const steps = Math.max(24, Math.ceil(length / 1.82), a * 5);
     const line = Array.from({ length: steps + 1 }, (_, i) => f(i / steps));
-    tracks.push({ ids, line, pen, weight, finish });
+    tracks.push({ ids, line, pen, weight, finish, at });
     for (let i = 0; i < a; i++) joins.add(key(ids[i], ids[i + 1]));
   }
   const common = (a, b, w, fin, ...p) =>
@@ -118,7 +133,7 @@ export function cartography(d, portrait, aspect = 1) {
           [312, 550],
         ]),
   );
-  common('noah', 'shem', 38, 35, ...(v ? [[201, 637]] : [[397, 516]]));
+  common('noah', 'shem', 38, 35, ...(v ? [[191, 637]] : [[401, 525]]));
   common(
     'shem',
     'terah',
@@ -126,15 +141,15 @@ export function cartography(d, portrait, aspect = 1) {
     32,
     ...(v
       ? [
-          [206, 590],
-          [195, 552],
+          [205, 590],
+          [201, 552],
         ]
       : [
-          [470, 491],
-          [480, 456],
+          [464, 486],
+          [484, 451],
         ]),
   );
-  common('terah', 'abram', 32, 33, ...(v ? [[209, 511]] : [[545, 403]]));
+  common('terah', 'abram', 32, 33, ...(v ? [[220, 503]] : [[551, 406]]));
   common('abram', 'isaac', 33, 29, ...(v ? [[224, 456]] : [[613, 372]]));
   common('isaac', 'jacob', 29, 28, ...(v ? [[217, 401]] : [[700, 365]]));
   common('jacob', 'judah', 28, 25, ...(v ? [[225, 349]] : [[762, 305]]));
@@ -159,18 +174,18 @@ export function cartography(d, portrait, aspect = 1) {
       pin.david,
       ...(v
         ? [
-            [206, 201],
-            [165, 185],
-            [150, 144],
-            [178, 112],
-            [226, 101],
+            [197, 196],
+            [155, 174],
+            [141, 147],
+            [182, 135],
+            [211, 99],
           ]
         : [
-            [1000, 177],
-            [1059, 127],
-            [1088, 82],
-            [1160, 64],
-            [1221, 91],
+            [1010, 166],
+            [1078, 127],
+            [1128, 68],
+            [1195, 74],
+            [1239, 119],
           ]),
       pin.joseph_nt,
     ],
@@ -184,18 +199,18 @@ export function cartography(d, portrait, aspect = 1) {
       pin.david,
       ...(v
         ? [
-            [308, 200],
-            [360, 177],
-            [365, 133],
-            [333, 98],
+            [310, 199],
+            [356, 167],
+            [357, 127],
+            [312, 91],
           ]
         : [
-            [1069, 263],
-            [1112, 319],
-            [1201, 333],
-            [1329, 292],
-            [1362, 239],
-            [1350, 184],
+            [1069, 288],
+            [1164, 297],
+            [1219, 224],
+            [1258, 205],
+            [1281, 178],
+            [1287, 151],
           ]),
       pin.joseph_nt,
     ],
@@ -203,7 +218,13 @@ export function cartography(d, portrait, aspect = 1) {
     16,
     11,
   );
-  path(['joseph_nt', 'jesus'], [pin.joseph_nt, ...(v ? [[282, 45]] : [[1321, 109]]), pin.jesus], 'root', 19, 14);
+  path(
+    ['joseph_nt', 'jesus'],
+    [pin.joseph_nt, ...(v ? [[282, 45]] : [[1321, 109]]), pin.jesus],
+    'root',
+    19,
+    14,
+  );
   const at = (s, t, u) => place(s, v ? u : t);
   at(
     'eve cain abel',
@@ -221,7 +242,7 @@ export function cartography(d, portrait, aspect = 1) {
   at(
     'ham japheth',
     [
-      [431, 642],
+      [444, 651],
       [272, 421],
     ],
     [
@@ -234,14 +255,14 @@ export function cartography(d, portrait, aspect = 1) {
     [
       [417, 722],
       [498, 735],
-      [555, 684],
-      [565, 633],
+      [585, 719],
+      [621, 629],
       [353, 771],
     ],
     [
-      [343, 735],
-      [398, 710],
-      [408, 660],
+      [310, 737],
+      [415, 708],
+      [399, 642],
       [366, 624],
       [346, 799],
     ],
@@ -249,37 +270,37 @@ export function cartography(d, portrait, aspect = 1) {
   at(
     'gomer magog madai javan tubal_jp meshech tiras',
     [
-      [103, 418],
-      [135, 349],
-      [181, 299],
-      [237, 282],
-      [295, 290],
-      [340, 323],
-      [370, 379],
+      [75, 414],
+      [124, 345],
+      [99, 290],
+      [201, 309],
+      [265, 256],
+      [306, 340],
+      [384, 369],
     ],
     [
-      [41, 700],
-      [24, 664],
-      [23, 620],
-      [34, 578],
-      [51, 547],
-      [94, 527],
-      [136, 546],
+      [24, 694],
+      [42, 653],
+      [8, 598],
+      [58, 592],
+      [40, 531],
+      [88, 541],
+      [128, 532],
     ],
   );
   at(
     'elam asshur lud_shem aram',
     [
-      [554, 597],
-      [604, 552],
-      [571, 520],
+      [563, 610],
+      [667, 630],
+      [611, 531],
       [531, 503],
     ],
     [
-      [240, 591],
-      [282, 590],
-      [306, 574],
-      [269, 548],
+      [260, 599],
+      [343, 583],
+      [391, 524],
+      [287, 544],
     ],
   );
   at(
@@ -305,7 +326,7 @@ export function cartography(d, portrait, aspect = 1) {
     'leah rachel',
     [
       [678, 264],
-      [713, 449],
+      [770, 473],
     ],
     [
       [167, 357],
@@ -341,13 +362,13 @@ export function cartography(d, portrait, aspect = 1) {
       [970, 50],
     ],
     [
-      [114, 272],
-      [70, 223],
-      [65, 153],
-      [123, 198],
+      [98, 277],
+      [42, 225],
+      [41, 153],
+      [78, 201],
       [90, 115],
       [33, 105],
-      [110, 153],
+      [86, 155],
       [106, 68],
       [147, 45],
     ],
@@ -355,18 +376,18 @@ export function cartography(d, portrait, aspect = 1) {
   at(
     'dan naphtali gad asher joseph benjamin',
     [
-      [819, 410],
-      [869, 467],
-      [912, 390],
-      [962, 435],
-      [646, 545],
-      [778, 570],
+      [842, 435],
+      [955, 516],
+      [926, 402],
+      [1034, 424],
+      [696, 566],
+      [845, 552],
     ],
     [
-      [324, 347],
-      [386, 369],
-      [327, 299],
-      [397, 301],
+      [328, 335],
+      [417, 366],
+      [385, 272],
+      [437, 315],
       [337, 457],
       [390, 404],
     ],
@@ -377,8 +398,8 @@ export function cartography(d, portrait, aspect = 1) {
       [830, 347],
       [936, 338],
       [992, 305],
-      [1063, 191],
-      [1208, 211],
+      [1070, 213],
+      [1155, 186],
     ],
     [
       [300, 325],
@@ -394,7 +415,7 @@ export function cartography(d, portrait, aspect = 1) {
   size[0] *= stretch;
   for (const mark of Object.values(P)) {
     mark.p = [mark.p[0] * stretch, mark.p[1]];
-    mark.f = mark.p;
+    mark.f = [mark.f[0] * stretch, mark.f[1]];
   }
   for (const r of tracks) r.line = r.line.map(([x, y]) => [x * stretch, y]);
   const missing = S.filter((id) => !P[id]);
@@ -410,7 +431,7 @@ export function cartography(d, portrait, aspect = 1) {
     }
   // A shared world space. A visible junction moves along with the connecting
   // geometry as the small families occupy their preallocated areas.
-  const locate = (id, t) => pair(P[id].f, P[id].p, t);
+  const locate = (id, t) => (P[id].slide ? P[id].slide(t) : pair(P[id].f, P[id].p, t));
   const auxiliaries = [];
   for (const e of E) {
     const a = e.from,
@@ -438,5 +459,22 @@ export function cartography(d, portrait, aspect = 1) {
     from: ids[0],
     to: ids.at(-1),
   }));
-  return { P, S, size, locate, tracks, main, stretch, auxiliaries, spans, joins, missingJoins, M, L, v };
+  const parent = new Map(S.map((id) => [id, B[id].father]));
+  return {
+    P,
+    S,
+    size,
+    locate,
+    tracks,
+    parent,
+    main,
+    stretch,
+    auxiliaries,
+    spans,
+    joins,
+    missingJoins,
+    M,
+    L,
+    v,
+  };
 }
