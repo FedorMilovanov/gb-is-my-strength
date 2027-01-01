@@ -24,7 +24,7 @@ const {passage,drawCompany,travelBeat,passageBlend}=models
 let maxDrift=0,minHooves=4,checks=0,worstChange=0
 let prev=[]
 const fps=120
-for(let n=0;n<=96*fps;n++){
+for(let n=0;n<=144*fps;n++){
   const beat=travelBeat(n/(12*fps))
   calls.length=0
   drawCompany(context,beat,1,(offset,y)=>[offset,y],-1)
@@ -36,7 +36,7 @@ for(let n=0;n<=96*fps;n++){
     const world=beat*passage+f.x*size
     if(duty===.645&&down)grounded++
     if(duty===.61)support.set(size,(support.get(size)||0)+Number(down))
-    if([0,2,4,4.45,5,8].includes(beat))assert(Math.abs(f.y)<1e-8,'airborne at rest')
+    if([0,2,4,4.45,5,8,10,11,12].includes(beat))assert(Math.abs(f.y)<1e-8,'airborne at rest')
     if(n){
       worstChange=Math.max(worstChange,Math.abs(world-prev[k].world))
       if(down&&prev[k].down){
@@ -53,7 +53,7 @@ for(let n=0;n<=96*fps;n++){
 }
 assert(minHooves>=2)
 assert(checks>100000&&maxDrift<1e-8&&worstChange<4,'contact drift or discontinuity')
-for(let i=1;i<8;i++){
+for(let i=1;i<12;i++){
   const left=passageBlend(i-1e-7,i-1,true),right=passageBlend(i,i,true)
   assert.equal(left.from,right.from)
   assert.equal(left.to,right.to)
@@ -61,28 +61,54 @@ for(let i=1;i<8;i++){
   assert(Math.abs(left.alpha-right.alpha)<.00001)
   assert.equal(passageBlend(i,i,false).alpha,0)
 }
-console.log(JSON.stringify({fps,frames:96*fps+1,checks,maxDrift,minHooves,worstChange}))
+console.log(JSON.stringify({fps,frames:144*fps+1,checks,maxDrift,minHooves,worstChange}))
 // Position and bearing come from one illustrative course. Check both sides
-// of every join, the three atlas anchors and the intentional rest intervals.
+// of every join, the four atlas anchors and the intentional rest intervals.
 const projectStart=source.indexOf('function project(')
 const projection=source.slice(projectStart,source.indexOf('async function loadPlate',projectStart))
-const {journeyPath,storyBeat}=runInNewContext(projection+source.slice(begin,end)+';({journeyPath,storyBeat})')
+const {journeyPath,storyBeat,formation}=runInNewContext(projection+source.slice(begin,end)+';({journeyPath,storyBeat,formation})')
 const {published}=await import('./avraam-edition-source.mjs')
 const journey=journeyPath(published.places)
-for(const [time,id] of [[0,'ur'],[2,'harran'],[4,'shechem']]){
+for(const [time,id] of [[0,'ur'],[2,'harran'],[4,'shechem'],[12,'hebron']]){
   const pin=published.places.find(p=>p.id===id)
   const {x,y}=journey.at(time)
   assert(Math.hypot(pin.x-x,pin.y-y)<.00001)
 }
 let previous=0
-for(let n=0;n<=9600;n++){
+for(let n=0;n<=14400;n++){
   const point=journey.at(storyBeat(n/1200))
   assert(point.d>=previous&&point.d-previous<1.1,'jump in travel position '+n)
   assert([point.x,point.y,point.width].every(Number.isFinite))
   previous=point.d
 }
 assert.equal(previous,journey.length)
-for(const t of [2,4,4.45,5])assert.equal(storyBeat(t+.06),t)
+for(const t of [2,4,4.45,5,8,10,11])assert.equal(storyBeat(t+.06),t)
+for(const [a,b] of [[4.45,11],[5,10],[6,9]]){
+  const u=journey.at(a),v=journey.at(b)
+  assert(Math.hypot(u.x-v.x,u.y-v.y)<.00001)
+}
+for(const [mini,pixels,scale] of [[true,.22,.155],[true,2,.22],[false,8,.29]]){
+  let prev=null,peak=0
+  for(let n=0;n<=14400;n++){
+    const clock=n/1200,scene=storyBeat(clock)
+    const group=formation(journey,scene,clock,pixels,scale,mini)
+    assert.equal(group.size,mini?3:5)
+    let last=0,u=0,v=0
+    for(const [offset,[x,y,heading]] of group){
+      assert(Math.abs(Math.hypot(x-u,y-v)-(last-offset)*scale)<1e-6)
+      if(clock<8||clock>=11.084)assert.equal(heading,-1)
+      if(clock>8.084&&clock<11)assert.equal(heading,1)
+      if(prev){
+        const [px,py]=prev.get(offset)
+        peak=Math.max(peak,Math.hypot(x-px,y-py))
+      }
+      last=offset;u=x;v=y
+    }
+    prev=group
+  }
+  console.log('Formation',pixels,'peak displacement per 1/100 s',peak.toFixed(3))
+  assert(peak<6,'discontinuous turn')
+}
 assert.doesNotMatch(source,/const town=W|stepped silhouette|caravanPassage/)
 if(process.argv.includes('--contacts-only'))process.exit(0)
 
@@ -114,11 +140,13 @@ try{
       overlap:label.right>zoom.left&&label.bottom>zoom.top&&label.top<zoom.bottom,
       h:paper.height,time:+clock.value,view:[...document.querySelectorAll('#viewsBook button')].findIndex(x=>x.getAttribute('aria-current')==='true')}
   })
+  const cues=[0,1,2,3,4,4.45,5,6,7,8,9,10,11,11.45]
+  const chapter=t=>cues.findLastIndex(k=>k*120<=t)
   for(const [width,height] of [[1024,768],[390,844],[568,320]]){
     await page.setViewportSize({width,height})
     await page.waitForTimeout(300)
     const heights=new Set()
-    for(let i=0;i<8;i++){
+    for(let i=0;i<12;i++){
       await page.evaluate(i=>{
         const el=document.getElementById('bookTime')
         el.value=i*120+55; el.dispatchEvent(new Event('input'))
@@ -126,14 +154,14 @@ try{
       await page.waitForTimeout(80)
       const m=await snap()
       heights.add(m.h)
-      assert(!m.overlap&&m.center.every(Number.isFinite)&&m.view===i&&m.count===1,JSON.stringify([width,i,m]))
+      assert(!m.overlap&&m.center.every(Number.isFinite)&&m.view===chapter(m.time)&&m.count===1,JSON.stringify([width,i,m]))
     }
     assert.equal(heights.size,1,'Caption changed the drawing area: '+width)
-    console.log(width,'stable captions, ruler and 8 direct seeks')
+    console.log(width,'stable captions, ruler and 12 direct seeks')
   }
   await page.setViewportSize({width:1024,height:768})
   await page.waitForTimeout(300)
-  for(let i=1;i<8;i++){
+  for(let i=1;i<12;i++){
     // No cut or veil on the map when the strip blends.
     await page.evaluate(i=>{
       const clock=document.getElementById('bookTime'),button=document.getElementById('playBook')
@@ -153,13 +181,15 @@ try{
     await page.waitForFunction(()=>window.witness.done)
     const {peak,cache}=await page.evaluate(()=>window.witness)
     const m=await snap()
-    assert(peak<.13&&cache===2&&m.view===i,JSON.stringify([i,peak,cache,m]))
+    assert(peak<.13&&cache===2&&m.view===chapter(m.time),JSON.stringify([i,peak,cache,m]))
     console.log('Playing',i,'→',i+1,'peak',peak.toFixed(2),'cached',cache)
   }
-  for(let i=6;i>=0;i--){
+  await page.click('#nextBook')
+  assert.equal((await snap()).time,1374)
+  for(let i=12;i>=0;i--){
     await page.click('#prevBook')
     const m=await snap()
-    assert(m.view===i&&m.time===120*i&&m.count===(i?2:1))
+    assert(m.view===i&&m.time===120*cues[i]&&m.count===(i&&i!==5?2:1))
   }
   await page.evaluate(()=>{
     const jump=document.getElementById('nextBook')
@@ -182,5 +212,5 @@ try{
   await page.evaluate(()=>document.getElementById('leaveBook').click())
   assert(await page.evaluate(()=>!document.getElementById('caravanFrame').prints))
   assert.deepEqual(errors,[])
-  console.log('PASS 7 automatic transitions, 7 backwards, interrupted skip, seek and release')
+  console.log('PASS 11 automatic transitions, 13 backwards, interrupted skip, seek and release')
 }finally{await browser.close()}

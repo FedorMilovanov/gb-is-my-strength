@@ -11,7 +11,7 @@ const out=resolve(process.argv[2]||'reports/atlas/avraam-caravan')
 await mkdir(out,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined})
 const views=[[1440,900],[390,844],[320,568],[568,320],[844,390],[768,1024],[1024,768],[1280,720]]
-const keys=['ur','view-middle','harran','view-bekaa','samaria','negev','view-sinai','nile']
+const keys=['ur','view-middle','harran','view-bekaa','samaria','negev','view-sinai','nile','nile','view-sinai','negev','judea']
 const errors=[],requests=[]
 try{
   const p=await browser.newPage({viewport:{width:1440,height:900},hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'})
@@ -72,7 +72,7 @@ try{
   for(const [width,height] of views){
     await p.setViewportSize({width,height})
     await p.waitForTimeout(100)
-    for(let k=0;k<8;k++){
+    for(let k=0;k<keys.length;k++){
       await at(k*120+6)
       const a=await metrics()
       await at(k*120+114)
@@ -82,15 +82,43 @@ try{
           m.x0<=0||m.y0<=0||m.x1>=m.w-1||m.y1>=m.h-1)bad.push([width,k,m])
       }
       if(Math.hypot(a.world[0]-b.world[0],a.world[1]-b.world[1])<10)bad.push([width,k,'stalled'])
-      if([0,3,4,7].includes(k)&&[1440,390,320,568].includes(width)){
+      if([0,3,4,7,9,10,11].includes(k)&&[1440,390,320,568].includes(width)){
         await at(k*120+60)
         await p.waitForTimeout(600)
         await p.screenshot({path:resolve(out,width+'-'+k+'.jpg'),quality:92})
       }
     }
-    console.log(width,height,'8 views, start/end checked. Issues so far',bad.length)
+    console.log(width,height,'12 views, start/end checked. Issues so far',bad.length)
   }
   if(bad.length)console.error(JSON.stringify(bad))
+  // The regional layer used to fade out here at 1x, even in follow mode.
+  await p.setViewportSize({width:360,height:800})
+  for(const n of [111,120,136]){
+    await at(n)
+    await p.waitForFunction(()=>{
+      const stack=document.querySelector('[data-terrain-plate=regional]')
+      return +stack.getAttribute('opacity')>.95&&stack.querySelectorAll('image[visibility=visible]').length>0
+    })
+  }
+  await p.setViewportSize({width:568,height:320})
+  await at(1260)
+  for(const id of ['salt','galilee']){
+    const label=p.locator('.seaName[data-sea="'+id+'"]')
+    assert.equal(await label.count(),1)
+    assert.equal(await label.evaluate(node=>getComputedStyle(node).visibility),'hidden')
+  }
+  console.log('Middle Euphrates detail and single journey labels OK')
+  await p.setViewportSize({width:1280,height:720})
+  for(const [n,id,key,restored] of [[971,7,'negev',1200],[1321,8,'bethel',1320],[1380,9,'hebron',1374]]){
+    await at(n)
+    assert.equal(await p.innerText('#readBook'),'Событие '+id+' →')
+    await p.click('#readBook')
+    await p.waitForSelector('#stage[data-travel='+key+']')
+    await p.click('#sequence')
+    await p.click('#fromSteps')
+    await opened()
+    assert.equal(+(await p.inputValue('#bookTime')),restored)
+  }
   await at(505)
   await p.click('#dayBook')
   await p.waitForSelector('body[data-art=F]')
@@ -154,5 +182,5 @@ try{
   assert.deepEqual(errors,[])
   if(local)assert.deepEqual(requests,[])
   assert.deepEqual(bad,[])
-  console.log('PASS 64 scenes, 128 placements, zoom, restore, theme, reduced motion, dossier and step return',local?'offline':'with recovery')
+  console.log('PASS 96 scenes, 192 placements, zoom, restore, theme, reduced motion, dossier and step return',local?'offline':'with recovery')
 }finally{await browser.close()}

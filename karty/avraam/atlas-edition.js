@@ -178,7 +178,11 @@ function mountTerrain(main,study,plates) {
     }
     const covered=sheets.some(covers)
     const painted=covered&&sheets.some(s=>s.state==='ready'&&covers(s))
-    const middle=painted?0:fade((Math.min(zoom,1.35*density)-2)/1.45)
+    // In follow mode a narrow screen sees a single river corridor even
+    // when the pixel density is below the default atlas threshold.
+    const corridor=document.body.classList.contains('book-open')?fade((730-view.width)/340):0
+    const detail=Math.min(zoom,1.35*density)
+    const middle=painted?0:fade((detail-2+1.08*corridor)/(1.45-.87*corridor))
     region.setAttribute('opacity',middle)
     land.setAttribute('opacity',blend)
     surface.setAttribute('opacity',blend)
@@ -1563,7 +1567,8 @@ function attachEdition(map, data, study) {
 
 // Panorama distances are illustration units.
 // Elevation bands come from the same z10 tiles as the W13 regional relief.
-function* makeLandscape(layout,sheet,index) {
+function* makeLandscape(layout,sheet,scene) {
+  const index=journeySheets[scene]
   const theme=[
     [['#132338','#5d535d','#ce6652','#ffad60','#fcd382'],['b56950','984942','653a38','37333c'],.73,101],
     [['#1a3b50','#46737c','#c68d64','#f7c381','#fcd89b'],['b46b47','a95f40','603d35','392f34'],.32,88],
@@ -1785,7 +1790,7 @@ function* makeLandscape(layout,sheet,index) {
       box(x,y,.6+rnd()*.68,.35+rnd()*.49,rnd()<.5?'#2a19251e':'#fff0c51f')
     }
   })
-  return {index,sky,far,middle,nearby,scenery,road,rocks,grain,sun:[(W+1)*theme[2],theme[3]]}
+  return {index:scene,sky,far,middle,nearby,scenery,road,rocks,grain,sun:[(W+1)*theme[2],theme[3]]}
 }
 
 function journeyLayout(canvas) {
@@ -1805,7 +1810,7 @@ function journeyLayout(canvas) {
 // plate per warm-up frame. An explicit seek can finish the job synchronously.
 function ensureScene(layout,sheets,index,warm=false){
   const frames=layout.frames
-  if(!frames.has(index))frames.set(index,{builder:makeLandscape(layout,sheets[index],index)})
+  if(!frames.has(index))frames.set(index,{builder:makeLandscape(layout,sheets[journeySheets[index]],index)})
   const entry=frames.get(index)
   while(entry.builder){
     const step=entry.builder.next()
@@ -1815,12 +1820,12 @@ function ensureScene(layout,sheets,index,warm=false){
   return entry.data
 }
 
-function drawJourney(canvas,scene,sheets,blend,preheat) {
+function drawJourney(canvas,scene,sheets,blend,preheat,clock) {
   const layout=journeyLayout(canvas)
   const {W,H,span,scale,frames}=layout
   const {from,to,alpha}=blend
   const beat=travelBeat(scene)
-  const warm=preheat&&from===to&&to<7&&scene-to>.40
+  const warm=preheat&&from===to&&to<journeyEnd-1&&scene-to>.40
   for(const key of frames.keys()){
     if(key!==from&&key!==to&&!(warm&&key===to+1))frames.delete(key)
   }
@@ -1832,9 +1837,11 @@ function drawJourney(canvas,scene,sheets,blend,preheat) {
   // Follow the company with a small continuous camera drift. The road and
   // every planted contact have the same derivative in screen coordinates.
   const drift=-span*29*Math.sin(Math.PI*beat)
-  const headX=W*.5-129*span+drift
+  const headX=W*.5-133*span+drift
   function offset(index){
-    const local=beat-index
+    // Both plates travel the same physical distance during a dissolve.
+    const ground=t=>t<=8?t:t<=11?16-t:t-6
+    const local=ground(beat)-ground(index)+(index>=8&&index<11?1:0)
     return passage*span*(local-1.08)+drift
   }
   function show(ctx,plate,x){
@@ -1852,7 +1859,7 @@ function drawJourney(canvas,scene,sheets,blend,preheat) {
         ctx.fillStyle=color;ctx.beginPath();ctx.arc(u,v,r,0,2*Math.PI);ctx.fill()
       }
       const [u,v]=sun
-      if(index===6){disk(u,v,17,'#ffecbe');disk(u-6,v-4,15,'#505573')}
+      if(journeySheets[index]===6){disk(u,v,17,'#ffecbe');disk(u-6,v-4,15,'#505573')}
       else disk(u,v,31,'#fff1b7')
       ctx.restore()
     }
@@ -1880,10 +1887,13 @@ function drawJourney(canvas,scene,sheets,blend,preheat) {
     c.restore()
   }
   // Draw only one set of people. Blending complete frames produces ghosts.
-  drawCompany(c,beat,span,(offset,base)=>[headX-offset*span,base],-1)
+  // Reserve clearance for the staff and the loaded muzzle in either
+  // direction. The spacing stays fixed even during a halt or a seek.
+  const stations=new Map([[0,-12],[-49,53],[-140,135],[-213,227],[-268,279]])
+  drawCompany(c,beat,span,(offset,base)=>[headX+stations.get(offset)*span,base,orientation(clock,offset)],-1)
   function foreground(plates,weight){
     c.globalAlpha=weight
-    if(plates.index===6){
+    if(journeySheets[plates.index]===6){
       const dusk=c.createLinearGradient(0,146,0,216)
       dusk.addColorStop(0,'#16233b00');dusk.addColorStop(.51,'#11264289');dusk.addColorStop(1,'#0e233cba')
       c.fillStyle=dusk;c.fillRect(0,146,W,70)
@@ -1903,7 +1913,7 @@ function passageBlend(scene,index,animated){
   const still={from:index,to:index,alpha:0}
   if(!animated)return still
   const cut=Math.round(scene)
-  if(cut<=0||cut>=8||Math.abs(scene-cut)>=half)return still
+  if(cut<=0||cut>=journeyEnd||Math.abs(scene-cut)>=half)return still
   const smooth=x=>x*x*(3-2*x)
   const phase=(scene-cut)/half
   const alpha=smooth((phase+1)/2)
@@ -1913,12 +1923,15 @@ function passageBlend(scene,index,animated){
 // Distance along the illustrated foreground, independent of pixel density,
 // aspect ratio, camera zoom and the length of the local map vignette.
 const passage = 588
-const rests=[2,4,4.45,5]
+// Twelve legs share the original eight height grids, including the return.
+const journeySheets=[0,1,2,3,4,5,6,7,7,6,5,4]
+const journeyEnd=journeySheets.length
+const rests=[2,4,4.45,5,8,10,11]
 function travelBeat(scene) {
   // Ease the two endpoints. Interior stops are already timed by storyBeat.
   const ease=x=>x*x*(2-x)
   const ramp=.068
-  return scene<ramp?ramp*ease(scene/ramp):scene>8-ramp?8-ramp*ease((8-scene)/ramp):scene
+  return scene<ramp?ramp*ease(scene/ramp):scene>journeyEnd-ramp?journeyEnd-ramp*ease((journeyEnd-scene)/ramp):scene
 }
 
 // Both views use identical footfalls. A planted contact is stored in ground
@@ -1930,11 +1943,11 @@ function footfall(beat,cycles,offset,size,duty,height,rest=0) {
   const whole=Math.floor(q),phase=q-whole
   const x0=beat*passage/size
   const clamp=k=>Math.max(0,Math.min(1,k))
-  const anchor=k=>clamp((k-offset+duty/2)/(cycles*8))*8*passage/size
+  const anchor=k=>clamp((k-offset+duty/2)/(cycles*journeyEnd))*journeyEnd*passage/size
   let a=anchor(whole),b=anchor(whole+1)
   // Shorten the take-off or landing swing at the ends. A paused opening
   // or closing frame must not leave a hoof or a walking stick in the air.
-  let lo=Math.max(whole+duty,offset),hi=Math.min(whole+1,offset+cycles*8)
+  let lo=Math.max(whole+duty,offset),hi=Math.min(whole+1,offset+cycles*journeyEnd)
   // Place any swing intersecting a halt fully before or after it. The
   // anchors do not move, so an already planted foot never slides.
   for(const stop of rests){
@@ -1982,7 +1995,7 @@ function drawCompany(c,beat,span,pose,facing,mini=false) {
     const w=(l*l+a*a-b*b)/(2*l),d=sign*Math.sqrt(max(0,a*a-w*w))
     return [x+(w*dx-d*dy)/l,y+(w*dy+d*dx)/l]
   }
-  const pace=smooth(Math.min(beat,8-beat,...rests.map(t=>abs(beat-t)))/.06)
+  const pace=smooth(Math.min(beat,journeyEnd-beat,...rests.map(t=>abs(beat-t)))/.06)
   function pilgrim(size,cycles,seed,cloth,band,staff,garb="mantle"){
     const q=beat*cycles+seed
     const sway=pace*cos(tau*(q-.038))
@@ -2169,8 +2182,8 @@ function drawCompany(c,beat,span,pose,facing,mini=false) {
     })
   }
   function actor(offset,base,fn) {
-    const [x,y]=pose(offset,base)
-    c.save();c.translate(x,y);c.scale(facing,1);fn();c.restore()
+    const [x,y,look=facing]=pose(offset,base)
+    c.save();c.translate(x,y);c.scale(look,1);fn();c.restore()
   }
 
   if(mini){
@@ -2210,7 +2223,12 @@ function journeyPath(places) {
     [[33.15,30.79],[32.94,30.82],[32.68,30.88],[32.45,30.91],[32.27,30.94],[32.03,30.94],[31.81,30.87]],
     [[31.81,30.87],[31.65,30.81],[31.47,30.68],[31.32,30.47],[31.25,30.31],[31.17,30.18]]
   ]
-  const times=[0,1,2,3,4,4.45,5,6,7,8]
+  // Retrace the illustrated corridor to the former camp, then turn
+  // south. Hebron is a city anchor, not a surveyed location of the oak.
+  const reverse=i=>bends[i].slice().reverse()
+  bends.push(reverse(8).concat(reverse(7).slice(1)),reverse(6),reverse(5),
+    [[35.266,31.928],[35.21,31.82],[35.16,31.72],[35.14,31.61],known('hebron')])
+  const times=[0,1,2,3,4,4.45,5,6,7,8,9,10,11,12]
   const points=[],marks=[]
   let length=0
   bends.forEach((knots,i)=>{
@@ -2228,7 +2246,7 @@ function journeyPath(places) {
       }
     }
   })
-  marks.push({t:8,d:length})
+  marks.push({t:journeyEnd,d:length})
   const smooth=u=>u*u*(3-2*u)
   function sample(d){
     d=Math.max(0,Math.min(length,d))
@@ -2242,18 +2260,18 @@ function journeyPath(places) {
     while(i<marks.length-2&&marks[i+1].t<=t)i++
     const a=marks[i],b=marks[i+1],u=(t-a.t)/(b.t-a.t)
     // Ease into the named stops, pass through landscape references.
-    const blend=[1,3,6,7].includes(a.t)?.45:0
-    const next=[1,3,6,7].includes(b.t)?.45:0
+    const blend=[1,3,6,7,9].includes(a.t)?.45:0
+    const next=[1,3,6,7,9].includes(b.t)?.45:0
     const span=b.d-a.d
     const s0=blend?blend*Math.min(span,a.d-marks[i-1].d):0
     const s1=next?next*Math.min(span,marks[i+2].d-b.d):0
     const result=sample(a.d+smooth(u)*span+u*(1-u)*((1-u)*s0-u*s1))
-    const widths=[176,302,214,178,82,63,125,179,164,101]
+    const widths=[176,302,214,178,82,63,125,179,164,101,179,125,63,80]
     result.width=widths[i]+smooth(u)*(widths[i+1]-widths[i])
     return result
   }
-  const guides=['Ур','Евфрат','Харран','Бекаа','Сихем','К востоку от Вефиля','Негев','Северный Синай','Египет','Нил']
-  const labels=marks.map(({d,t},i)=>({...sample(d),t,text:guides[i],site:[0,2,4].includes(t)}))
+  const guides=['Ур','Евфрат','Харран','Бекаа','Сихем','К востоку от Вефиля','Негев','Северный Синай','Египет','Нил','Северный Синай','Негев','К востоку от Вефиля','Хеврон']
+  const labels=marks.map(({d,t},i)=>({...sample(d),t,text:guides[i],site:[0,2,4,12].includes(t)}))
   // Unpinned landforms supply context when the endpoints are off screen.
   const terrainNames=[
     [45.38,31.8,'Нижний Евфрат'],[44.35,32.96,'Месопотамия'],
@@ -2281,7 +2299,49 @@ function storyBeat(scene){
   return scene
 }
 
-function drawMapCompany(canvas,camera,route,scene,overview) {
+// Lay out the train by distance along the route, in screen pixels. Each link
+// samples its own stretch of terrain. A small lateral bias keeps upright
+// figures readable when the road runs almost due north or south.
+function orientation(clock,offset=0){
+  const delay=.017+Math.abs(offset)*.00016
+  return clock>=8+delay&&clock<11+delay?1:-1
+}
+function formation(route,scene,clock,pixels,scale,mini){
+  const {at,sample}=route,here=at(scene)
+  const group=new Map([[0,[0,0,orientation(clock)]]])
+  const nile=at(8).d,camp=at(11).d
+  const start=scene<8?0:scene<11?nile:camp
+  function trail(d,origin){
+    if(d>=origin)return sample(d)
+    const p=sample(origin),q=sample(origin+Math.min(14,route.length-origin))
+    return {x:p.x+(q.x-p.x)*(d-origin)/(q.d-origin),y:p.y+(q.y-p.y)*(d-origin)/(q.d-origin)}
+  }
+  let x=0,y=0,last=0
+  for(const gap of mini?[108,206]:[49,140,213,268]){
+    const span=(gap-last)*scale
+    const bearing=(origin,sign)=>{
+      const p=trail(here.d-last*scale/pixels,origin)
+      const q=trail(here.d-gap*scale/pixels,origin)
+      const tilt=Math.atan2((q.y-p.y)*pixels*.86,Math.abs(q.x-p.x)*pixels+span*.49)
+      return sign<0?tilt:Math.PI-tilt
+    }
+    let angle=bearing(start,scene>=8&&scene<11?1:-1)
+    if((scene===8||scene===11)&&clock<scene+.084){
+      // Turn in succession while the lead, camera and story clock hold.
+      const prev=scene===8?bearing(0,-1):bearing(nile,1)
+      const phase=Math.min(1,Math.max(0,(clock-scene-gap*.00007)/.064))
+      const delta=angle-prev
+      angle=prev+Math.atan2(Math.sin(delta),Math.cos(delta))*phase*phase*(3-2*phase)
+    }
+    x+=Math.cos(angle)*span
+    y+=Math.sin(angle)*span
+    group.set(-gap,[x,y,orientation(clock,-gap)])
+    last=gap
+  }
+  return group
+}
+
+function drawMapCompany(canvas,camera,route,scene,overview,clock) {
   const box=canvas.getBoundingClientRect(),m=camera.getScreenCTM()
   if(!box.width||!box.height||!m||m.a<=0)return
   const ratio=Math.min(2,window.devicePixelRatio||1)
@@ -2299,26 +2359,32 @@ function drawMapCompany(canvas,camera,route,scene,overview) {
   const here=route.at(scene),[x,y]=screen(here)
   const compact=box.width<570||box.height<350
   const scale=(overview?.155:Math.min(.36,(compact?.188:.218)+.009*m.a))
-  const mini=overview||scale<.292
-  const size=mini?206:268
-  const trail=Math.min(size*scale*.85,here.d*m.a)
-  const [,ty]=screen(route.sample(here.d-trail/m.a))
-  // Keep the side profile stable through short eastward switchbacks.
-  const facing=-1
-  const middleX=x-facing*scale*size*.5
-  const middleY=y+(ty-y)*.31-56*scale
-  const roadPath=new Path2D(),past=new Path2D()
-  let started=false
+  const mini=overview||compact
+  const offsets=formation(route,scene,clock,m.a,scale,mini)
+  function pose(offset,base){
+    const [dx,dy,look]=offsets.get(offset)
+    return [x+dx,y-6+dy+(base-180)*scale,look]
+  }
+  // Start fresh at the Nile and at the former camp. Keep earlier progress
+  // faint on the overview so a retraced route never looks complete at once.
+  const begin=scene<8?0:scene<11?8:11
+  const end=begin===0?8:begin===8?11:journeyEnd
+  const start=route.at(begin),finish=route.at(end)
+  const roadPath=new Path2D(),past=new Path2D(),history=new Path2D()
+  roadPath.moveTo(...screen(start));past.moveTo(...screen(start))
   for(let i=0;i<route.points.length;i++){
-    const [u,v]=screen(route.points[i])
-    if(!started){roadPath.moveTo(u,v);past.moveTo(u,v);started=true}
-    else{roadPath.lineTo(u,v);if(i<=here.i)past.lineTo(u,v)}
+    const p=route.points[i]
+    if(p.d<start.d){if(overview)history.lineTo(...screen(p));continue}
+    if(p.d>finish.d)break
+    roadPath.lineTo(...screen(p))
+    if(i<=here.i)past.lineTo(...screen(p))
   }
   past.lineTo(x,y)
   const stroke=(path,tint,w,dash=[])=>{
     c.setLineDash(dash);c.strokeStyle=tint;c.lineWidth=w;c.stroke(path);c.setLineDash([])
   }
   const fine=overview?.72:1
+  if(overview&&begin)stroke(history,'#ffdea693',2.4)
   stroke(roadPath,'#231c19cd',5*fine,[5,7])
   stroke(roadPath,'#fff2cb',2.2*fine,[5,7])
   stroke(past,'#261907e0',6*fine)
@@ -2328,7 +2394,10 @@ function drawMapCompany(canvas,camera,route,scene,overview) {
     c.fillStyle=fill;c.strokeStyle=line;c.lineWidth=w
     c.beginPath();c.arc(u,v,r,0,2*Math.PI);c.fill();c.stroke()
   }
-  const busy=[[middleX-size*scale*.74,middleY-scale*83,middleX+size*scale*.74,middleY+scale*83]]
+  const busy=Array.from(offsets.keys(),offset=>{
+    const [u,v]=pose(offset,180)
+    return [u-61*scale,v-136*scale,u+61*scale,v+24*scale]
+  })
   for(const el of document.querySelectorAll('#ruler,#stage .me-zoom,#whereBook,#legendBook,#restoreBook')){
     if(!el.getClientRects().length)continue
     const r=el.getBoundingClientRect()
@@ -2337,7 +2406,8 @@ function drawMapCompany(canvas,camera,route,scene,overview) {
   const font=compact?16:21
   if(overview)busy.push([0,box.height-80,compact?152:201,box.height])
   for(const a of [...route.labels].sort((a,b)=>Number(b.site)-Number(a.site)||Math.abs(a.t-scene)-Math.abs(b.t-scene))){
-    if(overview&&!a.site&&![1,3,7].includes(a.t))continue
+    if(a.t>end||a.t<begin&&(!overview||a.t>4&&a.t!==8))continue
+    if(overview&&!a.site&&![1,3,7,8].includes(a.t))continue
     const [u,v]=screen(a)
     if(u<5||u>box.width-5||v<6||v>box.height-6)continue
     if(a.site)dot(u,v,5,'#ffdea2','#312315',2)
@@ -2373,22 +2443,13 @@ function drawMapCompany(canvas,camera,route,scene,overview) {
     }
     c.textAlign='start'
   }
-  // Sample the trail separately at each follower. Preserve a little lateral
-  // spread on north/south paths so the figures remain legible at phone scale.
-  function pose(offset,base){
-    const gap=-offset*scale
-    const [px,py]=screen(route.sample(here.d-gap/m.a))
-    const lateral=Math.min(gap,Math.abs(px-x))
-    const spread=gap*.78+lateral*.22
-    return [x-facing*spread,y-6+(py-y)*.62+(base-180)*scale]
-  }
-  for(const offset of mini?[-206,-108,0]:[-268,-213,-140,-49,0]){
+  for(const offset of offsets.keys()){
     const [u,v]=pose(offset,180)
     const halo=c.createRadialGradient(u,v-45*scale,0,u,v-45*scale,100*scale)
     halo.addColorStop(0,'#ffecbfe6');halo.addColorStop(.58,'#ffe2a994');halo.addColorStop(1,'#ffdfa200')
     c.fillStyle=halo;c.fillRect(u-101*scale,v-146*scale,202*scale,202*scale)
   }
-  drawCompany(actors,travelBeat(scene),scale,pose,facing,mini)
+  drawCompany(actors,travelBeat(scene),scale,pose,orientation(clock),mini)
   dot(x,y,4,'#ffce69','#2c1b10',1.8)
 }
 
@@ -2404,10 +2465,19 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    ['samaria','Сихем','Сихем · дубрава Море','Бытие 12:6–7','Сихем и Иордан','Аврам доходит до Сихема, до дубравы Море. Господь является ему и обещает отдать эту землю его потомству. Здесь Аврам устраивает жертвенник.'],
    ['negev','Негев','Дальше к югу','Бытие 12:9','Негев','Аврам снимается с места и продолжает переходы на юг, в Негев. В рассказе названа область. Точные места стоянок неизвестны.'],
    ['view-sinai','Синай','Северный Синай','География','Северный Синай','Север Синая лежит между южной частью Ханаана и дельтой Нила. Как именно семья пересекла этот край, книга Бытия не сообщает.'],
-   ['nile','Египет','В Египет','Бытие 12:10','Долина Нила','В Ханаане начинается сильный голод. Аврам уходит в Египет, чтобы на время поселиться там. Долина Нила показана для ориентира. Точное место стоянки неизвестно.']
+   ['nile','Египет','В Египет','Бытие 12:10','Долина Нила','В Ханаане начинается сильный голод. Аврам уходит в Египет, чтобы на время поселиться там. Долина Нила показана для ориентира. Точное место стоянки неизвестно.'],
+   ['nile','Из Египта','Возвращение из Египта','Бытие 13:1','Дельта Нила','Аврам выходит из Египта с женой и всем своим имуществом. Вместе с ними идёт Лот. Их путь лежит на юг Ханаана, в Негев.'],
+   ['view-sinai','Синай','На пути в Ханаан','География','Северный Синай','Позади остаётся долина Нила. Мы вновь показываем север Синая, чтобы связать Египет и Негев на карте. Точная дорога обратно неизвестна.'],
+   ['negev','Негев','Снова в Негеве','Бытие 13:1–3','Негев','Из Негева Аврам идёт от стоянки к стоянке до того места между Вефилем и Гаем, где прежде стоял его шатёр.'],
+   ['judea','Вефиль','У прежнего жертвенника','Бытие 13:3–4','Нагорье Ханаана','На месте прежнего жертвенника Аврам призывает имя Господа. Впереди у него расставание с Лотом.']
  ]
 
- const links=[0,null,1,null,2,4,null,5]
+ const links=[0,null,1,null,2,4,null,5,6,null,6,7]
+ // Two landscape segments each contain a second selectable story.
+ const chapters=leaves.map(([key,name],i)=>[i,name])
+ chapters.splice(5,0,[4.45,'Вефиль'])
+ chapters.push([11.45,'Мамре'])
+ let chapter=0
  const paper=el('caravanFrame'),time=el('bookTime'),play=el('playBook'),views=el('viewsBook')
  const selector=el('area'),art=el('artwork'),body=document.body
  const layer=el('caravanLayer'),actors=el('terrainActors'),read=el('readBook')
@@ -2440,7 +2510,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
      const key=[x.toFixed(2),y.toFixed(2),visible.toFixed(2),w,h].join('/')
      if(lastView!==key){lastView=key;map.flyTo(x,y,visible,0)}
    }
-   drawMapCompany(actors,camera,route,scene,wide)
+   drawMapCompany(actors,camera,route,scene,wide,position/segment)
  }
  function frameMap(){
    if(!active)return
@@ -2518,7 +2588,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    if(!active||last<0)return
    const scene=currentScene()
    const blend=passageBlend(scene,last,!reduced.matches)
-   if(!terrainOnly&&paper.clientWidth&&paper.clientHeight)drawJourney(paper,scene,grids,blend,playing)
+   if(!terrainOnly&&paper.clientWidth&&paper.clientHeight)drawJourney(paper,scene,grids,blend,playing,position/segment)
    placeGroup()
    time.value=Math.round(position)
    time.style.setProperty('--pos',(position/total*100)+'%')
@@ -2526,7 +2596,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    if(s!==lastRead){
      lastRead=s
      const now=Math.floor(s/60)+':'+pad(s%60)
-     el('clockBook').textContent=now+' / 1:36'
+     el('clockBook').textContent=now+' / '+Math.floor(total/600)+':'+pad(total/10%60)
      time.setAttribute('aria-valuetext',el('panoramaName').textContent+' · '+now)
    }
  }
@@ -2536,29 +2606,32 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    play.setAttribute('aria-label',text)
    play.title=text
    play.querySelector('path').setAttribute('d',playing?'M4 3H8V17H4ZM12 3H16V17H12Z':'M5 3 16 10 5 17Z')
-   el('prevBook').disabled=last===0
-   el('nextBook').disabled=last===leaves.length-1
+   el('prevBook').disabled=chapter===0
+   el('nextBook').disabled=chapter===chapters.length-1
    el('pauseClean').textContent=playing?'Ⅱ':'▶'
  }
  function move(next,initial=false){
    position=Math.min(total,Math.max(0,next))
    const i=Math.min(leaves.length-1,Math.floor(position/segment))
    const camp=i===4&&position>=segment*4.45
-   const event=camp?3:links[i]
+   const mamre=i===11&&position>=segment*11.45
+   const event=mamre?8:camp?3:links[i]
    if(i!==last||event!==story||initial){
+     chapter=chapters.findLastIndex(([t])=>position>=t*segment)
      story=event
      last=i
      const [key,,title,origin,mapName,note]=leaves[i]
      selector.value=key
-     el('panoramaName').textContent=camp?'Восточнее Вефиля':title
-     el('pageNote').textContent=camp?'Вефиль остаётся к западу, Гай к востоку. Аврам ставит шатёр, строит жертвенник и призывает имя Господа. Место стоянки показано условно.':note
-     el('originStory').textContent=camp?'Бытие 12:8':origin
+     el('conditional').textContent=i<8?'Условный путь':i<11?'Обратно · условно':'К Мамре · условно'
+     el('panoramaName').textContent=mamre?'Мамре у Хеврона':camp?'Восточнее Вефиля':title
+     el('pageNote').textContent=mamre?'После расставания с Лотом Аврам ставит шатры у дубравы Мамре, близ Хеврона, и строит там жертвенник Господу. На карте отмечен Хеврон. Точное место шатров неизвестно.':camp?'Вефиль остаётся к западу, Гай к востоку. Аврам ставит шатёр, строит жертвенник и призывает имя Господа. Место стоянки показано условно.':note
+     el('originStory').textContent=mamre?'Бытие 13:18':camp?'Бытие 12:8':origin
      read.hidden=event===null
      if(read.hidden&&document.activeElement===read)play.focus({preventScroll:true})
      read.textContent='Событие '+(event+1)+' →'
      paper.setAttribute('aria-label','Художественная панорама. '+mapName+'. Люди идут рядом с вьючным животным. Точная дорога неизвестна.')
-     for(const [k,btn] of [...views.children].entries())btn.setAttribute('aria-current',String(k===i))
-     const btn=views.children[i]
+     for(const [k,btn] of [...views.children].entries())btn.setAttribute('aria-current',String(k===chapter))
+     const btn=views.children[chapter]
      views.scrollLeft=btn.offsetLeft-views.clientWidth/2+btn.offsetWidth/2
      lastRead=-1
      label()
@@ -2599,10 +2672,10 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    frame=requestAnimationFrame(tick)
  }
  function select(i){
-   if(i<0||i>=leaves.length)return
-   jumpTo(i)
+   if(i<0||i>=chapters.length)return
+   jumpTo(chapters[i][0])
  }
- for(const [i,row] of leaves.entries()){
+ for(const [i,row] of chapters.entries()){
    const button=document.createElement('button')
    button.type='button'
    button.innerHTML='<i>'+pad(i+1)+'</i>'+row[1]
@@ -2631,7 +2704,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    updateArt()
    describe(false)
    region()
-   const start=previous===3?4.45:links.indexOf(previous)
+   const start=previous===3?4.45:previous===6?10:previous===8?11.45:links.indexOf(previous)
    move(start<0?position:start*segment,true)
    play.focus({preventScroll:true})
  }
@@ -2665,7 +2738,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
        const response=await fetch(paper.dataset.relief,{signal:job.signal})
        if(!response.ok)throw Error('Missing relief')
        const data=await response.json()
-       if(!Array.isArray(data)||data.length!==leaves.length||data.some((v,i)=>
+       if(!Array.isArray(data)||data.length!==new Set(journeySheets).size||data.some((v,i)=>
           v.id!==leaves[i][0]||v.size[0]!==768||v.size[1]!==96||atob(v.levels).length!==768*96||
           !Number.isFinite(v.hi-v.lo)||v.hi<=v.lo))throw Error('Invalid terrain')
        grids=data
@@ -2694,8 +2767,8 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
  el('leaveBook').onclick=()=>leave()
  read.onclick=()=>leave(true)
  for(const target of entries)target.onclick=()=>start(target)
- el('prevBook').onclick=()=>select(last-1)
- el('nextBook').onclick=()=>select(last+1)
+ el('prevBook').onclick=()=>select(chapter-1)
+ el('nextBook').onclick=()=>select(chapter+1)
  el('pauseClean').onclick=toggle
  el('landBook').onclick=()=>expand(!terrainOnly)
  play.onclick=paper.onclick=toggle
@@ -2708,8 +2781,8 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(body.classList.contains('quiet-book'))clean(false);else if(!el('pageNote').hidden)describe(false);else if(wide||free)region();else if(terrainOnly)expand(false);else leave();return}
    if(e.target===time)return
    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-     e.preventDefault();e.stopPropagation();select(last+(e.key==='ArrowLeft'?-1:1))
-     if(views.contains(e.target))views.children[last].focus({preventScroll:true})
+     e.preventDefault();e.stopPropagation();select(chapter+(e.key==='ArrowLeft'?-1:1))
+     if(views.contains(e.target))views.children[chapter].focus({preventScroll:true})
    }
    if(e.code==='Space'&&(body.classList.contains('quiet-book')||!e.target.closest('button,select,input'))){
      e.preventDefault();e.stopPropagation();toggle()
