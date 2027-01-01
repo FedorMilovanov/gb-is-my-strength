@@ -19,10 +19,10 @@
 git show b63e1ae1a5868409aa8c7916795f01447f73daf9:public/karty/avraam/atlas-w13/66c6ad36a9d15d33-map-engine.js | \
   node scripts/extract-avraam-w13-study.mjs > /tmp/avraam-study.json
 sha256sum /tmp/avraam-study.json
-cmp /tmp/avraam-study.json public/karty/avraam/atlas-w13/study-95fd63562aba33aa.json
+git show 85d6bf67c95bb1f201dde68428329dc48015eef7:public/karty/avraam/atlas-w13/study-95fd63562aba33aa.json | cmp /tmp/avraam-study.json -
 ```
 
-Контрольная сумма данных `95fd63562aba33aa5426da88a1549e43a9ae36ffee2c260f1e74555d0e8efd2e`. В набор входят 153 профиля, 56 сечений, 13 иллюстраций, 10 экспонатов, ссылки на основы и научный корпус. Старый `scripts/export-avraam-w13-photo-index.mjs` нужен только для воспроизведения истории.
+Контрольная сумма исходного набора `95fd63562aba33aa5426da88a1549e43a9ae36ffee2c260f1e74555d0e8efd2e`. В набор входят 153 профиля, 56 сечений, 13 иллюстраций, 10 экспонатов, ссылки на основы и научный корпус. Старый `scripts/export-avraam-w13-photo-index.mjs` нужен только для воспроизведения истории.
 
 После сборки `npm run strangler:build:production-like` проверить состав пакета и адреса скриптов через `node scripts/verify-avraam-edition.mjs dist`, затем запустить `node scripts/map-engine-correctness-browser-test.mjs` и `node scripts/map-runtime-fallback-browser-test.mjs`. Проверки не заменяют приёмку на устройствах и проверку печати.
 
@@ -41,7 +41,7 @@ cmp /tmp/avraam-route.json public/karty/avraam/atlas-w13/route-befe35f89de6b1ee.
 ```sh
 git show b63e1ae1a5868409aa8c7916795f01447f73daf9:public/karty/avraam/atlas-w13/base-b072eb98a7106298.svg | \
   node scripts/export-avraam-w13-base.mjs > /tmp/avraam-base.svg
-cmp /tmp/avraam-base.svg public/karty/avraam/atlas-w13/base-316367859fe58e27.svg
+git show 85d6bf67c95bb1f201dde68428329dc48015eef7:public/karty/avraam/atlas-w13/base-316367859fe58e27.svg | cmp /tmp/avraam-base.svg -
 ```
 
 Исходный стиль скрывал знак Содома на тринадцатом шаге и выводил на его месте устаревший эллипс. В веб-редакции остаётся обычный знак остановки с подписью «Содом · кандидат». Размер знака задаётся в экранных пикселях. Он не обозначает точность локализации.
@@ -49,8 +49,34 @@ cmp /tmp/avraam-base.svg public/karty/avraam/atlas-w13/base-316367859fe58e27.svg
 ```sh
 git show c4d1e08d8d2638641c55868dac03f48ae998b578:public/karty/avraam/atlas-w13/atlas-fea1400ffb661820.css | \
   node scripts/export-avraam-w13-style.mjs > /tmp/avraam-style.css
-cmp /tmp/avraam-style.css public/karty/avraam/atlas-w13/atlas-fd61b51bbbad5d19.css
+git show 1fc5cf7f8fddf0bc700cafc871649338274b8c13:public/karty/avraam/atlas-w13/atlas-fd61b51bbbad5d19.css | cmp /tmp/avraam-style.css -
 ```
+
+## Сборка базы и каталога рельефа
+
+В базовой редакции с Ханааном зафиксированы известные контрольные суммы SVG и study. Текущая редакция добавляет в study массив terrain и обновляет адрес SVG. Для двух главных русел compose.mjs проходит по совпадающим концам отрезков до контрольных точек. В шести местах исправлена толщина линии. Расхождение с исходной геометрией прерывает сборку. При изменении гидрографического источника нужна повторная проверка развилок.
+
+Выполнить из корня репозитория в окружении из [инструкции подготовки рельефа](../../scripts/atlas-terrain/README.md).
+
+```sh
+set -eu
+tmp=$(mktemp -d)
+pkg=public/karty/avraam/atlas-w13
+git archive 85d6bf67c95bb1f201dde68428329dc48015eef7 "$pkg" | tar -xf - -C "$tmp"
+mkdir "$tmp/extra"
+for id in harran nile ur kadesh
+do
+  python scripts/atlas-terrain/canaan.py "$tmp/tiles" "$tmp/$id" --plate "$id"
+  cp "$tmp/$id/"*.webp "$tmp/extra/"
+done
+node scripts/atlas-terrain/compose.mjs "$tmp/$pkg" "$tmp/extra" "$tmp/output"
+for file in "$tmp/output/"*
+do
+  cmp "$file" "$pkg/$(basename "$file")"
+done
+```
+
+При изменении набора публикуйте новый каталог, базу, контрольные суммы и соответствующий путь study в AvraamMap.astro одним коммитом. Самария и три соседних листа доступны в исходном пакете с Ханааном. Пересборка их из высот описана отдельно.
 
 ## Листы и экспорт
 

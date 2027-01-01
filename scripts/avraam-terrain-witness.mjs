@@ -36,7 +36,7 @@ async function open(width,height,broken=false,deviceScaleFactor=1) {
   page.on('pageerror',err=>errors.push(err.message))
   page.requested=[]
   page.on('request',req=>{
-    if(/\/(samaria|galilee|judea|negev)\d-/.test(req.url()))page.requested.push(req.url().split('/').pop())
+    if(/\/(samaria|galilee|judea|negev|harran|nile|ur|kadesh)\d-/.test(req.url()))page.requested.push(req.url().split('/').pop())
   })
   if(broken)await page.route('**/*',route=>{
     const url=route.request().url()
@@ -84,7 +84,41 @@ async function witness(page,width,index,plate='samaria',region=plate) {
     }
   }
   const diff=changed/all
-  assert(diff>.1,'Inset did not visibly change the terrain: '+label)
+  if(plate==='ur'){
+    // Flat alluvial land cannot be judged by the contrast of mountain slopes.
+    // Reproject the actual source independently. Compare the stage to that
+    // reference, including subtle changes, away from the vector river.
+    const expected=await layer.evaluate(async (el,{box,w,h})=>{
+      const img=new Image()
+      await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=el.getAttribute('href')})
+      const [x,y,width,height]=box.split(/\s+/).map(Number)
+      const u=1900/23,v=u/Math.cos(33*Math.PI/180)
+      const canvas=document.createElement('canvas')
+      canvas.width=w
+      canvas.height=h
+      const ctx=canvas.getContext('2d')
+      ctx.drawImage(img,((45.5-27)*u-x)*w/width,((41.2-31.38)*v-y)*h/height,
+        1.2*u*w/width,.83*v*h/height)
+      const rgba=ctx.getImageData(0,0,w,h).data
+      const samples=[]
+      for(let j=Math.ceil(h*.15);j<h*.85;j+=4){
+        for(let i=Math.ceil(w*.15);i<w*.85;i+=4){
+          const k=(j*w+i)*4
+          if(rgba[k+3]===255)samples.push([k,rgba[k],rgba[k+1],rgba[k+2]])
+        }
+      }
+      return samples
+    },{box,w:a.width,h:a.height})
+    let good=0,bad=0
+    for(const [k,r,g,blue] of expected){
+      const error=im=>Math.abs(im.data[k]-r)+Math.abs(im.data[k+1]-g)+Math.abs(im.data[k+2]-blue)
+      const old=error(a),current=error(b)
+      if(old>=4&&current<=old/2)good++
+      if(current>=4&&old<=current/2)bad++
+    }
+    console.log(label,'matches to projected source, detail/base/total',good,bad,expected.length)
+    assert(expected.length>1000&&good>expected.length*.05&&good>bad*3,'Check the plain against its source: '+label)
+  }else assert(diff>.1,'Inset did not visibly change the terrain: '+label)
   console.log(label,box,'changed pixels in central crop',diff.toFixed(3))
 }
 async function screen(width,height) {
@@ -156,7 +190,7 @@ async function screen(width,height) {
       await status(p,'samaria')
       assert((await p.locator('#samariaDem').getAttribute('href')).includes('samaria1-'))
     }
-    for(const region of ['galilee','judea','dead-sea','negev']){
+    for(const region of ['galilee','judea','dead-sea','negev','harran','nile','ur','kadesh']){
       const plate=region==='dead-sea'?'judea':region
       await p.selectOption('#area',region)
       await status(p,plate)
@@ -189,7 +223,7 @@ async function highDensity() {
 async function stops() {
   const page=await open(320,568)
   try {
-    const visits=new Map([[3,'samaria'],[9,'judea'],[12,'judea'],[16,'negev'],[18,'negev'],[19,'judea']])
+    const visits=new Map([[1,'ur'],[2,'harran'],[3,'samaria'],[6,'nile'],[9,'judea'],[12,'judea'],[16,'negev'],[18,'negev'],[19,'judea']])
     for(let i=1;i<=19;i++){
       await page.locator(i===1?'#begin':'#next').click()
       if(!visits.has(i))continue
@@ -201,10 +235,15 @@ async function stops() {
       await status(page,plate)
       await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
       assert.equal(await page.locator('#stepRef').textContent(),ref)
-      const pin=await page.locator('[data-stop] .me-marker-dot').boundingBox()
-      const frame=await page.locator('#stage').boundingBox()
-      const x=pin.x+pin.width/2,y=pin.y+pin.height/2
-      assert(x>frame.x&&x<frame.x+frame.width&&y>frame.y&&y<frame.y+frame.height,'Marker at step '+i)
+      if(plate==='nile'){
+        assert.equal(await page.locator('#stage').getAttribute('data-travel'),'egypt')
+        assert.equal(await page.locator('[data-place-id="egypt"],[data-stop]').count(),0)
+      }else{
+        const pin=await page.locator('[data-stop] .me-marker-dot').boundingBox()
+        const frame=await page.locator('#stage').boundingBox()
+        const x=pin.x+pin.width/2,y=pin.y+pin.height/2
+        assert(x>frame.x&&x<frame.x+frame.width&&y>frame.y&&y<frame.y+frame.height,'Marker at step '+i)
+      }
       const fragments=await page.evaluate(()=>{
         const frame=document.querySelector('#stage').getBoundingClientRect()
         const bad=[]
@@ -219,7 +258,7 @@ async function stops() {
       })
       assert.deepEqual(fragments,[],'Cropped labels, step '+i+' '+fragments.join(', '))
       await page.screenshot({path:out+'/320-step-'+i+'.png'})
-      await page.selectOption('#area',{index:2})
+      await page.selectOption('#area',{index:i<=2?1:i===6?3:2})
       await page.waitForFunction(box=>document.querySelector('.me-canvas svg').getAttribute('viewBox')===box,region)
       assert.equal(await page.locator('#stepRef').textContent(),ref)
       console.log('Return to step',i,plate)

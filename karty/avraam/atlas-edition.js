@@ -8,63 +8,6 @@
 'use strict';
 
 (() => {
-// Bounds are west, north, east, south in W13's cylindrical projection.
-// The same MapEngine camera moves all levels, with the original atlas below.
-const terrainPlates=[
-  {
-    id:'samaria',bounds:[34.96,32.58,35.92,31.9],size:[2796,2361],
-    images:[
-      '/karty/avraam/atlas-w13/samaria0-86d314b9cc6bb4f0.webp',
-      '/karty/avraam/atlas-w13/samaria1-29b530e450e664d6.webp',
-      '/karty/avraam/atlas-w13/samaria2-79b446ca55408f7f.webp',
-      '/karty/avraam/atlas-w13/samaria3-ee72383d515bc191.webp',
-      '/karty/avraam/atlas-w13/samaria4-0ac16fafcf792fea.webp',
-      '/karty/avraam/atlas-w13/samaria5-1860f84f51ab3f84.webp',
-      '/karty/avraam/atlas-w13/samaria6-20d68ac0cf223922.webp',
-      '/karty/avraam/atlas-w13/samaria7-0e2d9f9104d67e42.webp'
-    ]
-  },
-  {
-    id:'galilee',bounds:[34.87,33.34,36.03,32.43],size:[3379,3161],
-    images:[
-      '/karty/avraam/atlas-w13/galilee0-1ba0ee660f98a8e6.webp',
-      '/karty/avraam/atlas-w13/galilee1-82a85f605d74fd2b.webp',
-      '/karty/avraam/atlas-w13/galilee2-a340254f00aaf96a.webp',
-      '/karty/avraam/atlas-w13/galilee3-88b832dbf020ba57.webp',
-      '/karty/avraam/atlas-w13/galilee4-129f1eb96c293bbc.webp',
-      '/karty/avraam/atlas-w13/galilee5-38b933d3f7cbd893.webp',
-      '/karty/avraam/atlas-w13/galilee6-ba5b3c94f6ff969f.webp',
-      '/karty/avraam/atlas-w13/galilee7-fa89008dd834d3f7.webp'
-    ]
-  },
-  {
-    id:'judea',bounds:[34.64,32.05,35.87,31.25],size:[3583,2779],
-    images:[
-      '/karty/avraam/atlas-w13/judea0-2fb9aaddd57d2eca.webp',
-      '/karty/avraam/atlas-w13/judea1-89254f9c73fc9aca.webp',
-      '/karty/avraam/atlas-w13/judea2-3bd19cdda0fa53d6.webp',
-      '/karty/avraam/atlas-w13/judea3-2245accb0bacde03.webp',
-      '/karty/avraam/atlas-w13/judea4-db0f8c29648d23f3.webp',
-      '/karty/avraam/atlas-w13/judea5-72ffbf1c90506815.webp',
-      '/karty/avraam/atlas-w13/judea6-2c15db1c07f727f1.webp',
-      '/karty/avraam/atlas-w13/judea7-aad66b7d62d817fa.webp'
-    ]
-  },
-  {
-    id:'negev',bounds:[34.36,31.4,35.74,30.5],size:[4020,3126],
-    images:[
-      '/karty/avraam/atlas-w13/negev0-e9432302c8646764.webp',
-      '/karty/avraam/atlas-w13/negev1-b6b25baeeec3cd5c.webp',
-      '/karty/avraam/atlas-w13/negev2-3cc67d5c5e949c1f.webp',
-      '/karty/avraam/atlas-w13/negev3-3505de5dec9ff10c.webp',
-      '/karty/avraam/atlas-w13/negev4-6b1984bd31e90a1a.webp',
-      '/karty/avraam/atlas-w13/negev5-510f169e6d3eea12.webp',
-      '/karty/avraam/atlas-w13/negev6-26238313f903c42f.webp',
-      '/karty/avraam/atlas-w13/negev7-13cbf69ecdeb6c9f.webp'
-    ]
-  }
-]
-
 function project(lon,lat) {
   const scale=1900/23
   return [(lon-27)*scale,(41.2-lat)*scale/Math.cos(33*Math.PI/180)]
@@ -154,7 +97,7 @@ function mountTerrain(main,study,plates) {
       clear(sheet)
       sheet.state='failed'
       report()
-      notify('Часть подробного рельефа недоступна. Под ней сохранена основа Ханаана.')
+      notify('Часть подробного рельефа недоступна. Сохранена обзорная карта.')
     }
     loadPlate(plate.images[selected],...plate.size).then(loaded=>{
       if(!current())return
@@ -211,7 +154,6 @@ function mountTerrain(main,study,plates) {
 }
 
 window.abrahamAtlasEdition = {
-  terrain: terrainPlates,
   coordinateSpace: {
     status: 'active', mapId: 'avraam', family: 'ane-core-study', maps: ['avraam'],
     viewBox: '0 0 1900 1430', W0: 1900, H0: 1430, pad: {x: 0, y: 0},
@@ -254,7 +196,7 @@ function attachEdition(map, data, study) {
   map.applyMapTheme('light',false,false)
   const main=document.querySelector('#stage'),sites=document.querySelector('#sites'),area=document.querySelector('#area')
   const artwork=document.querySelector('#artwork')
-  const terrain=mountTerrain(main,study,terrainPlates)
+  const terrain=mountTerrain(main,study,study.terrain)
   let chosen=7,themeRequest=0,screenArt=null
   function art(i) {
     chosen=i
@@ -300,9 +242,17 @@ function attachEdition(map, data, study) {
     {key:'samaria',title:'Сихем · Иордан',center:[35.435,32.21],stops:['shechem']},
     {key:'judea',title:'Хеврон',center:[35.225,31.54],stops:['hebron']},
     {key:'dead-sea',title:'Мёртвое море',center:[35.46,31.65]},
-    {key:'negev',title:'Беэр-Шева',center:[34.89,31.215],stops:['beersheba','negev']}
+    {key:'negev',title:'Беэр-Шева',center:[34.89,31.215],stops:['beersheba','negev']},
+    {key:'kadesh',title:'Кадеш',center:[34.325,30.62]},
+    {key:'harran',title:'Харран',center:[38.975,36.963],stops:['harran']},
+    {key:'ur',title:'Ур · юг',center:[46.11,30.97],stops:['ur']},
+    {key:'nile',title:'Долина Нила',center:[31.235,30.028],stops:['egypt']}
   ]
   for(const {title,key} of areas)area.add(new Option(title,key))
+  function parentRegion(id) {
+    if(id==='ur'||id==='harran')return 1
+    return id==='egypt'?3:2
+  }
   function focusRegion({center}) {
     terrain.retry()
     map.flyTo(...project(...center),72,matchMedia('(prefers-reduced-motion: reduce)').matches?0:450,{avoidControls:true})
@@ -311,7 +261,7 @@ function attachEdition(map, data, study) {
    const local=areas.find(view=>view.key===area.value)
    // Change the scale of a stop without losing its visit number on a return journey.
    const stop=main.dataset.travel
-   if(stop&&(local?.stops?.includes(stop)||area.selectedIndex===2&&areas.some(v=>v.stops?.includes(stop)))){
+   if(stop&&(local?.stops?.includes(stop)||area.selectedIndex===parentRegion(stop)&&areas.some(v=>v.stops?.includes(stop)))){
     closeDossier()
     if(local)focusRegion(local)
     else frameStop(stop)
@@ -408,7 +358,7 @@ function attachEdition(map, data, study) {
    closeDossier();if(current<0){if(main.dataset.activeStory!=='main')map.setStory('main')}
    clearStop()
    if(current<0)begin.textContent='К карте'
-   current=i;journey.hidden=false;area.selectedIndex=i<2?1:id==="egypt"?3:2;main.dataset.travel=id
+   current=i;journey.hidden=false;area.selectedIndex=parentRegion(id);main.dataset.travel=id
    collection.revealLayers(id)
    const place=data.places.find(p=>p.id===id)
    if(!regions[id])main.querySelector('[data-place-id="'+id+'"]')?.setAttribute('data-stop','1')

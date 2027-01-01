@@ -1,6 +1,6 @@
-"""Detailed Canaan land plates. Height colour and projection are shared with Samaria.
+"""Detailed W13 land plates. Height colour and projection are shared with Samaria.
 Render over the original W13 water. The shoreline is the full GSHHG land/lake mask.
-Run: python canaan.py CACHE EMPTY_OUTPUT [--plate galilee|judea|negev]
+Run: python canaan.py CACHE EMPTY_OUTPUT [--plate NAME]
 """
 import argparse
 import hashlib
@@ -17,12 +17,9 @@ from PIL import Image, ImageDraw
 
 from samaria import shape_for, blur, heights, light_field, render, digest, tile_xy
 
-# Overlap in latitude exceeds both 240-sample feather bands combined.
-PLATES = {
-    'galilee': (34.87, 33.34, 36.03, 32.43),
-    'judea': (34.64, 32.05, 35.87, 31.25),
-    'negev': (34.36, 31.40, 35.74, 30.50),
-}
+# One geographic index feeds both the builder and the published study.
+BOUNDS = json.loads(Path(__file__).with_name('plates.json').read_bytes())
+PLATES = {name: bounds for name,bounds in BOUNDS.items() if name != 'samaria'}
 LOCK = Path(__file__).with_name('canaan-tiles.json')
 WHEEL = ('https://files.pythonhosted.org/packages/2b/b0/'
          'b33ae36283180fea2baaeb19ef963685c0b01bb48a0a2350f7b72b0a6a36/'
@@ -97,13 +94,15 @@ def land_mask(cache, bounds, shape):
     return np.asarray(image.resize((width,h),Image.Resampling.LANCZOS))
 
 
-def validate(bounds,z,land):
+def validate(name,bounds,z,land):
     # Test both sides of the waterline and below-sea-level land in the rift.
     w,n,e,s=bounds
     samples=[(35.58,32.81,False),(35.49,32.80,True),(35.68,32.82,True),
              (35.50,31.54,False),(35.46,31.20,False),(35.30,31.52,True),
              (35.58,31.86,True),(35.10,31.53,True),(34.79,31.25,True),
-             (34.77,31.10,True),(34.52,31.64,False),(35.65,31.27,True)]
+             (34.77,31.10,True),(34.52,31.64,False),(35.65,31.27,True),
+             (39.0328,36.8644,True),(38.7919,37.1578,True),(46.1044,30.9622,True),
+             (34.4222,30.6483,True),(34.3333,30.6875,True),(31.39,29.89,True)]
     for x,y,dry in samples:
         if w<x<e and s<y<n:
             j=math.floor((x-w)*land.shape[1]/(e-w))
@@ -111,8 +110,30 @@ def validate(bounds,z,land):
             assert bool(land[i,j]>127)==dry, (x,y,int(land[i,j]))
             if (x,y)==(35.58,31.86):
                 assert z[i,j]<0
-    if land.max()!=255 or land.min()!=0:
-        raise ValueError('Expected water and land')
+    # Harran and Kadesh are inland. A river line does not imply a lake polygon.
+    if land.max()!=255 or (land.min()==0) != (name not in ('harran','kadesh')):
+        raise ValueError(f'Unexpected land and lake mask in {name}')
+
+
+def suppress_impulses(z):
+    """Filter isolated spikes for illumination only. Never impose a sea-level floor.
+    A large residual must also be surrounded on a ring by nearly level terrain.
+    A broad depression or a steep valley side must retain its elevation.
+    """
+    r = 5
+    residual = np.abs(z - blur(z, 3))
+    y,x = np.nonzero(residual[r:-r,r:-r] > 15)
+    x += r
+    y += r
+    offsets = [(i,j) for i in (-5,-3,0,3,5) for j in (-5,-3,0,3,5) if max(abs(i),abs(j))==r]
+    ring = np.stack([z[y+j,x+i] for i,j in offsets])
+    median = np.median(ring,axis=0)
+    delta = np.abs(z[y,x]-median)
+    agree = np.sum(np.abs(ring-median)<=delta*0.28,axis=0)
+    spikes = (agree>=12) & (delta>32) & (median<60)
+    cleaned = z.copy()
+    cleaned[y[spikes],x[spikes]] = median[spikes]
+    return cleaned
 
 
 def make(name,cache,dest):
@@ -120,7 +141,12 @@ def make(name,cache,dest):
     h,w=shape_for(bounds)
     land=land_mask(cache,bounds,(h,w))
     z=heights(cache,bounds,LOCK,land)
-    validate(bounds,z,land)
+    validate(name,bounds,z,land)
+    if name in ('nile','ur'):
+        shaded = suppress_impulses(z)
+        print(name,'isolated samples suppressed for shading',np.count_nonzero(z!=shaded),flush=True)
+        z = shaded
+        del shaded
     print(name,w,h,round(float(z.min()),2),round(float(z.max()),2),flush=True)
     # Process bands with a halo wider than the largest Gaussian kernel.
     # This avoids keeping an entire stack of high resolution arrays in memory.
@@ -135,7 +161,7 @@ def make(name,cache,dest):
         for start in range(0,w,704):
             finish=min(w,start+704)
             cols=slice(max(0,start-192),min(w,finish+192))
-            for k,field in enumerate(light_field(z,bounds,slice(lo,hi),cols)):
+            for k,field in enumerate(light_field(z,bounds,slice(lo,hi),cols,plain=name=='ur')):
                 fields[k,:,start:finish]=field[take,start-cols.start:finish-cols.start]
             del field
         y=np.arange(begin,end)[:,None]

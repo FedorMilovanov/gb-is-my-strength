@@ -118,7 +118,7 @@ PALETTES = [
 ]
 
 
-def light_field(z, bounds=(WEST, NORTH, EAST, SOUTH), rows=None, cols=None):
+def light_field(z, bounds=(WEST, NORTH, EAST, SOUTH), rows=None, cols=None, *, plain=False):
     west, north, east, south = bounds
     h, w = z.shape
     dy = (north-south)*111195/h
@@ -145,6 +145,11 @@ def light_field(z, bounds=(WEST, NORTH, EAST, SOUTH), rows=None, cols=None):
              + .13*shade(ridge,16))
     light += .058*np.tanh((fine-mid)/12) + .07*np.tanh((mid-broad)/40)
     crest = np.tanh((fine-broad)/64)
+    if plain:
+        # The lower Euphrates is almost flat. Weight long slopes above
+        # cell-scale noise. Do not stretch the elevation ramp.
+        slope = .55*shade(broad,46) + .45*shade(ridge,92)
+        light = .80*light + .52*slope
     return mid, light, crest
 
 
