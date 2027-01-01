@@ -1,5 +1,6 @@
 ---
 import Seo from '@/components/seo/Seo.astro';
+import AppSearchHead from '@/components/search/AppSearchHead.astro';
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
 import { TEEN_DOUBLE_LIFE_SERIES } from '@/components/article-pilots/_shared/series/teenSeriesConfig';
 import { TEEN_SERIES_MEDIA, teenSeriesMediaFor } from '@/components/article-pilots/_shared/series/teenSeriesMedia';
@@ -82,7 +83,7 @@ const jsonLd = {
     <link rel="stylesheet" href={assetUrl('fonts/fonts.css')} />
     <link rel="stylesheet" href={assetUrl('css/site.css')} />
     <link rel="stylesheet" href={assetUrl('css/home.css')} />
-    <link rel="stylesheet" href={assetUrl('css/command-palette.css')} />
+    <AppSearchHead />
     <link rel="stylesheet" href={assetUrl('css/mobile-hotfix.css')} />
     <link rel="stylesheet" href={assetUrl('css/floating-cluster.css')} />
   </head>
