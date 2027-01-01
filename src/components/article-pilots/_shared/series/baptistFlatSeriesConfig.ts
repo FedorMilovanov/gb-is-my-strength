@@ -237,14 +237,14 @@ const BAPTIST_PAGES: Record<string, SeriesPageChromeData> = {
   },
   'vsehib-1944': {
     id: 'vsehib-1944',
-    label: 'ВСЕХБ 1944: один союз под надзором',
-    title: 'ВСЕХБ 1944: один союз под надзором',
+    label: 'ВСЕХиБ в 1944 году. Один союз под надзором',
+    title: 'ВСЕХиБ в 1944 году. Один союз под надзором',
     mobileSection: 'Два братства накануне объединения',
     partLabel: 'Часть VII · Содержание',
     readingProgressDoneMin: 128,
     readingProgressPartMin: 26,
     readingProgressTotalMin: 229,
-    railNowTitle: 'ВСЕХБ 1944: один союз под надзором',
+    railNowTitle: 'ВСЕХиБ в 1944 году. Один союз под надзором',
     railCover: '../../images/baptisty-rossii/archival-07-vsehib.webp',
     partDialogLabel: 'Часть VII · Один союз',
     partToc: [
