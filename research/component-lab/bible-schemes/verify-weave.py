@@ -1,0 +1,157 @@
+"""Verify the assembled verses, the inverse index, the time line and the 3D study views."""
+import os
+from pathlib import Path
+import sys
+from playwright.sync_api import sync_playwright
+
+url = Path(sys.argv[1]).resolve().as_uri() + '#'
+errors = []
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None, args=[
+        '--disable-dev-shm-usage','--disable-gpu','--renderer-process-limit=1',
+        '--no-zygote','--disable-software-rasterizer'])
+    p = browser.new_page(viewport={'width':1366,'height':930},has_touch=True,reduced_motion='reduce')
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.on('request', lambda r: errors.append(r.url) if r.url.startswith('http') else None)
+    p.set_default_timeout(7000)
+    def go(hash):
+        p.goto(url+hash)
+        p.wait_for_selector('canvas[data-triangles]')
+        p.evaluate('document.fonts.ready')
+    def close():
+        p.click('#close')
+        p.wait_for_selector('dialog',state='hidden')
+    go('synopsis?mode=full')
+    p.evaluate("""()=>{
+      window.one=s=>document.querySelector(s);
+      window.many=s=>[...document.querySelectorAll(s)];
+      window.data=JSON.parse(one('#source').textContent);
+      window.vol=data.books.slice(39,43).map(b=>JSON.parse(one('#text-'+b.code).textContent));
+    }""")
+    for mode in ('short','all'):
+        totals=p.evaluate("""mode=>{
+          const seen=new Set(),counts=[0,0,0,0],titles=[];
+          one('[data-issue="'+mode+'"]').click();
+          if(!one('#thread-long').checked)one('#thread-long').click();
+          for(const part of data.weave.parts){
+            let sel=one('#thread-part');
+            sel.value=part.start;sel.dispatchEvent(new Event('change'));
+            for(const article of many('.woven')){
+              const row=data.weave.rows[titles.length];
+              if(article.querySelector('h2').textContent!==row.title)throw Error(row.title);
+              titles.push(row.title);
+              const spans=mode==='short'?row.selected:row.all;
+              const blocks=article.querySelectorAll('.thread-run');
+              if(blocks.length!==spans.length)throw Error('missing span');
+              for(const [k,[i,c,a,b]] of spans.entries()){
+                const block=blocks[k];
+                if(block.querySelector('.thread-label').textContent!==data.books[39+i].name)throw Error('byline');
+                const vs=block.querySelectorAll('.thread-verse');
+                if(vs.length!==b-a+1)throw Error('length');
+                for(let j=a;j<=b;j++){
+                  const el=vs[j-a],id=[i,c,j].join('.');
+                  if(!el||seen.has(id)||el.dataset.key!==id||el.textContent!==j+' '+vol[i][c-1][j-1])
+                    throw Error('mismatch '+id);
+                  seen.add(id);counts[i]++;
+                }
+              }
+            }
+          }
+          return [titles.length,seen.size,counts];
+        }""",mode)
+        assert totals[:2]==[213,2742 if mode=='short' else 3779],totals
+        if mode=='all':
+            assert totals[2]==[1071,678,1151,879]
+        print(mode,totals,flush=True)
+    p.click('#thread-long')
+    count=p.evaluate("""()=>{
+      const f=one('#thread-filter');
+      let checked=0;
+      for(const [i,book] of vol.entries())for(const [ch,verses] of book.entries()){
+        for(const v of [1,verses.length]){
+          f.value=data.books[39+i].short+' '+(ch+1)+':'+v;f.dispatchEvent(new Event('input'));
+          const b=one('[data-spot-key]');
+          if(!b||b.dataset.spotKey!==[i,ch+1,v].join('.'))throw Error(f.value);
+          if(!data.weave.rows[+b.dataset.unit-1].all.some(([j,c,a,z])=>i===j&&ch+1===c&&a<=v&&z>=v))throw Error('unit');
+          checked++;
+        }
+      }
+      return checked;
+    }""")
+    assert count==178
+    p.fill('#thread-filter','Ин 2:15')
+    p.press('#thread-filter','Enter')
+    assert p.locator('.chosen').get_attribute('data-key')=='3.2.15'
+    p.click('.chosen button')
+    assert p.inner_text('#dialog-title')=='Ин 2:15'
+    close()
+    p.reload()
+    assert p.locator('.chosen').get_attribute('data-key')=='3.2.15'
+    p.click('.thread-why a[href*="mode=dates"]')
+    assert p.locator('[data-landmark]:visible').count()==3
+    p.tap('[data-landmark]:visible >> nth=0')
+    assert 'Ин 2' in p.inner_text('#dialog-title')
+    close()
+    p.click('[data-theory="1"]')
+    assert 'Фрэнса' in p.inner_text('.time-page')
+    p.reload()
+    assert p.get_attribute('[data-theory="1"]','aria-pressed')=='true'
+    p.click('#both-temples')
+    assert p.locator('.paired [data-v].emphasis').count()==19
+    close()
+    print('All chapter endpoints, reading, search, pins and both accounts verified',flush=True)
+    p.evaluate("()=>{window.one=s=>document.querySelector(s); window.many=s=>[...document.querySelectorAll(s)]; window.data=JSON.parse(one('#source').textContent)}")
+    refs=p.evaluate("""()=>{
+      const ids=new Set();
+      const seq=many('[data-when]').length;
+      for(let j=0;j<seq;j++){
+        one('[data-when="'+j+'"]').click();
+        if(j===0&&many('.path-stage').length!==13)throw Error('overview');
+        for(const b of many('.time-page [data-book-open]'))ids.add(b.dataset.bookOpen);
+        for(const a of many('.time-page a[href*="mode=full"]')){
+          const q=new URLSearchParams(a.hash.split('?')[1]),id=+q.get('unit');
+          if(!data.weave.rows[id-1])throw Error(a.hash);
+        }
+      }
+      return [...ids];
+    }""")
+    for ref in refs:
+        p.evaluate("""t=>{
+          let b=document.createElement('button');b.dataset.bookOpen=t;
+          one('#syn-work').append(b);b.click();b.remove();
+        }""",ref)
+        assert p.locator('dialog').is_visible(),ref
+        assert p.inner_text('#dialog-title')==ref,(ref,p.inner_text('#dialog-title'))
+        close()
+    print(len(refs),'distinct timeline references verified',flush=True)
+    go('synopsis?mode=dates&case=year')
+    p.click('[data-theory="1"]')
+    assert '3 апреля 33' in p.inner_text('.time-page')
+    go('synopsis?mode=full&unit=999&spot=3.0.88')
+    assert p.locator('#unit-1').count()==1
+    assert not p.locator('.chosen').count()
+    p.set_viewport_size(dict(width=390,height=844))
+    go('texts?case=speech')
+    p.tap('.syn-comment a[href*="mode=full"]')
+    assert p.get_attribute('.chosen','data-key')=='2.4.4'
+    p.tap('[data-flip="16"]')
+    assert p.get_attribute('[data-issue="short"]','aria-pressed')=='true'
+    p.tap('#unit-16 .thread-end button:last-child')
+    assert p.locator('#unit-17').count()==1
+    for view in ('synopsis?mode=full&unit=75','synopsis?mode=full&all=1&unit=150',
+                 'synopsis?mode=dates','synopsis?mode=dates&case=path','synopsis?mode=dates&case=feasts',
+                 'texts?case=angels','texts?case=garments','texts?case=cry','texts?case=bread','texts?case=voice'):
+        go(view)
+        for w in [320,360,375,390,430,480,520,560,650,740,750,751,800,860,879,880,920,980,981,1024,1160,1366,1800]:
+            p.set_viewport_size(dict(width=w,height=880))
+            overflow=p.evaluate("""()=>{
+              const els=many('.desk button, .time-page, .path-stage, .thread-grid, .thread-run p, .woven h2, .edition, .ink-address, .desk-tabs a');
+              const bad=els.filter(n=>n.clientWidth&&n.scrollWidth>n.clientWidth+2).map(n=>n.textContent.slice(0,35));
+              if(document.body.scrollWidth>innerWidth)bad.push('body');
+              return bad;
+            }""")
+            assert not overflow,(view,w,overflow)
+        p.click('#theme')
+    assert not errors,errors
+    print('Mobile, alternate dating, invalid addresses and 230 layout checks passed offline')
+    browser.close()

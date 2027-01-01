@@ -139,7 +139,7 @@ function metrics() {
 }
 function front(){
  main.innerHTML='<div class="front"><div class="kicker">Синодальный перевод</div><h1>Библия <span>в схемах и числах</span></h1><p class="lead">Проследите родство, сопоставьте два рассказа или посмотрите, как устроена каждая книга.</p><div class="center"><a class="cta" href="#library">Выбрать схему  →</a><a class="textlink" href="#books">Сравнить книги</a></div></div>'+metrics()+
- '<div class="explore-pair"><a href="#synopsis"><svg aria-hidden="true" viewBox="0 0 68 64"><path d="M2 44Q14 31 27 9L46 37M37 24l9-10 20 30M10 44h48M18 51h32M27 58h14"/><circle cx="56" cy="8" r="5"/><path d="m18 23 10-1 10 5"/></svg><div><h2>Синхронизация Евангелий</h2><p>42 темы · 100 отрывков</p></div><i>→</i></a><a href="#texts"><svg aria-hidden="true" viewBox="0 0 68 64"><path d="M16 8h36v48H16zM9 5h7v54H9zm43 0h7v54h-7zM24 37l10-17 10 17m-15-6h10M23 45h22"/></svg><div><h2>Текст и переводы</h2><p>Септуагинта, Вульгата и нумерация псалмов</p></div><i>→</i></a></div>'+
+ '<div class="explore-pair"><a href="#synopsis"><svg aria-hidden="true" viewBox="0 0 68 64"><path d="M2 44Q14 31 27 9L46 37M37 24l9-10 20 30M10 44h48M18 51h32M27 58h14"/><circle cx="56" cy="8" r="5"/><path d="m18 23 10-1 10 5"/></svg><div><h2>Синхронизация Евангелий</h2><p>89 глав · 3 779 стихов · Хронология</p></div><i>→</i></a><a href="#texts"><svg aria-hidden="true" viewBox="0 0 68 64"><path d="M16 8h36v48H16zM9 5h7v54H9zm43 0h7v54h-7zM24 37l10-17 10 17m-15-6h10M23 45h22"/></svg><div><h2>Текст и переводы</h2><p>Септуагинта, Вульгата и нумерация псалмов</p></div><i>→</i></a></div>'+
  '<div class="row section-head"><h2>С чего начать</h2><div class="home-routes"><a class="textlink" href="#library?view=verses">Схемы по стихам →</a><a class="textlink" href="#library">Все схемы →</a></div></div><div class="feature">'+['camp','echoes','harmony'].map(x=>tile(bySlug(x))).join('')+'</div>'+
  '<section id="sequence"></section>'+
  '<a class="word-portal" href="'+anchor('words',{q:'свят',double:1})+'"><div><div class="kicker">Слова в Писании</div><h2>Трижды «Свят» в одном стихе</h2><p>Слово «свят» встречается 36 раз в 30 стихах. Найдите стихи, где оно звучит несколько раз.</p><span class="textlink">Посмотреть по книгам →</span></div><blockquote><span>«Свят, Свят, Свят</span> Господь Саваоф!<br>вся земля полна славы Его!»<cite>Исаия 6:3</cite></blockquote></a>'+
@@ -249,12 +249,14 @@ function readPassage(r,context=false,returnToSearch=null,phrase=''){
    }).join('');
    const back=returnToSearch?'<button class="textlink" id="back-hits">← К поиску</button>':'<span class="hint">Синодальный перевод</span>';
    const dest=returnToSearch?anchor('books',{a:book.code+'.'+ch,b:latestPair[1]===book.code+'.'+ch?latestPair[0]:latestPair[1]}):statsFor(book.code,ch,undefined,phrase?first:0);
+   const goWeave=id>=40&&id<=43&&!(target()==='synopsis'&&params().get('mode')==='full')?
+     '<a href="'+e(weaveHref(weavePlace(id-40,ch,first),true,[id-40,ch,first].join('.')))+'" class="to-weave">В своде →</a>':'';
    const chart=target()==='books'&&!returnToSearch?'':'<a href="'+e(dest)+'">На диаграмме →</a>';
    modal(all||full?heading:ref,'<div class="read-tools">'+back+
      (!full?'<button class="textlink" id="context" aria-pressed="'+all+'">'+(all?'Только отрывок':'Вся глава')+'</button>':'')+
-     chart+schemes+'</div>'+lines,'scripture');
+     chart+schemes+goWeave+'</div>'+lines,'scripture');
    if(returnToSearch)$('#back-hits').onclick=returnToSearch;
-   if(!chart&&!schemes&&full&&!returnToSearch)$('.read-tools').hidden=true;
+   if(!chart&&!schemes&&!goWeave&&full&&!returnToSearch)$('.read-tools').hidden=true;
    if(returnToSearch)$('#back-hits').focus({preventScroll:true});
    dialog.style.setProperty('--reading-top',$('.dialogbar').offsetHeight+'px');
    if(!full)$('#context').onclick=()=>{show(!all);$('#context').focus({preventScroll:true})};
@@ -484,6 +486,10 @@ function render(){
    if(p.slug==='churches'){
      if(matchMedia('(max-width:920px)').matches)$('#letter-proof').scrollIntoView({block:'start'});
    }else if(parseReference(search)?.a)$('.explanation').scrollIntoView({block:'nearest'});
+ }
+ if(state?.y==null&&area==='synopsis'&&q.get('mode')==='full'&&q.has('unit')){
+   const verse=$('.thread-verse.chosen'),unit=$('#unit-'+inRange(q.get('unit'),1,source.weave.rows.length));
+   (verse||unit)?.scrollIntoView({block:verse?'center':'start'});
  }
  if(state?.y==null&&area==='synopsis'&&q.get('event')){
    const at=source.synopsis.pages.findIndex(p=>p.key===q.get('event'));

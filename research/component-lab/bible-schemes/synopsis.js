@@ -1,15 +1,15 @@
 // The new desks share the existing Bible, dialog, theme, history and statistics.
 let disposeRelief;
-function deskScene(isText){
+function deskScene(isText,court=false){
  const glyphs={left:['Повернуть влево','M7 4L2 9l5 5M3 9h11a6 6 0 0 1 0 12h-4'],
    right:['Повернуть вправо','M17 4l5 5-5 5M21 9H10a6 6 0 0 0 0 12h4'],
    top:['Изменить наклон','M2 12l10-6 10 6-10 6zM2 16l10 6 10-6'],
    minus:['Отдалить','M5 12h14'],plus:['Приблизить','M5 12h14M12 5v14'],
    reset:['Вернуть исходный вид','M5 8a8 8 0 1 1-1 7M5 3v6h6']};
- const title=isText?'Свиток с выбранной строкой':'Холмы, селение и лодки у берега';
- const pins=isText?'':[['Гора','Мф 5:1–2'],['Дом','Мк 2:1–5'],['Лодка','Мк 4:35–41']].map(([label,addr])=>'<button hidden data-landmark data-book-open="'+addr+'" aria-label="Образ · '+label+' · '+addr+'" title="'+addr+'">'+label+'</button>').join('');
+ const title=court?'Храмовый двор с колоннадами и торговыми столами':isText?'Свиток с выбранной строкой':'Холмы, селение и лодки у берега';
+ const pins=isText?'':(court?[['Столы','Ин 2:14–16'],['Храм','Мк 11:15–17'],['Двор','Мф 21:14–16']]:[['Гора','Мф 5:1–2'],['Дом','Мк 2:1–5'],['Лодка','Мк 4:35–41']]).map(([label,addr])=>'<button hidden data-landmark data-book-open="'+addr+'" aria-label="Образ · '+label+' · '+addr+'" title="'+addr+'">'+label+'</button>').join('');
  return '<figure class="desk-scene"><div class="relief-art"><canvas width="840" height="420" tabindex="0" role="img" aria-label="'+title+'. Поворот стрелками, возврат клавишей Home."></canvas>'+pins+'</div>'+
- '<figcaption><span>'+(isText?'Свиток · художественная модель':'Образы Галилеи · условный рельеф')+'</span><div class="orbit">'+
+ '<figcaption><span>'+(court?'Храмовый двор · условная модель':isText?'Свиток · художественная модель':'Образы Галилеи · условный рельеф')+'</span><div class="orbit">'+
  Object.entries(glyphs).map(([id,[label,path]])=>'<button data-orbit="'+id+'" title="'+label+'" aria-label="'+label+'"><svg viewBox="0 0 24 24" class="button-icon" aria-hidden="true"><path d="'+path+'"/></svg></button>').join('')+'</div></figcaption></figure>';
 }
 function studyUrl(url,text){
@@ -63,7 +63,8 @@ function synRelated(r){
  const a=source.synopsis.pages.find(v=>v.key===r.pair);
  const same=source.harmony.find(v=>v.key===r.key);
  const more={mount:['#synopsis?mode=mount','Одна проповедь или две?'],joseph:['#texts?case=sign','Исайя и Матфей'],word:['#texts?case=begin','Начало двух книг'],four:['#loaves','Сравнить насыщения']};
- const links=[...(more[r.key]?[more[r.key]]:[]),...(same?[['#harmony?scene='+same.key,'Пять вопросов об этом событии']]:[]),...(a?[['#synopsis?event='+a.key,'Рядом · '+a.title]]:[])];
+ const unit=weavePlace(r.cells[r.lead].id-40,r.cells[r.lead].c,r.cells[r.lead].v);
+ const links=[[weaveHref(unit),'В сводном тексте'],...(weaveStudies[unit]?[['#synopsis?mode=dates&case='+weaveStudies[unit],'Хронология']]:[]),...(more[r.key]?[more[r.key]]:[]),...(same?[['#harmony?scene='+same.key,'Пять вопросов об этом событии']]:[]),...(a?[['#synopsis?event='+a.key,'Рядом · '+a.title]]:[])];
  return links.map(([url,label])=>'<a class="textlink" href="'+url+'">'+e(label)+' →</a>').join(' ')+(synExtra[r.key]||[]).map(a=>deskRef(a)).join(' ');
 }
 function synLegend(r){
@@ -94,22 +95,26 @@ function synTable(pages){
 }
 function synopsis(){
  const {pages,groups}=source.synopsis,q=params(),mode=q.get('mode');
- const sermon=mode==='mount',reader=mode==='read';
+ const full=mode==='full',dates=mode==='dates',sermon=mode==='mount',reader=mode==='read';
  const start=pages.findIndex(p=>p.key===q.get('event'));
  let n=start<0?(reader?0:pages.findIndex(r=>r.key==='mount')):start;
- const menu=[['#synopsis?event='+pages[n].key,'Лента событий'],['#synopsis?mode=read&event='+(start>=0?pages[n].key:'word'),'Читать подряд'],['#synopsis?mode=mount','Нагорная проповедь'],['#harmony','25 вопросов →']];
- const activeTab=sermon?2:reader?1:0;
- const hero=sermon?['Мф 5–7  ·  Лк 6:17–49','Одна проповедь <br>или две?','Матфей говорит о горе, Лука о ровном месте. Что ещё сближает эти речи и что мешает уверенно назвать их одним событием?']:
+ const menu=[['#synopsis?event='+pages[n].key,'Лента событий'],['#synopsis?mode=full','Сводный текст'],['#synopsis?mode=dates','Хронология'],['#synopsis?mode=read&event='+(start>=0?pages[n].key:'word'),'42 пересказа'],['#synopsis?mode=mount','Нагорная проповедь'],['#harmony','25 вопросов →']];
+ const activeTab=full?1:dates?2:sermon?4:reader?3:0;
+ const hero=full?['Четыре Евангелия · 89 глав','Сводный текст','Откройте любой стих в общей истории. Цвет и подпись показывают автора, а номер стиха ведёт к тексту в его собственной главе.']:
+ dates?['От Вифлеема до воскресения','Хронология','Порядок событий, даты и спорные места. Сопоставьте слова евангелистов, а затем проверьте, на каких предположениях держится каждая версия.']:
+ sermon?['Мф 5–7  ·  Лк 6:17–49','Одна проповедь <br>или две?','Матфей говорит о горе, Лука о ровном месте. Что ещё сближает эти речи и что мешает уверенно назвать их одним событием?']:
  reader?['От пролога до воскресения','Общее чтение','Одна тема — один короткий рассказ. В каждой главке можно раскрыть отрывок из Евангелия и проверить, что добавляют другие авторы.']:
- ['Четыре Евангелия  ·  100 отрывков','Синхронизация <br>Евангелий','Пройдите 42 темы от рождения Иисуса до воскресения. Сравните, о чём рассказывают все четверо и какие подробности добавляет каждый.'];
+ ['Четыре Евангелия  ·  3 779 стихов','Синхронизация <br>Евангелий','Начните с 42 тем на ленте или откройте сводный текст всех четырёх книг. В хронологии можно сравнить разные версии порядка событий.'];
  main.innerHTML='<div class="desk" id="syn"><div class="desk-hero"><div><div class="kicker">'+hero[0]+'</div><h1>'+hero[1]+'</h1><p class="lead">'+hero[2]+'</p>'+
- '<button class="textlink" id="desk-start">'+(sermon?'Сопоставить тексты':reader?'К чтению':'Перейти к рассказам')+' ↓</button></div>'+deskScene(false)+'</div>'+
+ '<button class="textlink" id="desk-start">'+(full?'К своду':dates?'К разбору':sermon?'Сопоставить тексты':reader?'К чтению':'Перейти к рассказам')+' ↓</button></div>'+deskScene(false,dates)+'</div>'+
  '<div class="desk-tabs noprint">'+menu.map(([href,t],i)=>'<a href="'+e(href)+'"'+(i===activeTab?' aria-current="true"':'')+'>'+t+'</a>').join('')+'</div>'+
  '<div id="syn-work"></div></div>';
  connectDesk($('#syn'));
- disposeRelief=reliefView($('.desk-scene'),false);
+ disposeRelief=reliefView($('.desk-scene'),false,null,dates);
  const work=$('#syn-work');
  $('#desk-start').onclick=()=>work.scrollIntoView({block:'start'});
+ if(full){weaveDesk(work,q);return}
+ if(dates){datesDesk(work,q);return}
  if(sermon){mountStudy(work,q);return}
  if(reader){
    work.innerHTML='<div class="syn-read"><div class="desk-meta">Это редакционный пересказ избранных событий. Одна тема встречается один раз. Под ней можно прочитать библейский текст и сравнить источники. Порядок тем не устанавливает даты.</div>'+
@@ -151,8 +156,8 @@ function synopsis(){
      '<details class="desk-method"><summary>Как устроена лента и почему некоторые рассказы разделены</summary><p>Порядок тем помогает прочитать подборку. Он не задаёт точных дат или единственного порядка всех событий. Положение рассказа в каждой книге можно проверить по ссылке на главу. Из длинного отрывка выбран один стих, иногда внутри реплики.</p>'+
      '<p>Расположение похожих рассказов рядом восходит к давней практике сопоставления Евангелий. '+studyUrl('https://www.csntm.org/2019/10/07/from-the-library-eusebian-canons-in-greek-new-testament-manuscripts/','Таблицы Евсевия в рукописях')+' помогали находить параллельные места. В этой ленте подбор и границы отрывков свои.</p><p>Модель берега иллюстрирует рельеф. Она не устанавливает место проповеди, путь или расстояния.</p></details>';
    $('.desk-tabs a').href='#synopsis?event='+row.key;
-   $('.desk-tabs a:nth-child(2)').href='#synopsis?mode=read&event='+row.key;
-   if(start<0&&!params().has('event'))$('.desk-tabs a:nth-child(2)').href='#synopsis?mode=read&event=word';
+   $('.desk-tabs a:nth-child(4)').href='#synopsis?mode=read&event='+row.key;
+   if(start<0&&!params().has('event'))$('.desk-tabs a:nth-child(4)').href='#synopsis?mode=read&event=word';
    bindFolio(pages,n,i=>choose(i));
    for(const b of work.querySelectorAll('[data-select]')){
      b.onclick=()=>choose(+b.dataset.select,b.closest('table')?'table':'chart');

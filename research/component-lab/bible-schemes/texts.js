@@ -18,12 +18,12 @@ function textsDesk(){
      return ['ru','Синодальный перевод',short,'Псалом '+x[1]];
    }
    const v=focus();
-   return [v.lang,v.name,v.text,v.label];
+   return [v.lang,v.name,v.text,v.label,pairs[n].focus[lens-1]?.[side+1][pairs[n].spots[side].versions.indexOf(v)]];
  }
  const route=()=>psMode?{mode:'psalms',ps:num,axis}:{case:pairs[n].key,side,lang,focus:lens};
  const change=()=>{deskState('texts',route());disposeRelief?.ink?.()};
  const pLink='https://npm.org/wp-content/uploads/2017/07/Numbering-of-Psalms-and-Psalm-Verses.pdf#page=1';
- main.innerHTML='<div class="desk" id="languages"><div class="desk-hero"><div><div class="kicker">'+(psMode?'Псалтирь · две нумерации':'Четыре языка · десять сравнений')+'</div><h1>'+(psMode?'Как найти<br> тот же псалом?':'Текст и переводы')+'</h1>'+
+ main.innerHTML='<div class="desk" id="languages"><div class="desk-hero"><div><div class="kicker">'+(psMode?'Псалтирь · две нумерации':'Четыре языка · 16 сравнений')+'</div><h1>'+(psMode?'Как найти<br> тот же псалом?':'Текст и переводы')+'</h1>'+
    '<p class="lead">'+(psMode?'Выберите номер в еврейской Псалтири или в издании ГБ. На схеме видно, где один псалом делится на два и где два читаются вместе.':'Сравните, как звучит одна фраза в разных изданиях. Нажмите на строку, чтобы увидеть её на свитке.')+'</p>'+
    '<div id="ink-caption"></div></div>'+deskScene(true)+'</div><div class="desk-tabs noprint"><a href="#texts"'+(psMode?'':' aria-current="true"')+'>Сравнение текстов</a><a href="#texts?mode=psalms"'+(psMode?' aria-current="true"':'')+'>Номера псалмов</a><a href="#synopsis?mode=mount&theme=poor">Нагорная проповедь →</a></div>'+
    '<div id="text-work"></div></div>';
@@ -71,8 +71,10 @@ function textsDesk(){
  }
  function draw(){
    const p=pairs[n],refs=p.spots.map(s=>s.r);
+   const verse=p.spots.find(s=>s.r[0]>=40&&s.r[0]<=43&&s.r[0]===p.spots[1].r[0])||p.spots.find(s=>s.r[0]>=40&&s.r[0]<=43);
+   const pin=verse?[verse.r[0]-40,verse.r[1],verseNumbers(verse.r[2])[0]]:null;
    const more={poor:'poor',hunger:'hunger',meek:'weep'}[p.key];
-   const nt=p.spots.every(s=>s.code==='MAT'||s.code==='LUK');
+   const nt=p.spots.every(s=>s.r[0]>39);
    const channels=Object.keys(languages).filter(k=>k!=='he'||!nt);
    const item=(s,i,lang)=>{
      const v=s.versions.find(v=>v.lang===lang);
@@ -85,6 +87,8 @@ function textsDesk(){
    '<div class="ed-focus noprint"></div><div class="parallel-lines">'+channels.map(k=>'<div class="ed-row" style="--hue:var(--'+tone[k]+')"><div class="ed-title">'+languages[k]+'</div>'+p.spots.map((s,i)=>item(s,i,k)).join('')+'</div>').join('')+'</div>'+
    '<section class="syn-comment"><div class="kicker">Сравните формулировки</div><p>'+e(p.note)+'</p><p>'+e(p.limit)+'</p>'+
    '<div class="syn-actions"><button class="textlink" id="text-read">Оба стиха целиком</button>'+(refs[0][0]===refs[1][0]&&refs[0][1]===refs[1][1]?deskRef(chapterRef(books[refs[0][0]-1],refs[0][1]),'Читать главу'):'<a id="text-chart" class="textlink">К диаграммам →</a>')+
+   (pin?'<a class="textlink" href="'+e(weaveHref(weavePlace(...pin),true,pin.join('.')))+'">'+e(verse.r[2])+' в своде →</a>':'')+
+   (p.key==='voice'?deskRef([41,1,'Мк 1:3']):p.key==='angels'?deskRef([19,90,'Пс 90:11–12']):p.key==='garments'?deskRef([43,19,'Ин 19:24']):'')+
    (more?'<a class="textlink" href="#synopsis?mode=mount&theme='+more+'">К сравнению речей →</a>':'')+
    (p.key==='love'?deskRef([41,12,'Мк 12:28–34']):p.key==='lord'?deskRef([40,22,'Мф 22:41–46']):p.key==='hunger'?deskRef([42,6,'Лк 6:25']):p.key==='name'?deskRef([43,8,'Ин 8:48–59']):'')+
    (p.spots[0].code==='PSA'?'<a class="textlink" href="#texts?mode=psalms&ps='+refs[0][1]+'">Сверить номер псалма →</a>':'')+

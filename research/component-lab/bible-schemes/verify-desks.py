@@ -91,7 +91,7 @@ with sync_playwright() as pw:
     assert page.input_value('#book0')=='JHN' and page.input_value('#book1')=='LUK'
     page.click('.return-link')
     assert page.input_value('#dual-0')=='3' and page.input_value('#dual-1')=='2'
-    page.click('.desk-tabs a:nth-child(2)')
+    page.click('.desk-tabs a[href*="mode=read"]')
     assert page.locator('.account').count()==42
     assert page.evaluate("""()=>corpus.synopsis.pages.every((p,i)=>{
       const s=p.cells[p.lead],leaf=one('#leaf-'+i),nums=leaf.querySelectorAll('[data-v]');
@@ -157,7 +157,7 @@ with sync_playwright() as pw:
       }
       return [total,publicRefs]
     }""")
-    assert result==[67,47],result
+    assert result==[108,76],result
     go('texts?case=light&lang=he')
     assert page.get_attribute('#ink-caption bdi','dir')=='rtl'
     page.click('#ink-side')
@@ -169,7 +169,7 @@ with sync_playwright() as pw:
     page.click('.return-link')
     assert page.input_value('#desk-index')=='light'
     assert page.inner_text('#ink-side').startswith('2 Кор')
-    print('67 language excerpts, Hebrew direction, paired reading and return paths verified',flush=True)
+    print('108 language excerpts, Hebrew direction, paired reading and return paths verified',flush=True)
     for axis in (0,1):
         go('texts?mode=psalms&axis='+str(axis))
         result=page.evaluate("""axis=>{
@@ -196,7 +196,7 @@ with sync_playwright() as pw:
     assert 'Не нам' in page.inner_text('#passage')
     close()
     page.tap('nav a[href="#synopsis"]')
-    page.tap('.desk-tabs a:nth-child(3)')
+    page.tap('.desk-tabs a[href*="mode=mount"]')
     page.tap('[data-join="pray"]')
     page.tap('#mount-both')
     assert 'Отче' in page.inner_text('#passage')

@@ -1,7 +1,7 @@
 // Offline orthographic renderer. Mesh vertices carry (x, height, z, u, v).
 // Both the ink on the rolled surface and the carved landscape use a depth buffer.
 // A separate projection towards the light gives occlusion on the sunlit slopes.
-function reliefView(host,scroll,getInk){
+function reliefView(host,scroll,getInk,temple=false){
  const canvas=host.querySelector('canvas'),out=canvas.getContext('2d');
  if(!out){host.hidden=true;return ()=>{}}
  const {PI,cos,sin,abs,max,min,sqrt,exp,floor,hypot}=Math;
@@ -55,6 +55,106 @@ function reliefView(host,scroll,getInk){
      const u=start+i,v=start+(i+1)%n;
      tri(u,v,top,c);tri(v,u,bot,c);
    }
+ }
+ // Interpretive miniature of a court, without a proposed location for the tables.
+ function court(){
+   const ivory=0xffe6bc,pale=0xeed6aa,ash=0xb59979,brass=0xe3aa42,oak=0x87512c,red=0x9b3735;
+   function round(x,y,z,r,R,h,color,n=12){
+     const f=vtx.length;
+     for(let j=0;j<n;j++){
+       const t=2*PI*j/n,u=cos(t),v=sin(t);
+       vertex([x+r*u,y,z+r*v]);vertex([x+R*u,y+h,z+R*v]);
+     }
+     const cap=vertex([x,y+h,z]);
+     for(let j=0;j<n;j++){
+       const a=f+j*2,b=f+((j+1)%n)*2;
+       quad(a,b,b+1,a+1,color);tri(cap,b+1,a+1,color);
+     }
+   }
+   function column(x,y,z,h,r){
+     box(x,y,z,r*2.7,.06,r*2.7,pale);
+     round(x,y+.06,z,1.3*r,r,.075,ivory);
+     round(x,y+.13,z,r,.81*r,h-.32,ivory,14);
+     round(x,y+h-.2,z,r*.95,r*1.35,.1,pale);
+     box(x,y+h-.11,z,2.85*r,.11,2.85*r,ivory);
+   }
+   function jar(x,y,z,r,col){
+     round(x,y,z,r*.55,r,1.05*r,col);
+     round(x,y+r,z,r,.45*r,r*.75,col);
+     round(x,y+1.74*r,z,.44*r,.58*r,r*.32,col);
+     round(x,y+2.06*r,z,.4*r,.45*r,.002,0x563928);
+   }
+   // Stepped base with inlaid gilding and individual limestone courses.
+   for(const [w,h,y,d,c] of [[8.18,.16,-.63,5.25,0x694029],[8.24,.05,-.47,5.31,brass],[8.16,.06,-.42,5.23,0x805034],[8.06,.31,-.36,5.14,ash],[8.14,.055,-.05,5.2,ivory]])box(0,y,0,w,h,d,c);
+   for(let j=0;j<2;j++)for(let i=0;i<20;i++)box((i-9.5)*.4,-.352+j*.155,2.566,.394,.149,.02,paint(rgb(pale),.76+rand()*.16));
+   for(let i=0;i<26;i++)for(let j=0;j<18;j++){
+     box((i-12.5)*.31,0,(j-8.5)*.284,.304,.035,.278,paint(rgb(pale),.88+.12*rand()));
+   }
+   function hall(x,z,w,d){
+     const a=w>d,dx=a?.28:w-.18,dz=a?d-.18:.28;
+     box(x,.04,z,w,.135,d,pale);
+     for(const side of [-1,1])for(let i=0;i<(a?13:7);i++){
+       const f=i/(a?12:6)-.5;
+       column(x+(a?f*(w-dx):dx*.42*side),.175,z+(a?dz*.41*side:f*(d-dz)),1.03,.065);
+     }
+     box(x,1.2,z,w,.13,d,ivory);
+     box(x,1.33,z,w+.06,.035,d+.05,brass);
+     box(x,1.366,z,w+.1,.065,d+.09,pale);
+     box(x,1.43,z,w-.025,.055,d-.04,0xc49068);
+     for(let j=0;j<Math.floor((a?w:d)/.093);j++){
+       const t=j*.093-(a?w:d)/2+.05;
+       box(x+(a?t:0),1.48,z+(a?0:t),a?.018:w-.02,.015,a?d-.02:.018,0xdeac83);
+     }
+   }
+   hall(0,-2.085,7.92,.8);hall(-3.55,.15,.82,3.7);hall(3.55,-.75,.82,1.86);
+   // Portico, projecting side chambers, stairs and a recessed gate.
+   box(0,.035,-1.02,4.7,.47,1.84,ash);
+   for(let i=0;i<10;i++)box(0,.035+i*.047,.934-i*.111,3.6-i*.052,.05,.118,i%2?pale:ivory);
+   box(0,.5,-1.04,4.79,.084,1.94,pale);
+   for(const s of [-1,1]){
+     box(1.71*s,.58,-1.04,1.03,1.44,1.26,pale);
+     box(1.71*s,2,-1.04,1.14,.12,1.33,ivory);
+     box(1.71*s,2.12,-1.04,1.06,.086,1.27,brass);
+     for(let j=-1;j<2;j++){
+       const x=1.71*s+j*.236;
+       box(x,1.35,-.401,.136,.377,.055,ash);
+       box(x,1.376,-.38,.093,.316,.024,night?-1:0x544636);
+       box(x,1.747,-.38,.165,.03,.046,brass);
+     }
+   }
+   box(0,.58,-1.04,2.42,2.32,1.28,ivory);
+   for(let j=0;j<13;j++)box(0,.67+j*.169,-.397,2.4,.009,.012,0xcdb290);
+   for(const [w,h,z,col] of [[1.38,1.99,-.358,brass],[1.22,1.87,-.329,ash],[1.08,1.8,-.292,0x39211c],[.89,1.7,-.26,red]])box(0,.585,z,w,h,.064,col);
+   for(let j=-5;j<=5;j++)box(.077*j,.596,-.223,.031,1.67,.02,j===0?0x48232a:0xbf4843);
+   for(const y of [.65,.73,2.12,2.195])box(0,y,-.211,.89,.02,.02,brass);
+   for(let i=-1;i<=1;i+=2){
+     column(i*.895,.58,-.195,2.21,.126);
+     box(i*1.14,.58,-.352,.08,2.21,.086,pale);
+     for(let j=0;j<6;j++)bulb(i*.607,.78+j*.289,-.286,.035,.042,.024,brass);
+   }
+   for(const [y,w,h,c] of [[2.77,2.52,.1,brass],[2.87,2.65,.094,pale],[2.97,2.72,.07,ivory],[3.04,2.56,.075,brass]])box(0,y,-.94,w,h,1.78,c);
+   for(let j=-9;j<=9;j++)round(j*.135,3.11,-.129,.052,.007,.123,brass,6);
+   // Coin trays, pottery, baskets and folded linen awnings.
+   for(const [x,z] of [[-2.52,.58],[-2.15,1.65],[1.34,1.84],[2.67,.78]]){
+     for(const u of [-.33,.33])for(const v of [-.14,.14])box(x+u,.035,z+v,.05,.34,.05,oak);
+     box(x,.36,z,.83,.052,.39,oak);
+     box(x-.17,.414,z,.33,.015,.32,red);
+     for(let i=0;i<4;i++)round(x-.28+.128*i,.43,z+.064*sin(i*7),.051,.051,.01+.053*rand(),brass,10);
+     jar(x+.248,.41,z,.074,0xbd6e42);
+     jar(x+.46,.04,z+.1,.098,0xc98855);
+     if(abs(x)>2.38){
+       for(const s of [-1,1])box(x+.5*s,.035,z-.23,.036,1.05,.036,oak);
+       grid(12,6,(u,v)=>[x+u-.5,1.1-.2*v-.09*sin(u*PI),z-.26+.57*v],(t,i)=>i%3?0xffdda3:0xa74d39);
+     }
+   }
+   for(const s of [-1,1]){
+     const x=2.985*s,z=1.718;
+     round(x,.05,z,.061,.038,1,0x725440);
+     round(x,1.02,z,.06,.154,.14,brass);
+     round(x,1.15,z,.17,.16,.05,0xb37932);
+     for(let j=0;j<5;j++)bulb(x+rand()*.12-.06,1.23,z+.09*rand(),.049,.135*rand()+.04,.05,night?-1:0xffae33);
+   }
+   markers=[[1.35,.51,1.94],[0,2.38,-.16],[-3.6,1.55,.27]].map(vertex);
  }
  function country(){
    const tones=[0x707c46,0x758148,0x8b8b45,0x566833,0x576a3d,0x919453,0x506334];
@@ -182,7 +282,7 @@ function reliefView(host,scroll,getInk){
  }
  function paper(){
    const a=document.createElement('canvas'),w=a.width=1152,h=a.height=700,c=a.getContext('2d');
-   const [lang,title,text,label]=getInk();
+   const [lang,title,text,label,phrase]=getInk();
    const g=c.createLinearGradient(0,0,w,0);
    for(const [t,col] of [[0,'#805033'],[.11,'#ebc789'],[.29,'#f8e2b3'],[.77,'#f3d9a8'],[.90,'#d7ad71'],[1,'#75401e']])g.addColorStop(t,col);
    c.fillStyle=g;c.fillRect(0,0,w,h);
@@ -208,7 +308,30 @@ function reliefView(host,scroll,getInk){
    }
    c.fillStyle='#462315';c.direction=lang==='he'?'rtl':'ltr';
    c.font='bold '+(lang==='he'?118:86)+'px "Times New Roman","DejaVu Serif",serif';
-   c.fillText(text,w/2,343,758);
+   // Wrap at a word boundary. Keep the chosen phrase on one line, including in RTL.
+   const width=t=>c.measureText(t).width;
+   const start=phrase?text.indexOf(phrase):-1;
+   let lines=[text],best=width(text);
+   if(best>980)for(let k=1;k<text.length-1;k++){
+     if(text[k]!==' '||start>=0&&k>start&&k<start+phrase.length)continue;
+     const a=text.slice(0,k),b=text.slice(k+1),limit=max(width(a),width(b));
+     if(limit<best){best=limit;lines=[a,b]}
+   }
+   const scale=min(1,758/best,lines.length===2?(lang==='he'?.83:1):1);
+   lines.forEach((s,i)=>{
+     c.save();
+     c.translate(w/2,lines.length===1?343:288+i*111);c.scale(scale,scale);
+     const ix=phrase?s.indexOf(phrase):-1;
+     if(ix>=0){
+       const left=width(s.slice(0,ix))-width(s)/2,len=width(phrase);
+       const x=lang==='he'?-left-len:left;
+       c.fillStyle='#be6e2340';c.fillRect(x-4,-46,len+8,95);
+       c.fillStyle='#943722';c.fillRect(x-4,51,len+8,4);
+     }
+     c.fillStyle='#462315';c.fillText(s,0,0);
+     c.restore();
+   });
+
    c.fillStyle='#873719';c.direction='ltr';c.font='600 42px CormorantGaramond,serif';
    c.fillText(label,w/2,553,740);
    return c.getImageData(0,0,w,h);
@@ -231,7 +354,7 @@ function reliefView(host,scroll,getInk){
    }
    return arr;
  }
- const sw=640;
+ const sw=temple?1100:816;
  function raster(arr,w,h,depth,pixels){
    depth.fill(-1000);
    const image=texture?.data;
@@ -253,8 +376,9 @@ function reliefView(host,scroll,getInk){
          if(depth[at]>=dep)continue;
          depth[at]=dep;if(!pixels)continue;
          const ox=floor(m*a[i]+s*a[j]+t*a[k]+.5),oy=floor(m*a[i+1]+s*a[j+1]+t*a[k+1]+.5);
-         const shade=!f[5]&&shadow[oy*sw+ox]>.042+m*a[i+2]+s*a[j+2]+t*a[k+2];
-         let lum=shade?.72:1,red=mat[0],green=mat[1],blue=mat[2];
+         const test=.032+m*a[i+2]+s*a[j+2]+t*a[k+2],idx=oy*sw+ox;
+         const shade=f[5]?0:((shadow[idx]>test)*2+(shadow[idx+1]>test)+(shadow[idx-1]>test)+(shadow[idx+sw]>test)+(shadow[idx-sw]>test));
+         let lum=1-shade*.052,red=mat[0],green=mat[1],blue=mat[2];
          if(f[4]){
            const xx=clamp(floor((m*u[3]+s*v[3]+t*z[3])*texture.width),0,texture.width-1);
            const yy=clamp(floor((m*u[4]+s*v[4]+t*z[4])*texture.height),0,texture.height-1);
@@ -266,21 +390,21 @@ function reliefView(host,scroll,getInk){
      }
    }
  }
- const baseYaw=scroll?-.13:.23,baseTilt=scroll?1.01:.49;
+ const baseYaw=scroll?-.13:temple?-.43:.23,baseTilt=scroll?1.01:temple?.42:.49;
  let yaw=baseYaw,tilt=baseTilt,zoom=1,dirty=true;
  function draw(){
    frame=0;if(stopped||!canvas.isConnected||!canvas.clientWidth)return;
    const dark=document.documentElement.dataset.theme==='dark';
    if(night!==dark){
      seed=81231;night=dark;faces=[];vtx=[];
-     if(scroll)scrollMesh();else country();
+     if(scroll)scrollMesh();else if(temple)court();else country();
      lightXY=project(-1.058,.932,sw,sw,.98);
      shadow=new Float32Array(sw*sw);
      raster(lightXY,sw,sw,shadow,null);
      canvas.dataset.triangles=faces.length;
    }
    if(scroll&&dirty){texture=paper();dirty=false}
-   const w=clamp(Math.round(canvas.clientWidth*(pointer?.low?1:1.9)),340,pointer?.low?590:1450);
+   const w=clamp(Math.round(canvas.clientWidth*(pointer?.low?1:2.35)),340,pointer?.low?590:1690);
    const h=Math.round(w*canvas.clientHeight/canvas.clientWidth);
    if(h<=0)return;
    canvas.width=w;canvas.height=h;
@@ -293,7 +417,7 @@ function reliefView(host,scroll,getInk){
      const j=markers[i]*3,x=points[j]/w,y=points[j+1]/h;
      element.style.left=(100*x)+'%';element.style.top=(100*y)+'%';
      const close=shown.some(([u,v])=>abs(u-x)*canvas.clientWidth<72&&abs(v-y)*canvas.clientHeight<48);
-     element.hidden=close||x<.09||x>.91||y<0||y>.98;
+     element.hidden=close||x*canvas.clientWidth<28||(1-x)*canvas.clientWidth<28||y<0||y>.98;
      element.classList.toggle('low',y<.22);
      if(!element.hidden)shown.push([x,y]);
    });
