@@ -13,7 +13,10 @@ import { chromium } from 'playwright';
 
 const arg = name => process.argv.find(item => item.startsWith('--' + name + '='))?.split('=').slice(1).join('=');
 const headings = process.argv.includes('--headings');
-const modulePath = fileURLToPath(new URL('../src/runtime/article-heading-anchors.js', import.meta.url));
+const faq = process.argv.includes('--faq');
+const modules = new Map();
+if (headings) modules.set('/__contract/anchors.js', 'article-heading-anchors.js');
+if (faq) modules.set('/__contract/faq.js', 'article-faq-accordion.js');
 const root = resolve(arg('dist') || 'dist');
 const widths = (arg('widths') || '320,390,480,481,768,1280').split(',').map(Number);
 if (widths.some(w => !Number.isInteger(w) || w < 1)) throw new Error('Invalid viewport widths');
@@ -32,7 +35,7 @@ function discover(dir) {
 }
 
 function inspect() {
-  const counts = { sources: 0, author: 0, feedback: 0, anchors: 0 };
+  const counts = { sources: 0, author: 0, feedback: 0, anchors: 0, summaries: 0, numbers: 0, questions: 0 };
   const errors = [];
   const rect = node => node.getBoundingClientRect();
   const style = node => getComputedStyle(node);
@@ -129,7 +132,74 @@ function inspect() {
       icon.left >= heading.left - 1 && icon.right <= heading.right + 1,
     'Detached or overlapping heading link ' + link.hash);
   }
+  for (const card of document.querySelectorAll('main .summary-card:not([data-gb-summary-owner])')) {
+    const list = card.querySelector(':scope > ol.summary-card__body');
+    if (!list?.querySelector('.summary-card__num[data-num]')) continue;
+    const label = 'summary[' + (++counts.summaries) + '] ';
+    check(parseFloat(style(list).paddingInlineStart) === 0, label + 'extra list indent');
+    for (const row of list.querySelectorAll(':scope > li.summary-card__item')) {
+      const num = row.querySelector('.summary-card__num[data-num]');
+      const text = row.querySelector('.summary-card__text');
+      if (!num || !text) {
+        errors.push(label + 'incomplete row');
+        continue;
+      }
+      counts.numbers++;
+      const marker = getComputedStyle(num, '::before');
+      check(marker.content === JSON.stringify(num.dataset.num) && marker.display !== 'none',
+        label + 'wrong number ' + num.dataset.num);
+      check(parseFloat(style(text).marginBottom) === 0 && rect(num).right <= rect(text).left &&
+        rect(num).top < rect(text).top + parseFloat(style(text).lineHeight) &&
+        row.scrollWidth <= row.clientWidth + 1, label + 'row geometry ' + num.dataset.num);
+    }
+  }
+  for (const button of document.querySelectorAll('.faq-accordion__q[data-gb-faq-static]')) {
+    counts.questions++;
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    check(panel && button.scrollWidth <= button.clientWidth + 1 && rect(button).height >= 44,
+      'FAQ control ' + button.id);
+    if (panel && button.disabled) {
+      check(rect(panel).height > 0 && !panel.inert && panel.scrollHeight <= panel.clientHeight + 1,
+        'FAQ fallback clipped ' + button.id);
+    }
+  }
   return { counts, errors };
+}
+
+// Exercise the real control at fixed viewport width. Changing the content
+// size must not require a resize event or leave a stale pixel height.
+async function exerciseFaq() {
+  const errors = [];
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const buttons = [...document.querySelectorAll('.faq-accordion__q[data-gb-faq-static]')];
+  for (const button of buttons) {
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    const inner = panel?.querySelector('.faq-accordion__body-inner');
+    if (!inner || button.disabled) {
+      errors.push('FAQ not initialized ' + button.id);
+      continue;
+    }
+    const closed = () => panel.inert && button.getAttribute('aria-expanded') === 'false' && panel.offsetHeight === 0;
+    const open = () => !panel.inert && button.getAttribute('aria-expanded') === 'true' &&
+      panel.offsetHeight > 0 && inner.scrollHeight <= panel.clientHeight + 1;
+    if (!closed()) errors.push('FAQ initial state ' + button.id);
+    button.click();
+    if (!open()) errors.push('FAQ open ' + button.id);
+    const original = inner.style.fontSize;
+    inner.style.fontSize = parseFloat(getComputedStyle(inner).fontSize) * 1.4 + 'px';
+    if (!open()) errors.push('FAQ clipped after font change ' + button.id);
+    inner.style.fontSize = original;
+    button.click();
+    button.click();
+    await frame();
+    await frame();
+    if (!open()) errors.push('FAQ stale close ' + button.id);
+    button.click();
+    await frame();
+    await frame();
+    if (!closed()) errors.push('FAQ final state ' + button.id);
+  }
+  return errors;
 }
 
 const routes = discover('/articles');
@@ -137,11 +207,12 @@ const results = [];
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 try {
   const missingStyles = new Set();
-  const page = await browser.newPage({ javaScriptEnabled: headings, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  const page = await browser.newPage({ javaScriptEnabled: modules.size > 0, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await page.route('**/*', async route => {
     const req = route.request();
     const url = new URL(req.url());
-    if (headings && url.href === origin + '/__contract/anchors.js' && req.resourceType() === 'script') {
+    if (url.origin === origin && req.resourceType() === 'script' && modules.has(url.pathname)) {
+      const modulePath = fileURLToPath(new URL('../src/runtime/' + modules.get(url.pathname), import.meta.url));
       return route.fulfill({ path: modulePath, contentType: 'text/javascript' });
     }
     if (url.origin !== origin || !['document', 'stylesheet', 'font'].includes(req.resourceType())) {
@@ -152,8 +223,8 @@ try {
       if (req.resourceType() === 'stylesheet') missingStyles.add(url.pathname);
       return route.fulfill({ status: 404, body: '' });
     }
-    if (headings && req.resourceType() === 'document') {
-      // Only our local module can load. No page scripts or inline handlers.
+    if (modules.size && req.resourceType() === 'document') {
+      // Only the requested local modules can load. No page scripts or inline handlers.
       const policy = "script-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'";
       return route.fulfill({ path, headers: { 'content-security-policy': policy } });
     }
@@ -168,10 +239,17 @@ try {
         installArticleHeadingAnchors();
       });
     }
+    if (faq) {
+      await page.evaluate(async () => {
+        const { installArticleFaqAccordions } = await import('/__contract/faq.js');
+        installArticleFaqAccordions();
+      });
+    }
     for (const width of widths) {
       await page.setViewportSize({ width, height: 1024 });
       await page.evaluate(async () => { void document.body.offsetWidth; await document.fonts.ready; });
       const result = await page.evaluate(inspect);
+      if (faq && result.counts.questions) result.errors.push(...await page.evaluate(exerciseFaq));
       for (const path of missingStyles) result.errors.push('Missing stylesheet ' + path);
       results.push({ route, width, ...result });
     }
@@ -181,6 +259,7 @@ try {
 }
 
 const missing = ['author', 'sources', 'feedback'].filter(key => !results.some(r => r.counts[key]));
+if (faq && !results.some(r => r.counts.questions)) missing.push('questions');
 if (headings && !results.some(r => r.counts.anchors)) missing.push('anchors');
 const failures = results.filter(r => r.errors.length);
 if (arg('report')) writeFileSync(arg('report'), JSON.stringify({ missing, results }, null, 2) + '\n');
