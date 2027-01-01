@@ -85,3 +85,16 @@ test('CLI separates review gaps from bad input and detects path aliases', t => {
   assert.equal(run('scan','one.html','./one.html').status,2);
   assert.equal(run('check','one.html','one.html').status,2);
 });
+
+test('Bible buttons expose both the displayed reference and the actual target, with notes kept separate', () => {
+  const x = inventory('x','<article><p><button data-ref="Псалом 79:9">Пс. 79:9, 16</button>' +
+    '<span data-note-id="note" class="fn-marker">80<span class="tooltip">Ссылка в примечании</span></span>' +
+    '<span data-tip="5"></span></p></article>');
+  const u = x.articles[0].units[0];
+  assert.deepEqual(u.links.map(y => y.href), ['Псалом 79:9','note','5']);
+  assert.equal(u.links[0].label,'Пс. 79:9, 16');
+  assert.equal(u.blocks[2].text, 'Ссылка в примечании');
+  const a = checklist([x]);
+  a.pages[0].units[0].links[0].label = 'исправлено';
+  assert.match(missing([x], a).join(),/links 1 absent/);
+});

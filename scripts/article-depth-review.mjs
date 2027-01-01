@@ -69,11 +69,22 @@ function collect(root, ordinal) {
     if (head) start('', Number(tag[1]));
     if (tag === 'td' || tag === 'th' || tag === 'br') buffer += ' ';
     if (tag === 'img' && attr(n, 'alt')) buffer += ' ' + attr(n, 'alt') + ' ';
+    const classes = (attr(n, 'class') || '').split(/\s+/);
+    const note = classes.includes('tooltip') || classes.includes('fn-marker');
+    if (note) flush();
+    for (const key of ['data-ref', 'data-note-id', 'data-tip']) {
+      const target = attr(n, key);
+      if (target === undefined) continue;
+      line ??= n.sourceCodeLocation?.startLine;
+      const label = normalized(children(n).filter(c => c.nodeName === '#text').map(c => c.value).join(' '));
+      links.push({ kind: key, label, href: target, line: n.sourceCodeLocation?.startLine });
+    }
     if (tag === 'a') {
       line ??= n.sourceCodeLocation?.startLine;
       links.push({ href: attr(n, 'href') ?? '', line: n.sourceCodeLocation?.startLine });
     }
     for (const c of children(n)) visit(c);
+    if (note) flush();
     if (boundary) {
       flush();
       if (head) unit.heading = unit.blocks.map(x => x.text).join(' ');
