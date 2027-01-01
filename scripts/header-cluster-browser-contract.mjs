@@ -356,6 +356,48 @@ async function headerControlInkCase(browser, base, route, width, colorScheme) {
   }
 }
 
+// Simulate the HTML received through the end of the bar, before the drawer
+// and its binding arrive. Compare against the same built page fully loaded.
+async function headerArrivalCase(browser, base, width) {
+  const page = await browser.newPage({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
+  const url = base + '/izbrannoe/';
+  const snapshot = async () => {
+    await page.goto(url, { waitUntil: 'load', timeout: 60_000 });
+    return page.evaluate(async () => {
+      await document.fonts.ready;
+      const rect = (selector) => {
+        const { x, y, width, height } = document.querySelector(selector).getBoundingClientRect();
+        return [x, y, width, height].map(Math.round);
+      };
+      return {
+        brand: rect('.astro-header__brand'),
+        search: rect('.astro-header .gb-nav-search-icon'),
+        theme: rect('.astro-header .theme-toggle'),
+        toggle: rect('#astroNavToggle'),
+      };
+    });
+  };
+  try {
+    const html = fs.readFileSync(path.join(dist, 'izbrannoe/index.html'), 'utf8');
+    const toggle = html.indexOf('astroNavToggle');
+    assert.ok(toggle >= 0, 'missing menu toggle in the built page');
+    const end = html.indexOf('</header>', toggle);
+    assert.ok(end > 0, 'missing shared header in the built page');
+    await page.route(url, (route) => route.fulfill({
+      contentType: 'text/html; charset=utf-8', body: html.slice(0, end + '</header>'.length),
+    }), { times: 1 });
+    const first = await snapshot();
+    const pending = await page.isDisabled('#astroNavToggle');
+    const ready = await snapshot();
+    assert.ok(ready.toggle[2] >= 44 && ready.toggle[3] >= 44, 'missing bound menu');
+    assert.deepEqual(first, ready, 'header moved during binding at ' + width + 'px');
+    assert.equal(pending, true, 'menu should wait for its handlers');
+    assert.equal(await page.isEnabled('#astroNavToggle'), true, 'bound menu not enabled');
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkShortDrawer(page) {
   const initial = page.viewportSize();
   const toggle = page.locator('#astroNavToggle');
@@ -705,6 +747,7 @@ try {
       }
     }
   }
+  for (const width of [320, 460, 461, 768]) await headerArrivalCase(browser, base, width);
   for (const mode of ['js-disabled', 'blocked-init']) {
     for (const route of ['/izbrannoe/', '/updates/']) {
       for (const width of [320, 390]) {
