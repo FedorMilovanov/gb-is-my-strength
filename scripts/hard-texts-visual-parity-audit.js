@@ -188,12 +188,14 @@ must(svobodaMdx, 'readingTime: 18', 'svoboda reference MDX time');
 if (heartSearchManifest.items.find(item => item.id === 'svoboda-vo-hriste')?.readTime === 18) ok('svoboda search time');
 else bad('svoboda search time must match the 18-minute article');
 
-// The three illustrated essays share the reader and one cover record per essay.
+// The illustrated essays share the reader and one cover record per essay.
 const essayCovers = JSON.parse(read('src/components/article-pilots/_shared/heart/heartArticleCovers.json'));
 for (const [id, dir, stem, slug, minutes] of [
   ['religioznoe', 'religioznoe', 'Religioznoe', 'religioznoe-serdce', 14],
   ['sokrovishche', 'serdce-sokrovishche', 'SerdceSokrovishche', 'serdce-i-sokrovishche', 16],
   ['strah', 'strah-bozhij', 'StrahBozhij', 'strah-bozhij-rabskij-ili-synovnij', 16],
+  ['hranit', 'kak-hranit', 'KakHranit', 'kak-hranit-serdce', 18],
+  ['odinochku', 'ne-v-odinochku', 'NeVOdinochku', 'serdce-ne-v-odinochku', 20],
 ]) {
   const component = 'src/components/article-pilots/' + dir + '/' + stem;
   const body = read(component + 'Body.astro').replace(/\r\n/g, '\n');
@@ -272,10 +274,10 @@ for (const pageDef of bookSequence) {
 }
 if (monotonic) ok('book progress is strictly cumulative across every article');
 else bad('book progress is not strictly cumulative');
-if (doneMin === 689) ok('full heart-book reading total is exactly 689 minutes');
-else bad(`heart-book total drift: ${doneMin} minutes (expected 689)`);
+if (doneMin === 674) ok('full heart-book reading total is exactly 674 minutes');
+else bad(`heart-book total drift: ${doneMin} minutes (expected 674)`);
 const lastPage = bookSequence.at(-1);
-if (lastPage?.id === 'spravochnik' && doneMin - lastPage.minutes === 666 && doneMin === 689) ok('last page completes progress exactly at 689 minutes');
+if (lastPage?.id === 'spravochnik' && doneMin - lastPage.minutes === 651 && doneMin === 674) ok('last page completes progress exactly at 674 minutes');
 else bad(`last-page progress contract failed: ${JSON.stringify(lastPage)} / ${doneMin}`);
 
 // Route wrappers must use the same book owner, not the old six-page

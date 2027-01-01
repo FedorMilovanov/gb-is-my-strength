@@ -33,5 +33,39 @@
       "subject": "Лк. 18:9–14",
       "originalPngSha256": "127eb4bda5877e8dccc832db59831add8411690be31d813c540fbed79be9b987"
     }
+  },
+  "hranit": {
+    "image": "/images/heart-gethsemane.webp",
+    "thumb": "/images/heart-gethsemane-600w.webp",
+    "alt": "Старые маслины Гефсиманского сада, за каменной стеной видны белые кресты",
+    "source": {
+      "kind": "photograph",
+      "rights": "CC BY-SA 4.0",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "edit": "Centre crop, resize, WebP. Derivatives under CC BY-SA 4.0.",
+      "subject": "Jerusalem-Getsemane-Garten-06-2010-gje.jpg",
+      "credit": "Gerd Eichmann",
+      "date": "2010-03-02",
+      "page": "https://commons.wikimedia.org/wiki/File:Jerusalem-Getsemane-Garten-06-2010-gje.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Jerusalem-Getsemane-Garten-06-2010-gje.jpg",
+      "originalJpegSha256": "cacf1d315be6c25366546dcdffa8d4177951881c74299ddbf9507e6aa70cfd7f"
+    }
+  },
+  "odinochku": {
+    "image": "/images/heart-net.webp",
+    "thumb": "/images/heart-net-600w.webp",
+    "alt": "Руки рыбака перебирают ячеи сети у воды, чёрно-белая фотография",
+    "source": {
+      "kind": "photograph",
+      "rights": "CC BY-SA 4.0",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "edit": "Centre crop, resize, WebP. Derivatives under CC BY-SA 4.0.",
+      "subject": "Fisherman's hands.jpg",
+      "credit": "Kikku33",
+      "date": "2021-03-19",
+      "page": "https://commons.wikimedia.org/wiki/File:Fisherman%27s_hands.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Fisherman%27s_hands.jpg",
+      "originalJpegSha256": "f9de5a9886eb5ceaf671aaca773bf66c52335c08bc043e73628b53908f469f0b"
+    }
   }
 }

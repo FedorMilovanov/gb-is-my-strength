@@ -14,10 +14,10 @@
     "manifestItems": 106,
     "indexedRoutes": 105,
     "scannedSourceFiles": 572,
-    "references": 1458,
-    "occurrences": 3599,
-    "canonicalTextRecords": 148,
-    "referencesWithoutCanonicalText": 1310,
+    "references": 1518,
+    "occurrences": 3668,
+    "canonicalTextRecords": 149,
+    "referencesWithoutCanonicalText": 1369,
     "chapterRanges": 45,
     "manifestOccurrences": 32,
     "kartyHubOccurrences": 1,
@@ -4762,6 +4762,44 @@
       ]
     },
     {
+      "id": "ishod:17:1–7",
+      "bookId": "ishod",
+      "testament": "OT",
+      "key": "17:1–7",
+      "kind": "verse-range",
+      "label": "Исход 17:1–7",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "и гласа Его» (Пс. 94:7). Как раз перед этими людьми встаёт память о Мериве. Там, когда у народа не было воды, отцы поставили под вопрос самое присутствие Господа среди них (Исх. 17:1–7). Можно петь о Его присутствии и быть в той же опасности, что и в безводном месте. Послание к Евреям ещё раз даёт услышать псалом. Прислушайся, как он введён. «Как говорит…",
+          "anchor": "ezhednevnoe-slovo",
+          "raw": "Исх. 17:1–7",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Источники и сверка В пустыне и в собрании. Синодальный перевод. Исх. 17:1–7 , Чис. 13:27–33 , Чис. 14:1–10, 26–32 , Пс. 94 , Лк. 5:15–",
+          "anchor": "istochniki",
+          "raw": "Исх. 17:1–7",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "ishod:19:9",
       "bookId": "ishod",
       "testament": "OT",
@@ -5471,6 +5509,44 @@
       ]
     },
     {
+      "id": "chisla:13:27–33",
+      "bookId": "chisla",
+      "testament": "OT",
+      "key": "13:27–33",
+      "kind": "verse-range",
+      "label": "Числа 13:27–33",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "несли плоды. Всё хорошо до той минуты, когда среди них возник спор, что теперь делать. Халев уверен, что землю можно занять. Другие уверены, что народ, живущий там, им не одолеть (Чис. 13:27–33). Здесь легче всего договориться с теми, кто боится. У них ведь есть что показать. Сильные люди и укреплённые города существуют. Более того, к рассказу о том, что…",
+          "anchor": "greh-trebuet-odinochestva",
+          "raw": "Чис. 13:27–33",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Источники и сверка В пустыне и в собрании. Синодальный перевод. Исх. 17:1–7 , Чис. 13:27–33 , Чис. 14:1–10, 26–32 , Пс. 94 , Лк. 5:15–16 . О небесном призвании, неверии и стойкости см.",
+          "anchor": "istochniki",
+          "raw": "Чис. 13:27–33",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "chisla:14",
       "bookId": "chisla",
       "testament": "OT",
@@ -5496,6 +5572,106 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-chto-govorit-bibliya.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "chisla:14:1–10",
+      "bookId": "chisla",
+      "testament": "OT",
+      "key": "14:1–10",
+      "kind": "verse-range",
+      "label": "Числа 14:1–10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "и. Синодальный перевод. Исх. 17:1–7 , Чис. 13:27–33 , Чис. 14:1–10, 26–32 , Пс. 94 , Лк. 5:15–16 . О небесном призвании, неверии и стойкости см. Евр. 3 ,",
+          "anchor": "istochniki",
+          "raw": "Чис. 14:1–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "chisla:14:4",
+      "bookId": "chisla",
+      "testament": "OT",
+      "key": "14:4",
+      "kind": "verse",
+      "label": "Числа 14:4",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "воим грехом в одиночестве, я бы вряд ли выбрал четырнадцатую главу книги Чисел. В ту ночь в стане Израиля едва ли кто-нибудь страдал от недостатка общения. «И сказали друг другу» (Чис. 14:4). Дальше стоит самое страшное из того, до чего они договорились. А в Послании к Евреям именно при воспоминании о людях, погибших в пустыне, нам велено каждый день гово…",
+          "anchor": null,
+          "raw": "Чис. 14:4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "chisla:14:6–9",
+      "bookId": "chisla",
+      "testament": "OT",
+      "key": "14:6–9",
+      "kind": "verse-range",
+      "label": "Числа 14:6–9",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "днем шатре спит маленький сын? Что он напрасно беспокоится о мальчике? Иисус Навин и Халев отвечают иначе. Они напоминают, Кто с ними, и просят народ не восставать против Господа (Чис. 14:6–9). У отца было два свидетельства. Одно о том, как силён противник. Другое о том, Кто вывел из Египта и его, и сына. За ночь соседи помогли ему забыть второе. Прочти,…",
+          "anchor": "greh-trebuet-odinochestva",
+          "raw": "Чис. 14:6–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "chisla:14:10",
+      "bookId": "chisla",
+      "testament": "OT",
+      "key": "14:10",
+      "kind": "verse",
+      "label": "Числа 14:10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "жидаясь нового повода для обличения? О чём говорить, пока ещё можно сказать «сегодня» В пустыне двое напомнили народу правду. Их едва не побили камнями (Чис. 14:10). Вот чего я не хотел бы скрывать от человека, который набрался духу и пошёл поговорить с братом. Тебя могут не послушать. Бывает и хуже. Верные друзья могут ошибиться все вместе. Сумею ли я во…",
+          "anchor": "vyhod",
+          "raw": "Чис. 14:10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -6097,35 +6273,34 @@
         {
           "url": "/articles/kak-hranit-serdce/",
           "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": ", выходы» (образ родника); צָפַן ( цафан , Пс. 118:11) — «спрятать, сложить про запас, сберечь как сокровище»; שָׁמַר ( шамар , Втор. 4:9) — «стеречь, хранить» (связано с памятью); γρηγορέω ( григорео , Мф. 26:41) — «бодрствовать, быть на страже» (длящееся повеление). Значения сверены поиском по стандартным лексиконам (BDB, BDAG)",
-          "anchor": "istochniki",
-          "raw": "Втор. 4:9",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-hranit-serdce/",
-          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "точники жизни. Источники и сверка Писание: Прит. 4:23; Пс. 118:9, 11 (=119 евр./англ. нумерации); Втор. 4:9; Мф. 26:41; Пс. 120:4. Лексика (оригинал): נָצַר ( нацар , Прит. 4:23) — «стеречь, охранять» (как страж город/сокровище); מִכָּל־מִשְׁמָר ( миколь-",
-          "anchor": "istochniki",
-          "raw": "Втор. 4:9",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-hranit-serdce/",
-          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "— память. «Только берегись и тщательно храни душу твою, чтобы тебе не забыть тех дел, которые видели глаза твои... чтобы они не выходили из сердца твоего во все дни жизни твоей» (Втор. 4:9). Слово «храни» — שָׁמַר ( шамар ) — «стеречь, оберегать»; и Моисей прямо связывает эту стражу с памятью : хранить сердце значит и не забывать. Забвение — тихий взлом с…",
+          "context": "ою душу, чтобы не забыть виденного собственными глазами. Казалось бы, дело касается только меня. К концу стиха вокруг меня уже сидят дети и внуки, которым я должен всё рассказать (Втор. 4:9). Моисей говорит об определённом дне. У Хорива народ стоял перед Господом, слышал Его голос и не видел никакого образа (ст. 10–16). От точности рассказа отцов здесь за…",
           "anchor": "pamyat-strazh",
           "raw": "Втор. 4:9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "vtorozakonie:4:9–16",
+      "bookId": "vtorozakonie",
+      "testament": "OT",
+      "key": "4:9–16",
+      "kind": "verse-range",
+      "label": "Второзаконие 4:9–16",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "примечание 10 к Притч. 4:23 в переводе NET . Память и слушание. Втор. 4:9–16 , Втор. 6:4–9, 20–25 , Втор. 8:7–18 , Пс. 118:9–16 , Иак. 1",
+          "anchor": "istochniki",
+          "raw": "Втор. 4:9–16",
           "topics": [
             "Богословие",
             "сердце"
@@ -6296,6 +6471,19 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "римечание 10 к Притч. 4:23 в переводе NET . Память и слушание. Втор. 4:9–16 , Втор. 6:4–9, 20–25 , Втор. 8:7–18 , Пс. 118:9–16 , Иак. 1:19–25 и Евр",
+          "anchor": "istochniki",
+          "raw": "Втор. 6:4–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        },
         {
           "url": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
           "title": "Подросток за кадром: что делать родителям после разоблачения",
@@ -6567,6 +6755,31 @@
       ]
     },
     {
+      "id": "vtorozakonie:6:20–25",
+      "bookId": "vtorozakonie",
+      "testament": "OT",
+      "key": "6:20–25",
+      "kind": "verse-range",
+      "label": "Второзаконие 6:20–25",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "ьше Моисей предвидит, что ребёнок захочет узнать, откуда у них столько постановлений. С чего отец начнёт ответ? С того, что они были рабами у фараона и Господь вывел их из Египта (Втор. 6:20–25). Прежде чем сын услышит, что от него требуется, он узнает, почему его отец сегодня свободный человек. Конечно, мой рассказ за ужином не станет продолжением истори…",
+          "anchor": "pamyat-strazh",
+          "raw": "Втор. 6:20–25",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "vtorozakonie:8",
       "bookId": "vtorozakonie",
       "testament": "OT",
@@ -6753,6 +6966,69 @@
             "справочник"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-spravochnik/SerdceSpravochnikBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "vtorozakonie:8:7–18",
+      "bookId": "vtorozakonie",
+      "testament": "OT",
+      "key": "8:7–18",
+      "kind": "verse-range",
+      "label": "Второзаконие 8:7–18",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "Память и слушание. Втор. 4:9–16 , Втор. 6:4–9, 20–25 , Втор. 8:7–18 , Пс. 118:9–16 , Иак. 1:19–25 и Евр. 4:14–16 . Пётр в саду и у огня.",
+          "anchor": "istochniki",
+          "raw": "Втор. 8:7–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "от день, когда в доме нечего есть. Моисей, готовя Израиль к жизни в доброй земле, счёл необходимым особо предостеречь народ насчёт того часа, когда все встанут из-за стола сытыми (Втор. 8:7–18). Проследи, как меняется в этом рассказе рука. В пустыне человеку надо было нагнуться и подобрать хлеб, который он не сеял. В земле, куда он идёт, ему предстоит пах…",
+          "anchor": "sezony",
+          "raw": "Втор. 8:7–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "vtorozakonie:8:10",
+      "bookId": "vtorozakonie",
+      "testament": "OT",
+      "key": "8:10",
+      "kind": "verse",
+      "label": "Второзаконие 8:10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "и без того стыдно просить. А теперь ему ещё будет стыдно молиться. В одном доме сегодня нужно попросить о хлебе. В другом, встав из-за стола, благословить за него Господа (Втор. 8:10). Есть ещё и третья возможность. Сытые могут отнести хлеб туда, где о нём сейчас молятся. Как пронести ссору через всю проповедь В книге Флавела о хранении сердца одна за дру…",
+          "anchor": null,
+          "raw": "Втор. 8:10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -11627,6 +11903,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Признание и молитва. Иак. 5:13–20 , Ин. 9:1–3 , Пс. 31:3–5 , 1 Ин. 1:5–10 . Семейные обстоятельства и беседы в современной общине приведены для примера. Бремя ближнего. Гал.",
+          "anchor": "istochniki",
+          "raw": "Пс. 31:3–5",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/tma-na-serdce/",
           "title": "Тьма на сердце: всегда ли уныние — это грех?",
           "context": "во тьме не отпустить Его руки. Источники и сверка Писание: Быт. 1:31; 3:16–19; Ис. 50:10–11; 53; Пс. 31:3–5; 37:4–11; 41:4, 6, 12; 50:3–14; 87:19; 3 Цар. 19:4–18; Иов. 1–2; 42:7; Ин. 9:1–3; Рим. 8:32; 2 Кор. 1:8–9; 5:21; 7:10; Гал. 2:20; 3:13; Еф. 2:12–13; Евр. 9:14; Плач 3:22–23; Мф. 27:46. Прямые переводы и л",
@@ -11669,6 +11958,19 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-dvoynaya-zhizn.mdx",
           "sourceKind": "mdx-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "едостережений я, пожалуй, нашёл бы хорошую причину больше ни с кем не говорить о своих грехах. Разве Давид в псалме не говорит, что открыл грех Господу и Господь снял с него вину (Пс. 31:5)? Неужели теперь мне нужен ещё чей-то допуск к Божией милости? Давид действительно говорит это. Более того, стоит открыть начало Первого послания Иоанна и проследить, н…",
+          "anchor": "tverdo-ne-dubinkoy",
+          "raw": "Пс. 31:5",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
         },
         {
           "url": "/articles/tma-na-serdce/",
@@ -12984,6 +13286,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Исх. 17:1–7 , Чис. 13:27–33 , Чис. 14:1–10, 26–32 , Пс. 94 , Лк. 5:15–16 . О небесном призвании, неверии и стойкости см. Евр. 3 , Евр. 4:1–16 ,",
+          "anchor": "istochniki",
+          "raw": "Пс. 94",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
           "title": "Отступление от веры: Иуда, Евреям 6 и предупреждения всей Библии",
           "context": "тоящем избавлении, освящении для особого положения, участии в общих благословениях и при этом не утверждать тем самым окончательное спасение каждого участника. Евр. 3–4 строит на Пс. 94 целую пастырскую аргументацию. Опасность называется прямо: «смотрите, братия, чтобы не было в ком из вас сердца лукавого и неверного, дабы вам не отступить от Бога живого»…",
@@ -13018,6 +13333,31 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-ot-very-iuda-evreyam-6.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:94:7",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "94:7",
+      "kind": "verse",
+      "label": "Псалтирь 94:7",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "одь — их Пастырь. Они зовут друг друга поклониться Ему. И едва успевают сказать, что они овцы Его руки, как слышится тревожное пожелание. «О, если бы вы ныне послушали гласа Его» (Пс. 94:7). Как раз перед этими людьми встаёт память о Мериве. Там, когда у народа не было воды, отцы поставили под вопрос самое присутствие Господа среди них (Исх. 17:1–7). Можн…",
+          "anchor": "ezhednevnoe-slovo",
+          "raw": "Пс. 94:7",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -13240,59 +13580,21 @@
       ]
     },
     {
-      "id": "psaltir:118",
+      "id": "psaltir:118:9–16",
       "bookId": "psaltir",
       "testament": "OT",
-      "key": "118",
-      "kind": "chapter",
-      "label": "Псалтирь 118",
+      "key": "118:9–16",
+      "kind": "verse-range",
+      "label": "Псалтирь 118:9–16",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/kak-hranit-serdce/",
           "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "ео , Мф. 26:41) — «бодрствовать, быть на страже» (длящееся повеление). Значения сверены поиском по стандартным лексиконам (BDB, BDAG) и общедоступным комментариям. Синодальный Пс. 118 соответствует евр./англ. Пс. 119 (сдвиг нумерации по Септуагинте). Прямые цитаты (сверены по нескольким независимым источникам): John Flavel, A Saint Indeed; or, The Great W…",
+          "context": "Втор. 4:9–16 , Втор. 6:4–9, 20–25 , Втор. 8:7–18 , Пс. 118:9–16 , Иак. 1:19–25 и Евр. 4:14–16 . Пётр в саду и у огня. Мф. 26:31–46, 69–75",
           "anchor": "istochniki",
-          "raw": "Пс. 118",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "psaltir:118:9",
-      "bookId": "psaltir",
-      "testament": "OT",
-      "key": "118:9",
-      "kind": "verse",
-      "label": "Псалтирь 118:9",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/kak-hranit-serdce/",
-          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "Источнику, чтобы из него и дальше текли источники жизни. Источники и сверка Писание: Прит. 4:23; Пс. 118:9, 11 (=119 евр./англ. нумерации); Втор. 4:9; Мф. 26:41; Пс. 120:4. Лексика (оригинал): נָצַר ( нацар , Прит. 4:23) — «стеречь, охранять» (как страж город/сокровище);",
-          "anchor": "istochniki",
-          "raw": "Пс. 118:9",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-hranit-serdce/",
-          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "ием, из которого сердце уже само сопротивляется греху. Оттого и юноша, спрашивающий, «как содержать в чистоте путь свой», получает ответ: «хранением себя по слову Твоему» (Пс. 118:9). Хранение сердца и хранение по Слову здесь — одно: сердце стерегут не абстрактной бдительностью, а конкретным, впитанным Словом, которое становится и светом на пути, и оградо…",
-          "anchor": "slovo-v-serdce",
-          "raw": "Пс. 118:9",
+          "raw": "Пс. 118:9–16",
           "topics": [
             "Богословие",
             "сердце"
@@ -13331,20 +13633,7 @@
         {
           "url": "/articles/kak-hranit-serdce/",
           "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "стражи» (стоит на ударном первом месте); תּוֹצְאוֹת ( тоцаот , Прит. 4:23) — «истоки, выходы» (образ родника); צָפַן ( цафан , Пс. 118:11) — «спрятать, сложить про запас, сберечь как сокровище»; שָׁמַר ( шамар , Втор. 4:9) — «стеречь, хранить» (связано с памятью); γρηγορέω ( григорео , Мф. 26:41) — «бодр",
-          "anchor": "istochniki",
-          "raw": "Пс. 118:11",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-hranit-serdce/",
-          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "рытое в сердце Первое и главное средство — Слово, и не просто прочитанное, а сокрытое в сердце . «В сердце моём сокрыл я слово Твоё, чтобы не грешить пред Тобою» (Пс. 118:11; в еврейской и большинстве современных нумераций — Пс. 119). Глагол «сокрыл» — צָפַן ( цафан ) — «спрятал, сложил про запас, сберёг как сокровище»: то же, что делают с драгоценностью,…",
+          "context": "псалма многие выучили ещё в детстве. Гораздо реже заодно с ним учат две молитвы, между которыми он стоит. «В сердце моём сокрыл я слово Твоё, чтобы не грешить пред Тобою» (Пс. 118:11). Стихом раньше тот же человек, ищущий Бога всем сердцем, просил не дать ему уклониться от заповедей. А стихом позже, уже сказав, что слово у него в сердце, снова просит учит…",
           "anchor": "slovo-v-serdce",
           "raw": "Пс. 118:11",
           "topics": [
@@ -13445,34 +13734,21 @@
       ]
     },
     {
-      "id": "psaltir:119",
+      "id": "psaltir:120",
       "bookId": "psaltir",
       "testament": "OT",
-      "key": "119",
+      "key": "120",
       "kind": "chapter",
-      "label": "Псалтирь 119",
+      "label": "Псалтирь 120",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/kak-hranit-serdce/",
           "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "ть, быть на страже» (длящееся повеление). Значения сверены поиском по стандартным лексиконам (BDB, BDAG) и общедоступным комментариям. Синодальный Пс. 118 соответствует евр./англ. Пс. 119 (сдвиг нумерации по Септуагинте). Прямые цитаты (сверены по нескольким независимым источникам): John Flavel, A Saint Indeed; or, The Great Work of a Christian in Keeping…",
-          "anchor": "istochniki",
-          "raw": "Пс. 119",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-hranit-serdce/",
-          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "е просто прочитанное, а сокрытое в сердце . «В сердце моём сокрыл я слово Твоё, чтобы не грешить пред Тобою» (Пс. 118:11; в еврейской и большинстве современных нумераций — Пс. 119). Глагол «сокрыл» — צָפַן ( цафан ) — «спрятал, сложил про запас, сберёг как сокровище»: то же, что делают с драгоценностью, пряча её в надёжное место. Слово, сложенное в сердце…",
-          "anchor": "slovo-v-serdce",
-          "raw": "Пс. 119",
+          "context": "Ин. 21:9–19 и 1 Пет. 5:6–10 . О Хранителе Израиля и мире Божием см. Пс. 120 и Флп. 4:6–9 . Крещение и Вечеря. Рим. 6:1–4 , 1 Кор. 10:14–17 и",
+          "anchor": null,
+          "raw": "Пс. 120",
           "topics": [
             "Богословие",
             "сердце"
@@ -13483,34 +13759,21 @@
       ]
     },
     {
-      "id": "psaltir:120:4",
+      "id": "psaltir:120:3–5",
       "bookId": "psaltir",
       "testament": "OT",
-      "key": "120:4",
-      "kind": "verse",
-      "label": "Псалтирь 120:4",
+      "key": "120:3–5",
+      "kind": "verse-range",
+      "label": "Псалтирь 120:3–5",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/kak-hranit-serdce/",
           "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "Источники и сверка Писание: Прит. 4:23; Пс. 118:9, 11 (=119 евр./англ. нумерации); Втор. 4:9; Мф. 26:41; Пс. 120:4. Лексика (оригинал): נָצַר ( нацар , Прит. 4:23) — «стеречь, охранять» (как страж город/сокровище); מִכָּל־מִשְׁמָר ( миколь-мишмар , Прит. 4:2",
-          "anchor": "istochniki",
-          "raw": "Пс. 120:4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-hranit-serdce/",
-          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "Бог уже сделал живым и в котором живёт Его Дух. Стеречь просят не одинокого часового, которому Бог издали шлёт приказы, а того, в ком Сам Хранящий Израиля «не дремлет и не спит» (Пс. 120:4). Поэтому последнее слово о хранении — не о напряжении воли, а о встрече. Средства благодати ведут не к самоуспокоению «я всё сделал», а к Тому, ради общения с Кем и ст…",
-          "anchor": "vyhod",
-          "raw": "Пс. 120:4",
+          "context": "и я только и могу, что сказать Ему о своём бессилии, то и с этой просьбой я приду к Тому, Кого псалмопевец называет Хранителем Израиля. О Нём сказано, что Он не дремлет и не спит (Пс. 120:3–5). А если я сам боюсь идти к Нему после того, что сегодня узнал о себе? С этого вопроса начинается следующая глава о страхе Божием .",
+          "anchor": null,
+          "raw": "Пс. 120:3–5",
           "topics": [
             "Богословие",
             "сердце"
@@ -13726,6 +13989,69 @@
       ]
     },
     {
+      "id": "psaltir:140:3–5",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "140:3–5",
+      "kind": "verse-range",
+      "label": "Псалтирь 140:3–5",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "у у его рта. А следом просит уберечь сердце от склонности подыскивать лукавые оправдания дурным делам. В следующем стихе он готов принять от праведника даже обличение как милость (Пс. 140:3–5). Как бы я узнал, что Бог ответил мне на эту молитву, если бы жена за ужином спросила, с чего всё-таки начался наш разговор? О чём легче молиться на голодный желудок…",
+          "anchor": null,
+          "raw": "Пс. 140:3–5",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "Синодальный перевод. Притч. 1:8–19 , Притч. 4:1–27 и Пс. 140:3–5 . Еврейский текст Притч. 4 , подстрочник стиха 23 и",
+          "anchor": "istochniki",
+          "raw": "Пс. 140:3–5",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "pritchi:1:8–19",
+      "bookId": "pritchi",
+      "testament": "OT",
+      "key": "1:8–19",
+      "kind": "verse-range",
+      "label": "Притчи 1:8–19",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "Источники и сверка Отцовское наставление. Синодальный перевод. Притч. 1:8–19 , Притч. 4:1–27 и Пс. 140:3–5 . Еврейский текст Притч. 4 ,",
+          "anchor": "istochniki",
+          "raw": "Притч. 1:8–19",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "pritchi:1:8–9",
       "bookId": "pritchi",
       "testament": "OT",
@@ -13757,6 +14083,106 @@
       ]
     },
     {
+      "id": "pritchi:1:10–19",
+      "bookId": "pritchi",
+      "testament": "OT",
+      "key": "1:10–19",
+      "kind": "verse-range",
+      "label": "Притчи 1:10–19",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "тот выйдет из дому. А ведь за порогом его уже ждут. В первой главе этой же книги другие люди тоже обращаются к нему с приглашением. Пойдём с нами, у нас будет общая добыча (Притч. 1:10–19). У них для него есть место среди своих. Правда, ради этого придётся пойти с ними грабить и убивать. Как же надо любить отцовское слово, чтобы, когда тебя позвали с собо…",
+          "anchor": null,
+          "raw": "Притч. 1:10–19",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "pritchi:4",
+      "bookId": "pritchi",
+      "testament": "OT",
+      "key": "4",
+      "kind": "chapter",
+      "label": "Притчи 4",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "Притч. 4:1–27 и Пс. 140:3–5 . Еврейский текст Притч. 4 , подстрочник стиха 23 и примечание 10 к Притч.",
+          "anchor": "istochniki",
+          "raw": "Притч. 4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "pritchi:4:1–27",
+      "bookId": "pritchi",
+      "testament": "OT",
+      "key": "4:1–27",
+      "kind": "verse-range",
+      "label": "Притчи 4:1–27",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "сточники и сверка Отцовское наставление. Синодальный перевод. Притч. 1:8–19 , Притч. 4:1–27 и Пс. 140:3–5 . Еврейский текст Притч. 4 , подстрочник сти",
+          "anchor": "istochniki",
+          "raw": "Притч. 4:1–27",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "pritchi:4:1–4",
+      "bookId": "pritchi",
+      "testament": "OT",
+      "key": "4:1–4",
+      "kind": "verse-range",
+      "label": "Притчи 4:1–4",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "овора отец просит детей послушать его и почти сразу уходит в воспоминания о том времени, когда сам был мальчиком. Он помнит, как отец учил его удерживать в сердце отцовские слова (Притч. 4:1–4). Мы читаем эти слова спустя столько поколений по одной простой причине. Тот мальчик их удержал. Дальше отец рассказывает о мудрости довольно странную вещь. Полюби…",
+          "anchor": "istochnik",
+          "raw": "Притч. 4:1–4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "pritchi:4:23",
       "bookId": "pritchi",
       "testament": "OT",
@@ -13766,6 +14192,19 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "гл. 30, § 7 . Джон Флавел. «О хранении сердца» , начальное толкование Притч. 4:23 и первый раздел о благополучии. О жалобе Богу в нужде см. пятый случай , о двух видах рассеянности —",
+          "anchor": null,
+          "raw": "Притч. 4:23",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        },
         {
           "url": "/articles/kak-hranit-serdce/",
           "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
@@ -13795,9 +14234,9 @@
         {
           "url": "/articles/kak-hranit-serdce/",
           "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "вопросу о том, как меняется сердце , Соломон добавляет ещё один. Как хранить его изо дня в день? Стража у источника: Притчи 4:23 «Больше всего хранимого храни сердце твоё, потому что из него источники жизни» (Прит. 4:23). Каждое слово здесь весомо. «Храни» — נָצַר ( нацар ) — не «присматривай вполглаза», а стере",
-          "anchor": "istochnik",
-          "raw": "Притчи 4:23",
+          "context": "подстрочник стиха 23 и примечание 10 к Притч. 4:23 в переводе NET . Память и слушание. Втор. 4:9–16 , Втор. 6:4–9, 20–25 , Втор.",
+          "anchor": "istochniki",
+          "raw": "Притч. 4:23",
           "topics": [
             "Богословие",
             "сердце"
@@ -13857,6 +14296,31 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-dvoynaya-zhizn.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "pritchi:4:24–27",
+      "bookId": "pritchi",
+      "testament": "OT",
+      "key": "4:24–27",
+      "kind": "verse-range",
+      "label": "Притчи 4:24–27",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "а У родника можно поставить сторожа. Но где встать человеку, которому поручено стеречь себя самого? Отец продолжает говорить, и вот уже речь идёт об устах, глазах и ногах (Притч. 4:24–27). Как часто я слышу в этом месте возражение, которое и сам охотно повторяю. Всё это внешнее. Можно заставить человека следить за языком и всё же не избавить его от злобы.…",
+          "anchor": "ne-razovaya-pobeda",
+          "raw": "Притч. 4:24–27",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -15347,21 +15811,21 @@
       ]
     },
     {
-      "id": "ekklesiast:4:9–12",
+      "id": "ekklesiast:4:7–12",
       "bookId": "ekklesiast",
       "testament": "OT",
-      "key": "4:9–12",
+      "key": "4:7–12",
       "kind": "verse-range",
-      "label": "Екклесиаст 4:9–12",
+      "label": "Екклесиаст 4:7–12",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "му... ибо если упадёт один, то другой поднимет товарища своего. Но горе одному, когда упадёт, а другого нет, который поднял бы его... и нитка, втрое скрученная, нескоро порвётся» (Еккл. 4:9–12). Падение здесь взято как данность — «если упадёт» — и вопрос не в том, случится ли оно, а в том, есть ли рядом тот, кто поднимет. Одинокому падение грозит бедой не…",
-          "anchor": "dvoe-luchshe",
-          "raw": "Еккл. 4:9–12",
+          "context": "Гал. 5:22–26 и Гал. 6:1–5 . Сопоставь Мф. 4:21 , Еккл. 4:7–12 , Иак. 2:15–17 и 1 Фес. 5:11–15 . Греческий текст с подстрочником в Гал. 6",
+          "anchor": null,
+          "raw": "Еккл. 4:7–12",
           "topics": [
             "Богословие",
             "сердце"
@@ -15372,9 +15836,34 @@
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "чает немощных . Источники и сверка Писание: Евр. 3:12–13; Иак. 5:16; Гал. 6:1–2; Мф. 18:15–17; Еккл. 4:9–12. Лексика (оригинал): παρακαλέω ( паракалео , Евр. 3:13) — «призывать к себе, ободрять, становиться рядом» (корень «Параклет»); σκληρύνω ( склерюно",
-          "anchor": "istochniki",
-          "raw": "Еккл. 4:9–12",
+          "context": "встречают на дороге врага. С каждым новым затруднением я всё лучше понимаю, как мне дорог спутник. У него найдутся руки и для работы, и для того, чтобы помочь товарищу подняться (Еккл. 4:7–12). Мне отчего-то проще представить себя в роли поднимающего. Между тем уже сегодня у меня может оказаться больше общего с тем первым, у которого вечно не кончается ра…",
+          "anchor": "dvoe-luchshe",
+          "raw": "Еккл. 4:7–12",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "ekklesiast:4:9",
+      "bookId": "ekklesiast",
+      "testament": "OT",
+      "key": "4:9",
+      "kind": "verse",
+      "label": "Екклесиаст 4:9",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "ёт к тем, кого его поступок заставил сомневаться в том, достаточно ли им Христа? У кого есть время поднять упавшего «Двоим лучше, нежели одному» (Еккл. 4:9). Обычно мы начинаем читать здесь, с девятого стиха, и сразу видим падающего человека и товарища, который его поднимет. А одинокий человек, описанный на строку выше, пока ещё крепко стоит на ногах. Он…",
+          "anchor": "dvoe-luchshe",
+          "raw": "Еккл. 4:9",
           "topics": [
             "Богословие",
             "сердце"
@@ -23153,6 +23642,57 @@
       ]
     },
     {
+      "id": "matfeya:4:21",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "4:21",
+      "kind": "verse",
+      "label": "Матфея 4:21",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "1–15 . Греческий текст с подстрочником в Гал. 6:1 и Мф. 4:21 . Обличение и утешение. Мф. 18:1–22 , Гал. 2:11–14 , 1 Тим. 5:19–21 ,",
+          "anchor": null,
+          "raw": "Мф. 4:21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Почему рядом с этой главой появилась рыбацкая сеть? У Матфея сыновья Зеведеевы сидят в лодке с отцом и чинят сети (Мф. 4:21). О починке сетей и об исправлении человека в Гал. 6:1 сказано разными формами одного греческого глагола καταρτίζω . Здесь уместно вспомнить, как рыбак берётся за повреждённое место, чтобы сетью м",
+          "anchor": null,
+          "raw": "Мф. 4:21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "ремя ближнего. Гал. 5:22–26 и Гал. 6:1–5 . Сопоставь Мф. 4:21 , Еккл. 4:7–12 , Иак. 2:15–17 и 1 Фес. 5:11–15 . Греческий текст с подстрочником в",
+          "anchor": "istochniki",
+          "raw": "Мф. 4:21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "matfeya:4:23",
       "bookId": "matfeya",
       "testament": "NT",
@@ -28339,21 +28879,8 @@
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "яции и грехе). Первоисточники (тезис; прямые цитаты не приводятся без сверки локатора): реформатская традиция церковной дисциплины и «взаимного назидания» (Мф. 18; Гал. 6) как восстановления, а не кары; предохранители против злоупотребления властью в общине — защита слабого, различение конфликта и насилия, пределы пастырской компетенции. Все библейские ци…",
+          "context": "рекомендации Англиканской церкви о духовном насилии , § 4.2.2, особенно пункт v о применении Мф. 18, и порядок обращения за помощью . Названия служб и контакты в этих документах относятся к Англии. Обложка. Рыбак",
           "anchor": null,
-          "raw": "Мф. 18",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-ne-v-odinochku/",
-          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "ью исцеления. Вторая — превратить обличение в наказание. Если цель — унизить, восторжествовать или «поставить на место», а не приобрести брата, это уже не Мф. 18. Обличение движется к возвращению человека, а не к его позору. Третья — сделать исповедь принудительной. Признание, вырванное давлением, — не исповедь, а насилие. Свет, к которому гонят силой, п",
-          "anchor": "tverdo-ne-dubinkoy",
           "raw": "Мф. 18",
           "topics": [
             "Богословие",
@@ -28389,6 +28916,56 @@
             "Служение"
           ],
           "sourceOwner": "src/components/pastor-series/PastorSeriesCardsSection.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:18:1–10",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "18:1–10",
+      "kind": "verse-range",
+      "label": "Матфея 18:1–10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "ус поставил посреди учеников, выяснявших, кто из них больше? Как строго говорил Он о человеке, который соблазнит одного из малых? И как предостерегал от презрения к одному из них (Мф. 18:1–10)? С человеком, сообщившим об угрозе или насилии, прежде всего надо поговорить о том, в безопасности ли он сейчас, где он сможет остаться и кто может быть рядом. При…",
+          "anchor": "kogda-cerkov-vredit",
+          "raw": "Мф. 18:1–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:18:1–22",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "18:1–22",
+      "kind": "verse-range",
+      "label": "Матфея 18:1–22",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Гал. 6:1 и Мф. 4:21 . Обличение и утешение. Мф. 18:1–22 , Гал. 2:11–14 , 1 Тим. 5:19–21 , 2 Кор. 1:24 и 2 Кор. 2:4",
+          "anchor": null,
+          "raw": "Мф. 18:1–22",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -28443,45 +29020,6 @@
           ],
           "sourceOwner": "src/content/articles/kogda-uhodit-kogda-ostavatsya.mdx",
           "sourceKind": "mdx-source"
-        },
-        {
-          "url": "/articles/serdce-ne-v-odinochku/",
-          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": ". 6:1) — «восстанавливать, чинить» (о починке сетей, вправлении кости); πραΰτης ( праютес ) — «кротость»; κερδαίνω ( кердайно , Мф. 18:15) — «приобрести, выиграть». Значения сверены поиском по стандартным лексиконам (BDAG) и общедоступным комментариям. Прямые цитаты (сверены по нескольким независимым источникам): Dietrich Bonhoeffe",
-          "anchor": "istochniki",
-          "raw": "Мф. 18:15",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-ne-v-odinochku/",
-          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "дывает и в саму процедуру личного обличения. «Если же согрешит против тебя брат твой, пойди и обличи его между тобою и им одним: если послушает тебя, то приобрёл ты брата твоего» (Мф. 18:15). Ключевое слово здесь — «приобрёл» ( κερδαίνω , кердайно , «выиграть, приобрести»): цель обличения названа прямо — не наказать, не восторжествовать, не «поставить на…",
-          "anchor": "priobresti-brata",
-          "raw": "Мф. 18:15",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-ne-v-odinochku/",
-          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "Цель обличения — не наказать, а приобрести брата (Мф. 18:15) и восстановить падшего «в духе кротости», помня о собственной уязвимости (Гал. 6:1).",
-          "anchor": "summary-title-auto",
-          "raw": "Мф. 18:15",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
-          "sourceKind": "astro-source"
         },
         {
           "url": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
@@ -28575,8 +29113,8 @@
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "Христос встречает немощных . Источники и сверка Писание: Евр. 3:12–13; Иак. 5:16; Гал. 6:1–2; Мф. 18:15–17; Еккл. 4:9–12. Лексика (оригинал): παρακαλέω ( паракалео , Евр. 3:13) — «призывать к себе, ободрять, становиться рядом» (корень «Параклет»); σκληρύνω",
-          "anchor": "istochniki",
+          "context": "ды в Антиохии Павел при всех сказал Петру то, что мы, наверное, посоветовали бы ему сказать с глазу на глаз. Очевидный вопрос к Павлу возникает у всякого, кто читал слова Христа в Мф. 18:15–17. Почему нельзя было для начала увести Петра в сторону? Сначала вслушаемся в слова Иисуса. Неподалёку от них в том же разговоре с учениками пастух отправился искать…",
+          "anchor": "priobresti-brata",
           "raw": "Мф. 18:15–17",
           "topics": [
             "Богословие",
@@ -29505,6 +30043,56 @@
       ]
     },
     {
+      "id": "matfeya:26:31–46",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "26:31–46",
+      "kind": "verse-range",
+      "label": "Матфея 26:31–46",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "Иак. 1:19–25 и Евр. 4:14–16 . Пётр в саду и у огня. Мф. 26:31–46, 69–75 , Лк. 22:31–34, 39–46, 54–62 , Ин. 21:9–19 и 1 Пет. 5:6–10 . О Хранителе Израиля и мир",
+          "anchor": "istochniki",
+          "raw": "Мф. 26:31–46",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:26:33–41",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "26:33–41",
+      "kind": "verse-range",
+      "label": "Матфея 26:33–41",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "просили, знаю ли я Этого Человека. А что такого трудного было в просьбе Иисуса? Посидеть с Другом, которому смертельно тяжело. Остаться при Нём и помолиться. Но Пётр уснул (Мф. 26:33–41). Пожалуй, из всех вопросов, которые я мог бы задать ему о той ночи, больше всего мне хочется задать один. Симон, когда ты говорил, что готов умереть с Ним, ты ведь говори…",
+          "anchor": null,
+          "raw": "Мф. 26:33–41",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "matfeya:26:36–39",
       "bookId": "matfeya",
       "testament": "NT",
@@ -29525,6 +30113,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-hrista/SerdceHristaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "matfeya:26:36–41",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "26:36–41",
+      "kind": "verse-range",
+      "label": "Матфея 26:36–41",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "уса дважды, о чём им надлежало позаботиться. Сначала Он открывает им Свою скорбь и просит бодрствовать с Ним. Найдя их спящими, Он говорит об опасности, которая угрожает им самим (Мф. 26:36–41). Кальвин обращает внимание на этот поворот в словах Иисуса. Если беда Учителя не пробудила их, пусть подумают о том, что предстоит им. Какое должно быть сердце у Т…",
+          "anchor": "bditelnost",
+          "raw": "Мф. 26:36–41",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -29555,6 +30168,31 @@
       ]
     },
     {
+      "id": "matfeya:26:40–41",
+      "bookId": "matfeya",
+      "testament": "NT",
+      "key": "26:40–41",
+      "kind": "verse-range",
+      "label": "Матфея 26:40–41",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "шестом наставлении о чтении Писания . Кальвин о двух призывах к бодрствованию в комментарии к Мф. 26:40–41 . Мысли авторов пересказаны. История ссоры и разговоров за семейным столом придумана для этой главы. Обложка. Маслины в Гефсимании, Иерусалим. Гёрд Айхман (Gerd Eichmann), 2 марта 2010 года.",
+          "anchor": null,
+          "raw": "Мф. 26:40–41",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "matfeya:26:41",
       "bookId": "matfeya",
       "testament": "NT",
@@ -29564,45 +30202,6 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
-        {
-          "url": "/articles/kak-hranit-serdce/",
-          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "одрствуйте и молитесь Наконец, хранение сердца — это бодрствование в связке с молитвой. «Бодрствуйте и молитесь, чтобы не впасть в искушение: дух бодр, плоть же немощна» (Мф. 26:41). «Бодрствуйте» — γρηγορεῖτε ( григорейте , от γρηγορέω ) — «не спите, будьте на страже»; и стоит это в форме длящегося повеления: не «однажды проснитесь», а «бодрствуйте пост",
-          "anchor": "bditelnost",
-          "raw": "Мф. 26:41",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-hranit-serdce/",
-          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "ни. Источники и сверка Писание: Прит. 4:23; Пс. 118:9, 11 (=119 евр./англ. нумерации); Втор. 4:9; Мф. 26:41; Пс. 120:4. Лексика (оригинал): נָצַר ( нацар , Прит. 4:23) — «стеречь, охранять» (как страж город/сокровище); מִכָּל־מִשְׁמָר ( миколь-мишмар",
-          "anchor": "istochniki",
-          "raw": "Мф. 26:41",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-hranit-serdce/",
-          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
-          "context": "про запас, сберечь как сокровище»; שָׁמַר ( шамар , Втор. 4:9) — «стеречь, хранить» (связано с памятью); γρηγορέω ( григорео , Мф. 26:41) — «бодрствовать, быть на страже» (длящееся повеление). Значения сверены поиском по стандартным лексиконам (BDB, BDAG) и общедоступным комментариям. Синодальный Пс. 118 соответствует евр./англ. Пс. 119 (сдвиг нумерации",
-          "anchor": "istochniki",
-          "raw": "Мф. 26:41",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
-          "sourceKind": "astro-source"
-        },
         {
           "url": "/articles/serdce-i-iskushenie/",
           "title": "Когда сердце ведёт переговоры с искушением",
@@ -31549,6 +32148,44 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-chto-govorit-bibliya.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "luki:5:15–16",
+      "bookId": "luki",
+      "testament": "NT",
+      "key": "5:15–16",
+      "kind": "verse-range",
+      "label": "Луки 5:15–16",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "лько часов назад ради своего мальчика решил возвращаться в рабство! Есть и другое уединение. Господь Иисус уходил от стекавшихся к Нему людей в пустынные места для молитвы (Лк. 5:15–16). Тот, кто провёл вечер один перед Богом, может выйти утром к братьям с тем самым словом, которого им всю ночь недоставало. И можно весь вечер переходить из шатра в шатёр к…",
+          "anchor": null,
+          "raw": "Лк. 5:15–16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Чис. 13:27–33 , Чис. 14:1–10, 26–32 , Пс. 94 , Лк. 5:15–16 . О небесном призвании, неверии и стойкости см. Евр. 3 , Евр. 4:1–16 , Евр. 7:23–25 и",
+          "anchor": "istochniki",
+          "raw": "Лк. 5:15–16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -34016,6 +34653,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "Евр. 4:14–16 . Пётр в саду и у огня. Мф. 26:31–46, 69–75 , Лк. 22:31–34, 39–46, 54–62 , Ин. 21:9–19 и 1 Пет. 5:6–10 . О Хранителе Израиля и мире Божием см. Пс. 120",
+          "anchor": "istochniki",
+          "raw": "Лк. 22:31–34",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/petr-i-iuda-padenie-ili-otstuplenie/",
           "title": "Пётр и Иуда: падение или отступничество?",
           "context": "щимся и зависеть не от силы собственной решимости, а от Христа, Который способен сохранить Своих. Источники и сверка Основной библейский корпус: Мф. 26–27; Лк. 22:31–34, 54–62; Ин. 6:64, 70–71; 12:4–6; 13; 17:12; 21; Деян. 1; 2 Цар. 11–12; 2 Пар. 33; Иак. 5:19–20; 2 Тим. 2:11–13, 24–26; 1 Ин. 2:19; Иуд. 22–24. Техническая сверка включает консервативную эк…",
@@ -34044,6 +34694,19 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "ться Ему верным, Он велит молиться. Была в ту ночь и другая молитва, о которой Сам Иисус рассказал Симону ещё за столом. «Но Я молился о тебе, чтобы не оскудела вера твоя» (Лк. 22:32). Заметь, какое будущее предвидел для себя каждый из них. Пётр заранее знает, что пойдёт с Господом и в темницу, и на смерть. Господь знает о предстоящем отречении. И знает,…",
+          "anchor": null,
+          "raw": "Лк. 22:32",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        },
         {
           "url": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
           "title": "Отступление от веры: Иуда, Евреям 6 и предупреждения всей Библии",
@@ -34166,6 +34829,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-hrista/SerdceHristaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "luki:22:45–46",
+      "bookId": "luki",
+      "testament": "NT",
+      "key": "22:45–46",
+      "kind": "verse-range",
+      "label": "Луки 22:45–46",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "но быть сердце у Того, Кто в такую минуту встаёт с колен, идёт к спящим друзьям и начинает заботиться об их предстоящем искушении! Лука прибавляет, что они спали от печали (Лк. 22:45–46). Порой у нас есть одно-единственное объяснение чужой духовной беспечности. Человеку, видно, всё равно. Лука знал о той ночи больше нас. Можно очень любить, мучительно пер…",
+          "anchor": "bditelnost",
+          "raw": "Лк. 22:45–46",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -35755,6 +36443,32 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "уже поставили вопрос о слепорождённом так, что в ответе нужно было назвать виновного. Сам он согрешил или его родители? Иисус отказался выбрать одного из предложенных виновников (Ин. 9:1–3). Как страшно оставить больного наедине с мыслью, будто сама продолжительность его болезни доказывает, что в своих признаниях он до сих пор не был честен. Иаков очень м…",
+          "anchor": null,
+          "raw": "Ин. 9:1–3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Евр. 10:19–25, 32–39 . Признание и молитва. Иак. 5:13–20 , Ин. 9:1–3 , Пс. 31:3–5 , 1 Ин. 1:5–10 . Семейные обстоятельства и беседы в современной общине приведены для примера. Бремя ближнег",
+          "anchor": "istochniki",
+          "raw": "Ин. 9:1–3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
           "context": "Источники и сверка Писание: Иов. 1–2; 38–41; 42:7; Иак. 1:2–4, 12–15; 2 Кор. 1:3–4; Рим. 8:28–29; Пс. 12; Ин. 9:1–3; Евр. 4:15–16; Еккл. 7:13. Лексика (оригинал): πειρασμός ( пейрасмос , Иак. 1:2, 12) — и «испытание», и «искушение» (смысл решает контекст); ὑπομονή (",
@@ -37155,6 +37869,44 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-ot-very-iuda-evreyam-6.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "ioanna:21:9–19",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "21:9–19",
+      "kind": "verse-range",
+      "label": "Иоанна 21:9–19",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "Мф. 26:31–46, 69–75 , Лк. 22:31–34, 39–46, 54–62 , Ин. 21:9–19 и 1 Пет. 5:6–10 . О Хранителе Израиля и мире Божием см. Пс. 120 и Флп. 4:6–9 .",
+          "anchor": "istochniki",
+          "raw": "Ин. 21:9–19",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "смогу отдохнуть? Пётр ставит оба совета рядом. И мне хочется вспомнить, как однажды на берегу озера воскресший Господь, накормив Своих учеников, спрашивал Симона, любит ли он Его (Ин. 21:9–19). В ту ночь за столом Пётр мог сказать, что поступит лучше всех. Здесь, у огня, он просит Господа Самого засвидетельствовать, что у него в сердце. «Ты всё знаешь» (с…",
+          "anchor": "vyhod",
+          "raw": "Ин. 21:9–19",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -40837,6 +41589,44 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/svoboda-vo-hriste/SvobodaVoHristeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:6:1–4",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "6:1–4",
+      "kind": "verse-range",
+      "label": "Римлянам 6:1–4",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "Пс. 120 и Флп. 4:6–9 . Крещение и Вечеря. Рим. 6:1–4 , 1 Кор. 10:14–17 и 1 Кор. 11:17–34 . О средствах укрепления веры см. Второе Лондонское баптистское исповедание,",
+          "anchor": null,
+          "raw": "Рим. 6:1–4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "стать немного достойнее пролитой за меня Крови? О крещении Павел напоминал римлянам, когда речь зашла о возможности и впредь жить во грехе. Вспомните, во что вы крестились (Рим. 6:1–4). Крещение осталось у меня за плечами. А сегодня, когда я уже готов сказать, что эта моя слабость со мной до гроба и сделать тут ничего нельзя, апостол напоминает о погребен…",
+          "anchor": null,
+          "raw": "Рим. 6:1–4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -49559,6 +50349,116 @@
       ]
     },
     {
+      "id": "1korinfyanam:10:14–17",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "10:14–17",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 10:14–17",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "Флп. 4:6–9 . Крещение и Вечеря. Рим. 6:1–4 , 1 Кор. 10:14–17 и 1 Кор. 11:17–34 . О средствах укрепления веры см. Второе Лондонское баптистское исповедание, гл. 14, § 1 ,",
+          "anchor": null,
+          "raw": "1 Кор. 10:14–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:10:16–17",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "10:16–17",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 10:16–17",
+      "canonicalText": "Чаша благословения, которую мы благословляем, не есть ли приобщение крови Христовой; хлеб, который преломляем, не есть ли приобщение тела Христова? Так как хлеб — один, то мы многие — одно тело; ибо все причащаемся от одного хлеба.",
+      "canonicalSource": {
+        "translation": "Перевод еп. Кассиана (Безобразова)",
+        "source": "сверено по открытым публикациям перевода через веб-поиск, 2026-07",
+        "sourceUrl": null,
+        "rights": null,
+        "rightsState": "RIGHTS_UNKNOWN",
+        "publicationState": "BLOCKED",
+        "holds": [],
+        "completeness": "full",
+        "file": "data/bible/kassian/1korinfyanam.json"
+      },
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "е Первого послания к Коринфянам Павел называет чашу и хлеб приобщением Крови и Тела Христова. Затем говорит об одном хлебе, от которого причащаемся все мы, составляющие одно тело (1 Кор. 10:16–17). В нашей баптистской традиции мы исповедуем, что за Вечерей верующий действительно питается верой Самим распятым Христом и получает блага Его смерти (Лондонское…",
+          "anchor": null,
+          "raw": "1 Кор. 10:16–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:11:17–22",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "11:17–22",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 11:17–22",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "ест своё, другой остаётся голоден. Дело доходит до того, что кто-то упивается. Людей, которым нечего принести, здесь унижают. Павел не может похвалить коринфян за такое собрание (1 Кор. 11:17–22). Потом, именно этим людям, он передаёт принятое от Господа. Ночью, когда Иисуса предали, Он взял хлеб, возблагодарил и преломил его. Сколько раз мы слышали корот…",
+          "anchor": "tverdo-ne-dubinkoy",
+          "raw": "1 Кор. 11:17–22",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:11:17–34",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "11:17–34",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 11:17–34",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "Крещение и Вечеря. Рим. 6:1–4 , 1 Кор. 10:14–17 и 1 Кор. 11:17–34 . О средствах укрепления веры см. Второе Лондонское баптистское исповедание, гл. 14, § 1 , гл",
+          "anchor": null,
+          "raw": "1 Кор. 11:17–34",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1korinfyanam:12:13",
       "bookId": "1korinfyanam",
       "testament": "NT",
@@ -50607,6 +51507,32 @@
           "sourceKind": "mdx-source"
         },
         {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Мф. 18:1–22 , Гал. 2:11–14 , 1 Тим. 5:19–21 , 2 Кор. 1:24 и 2 Кор. 2:4–11 . Джон Оуэн и Жан Кальвин. О ежедневной готовности увещевать см. толкование Оуэна на Евр. 3",
+          "anchor": null,
+          "raw": "2 Кор. 1:24",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "овенности! Мне дорого, как Павел объяснил коринфянам, кем он хочет быть для них. Он хочет вместе с ними трудиться ради их радости. Господствовать над их верой он отказался (2 Кор. 1:24). Вслед за нашими баптистскими предшественниками я исповедую, что один Бог есть Господь совести (Лондонское исповедание, гл. 21, § 2). Тот, кто напомнил мне слово Господа,…",
+          "anchor": null,
+          "raw": "2 Кор. 1:24",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/",
           "title": "Верные и неизвестные: здоровое пастырство",
           "context": "рактическую рекомендацию в прямую заповедь текста. Писание: 1 Тим. 3:1–7; Тит. 1:5–9; Деян. 20:17–38; 1 Пет. 5:1–5; Евр. 13:7, 17; 1 Фес. 5:12–13; 1 Тим. 5:17–20; Мф. 20:25–28; 2 Кор. 1:24; Гал. 2:11–14; Ин. 10; Ин. 21:15–17. London Baptist Confession of Faith (1689): гл. 21 §2 — Chapter 21 — Christian Liberty and Liberty of Conscience ; гл. 26 §§7–9,",
@@ -50679,6 +51605,31 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-chto-delat-tserkvi.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "2korinfyanam:2:4–11",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "2:4–11",
+      "kind": "verse-range",
+      "label": "2 Коринфянам 2:4–11",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Гал. 2:11–14 , 1 Тим. 5:19–21 , 2 Кор. 1:24 и 2 Кор. 2:4–11 . Джон Оуэн и Жан Кальвин. О ежедневной готовности увещевать см. толкование Оуэна на Евр. 3:13 , пояснение к словам «каждый день». О том, почему",
+          "anchor": null,
+          "raw": "2 Кор. 2:4–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -50777,6 +51728,31 @@
           ],
           "sourceOwner": "src/content/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "2korinfyanam:2:5–8",
+      "bookId": "2korinfyanam",
+      "testament": "NT",
+      "key": "2:5–8",
+      "kind": "verse-range",
+      "label": "2 Коринфянам 2:5–8",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Апостол не называет здесь человека по имени. Нам не обязательно решать, с каким из известных коринфских дел связано это место, чтобы расслышать удивительное слово Павла. Довольно (2 Кор. 2:5–8). Для церкви это тоже испытание послушания. Оказывается, собравшись вместе, мы способны погубить человека и своей снисходительностью к злу, и отказом вовремя утешит…",
+          "anchor": "kak-otlichit",
+          "raw": "2 Кор. 2:5–8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -52316,6 +53292,32 @@
           "sourceKind": "mdx-source"
         },
         {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "ельзя обращаться с ним как с делом, касающимся только двух братьев. Не всякое различие такого рода нам легко провести. В Антиохии, однако, достаточно посмотреть на обеденный стол (Гал. 2:11–14). Пока в город не пришли определённые люди, Пётр ел с христианами из язычников. Потом, из опасения перед обрезанными, начал сторониться их. Другие последовали его п…",
+          "anchor": null,
+          "raw": "Гал. 2:11–14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Мф. 4:21 . Обличение и утешение. Мф. 18:1–22 , Гал. 2:11–14 , 1 Тим. 5:19–21 , 2 Кор. 1:24 и 2 Кор. 2:4–11 . Джон Оуэн и Жан Кальвин.",
+          "anchor": null,
+          "raw": "Гал. 2:11–14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
           "title": "Тексты Писания, которыми манипулируют",
           "context": "елость члена состоит в том, чтобы признать его правоту и не задавать вопросов». Писание этого не говорит. Пётр мог быть публично неправ и получить публичное противостояние Павла (Гал. 2:11–14). 1 Тим. 5:19 защищает пресвитера от лёгкого обвинения, а 5:20 знает реальность установленного греха пресвитера. Старейшины обязаны дать отчёт Богу (Евр. 13:17). Но…",
@@ -53220,6 +54222,56 @@
       ]
     },
     {
+      "id": "galatam:5:22–23",
+      "bookId": "galatam",
+      "testament": "NT",
+      "key": "5:22–23",
+      "kind": "verse-range",
+      "label": "Галатам 5:22–23",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": ", которому я завидовал, оступился. «Вы, духовные», — обращается Павел к тем, кто возьмётся его исправить (Гал. 6:1). Мгновение назад он назвал в числе плодов Духа кротость (Гал. 5:22–23). Можно ли точнее узнать, что я имею в виду, когда называю себя духовным, чем посмотреть, как я обойдусь с человеком, чьё падение на минуту доставило мне облегчение? Одна…",
+          "anchor": "vosstanovlenie",
+          "raw": "Гал. 5:22–23",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "galatam:5:22–26",
+      "bookId": "galatam",
+      "testament": "NT",
+      "key": "5:22–26",
+      "kind": "verse-range",
+      "label": "Галатам 5:22–26",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "1 Ин. 1:5–10 . Семейные обстоятельства и беседы в современной общине приведены для примера. Бремя ближнего. Гал. 5:22–26 и Гал. 6:1–5 . Сопоставь Мф. 4:21 , Еккл. 4:7–12 , Иак. 2:",
+          "anchor": "istochniki",
+          "raw": "Гал. 5:22–26",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "galatam:6",
       "bookId": "galatam",
       "testament": "NT",
@@ -53296,19 +54348,6 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-chto-govorit-bibliya.mdx",
           "sourceKind": "mdx-source"
-        },
-        {
-          "url": "/articles/serdce-ne-v-odinochku/",
-          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "рехе). Первоисточники (тезис; прямые цитаты не приводятся без сверки локатора): реформатская традиция церковной дисциплины и «взаимного назидания» (Мф. 18; Гал. 6) как восстановления, а не кары; предохранители против злоупотребления властью в общине — защита слабого, различение конфликта и насилия, пределы пастырской компетенции. Все библейские цитаты — п…",
-          "anchor": null,
-          "raw": "Гал. 6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
-          "sourceKind": "astro-source"
         }
       ]
     },
@@ -53513,7 +54552,7 @@
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "Цель обличения — не наказать, а приобрести брата (Мф. 18:15) и восстановить падшего «в духе кротости», помня о собственной уязвимости (Гал. 6:1). Но община, призванная исцелять, может и ранить: там, где правда становится",
+          "context": "Иак. 2:15–17 и 1 Фес. 5:11–15 . Греческий текст с подстрочником в Гал. 6:1 и Мф. 4:21 . Обличение и утешение. Мф. 18:1–22 , Г",
           "anchor": null,
           "raw": "Гал. 6:1",
           "topics": [
@@ -53526,8 +54565,21 @@
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "эксомологео , Иак. 5:16) — «открыто исповедовать, называть вслух»; ἰάομαι ( иаомай ) — «исцелять»; καταρτίζω ( катартизо , Гал. 6:1) — «восстанавливать, чинить» (о починке сетей, вправлении кости); πραΰτης ( праютес ) — «кротость»; κερδαίνω ( кердайно , Мф. 18:15) — «приобрести, выиграть». Значения",
-          "anchor": "istochniki",
+          "context": "с этой главой появилась рыбацкая сеть? У Матфея сыновья Зеведеевы сидят в лодке с отцом и чинят сети (Мф. 4:21). О починке сетей и об исправлении человека в Гал. 6:1 сказано разными формами одного греческого глагола καταρτίζω . Здесь уместно вспомнить, как рыбак берётся за повреждённое место, чтобы сетью можно было снова пользоваться. Дальше сравнение луч…",
+          "anchor": null,
+          "raw": "Гал. 6:1",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "от и случай, в котором моё тщеславие может утолить свой голод. Брат, которому я завидовал, оступился. «Вы, духовные», — обращается Павел к тем, кто возьмётся его исправить (Гал. 6:1). Мгновение назад он назвал в числе плодов Духа кротость (Гал. 5:22–23). Можно ли точнее узнать, что я имею в виду, когда называю себя духовным, чем посмотреть, как я обойдусь…",
+          "anchor": "vosstanovlenie",
           "raw": "Гал. 6:1",
           "topics": [
             "Богословие",
@@ -53671,13 +54723,25 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-chto-delat-tserkvi.mdx",
           "sourceKind": "mdx-source"
-        },
+        }
+      ]
+    },
+    {
+      "id": "galatam:6:1–5",
+      "bookId": "galatam",
+      "testament": "NT",
+      "key": "6:1–5",
+      "kind": "verse-range",
+      "label": "Галатам 6:1–5",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "как Христос встречает немощных . Источники и сверка Писание: Евр. 3:12–13; Иак. 5:16; Гал. 6:1–2; Мф. 18:15–17; Еккл. 4:9–12. Лексика (оригинал): παρακαλέω ( паракалео , Евр. 3:13) — «призывать к себе, ободрять, становиться рядом» (корень «Параклет»);",
-          "anchor": "istochniki",
-          "raw": "Гал. 6:1–2",
+          "context": "ждый день». О том, почему сравнение себя с ближним бесполезно перед Богом, см. комментарий Кальвина к Гал. 6:1–5 , особенно к стиху 5. Бенджамин Кич. «Слава истинной церкви и её дисциплина» , раздел",
+          "anchor": null,
+          "raw": "Гал. 6:1–5",
           "topics": [
             "Богословие",
             "сердце"
@@ -53688,9 +54752,9 @@
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "тон. «Если и впадёт человек в какое согрешение, вы, духовные, исправляйте такового в духе кротости, наблюдая каждый за собою, чтобы не быть искушённым. Носите бремена друг друга» (Гал. 6:1–2). Слово «исправляйте» — καταρτίζω ( катартизо ) — то самое, которым описывают починку порванных сетей и вправление вывихнутой кости: не «сломать» согрешившего, а восс…",
-          "anchor": "vosstanovlenie",
-          "raw": "Гал. 6:1–2",
+          "context": "ды в современной общине приведены для примера. Бремя ближнего. Гал. 5:22–26 и Гал. 6:1–5 . Сопоставь Мф. 4:21 , Еккл. 4:7–12 , Иак. 2:15–17 и 1 Фес",
+          "anchor": "istochniki",
+          "raw": "Гал. 6:1–5",
           "topics": [
             "Богословие",
             "сердце"
@@ -56484,6 +57548,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "вел пишет о хранении сердец. На этот раз хранить будет мир Божий. А что поручено мне? Назвать перед Богом в молитве то, что меня тревожит, и с благодарностью просить Его о помощи (Флп. 4:6–7). Возможно, среди прочего мне придётся признаться, что я хотел бы сам выдать себе свидетельство о чистоте собственных побуждений. Слова о мире Божием кончаются указан…",
+          "anchor": "kak-otlichit",
+          "raw": "Флп. 4:6–7",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/nagornaya/chast-3/",
           "title": "Нагорная проповедь: кому она адресована — Церкви или Израилю?",
           "context": "иями») Мф 6:25–34 — не тревожьтесь, ищите Царства Флп 4:6–7 (Павел: «ни о чём не тревожьтесь») Мф 5:44–45 — любите врагов Рим 12:14 (Павел: «благо",
@@ -56495,6 +57572,31 @@
             "Нагорная проповедь"
           ],
           "sourceOwner": "src/components/nagornaya/chast-3/NagornayaChast3MainShell.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "filippiytsam:4:6–9",
+      "bookId": "filippiytsam",
+      "testament": "NT",
+      "key": "4:6–9",
+      "kind": "verse-range",
+      "label": "Филиппийцам 4:6–9",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "1 Пет. 5:6–10 . О Хранителе Израиля и мире Божием см. Пс. 120 и Флп. 4:6–9 . Крещение и Вечеря. Рим. 6:1–4 , 1 Кор. 10:14–17 и 1 Кор. 11:17–34 .",
+          "anchor": null,
+          "raw": "Флп. 4:6–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -58091,6 +59193,31 @@
       ]
     },
     {
+      "id": "1fessalonikiytsam:5:11–15",
+      "bookId": "1fessalonikiytsam",
+      "testament": "NT",
+      "key": "5:11–15",
+      "kind": "verse-range",
+      "label": "1 Фессалоникийцам 5:11–15",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Мф. 4:21 , Еккл. 4:7–12 , Иак. 2:15–17 и 1 Фес. 5:11–15 . Греческий текст с подстрочником в Гал. 6:1 и Мф. 4:21 . Обличение и уте",
+          "anchor": null,
+          "raw": "1 Фес. 5:11–15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1fessalonikiytsam:5:12–13",
       "bookId": "1fessalonikiytsam",
       "testament": "NT",
@@ -58195,6 +59322,31 @@
           ],
           "sourceOwner": "src/content/articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "1fessalonikiytsam:5:14",
+      "bookId": "1fessalonikiytsam",
+      "testament": "NT",
+      "key": "5:14",
+      "kind": "verse",
+      "label": "1 Фессалоникийцам 5:14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": ", пожалуй, придётся опоздать на совещание. В Фессалонике нужно было одних вразумлять, других утешать, третьих поддерживать. И решительно ко всем Павел велел быть долготерпеливыми (1 Фес. 5:14). Как бы мне выбрать из этих трёх дел нужное, пока я не узнал, с чем человек пришёл? Иной раз выяснится, что он хотел попросить денег на еду. Иаков и этот разговор п…",
+          "anchor": null,
+          "raw": "1 Фес. 5:14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -60346,6 +61498,32 @@
           ],
           "sourceOwner": "src/content/articles/kogda-uhodit-kogda-ostavatsya.mdx",
           "sourceKind": "mdx-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "есёт тот, кто пришёл за защитой. Павел ограждает пресвитера от голословного обвинения, тут же говорит об обличении согрешающих и заклинает Тимофея поступать беспристрастно (1 Тим. 5:19–21). Как странно было бы прочесть только первый из этих стихов и решить, что теперь нам позволено покровительствовать человеку, которому мы стольким обязаны. Если обвинение…",
+          "anchor": null,
+          "raw": "1 Тим. 5:19–21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Обличение и утешение. Мф. 18:1–22 , Гал. 2:11–14 , 1 Тим. 5:19–21 , 2 Кор. 1:24 и 2 Кор. 2:4–11 . Джон Оуэн и Жан Кальвин. О ежедневной готовности увещевать см.",
+          "anchor": null,
+          "raw": "1 Тим. 5:19–21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
         },
         {
           "url": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
@@ -63079,6 +64257,19 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-chto-govorit-bibliya.mdx",
           "sourceKind": "mdx-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Пс. 94 , Лк. 5:15–16 . О небесном призвании, неверии и стойкости см. Евр. 3 , Евр. 4:1–16 , Евр. 7:23–25 и Евр. 10:19–25, 32–39 . Признание и молитва.",
+          "anchor": "istochniki",
+          "raw": "Евр. 3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -63115,6 +64306,56 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-ot-very-iuda-evreyam-6.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "evreyam:3:1–2",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "3:1–2",
+      "kind": "verse-range",
+      "label": "Евреям 3:1–2",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "нами предстаёт великий Первосвященник. Он Сам был искушён, остался без греха и может сострадать нам в нашей немощи. Поэтому нам велено смело идти за милостью к престолу благодати (Евр. 3:1–2 и 4:12–16). Там, где мой брат уже ничем не может мне помочь, Христос продолжает ходатайствовать за приходящих через Него к Богу (Евр. 7:25). А пока я сам могу дойти д…",
+          "anchor": "vyhod",
+          "raw": "Евр. 3:1–2",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "evreyam:3:7",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "3:7",
+      "kind": "verse",
+      "label": "Евреям 3:7",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "о Его присутствии и быть в той же опасности, что и в безводном месте. Послание к Евреям ещё раз даёт услышать псалом. Прислушайся, как он введён. «Как говорит Дух Святой» (Евр. 3:7). Когда говорит? В четвёртой главе автор специально вернётся к тому, что между поколением пустыни и днём, когда Бог сказал через Давида «ныне», прошло много времени (Евр. 4:7).…",
+          "anchor": "ezhednevnoe-slovo",
+          "raw": "Евр. 3:7",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -63397,32 +64638,6 @@
           "sourceKind": "mdx-source"
         },
         {
-          "url": "/articles/serdce-ne-v-odinochku/",
-          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "бы не было в ком из вас сердца лукавого и неверного... Но наставляйте друг друга каждый день, доколе можно говорить „ныне“, чтобы кто из вас не ожесточился, обольстившись грехом» (Евр. 3:12–13). Глагол «наставляйте» — παρακαλέω ( паракалео ) — буквально «призывать к себе, становиться рядом» (тот же корень, что и «Утешитель»): не холодное чтение нотаций, а…",
-          "anchor": "ezhednevnoe-slovo",
-          "raw": "Евр. 3:12–13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-ne-v-odinochku/",
-          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "как Христос встречает немощных . Источники и сверка Писание: Евр. 3:12–13; Иак. 5:16; Гал. 6:1–2; Мф. 18:15–17; Еккл. 4:9–12. Лексика (оригинал): παρακαλέω ( паракалео , Евр. 3:13) — «призывать к себе, ободрять, становиться рядом» (корень «Пар",
-          "anchor": "istochniki",
-          "raw": "Евр. 3:12–13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/articles/serdce-spravochnik/",
           "title": "Сердце: библейский справочник",
           "context": "0–24; Мф. 22:37–40. Падшее сердце — обман, ожесточение, нечистота: Быт. 6:5; 8:21; Исх. 7–14; Втор. 29:4; Иер. 17:9; Мк. 7:21–23; Рим. 1:21; Еф. 4:17–19; Евр. 3:12–13. Бог обещает новое сердце: Втор. 30:6; Иер. 24:7; 31:31–34; Иез. 11:19–20; 36:25–27; Деян. 16:14; Рим. 5:5; Гал. 4:6; Еф. 3:17. Просвещение сердца (очи сердца): Деян.",
@@ -63462,6 +64677,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/sovest/SovestBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "evreyam:3:12–14",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "3:12–14",
+      "kind": "verse-range",
+      "label": "Евреям 3:12–14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "ло в жизни другого. Смотреть, чтобы никто из нас в своём неверии не отступил от живого Бога. Ежедневно увещевать друг друга, пока грех обманом не довёл кого-нибудь до ожесточения (Евр. 3:12–14). Отсюда и тяжесть четырнадцатого стиха. Там говорится о нашей причастности Христу и о том, что начатое должно быть твёрдо сохранено до конца. Мне бы очень хотелось…",
+          "anchor": null,
+          "raw": "Евр. 3:12–14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -63517,7 +64757,7 @@
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "Автор-редактор: Фёдор Милованов 12 июля 2026 ⏱ 27 мин Богословие Евр 3:13 Иногда в разговоре с другом мы вдруг слышим собственные слова как будто со стороны. «Ты сказал, что простил его. Почему же каждый раз, когда кто-нибудь говорит о нём хорошо, ты напоминаешь нам",
+          "context": "Автор-редактор: Фёдор Милованов 12 июля 2026 ⏱ 20 мин Богословие Евр 3:13 В стане плакали всю ночь. Зачем Господь привёл их сюда, спрашивали люди, если мужчины погибнут от меча, а жёны и дети достанутся врагам? Кто-то предложил выход. Пора выбрать начальника и возвра",
           "anchor": null,
           "raw": "Евр 3:13",
           "topics": [
@@ -63530,8 +64770,8 @@
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "Писание: Евр. 3:12–13; Иак. 5:16; Гал. 6:1–2; Мф. 18:15–17; Еккл. 4:9–12. Лексика (оригинал): παρακαλέω ( паракалео , Евр. 3:13) — «призывать к себе, ободрять, становиться рядом» (корень «Параклет»); σκληρύνω ( склерюно , Евр. 3:13) — «ожесточать»; ἀπάτη ( апате ) — «обольщение, обман»;",
-          "anchor": "istochniki",
+          "context": "2 Кор. 2:4–11 . Джон Оуэн и Жан Кальвин. О ежедневной готовности увещевать см. толкование Оуэна на Евр. 3:13 , пояснение к словам «каждый день». О том, почему сравнение себя с ближним бесполезно перед Богом, см. комментарий Кальвина к Гал. 6:1–5",
+          "anchor": null,
           "raw": "Евр. 3:13",
           "topics": [
             "Богословие",
@@ -63543,8 +64783,8 @@
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "παρακαλέω ( паракалео , Евр. 3:13) — «призывать к себе, ободрять, становиться рядом» (корень «Параклет»); σκληρύνω ( склерюно , Евр. 3:13) — «ожесточать»; ἀπάτη ( апате ) — «обольщение, обман»; ἐξομολογέω ( эксомологео , Иак. 5:16) — «открыто исповедовать, называть вслух»; ἰάομαι (",
-          "anchor": "istochniki",
+          "context": "ия очень почтенное имя. Обязывает ли «каждый день» ежедневно отчитываться перед кем-то? Джон Оуэн в толковании Евр. 3:13 различает постоянную готовность увещевать и действительное участие при каждом подходящем случае. Случай этот, добавляет он, ещё нужно заметить и охотно им воспользоваться. У нас получается удивительная перестановка. Я т",
+          "anchor": null,
           "raw": "Евр. 3:13",
           "topics": [
             "Богословие",
@@ -63556,22 +64796,9 @@
         {
           "url": "/articles/serdce-ne-v-odinochku/",
           "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "ёдор Милованов 27 Богословие Евр 3:13 Серия «Тайны человеческого сердца» · Глава IV · Жизнь Духом",
+          "context": "ёдор Милованов 20 Богословие Евр 3:13",
           "anchor": "main-content",
           "raw": "Евр 3:13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-ne-v-odinochku/",
-          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "Поэтому Бог назначил обольщение греха лечить ежедневным словом друг друга: «наставляйте друг друга каждый день... чтобы кто не ожесточился, обольстившись грехом» (Евр. 3:13). Исповедь — не добровольная казнь, а выход из внутреннего суда на свет: грех",
-          "anchor": "summary-title-auto",
-          "raw": "Евр. 3:13",
           "topics": [
             "Богословие",
             "сердце"
@@ -63651,6 +64878,56 @@
             "Чау"
           ],
           "sourceOwner": "src/components/article-pilots/hermenevtika/HermenevtikaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "evreyam:4:1–16",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "4:1–16",
+      "kind": "verse-range",
+      "label": "Евреям 4:1–16",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Лк. 5:15–16 . О небесном призвании, неверии и стойкости см. Евр. 3 , Евр. 4:1–16 , Евр. 7:23–25 и Евр. 10:19–25, 32–39 . Признание и молитва. Иак. 5:13–20",
+          "anchor": "istochniki",
+          "raw": "Евр. 4:1–16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "evreyam:4:7",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "4:7",
+      "kind": "verse",
+      "label": "Евреям 4:7",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "ой» (Евр. 3:7). Когда говорит? В четвёртой главе автор специально вернётся к тому, что между поколением пустыни и днём, когда Бог сказал через Давида «ныне», прошло много времени (Евр. 4:7). Теперь и перед слушателями послания открыт день, в который можно услышать голос Божий и в который так страшно ожесточить сердце. Не будем смешивать два события. В Мер…",
+          "anchor": "ezhednevnoe-slovo",
+          "raw": "Евр. 4:7",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -63773,6 +65050,31 @@
             "Нагорная проповедь"
           ],
           "sourceOwner": "src/components/nagornaya/chast-4/NagornayaChast4MainShell.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "evreyam:4:14–16",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "4:14–16",
+      "kind": "verse-range",
+      "label": "Евреям 4:14–16",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "Втор. 8:7–18 , Пс. 118:9–16 , Иак. 1:19–25 и Евр. 4:14–16 . Пётр в саду и у огня. Мф. 26:31–46, 69–75 , Лк. 22:31–34, 39–46, 54–62 ,",
+          "anchor": "istochniki",
+          "raw": "Евр. 4:14–16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -64585,6 +65887,31 @@
       ]
     },
     {
+      "id": "evreyam:7:23–25",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "7:23–25",
+      "kind": "verse-range",
+      "label": "Евреям 7:23–25",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "сном призвании, неверии и стойкости см. Евр. 3 , Евр. 4:1–16 , Евр. 7:23–25 и Евр. 10:19–25, 32–39 . Признание и молитва. Иак. 5:13–20 , Ин. 9:1–3",
+          "anchor": "istochniki",
+          "raw": "Евр. 7:23–25",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "evreyam:7:25",
       "bookId": "evreyam",
       "testament": "NT",
@@ -64605,6 +65932,19 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-hrista/SerdceHristaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "а милостью к престолу благодати (Евр. 3:1–2 и 4:12–16). Там, где мой брат уже ничем не может мне помочь, Христос продолжает ходатайствовать за приходящих через Него к Богу (Евр. 7:25). А пока я сам могу дойти до двери брата, мне есть что ему рассказать об этом Христе. В десятой главе именно пролитая Кровь Иисуса открывает нам вход к Богу. Из этого и вырас…",
+          "anchor": "vyhod",
+          "raw": "Евр. 7:25",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
           "sourceKind": "astro-source"
         },
         {
@@ -65198,6 +66538,44 @@
       ]
     },
     {
+      "id": "evreyam:10:19–25",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "10:19–25",
+      "kind": "verse-range",
+      "label": "Евреям 10:19–25",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Евр. 3 , Евр. 4:1–16 , Евр. 7:23–25 и Евр. 10:19–25, 32–39 . Признание и молитва. Иак. 5:13–20 , Ин. 9:1–3 , Пс. 31:3–5 ,",
+          "anchor": "istochniki",
+          "raw": "Евр. 10:19–25",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": ", мне есть что ему рассказать об этом Христе. В десятой главе именно пролитая Кровь Иисуса открывает нам вход к Богу. Из этого и вырастает просьба быть внимательными друг к другу (Евр. 10:19–25). При этих словах я вспоминаю человека, который сейчас охотно пошёл бы в собрание, если бы мог встать с постели. Как несправедливо было бы назвать его одиночество…",
+          "anchor": "vyhod",
+          "raw": "Евр. 10:19–25",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "evreyam:10:22",
       "bookId": "evreyam",
       "testament": "NT",
@@ -65296,6 +66674,56 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/sovest/SovestBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "evreyam:10:23",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "10:23",
+      "kind": "verse",
+      "label": "Евреям 10:23",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "ти не даёт моему другу права успокоить меня. А как же верность Бога, Который хранит Своих? В том же послании призыв держаться надежды основан именно на верности Обещавшего (Евр. 10:23). Подумай, как мог бы Господь ответить на мою просьбу сохранить меня, если бы я уже начал отступать. Разве не мог бы Он послать ко мне одного из тех, кому велел заботиться о…",
+          "anchor": null,
+          "raw": "Евр. 10:23",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "evreyam:10:23–25",
+      "bookId": "evreyam",
+      "testament": "NT",
+      "key": "10:23–25",
+      "kind": "verse-range",
+      "label": "Евреям 10:23–25",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "лал, когда заметил опасность для брата. В десятой главе рядом с призывом дорожить собранием стоит призыв быть внимательными друг к другу и побуждать к любви и добрым делам (Евр. 10:23–25). Можно исправно отмечать, кто пропускает собрания, и совсем не знать, что за беда у человека, который каждое воскресенье садится рядом со мной. Кто у постели больного по…",
+          "anchor": null,
+          "raw": "Евр. 10:23–25",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -66904,6 +68332,56 @@
       ]
     },
     {
+      "id": "iakova:1:19–22",
+      "bookId": "iakova",
+      "testament": "NT",
+      "key": "1:19–22",
+      "kind": "verse-range",
+      "label": "Иакова 1:19–22",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "наставлении о том, как принять насаждаемое слово, он успевает сказать и о скором на гнев человеке, и о злобе, которую придётся отложить, и о кротости, с которой надлежит слушать (Иак. 1:19–22). Я же принёс свою злобу на проповедь, и она с большим удовольствием прослушала её до конца. А если я всё утро пытался сосредоточиться и так и не смог?",
+          "anchor": null,
+          "raw": "Иак. 1:19–22",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iakova:1:19–25",
+      "bookId": "iakova",
+      "testament": "NT",
+      "key": "1:19–25",
+      "kind": "verse-range",
+      "label": "Иакова 1:19–25",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "Втор. 6:4–9, 20–25 , Втор. 8:7–18 , Пс. 118:9–16 , Иак. 1:19–25 и Евр. 4:14–16 . Пётр в саду и у огня. Мф. 26:31–46, 69–75 , Лк. 22:31–3",
+          "anchor": "istochniki",
+          "raw": "Иак. 1:19–25",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "iakova:1:22–25",
       "bookId": "iakova",
       "testament": "NT",
@@ -67092,6 +68570,44 @@
             "Чау"
           ],
           "sourceOwner": "src/components/article-pilots/hermenevtika/HermenevtikaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iakova:2:15–17",
+      "bookId": "iakova",
+      "testament": "NT",
+      "key": "2:15–17",
+      "kind": "verse-range",
+      "label": "Иакова 2:15–17",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Гал. 6:1–5 . Сопоставь Мф. 4:21 , Еккл. 4:7–12 , Иак. 2:15–17 и 1 Фес. 5:11–15 . Греческий текст с подстрочником в Гал. 6:1 и",
+          "anchor": null,
+          "raw": "Иак. 2:15–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "ков и этот разговор предвидел. Он даже записал с удивительной точностью, как благочестиво можно пожелать голодному человеку наесться досыта и отпустить его домой с пустыми руками (Иак. 2:15–17). Когда человеку опасно идти наедине У дверей может стоять женщина, которой дома угрожают. Она долго не решалась заговорить, а когда наконец рассказала, ей объяснил…",
+          "anchor": null,
+          "raw": "Иак. 2:15–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -67784,6 +69300,56 @@
       ]
     },
     {
+      "id": "iakova:5:13–18",
+      "bookId": "iakova",
+      "testament": "NT",
+      "key": "5:13–18",
+      "kind": "verse-range",
+      "label": "Иакова 5:13–18",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "аконец до одного поступка, который совершил он сам. Особенно дорого мне, что у Иакова слова о признании друг перед другом стоят в конце письма там, где в доме кто-то болен (Иак. 5:13–18). Я представляю, как к этому дому идут пресвитеры церкви. Для чего их позвали? Чтобы они помолились о больном, помазав его елеем во имя Господне. Прочти внимательно, как в…",
+          "anchor": "ispoved",
+          "raw": "Иак. 5:13–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "iakova:5:13–20",
+      "bookId": "iakova",
+      "testament": "NT",
+      "key": "5:13–20",
+      "kind": "verse-range",
+      "label": "Иакова 5:13–20",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Евр. 7:23–25 и Евр. 10:19–25, 32–39 . Признание и молитва. Иак. 5:13–20 , Ин. 9:1–3 , Пс. 31:3–5 , 1 Ин. 1:5–10 . Семейные обстоятельства и беседы в современной общине",
+          "anchor": "istochniki",
+          "raw": "Иак. 5:13–20",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "iakova:5:14–16",
       "bookId": "iakova",
       "testament": "NT",
@@ -67817,45 +69383,6 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
-        {
-          "url": "/articles/serdce-ne-v-odinochku/",
-          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "выход из внутреннего суда Отсюда — исповедь, которую так легко понять превратно. «Признавайтесь друг пред другом в проступках и молитесь друг за друга, чтобы исцелиться» (Иак. 5:16). «Признавайтесь» — ἐξομολογέω ( эксомологео ) — «открыто исповедовать, называть вслух»: не смутное самобичевание наедине, а вынесение конкретного греха на свет перед другим че…",
-          "anchor": "ispoved",
-          "raw": "Иак. 5:16",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-ne-v-odinochku/",
-          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "как Христос встречает немощных . Источники и сверка Писание: Евр. 3:12–13; Иак. 5:16; Гал. 6:1–2; Мф. 18:15–17; Еккл. 4:9–12. Лексика (оригинал): παρακαλέω ( паракалео , Евр. 3:13) — «призывать к себе, ободрять, становиться рядом» (корень «Параклет»);",
-          "anchor": "istochniki",
-          "raw": "Иак. 5:16",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/serdce-ne-v-odinochku/",
-          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
-          "context": "σκληρύνω ( склерюно , Евр. 3:13) — «ожесточать»; ἀπάτη ( апате ) — «обольщение, обман»; ἐξομολογέω ( эксомологео , Иак. 5:16) — «открыто исповедовать, называть вслух»; ἰάομαι ( иаомай ) — «исцелять»; καταρτίζω ( катартизо , Гал. 6:1) — «восстанавливать, чинить» (о починке сетей, вправлении к",
-          "anchor": "istochniki",
-          "raw": "Иак. 5:16",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
-          "sourceKind": "astro-source"
-        },
         {
           "url": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
           "title": "Тексты Писания, которыми манипулируют",
@@ -69624,6 +71151,56 @@
       ]
     },
     {
+      "id": "1petra:5:6–10",
+      "bookId": "1petra",
+      "testament": "NT",
+      "key": "5:6–10",
+      "kind": "verse-range",
+      "label": "1 Петра 5:6–10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "1–46, 69–75 , Лк. 22:31–34, 39–46, 54–62 , Ин. 21:9–19 и 1 Пет. 5:6–10 . О Хранителе Израиля и мире Божием см. Пс. 120 и Флп. 4:6–9 . Крещение и Вечеря.",
+          "anchor": null,
+          "raw": "1 Пет. 5:6–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1petra:5:8–9",
+      "bookId": "1petra",
+      "testament": "NT",
+      "key": "5:8–9",
+      "kind": "verse-range",
+      "label": "1 Петра 5:8–9",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-hranit-serdce/",
+          "title": "Как хранить сердце: Притчи 4:23 и средства благодати",
+          "context": "Теперь уже Пётр пишет братьям о бдительности. Перед глазами у него противник, который ходит, как рыкающий лев. Пётр зовёт христиан бодрствовать и противостоять ему твёрдой верой (1 Пет. 5:8–9). Что было строкой выше? «Все заботы ваши возложите на Него, ибо Он печётся о вас» (ст. 7). Нам бывает трудно решить, что из двух выбрать. Если вверю всё Богу, как б…",
+          "anchor": "vyhod",
+          "raw": "1 Пет. 5:8–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "2petra:1:3",
       "bookId": "2petra",
       "testament": "NT",
@@ -70509,6 +72086,31 @@
       ]
     },
     {
+      "id": "1ioanna:1:5–10",
+      "bookId": "1ioanna",
+      "testament": "NT",
+      "key": "1:5–10",
+      "kind": "verse-range",
+      "label": "1 Иоанна 1:5–10",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "Иак. 5:13–20 , Ин. 9:1–3 , Пс. 31:3–5 , 1 Ин. 1:5–10 . Семейные обстоятельства и беседы в современной общине приведены для примера. Бремя ближнего. Гал. 5:22–26 и Гал.",
+          "anchor": "istochniki",
+          "raw": "1 Ин. 1:5–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1ioanna:1:5–2:2",
       "bookId": "1ioanna",
       "testament": "NT",
@@ -70636,6 +72238,31 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-dvoynaya-zhizn.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "1ioanna:1:7–9",
+      "bookId": "1ioanna",
+      "testament": "NT",
+      "key": "1:7–9",
+      "kind": "verse-range",
+      "label": "1 Иоанна 1:7–9",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-ne-v-odinochku/",
+          "title": "Сердце не исцеляется в одиночку: церковь, исповедь, восстановление",
+          "context": "и проследить, на каком основании грешники могут иметь общение друг с другом. Нас очищает Кровь Иисуса Христа. Когда мы исповедуем свои грехи, прощает нас Бог, верный и праведный (1 Ин. 1:7–9). Самый близкий мне брат за всю жизнь не прольёт за меня ни одной капли искупительной крови. И всё же бывает, что от слов «я исповедал это Богу» мне очень удобно пере…",
+          "anchor": "tverdo-ne-dubinkoy",
+          "raw": "1 Ин. 1:7–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
