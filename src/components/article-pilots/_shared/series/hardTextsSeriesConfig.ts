@@ -154,19 +154,19 @@ const HEART_SATELLITES: HeartSatelliteDef[] = [
   { id: 'dorozhki', slug: 'starye-dorozhki-serdca', minutes: 12,
     railTitle: 'Старые дорожки сердца', shortTitle: 'Привычка, детство и стыд' },
   // Движение Б. Сердце выходит наружу → часть II (война в членах)
-  { id: 'yazyk', slug: 'serdce-i-yazyk', minutes: 18,
+  { id: 'yazyk', slug: 'serdce-i-yazyk', minutes: 21,
     railTitle: 'Сердце и язык', shortTitle: 'Кто заговорил об отречении' },
-  { id: 'telo', slug: 'serdce-i-telo', minutes: 19,
+  { id: 'telo', slug: 'serdce-i-telo', minutes: 20,
     railTitle: 'Сердце и тело', shortTitle: 'Кому служат мои руки' },
   { id: 'sokrovishche', slug: 'serdce-i-sokrovishche', minutes: 16,
     railTitle: 'Сердце и сокровище', shortTitle: 'Хлеба много. Откуда взялись годы?' },
   // Движение В. Сердце в темноте → часть II («бедный я человек»)
   { id: 'tma', slug: 'tma-na-serdce', minutes: 18,
     railTitle: 'Тьма на сердце', shortTitle: 'Всегда ли уныние — грех?' },
-  { id: 'skorb', slug: 'serdce-pod-skorbyu', minutes: 20,
+  { id: 'skorb', slug: 'serdce-pod-skorbyu', minutes: 21,
     railTitle: 'Сердце под скорбью', shortTitle: 'Кого Павел ждал в Троаде' },
   // Движение Г. Война и перемена → часть III (перелом)
-  { id: 'menyaetsya', slug: 'kak-menyaetsya-serdce', minutes: 23,
+  { id: 'menyaetsya', slug: 'kak-menyaetsya-serdce', minutes: 24,
     railTitle: 'Как меняется сердце', shortTitle: 'Умерщвление греха и новая любовь' },
   { id: 'iskushenie', slug: 'serdce-i-iskushenie', minutes: 20,
     railTitle: 'Сердце и искушение', shortTitle: 'Чему обрадовался пианист' },
@@ -181,7 +181,7 @@ const HEART_SATELLITES: HeartSatelliteDef[] = [
     railTitle: 'Сердце не в одиночку', shortTitle: 'Когда вдвоём легче заблуждаться' },
   { id: 'hrista', slug: 'serdce-hrista-k-nemoshchnym', minutes: 24,
     railTitle: 'Сердце Христа', shortTitle: 'Образ Отца, Спаситель врагов, сила немощным' },
-  { id: 'osvobozhdennoe', slug: 'osvobozhdennoe-serdce', minutes: 23,
+  { id: 'osvobozhdennoe', slug: 'osvobozhdennoe-serdce', minutes: 25,
     railTitle: 'Освобождённое сердце', shortTitle: 'Конец войне: вечный покой' },
 ];
 

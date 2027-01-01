@@ -108,11 +108,12 @@
   "yazyk": {
     "image": "/images/heart-shore.webp",
     "thumb": "/images/heart-shore-600w.webp",
-    "alt": "Пётр вброд выходит к берегу, где на углях уже жарится рыба. Рядом с огнём лежит хлеб",
+    "alt": "На рассвете человек стоит в воде, подняв руку. В лодке ученики держат сеть. На берегу видны хлеб и рыба на углях",
     "source": {
       "kind": "generated",
       "subject": "Утро у Тивериадского моря. Ин. 21:7–17",
-      "originalPngSha256": "dc9200349642fa34a66f8ae5e403cd1d9e16187d202f35b994a2a9b878c42a8c"
+      "originalPngSha256": "dc9200349642fa34a66f8ae5e403cd1d9e16187d202f35b994a2a9b878c42a8c",
+      "selectedWebpSha256": "cae6ef3dd84094b6790250b6004ed19163edac510b299f722ce7f60a90986b99"
     }
   },
   "menyaetsya": {
