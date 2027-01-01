@@ -221,13 +221,13 @@ dialog{overscroll-behavior:contain}
 .volume:last-child{--tone:#8edfc4;--base:#348474}
 #swap{position:absolute;left:50%;transform:translateX(-50%);top:28px;display:grid;place-items:center;background:var(--night);border:1px solid #e8c1879e;width:44px;height:44px;border-radius:50%;color:var(--metal);z-index:2}
 #swap:hover{color:var(--night);background:var(--metal)}
-.book-row,.navigator,.extremes,.chosen,.book-picker,.chart-actions,.after-chart{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.book-row,.navigator,.extremes,:where(.navigator) .chosen,.book-picker,.chart-actions,.after-chart{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .book-row{min-height:53px;position:relative}
-.book-picker,.chosen label{position:relative;display:inline-flex;align-items:center;justify-content:start;max-width:100%;gap:10px;min-height:44px;min-width:0}
+.book-picker,:where(.navigator) .chosen label{position:relative;display:inline-flex;align-items:center;justify-content:start;max-width:100%;gap:10px;min-height:44px;min-width:0}
 .book-picker h2{text-wrap:pretty;color:var(--porcelain);font:600 clamp(24px,2.52vw,36px)/1.08 var(--display);overflow-wrap:anywhere}
-.book-picker svg,.chosen label svg{color:var(--metal);width:18px}
+.book-picker svg,:where(.navigator) .chosen label svg{color:var(--metal);width:18px}
 .volume select{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;min-height:0;cursor:pointer;background:var(--night);color:var(--porcelain)}
-.book-picker:hover h2,.chosen label:hover span{color:var(--metal)}
+.book-picker:hover h2,:where(.navigator) .chosen label:hover span{color:var(--metal)}
 .volume :is(label,.book-picker):has(select:focus-visible){outline:2px solid var(--metal);outline-offset:3px;border-radius:3px}
 .totals{display:grid;flex:none;text-align:right;font-size:13px;line-height:1.55;color:var(--dim);font-variant-numeric:tabular-nums}
 .totals b{font:600 19px/1.5 var(--body);color:var(--tone);white-space:nowrap}
@@ -247,8 +247,8 @@ dialog{overscroll-behavior:contain}
 .ticks span{position:absolute;transform:translateX(-50%)}
 .navigator button{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;border:1px solid var(--edge)}
 .navigator button:disabled{opacity:.36;cursor:default}
-.chosen{justify-content:center;gap:16px;font:600 16px var(--ui)}
-.chosen label{gap:4px}.chosen b{padding-left:16px;border-left:1px solid var(--edge);color:var(--metal);font-weight:600}
+:where(.navigator) .chosen{justify-content:center;gap:16px;font:600 16px var(--ui)}
+:where(.navigator) .chosen label{gap:4px}:where(.navigator) .chosen b{padding-left:16px;border-left:1px solid var(--edge);color:var(--metal);font-weight:600}
 .range-wrap{height:26px;display:grid;align-items:center}
 .volume .scrub{appearance:none;min-height:26px;border:0;margin:0;height:26px;accent-color:var(--metal);background:linear-gradient(to right,var(--tone) var(--pos),var(--edge) var(--pos)) center/100% 2px no-repeat}
 .volume .scrub::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border:3px solid var(--night);box-shadow:0 0 0 1px var(--tone);background:var(--tone);border-radius:50%}
@@ -296,7 +296,7 @@ dialog{overscroll-behavior:contain}
 @media(max-width:850px) and (min-width:751px){
  .report{display:grid;grid-template-columns:1fr auto}.difference{grid-template-columns:1fr 1fr}
  .comparison-row{grid-template-columns:minmax(0,75px) 1fr 75px;font-size:12px}.gaps .tag{font-size:9px}.report .cta{font-size:13px;padding:10px}
- .chosen{gap:6px;font-size:13px}.chosen b{padding-left:6px}.chosen label{gap:1px}.navigator{gap:2px}.navigator button{width:38px;height:40px}
+ :where(.navigator) .chosen{gap:6px;font-size:13px}:where(.navigator) .chosen b{padding-left:6px}:where(.navigator) .chosen label{gap:1px}.navigator{gap:2px}.navigator button{width:38px;height:40px}
 }
 @media(max-width:750px){
  .study .intro{padding-top:17px}.study .intro h1{font-size:clamp(35px,8.5vw,47px)}
@@ -311,7 +311,7 @@ dialog{overscroll-behavior:contain}
 
  .volume .book-picker h2{font-size:clamp(21px,6.4vw,32px)}.book-picker{gap:5px}
  .plot{height:105px;margin:16px 10px 27px 28px}.plot,.ticks{font-size:11px}
- .chosen{gap:8px;font-size:14px}.chosen b{padding-left:9px}.navigator{gap:4px}
+ :where(.navigator) .chosen{gap:8px;font-size:14px}:where(.navigator) .chosen b{padding-left:9px}.navigator{gap:4px}
  .read-book,.chart-actions summary{font-size:13px;min-height:44px}.chart-actions{margin-top:0}
  .report{order:-1;display:grid;grid-template-columns:1fr auto;gap:12px;border-radius:10px 10px 0 0;padding:13px 15px;border-top:1px solid var(--rule)}
  .difference{display:contents}.parallel{grid-column:1/-1;gap:7px}.comparison-row{grid-template-columns:78px 1fr 85px}
@@ -324,7 +324,7 @@ dialog{overscroll-behavior:contain}
  .preset-list button{font-size:12px}.report{grid-template-columns:1fr;padding:12px}
  .gaps{text-align:center}.gaps .tag{font-size:10px}.gaps>div+div{border-left:1px solid var(--rule)}
  .volume{padding-inline:11px}.totals b{font-size:14px}.extremes{font-size:12px;gap:9px}
- .chosen{font-size:13px;gap:5px}.chosen label{gap:1px}.chosen b{padding-left:5px}
+ :where(.navigator) .chosen{font-size:13px;gap:5px}:where(.navigator) .chosen label{gap:1px}:where(.navigator) .chosen b{padding-left:5px}
  .read-book,.chart-actions summary{font-size:12px;gap:5px}.read-book svg{display:none}
 }
 @media(min-width:751px) and (max-height:790px){

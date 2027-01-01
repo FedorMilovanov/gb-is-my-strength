@@ -139,3 +139,7 @@
 .thread-run .chosen mark{color:var(--ink);background:var(--wash);text-decoration:underline;text-decoration-color:var(--hue);text-underline-offset:4px}
 .thread-run #weave-return:not([hidden]){display:block;width:fit-content;margin:6px 0 12px}
 
+.verse-stepper{display:flex;align-items:center;justify-content:space-between;gap:6px;max-width:320px;margin-top:12px;padding:3px;border-block:1px solid var(--rule);color:var(--hue);font:600 13px/1.5 var(--ui);text-align:center}
+.verse-stepper button{min-width:42px;min-height:42px;color:inherit;font-size:21px;border-radius:50%}
+.verse-stepper button:enabled:hover{background:var(--wash)}
+.verse-stepper button:disabled{opacity:.35;cursor:default}

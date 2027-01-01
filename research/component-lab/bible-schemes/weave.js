@@ -187,11 +187,29 @@ function weaveDesk(work,q){
    refresh(true,true);
    filter.oninput=()=>{
      details.open=true;refresh();
+     if($('.verse-stepper'))$('.verse-stepper').remove();
      if($('#weave-return'))$('#weave-return').hidden=!term;
    };
    filter.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing&&hits.length){ev.preventDefault();box.querySelector('button').click()}};
    $('#thread-part').onchange=ev=>{term='';go(+ev.target.value+1)};
    const returnTo=$('#weave-return');
+   if(returnTo&&spot){
+     const matches=hits.filter(hit=>hit.key);
+     const at=matches.findIndex(hit=>hit.key===spot);
+     if(at>=0&&matches.length>1){
+       returnTo.insertAdjacentHTML('beforebegin','<span class="verse-stepper noprint" role="group" aria-label="Найденные стихи">'+
+         '<button data-match="-1" aria-label="Предыдущий стих в результатах" '+(at===0?'disabled':'')+'>←</button>'+
+         '<span aria-live="polite">'+e(matches[at].label)+' · '+(at+1)+' из '+fmt(matches.length)+'</span>'+
+         '<button data-match="1" aria-label="Следующий стих в результатах" '+(at===matches.length-1?'disabled':'')+'>→</button></span>');
+       for(const btn of work.querySelectorAll('[data-match]'))btn.onclick=()=>{
+         const hit=matches[at+Number(btn.dataset.match)];
+         if(!hit)return;
+         go(hit.k,hit.key);
+         const same=work.querySelector('[data-match="'+btn.dataset.match+'"]');
+         (same?.disabled?work.querySelector('[data-match]:enabled'):same)?.focus({preventScroll:true});
+       };
+     }
+   }
    if(returnTo)returnTo.onclick=()=>{
      details.open=true;filter.focus({preventScroll:true});
      filter.scrollIntoView({block:'start'});

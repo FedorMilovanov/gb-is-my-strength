@@ -114,6 +114,7 @@ with sync_playwright() as pw:
     p.click('[data-spot-key="1.4.38"]')
     assert p.get_attribute('.chosen','data-key')=='1.4.38'
     assert p.inner_text('.thread-verse.chosen mark')=='возглавии'
+    assert p.eval_on_selector('.thread-verse.chosen', 'e=>getComputedStyle(e).display==="inline" && getComputedStyle(e).fontSize===getComputedStyle(e.parentElement).fontSize')
     p.click('[data-weave-mark="67"]')
     go('home')
     assert p.locator('.ask-list a').first.inner_text().startswith('Продолжить чтение')
@@ -128,6 +129,16 @@ with sync_playwright() as pw:
     assert p.locator('#thread-list [data-unit]').count()==20
     p.click('#weave-more')
     assert p.locator('#thread-list [data-unit]').count()==40
+    hits=p.locator('#thread-list [data-spot-key]')
+    first,second=[hits.nth(i).get_attribute('data-spot-key') for i in [0,1]]
+    hits.first.click()
+    assert p.locator('[data-match="-1"]').is_disabled()
+    p.click('[data-match="1"]')
+    assert p.get_attribute('.chosen','data-key')==second
+    p.click('[data-match="-1"]')
+    assert p.get_attribute('.chosen','data-key')==first
+    p.fill('#thread-filter','')
+    assert not p.locator('.verse-stepper').count()
     go('synopsis?mode=full&unit=75')
     p.click('.weave-map summary')
     p.click('.weave-map [data-book-open="Мк 6:35–38"]')
@@ -142,6 +153,7 @@ with sync_playwright() as pw:
     p.reload()
     assert p.locator('.chosen').get_attribute('data-key')=='3.2.15'
     p.click('.thread-why a[href*="mode=dates"]')
+    p.wait_for_function("[...document.querySelectorAll('[data-landmark]')].filter(el=>el.offsetWidth).length===3")
     assert p.locator('[data-landmark]:visible').count()==3
     p.tap('[data-landmark]:visible >> nth=0')
     assert 'Ин 2' in p.inner_text('#dialog-title')
