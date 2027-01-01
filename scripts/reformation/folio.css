@@ -200,6 +200,33 @@ html[data-gb-article-tooltips-owner] body[data-series-theme="reformation"] .tool
 .rf-document :is(button,a):focus-visible { outline:2px solid currentColor; outline-offset:3px }
 @media print { .rf-document.gb-floating-tip { display:none !important } }
 
+/* The book's ornaments and source directory are independent of the Reader shell. */
+.rf .rf-sprig { display:block; margin:0 auto 12px; color:var(--rf-accent); max-width:100% }
+.rf .rf-cover .rf-sprig { margin:-6px 0 18px; color:var(--rf-metal) }
+.rf .rf-library h3 { font:normal 22px/1.18 Georgia,serif; color:var(--rf-ink); margin:0 0 14px }
+.rf .rf-library h3 span { display:block; margin:0 0 6px }
+.rf .rf-library summary small { white-space:nowrap; font-size:14px }
+.rf .rf-sources { border-top:0; margin-top:42px; padding-top:0 }
+.rf .rf-source-title { font:normal clamp(27px,2.2vw,34px)/1.2 Georgia,serif; text-align:center; color:var(--rf-accent); padding-bottom:18px; border-bottom:3px double var(--rf-rule) }
+.rf .rf-sources section { display:grid; grid-template-columns:2.2rem minmax(0,1fr); align-items:baseline; gap:0 8px; padding:0 0 14px; margin:24px 0 }
+.rf .rf-sources section>.rf-label { grid-column:1; font:normal 19px/1.2 Georgia,serif; letter-spacing:0 }
+.rf .rf-sources section>:not(.rf-label) { grid-column:2; justify-self:start }
+.rf .rf-sources .rf-original { font-size:22px; text-decoration-color:var(--rf-rule) }
+.rf .rf-sources .rf-original:hover { text-decoration-color:currentColor }
+.rf .rf-sources small { font-size:14px }
+@media (max-width:540px) {
+  .rf .rf-heading .rf-plate { display:block; padding:16px 0 0; border-top:1px solid var(--rf-rule) }
+  .rf .rf-heading .rf-plate img { max-height:218px; margin:0 auto; object-fit:contain }
+  .rf .rf-heading .rf-plate figcaption { margin:12px auto 0; max-width:35ch; text-align:center }
+  .rf .rf-sources section { grid-template-columns:1.75rem minmax(0,1fr); margin:18px 0 }
+  .rf .rf-sources section>:is(small,p,.rf-return) { grid-column:1/-1 }
+  .rf .rf-sources .rf-original { font-size:21px }
+}
+@media print {
+  .rf .rf-sources section,.rf .rf-plate { break-inside:avoid }
+  .rf .rf-sprig,.rf .rf-source-title { break-after:avoid }
+}
+
 /* Edition inks reach W57 and the native rail through the same theme. */
 body[data-series-theme="reformation"] .gbs2-world[data-series-theme="reformation"] {
   --gbs2-rail:var(--rf-deep); --gbs2-rail2:#213f4f; --gbs2-rtext:#f4f6f1; --gbs2-rmuted:#c0d0d5;
