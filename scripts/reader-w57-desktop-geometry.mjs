@@ -157,6 +157,33 @@ try {
     await checkOutlineNavigation(page,slug);
     if(slug===pages[1]){
       await page.emulateMedia({reducedMotion:'reduce'});
+      // A width change used to move the active subsection back by one.
+      const id='sec-how-achieves';
+      await page.evaluate(id=>document.getElementById(id).scrollIntoView({block:'start',behavior:'instant'}),id);
+      await page.waitForFunction(id=>window.ReaderState.getSnapshot().sectionId===id,id);
+      await page.waitForFunction(id=>document.querySelector('#npUChapterList .np-u-child[aria-current]')?.hash==='#'+id,id);
+      // Wait out the preceding smooth navigation and its 200 ms history timer.
+      await page.waitForTimeout(320);
+      const ratio=await page.evaluate(()=>window.ReaderState.getSnapshot().sectionRatio);
+      for(const width of [1121,1359,1360,1440]){
+        await page.setViewportSize({width,height:840});
+        await page.waitForFunction(w=>innerWidth===w,width);
+        // WebKit can report the new viewport before it dispatches resize.
+        await page.waitForFunction(({width,id,ratio})=>{
+          const s=window.ReaderState.getSnapshot();
+          return innerWidth===width&&s.sectionId===id&&Math.abs(s.sectionRatio-ratio)<.015&&
+            Math.abs(s.scrollY-scrollY)<2;
+        },{width,id,ratio},{timeout:3500});
+        await page.waitForTimeout(350);
+        const sample=await page.evaluate(()=>{
+          const s=window.ReaderState.measure();
+          return [s.sectionId,s.sectionRatio,document.querySelector('#npUChapterList .np-u-child[aria-current]')?.hash];
+        });
+        console.log('REFLOW',engine.name(),width,ratio,sample);
+        assert.equal(sample[0],id,'reading section after resize to '+width);
+        assert.equal(sample[2],'#'+id,'current child after resize to '+width);
+        assert.ok(Math.abs(sample[1]-ratio)<.015,'position within subsection after resize to '+width);
+      }
       await page.setViewportSize({width:1280,height:390});
       const toggle=page.locator('#npUOutline [data-reader-rail-toggle]');
       const measure=()=>page.locator('main article').evaluate(el=>el.getBoundingClientRect().width);

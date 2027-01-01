@@ -1910,13 +1910,13 @@
  }
  // Reconcile cached headings after layout has settled. Use the existing
  // ReaderState subscription, and keep transient chapters out of the trail.
- let settleTimer=0,lastReadingY=null,navigating=false;
+ let settleTimer=0,lastReadingY=null,navigating=false,settledReading=null;
  function settleReading(){
   clearTimeout(settleTimer);
   settleTimer=setTimeout(()=>{
    const explicit=navigating;
    navigating=false;
-   readerState.measure?.();
+   settledReading=readerState.measure?.();
    if(followEnabled||explicit)recordHistory(browserStore.active);
   },200);
  }
@@ -1929,6 +1929,7 @@
    else syncOutline(i,state.sectionId);
   }
   if(lastReadingY!==state.scrollY){
+   if(innerWidth===layoutWidth&&!navigating)settledReading=state;
    lastReadingY=state.scrollY;
    settleReading();
   }
@@ -1936,6 +1937,7 @@
  function navigate(id){
   const el=document.getElementById(id);
   if(!el)return;
+  settledReading=null;
   // Update the research panel synchronously with TOC navigation. Waiting
   // for a passive scroll event left one frame of stale research content,
   // which could be clicked on WebKit immediately after a chapter change.
@@ -2326,6 +2328,11 @@
  },true);
  document.addEventListener('focusin',()=>{lostResponsiveFocus=null;},true);
  function resizeReader(){
+  // The text reflows before resize. Use the last settled section and ratio,
+  // not the old pixel offset or a URL fragment the reader has scrolled past.
+  const reading=layoutWidth!==innerWidth&&!isMobile()&&!navigating&&!mobileOpener&&
+   !matchMedia('print').matches&&document.body.style.position!=='fixed'&&
+   !document.documentElement.matches('[data-scroll-locked="1"]')&&settledReading;
   const before=document.activeElement;
   const previous=(before===document.body||before===document.documentElement)?lostResponsiveFocus||before:before;
   lostResponsiveFocus=null;layoutWidth=innerWidth;layoutHeight=innerHeight;
@@ -2344,6 +2351,11 @@
 
   positionProductGlobalActions();positionSeriesAudio();applyIntermediateWidth();syncInteractivity();
   requestAnimationFrame(dockNativeLibrary);
+  if(reading?.sectionId&&reading.phase==='active-section'&&Number.isFinite(reading.sectionRatio)&&
+     reading.scrollY>0){
+   readerState.restoreSnapshot(reading,{ignoreHash:true,behavior:'instant'});
+   settleReading();
+  }
   // Only repair displaced focus. Never take it from an unrelated active dialog.
   const active=document.activeElement;
   if(active!==previous&&active!==document.body&&active!==document.documentElement&&responsiveFocusVisible(active))return;
