@@ -245,6 +245,7 @@
           --gb-edge:color-mix(in srgb,var(--gb-ink) 18%,var(--gb-paper));
           --gb-soft:color-mix(in srgb,var(--gb-mark) 5%,var(--gb-paper));
           --gb-type:var(--f-ui,system-ui,sans-serif);
+          --gb-gutter:30px;
           margin:72px auto 12px;
         }
         @supports not (color:color-mix(in srgb,black,white)){
@@ -264,7 +265,12 @@
           --gb-mark:#edc578;
         }
         .gb-consent{position:relative;z-index:auto;width:min(648px,calc(100% - 24px));box-sizing:border-box}
-        .gb-consent-atlas-shell .gb-consent{z-index:1}
+        /* Atlas has no fixed site masthead and locks page scrolling. */
+        .gb-consent-atlas-shell .gb-consent{
+          z-index:1;margin:clamp(8px,2vh,16px) auto;
+          max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;
+        }
+        .gb-consent-atlas-shell .gb-consent__manage{margin:10px auto}
         .gb-consent__card,.gb-consent__manage{
           box-sizing:border-box;border:1px solid var(--gb-edge);
           background:var(--gb-paper);color:var(--gb-ink);
@@ -275,7 +281,7 @@
           box-shadow:0 12px 30px -20px #23160630,0 2px 6px #23160608;
         }
         .gb-consent__card h2{
-          display:flex;align-items:center;gap:10px;color:inherit;margin:0;
+          display:flex;align-items:center;gap:calc(var(--gb-gutter) - 20px);color:inherit;margin:0;text-wrap:balance;
           font:600 1.375rem/1.22 Lora,Georgia,serif;letter-spacing:-.02em;
         }
         .gb-consent__card h2::before,.gb-consent__manage::before{
@@ -284,19 +290,26 @@
           -webkit-mask:var(--gb-shield) center/contain no-repeat;
           mask:var(--gb-shield) center/contain no-repeat;
         }
+        .gb-consent__card h2::before{width:20px;height:23px}
         .gb-consent__card>p{
-          margin:5px 0 8px;color:color-mix(in srgb,var(--gb-ink) 77%,var(--gb-paper));
+          margin:5px 0 8px;text-wrap:pretty;color:color-mix(in srgb,var(--gb-ink) 77%,var(--gb-paper));
           font:400 14px/1.4 var(--gb-type);text-align:left;
         }
+        .gb-consent__card>#gb-consent-description{margin-inline-start:var(--gb-gutter);text-wrap:balance}
         .gb-consent__card>p.gb-consent__status:empty{min-height:0;margin:0!important}
         .gb-consent__card>.gb-consent__status:not(:empty){
-          margin:12px 0 0;padding-inline-start:10px;border-inline-start:2px solid var(--gb-mark);color:inherit;
+          margin:10px 0 0;padding:9px 12px;background:var(--gb-soft);
+          border-radius:3px 9px 9px 3px;border-inline-start:2px solid var(--gb-mark);color:inherit;
         }
         .gb-consent__option{
-          display:flex;align-items:center;gap:11px;min-height:44px;
+          display:flex;position:relative;align-items:center;gap:calc(var(--gb-gutter) - 20px);
+          box-sizing:border-box;min-width:0;min-height:44px;overflow-wrap:anywhere;
           color:inherit;cursor:pointer;line-height:1.35;
         }
-        body:not(.gb-consent-app-shell) .gb-consent__option+.gb-consent__option{border-top:1px solid var(--gb-edge)}
+        .gb-consent__option+.gb-consent__option::before{
+          content:"";position:absolute;inset:0 0 auto var(--gb-gutter);height:1px;
+          background:var(--gb-edge);opacity:.65;pointer-events:none;
+        }
         .gb-consent__option input{
           box-sizing:border-box;flex:none;margin:0;width:20px;height:20px;
           accent-color:var(--gb-mark);cursor:pointer;
@@ -304,7 +317,7 @@
         @media(forced-colors:none){
           .gb-consent__option input{
             appearance:none;display:grid;place-items:center;
-            border:1.5px solid var(--gb-mark);border-color:color-mix(in srgb,var(--gb-ink) 58%,var(--gb-paper));
+            border:1px solid var(--gb-mark);border-color:color-mix(in srgb,var(--gb-ink) 50%,var(--gb-paper));
             border-radius:5px;background:var(--gb-paper);
           }
           .gb-consent__option input:checked{background:var(--gb-mark);border-color:var(--gb-mark)}
@@ -316,6 +329,7 @@
         }
         @media(forced-colors:active){
           .gb-consent__manage::before,.gb-consent__card h2::before{display:none}
+          .gb-consent__card>#gb-consent-description{margin-inline-start:0}
           .gb-consent__actions button,.gb-consent__manage{border-color:ButtonText}
         }
         .gb-consent__actions{
@@ -344,13 +358,22 @@
         .gb-consent__option input:focus-visible,.gb-consent__actions button:focus-visible,.gb-consent__manage:focus-visible{
           outline:2px solid var(--gb-mark);outline-offset:3px;
         }
+        @supports selector(label:has(input:focus-visible)){
+          .gb-consent__option:has(input:focus-visible)::after{
+            content:"";position:absolute;inset:0 -7px;pointer-events:none;
+            border:2px solid var(--gb-mark);border-radius:8px;
+          }
+          .gb-consent__option input:focus-visible{outline:none}
+          .gb-consent__option:has(input:focus-visible)::before,
+          .gb-consent__option:has(input:focus-visible)+.gb-consent__option::before{display:none}
+        }
         @media(prefers-reduced-motion:no-preference){
           .gb-consent__actions button,.gb-consent__manage{transition:background-color .15s,border-color .15s}
         }
         @media(max-width:520px){
           .gb-consent{width:calc(100% - 20px)}
           .gb-consent__card{padding:14px;font-size:14px;border-radius:15px}
-          .gb-consent__card h2{font-size:1.2rem;gap:8px}
+          .gb-consent__card h2{font-size:1.2rem}
           .gb-consent__card>p{margin:5px 0;font-size:13px}
           .gb-consent__option{gap:9px}
           .gb-consent__actions{margin-top:7px;gap:6px}
@@ -361,11 +384,33 @@
           .gb-consent__actions button{font-size:12px}
         }
         @media(max-width:319px){.gb-consent__actions{grid-template-columns:1fr}}
+        /* Keep the actions within reach in landscape without shrinking their targets. */
+        @media(max-height:480px) and (min-width:480px){
+          body:is(.gb-consent-atlas-shell,.gb-consent-app-shell) .gb-consent .gb-consent__card{
+            display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;
+            column-gap:16px;row-gap:4px;padding:10px 12px;
+          }
+          body:is(.gb-consent-atlas-shell,.gb-consent-app-shell) .gb-consent .gb-consent__card h2{
+            grid-column:1;grid-row:1;font-size:1.05rem;
+          }
+          body:is(.gb-consent-atlas-shell,.gb-consent-app-shell) .gb-consent .gb-consent__card>#gb-consent-description{
+            grid-column:2;grid-row:1;font-size:13px;line-height:1.3;margin:0;
+          }
+          body:is(.gb-consent-atlas-shell,.gb-consent-app-shell) .gb-consent .gb-consent__option{font-size:14px}
+          body:is(.gb-consent-atlas-shell,.gb-consent-app-shell) .gb-consent .gb-consent__option+.gb-consent__option::before{display:none}
+          body:is(.gb-consent-atlas-shell,.gb-consent-app-shell) .gb-consent .gb-consent__actions{
+            grid-column:1/-1;margin:0;gap:6px;
+          }
+          body:is(.gb-consent-atlas-shell,.gb-consent-app-shell) .gb-consent .gb-consent__actions button{
+            padding:4px;font-size:13px;
+          }
+          .gb-consent-atlas-shell .gb-consent__status{grid-column:1/-1}
+        }
         @media print{.gb-consent,.gb-consent__manage{display:none!important}}
       `;
       if (document.querySelector('.atlas-app')) {
         document.body.classList.add('gb-consent-atlas-shell');
-        style.textContent += 'body.gb-consent-atlas-shell .atlas-workspace{height:max(0px,calc(100dvh - var(--atlas-topbar) - var(--gb-consent-page-inset,0px)))}@media(max-width:520px){body.gb-consent-atlas-shell .gb-consent{margin:8px auto}body.gb-consent-atlas-shell .gb-consent__card{padding:10px}body.gb-consent-atlas-shell .gb-consent__card h2{font-size:1rem;margin-bottom:2px}body.gb-consent-atlas-shell .gb-consent__card>p:not(.gb-consent__status){font-size:13px;line-height:1.35;margin-bottom:5px}body.gb-consent-atlas-shell .gb-consent__option{min-height:34px;font-size:14px}body.gb-consent-atlas-shell .gb-consent__actions{gap:4px;margin-top:6px}body.gb-consent-atlas-shell .gb-consent__status{min-height:1.2em;margin:4px 0 0!important}}';
+        style.textContent += 'body.gb-consent-atlas-shell .atlas-workspace{height:max(0px,calc(100dvh - var(--atlas-topbar) - var(--gb-consent-page-inset,0px)))}@media(max-width:520px){body.gb-consent-atlas-shell .gb-consent__card{padding:10px}body.gb-consent-atlas-shell .gb-consent__card h2{font-size:1rem;margin-bottom:2px}body.gb-consent-atlas-shell .gb-consent__card>p:not(.gb-consent__status){font-size:13px;line-height:1.35;margin-bottom:5px}body.gb-consent-atlas-shell .gb-consent__option{min-height:44px;font-size:14px}body.gb-consent-atlas-shell .gb-consent__actions{gap:4px;margin-top:6px}body.gb-consent-atlas-shell .gb-consent__status{min-height:1.2em;margin:4px 0 0!important}}';
         // The compact Atlas drawer anchors itself under the topbar at the
         // viewport top (position:fixed; top:var(--atlas-topbar)) while the
         // topbar stays in normal flow. An in-flow manage chip would push that
@@ -375,7 +420,28 @@
       }
       if (document.querySelector('#appframe')) {
         document.body.classList.add('gb-consent-app-shell');
-        style.textContent += 'body.gb-consent-app-shell .gb-consent{position:fixed;z-index:40;left:50%;bottom:max(6px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(620px,calc(100% - 12px));max-height:calc(100dvh - 12px);overflow:auto;margin:0}body.gb-consent-app-shell .gb-consent__manage{position:fixed;z-index:40;left:50%;bottom:max(6px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);margin:0}body.gb-consent-app-shell .gb-consent__card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;row-gap:2px;padding:8px;box-shadow:none}body.gb-consent-app-shell .gb-consent__card h2,body.gb-consent-app-shell .gb-consent__card>p:not(.gb-consent__status),body.gb-consent-app-shell .gb-consent__actions,body.gb-consent-app-shell .gb-consent__status{grid-column:1/-1}body.gb-consent-app-shell .gb-consent__card h2{font-size:1rem;margin:0}body.gb-consent-app-shell .gb-consent__card>p:not(.gb-consent__status){font-size:12px;line-height:1.3;margin:0 0 2px}body.gb-consent-app-shell .gb-consent__option{gap:4px;min-height:34px;font-size:12px;line-height:1.2}body.gb-consent-app-shell .gb-consent__option input{width:16px;height:16px;flex:none}body.gb-consent-app-shell .gb-consent__actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px}body.gb-consent-app-shell .gb-consent__actions button{font-size:12px;line-height:1.15;padding:5px 3px;min-height:38px}body.gb-consent-app-shell .gb-consent__status{min-height:0;margin:2px 0 0!important;font-size:11px}';
+        style.textContent += 'body.gb-consent-app-shell .gb-consent{position:fixed;z-index:40;left:50%;bottom:max(6px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(620px,calc(100% - 12px));max-height:calc(100dvh - max(6px,env(safe-area-inset-bottom,0px)) - max(6px,env(safe-area-inset-top,0px)));overflow:auto;margin:0}body.gb-consent-app-shell .gb-consent__manage{position:fixed;z-index:40;left:50%;bottom:max(6px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);margin:0}';
+        style.textContent += `
+          .gb-consent-app-shell .gb-consent__card{
+            display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+            column-gap:16px;row-gap:2px;padding:14px;box-shadow:none;
+          }
+          .gb-consent-app-shell .gb-consent__card>:not(.gb-consent__option){grid-column:1/-1}
+          .gb-consent-app-shell .gb-consent__card h2{font-size:1.125rem}
+          .gb-consent-app-shell .gb-consent__card>#gb-consent-description{font-size:13px;margin-block:1px 5px}
+          .gb-consent-app-shell .gb-consent__option{font-size:14px;line-height:1.3}
+          .gb-consent-app-shell .gb-consent__actions{margin-top:6px;gap:6px}
+          .gb-consent-app-shell .gb-consent__actions button{font-size:13px;padding:5px 3px}
+          @media(min-width:560px){
+            .gb-consent-app-shell .gb-consent__option+.gb-consent__option::before{display:none}
+          }
+          @media(max-width:559px){
+            .gb-consent-app-shell .gb-consent__card{grid-template-columns:minmax(0,1fr);padding:12px}
+          }
+          @media(max-width:359px){
+            .gb-consent-app-shell .gb-consent__actions button{font-size:12px}
+          }
+        `;
       }
       document.head.appendChild(style);
       menu = el('section', { class: 'gb-consent', role: 'region', 'aria-labelledby': 'gb-consent-title', 'aria-describedby': 'gb-consent-description', hidden: '' });
