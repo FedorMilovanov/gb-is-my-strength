@@ -62,7 +62,7 @@ const synExtra={mary:[[40,1,'Мф 1:20–21']],joseph:[[23,7,'Ис 7:14']],denia
 function synRelated(r){
  const a=source.synopsis.pages.find(v=>v.key===r.pair);
  const same=source.harmony.find(v=>v.key===r.key);
- const more={mount:['#synopsis?mode=mount','Одна проповедь или две?'],joseph:['#texts?case=sign','Исайя и Матфей'],word:['#texts?case=begin','Начало двух книг'],four:['#loaves','Сравнить насыщения']};
+ const more={wind:[memoryLink('waves'),'Две переправы'],water:[memoryLink('waves',1),'Две переправы'],cana:[memoryLink('jars'),'Шесть водоносов'],catch:[memoryLink('catch'),'Два улова'],mount:['#synopsis?mode=mount','Одна проповедь или две?'],joseph:['#texts?case=sign','Исайя и Матфей'],word:['#texts?case=begin','Начало двух книг'],four:['#loaves','Сравнить насыщения']};
  const unit=weavePlace(r.cells[r.lead].id-40,r.cells[r.lead].c,r.cells[r.lead].v);
  const links=[[weaveHref(unit),'В сводном тексте'],...(weaveStudies[unit]?[['#synopsis?mode=dates&case='+weaveStudies[unit],'Хронология']]:[]),...(more[r.key]?[more[r.key]]:[]),...(same?[['#harmony?scene='+same.key,'Пять вопросов об этом событии']]:[]),...(a?[['#synopsis?event='+a.key,'Рядом · '+a.title]]:[])];
  return links.map(([url,label])=>'<a class="textlink" href="'+url+'">'+e(label)+' →</a>').join(' ')+(synExtra[r.key]||[]).map(a=>deskRef(a)).join(' ');

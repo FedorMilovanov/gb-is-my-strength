@@ -145,7 +145,7 @@ function front(){
 
  '<section id="ps-preview"></section>'+
  '<div class="row section-head"><h2>Читаем по темам</h2><a class="textlink" href="#books">По всем 66 книгам →</a></div><div class="feature">'+['loaves','gospels','churches'].map(x=>tile(bySlug(x))).join('')+'</div>';
- sequence();psalmPreview();studyMount($('.showcase'),'bread');
+ sequence();psalmPreview();studyMount($('.showcase'),'deep');
 }
 // A valid Scripture address remains readable even when no diagram cites it.
 function libraryReading(ref,offerGuide=false){

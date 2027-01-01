@@ -396,7 +396,7 @@ function reliefView(host,scroll,getInk,temple=false,scene=''){
      }
    }
  }
- const baseYaw=scene==='prayer'?.54:scene?-.24:scroll?-.13:temple?-.43:.23,baseTilt=scene?(['bread','seven','twelve','baskets','shore','fire'].includes(scene)?.76:.46):scroll?1.01:temple?.42:.49;
+ const baseYaw=scene==='prayer'?.54:scene?-.24:scroll?-.13:temple?-.43:.23,baseTilt=scene?(['bread','seven','twelve','baskets','shore','fire'].includes(scene)?.76:scene==='storm'?.63:.46):scroll?1.01:temple?.42:.49;
  let yaw=baseYaw,tilt=baseTilt,zoom=1,dirty=true;
  function draw(){
    frame=0;if(stopped||!canvas.isConnected||!canvas.clientWidth)return;

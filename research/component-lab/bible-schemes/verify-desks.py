@@ -157,7 +157,7 @@ with sync_playwright() as pw:
       }
       return [total,publicRefs]
     }""")
-    assert result==[108,76],result
+    assert result==[126,88],result
     go('texts?case=light&lang=he')
     assert page.get_attribute('#ink-caption bdi','dir')=='rtl'
     page.click('#ink-side')
@@ -169,7 +169,7 @@ with sync_playwright() as pw:
     page.click('.return-link')
     assert page.input_value('#desk-index')=='light'
     assert page.inner_text('#ink-side').startswith('2 Кор')
-    print('108 language excerpts, Hebrew direction, paired reading and return paths verified',flush=True)
+    print('126 language excerpts, Hebrew direction, paired reading and return paths verified',flush=True)
     for axis in (0,1):
         go('texts?mode=psalms&axis='+str(axis))
         result=page.evaluate("""axis=>{

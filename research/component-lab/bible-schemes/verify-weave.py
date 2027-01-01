@@ -30,6 +30,7 @@ with sync_playwright() as pw:
     }""")
     for mode in ('short','all'):
         totals=p.evaluate("""mode=>{
+          let maps=0,parallels=0;
           const seen=new Set(),counts=[0,0,0,0],titles=[];
           one('[data-issue="'+mode+'"]').click();
           if(!one('#thread-long').checked)one('#thread-long').click();
@@ -40,6 +41,29 @@ with sync_playwright() as pw:
               const row=data.weave.rows[titles.length];
               if(article.querySelector('h2').textContent!==row.title)throw Error(row.title);
               titles.push(row.title);
+              if(mode==='short'){
+                const map=article.querySelector('.weave-map');
+                const ids=spans=>new Set(spans.flatMap(([i,c,a,b])=>Array.from({length:b-a+1},(_,x)=>[i,c,x+a].join('.'))));
+                const complete=ids(row.all),chosen=ids(row.selected);
+                if(!!map!==(complete.size!==chosen.size))throw Error('map visibility '+row.title);
+                if(map){
+                  maps++;
+                  const marked=new Set();
+                  for(const [ord,group] of [...map.querySelectorAll('.weave-sources')].entries()){
+                    for(const b of group.querySelectorAll('[data-book-open]')){
+                      const [bk,addr]=b.dataset.bookOpen.split(' ');
+                      const book=data.books.slice(39,43).findIndex(t=>t.short===bk);
+                      const [ch,a,last]=addr.split(/[:–]/).map(Number);
+                      for(let v=a;v<=(last||a);v++){
+                        const id=[book,ch,v].join('.');
+                        if(marked.has(id)||!complete.has(id)||chosen.has(id)!==(ord===0))throw Error('bad span '+id);
+                        marked.add(id);if(ord)parallels++;
+                      }
+                    }
+                  }
+                  if(marked.size!==complete.size)throw Error('incomplete map '+row.title);
+                }
+              }
               const spans=mode==='short'?row.selected:row.all;
               const blocks=article.querySelectorAll('.thread-run');
               if(blocks.length!==spans.length)throw Error('missing span');
@@ -57,6 +81,7 @@ with sync_playwright() as pw:
               }
             }
           }
+          if(mode==='short'&&(maps!==92||parallels!==1037))throw Error('coverage '+[maps,parallels]);
           return [titles.length,seen.size,counts];
         }""",mode)
         assert totals[:2]==[213,2742 if mode=='short' else 3779],totals
@@ -79,6 +104,35 @@ with sync_playwright() as pw:
       return checked;
     }""")
     assert count==178
+    p.fill('#thread-filter','не прорвалась сеть')
+    assert p.inner_text('.weave-excerpt mark')=='не прорвалась сеть'
+    p.press('#thread-filter','Enter')
+    assert p.get_attribute('.chosen','data-key')=='3.21.11'
+    p.click('#weave-return')
+    assert p.input_value('#thread-filter')=='не прорвалась сеть'
+    p.fill('#thread-filter','возглавии')
+    p.click('[data-spot-key="1.4.38"]')
+    assert p.get_attribute('.chosen','data-key')=='1.4.38'
+    assert p.inner_text('.thread-verse.chosen mark')=='возглавии'
+    p.click('[data-weave-mark="67"]')
+    go('home')
+    assert p.locator('.ask-list a').first.inner_text().startswith('Продолжить чтение')
+    p.reload()
+    p.click('.ask-list a:first-child')
+    assert p.get_attribute('.chosen','data-key')=='1.4.38'
+    assert p.input_value('#thread-filter')==''
+    p.click('[data-weave-mark="67"]')
+    assert p.evaluate("localStorage.getItem('gb.weave.mark.1')")==None
+    go('synopsis?mode=full&unit=67')
+    p.fill('#thread-filter','Он')
+    assert p.locator('#thread-list [data-unit]').count()==20
+    p.click('#weave-more')
+    assert p.locator('#thread-list [data-unit]').count()==40
+    go('synopsis?mode=full&unit=75')
+    p.click('.weave-map summary')
+    p.click('.weave-map [data-book-open="Мк 6:35–38"]')
+    assert p.locator('#passage [data-v]').count()==4
+    close()
     p.fill('#thread-filter','Ин 2:15')
     p.press('#thread-filter','Enter')
     assert p.locator('.chosen').get_attribute('data-key')=='3.2.15'
@@ -148,6 +202,8 @@ with sync_playwright() as pw:
                  'synopsis?mode=dates','synopsis?mode=dates&case=path','synopsis?mode=dates&case=feasts',
                  'texts?case=angels','texts?case=garments','texts?case=cry','texts?case=bread','texts?case=voice'):
         go(view)
+        if p.locator('.weave-map').count():
+            p.click('.weave-map summary')
         for w in [320,360,375,390,430,480,520,560,650,740,750,751,800,860,879,880,920,980,981,1024,1160,1366,1800]:
             p.set_viewport_size(dict(width=w,height=880))
             overflow=p.evaluate("""()=>{

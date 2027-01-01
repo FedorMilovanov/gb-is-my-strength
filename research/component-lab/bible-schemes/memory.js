@@ -1,5 +1,8 @@
 // Study screens share the Bible dialog, history, typography, theme, renderer and keyboard.
 const memoryIcons={
+ catch:'M2 5l5 4c5-5 12-1 15 3-3 5-10 7-15 3l-5 4 2-7zm13 3q-3 4 0 8m2-5v1',
+ waves:'M3 13h18l-3 5H6zm9 0V2l7 8h-7M2 21q3-2 5 0 3 2 5 0 3-2 5 0 3 2 5 0',
+ jars:'M8 3h8v3H8zm1 3C3 10 5 16 8 21h8c3-5 5-11-1-15M7 10q-8-3-2 5m12-5q8-3 2 5M6 13h12',
  bread:'M3 16c0-6 4-10 9-10s9 4 9 10c0 3-18 3-18 0ZM6 9l2 3m2-6 2 4m3-3 2 4',
  fire:'M12 21c-6 0-10-6-5-13 0 3 2 4 3 4-1-4 3-6 2-10 8 6 13 19 0 19Zm0 0c-4-1-1-6 1-7-1 2 5 5-1 7Z',
  temple:'m2 8 10-5 10 5H2Zm2 11h16M2 22h20M6 11v5m4-5v5m4-5v5m4-5v5',
@@ -23,18 +26,19 @@ function memoryLink(key,step=0){
  return anchor('memory',{story:key,step:step>0?step+1:null});
 }
 function startHere(){
+ const mark=readWeaveMark();
  const choices=[
-  ['book','Читать Евангелия','Как четыре рассказа дополняют друг друга?','#synopsis?mode=full&unit=75'],
+  mark?['book','Продолжить чтение',source.weave.rows[mark.unit-1].title,weaveHref(mark.unit,mark.all,mark.spot)]:['book','Читать Евангелия','Как четыре рассказа дополняют друг друга?','#synopsis?mode=full&unit=75'],
   ['temple','Разобрать спорный вопрос','Сколько раз Иисус изгнал торговцев?','#synopsis?mode=dates&case=temple'],
   ['ink','Сверить переводы','Почему в Лк 4:4 ответ Иисуса бывает короче?','#texts?case=speech'],
   ['lines','Сравнить книги','У кого больше стихов, у Матфея или у Луки?','#books?a=MAT.1&b=LUK.3']
  ];
  return '<section class="front invitation"><div class="opening"><div class="kicker">Синодальный перевод</div>'+
   '<h1>Библия <span>в схемах и числах</span></h1>'+
-  '<p class="lead">Однажды Иисус накормил пять тысяч человек, в другой раз — четыре тысячи. Как различить эти два события?</p>'+
-  '<div class="open-actions"><a class="cta" href="#memory?story=bread">Сравнить две трапезы <span aria-hidden="true">→</span></a>'+
+  '<p class="lead">Две ночи без улова. Дважды по слову Иисуса сети наполняются рыбой. В каком рассказе сеть начала рваться, а в каком выдержала?</p>'+
+  '<div class="open-actions"><a class="cta" href="#memory?story=catch">Сравнить два улова <span aria-hidden="true">→</span></a>'+
   '<a href="#library" class="textlink">Все схемы</a></div></div>'+
-  '<div class="showcase">'+deskScene(false,false,'Пять хлебов и две рыбы')+
+  '<div class="showcase">'+deskScene(false,false,'Рыбаки зовут на помощь вторую лодку')+
   '<a class="gallery-entry" href="#memory">'+sceneIcon('bookmark')+'Запомнить по образу <span>→</span></a></div></section>'+
   '<div class="ask-list">'+choices.map(([ico,label,question,url])=>'<a href="'+e(url)+'">'+sceneIcon(ico)+'<div>'+e(label)+'<h2>'+e(question)+'</h2></div></a>').join('')+'</div>';
 }
@@ -74,8 +78,9 @@ function memoryDesk(){
   '<a href="'+memoryLink(key)+'"'+(j===topic?' aria-current="true"':'')+'>'+sceneIcon(key)+e(label)+'</a>').join('')+'</div>';
  const [model,caption,addr,hit,note,refs,next]=steps[idx];
  const last=idx===steps.length-1;
+ const translation={catch:['nets','Сеть или сети?'],waves:['wind','Что Марк повторяет дословно?'],jars:['vessels','Водонос самарянки']}[item.key];
  const cue='<div class="recite noprint"><button type="button" class="memo-minor" id="recall-cue" aria-pressed="false">Оставить первые буквы</button></div>';
- const stageLabels={bread:['Пять хлебов','Короба','Семь хлебов','Корзины'],fire:['Во дворе','На берегу'],temple:['После Каны','После входа'],shade:['Растение','Червь'],house:['До дождя','После дождя'],lamp:['Свет','Путь']};
+ const stageLabels={catch:['У Луки','У Иоанна'],waves:['В бурю','После насыщения'],jars:['Сосуды','До верха'],bread:['Пять хлебов','Короба','Семь хлебов','Корзины'],fire:['Во дворе','На берегу'],temple:['После Каны','После входа'],shade:['Растение','Червь'],house:['До дождя','После дождя'],lamp:['Свет','Путь']};
  const path='<div class="memory-route" role="group" aria-label="Сцены">'+steps.map((s,i)=>'<a href="'+memoryLink(item.key,i)+'" aria-label="'+e(s[1])+'" title="'+e(s[1])+'"'+(i===idx?' aria-current="step"':'')+'>'+stageLabels[item.key][i]+'</a>').join('')+'</div>';
  const prev=idx?'<a class="memo-minor" href="'+memoryLink(item.key,idx-1)+'">← Назад</a>':'';
  const details='<details class="memo-more"><summary>Что ещё заметить в тексте</summary><p>'+e(item.note)+'</p>'+(item.url?studyUrl(item.url,item.link):'')+'</details>';
@@ -84,14 +89,27 @@ function memoryDesk(){
   '<article class="memo-copy"><div class="kicker">Сцена '+(idx+1)+' из '+steps.length+'</div><h2>'+e(caption)+'</h2>'+
   '<div class="chapter-evidence">'+studyVerse(addr,hit)+'<div>'+templeRef(addr,'Читать в главе · '+addr)+cue+'</div></div>'+
   '<p class="memo-note">'+e(note)+'</p><div class="memo-context">'+refs.map(a=>templeRef(a)).join('')+'</div>'+
+  (last&&item.key==='catch'?'<button class="textlink" id="go-net">Почему 153 рыбы? Разложить улов ↓</button>':'')+
   '<div class="memo-go">'+prev+(last?'<button class="cta" data-recall>Проверить себя →</button>':'<a class="cta" href="'+memoryLink(item.key,idx+1)+'">'+e(next)+' →</a>')+'</div></article></div>'+
   (last?memoryContrast(item):'')+
+  (last&&item.key==='catch'?netStudy():'')+
   '<div class="memo-tail"><a class="textlink" href="'+e(item.more)+'">'+e(item.action)+' →</a>'+
+  (translation?'<a class="textlink" href="#texts?case='+translation[0]+'">'+translation[1]+' Сверить переводы →</a>':'')+
   (!last?'<button class="textlink" data-recall>Проверить себя</button>':'')+'</div>'+details+
   '<div class="memo-review"><h3>Вспомнить без подсказки</h3><p>Нажмите «Проверить себя». Мы скроем текст и иллюстрацию. Назовите деталь по памяти, а затем выберите ответ. Темы для повторения отмечаются в этом браузере, если он разрешает хранить данные.</p><div>'+
   (due.length?due.map(a=>'<a class="btn" href="'+memoryLink(a.key)+'&review=1">Повторить · '+e(a.label)+'</a>').join(''):'')+'</div></div></section>';
  const host=$('.memory'),area=$('.memo-area');
  connectDesk(host);
+ if(last){
+   $('#scene-read').onclick=()=>readScenes(item.key);
+   if(item.key==='catch'){
+     netConnect(host);
+     $('#go-net').onclick=()=>{
+       $('.net-study').scrollIntoView({block:'start'});
+       $('[data-pack][aria-pressed=true]').focus({preventScroll:true});
+     };
+   }
+ }
  const cueBtn=$('#recall-cue');
  cueBtn.onclick=()=>{
    const hidden=cueBtn.getAttribute('aria-pressed')!=='true';
@@ -110,6 +128,7 @@ function memoryDesk(){
    if(disposeRelief){disposeRelief();disposeRelief=null}
    replace('memory',{story:item.key,step:idx+1,review:1});
    if($('.memory-contrast'))$('.memory-contrast').hidden=true;
+   if($('.net-study'))$('.net-study').hidden=true;
    $('.memo-tail').hidden=true;$('.memo-more').hidden=true;$('.memo-review').hidden=true;
    area.classList.add('asking');
    $('.memo-head h1').textContent='Вспомните деталь';
@@ -161,5 +180,5 @@ function memoryDesk(){
 function memoryContrast(item){
  const link=([label,address])=>'<button data-book-open="'+e(address)+'">'+e(label)+'<small>'+e(address)+'</small></button>';
  return '<section class="memory-contrast"><h3>Вспомните по порядку</h3><p>Пройдите слева направо. Нажмите на любую деталь, чтобы прочитать стих.</p>'+
- item.pair.map(chain=>'<div>'+chain.map(link).join('<span aria-hidden="true">→</span>')+'</div>').join('')+'</section>';
+ item.pair.map(chain=>'<div>'+chain.map(link).join('<span aria-hidden="true">→</span>')+'</div>').join('')+'<button id="scene-read" class="btn noprint">Читать рядом · '+scenePassages[item.key].join(' и ')+'</button></section>';
 }

@@ -177,3 +177,25 @@
  .memory-contrast button{font:600 13px/1.45 var(--ui);padding-inline:1px;hyphens:auto}
  .memory-contrast span{font-size:13px}.memory-contrast small{font-size:12px}
 }
+
+.memory-contrast #scene-read{display:block;width:fit-content;max-width:100%;margin:16px auto 0;padding:10px 15px}
+.net-study{display:grid;grid-template-columns:1.04fr 1fr;gap:5%;align-items:center;padding:32px 0;border-bottom:1px solid var(--rule)}
+.net-sheet{background:var(--surface);padding:clamp(12px,2vw,24px);text-align:center;border-block:1px solid var(--rule)}
+.net-sheet svg{display:block;width:100%;margin:18px auto}
+.net-sheet use{transition:transform .75s cubic-bezier(.15,.83,.3,1),opacity .16s}
+.net-options{display:flex;justify-content:center;gap:4px}
+.net-options button{min-height:40px;padding:7px 12px;border-radius:22px;font:var(--label);color:var(--muted)}
+.net-options button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.net-sheet input{width:93%;accent-color:var(--green);height:34px;cursor:pointer}
+.net-sheet label{font:400 13px/1.5 var(--ui);color:var(--muted)}
+.net-sheet output{display:block;font:600 clamp(21px,2vw,28px)/1.3 var(--display);color:var(--blue)}
+.net-explain h3{font-size:clamp(31px,3vw,40px);margin:7px 0}
+.net-explain p{font:400 16px/1.63 var(--body);margin:13px 0 5px}
+.net-explain .outside,.net-explain .desk-ref{font:600 14px/1.6 var(--ui);color:var(--wine)}
+.net-lesson{border-left:2px solid var(--line);padding-left:16px}
+@media(min-width:1051px){.memo-bar{gap:4px clamp(4px,1vw,18px);justify-content:space-between}}
+@media(max-width:1050px){.memo-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:3px 0}.memo-bar a{min-height:36px}}
+@media(max-width:850px){.net-study{grid-template-columns:1fr;gap:24px}.net-sheet{max-width:570px;width:100%;margin:auto}}
+@media(max-width:430px){.net-options button{font-size:13px;padding:7px 10px}.net-explain p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.net-sheet use{transition:none}}
+

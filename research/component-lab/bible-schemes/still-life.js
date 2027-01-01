@@ -220,6 +220,6 @@ function stillLife(scene,{box,bulb,grid,paint,rand,rgb,night}){
  else if(scene==='lamp'||scene==='path')lamp();
  else if(['tree','worm'].includes(scene))tree();
  else if(['rock','flood'].includes(scene))houses();
- else throw Error('Unknown study scene');
+ else return maritimeStudy(scene,{dais,lathe,grid,box,bulb,rand,rgb,paint,ring,night});
  return counts;
 }

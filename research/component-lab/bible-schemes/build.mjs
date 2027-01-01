@@ -126,7 +126,7 @@ const themeGlyphs=header.match(/<button\b[^>]*\bid="themeToggle"[^>]*>([\s\S]*?)
 assert(themeGlyphs?.includes('class="icon-moon"')&&themeGlyphs.includes('class="icon-sun"')&&
   themeGlyphs.match(/<svg\b/g)?.length===2,'Check Header.astro theme artwork');
 const styles=['page.css','psalm.css','echoes.css','harmony.css','desks.css','weave.css','memory.css'].map(read).join('\n').replaceAll('@hills@',()=>image('hills'));
-const modules=['sequence','lengths','statistics','lookup','words','word-pair','churches','names','verse-guide','psalm-study','meal-study','echoes','harmony','still-life','relief','weave','temple','chronology','memory','synopsis','mount','texts','app'];
+const modules=['sequence','lengths','statistics','lookup','words','word-pair','churches','names','verse-guide','psalm-study','meal-study','echoes','harmony','maritime','still-life','relief','weave','temple','chronology','nets','memory','synopsis','mount','texts','app'];
 const code=[mealIcon.toString(),folios.toString(),...modules.map(name=>read(name+'.js'))].join('\n');
 const output=documentShell({fonts:fonts.join('\n'),styles,themeGlyphs,data,volumes,code,art1:image('cameos'),art2:image('family')});
 writeFileSync(dest,output);

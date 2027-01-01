@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     p.tap('.open-actions .cta')
     assert p.locator('.memo-head').is_visible()
     model=p.evaluate("JSON.parse(document.querySelector('#source').textContent).memory")
-    assert len(model)==6
+    assert len(model)==9
     refs=set()
     n=0
     for item in model:
@@ -44,6 +44,10 @@ with sync_playwright() as pw:
             if index:p.click('.memo-copy .cta')
             state=rendered()
             assert state!=before,(title,key)
+            if title=='jars':
+                assert p.eval_on_selector('canvas','e=>[+e.dataset.jars,+e.dataset.filled]')==[6,6*index]
+            if title in ('catch','waves'):
+                assert p.get_attribute('canvas','data-boats')==('2' if key=='deep' else '1')
             if title=='bread':
                 counts=p.eval_on_selector('canvas','e=>[+e.dataset.loaves,+e.dataset.fish,+e.dataset.baskets]')
                 assert counts==[[5,2,0],[0,0,12],[7,0,0],[0,0,7]][index],counts
@@ -61,14 +65,31 @@ with sync_playwright() as pw:
                 b.click()
                 if ref==addr:assert line in p.text_content('#passage')
                 opened(ref)
-        assert p.locator('.memory-contrast button').count()==6
-        for b in p.locator('.memory-contrast button').all():
+        p.click('#scene-read')
+        assert p.locator('.paired section:has(.emphasis)').count()==2
+        p.click('#close')
+        p.wait_for_selector('dialog',state='hidden')
+        if title=='catch':
+            for levels,mode in [(9,'rows'),(17,'triangle')]:
+                p.click('[data-pack="'+mode+'"]')
+                assert p.locator('[data-fish]').count()==153
+                assert p.eval_on_selector_all('[data-fish]','els=>new Set(els.map(e=>e.style.transform)).size')==153
+                for rows in range(1,levels+1):
+                    p.eval_on_selector('#fish-rows',"(e,num)=>{e.value=num;e.dispatchEvent(new Event('input'))}",rows)
+                    expected=rows*17 if levels==9 else rows*(rows+1)//2
+                    assert p.eval_on_selector_all('[data-fish]','els=>els.filter(e=>e.style.opacity==="1").length')==expected
+                    assert '= '+str(expected)+' ' in p.inner_text('#fish-result')
+            p.click('.net-study .desk-ref')
+            opened('Ин 21:11')
+        assert p.locator('.memory-contrast [data-book-open]').count()==6
+        for b in p.locator('.memory-contrast [data-book-open]').all():
             ref=b.get_attribute('data-book-open')
             refs.add(ref)
             b.click()
             opened(ref)
         p.click('.memo-copy .cta')
         assert not p.locator('.memo-bar').is_visible()
+        assert not p.locator('.net-study').is_visible()
         assert p.locator('canvas').count()==0
         for i,(_,choices,correct,ref,explain) in enumerate(item['tests']):
             refs.add(ref)
@@ -87,7 +108,24 @@ with sync_playwright() as pw:
         p.click('.memo-test>.memo-minor')
         assert p.inner_text('.memo-copy h2')==name
         print(title,'ok',flush=True)
+    assert n==20
     print(n,'scenes and',len(refs),'distinct references checked',flush=True)
+    p.set_viewport_size(dict(width=390,height=844))
+    go('memory?story=waves&step=2')
+    p.tap('#scene-read')
+    for tab,start in [('1','45'),('0','35'),('1','45')]:
+        p.tap('.pair-switch [data-side="'+tab+'"]')
+        col=p.locator('.paired [data-column="'+tab+'"]')
+        assert col.locator('.emphasis').first.get_attribute('data-v')==start
+        assert col.evaluate('e=>e.scrollTop')>50
+    p.click('#close')
+    p.wait_for_selector('dialog',state='hidden')
+    go('memory?story=catch&step=2')
+    p.tap('#go-net')
+    assert p.evaluate("document.activeElement.dataset.pack")=='rows'
+    p.tap('.memo-tail a[href*="case=nets"]')
+    assert p.inner_text('.desk-row h2')=='Сеть или сети?'
+    p.set_viewport_size(dict(width=1366,height=920))
     go('memory?story=fire&step=2')
     p.click('.chapter-evidence .desk-ref')
     p.click('.read-tools a[href^="#books"]')
@@ -106,7 +144,7 @@ with sync_playwright() as pw:
     p.reload()
     p.wait_for_selector('.path-stage')
     assert p.locator('.path-stage').count()==13
-    for route in ['home','memory?story=bread&step=4','memory?story=temple&step=2','memory?story=lamp&step=2','memory?story=house&review=1','synopsis?mode=dates&case=temple']:
+    for route in ['home','memory?story=catch&step=2','memory?story=jars&step=2','memory?story=waves&step=1','memory?story=bread&step=4','memory?story=temple&step=2','memory?story=lamp&step=2','memory?story=house&review=1','synopsis?mode=dates&case=temple']:
         go(route)
         if 'dates' in route:p.evaluate("document.querySelectorAll('.sanctuary details').forEach(e=>e.open=true)")
         if 'review' in route:p.click('[data-answer="1"]')
@@ -114,7 +152,7 @@ with sync_playwright() as pw:
             p.set_viewport_size(dict(width=w,height=810))
             errors=p.evaluate("""d=>{
               document.documentElement.dataset.theme=d?'dark':'light';
-              const list=[...document.querySelectorAll('nav a,.utilities,.brand,.memo-art,.memory h1,.memo-go,.memory-route,.answer-row button,.memory-contrast button,.memo-copy,.memory-verse,.memo-bar a,.ask-list a,.sanctuary summary,.temple-authors>div,.sanctuary blockquote,.sanctuary .date-ribbon,.invitation h1')];
+              const list=[...document.querySelectorAll('nav a,.net-options,.net-sheet,.net-explain,.utilities,.brand,.memo-art,.memory h1,.memo-go,.memory-route,.answer-row button,.memory-contrast button,.memo-copy,.memory-verse,.memo-bar a,.ask-list a,.sanctuary summary,.temple-authors>div,.sanctuary blockquote,.sanctuary .date-ribbon,.invitation h1')];
               const bad=list.filter(e=>e.clientWidth&&e.scrollWidth-e.clientWidth>3).map(e=>[e.className,e.innerText.slice(0,18),e.clientWidth,e.scrollWidth]);
               if(document.body.scrollWidth>innerWidth+1)bad.push('page');
               if(innerWidth>750){
@@ -124,7 +162,7 @@ with sync_playwright() as pw:
               return bad;
             }""",bool(i%2))
             if errors:fail.append([route,w,errors])
-    print('150 responsive views, dark and light, return to scene, verse link, malformed state, reload',flush=True)
+    print('225 responsive views, dark and light, return to scene, verse link, malformed state, reload',flush=True)
     print('errors',fail[:20])
     assert not fail
     browser.close()

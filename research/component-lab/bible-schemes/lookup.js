@@ -23,7 +23,7 @@ function readTogether(slots,context=false,passages=null){
    $('#pair-full').onclick=()=>{readTogether(slots,true);$('#pair-jump').focus({preventScroll:true})};
    return;
  }
- const tabs=names.map((s,i)=>'<button data-side="'+i+'" aria-pressed="'+(i===0)+'">'+s+'</button>').join('');
+ const tabs=names.map((s,i)=>'<button data-side="'+i+'" aria-pressed="'+(i===0)+'">'+(passages?e(passages[i][2]):s)+'</button>').join('');
  const together=slots.map(s=>s.book.code+'.'+s.no).sort().join('/');
  const meals=mealPair(slots);
  const guide=passages?['К отрывкам','harmony']:together==='LUK.3/MAT.1'?['К родословиям','gospels']:
@@ -50,7 +50,7 @@ function readTogether(slots,context=false,passages=null){
    btn.onclick=()=>{
      const focus=!btn.hasAttribute('data-on');
      document.querySelectorAll('.paired section').forEach((col,i)=>{
-       const s=slots[i],ref=citations.get(bySlug(guide[1])).find(r=>r.code===s.book.code&&r.ch===s.no);
+       const s=slots[i],ref=passages?null:citations.get(bySlug(guide[1])).find(r=>r.code===s.book.code&&r.ch===s.no);
        const nums=new Set(passages?verseNumbers(passages[i][2]):ref.nums);
        col.querySelectorAll('[data-v]').forEach(p=>p.classList.toggle('emphasis',focus&&nums.has(+p.dataset.v)));
        col.scrollTop=0;
