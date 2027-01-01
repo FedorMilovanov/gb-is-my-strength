@@ -97,4 +97,19 @@
 .journal-edition .news-record span { color:var(--je-gold); font:600 .875rem/1.45 var(--je-ui); }
 .journal-edition .news-record strong { font:600 1.65rem/1.25 var(--je-serif); text-wrap:balance; }
 .journal-edition .news-record a { display:flex; align-items:center; min-height:44px; font:600 1rem/1.45 var(--je-ui); text-underline-offset:.2em; }
-@media print { .journal-edition .news-record { break-inside:avoid; } }
+@media print {
+  /* A year containing a film and its printed URL can exceed a Letter page.
+     Let the narrative flow between paragraphs, keeping its opening and the
+     recording together as separate units. Grid rows otherwise move as a unit. */
+  .journal-edition .je-history-year:has(.news-record) { display: block; break-inside: auto; }
+  .journal-edition .je-history-year:has(.news-record) .je-history-year-mark {
+    flex-direction: row; align-items: baseline; margin-bottom: 10px; break-after: avoid;
+  }
+  .journal-edition .news-record {
+    display: block; break-inside: avoid; margin: 12pt 0; padding: 8pt 0;
+    font-size: 11pt; line-height: 1.45;
+  }
+  .journal-edition .news-record :is(span, strong, a) { display: block; }
+  .journal-edition .news-record strong { margin: 4pt 0; font-size: 15pt; }
+  .journal-edition .news-record a { min-height: 0; margin-top: 5pt; font-size: 10pt; overflow-wrap: anywhere; }
+}

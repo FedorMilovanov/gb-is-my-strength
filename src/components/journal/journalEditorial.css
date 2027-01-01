@@ -231,20 +231,11 @@ body[data-journal-surface] > a.skip-link { color: var(--color-canvas); }
   /* Native focus in a short viewport must reveal the *painted* 7px focus
      outline, including the inline reference links at the very end. Reserve
      physical scrolling room instead of forcing document/root scroll. */
-  .journal-edition .je-editorial-rail__scrollport { max-height: calc(100svh - 2 * var(--je-rail-clearance) - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overflow-anchor: none; padding: 8px 8px 26px; margin-inline: -8px; scroll-padding-block: 18px; }
-  /* A symmetric scroll-margin regressed native Chromium Tab on both routes:
-     it moved the article even when the focused link was already on-screen.
-     Reserve below the focused link without changing the root's top alignment. */
-  .journal-edition .je-editorial-rail__scrollport :is(summary, a[href]) { scroll-margin-block-end: 16px; }
-  /* Native Chromium at 1440x390/480: a 16px scroll margin moves root
-     scrollY by 6px on summary.focus() even before the first Tab.
-     Keep focus within the nested scrollport without moving the reader. */
-  .journal-edition .journal-dossier-shell:not(.je-history-article) .je-editorial-rail__scrollport :is(summary, a[href]) { scroll-margin-block-start: 0; }
-  /* History: keep the Firefox start clearance but provide physical room for
-     that margin. The previous 8px padding + 2px disclosure border let native
-     Chromium/WebKit summary focus move the root when the margin was 12px. */
-  .journal-edition .je-history-article .je-editorial-rail__scrollport { padding-block-start: 14px; }
-  .journal-edition .je-history-article .je-editorial-rail__scrollport :is(summary, a[href]) { scroll-margin-block-start: 12px; }
+  .journal-edition .je-editorial-rail__scrollport { max-height: calc(100svh - 2 * var(--je-rail-clearance) - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overflow-anchor: none; padding: 14px 8px 26px; margin-inline: -8px; scroll-padding-block: 18px; }
+  /* Reserve physical space above the first summary on both routes. A
+     focus margin alone can move the page in Chromium. With no start
+     margin Firefox can clip the summary when Shift+Tab returns to it. */
+  .journal-edition .je-editorial-rail__scrollport :is(summary, a[href]) { scroll-margin-block: 12px 16px; }
   /* A clear 3px focus outline fits short-window scroll edges better than a
      detached 3px+4px ring; unlike clipping, this remains fully painted. */
   .journal-edition .je-editorial-rail__scrollport :is(summary, a[href]):focus-visible { outline-offset: 0; }
