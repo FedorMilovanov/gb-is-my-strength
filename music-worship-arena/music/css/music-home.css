@@ -60,6 +60,11 @@
   border: 1px solid var(--edition-line);
 }
 .h-arch img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.92) contrast(1.03); }
+.h-hero__caption a, .h-ot__art a, .h-psalms__art a, .h-modern__art a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  line-height: 1.55;
+}
 .h-hero__caption {
   margin-top: 14px;
   display: flex;
@@ -189,6 +194,7 @@ a.h-row__link:hover, a.h-row__link:focus-visible {
 .h-ot .d-over::before { background: var(--brass); }
 .h-ot h2 { font-size: clamp(28px, 3.8vw, 46px); margin: 14px 0 22px; color: var(--deep-text); }
 .h-ot__art { margin: 0; }
+.h-ot__art img, .h-psalms__art img, .h-modern__art img { height: auto; }
 .h-ot__art img {
   border-radius: 16px;
   filter: saturate(0.9);
@@ -199,7 +205,7 @@ a.h-row__link:hover, a.h-row__link:focus-visible {
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(246, 239, 223, 0.55);
+  color: rgba(246, 239, 223, 0.8);
 }
 .h-quote {
   margin: 0 0 20px;
@@ -245,7 +251,7 @@ a.h-row__link:hover, a.h-row__link:focus-visible {
   border-radius: 16px;
   box-shadow: var(--shadow);
 }
-.h-psalms__art figcaption {
+.h-psalms__art figcaption, .h-modern__art figcaption {
   margin-top: 10px;
   font: 500 11px/1 var(--mono);
   letter-spacing: 0.14em;
@@ -296,7 +302,7 @@ a.h-row__link:hover, a.h-row__link:focus-visible {
 }
 .h-modern h2 { font-size: clamp(28px, 3.8vw, 46px); margin: 14px 0 18px; }
 .h-modern p { color: var(--ink-soft); max-width: 56ch; }
-.h-modern__art { margin: 0; }
+.h-modern__art { margin: 0 auto; max-width: 375px; }
 .h-modern__art img {
   border-radius: 16px;
   box-shadow: var(--shadow);

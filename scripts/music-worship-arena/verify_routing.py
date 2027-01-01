@@ -299,10 +299,48 @@ class MusicEdition(unittest.TestCase):
             body = (self.components / (stem + "ArticleBody.astro")).read_text(encoding="utf-8")
             self.assertEqual(body.count(f'<h2 id="{anchor}">'), 1)
         self.assertNotIn('width="1200" height="750"', page)
-        self.assertEqual(page.count('width="1408" height="768"'), 4)
+        self.assertIn('src="../covers/forum.jpg"', page)
+        self.assertEqual(page.count('class="plate plate--facsimile"'), 5)
         cfg = (self.components / "series/musicSeriesConfig.ts").read_text(encoding="utf-8")
         minutes = re.search(r'export const readingMinutes = (\d+);', cfg).group(1)
         self.assertIn(f'Ранняя Церковь · {minutes} мин чтения', page)
+
+    def test_overview_image_provenance(self):
+        from html import escape
+
+        inventory = json.loads((self.base.parent / "overview-images.json").read_text(encoding="utf-8"))
+        pages = {name: (self.base / name).read_text(encoding="utf-8") for name in OVERVIEWS}
+        archive = {"psalms/img/genevan-psalter-1562-psalm-1.jpg", "psalms/img/walter-1524-frame-0013.jpg"}
+        actual = {f.relative_to(self.base).as_posix() for folder in ("img", "psalms/img")
+                  for f in (self.base / folder).iterdir() if f.is_file()}
+        self.assertEqual(actual, set(inventory) | archive)
+        self.assertEqual(len(inventory), 10)
+        for key, item in inventory.items():
+            with self.subTest(asset=key):
+                self.assertEqual(key, item["file"])
+                data = (self.base / key).read_bytes()
+                self.assertTrue(data.startswith(b"\xff\xd8"))
+                self.assertEqual(hashlib.sha256(data).hexdigest(), item["sha256"])
+                self.assertTrue(item["credit"] and item["rights"] and item["processing"])
+                self.assertRegex(item["sourceSha256"], r"^[a-f0-9]{64}$")
+                self.assertTrue(item["source"].startswith("https://"))
+                used = [html for html in pages.values() if Path(key).name in html and
+                        (key.endswith("-og.jpg") or any(Path(key).name in tag
+                         for tag in re.findall(r"<img [^>]+>", html)))]
+                self.assertTrue(used)
+                for html in used:
+                    self.assertIn('href="' + escape(item["record"]) + '"', html)
+                if key.endswith("-og.jpg"):
+                    self.assertEqual((item["width"], item["height"]), (1200, 675))
+                    self.assertIn('property="og:image" content="/music-worship-arena/music/' + key + '"', used[0])
+                else:
+                    tags = [tag for html in used for tag in re.findall(r"<img [^>]+>", html)
+                            if Path(key).name in tag]
+                    self.assertTrue(tags)
+                    for tag in tags:
+                        self.assertIn(f'width="{item["width"]}" height="{item["height"]}"', tag)
+        for path in re.findall(r'data-img="([^"]+)"', pages["index.html"]):
+            self.assertTrue((self.base / path).is_file(), path)
 
     def test_reading_estimate_ignores_sources_and_imprint(self):
         text = '<p>Слово и <em>песнь</em> 1710&nbsp;года.</p><h2 id="sources">Сноски</h2>'

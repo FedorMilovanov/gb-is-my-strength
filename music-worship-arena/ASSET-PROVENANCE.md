@@ -1,5 +1,13 @@
 # Music preview asset provenance
 
+## W49 · 1 января 2027 · действующие страницы
+
+На трёх обзорных страницах, в указателе и в метаданных использованы семь документированных изображений и три производные копии для соцсетей. [Реестр](overview-images.json) содержит адреса записей и файлов, атрибуцию, статус по данным коллекции, обработку, размеры и SHA-256 исходных и локальных файлов. Кадр органа на главной и декоративные повторы в указателе вписаны в рамки CSS. Копии для соцсетей сохраняют композицию целиком. В витринах 1–3 увеличиваются тот же разворот, лист и гравюра с указанием источника.
+
+Отдельно сохранены две архивные страницы в витринах 6–7, три [обложки очерков](../src/components/music-native-preview/series/covers.json) и три [внутренние иллюстрации](native-preview/plates.json). По Женеве остаётся просьба библиотеки об уведомлении после появления публичного адреса.
+
+Прежние десять сгенерированных картинок и три производные копии выведены из активного дерева, включая неиспользуемую обложку Иустина. Исторический инвентарь ниже относится к прежним файлам. Их можно восстановить по коммиту 57e0a3cd41413300adaf37efd7fd5ec587227ef0. Замороженный образец HTML не менялся.
+
 ## Walter archive transfer · 2027-01-01
 
 Current preview adds one facsimile to the 14 JPEGs below (15 total). Source [CANTUS manifest](https://github.com/FedorMilovanov/gb-is-my-strength/blob/a295edb4e33f374dd933ebeef770031246c06b1a/music-worship-arena/native-preview/evidence/w26-integration/manifest.json), [provenance](https://github.com/FedorMilovanov/gb-is-my-strength/blob/a295edb4e33f374dd933ebeef770031246c06b1a/music-worship-arena/native-preview/evidence/w25-walter/provenance.json).

@@ -22,8 +22,7 @@
   width: 100%; height: auto;
   border-radius: 18px;
   box-shadow: var(--shadow);
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  max-width: 100%;
 }
 .o-hero__art figcaption {
   margin-top: 10px;

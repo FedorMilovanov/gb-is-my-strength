@@ -1,0 +1,122 @@
+{
+  "img/organ-san-francisco.jpg": {
+    "file": "img/organ-san-francisco.jpg",
+    "width": 1280,
+    "height": 853,
+    "credit": "Орган церкви Святых Петра и Павла, Сан-Франциско. Daderot, 9 декабря 2017 года. DSC02604.",
+    "rights": "CC0 1.0",
+    "record": "https://commons.wikimedia.org/wiki/File:Interior_view_with_organ_-_Saints_Peter_and_Paul_Catholic_Church_-_San_Francisco,_CA_-_DSC02604.jpg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Interior_view_with_organ_-_Saints_Peter_and_Paul_Catholic_Church_-_San_Francisco%2C_CA_-_DSC02604.jpg/1280px-Interior_view_with_organ_-_Saints_Peter_and_Paul_Catholic_Church_-_San_Francisco%2C_CA_-_DSC02604.jpg",
+    "sourceSha256": "fcc2977e8fc71a97b9fe293bc4f69fc7a2364ea0b75ca684e450a33d69f1acd6",
+    "processing": "Веб-копия без дополнительной обработки.",
+    "sha256": "fcc2977e8fc71a97b9fe293bc4f69fc7a2364ea0b75ca684e450a33d69f1acd6"
+  },
+  "img/organ-san-francisco-og.jpg": {
+    "file": "img/organ-san-francisco-og.jpg",
+    "width": 1200,
+    "height": 675,
+    "credit": "Орган церкви Святых Петра и Павла, Сан-Франциско. Daderot, 9 декабря 2017 года. DSC02604.",
+    "rights": "CC0 1.0",
+    "record": "https://commons.wikimedia.org/wiki/File:Interior_view_with_organ_-_Saints_Peter_and_Paul_Catholic_Church_-_San_Francisco,_CA_-_DSC02604.jpg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Interior_view_with_organ_-_Saints_Peter_and_Paul_Catholic_Church_-_San_Francisco%2C_CA_-_DSC02604.jpg/1280px-Interior_view_with_organ_-_Saints_Peter_and_Paul_Catholic_Church_-_San_Francisco%2C_CA_-_DSC02604.jpg",
+    "sourceSha256": "fcc2977e8fc71a97b9fe293bc4f69fc7a2364ea0b75ca684e450a33d69f1acd6",
+    "processing": "Вся композиция в поле 1200 × 675, по краям добавлен тёмный фон.",
+    "sha256": "2b49a389cd8755b975240c15abd6e9f7e526d2f0230794751ccd38a532405b2a"
+  },
+  "img/david-paris.jpg": {
+    "file": "img/david-paris.jpg",
+    "width": 960,
+    "height": 1054,
+    "credit": "Давид играет на струнном инструменте. Парижская Псалтирь, около 960 года. Национальная библиотека Франции, Grec 139, л. 1 об. Цифровая копия Gennadii Saus i Segura.",
+    "rights": "Public domain / PD-Art",
+    "record": "https://commons.wikimedia.org/wiki/File:Psautier_de_Paris,_MSS._gr._139,_fol._1v.jpg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Psautier_de_Paris%2C_MSS._gr._139%2C_fol._1v.jpg/960px-Psautier_de_Paris%2C_MSS._gr._139%2C_fol._1v.jpg",
+    "sourceSha256": "60bad649b49bc8e13dbb3a6a90901635142a3414bc0a3eee125982547967ba4f",
+    "processing": "Веб-копия без дополнительной обработки.",
+    "sha256": "60bad649b49bc8e13dbb3a6a90901635142a3414bc0a3eee125982547967ba4f"
+  },
+  "img/miriam-tomic.jpg": {
+    "file": "img/miriam-tomic.jpg",
+    "width": 960,
+    "height": 1113,
+    "credit": "Пляска Мариам. Болгарская Псалтирь Томича, 1360–1363 годы. Государственный исторический музей, Москва. Скан из издания Атанаса Божкова 1969 года, фото Юлиана Томанова. Miriams Tanz.jpg.",
+    "rights": "Public domain / PD-Art",
+    "record": "https://commons.wikimedia.org/wiki/File:Miriams_Tanz.jpg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Miriams_Tanz.jpg/960px-Miriams_Tanz.jpg",
+    "sourceSha256": "bdddf22e49c1b7bed80ff14a92b7d63cec915683fb57419105216642288e07d4",
+    "processing": "Веб-копия без дополнительной обработки.",
+    "sha256": "bdddf22e49c1b7bed80ff14a92b7d63cec915683fb57419105216642288e07d4"
+  },
+  "img/miriam-tomic-og.jpg": {
+    "file": "img/miriam-tomic-og.jpg",
+    "width": 1200,
+    "height": 675,
+    "credit": "Пляска Мариам. Болгарская Псалтирь Томича, 1360–1363 годы. Государственный исторический музей, Москва. Скан из издания Атанаса Божкова 1969 года, фото Юлиана Томанова. Miriams Tanz.jpg.",
+    "rights": "Public domain / PD-Art",
+    "record": "https://commons.wikimedia.org/wiki/File:Miriams_Tanz.jpg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Miriams_Tanz.jpg/960px-Miriams_Tanz.jpg",
+    "sourceSha256": "bdddf22e49c1b7bed80ff14a92b7d63cec915683fb57419105216642288e07d4",
+    "processing": "Вся композиция в поле 1200 × 675, по краям добавлен тёмный фон.",
+    "sha256": "b0269379e8d9f4847f01ed56648d54d9e61bd8d5c158b1f21b184a06ec42d0af"
+  },
+  "psalms/img/mainz-1457.jpg": {
+    "file": "psalms/img/mainz-1457.jpg",
+    "width": 1280,
+    "height": 828,
+    "credit": "Майнцская Псалтирь. Иоганн Фуст и Петер Шёффер, 1457 год. Королевская коллекция, RCIN 1071478.",
+    "rights": "Public domain / PD-Art",
+    "record": "https://commons.wikimedia.org/wiki/File:1457_Mainz_Psalter.jpg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/1457_Mainz_Psalter.jpg/1280px-1457_Mainz_Psalter.jpg",
+    "sourceSha256": "b244a2d26e557082ac5e99284ebede6015a44953e437d2456da3b8ecf1e64cdc",
+    "processing": "Веб-копия без дополнительной обработки.",
+    "sha256": "b244a2d26e557082ac5e99284ebede6015a44953e437d2456da3b8ecf1e64cdc"
+  },
+  "psalms/img/mainz-1457-og.jpg": {
+    "file": "psalms/img/mainz-1457-og.jpg",
+    "width": 1200,
+    "height": 675,
+    "credit": "Майнцская Псалтирь. Иоганн Фуст и Петер Шёффер, 1457 год. Королевская коллекция, RCIN 1071478.",
+    "rights": "Public domain / PD-Art",
+    "record": "https://commons.wikimedia.org/wiki/File:1457_Mainz_Psalter.jpg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/1457_Mainz_Psalter.jpg/1280px-1457_Mainz_Psalter.jpg",
+    "sourceSha256": "b244a2d26e557082ac5e99284ebede6015a44953e437d2456da3b8ecf1e64cdc",
+    "processing": "Вся композиция в поле 1200 × 675, по краям добавлен тёмный фон.",
+    "sha256": "70400b18239c9632f6e31b0a291ee3a1a2ea87a341b21d7fb163ded55ae37028"
+  },
+  "psalms/img/erfurt-1524.jpg": {
+    "file": "psalms/img/erfurt-1524.jpg",
+    "width": 500,
+    "height": 797,
+    "credit": "Страница Эрфуртского песенника, около 1524 года. Гимн Мартина Лютера. Репродукция Enchiridion.jpg, обрезка полей Opencooper, 2018.",
+    "rights": "Public domain / PD-Art",
+    "record": "https://commons.wikimedia.org/wiki/File:Enchiridion.jpg",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Enchiridion.jpg/500px-Enchiridion.jpg",
+    "sourceSha256": "e7a6db77d6f0e9ca3326f47d7b103e363cbfe18a289a72a29d0074a091c51404",
+    "processing": "Веб-копия без дополнительной обработки.",
+    "sha256": "e7a6db77d6f0e9ca3326f47d7b103e363cbfe18a289a72a29d0074a091c51404"
+  },
+  "psalms/img/amman-1568.jpg": {
+    "file": "psalms/img/amman-1568.jpg",
+    "width": 751,
+    "height": 879,
+    "credit": "Йост Амман. Печатники. Книга о ремёслах, Франкфурт-на-Майне, 1568 год. Цифровая копия Кёльнского университета, Buchdrucker-1568.png.",
+    "rights": "Public domain / PD-Art",
+    "record": "https://commons.wikimedia.org/wiki/File:Buchdrucker-1568.png",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Buchdrucker-1568.png",
+    "sourceSha256": "113885c40a7604f23a2c4ee1d0d120a7602debcf758eb2467d84f9da71a71e5a",
+    "processing": "Из PNG в JPEG на белом фоне, без обрезки.",
+    "sha256": "ea16c169378c0d72c8ef3070987fdf6600df625326c3362800663d06876bfbe4"
+  },
+  "img/choir-neosho.jpg": {
+    "file": "img/choir-neosho.jpg",
+    "width": 375,
+    "height": 500,
+    "credit": "Хор Второй баптистской церкви города Неошо, штат Миссури. День Карвера, 11 июля 2015 года. National Park Service, NPGallery 6ea07420-a299-fb90-12d7-543ff75fe91d.",
+    "rights": "Public domain / PD-USGov-NPS",
+    "record": "https://commons.wikimedia.org/wiki/File:Carver_Day_Special_Event_(6ea07420-a299-fb90-12d7-543ff75fe91d).JPG",
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Carver_Day_Special_Event_%286ea07420-a299-fb90-12d7-543ff75fe91d%29.JPG/500px-Carver_Day_Special_Event_%286ea07420-a299-fb90-12d7-543ff75fe91d%29.JPG",
+    "sourceSha256": "a0e6dcd159755dfdb3697043bd5c8e6811d165917a0cda01ccc76b11b618b6ee",
+    "processing": "Исправлена ориентация кадра, без обрезки.",
+    "sha256": "3e5a38f40deee1ef08810aa129fec1810bf2d47f91d5e1e979e9e4f0d3efe3b3"
+  }
+}
