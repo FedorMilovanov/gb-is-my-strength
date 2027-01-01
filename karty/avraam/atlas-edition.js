@@ -204,9 +204,11 @@ function mountTerrain(main,study,plates) {
     // Each sheet has its own dwell time. Continuous dragging must not keep
     // postponing a visible sheet. clear() cancels short fly-throughs.
     for(const sheet of visible)if(sheet.state==='idle'){
-      if(sheet.intermediate){
+      // A seek can cross several high resolution sheets in one gesture.
+      // Avoid starting decodes for transient positions in the journey.
+      if(sheet.intermediate||document.body.classList.contains('book-open')){
         sheet.state='queued'
-        sheet.timer=setTimeout(()=>request(sheet),85)
+        sheet.timer=setTimeout(()=>request(sheet),sheet.intermediate?85:110)
       }else request(sheet)
     }
     report()
@@ -1567,9 +1569,9 @@ function attachEdition(map, data, study) {
 
 // Panorama distances are illustration units.
 // Elevation bands come from the same z10 tiles as the W13 regional relief.
-function* makeLandscape(layout,sheet,scene) {
+function* makeLandscape(layout,sheet,scene,owned) {
   const index=journeySheets[scene]
-  const theme=[
+  let theme=[
     [['#132338','#5d535d','#ce6652','#ffad60','#fcd382'],['b56950','984942','653a38','37333c'],.73,101],
     [['#1a3b50','#46737c','#c68d64','#f7c381','#fcd89b'],['b46b47','a95f40','603d35','392f34'],.32,88],
     [['#112333','#495165','#b3665d','#fb9562','#ffcf80'],['bc6551','9e4b46','653443','393241'],.66,88],
@@ -1579,6 +1581,15 @@ function* makeLandscape(layout,sheet,scene) {
     [['#0c182b','#203659','#5b6282','#bd7472','#ffd37d'],['a46265','75465a','443553','18293e'],.7,51],
     [['#162d42','#546175','#b77a73','#ff9860','#fccf84'],['ba715c','9c5046','55363e','323340'],.52,110]
   ][index]
+  // Keep the eight relief profiles, light them for the current narrative.
+  if(scene===13||scene===15)
+    theme=[['#07162b','#162a4a','#364468','#865565','#f59f58'],['745365','52465a','2d3250','1c2236'],.65,56]
+  if(scene===14||scene===18)
+    theme=[['#315675','#789da9','#dcc390','#f5cd80','#ffd584'],['c88854','ac6849','794437','413037'],.72,36]
+  if(scene===16||scene===19)
+    theme=[['#254361','#6a7e9f','#db8f72','#ffbb63','#f8dd9a'],['b96553','99454b','613b49','383041'],.69,116]
+  if(scene===21)
+    theme=[['#0d2136','#344358','#885662','#d88555','#f0b660'],['a76654','7e4143','4c3038','30252a'],.31,110]
   const {W,H,scale,shift}=layout
   const {sin,cos,PI,max,min,abs,pow}=Math, tau=2*PI
   const clip=x=>min(1,max(0,x)), smooth=x=>clip(x)**2*(3-2*clip(x))
@@ -1607,10 +1618,11 @@ function* makeLandscape(layout,sheet,scene) {
   function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
   function set(ctx) {ctx.setTransform(scale,0,0,scale,0,0);ctx.lineJoin='round';ctx.lineCap='round'}
   // Cached, seeded plates keep all small marks fixed to the landscape.
-  let seed=83522+81*index
+  let seed=83522+81*(scene>=12?scene:index)
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   function layer(limit,draw){
     const paper=document.createElement('canvas')
+    owned.push(paper)
     paper.width=Math.ceil((W+limit+2)*scale);paper.height=Math.ceil(H*scale)+1
     const old=c;c=paper.getContext('2d');set(c);draw(W+limit+1);c=old
     return paper
@@ -1621,7 +1633,7 @@ function* makeLandscape(layout,sheet,scene) {
     const halos=c.createRadialGradient(x,y,15,x,y,185)
     halos.addColorStop(0,'#ffe980cc');halos.addColorStop(.47,'#ffa34056');halos.addColorStop(1,'#ff853600')
     box(x-185,0,370,172,halos)
-    for(let i=0;i<(index===6?220:70);i++){
+    for(let i=0;i<(nightScene(scene)?220:70);i++){
       const a=rnd()*w,b=rnd()*51
       dot(a,b,rnd()*.85,.6,'#ffe3bd96')
     }
@@ -1732,14 +1744,14 @@ function* makeLandscape(layout,sheet,scene) {
     })
   }
   const scenery=layer(shift*.32,w=>{
-    if([0,1,7].includes(index)) {
+    if([0,1,7].includes(index)||scene===15||scene===16) {
       const river=grad(144,26,[[0,'#556771'],[.47,'#ecc587'],[.72,'#e69b63'],[1,'#67443e']])
       box(0,146,w,27,river)
       for(let i=0;i<1220;i++){
         const x=rnd()*w,y=146+23*rnd()
         line(rnd()<.48?'#ffebba99':'#61373666',.3+rnd()*.55,x,y,x+2+rnd()*21,y)
       }
-      for(let i=0;i<(index===6?220:70);i++){
+      for(let i=0;i<(nightScene(scene)?220:70);i++){
         const x=rnd()*w
         dot(x,146,3+13*rnd(),.8+rnd()*2,'#493739')
         if(i%3===0)palm(x,146,.07+rnd()*.14,'#483436')
@@ -1760,6 +1772,16 @@ function* makeLandscape(layout,sheet,scene) {
       line(rnd()<.36?'#ffd57588':'#40242e60',.4+rnd()*1.1,x,y,x+rnd()*14,y+rnd()*.7)
     }
     const root=W*.06
+    if(scene===18){
+      group((W+shift)*.63,176,.85,()=>{
+        path('M-42 -23L-41 -2Q-8 9 44 -1L44 -21Z','#9a6847',ink,2)
+        dot(1,-21,44,12,ink);dot(1,-20,42,10,'#edbb75');dot(1,-20,32,7,'#292633')
+        for(let i=0;i<5;i++)line('#5c3a30',1.8,-39+19*i,-12,-39+19*i,-2)
+        line(ink,4,-35,-22,-35,-82,35,-82,35,-20)
+        line(wheat,1.8,1,-82,1,-29)
+        path('M-8 -34H10L7 -22H-5Z','#b87d49',ink,2)
+      })
+    }
     if(index===4){
     grove(root-98,173,.76,'#273034')
     grove(root,176,1.18,'#15262c')
@@ -1793,6 +1815,21 @@ function* makeLandscape(layout,sheet,scene) {
   return {index:scene,sky,far,middle,nearby,scenery,road,rocks,grain,sun:[(W+1)*theme[2],theme[3]]}
 }
 
+// A discarded generator can still own several raster surfaces. Explicitly
+// drop the pixel stores on rapid seeks, rotation, hiding and leaving.
+function discardPlate(layout,key){
+  const entry=layout.frames.get(key)
+  entry.builder?.return()
+  for(const paper of entry.owned)paper.width=paper.height=0
+  layout.frames.delete(key)
+}
+function releaseJourney(canvas){
+  const layout=canvas.prints
+  if(!layout)return
+  for(const key of layout.frames.keys())discardPlate(layout,key)
+  if(layout.buffer)layout.buffer.canvas.width=layout.buffer.canvas.height=0
+  canvas.prints=null
+}
 function journeyLayout(canvas) {
   const H=216,W=H*canvas.clientWidth/canvas.clientHeight
   const dpr=Math.min(2.5,Math.max(1.55,devicePixelRatio))
@@ -1802,6 +1839,7 @@ function journeyLayout(canvas) {
   const width=Math.ceil(W*scale),height=Math.ceil(H*scale)
   const old=canvas.prints
   if(old&&old.W===W&&old.scale===scale)return old
+  releaseJourney(canvas)
   canvas.width=width;canvas.height=height
   return canvas.prints={W,H,scale,span,shift:passage*span*1.16,frames:new Map()}
 }
@@ -1810,7 +1848,10 @@ function journeyLayout(canvas) {
 // plate per warm-up frame. An explicit seek can finish the job synchronously.
 function ensureScene(layout,sheets,index,warm=false){
   const frames=layout.frames
-  if(!frames.has(index))frames.set(index,{builder:makeLandscape(layout,sheets[journeySheets[index]],index)})
+  if(!frames.has(index)){
+    const owned=[]
+    frames.set(index,{owned,builder:makeLandscape(layout,sheets[journeySheets[index]],index,owned)})
+  }
   const entry=frames.get(index)
   while(entry.builder){
     const step=entry.builder.next()
@@ -1824,10 +1865,10 @@ function drawJourney(canvas,scene,sheets,blend,preheat,clock) {
   const layout=journeyLayout(canvas)
   const {W,H,span,scale,frames}=layout
   const {from,to,alpha}=blend
-  const beat=travelBeat(scene)
+  const beat=stageBeat(scene)
   const warm=preheat&&from===to&&to<journeyEnd-1&&scene-to>.40
   for(const key of frames.keys()){
-    if(key!==from&&key!==to&&!(warm&&key===to+1))frames.delete(key)
+    if(key!==from&&key!==to&&!(warm&&key===to+1))discardPlate(layout,key)
   }
   const first=ensureScene(layout,sheets,from)
   const second=from!==to&&alpha>0?ensureScene(layout,sheets,to):null
@@ -1837,11 +1878,12 @@ function drawJourney(canvas,scene,sheets,blend,preheat,clock) {
   // Follow the company with a small continuous camera drift. The road and
   // every planted contact have the same derivative in screen coordinates.
   const drift=-span*29*Math.sin(Math.PI*beat)
+  const breeze=stationary(scene)?Math.sin((scene-beat)*Math.PI)*span:0
   const headX=W*.5-133*span+drift
   function offset(index){
     // Both plates travel the same physical distance during a dissolve.
-    const ground=t=>t<=8?t:t<=11?16-t:t-6
-    const local=ground(beat)-ground(index)+(index>=8&&index<11?1:0)
+    const dir=east(index)?-1:1
+    const local=(dir<0?1:0)+dir*Math.max(-.06,Math.min(1.06,beat-index))
     return passage*span*(local-1.08)+drift
   }
   function show(ctx,plate,x){
@@ -1859,19 +1901,20 @@ function drawJourney(canvas,scene,sheets,blend,preheat,clock) {
         ctx.fillStyle=color;ctx.beginPath();ctx.arc(u,v,r,0,2*Math.PI);ctx.fill()
       }
       const [u,v]=sun
-      if(journeySheets[index]===6){disk(u,v,17,'#ffecbe');disk(u-6,v-4,15,'#505573')}
+      if(nightScene(index)){disk(u,v,17,'#ffecbe');disk(u-6,v-4,15,'#505573')}
       else disk(u,v,31,'#fff1b7')
       ctx.restore()
     }
+    const flight=stationary(scene)?scene:beat
     for(let i=0;i<7;i++){
-      const u=W*(.06+i*.047)+beat*35,v=38+Math.sin(i*4.3)*12-7*Math.sin(beat*.8)
-      const z=1.5+2*Math.sin(17*beat+i)
+      const u=W*(.06+i*.047)+flight*35,v=38+Math.sin(i*4.3)*12-7*Math.sin(flight*.8)
+      const z=1.5+2*Math.sin(17*flight+i)
       ctx.strokeStyle='#4b4141';ctx.lineWidth=1;ctx.beginPath()
       ctx.moveTo(u-5,v-z);ctx.lineTo(u-2,v-z*.86);ctx.lineTo(u,v)
       ctx.lineTo(u+3,v-z);ctx.lineTo(u+6,v-z*.75);ctx.stroke()
     }
-    show(ctx,far,x*.028);show(ctx,middle,x*.065);show(ctx,nearby,x*.115)
-    show(ctx,scenery,x*.32);show(ctx,road,x)
+    show(ctx,far,x*.028+breeze);show(ctx,middle,x*.065+breeze*3);show(ctx,nearby,x*.115+breeze*6)
+    show(ctx,scenery,x*.32+breeze*12);show(ctx,road,x)
   }
   background(c,first,Math.max(0,1-2*alpha))
   if(second){
@@ -1889,11 +1932,16 @@ function drawJourney(canvas,scene,sheets,blend,preheat,clock) {
   // Draw only one set of people. Blending complete frames produces ghosts.
   // Reserve clearance for the staff and the loaded muzzle in either
   // direction. The spacing stays fixed even during a halt or a seek.
-  const stations=new Map([[0,-12],[-49,53],[-140,135],[-213,227],[-268,279]])
-  drawCompany(c,beat,span,(offset,base)=>[headX+stations.get(offset)*span,base,orientation(clock,offset)],-1)
+  const role=cast(scene)
+  const stations=new Map([[0,-12],[-49,53],[-140,135],[-213,227],[-268,279],[-324,341]])
+  const origin=role==='pair'?W*.5-62*span+drift:role==='field'?W*.5-64*span:headX
+  c.save()
+  c.globalAlpha=preheat?castVisibility(clock):1
+  drawCompany(c,beat,span,(offset,base)=>[origin+stations.get(offset)*span,base,orientation(clock,offset)],-1,false,role,clock)
+  c.restore()
   function foreground(plates,weight){
     c.globalAlpha=weight
-    if(journeySheets[plates.index]===6){
+    if(nightScene(plates.index)){
       const dusk=c.createLinearGradient(0,146,0,216)
       dusk.addColorStop(0,'#16233b00');dusk.addColorStop(.51,'#11264289');dusk.addColorStop(1,'#0e233cba')
       c.fillStyle=dusk;c.fillRect(0,146,W,70)
@@ -1923,10 +1971,30 @@ function passageBlend(scene,index,animated){
 // Distance along the illustrated foreground, independent of pixel density,
 // aspect ratio, camera zoom and the length of the local map vignette.
 const passage = 588
-// Twelve legs share the original eight height grids, including the return.
-const journeySheets=[0,1,2,3,4,5,6,7,7,6,5,4]
+// The same cast and cue are used for both scales. A position on the
+// timeline does not imply a walk between unrelated events in Genesis.
+const journeySheets=[0,1,2,3,4,5,6,7,7,6,5,4,3,3,4,5,5,5,5,4,4,4]
 const journeyEnd=journeySheets.length
-const rests=[2,4,4.45,5,8,10,11]
+const rests=[2,4,4.45,5,8,10,11,12,13,14,15,16,17,18,19,19.72,20,20.28,21]
+const sceneCuts=[14,15,17,21]
+function cast(t){
+  if(t<12)return 'family'
+  if(t<14)return 'guard'
+  if(t<15)return 'tent'
+  if(t<16)return 'gate'
+  if(t<17)return 'lot'
+  if(t<19)return 'family'
+  if(t<19.72||t>=20.28&&t<21)return 'ascent'
+  if(t<21)return 'pair'
+  return 'field'
+}
+function nightScene(i){return journeySheets[i]===6||i===13||i===15}
+function stationary(t){return t>=14&&t<16||t>=21}
+function east(t){return t>=8&&t<11||t>=12&&t<14||t>=17&&t<20}
+function stageBeat(t){
+  if(stationary(t))return Math.floor(Math.min(t,21))
+  return travelBeat(t)
+}
 function travelBeat(scene) {
   // Ease the two endpoints. Interior stops are already timed by storyBeat.
   const ease=x=>x*x*(2-x)
@@ -1969,7 +2037,12 @@ function footfall(beat,cycles,offset,size,duty,height,rest=0) {
   return {x:a+(b-a)*mix-x0+rest,y:-rise,phase,swing,reach}
 }
 
-function drawCompany(c,beat,span,pose,facing,mini=false) {
+function castVisibility(clock){
+  // Successive parties never overlap, including at a change of viewpoint.
+  const gap=Math.min(...[12,14,15,16,17,19,19.72,20.28,21].map(t=>Math.abs(clock-t)))
+  return Math.min(1,gap/.036)
+}
+function drawCompany(c,beat,span,pose,facing,mini=false,role='family',clock=beat) {
   const {sin,cos,PI,max,min,abs,pow}=Math, tau=2*PI
   const clip=x=>min(1,max(0,x)), smooth=x=>clip(x)**2*(3-2*clip(x))
   const ink='#10212a', dark='#222a2e', blue='#334c53', rust='#a44930', wheat='#edbd70', pale='#ffe8aa'
@@ -2000,8 +2073,9 @@ function drawCompany(c,beat,span,pose,facing,mini=false) {
     const q=beat*cycles+seed
     const sway=pace*cos(tau*(q-.038))
     const bob=pace*cos(2*tau*(q-.036))
-    const lift=1.36*bob
-    const lean=-.022*pace+.014*sway
+    const breath=stationary(clock)?sin(tau*(3.25*clock+seed)):0
+    const lift=1.36*bob+.6*breath
+    const lean=-.022*pace+.014*sway+.009*breath
     group(0,0,size*span,()=>{
       dot(-6,-.18,30,1.9,'#43221a70')
       dot(1,-.28,15,1,'#29151d83')
@@ -2064,7 +2138,7 @@ function drawCompany(c,beat,span,pose,facing,mini=false) {
         const gx=localX*cos(lean)+localY*sin(lean),gy=localY*cos(lean)-localX*sin(lean)
         const gripX=22+.42*pole.x
         const gripY=gy-Math.sqrt(66*66-(gripX-gx)**2)
-        if(staff) {
+        if(staff&&garb!=='guard') {
           const tx=gx+(gripX-gx)*1.54,ty=gy+(gripY-gy)*1.54
           dot(gx,gy-pole.y,2.8,.85,'#37272095')
           line(ink,3.7,gx,gy-1.6,tx,ty,tx+2,ty-3)
@@ -2077,7 +2151,28 @@ function drawCompany(c,beat,span,pose,facing,mini=false) {
         line(cloth,7,-4,-76,a,b,u-1,v)
         line(band,1.35,-3,-75,a,b-3,u,v-3)
         dot(u,v,3.7,3.8,'#cd8954')
-        if(garb!=="veil")path('M-13 -65 L-3 -60 -7 -45 -19 -45 -21 -56Z','#6e422b',ink,1.45)
+        if(garb==='wood'){
+          for(let k=0;k<4;k++){
+            const l=-17-k*4
+            line(ink,5.6,l-4,-46+k,l+4,-93+k*3)
+            line(k%2?'#aa643b':'#df9f54',3,l-4,-47+k,l+4,-93+k*3)
+          }
+          line('#e9c27f',2,-33,-56,-14,-56,-32,-72,-13,-72)
+          line(ink,1.8,-20,-74,8,-66)
+        }
+        if(garb==='guard'){
+          // Keep the spear and shield separate from the walking staff.
+          const h=2.8*sway
+          line(ink,3.8,17,-29+h,32,-120+h)
+          line(wheat,1.4,17,-29+h,32,-120+h)
+          path('M32 '+(-116+h)+'l-4 -5 7 -14 2 15Z','#dcc7a0',ink,1.5)
+          dot(-12,-54+h,22,25,ink)
+          dot(-12,-54+h,19.5,22,'#cd8b41')
+          dot(-12,-54+h,16.5,19,'#6c3930')
+          for(let i=0;i<8;i++)dot(-12+13*cos(tau*i/8),-54+h+15*sin(tau*i/8),1.25,1.25,wheat)
+          dot(-12,-54+h,6,6,'#daa156');dot(-14,-56+h,2,2,pale)
+        }
+        if(garb!=="veil"&&garb!=="guard")path('M-13 -65 L-3 -60 -7 -45 -19 -45 -21 -56Z','#6e422b',ink,1.45)
         line(wheat,1,-17,-59,-11,-55,-6,-58)
         line('#eeac5c',2,-10,-61,5,-80)
         line(pale,.82,13,-101,14,-95,12,-94)
@@ -2181,11 +2276,81 @@ function drawCompany(c,beat,span,pose,facing,mini=false) {
       },tilt)
     })
   }
-  function actor(offset,base,fn) {
+  function actor(offset,base,fn,direction) {
     const [x,y,look=facing]=pose(offset,base)
-    c.save();c.translate(x,y);c.scale(look,1);fn();c.restore()
+    c.save();c.translate(x,y);c.scale(direction??look,1);fn();c.restore()
   }
 
+  // Distinct silhouettes avoid sending the household on the pursuit or
+  // sending Abraham through Sodom. These are emblems, not a head count.
+  const walk=(offset,base,size,seed,cloth,band,staff,garb,look)=>{
+    actor(offset,base,()=>pilgrim(size,Math.round(10/size),seed,cloth,band,staff,garb),look)
+  }
+  if(role==='guard'){
+    const band=mini?[[-206,.8],[-108,.92],[0,1]]:[[-268,.76],[-213,.8],[-140,.89],[-49,.84],[0,1]]
+    for(const [i,[offset,size]] of band.entries())
+      walk(offset,178+i%3,size,.09+.17*i,offset?'#445967':'#a7462b',offset?'#e4b16e':'#ffe6ae',true,'guard')
+    return
+  }
+  if(role==='tent'||role==='gate'||role==='field'){
+    const [x,y]=pose(0,180)
+    group(x,y,span,()=>{
+      if(role==='tent'){
+        // A woven shelter with an open, shaded doorway and guy ropes.
+        path('M-97 0L-83 -53 -21 -86 43 -49 63 0Z','#3c2927',ink,3)
+        path('M-97 0L-83 -53 -21 -86 -48 -45 -38 0Z','#985137',ink,2)
+        path('M-85 -54L-21 -86 43 -49 35 -40 -48 -37Z','#b36942',ink,2)
+        line(wheat,3,-84,-50,-48,-42,38,-45)
+        for(let i=0;i<5;i++)line('#dc9956',1.8,-90+i*10,-3,-79+i*7,-44)
+        path('M-34 -39L4 -39 7 0H-31Z','#15191d')
+        path('M-34 -39Q-12 -20 -10 -32L4 -39 25 -2 6 0Z','#c47c4c',ink,2)
+        line(ink,2,-116,0,-84,-54,-21,-86,-19,-92)
+        line(ink,2,43,-49,84,0)
+      }else if(role==='field'){
+        path('M-92 0L-72 -25 -60 -52 -20 -68 0 -62 12 -51 39 -44 64 -18 88 0Z','#805340',ink,2.6)
+        path('M-72 -25L-60 -52 -20 -68 0 -62 -38 -48 -53 -26Z','#d58d59')
+        path('M-8 -49L12 -51 39 -44 58 -22 31 -31Z','#c88554')
+        path('M-43 0Q-42 -38 -16 -39Q14 -45 24 0Z','#262027',ink,3)
+        line('#f4ba72',2,-47,-4,-42,-23,-28,-39,-10,-42,7,-37)
+        for(let i=0;i<13;i++)dot(36+i*4,-3-(i%3)*1.3,4,3,i%2?ink:'#a8673b')
+      }
+    })
+    if(role==='gate'){
+      walk(0,180,.95,.05,'#773d2b','#dfba7c',true,'mantle',1)
+      walk(mini?-108:-140,178,.93,.32,'#d7c6a9','#fff1cb',false,'mantle',-1)
+      walk(mini?-206:-213,175,.88,.62,'#beaa89','#f0dcb7',false,'mantle',-1)
+    }else{
+      walk(mini?-108:-140,180,.94,.06,'#91402b','#f4bf72',true,'mantle',role==='field'?-1:1)
+      if(role==='tent'){
+        const guests=mini?[-206,-268]:[-213,-268]
+        for(const [i,k] of guests.entries())walk(k,179-i*4,.85,.25+i*.3,'#c7af84','#fff2c6',false,'mantle',-1)
+        walk(-324,175,.8,.58,'#b37551','#f1d9a8',false,'mantle',-1)
+      }
+    }
+    return
+  }
+  if(role==='lot'){
+    walk(mini?-268:-213,172,.72,.24,'#734349','#e7c37a',false,'veil')
+    walk(mini?-206:-140,177,.79,.42,'#294559','#dab068',false,'veil')
+    walk(mini?-108:-49,178,.87,.7,'#7c3d2c','#f9d49b',false,'veil')
+    walk(0,180,.98,.09,'#81412c','#f7c476',true,'mantle')
+    return
+  }
+  if(role==='pair'){
+    walk(mini?-108:-140,178,.79,.36,'#385b67','#d39746',false,beat<20?'wood':'mantle')
+    walk(0,180,1,.06,'#a7462b','#ecc888',true)
+    return
+  }
+  if(role==='ascent'){
+    if(!mini){
+      walk(-268,173,.76,.14,'#5e3a32','#e8b764',false,'bundle')
+      walk(-213,175,.84,.48,'#384a55','#ce9849',false,'mantle')
+    }
+    actor(mini?-206:-140,179,()=>beast(.84))
+    walk(mini?-108:-49,178,.79,.36,'#385b67','#d39746',false,'mantle')
+    walk(0,180,1,.06,'#a7462b','#ecc888',true)
+    return
+  }
   if(mini){
     actor(-206,175,()=>pilgrim(.82,12,.48,'#813c2e','#d1aa6d',true,'bundle'))
     actor(-108,179,()=>beast(.95))
@@ -2228,58 +2393,83 @@ function journeyPath(places) {
   const reverse=i=>bends[i].slice().reverse()
   bends.push(reverse(8).concat(reverse(7).slice(1)),reverse(6),reverse(5),
     [[35.266,31.928],[35.21,31.82],[35.16,31.72],[35.14,31.61],known('hebron')])
-  const times=[0,1,2,3,4,4.45,5,6,7,8,9,10,11,12]
-  const points=[],marks=[]
-  let length=0
-  bends.forEach((knots,i)=>{
-    const start=length
-    marks.push({t:times[i],d:start})
-    const nodes=knots.map(p=>Array.isArray(p)?project(...p):[p.x,p.y])
-    for(let k=0;k<nodes.length-1;k++){
-      const b=nodes[k],c=nodes[k+1],a=nodes[k-1]||b,d=nodes[k+2]||c
-      for(let j=points.length?1:0;j<=12;j++){
-        const f=j/12
-        const [x,y]=b.map((v,n)=>v+.5*f*(c[n]-a[n]+f*(2*a[n]-5*v+4*c[n]-d[n]+f*(3*(v-c[n])+d[n]-a[n]))))
-        const prev=points.at(-1)
-        if(prev)length+=Math.hypot(x-prev.x,y-prev.y)
-        points.push({x,y,d:length})
-      }
-    }
-  })
-  marks.push({t:journeyEnd,d:length})
-  const smooth=u=>u*u*(3-2*u)
-  function sample(d){
-    d=Math.max(0,Math.min(length,d))
-    let l=0,r=points.length-1
-    while(r-l>1){const m=(l+r)>>1;if(points[m].d<d)l=m;else r=m}
-    const a=points[l],b=points[r],f=(d-a.d)/(b.d-a.d)
-    return {x:a.x+f*(b.x-a.x),y:a.y+f*(b.y-a.y),d,i:l}
-  }
-  function at(t){
-    let i=0
-    while(i<marks.length-2&&marks[i+1].t<=t)i++
-    const a=marks[i],b=marks[i+1],u=(t-a.t)/(b.t-a.t)
-    // Ease into the named stops, pass through landscape references.
-    const blend=[1,3,6,7,9].includes(a.t)?.45:0
-    const next=[1,3,6,7,9].includes(b.t)?.45:0
-    const span=b.d-a.d
-    const s0=blend?blend*Math.min(span,a.d-marks[i-1].d):0
-    const s1=next?next*Math.min(span,marks[i+2].d-b.d):0
-    const result=sample(a.d+smooth(u)*span+u*(1-u)*((1-u)*s0-u*s1))
-    const widths=[176,302,214,178,82,63,125,179,164,101,179,125,63,80]
-    result.width=widths[i]+smooth(u)*(widths[i+1]-widths[i])
-    return result
-  }
-  const guides=['Ур','Евфрат','Харран','Бекаа','Сихем','К востоку от Вефиля','Негев','Северный Синай','Египет','Нил','Северный Синай','Негев','К востоку от Вефиля','Хеврон']
-  const labels=marks.map(({d,t},i)=>({...sample(d),t,text:guides[i],site:[0,2,4,12].includes(t)}))
   // Unpinned landforms supply context when the endpoints are off screen.
   const terrainNames=[
     [45.38,31.8,'Нижний Евфрат'],[44.35,32.96,'Месопотамия'],
     [41.16,34.93,'Средний Евфрат'],[38.71,36.1,'Верхний Евфрат'],
-    [36.36,35.6,'Оронт'],[35.87,33.42,'Ермон'],[35.565,32.805,'Хиннереф'],
+    [36.31,33.51,'Дамаск'],[36.36,35.6,'Оронт'],[35.87,33.42,'Ермон'],[35.565,32.805,'Хиннереф'],
     [35.46,31.65,'Мёртвое море'],[34.1,30.73,'Синай'],[31.34,30.87,'Дельта Нила']
   ].map(([lon,lat,text])=>({pos:project(lon,lat),text}))
-  return {at,points,labels,sample,length,terrainNames}
+  // Distinct narratives have distinct polylines. A change of viewpoint
+  // must never leave a route from Hovah to Mamre or from Zoar to Gerar.
+  bends.push([known('hebron'),[35.18,31.72],[35.25,31.97],[35.27,32.19],
+      [35.34,32.43],[35.44,32.62],[35.49,32.8],[35.53,32.98],[35.6,33.13],known('dan')],
+    [known('dan'),[35.74,33.36],[35.86,33.49],[36.02,33.59],[36.14,33.68],[36.27,33.76]])
+  const main=course(bends,[0,1,2,3,4,4.45,5,6,7,8,9,10,11,12,13,14],
+    [176,302,214,178,82,63,125,179,164,101,179,125,63,80,99,140],
+    ['Ур','Евфрат','Харран','Бекаа','Сихем','К востоку от Вефиля','Негев','Северный Синай','Египет','Нил','Северный Синай','Негев','К востоку от Вефиля','Хеврон','Дан','Район Ховы?'])
+  // The southern candidate pin lies in today's water mask. Leave it in
+  // the dossier and stage the illustration on the eastern shore instead.
+  const escape=course([[[35.545,31.208],[35.563,31.173],[35.57,31.137],
+      [35.545,31.094],[35.515,31.056],known('zoar')]],
+    [16,17],[72,65],['Район Содома?','Цоар?'])
+  const ascent=[known('beersheba'),[34.96,31.32],[35.05,31.395],[35.1,31.49],
+    [35.15,31.58],[35.19,31.685],known('salem')]
+  const south=course([[[34.49,30.77],[34.55,30.88],[34.56,31.04],[34.6,31.16],known('gerar')],
+    [known('gerar'),[34.69,31.35],[34.76,31.31],known('beersheba')],ascent,ascent.slice().reverse()],
+    [17,18,19,20,21],[114,74,78,67,78],['Юг Ханаана','Герар?','Беэр-Шева?','Мория · традиция','Беэр-Шева?'])
+  const tracks=[main,still(14,15,known('hebron')),escape,south,still(21,22,known('hebron'))]
+  function track(t){return tracks.find(r=>r.end>t)||tracks.at(-1)}
+  return {track,tracks}
+  function still(start,end,point){
+    const sample=()=>({x:point.x,y:point.y,d:0,i:0,width:72})
+    return {start,end,length:0,at:sample,sample,points:[],labels:[{...sample(),t:start,text:'Хеврон',site:true}],terrainNames}
+  }
+  function course(bends,times,widths,guides){
+    const points=[],marks=[]
+    let length=0
+    bends.forEach((knots,i)=>{
+      const start=length
+      marks.push({t:times[i],d:start})
+      const nodes=knots.map(p=>Array.isArray(p)?project(...p):[p.x,p.y])
+      for(let k=0;k<nodes.length-1;k++){
+        const b=nodes[k],c=nodes[k+1],a=nodes[k-1]||b,d=nodes[k+2]||c
+        for(let j=points.length?1:0;j<=12;j++){
+          const f=j/12
+          const [x,y]=b.map((v,n)=>v+.5*f*(c[n]-a[n]+f*(2*a[n]-5*v+4*c[n]-d[n]+f*(3*(v-c[n])+d[n]-a[n]))))
+          const prev=points.at(-1)
+          if(prev)length+=Math.hypot(x-prev.x,y-prev.y)
+          points.push({x,y,d:length})
+        }
+      }
+    })
+    marks.push({t:times.at(-1),d:length})
+    const smooth=u=>u*u*(3-2*u)
+    function sample(d){
+      d=Math.max(0,Math.min(length,d))
+      let l=0,r=points.length-1
+      while(r-l>1){const m=(l+r)>>1;if(points[m].d<d)l=m;else r=m}
+      const a=points[l],b=points[r],f=(d-a.d)/(b.d-a.d)
+      return {x:a.x+f*(b.x-a.x),y:a.y+f*(b.y-a.y),d,i:l}
+    }
+    function at(t){
+      t=Math.max(times[0],Math.min(t,times.at(-1)))
+      let i=0
+      while(i<marks.length-2&&marks[i+1].t<=t)i++
+      const a=marks[i],b=marks[i+1],u=(t-a.t)/(b.t-a.t)
+      // Ease into the named stops, pass through landscape references.
+      const blend=[1,3,6,7,9].includes(a.t)?.45:0
+      const next=[1,3,6,7,9].includes(b.t)?.45:0
+      const span=b.d-a.d
+      const s0=blend?blend*Math.min(span,a.d-marks[i-1].d):0
+      const s1=next?next*Math.min(span,marks[i+2].d-b.d):0
+      const result=sample(a.d+smooth(u)*span+u*(1-u)*((1-u)*s0-u*s1))
+      result.width=widths[i]+smooth(u)*(widths[i+1]-widths[i])
+      return result
+    }
+    const labels=marks.map(({d,t},i)=>({...sample(d),t,text:guides[i],site:[0,2,4,12,13].includes(t)}))
+    return {at,points,labels,sample,length,terrainNames,start:times[0],end:times.at(-1)}
+  }
 }
 
 // A short pause on arrival. Use one position for ground, feet and camera.
@@ -2304,20 +2494,29 @@ function storyBeat(scene){
 // figures readable when the road runs almost due north or south.
 function orientation(clock,offset=0){
   const delay=.017+Math.abs(offset)*.00016
+  if(clock>=12)return clock<14||clock>=17&&clock<20+delay?1:-1
   return clock>=8+delay&&clock<11+delay?1:-1
 }
 function formation(route,scene,clock,pixels,scale,mini){
   const {at,sample}=route,here=at(scene)
   const group=new Map([[0,[0,0,orientation(clock)]]])
-  const nile=at(8).d,camp=at(11).d
-  const start=scene<8?0:scene<11?nile:camp
+  const role=cast(scene)
+  const gaps=mini?[108,206]:[49,140,213,268]
+  if(role==='lot'&&mini)gaps.push(268)
+  if(stationary(scene)){
+    if(role==='tent')gaps.push(...(mini?[268,324]:[324]))
+    for(const gap of gaps)group.set(-gap,[gap*scale,0,-1])
+    return group
+  }
+  const lastTurn=scene>=20?20:scene>=12?12:scene>=11?11:scene>=8?8:0
+  const start=at(Math.max(route.start,lastTurn)).d
   function trail(d,origin){
     if(d>=origin)return sample(d)
     const p=sample(origin),q=sample(origin+Math.min(14,route.length-origin))
     return {x:p.x+(q.x-p.x)*(d-origin)/(q.d-origin),y:p.y+(q.y-p.y)*(d-origin)/(q.d-origin)}
   }
   let x=0,y=0,last=0
-  for(const gap of mini?[108,206]:[49,140,213,268]){
+  for(const gap of gaps){
     const span=(gap-last)*scale
     const bearing=(origin,sign)=>{
       const p=trail(here.d-last*scale/pixels,origin)
@@ -2325,10 +2524,9 @@ function formation(route,scene,clock,pixels,scale,mini){
       const tilt=Math.atan2((q.y-p.y)*pixels*.86,Math.abs(q.x-p.x)*pixels+span*.49)
       return sign<0?tilt:Math.PI-tilt
     }
-    let angle=bearing(start,scene>=8&&scene<11?1:-1)
-    if((scene===8||scene===11)&&clock<scene+.084){
-      // Turn in succession while the lead, camera and story clock hold.
-      const prev=scene===8?bearing(0,-1):bearing(nile,1)
+    let angle=bearing(start,east(scene)?1:-1)
+    if([8,11,20].includes(scene)&&clock<scene+.084){
+      const prev=scene===8?bearing(0,-1):bearing(at(scene===11?8:17).d,1)
       const phase=Math.min(1,Math.max(0,(clock-scene-gap*.00007)/.064))
       const delta=angle-prev
       angle=prev+Math.atan2(Math.sin(delta),Math.cos(delta))*phase*phase*(3-2*phase)
@@ -2341,7 +2539,7 @@ function formation(route,scene,clock,pixels,scale,mini){
   return group
 }
 
-function drawMapCompany(canvas,camera,route,scene,overview,clock) {
+function drawMapCompany(canvas,camera,route,scene,overview,clock,visibility) {
   const box=canvas.getBoundingClientRect(),m=camera.getScreenCTM()
   if(!box.width||!box.height||!m||m.a<=0)return
   const ratio=Math.min(2,window.devicePixelRatio||1)
@@ -2355,6 +2553,7 @@ function drawMapCompany(canvas,camera,route,scene,overview,clock) {
     ctx.lineJoin=ctx.lineCap='round'
   }
   const c=road.getContext('2d'),actors=canvas.getContext('2d')
+  canvas.style.opacity=road.style.opacity=String(visibility)
   const screen=p=>[m.a*p.x+m.e-box.left,m.d*p.y+m.f-box.top]
   const here=route.at(scene),[x,y]=screen(here)
   const compact=box.width<570||box.height<350
@@ -2367,13 +2566,14 @@ function drawMapCompany(canvas,camera,route,scene,overview,clock) {
   }
   // Start fresh at the Nile and at the former camp. Keep earlier progress
   // faint on the overview so a retraced route never looks complete at once.
-  const begin=scene<8?0:scene<11?8:11
-  const end=begin===0?8:begin===8?11:journeyEnd
+  const begin=scene<8?0:scene<11?8:scene<12?11:scene<14?12:scene<20?route.start:scene<21?20:21
+  const end=begin===0?8:begin===8?11:begin===11?12:begin===17?20:route.end
   const start=route.at(begin),finish=route.at(end)
   const roadPath=new Path2D(),past=new Path2D(),history=new Path2D()
   roadPath.moveTo(...screen(start));past.moveTo(...screen(start))
   for(let i=0;i<route.points.length;i++){
     const p=route.points[i]
+    if(scene<route.start)break
     if(p.d<start.d){if(overview)history.lineTo(...screen(p));continue}
     if(p.d>finish.d)break
     roadPath.lineTo(...screen(p))
@@ -2384,7 +2584,7 @@ function drawMapCompany(canvas,camera,route,scene,overview,clock) {
     c.setLineDash(dash);c.strokeStyle=tint;c.lineWidth=w;c.stroke(path);c.setLineDash([])
   }
   const fine=overview?.72:1
-  if(overview&&begin)stroke(history,'#ffdea693',2.4)
+  if(overview&&begin&&scene>=route.start)stroke(history,'#ffdea693',2.4)
   stroke(roadPath,'#231c19cd',5*fine,[5,7])
   stroke(roadPath,'#fff2cb',2.2*fine,[5,7])
   stroke(past,'#261907e0',6*fine)
@@ -2398,7 +2598,7 @@ function drawMapCompany(canvas,camera,route,scene,overview,clock) {
     const [u,v]=pose(offset,180)
     return [u-61*scale,v-136*scale,u+61*scale,v+24*scale]
   })
-  for(const el of document.querySelectorAll('#ruler,#stage .me-zoom,#whereBook,#legendBook,#restoreBook')){
+  for(const el of document.querySelectorAll('#ruler,#conditional,#stage .me-zoom,#whereBook,#legendBook,#restoreBook')){
     if(!el.getClientRects().length)continue
     const r=el.getBoundingClientRect()
     busy.push([r.left-box.left-4,r.top-box.top-4,r.right-box.left+4,r.bottom-box.top+4])
@@ -2406,11 +2606,18 @@ function drawMapCompany(canvas,camera,route,scene,overview,clock) {
   const font=compact?16:21
   if(overview)busy.push([0,box.height-80,compact?152:201,box.height])
   for(const a of [...route.labels].sort((a,b)=>Number(b.site)-Number(a.site)||Math.abs(a.t-scene)-Math.abs(b.t-scene))){
+    if(scene<route.start&&a.t>route.start)continue
     if(a.t>end||a.t<begin&&(!overview||a.t>4&&a.t!==8))continue
-    if(overview&&!a.site&&![1,3,7,8].includes(a.t))continue
+    if(overview&&a.t<12&&!a.site&&![1,3,7,8].includes(a.t))continue
     const [u,v]=screen(a)
     if(u<5||u>box.width-5||v<6||v>box.height-6)continue
-    if(a.site)dot(u,v,5,'#ffdea2','#312315',2)
+    if(a.t===14&&route.end===14){
+      c.setLineDash([3,5])
+      c.strokeStyle='#ffdda5';c.lineWidth=1.5
+      c.fillStyle='#ffde961a';c.beginPath()
+      c.ellipse(u,v,Math.min(m.a*19,93),Math.min(m.a*10,52),-.19,0,Math.PI*2)
+      c.fill();c.stroke();c.setLineDash([])
+    }else if(a.site)dot(u,v,5,'#ffdea2','#312315',2)
     else if(!overview){
       c.setLineDash([2,4]);dot(u,v,11,'#ebc6711a','#ffdf9a',1.5);c.setLineDash([])
     }
@@ -2443,14 +2650,17 @@ function drawMapCompany(canvas,camera,route,scene,overview,clock) {
     }
     c.textAlign='start'
   }
+  const role=cast(scene)
   for(const offset of offsets.keys()){
+    if(role==='lot'&&!mini&&offset===-268)continue
+    if((role==='pair'||role==='field')&&offset!==0&&offset!==(mini?-108:-140))continue
     const [u,v]=pose(offset,180)
     const halo=c.createRadialGradient(u,v-45*scale,0,u,v-45*scale,100*scale)
     halo.addColorStop(0,'#ffecbfe6');halo.addColorStop(.58,'#ffe2a994');halo.addColorStop(1,'#ffdfa200')
     c.fillStyle=halo;c.fillRect(u-101*scale,v-146*scale,202*scale,202*scale)
   }
-  drawCompany(actors,travelBeat(scene),scale,pose,orientation(clock),mini)
-  dot(x,y,4,'#ffce69','#2c1b10',1.8)
+  drawCompany(actors,stageBeat(scene),scale,pose,orientation(clock),mini,role,clock)
+  if(scene<13.75||scene>=14)dot(x,y,4,'#ffce69','#2c1b10',1.8)
 }
 
 // Entry points share the same W13 instance, canvas pair and clock. The relief
@@ -2469,14 +2679,24 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    ['nile','Из Египта','Возвращение из Египта','Бытие 13:1','Дельта Нила','Аврам выходит из Египта с женой и всем своим имуществом. Вместе с ними идёт Лот. Их путь лежит на юг Ханаана, в Негев.'],
    ['view-sinai','Синай','На пути в Ханаан','География','Северный Синай','Позади остаётся долина Нила. Мы вновь показываем север Синая, чтобы связать Египет и Негев на карте. Точная дорога обратно неизвестна.'],
    ['negev','Негев','Снова в Негеве','Бытие 13:1–3','Негев','Из Негева Аврам идёт от стоянки к стоянке до того места между Вефилем и Гаем, где прежде стоял его шатёр.'],
-   ['judea','Вефиль','У прежнего жертвенника','Бытие 13:3–4','Нагорье Ханаана','На месте прежнего жертвенника Аврам призывает имя Господа. Впереди у него расставание с Лотом.']
+   ['judea','Вефиль','У прежнего жертвенника','Бытие 13:3–4','Нагорье Ханаана','На месте прежнего жертвенника Аврам призывает имя Господа. Впереди у него расставание с Лотом.'],
+   ['hermon','Дан','Погоня до Дана','Бытие 14:13–14','От Мамре к Дану','В Мамре Аврам узнаёт, что Лот в плену. Он вооружает 318 человек, родившихся в его доме, и преследует противника до Дана. Фигурки обозначают отряд.'],
+   ['damascus','Хова','К северу от Дамаска','Бытие 14:15–16','Окрестности Дамаска','Ночью Аврам разделяет отряд и нападает на противника. Погоня продолжается до Ховы. Аврам освобождает Лота и других пленников и возвращает имущество. Где именно находилась Хова, неизвестно.'],
+   ['judea','Мамре','Три путника у шатра','Бытие 18:1–2','Дубрава Мамре','Прошли годы. Теперь патриарх носит имя Авраам. В жаркий час дня Господь является ему у дубравы Мамре. Авраам видит трёх мужей и спешит им навстречу.'],
+   ['dead-sea','Содом','Лот у ворот Содома','Бытие 19:1','Юг Мёртвого моря','Вечером два ангела приходят в Содом. У городских ворот их встречает Лот. Точное место неизвестно. Для этой сцены выбран восточный берег у южной части Мёртвого моря.'],
+   ['dead-sea','Цоар','Бегство в Цоар','Бытие 19:15–23','У Мёртвого моря','На рассвете ангелы выводят Лота, его жену и двух дочерей. К восходу солнца Лот достигает Цоара, в Синодальном переводе Сигора. Здесь показан путь Лота. Обе локализации предположительны.'],
+   ['negev','Герар','Авраам в Гераре','Бытие 20:1–2','Юг Ханаана','Рассказ возвращается к Аврааму. Он переселяется на юг, между Кадесом и Суром, и на время останавливается в Гераре. Карта показывает один из возможных подходов к городу.'],
+   ['negev','Беэр-Шева','Клятва у колодца','Бытие 21:25–33','Беэр-Шева','Авраам говорит с Авимелехом о колодце, который захватили слуги царя. Они заключают союз в Беэр-Шеве, в Синодальном переводе Вирсавии. Авраам призывает здесь имя вечного Бога.'],
+   ['judea','Мория','Авраам и Исаак','Бытие 22:2–8','Земля Мория','Авраам берёт Исаака, двух слуг и осла. На третий день он видит место издали. Слуги остаются с ослом. Дальше отец и сын идут вдвоём, Исаак несёт дрова. Связь Мории с Иерусалимом следует традиции.'],
+   ['negev','Обратно','В Беэр-Шеву','Бытие 22:11–19','На юг от нагорья','Ангел Господень останавливает Авраама. Вместо сына Авраам приносит в жертву овна. Затем он возвращается к слугам, и они вместе идут в Беэр-Шеву.'],
+   ['judea','Махпела','Поле и пещера','Бытие 23:2, 17–20','Окрестности Хеврона','Сарра умирает в Хевроне. Авраам приобретает у Ефрона поле с пещерой Махпела напротив Мамре и хоронит там Сарру. На карте отмечен Хеврон. Время и путь прибытия Авраама не указаны.']
  ]
 
- const links=[0,null,1,null,2,4,null,5,6,null,6,7]
+ const links=[0,null,1,null,2,4,null,5,6,null,6,7,9,10,11,12,13,14,15,16,17,18]
  // Two landscape segments each contain a second selectable story.
  const chapters=leaves.map(([key,name],i)=>[i,name])
  chapters.splice(5,0,[4.45,'Вефиль'])
- chapters.push([11.45,'Мамре'])
+ chapters.splice(13,0,[11.45,'Мамре'])
  let chapter=0
  const paper=el('caravanFrame'),time=el('bookTime'),play=el('playBook'),views=el('viewsBook')
  const selector=el('area'),art=el('artwork'),body=document.body
@@ -2488,7 +2708,7 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
  let active=false,playing=false,position=0,last=-1,frame=0,lastTick=0,painted=0,lastRead=-1
  let grids=null,request=null,previous=-1,opener=null,terrainOnly=false
  const pad=n=>String(n).padStart(2,'0')
- const route=journeyPath(places)
+ const narrative=journeyPath(places)
  const overview=el('wholeBook')
  const quiet=el('quietBook'),restore=el('restoreBook')
  let wide=false,free=false,manualZoom=1,lastView='',story=-1
@@ -2496,21 +2716,43 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
  function placeGroup(){
    if(!active||last<0)return
    const scene=currentScene()
+   const route=narrative.track(scene)
    const p=route.at(scene)
+   if(stationary(scene)){
+     const u=scene-Math.min(21,Math.floor(scene))
+     p.width+=8*Math.cos(u*Math.PI)
+   }
+   const clock=position/segment
+   const cut=playing&&sceneCuts.find(t=>clock<t&&t-clock<.20)
+   let visibility=playing?castVisibility(clock):1
    const w=main.clientWidth,h=main.clientHeight
    if(!w||!h)return
    const aspect=w/h
    if(!free){
-     const visible=wide?Math.max(1575+Math.max(0,490-w)*1.6,875*aspect):p.width*Math.min(2.15,Math.max(.69,aspect*.67))*manualZoom
+     const ratio=Math.min(2.15,Math.max(.69,aspect*.67))*manualZoom
      const ahead=route.sample(p.d+Math.min(p.width*.16,p.width/aspect*.17))
-     const x=wide?951:p.x+(ahead.x-p.x)*.58
-     const y=wide?739:p.y+(ahead.y-p.y)*.45-visible/aspect*.055
+     let visible=wide?Math.max(1575+Math.max(0,490-w)*1.6,875*aspect):p.width*ratio
+     let x=wide?951:p.x+(ahead.x-p.x)*.58
+     let y=wide?739:p.y+(ahead.y-p.y)*.45-visible/aspect*.055
+     // A camera move links separate accounts. Clear the figures and ink
+     // before panning, so they cannot appear to travel through the gap.
+     if(cut&&!wide){
+       const u=(clock-cut+.20)/.20
+       const t=Math.max(0,(u-1/6)*1.2),f=t*t*(3-2*t)
+       const next=narrative.track(cut),q=next.at(cut)
+       const look=next.sample(q.d+Math.min(q.width*.16,q.width/aspect*.17))
+       if(stationary(cut))q.width+=8
+       const dx=q.x+.58*(look.x-q.x)-x,dy=q.y+.45*(look.y-q.y)-q.width*ratio/aspect*.055-y
+       visible+=(q.width*ratio-visible)*f+Math.hypot(dx,dy*aspect)*4*f*(1-f)
+       x+=dx*f;y+=dy*f
+     }
      // The shared engine also updates all atlas labels on every camera move.
      // Quantize only the camera, keeping figure motion independent of its tick.
      const key=[x.toFixed(2),y.toFixed(2),visible.toFixed(2),w,h].join('/')
      if(lastView!==key){lastView=key;map.flyTo(x,y,visible,0)}
    }
-   drawMapCompany(actors,camera,route,scene,wide,position/segment)
+   if(cut)visibility=Math.max(0,1-6*(clock-cut+.20)/.20)
+   drawMapCompany(actors,camera,route,scene,wide,clock,visibility)
  }
  function frameMap(){
    if(!active)return
@@ -2616,20 +2858,28 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    const camp=i===4&&position>=segment*4.45
    const mamre=i===11&&position>=segment*11.45
    const event=mamre?8:camp?3:links[i]
+   const who=cast(position/segment)
+   if(paper.dataset.party!==who){
+     const description={guard:'Отряд Аврама',tent:'Шатёр и путники',gate:'Лот встречает двух ангелов',lot:'Семья Лота',ascent:'Авраам, Исаак, слуги и осёл',pair:'Авраам и Исаак',field:'Поле с пещерой',family:'Караван'}
+     paper.dataset.party=who
+     paper.setAttribute('aria-label','Художественная панорама. '+description[who]+'.')
+   }
    if(i!==last||event!==story||initial){
      chapter=chapters.findLastIndex(([t])=>position>=t*segment)
      story=event
      last=i
      const [key,,title,origin,mapName,note]=leaves[i]
      selector.value=key
-     el('conditional').textContent=i<8?'Условный путь':i<11?'Обратно · условно':'К Мамре · условно'
+     el('conditional').textContent=i<8?'Условный путь':i<11?'Обратно · условно':
+       ['К Мамре · условно','Отряд Аврама','Хова · спорно','У Хеврона','Лот · южная версия','Путь Лота · условно','Герар · версия','К колодцу · условно','Мория · традиция','Обратно · условно','У Хеврона'][i-11]
      el('panoramaName').textContent=mamre?'Мамре у Хеврона':camp?'Восточнее Вефиля':title
      el('pageNote').textContent=mamre?'После расставания с Лотом Аврам ставит шатры у дубравы Мамре, близ Хеврона, и строит там жертвенник Господу. На карте отмечен Хеврон. Точное место шатров неизвестно.':camp?'Вефиль остаётся к западу, Гай к востоку. Аврам ставит шатёр, строит жертвенник и призывает имя Господа. Место стоянки показано условно.':note
      el('originStory').textContent=mamre?'Бытие 13:18':camp?'Бытие 12:8':origin
      read.hidden=event===null
      if(read.hidden&&document.activeElement===read)play.focus({preventScroll:true})
      read.textContent='Событие '+(event+1)+' →'
-     paper.setAttribute('aria-label','Художественная панорама. '+mapName+'. Люди идут рядом с вьючным животным. Точная дорога неизвестна.')
+     paper.title=mapName
+     main.dataset.journeyScene=String(i)
      for(const [k,btn] of [...views.children].entries())btn.setAttribute('aria-current',String(k===chapter))
      const btn=views.children[chapter]
      views.scrollLeft=btn.offsetLeft-views.clientWidth/2+btn.offsetWidth/2
@@ -2639,8 +2889,10 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    paint()
  }
  function pause(){
+   const wasPlaying=playing
    playing=false
    cancelAnimationFrame(frame)
+   if(wasPlaying&&active)paint()
    label()
  }
  function tick(now){
@@ -2683,9 +2935,46 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    views.append(button)
  }
 
+ // A single chapter list generates both the compact rail and the index.
+ // It is available on landscape phones even when the rail is hidden.
+ const lookup=el('openContents')
+ const contents=document.createElement('dialog')
+ contents.id='journeyContents'
+ contents.setAttribute('aria-labelledby','contentsHeading')
+ contents.innerHTML='<header><h2 id="contentsHeading">Путь Авраама</h2><button type="button" aria-label="Закрыть оглавление">×</button></header><nav aria-label="Главы путешествия"></nav>'
+ body.append(contents)
+ const catalogue=contents.querySelector('nav')
+ contents.querySelector('button').onclick=()=>contents.close()
+ contents.onclick=e=>{if(e.target===contents)contents.close()}
+ for(const [i,[t,short]] of chapters.entries()){
+   const button=document.createElement('button')
+   const title=t===4.45?'К востоку от Вефиля':t===11.45?'У Хеврона':leaves[t][2]
+   const name=t===11?'Жертвенник':t===14?'У шатра':t===20?'Возвращение':short
+   button.type='button'
+   button.setAttribute('aria-label',pad(i+1)+'. '+title)
+   const number=document.createElement('small'),label=document.createElement('span'),full=document.createElement('b')
+   number.textContent=pad(i+1);label.textContent=name;full.textContent=title
+   button.append(number,label,full)
+   button.onclick=()=>{
+     contents.close()
+     describe(false)
+     select(i)
+     play.focus({preventScroll:true})
+   }
+   catalogue.append(button)
+ }
+ lookup.onclick=()=>{
+   pause()
+   for(const [i,button] of [...catalogue.children].entries())button.setAttribute('aria-current',String(i===chapter))
+   contents.showModal()
+   const current=catalogue.children[chapter]
+   current.focus({preventScroll:true})
+   current.scrollIntoView({block:'center',inline:'nearest'})
+ }
+
  function expand(land){
    terrainOnly=land
-   if(land)paper.prints=null
+   if(land)releaseJourney(paper)
    body.classList.toggle('land-book',land)
    const button=el('landBook')
    button.setAttribute('aria-pressed',String(land))
@@ -2713,8 +3002,9 @@ function installCaravan({map,camera,places,main,dlg,travel,currentStep,reset,not
    pause()
    active=false;clean(false);expand(false)
    body.classList.remove('book-open')
+   delete main.dataset.journeyScene
    window.scrollTo(0,0)
-   paper.prints=null
+   releaseJourney(paper)
    el('routeInk').width=actors.width=paper.width=1
    const stop=visit?story:previous
    if(stop!=null&&stop>=0){

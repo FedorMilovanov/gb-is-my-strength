@@ -175,6 +175,32 @@ body.book-open #bookDialog{max-width:min(91vw,640px);background:#f8f1df;color:#1
 #bookDialog button{float:right;font:16px pt-sans}
 #bookDialog h2{margin:4px 0 12px}
 #bookDialog::backdrop{background:#081217b8}
+body.book-open #expedition #openContents{font:inherit;text-align:left;gap:0;align-items:flex-start;justify-content:center;flex-direction:column;border:0;padding:0;min-height:44px}
+body.book-open #expedition #openContents span{color:#f4cd8a;letter-spacing:.14em}
+#journeyContents{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(94vw,920px);max-width:94vw;max-height:88dvh;padding:0;background:#10232f;color:#fff4db;border:1px solid #bc9963;border-radius:12px;box-shadow:0 12px 50px #06141aa6;overflow:auto;overscroll-behavior:contain}
+#journeyContents::backdrop{background:#071621ba}
+#journeyContents header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;padding:5px 12px 5px 21px;background:#0d1d28;border-bottom:1px solid #efd29e4a;z-index:1}
+#journeyContents h2{color:#f8deb4;font:600 24px/1.2 alegreya,Georgia,serif;margin:0}
+#journeyContents button{color:inherit;background:transparent;border:0;cursor:pointer;min-height:46px;min-width:44px;border-radius:5px;font:600 27px/1.1 alegreya,Georgia,serif}
+#journeyContents nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px;padding:12px}
+#journeyContents nav button{display:flex;align-items:center;text-align:left;font-size:17px;padding:8px;gap:10px;scroll-margin-block:58px 4px}
+#journeyContents button:is(:hover,:focus-visible){background:#2c4550;outline:1px solid #f6c982}
+#journeyContents button[aria-current=true]{background:#f3cd8a;color:#122735}
+#journeyContents button[aria-current=true] small{color:#4b3316}
+#journeyContents small{font:13px pt-sans,Arial;color:#eabe79}
+#journeyContents b{font-weight:600}
+#journeyContents nav span{display:none}
+@media (max-width:820px){
+ #journeyContents nav{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px;gap:1px}
+ #journeyContents nav button{gap:7px;padding:6px;font-size:16px}
+ #journeyContents nav span{display:inline}
+ #journeyContents b{display:none}
+}
+@media (max-width:359px){
+ #journeyContents nav button{gap:5px;font-size:15px}
+ #journeyContents small{font-size:11px}
+}
+
   #rail #enterBook,dialog #fromSteps{
     display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;
     background:#203943;color:#ffe1a3;font:600 16px/1.1 pt-sans,Arial,sans-serif;
@@ -217,8 +243,9 @@ body.book-open #whereBook button{padding:0}
 body.book-open #whereBook button[aria-pressed=true]{color:#ffcb78;background:#32505a}
 body.book-open #stage .me-zoom{bottom:12px;right:var(--pad);z-index:5}
 body.book-open #stage .me-zoom button.me-zoom-btn{font:22px pt-sans;color:#ffedc9;background:#10202ddd}
-body.book-open #stage>#ruler{transform:none;left:var(--pad);bottom:14px;max-width:calc(100% - 88px);font:13px pt-sans,Arial}
+body.book-open #stage>#ruler{z-index:5;background:#10222cf5;transform:none;left:var(--pad);bottom:14px;max-width:calc(100% - 88px);font:13px pt-sans,Arial}
 #conditional{position:absolute;left:var(--pad);bottom:51px;color:#fff4d8;background:#10222ce0;border-radius:5px;font:13px/1.25 pt-sans;padding:5px 9px}
+body.book-open #stage:is([data-journey-scene="14"],[data-journey-scene="15"],[data-journey-scene="21"]) #conditional:before{display:none}
 #conditional:before{content:'';display:inline-block;width:21px;border-top:2px dashed #ffe2ac;vertical-align:middle;margin-right:6px}
 body.book-open.land-book{--strip:0px}
 body.book-open.land-book #windowView,body.book-open #cleanTools{display:none}
@@ -476,10 +503,10 @@ body.quiet-book #conditional{bottom:9px;opacity:.8}
 <section id="recovery" role="status">Открываем карту…</section><nav id="atlasNav" aria-label="Управление атласом"><strong>Путь Авраама</strong>
 <select id="artwork" aria-label="Оформление"><option>A · Рельеф</option><option>B · Атлас</option><option>C · Гравюра</option><option >D · Лазурь</option><option>E · Медь</option><option>F · Кедр</option><option>G · Ночь</option><option selected>H · Графит</option></select>
 <button id="sequence">8 этапов</button><button id="profile">Профиль</button><select id="area" aria-label="Регион"><option>Вся карта</option><option>Месопотамия</option><option>Ханаан</option><option>Египет</option><option>Синай</option><option disabled>Регион</option></select><select id="sites" aria-label="Досье"><option value="">22 досье</option><option value="versions">Сравнить локализации…</option></select><button id="museum">Музей</button><button id="begin">Начать путь</button></nav>
-<aside id="rail"><div class="book">Б Ы Т И Е　 /　11 — 25</div><div class="atlas-title" aria-hidden="true">Путь<br>Авраама</div><button id="enterBook" type="button" title="От Ура до Мамре через Египет">Путешествие</button><div id="chapters"></div><button id="versions">Сравнить локализации</button><button id="finder" aria-label="Вернуться к общему виду"><svg viewBox="0 0 1900 1430"><image width="1900" height="1430" preserveAspectRatio="none"/><path fill="#041e2777" fill-rule="evenodd"/><rect fill="none" stroke="#fff9cd" stroke-width="18"/></svg></button><div class="railEnd"><div>Масштаб по широте центра</div><div id="ruler"><i></i><output></output></div></div></aside>
-<dialog aria-labelledby="episodesHeading"><button data-close type="button" style="float:right">Закрыть</button><h2 id="episodesHeading">Путь Авраама</h2><p>Порядок событий. Выберите «Показать на карте», чтобы пройти 19 событий. Положение древних дорог и некоторых мест остаётся спорным.</p><button id="fromSteps" type="button">Путешествие · от Ура до Мамре через Египет</button><p role="status" id="bookProblem"></p><div id="steps"></div></dialog><section id="stage" data-map-stage data-map-state="loading" data-atlas-edition="W13" aria-label="Интерактивная карта пути Авраама" aria-busy="true" tabindex="-1"></section><aside id="journey" hidden><button id="previous" aria-label="Назад по событиям">‹</button><div aria-live="polite"><small id="stepRef"></small><button id="jump"></button><span id="brief"></span></div><button id="next" aria-label="Следующее событие">›</button><button id="end" aria-label="Завершить обзор">×</button></aside><aside id="compare" hidden><div><select id="target" aria-label="Сравнить места"></select><select id="reading" aria-label="Выбрать локализацию"></select></div><button id="citation" aria-live="polite"></button><button aria-label="Закрыть сравнение" id="leave">×</button></aside><footer><span><b style="color:#294d60">●</b> Контекст · <b style="color:#147773">●</b> Города у Евфрата · ○ Спорное место или кандидат  ·  Области без точек</span><span>Современный рельеф · Mapzen / USGS / NOAA · GSHHG / GMT</span></footer>
+<aside id="rail"><div class="book">Б Ы Т И Е　 /　11 — 25</div><div class="atlas-title" aria-hidden="true">Путь<br>Авраама</div><button id="enterBook" type="button" title="От Ура до Махпелы">Путешествие</button><div id="chapters"></div><button id="versions">Сравнить локализации</button><button id="finder" aria-label="Вернуться к общему виду"><svg viewBox="0 0 1900 1430"><image width="1900" height="1430" preserveAspectRatio="none"/><path fill="#041e2777" fill-rule="evenodd"/><rect fill="none" stroke="#fff9cd" stroke-width="18"/></svg></button><div class="railEnd"><div>Масштаб по широте центра</div><div id="ruler"><i></i><output></output></div></div></aside>
+<dialog aria-labelledby="episodesHeading"><button data-close type="button" style="float:right">Закрыть</button><h2 id="episodesHeading">Путь Авраама</h2><p>Порядок событий. Выберите «Показать на карте», чтобы пройти 19 событий. Положение древних дорог и некоторых мест остаётся спорным.</p><button id="fromSteps" type="button">Путешествие · от Ура до Махпелы</button><p role="status" id="bookProblem"></p><div id="steps"></div></dialog><section id="stage" data-map-stage data-map-state="loading" data-atlas-edition="W13" aria-label="Интерактивная карта пути Авраама" aria-busy="true" tabindex="-1"></section><aside id="journey" hidden><button id="previous" aria-label="Назад по событиям">‹</button><div aria-live="polite"><small id="stepRef"></small><button id="jump"></button><span id="brief"></span></div><button id="next" aria-label="Следующее событие">›</button><button id="end" aria-label="Завершить обзор">×</button></aside><aside id="compare" hidden><div><select id="target" aria-label="Сравнить места"></select><select id="reading" aria-label="Выбрать локализацию"></select></div><button id="citation" aria-live="polite"></button><button aria-label="Закрыть сравнение" id="leave">×</button></aside><footer><span><b style="color:#294d60">●</b> Контекст · <b style="color:#147773">●</b> Города у Евфрата · ○ Спорное место или кандидат  ·  Области без точек</span><span>Современный рельеф · Mapzen / USGS / NOAA · GSHHG / GMT</span></footer>
 <header id="expedition">
-  <div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64"><path fill="#f3cd88" d="M32 0 36 26 54 10 39 29 64 32 39 35 54 54 36 38 32 64 28 38 10 54 25 35 0 32 25 29 10 10 28 26Z"/><circle cx="32" cy="32" r="20" stroke="#dcbe8d" fill="none" stroke-width=".8"/><circle cx="32" cy="32" r="3" fill="#192935"/></svg><div><span>Библейский атлас</span>Путь Авраама</div></div>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64"><path fill="#f3cd88" d="M32 0 36 26 54 10 39 29 64 32 39 35 54 54 36 38 32 64 28 38 10 54 25 35 0 32 25 29 10 10 28 26Z"/><circle cx="32" cy="32" r="20" stroke="#dcbe8d" fill="none" stroke-width=".8"/><circle cx="32" cy="32" r="3" fill="#192935"/></svg><button type="button" id="openContents" aria-label="Оглавление путешествия" aria-haspopup="dialog"><span>Все главы ▾</span>Путь Авраама</button></div>
   <button type="button" id="dayBook" aria-label="Сменить освещение карты">День</button>
   <button type="button" id="quietBook" aria-label="Без панелей" title="Без панелей"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6"/></svg><span>Без панелей</span></button>
   <button id="leaveBook" type="button" title="Открыть подробный атлас и 19 событий">К атласу <svg viewBox="0 0 24 24"><path d="M3 5 9 2l6 3 6-3v17l-6 3-6-3-6 3Z M9 2v17 M15 5v17"/></svg></button>
@@ -506,7 +533,7 @@ body.quiet-book #conditional{bottom:9px;opacity:.8}
     <button id="playBook" type="button"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 3 16 10 5 17Z"/></svg> <span>В путь</span></button>
     <button id="nextBook" type="button" title="Следующий вид" aria-label="Следующий вид"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
   </div>
-  <input id="bookTime" type="range" min="0" max="1440" value="0" aria-label="Перейти к моменту путешествия">
+  <input id="bookTime" type="range" min="0" max="2640" value="0" aria-label="Перейти к моменту путешествия">
   <span id="clockBook"></span>
   <button type="button" id="rateBook" title="Скорость движения">1×</button>
   <button id="aboutBook" type="button" aria-label="О путешествии" title="О путешествии" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 10h2v7 M10 17h4 M12 6.5v.5"/></svg></button>
@@ -516,10 +543,10 @@ body.quiet-book #conditional{bottom:9px;opacity:.8}
   <button id="closeAbout" type="button">Закрыть</button>
   <h2 id="bookHeading">Как читать панорамы</h2>
   <p>Первые главы пути охватывают Бытие 11:31–12:10. В этих стихах патриарх ещё носит имя Аврам. Восемь видов помогают представить разные ландшафты. Выбор самих видов и порядок переходов между ними условны.</p>
-  <p>В сценах с пометкой «География» показаны примеры местности. Точная дорога и промежуточные стоянки неизвестны. Для Ура выбрана южная локализация. В Египте место пребывания семьи не указано. Обратная дорога через Негев к прежнему жертвеннику и дальше к Мамре завершает путешествие. Внизу можно выбрать любой из 14 эпизодов.</p>
-  <p>Пунктир намечает условный путь, золотая линия показывает пройденную часть. В Египте и у прежнего жертвенника начинается новый отсчёт пути. Кружками отмечены Ур, Харран, Сихем и Хеврон. Пунктирные кольца указывают на области и ориентиры. Линия служит иллюстрацией. По ней нельзя установить направление древней дороги, расстояния или время в пути.</p>
+  <p>В сценах с пометкой «География» показаны примеры местности. Точная дорога и промежуточные стоянки неизвестны. Для Ура выбрана южная локализация. В Египте место пребывания семьи не указано. Путь продолжается через Негев до Мамре. Дальше показаны погоня до Ховы, история Лота, дорога в землю Мория и поле Махпела. Нажмите «Все главы», чтобы перейти к любому из 24 эпизодов.</p>
+  <p>Пунктир намечает условный путь, золотая линия показывает пройденную часть. При смене действующих лиц карта переносит взгляд к новому месту без соединительной линии. Фигурки показывают, кто участвует в событии. Число фигур условно. Кружками отмечены Ур, Харран, Сихем, Хеврон и Дан. Пунктирные кольца указывают на области и ориентиры. Линия служит иллюстрацией. По ней нельзя установить направление древней дороги, расстояния или время в пути.</p>
   <p>Нажмите на название, чтобы прочесть пояснение. Кнопка с картой показывает весь путь. Прицел возвращает камеру к каравану. Нижняя кнопка скрывает ленту. В режиме без панелей касание карты останавливает и возобновляет движение.</p>
-  <p>Дальние планы построены по современным высотам Mapzen Terrarium. Рельеф показан с юга, вертикальный масштаб усилен. Путники, одежда, растения, вода и освещение в панорамах — художественные детали. Карта показывает выбранный район. Её можно передвигать и увеличивать.</p>
+  <p>Для дальних планов повторно используются восемь профилей современных высот Mapzen Terrarium. Они передают характер местности. Точный вид с места стоянки неизвестен. Рельеф показан с юга, вертикальный масштаб усилен. Путники, одежда, растения, вода и освещение в панорамах — художественные детали. Карта показывает выбранный район. Её можно передвигать и увеличивать.</p>
   <p>На карте у Ура и Нила видны современные русла и каналы по ESA WorldCover 2021. Источники и пояснения доступны в атласе, в разделе «8 этапов».</p>
   <p>Пробел запускает или останавливает показ. Стрелки переключают панорамы. В режиме уменьшения движения кнопка меняет кадры по одному. Escape возвращает к карте.</p>
 </dialog>
