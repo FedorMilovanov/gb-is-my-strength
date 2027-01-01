@@ -8,8 +8,8 @@ The implementation is split into four independent layers:
 
 1. `data/glossary.json` — canonical terms, definitions, aliases and optional per-term cadence overrides.
 2. `data/glossary-policy.json` — semantic placement and hydration policy.
-3. `js/glossary.js` — progressive-enhancement runtime. It reads the dictionary and policy but contains no article-specific rules.
-4. `scripts/glossary-*.js` plus `.github/workflows/glossary-contract.yml` — source, normalization and browser contracts.
+3. `src/runtime/glossary/runtime.js` is the canonical runtime source; `js/glossary.js` is its deterministic, publishable Terser bundle. The locked compiler uses conservative defaults (no unsafe compression switches), and the build check enforces the 12,000-byte ceiling.
+4. `scripts/glossary-*.js` plus `.github/workflows/glossary-contract.yml` — source, normalization and browser contracts; the recovery workflow also verifies the exact generated bundle in Chromium and WebKit.
 
 The shared runtime also remains below the repository's 12,000-byte hard ceiling. Compactness may not remove the declarative selector policy, Russian alias resolution, combined word/block cadence, manual-term normalization or tooltip initialization.
 
