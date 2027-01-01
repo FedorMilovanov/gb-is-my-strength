@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { legacyIsAuthoritative, loadRouteProfile } = require('./lib/legacy-source-authority');
+const { inspectRouteSource } = require('./lib/route-source-contract');
 const { staticAssetExists } = require('./lib/static-public-asset');
 const ROOT = path.resolve(__dirname, '..');
 const issues = [];
@@ -217,9 +218,8 @@ for (const item of searchItems) {
   }
   for (const top of ['articles', 'nagornaya', 'src/components']) if (exists(top)) walkHtml(top);
   const itemRe = /<li\b[^>]*class=["'][^"']*related-articles__item[^"']*["'][^>]*>[\s\S]*?<\/li>/gi;
-  for (const file of htmlFiles) {
+  function checkRelatedCards(file, baseRoute) {
     const html = read(file);
-    const baseRoute = routePathForHtmlFile(file.startsWith('src/components/') ? file.replace(/^src\/components\//, '') : file);
     let m;
     while ((m = itemRe.exec(html)) !== null) {
       const block = m[0];
@@ -230,6 +230,29 @@ for (const item of searchItems) {
       if (target && Number.isFinite(target.readTime) && shown && Number(shown) !== target.readTime) {
         fail('related-card-read-time-drift', `${file} → ${url}: card=${shown}, manifest=${target.readTime}`);
       }
+    }
+  }
+  // A reference-only snapshot is immutable migration evidence. Check the actual
+  // owner of its cards, including imported post-article components. Use the
+  // built route when requested so dynamic durations are checked as well.
+  for (const file of htmlFiles) {
+    const component = file.startsWith('src/components/');
+    const baseRoute = routePathForHtmlFile(component ? file.replace(/^src\/components\//, '') : file);
+    const { profile } = component ? {} : loadRouteProfile(baseRoute);
+    if (profile?.legacyStatus !== 'reference-only' || profile.contentSourceMode !== 'astro-native-entry') {
+      checkRelatedCards(file, baseRoute);
+      continue;
+    }
+    if (process.argv.includes('--require-dist')) {
+      const rendered = 'dist/' + file;
+      if (!exists(rendered)) fail('related-card-route-missing', rendered);
+      else checkRelatedCards(rendered, baseRoute);
+      continue;
+    }
+    const graph = inspectRouteSource(profile.renderSource || profile.source);
+    if (!graph.exists || graph.graphTruncated) fail('related-card-source-incomplete', baseRoute);
+    for (const source of graph.files.filter(name => name.endsWith('.astro'))) {
+      checkRelatedCards(source, baseRoute);
     }
   }
 }

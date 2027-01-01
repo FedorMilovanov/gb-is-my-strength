@@ -40,7 +40,6 @@ const profile    = read('data/route-profiles/hard-texts.json');
 const heartConfig = read('src/components/article-pilots/_shared/series/hardTextsSeriesConfig.ts');
 const heartData   = read('src/components/article-pilots/_shared/heartSeriesData.ts');
 const tmaBody     = read('src/components/article-pilots/tma-na-serdce/TmaNaSerdceBody.astro');
-const tmaMdx      = read('src/content/articles/tma-na-serdce.mdx');
 const tmaHead     = read('src/components/article-pilots/tma-na-serdce/TmaNaSerdcePageHead.astro');
 const tmaRoute    = read('src/pages/articles/tma-na-serdce/index.astro');
 const tmaRouteProfile = JSON.parse(read('data/route-profiles/articles-tma-na-serdce.json'));
@@ -158,12 +157,6 @@ if (tmaBody.includes('<section class="sources-block" id="istochniki">')) bodyH2.
 if (JSON.stringify(bodyH2) === JSON.stringify(expectedTmaToc)) ok('tma body H2 anchors and labels match the shared TOC');
 else bad(`tma body/shared TOC mismatch: ${JSON.stringify(bodyH2)}`);
 
-must(heartConfig, "{ id: 'tma', slug: 'tma-na-serdce', minutes: 34,", 'tma canonical series time is 34 minutes');
-must(tmaMdx, 'readingTime: 34', 'reference-only Tma MDX mirrors the canonical 34-minute duration');
-mustNot(tmaMdx, 'readingTime: 26', 'retired Tma MDX duration');
-must(tmaBody, '<span data-pagefind-meta="readTime" hidden>34</span>', 'tma Pagefind time is 34 minutes');
-must(tmaBody, '<span>⏱ 34 мин</span>', 'tma visible article time is 34 minutes');
-must(tmaHead, 'readingTime: 34', 'tma SITE_CONFIG time is 34 minutes');
 must(tmaRoute, "HARD_TEXTS_SERIES.pages['tma']", 'tma route reads progress from canonical series page data');
 if (
   tmaRouteProfile.contentSourceMode === 'astro-native-entry' &&
@@ -172,53 +165,32 @@ if (
   tmaRouteProfile.mdxStatus === 'reference-only'
 ) ok('tma native Astro route remains the sole publication owner; reference MDX is non-publishing');
 else bad('tma route profile no longer proves native Astro publication ownership');
-const tmaSearchItem = heartSearchManifest.items.find((item) => item.id === 'tma-na-serdce');
-if (tmaSearchItem?.readTime === 34) ok('tma published search manifest uses the native 34-minute owner');
-else bad('tma search manifest must use the native 34-minute owner');
 
-// The satellite contributes its own reading time to every subsequent page.
 const svobodaBody = read('src/components/article-pilots/svoboda-vo-hriste/SvobodaVoHristeBody.astro');
-const svobodaHead = read('src/components/article-pilots/svoboda-vo-hriste/SvobodaVoHristePageHead.astro');
-const svobodaMdx = read('src/content/articles/svoboda-vo-hriste.mdx');
-must(heartConfig, "{ id: 'svoboda', slug: 'svoboda-vo-hriste', minutes: 18,", 'svoboda canonical reading time');
-must(svobodaBody, '<span data-pagefind-meta="readTime" hidden>18</span>', 'svoboda Pagefind time');
-must(svobodaBody, '<span>⏱ 18 мин</span>', 'svoboda visible reading time');
-must(svobodaHead, 'readingTime: 18', 'svoboda SITE_CONFIG time');
-must(svobodaMdx, 'readingTime: 18', 'svoboda reference MDX time');
-if (heartSearchManifest.items.find(item => item.id === 'svoboda-vo-hriste')?.readTime === 18) ok('svoboda search time');
-else bad('svoboda search time must match the 18-minute article');
-
 // The illustrated essays share the reader and one cover record per essay.
 const essayCovers = JSON.parse(read('src/components/article-pilots/_shared/heart/heartArticleCovers.json'));
-for (const [id, dir, stem, slug, minutes] of [
-  ['religioznoe', 'religioznoe', 'Religioznoe', 'religioznoe-serdce', 14],
-  ['sokrovishche', 'serdce-sokrovishche', 'SerdceSokrovishche', 'serdce-i-sokrovishche', 16],
-  ['strah', 'strah-bozhij', 'StrahBozhij', 'strah-bozhij-rabskij-ili-synovnij', 16],
-  ['telo', 'serdce-telo', 'SerdceTelo', 'serdce-i-telo', 19],
-  ['skorb', 'serdce-skorb', 'SerdceSkorb', 'serdce-pod-skorbyu', 20],
-  ['iskushenie', 'serdce-iskushenie', 'SerdceIskushenie', 'serdce-i-iskushenie', 20],
-  ['hranit', 'kak-hranit', 'KakHranit', 'kak-hranit-serdce', 18],
-  ['odinochku', 'ne-v-odinochku', 'NeVOdinochku', 'serdce-ne-v-odinochku', 20],
+for (const [id, dir, stem, slug] of [
+  ['religioznoe', 'religioznoe', 'Religioznoe', 'religioznoe-serdce'],
+  ['sokrovishche', 'serdce-sokrovishche', 'SerdceSokrovishche', 'serdce-i-sokrovishche'],
+  ['strah', 'strah-bozhij', 'StrahBozhij', 'strah-bozhij-rabskij-ili-synovnij'],
+  ['telo', 'serdce-telo', 'SerdceTelo', 'serdce-i-telo'],
+  ['skorb', 'serdce-skorb', 'SerdceSkorb', 'serdce-pod-skorbyu'],
+  ['iskushenie', 'serdce-iskushenie', 'SerdceIskushenie', 'serdce-i-iskushenie'],
+  ['hranit', 'kak-hranit', 'KakHranit', 'kak-hranit-serdce'],
+  ['odinochku', 'ne-v-odinochku', 'NeVOdinochku', 'serdce-ne-v-odinochku'],
 ]) {
   const component = 'src/components/article-pilots/' + dir + '/' + stem;
   const body = read(component + 'Body.astro').replace(/\r\n/g, '\n');
-  const head = read(component + 'PageHead.astro');
-  const mdx = read('src/content/articles/' + slug + '.mdx');
   const page = read('src/pages/articles/' + slug + '/index.astro');
   const item = heartSearchManifest.items.find(entry => entry.id === slug);
   const cover = essayCovers[id];
-  must(heartConfig, "{ id: '" + id + "', slug: '" + slug + "', minutes: " + minutes + ',', id + ' book time');
-  must(body, '<span data-pagefind-meta="readTime" hidden>' + minutes + '</span>', id + ' Pagefind time');
-  must(body, '<span>⏱ ' + minutes + ' мин</span>', id + ' visible time');
-  must(head, 'readingTime: ' + minutes, id + ' SITE_CONFIG time');
-  must(mdx, 'readingTime: ' + minutes, id + ' reference MDX time');
   must(body, 'const cover = covers.' + id + ';', id + ' hero binding');
   must(body, 'src={cover.image}', id + ' hero source');
   must(body, 'alt={cover.alt}', id + ' hero description');
   must(page, 'cover={covers.' + id + '}', id + ' social image binding');
   if (cover?.alt?.trim() && cover.source && cover.image !== cover.thumb &&
       [cover.image, cover.thumb].every(url => url?.startsWith('/images/') && exists(url.slice(1))) &&
-      item?.image === cover.image && item.readTime === minutes) ok(id + ' image files and search metadata');
+      item?.image === cover.image) ok(id + ' image files and search metadata');
   else bad(id + ' missing cover assets, provenance or search metadata');
   const toc = heartConfig.split('  ' + id + ': [')[1]?.split('  ],')[0] ?? '';
   const links = [...toc.matchAll(/href: '#([^']+)', label: '([^']+)'/g)].map(([, key, label]) => [key, label]);
@@ -277,11 +249,8 @@ for (const pageDef of bookSequence) {
 }
 if (monotonic) ok('book progress is strictly cumulative across every article');
 else bad('book progress is not strictly cumulative');
-if (doneMin === 656) ok('full heart-book reading total is exactly 656 minutes');
-else bad(`heart-book total drift: ${doneMin} minutes (expected 656)`);
 const lastPage = bookSequence.at(-1);
-if (lastPage?.id === 'spravochnik' && doneMin - lastPage.minutes === 633 && doneMin === 656) ok('last page completes progress exactly at 656 minutes');
-else bad(`last-page progress contract failed: ${JSON.stringify(lastPage)} / ${doneMin}`);
+if (lastPage?.id !== 'spravochnik') bad('last book page must be the reference section');
 
 // Route wrappers must use the same book owner, not the old six-page
 // denominator. Derive slugs from the same two sources as the sequence.
@@ -289,6 +258,61 @@ const routeById = new Map([
   ...heartData.matchAll(/\{\s+id: '([^']+)',\s+slug: '([^']+)',/g),
   ...heartConfig.matchAll(/\{ id: '([^']+)', slug: '([^']+)', minutes: \d+,/g),
 ].map(match => [match[1], match[2]]));
+// Start at H1, include the summary and optional notes, stop before sources.
+// Reading time is for one pass, without author metadata or bibliography.
+function heartWordCount(html) {
+  const { parseFragment } = require('parse5');
+  const start = html.search(/<h1\b/);
+  const end = html.search(/<[^<>]*\bid="istochniki"/);
+  if (start < 0 || end <= start) return 0;
+  const text = [];
+  function visit(node) {
+    if (node.nodeName === '#text') { text.push(node.value); return; }
+    if (['script', 'style', 'svg', 'template', 'noscript'].includes(node.nodeName)) return;
+    if (node.attrs?.some(attr => (attr.name === 'class' &&
+        /(?:^|\s)article-(?:byline|meta)(?:\s|$)/.test(attr.value)) ||
+        (attr.name === 'aria-hidden' && attr.value === 'true'))) return;
+    node.childNodes?.forEach(visit);
+  }
+  visit(parseFragment(html.slice(start, end)));
+  return (text.join(' ').match(/[\p{L}\p{N}]+(?:[-‑][\p{L}\p{N}]+)*/gu) || []).length;
+}
+
+// Check the article someone will actually read, independently from the numbers
+// used to construct the progress bar. Search IDs can differ from article slugs.
+const shelf = JSON.parse(read('data/series.json'))['hard-texts'].parts;
+let timedArticles = 0;
+let measuredMinutes = 0;
+function checkDuration(pageDef, slug, wrapper) {
+  const route = '/articles/' + slug + '/';
+  const imports = [...wrapper.matchAll(/from '@\/(components\/article-pilots\/[^']+\.astro)'/g)];
+  const sourceFor = suffix => imports.find(m => m[1].endsWith(suffix))?.[1];
+  const bodyFile = sourceFor('Body.astro');
+  const headFile = sourceFor('PageHead.astro');
+  if (!bodyFile || !headFile) { bad(route + ' missing native reading-time owner'); return; }
+  const body = read('src/' + bodyFile);
+  const head = read('src/' + headFile);
+  const mdx = read('src/content/articles/' + slug + '.mdx');
+  const dist = 'dist' + route + 'index.html';
+  const words = heartWordCount(hasDist && exists(dist) ? read(dist) : body);
+  if (!words) { bad(route + ' missing H1 or sources boundary'); return; }
+  const minutes = Math.ceil(words / 200);
+  const values = {
+    book: pageDef.minutes,
+    visible: Number(body.match(/⏱ (\d+) мин/)?.[1]),
+    pagefind: Number(body.match(/data-pagefind-meta="readTime" hidden>(\d+)</)?.[1]),
+    config: Number(head.match(/\breadingTime:\s*(\d+)\b/)?.[1]),
+    reference: Number(mdx.match(/^readingTime: (\d+)\s*$/m)?.[1]),
+    search: heartSearchManifest.items.find(item => item.url === route)?.readTime,
+  };
+  if (coreMinutes.has(pageDef.id)) values.shelf = shelf.find(item => item.slug === slug)?.readingTime;
+  for (const [source, actual] of Object.entries(values)) {
+    if (actual !== minutes) bad(route + ' ' + source + ': ' + actual + ', expected ' + minutes + ' for ' + words + ' words');
+  }
+  measuredMinutes += minutes;
+  timedArticles++;
+}
+
 let expectedDone = 0, sourceMatches = 0, distMatches = 0;
 const hasDist = process.argv.includes('--require-dist');
 if (hasDist && !exists('dist')) bad('dist required for built book progress parity');
@@ -298,6 +322,7 @@ for (const pageDef of bookSequence) {
   const routeFile = 'src/pages/articles/' + slug + '/index.astro';
   if (!exists(routeFile)) { bad('missing book wrapper: ' + routeFile); continue; }
   const wrapper = read(routeFile);
+  checkDuration(pageDef, slug, wrapper);
   const body = wrapper.match(/<body\b[^>]*>/)?.[0] || '';
   const required = [
     'data-gbs2-series="hard-texts"',
@@ -333,6 +358,9 @@ for (const pageDef of bookSequence) {
   }
   expectedDone += pageDef.minutes;
 }
+if (timedArticles !== 24 || doneMin !== measuredMinutes)
+  bad('book progress disagrees with measured reading time: ' + doneMin + ' vs ' + measuredMinutes);
+else ok('all 24 articles measured at 200 words per minute, book total ' + measuredMinutes);
 if (sourceMatches === bookSequence.length) ok('all 24 book wrappers use the canonical progress owner');
 if (hasDist && distMatches === bookSequence.length) ok('all 24 built book progress carriers match the cumulative sequence');
 if (!hasDist) console.log('NOT RUN: built book progress parity (use --require-dist after build)');
@@ -353,6 +381,26 @@ if (hasDist) {
   }
   const byRoute = new Map(bookSequence.map(entry => ['/articles/' + routeById.get(entry.id) + '/', entry]));
   const before = problems.length;
+  function verifyCardTime(card, route, timeClass) {
+    const href = attr(card, 'href');
+    if (!href) { bad(route + ' empty book link'); return; }
+    const target = new URL(href, 'https://gospod-bog.ru' + route);
+    const dest = byRoute.get(target.pathname);
+    if (!dest || target.origin !== 'https://gospod-bog.ru') { bad(route + ' unexpected book link ' + href); return; }
+    const label = textOf([...walk(card)].find(n => hasClass(n, timeClass)));
+    if (Number(label.match(/(\d+)\s*мин(?:\s|$)/u)?.[1]) !== dest.minutes)
+      bad(route + ' incorrect card time for ' + href);
+  }
+  const landing = [...walk(parse(read('dist/hard-texts/index.html')))];
+  const shelfLinks = landing.filter(n => hasClass(n, 'h-article-card'));
+  if (shelfLinks.length !== coreMinutes.size) bad('heart landing must expose all core articles');
+  for (const link of shelfLinks) verifyCardTime(link, '/hard-texts/', 'h-meta-time');
+  const startLinks = landing.filter(n => hasClass(n, 'gbs2-next-card'));
+  if (startLinks.length !== 1) bad('heart landing must have one book-start card');
+  for (const link of startLinks) verifyCardTime(link, '/hard-texts/', 'gbs2-next-eyebrow');
+  const home = [...walk(parse(read('dist/index.html')))];
+  const jeremiah = home.find(n => hasClass(n, 'h-article-card') && attr(n, 'href') === '/articles/krajne-li-isporcheno-serdce/');
+  if (jeremiah) verifyCardTime(jeremiah, '/', 'h-meta-time');
   for (const route of byRoute.keys()) {
     const file = 'dist' + route + 'index.html';
     if (!exists(file)) continue; // already reported by the progress check
@@ -364,6 +412,9 @@ if (hasDist) {
       return [...walk(root)].filter(n => n.tagName === 'a' && attr(n, 'href')?.startsWith('#'))
         .map(n => [attr(n, 'href').slice(1), textOf(n)]);
     }
+    const nextLinks = nodes.filter(n => hasClass(n, 'gbs2-next-card'));
+    if (!nextLinks.length) bad(route + ' missing book navigation');
+    for (const link of nextLinks) verifyCardTime(link, route, 'gbs2-next-eyebrow');
     const rail = menu('gbs2Toc');
     if (!rail.length || JSON.stringify(rail) !== JSON.stringify(menu('gbs2PartToc')))
       bad(route + ' desktop and mobile section links must match');

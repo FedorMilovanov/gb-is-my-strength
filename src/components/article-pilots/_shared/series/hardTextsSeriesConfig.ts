@@ -143,30 +143,30 @@ interface HeartSatelliteDef {
 
 const HEART_SATELLITES: HeartSatelliteDef[] = [
   // Движение А. Где прячется сердце → часть I (диагноз)
-  { id: 'idoly', slug: 'skrytye-idoly-serdca', minutes: 26,
+  { id: 'idoly', slug: 'skrytye-idoly-serdca', minutes: 11,
     railTitle: 'Скрытые идолы сердца', shortTitle: 'Чему сердце поклоняется, не замечая' },
   { id: 'religioznoe', slug: 'religioznoe-serdce', minutes: 14,
     railTitle: 'Религиозное сердце', shortTitle: 'Зачем фарисею понадобился мытарь' },
-  { id: 'sovest', slug: 'sovest-vnutrenniy-sud', minutes: 30,
+  { id: 'sovest', slug: 'sovest-vnutrenniy-sud', minutes: 13,
     railTitle: 'Совесть: внутренний суд', shortTitle: 'Судья, с которым сердце торгуется' },
-  { id: 'myslennaya', slug: 'myslennaya-zhizn-serdca', minutes: 26,
+  { id: 'myslennaya', slug: 'myslennaya-zhizn-serdca', minutes: 10,
     railTitle: 'Мысленная жизнь сердца', shortTitle: 'Поток мыслей и библейская медитация' },
-  { id: 'dorozhki', slug: 'starye-dorozhki-serdca', minutes: 28,
+  { id: 'dorozhki', slug: 'starye-dorozhki-serdca', minutes: 12,
     railTitle: 'Старые дорожки сердца', shortTitle: 'Привычка, детство и стыд' },
   // Движение Б. Сердце выходит наружу → часть II (война в членах)
-  { id: 'yazyk', slug: 'serdce-i-yazyk', minutes: 25,
+  { id: 'yazyk', slug: 'serdce-i-yazyk', minutes: 10,
     railTitle: 'Сердце и язык', shortTitle: 'Из избытка сердца говорят уста' },
   { id: 'telo', slug: 'serdce-i-telo', minutes: 19,
     railTitle: 'Сердце и тело', shortTitle: 'Кому служат мои руки' },
   { id: 'sokrovishche', slug: 'serdce-i-sokrovishche', minutes: 16,
     railTitle: 'Сердце и сокровище', shortTitle: 'Хлеба много. Откуда взялись годы?' },
   // Движение В. Сердце в темноте → часть II («бедный я человек»)
-  { id: 'tma', slug: 'tma-na-serdce', minutes: 34,
+  { id: 'tma', slug: 'tma-na-serdce', minutes: 18,
     railTitle: 'Тьма на сердце', shortTitle: 'Всегда ли уныние — грех?' },
   { id: 'skorb', slug: 'serdce-pod-skorbyu', minutes: 20,
     railTitle: 'Сердце под скорбью', shortTitle: 'Кого Павел ждал в Троаде' },
   // Движение Г. Война и перемена → часть III (перелом)
-  { id: 'menyaetsya', slug: 'kak-menyaetsya-serdce', minutes: 27,
+  { id: 'menyaetsya', slug: 'kak-menyaetsya-serdce', minutes: 11,
     railTitle: 'Как меняется сердце', shortTitle: 'Умерщвление греха и новая любовь' },
   { id: 'iskushenie', slug: 'serdce-i-iskushenie', minutes: 20,
     railTitle: 'Сердце и искушение', shortTitle: 'Чему обрадовался пианист' },
@@ -179,9 +179,9 @@ const HEART_SATELLITES: HeartSatelliteDef[] = [
   // Движение Д. Помощь и финал → часть IV (жизнь Духом)
   { id: 'odinochku', slug: 'serdce-ne-v-odinochku', minutes: 20,
     railTitle: 'Сердце не в одиночку', shortTitle: 'Когда вдвоём легче заблуждаться' },
-  { id: 'hrista', slug: 'serdce-hrista-k-nemoshchnym', minutes: 44,
+  { id: 'hrista', slug: 'serdce-hrista-k-nemoshchnym', minutes: 24,
     railTitle: 'Сердце Христа', shortTitle: 'Образ Отца, Спаситель врагов, сила немощным' },
-  { id: 'osvobozhdennoe', slug: 'osvobozhdennoe-serdce', minutes: 27,
+  { id: 'osvobozhdennoe', slug: 'osvobozhdennoe-serdce', minutes: 9,
     railTitle: 'Освобождённое сердце', shortTitle: 'Конец войне: вечный покой' },
 ];
 
