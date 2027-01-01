@@ -14,11 +14,11 @@
     "manifestItems": 106,
     "indexedRoutes": 105,
     "scannedSourceFiles": 572,
-    "references": 1610,
-    "occurrences": 3758,
-    "canonicalTextRecords": 148,
-    "referencesWithoutCanonicalText": 1462,
-    "chapterRanges": 45,
+    "references": 1650,
+    "occurrences": 3811,
+    "canonicalTextRecords": 147,
+    "referencesWithoutCanonicalText": 1503,
+    "chapterRanges": 46,
     "manifestOccurrences": 32,
     "kartyHubOccurrences": 1,
     "nonBiblicalLookalikesExcluded": 2
@@ -519,6 +519,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "тварь ожидает откровения сынов Божиих. Почему от того, что сделается с детьми Божиими, так много зависит для неё самой? Ей предстоит разделить их свободу от тления (ст. 19–22). В Быт. 3 человек услышал о земле, проклятой за него. Теперь земля, в которую его положат, ждёт вместе с ним. Дальше Павел говорит о нашем стенании. И вот что могло бы нас удивить.…",
+          "anchor": null,
+          "raw": "Быт. 3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/otstuplenie-chto-govorit-bibliya/",
           "title": "Отступничество: что Библия на самом деле называет отпадением от веры",
           "context": "начинается задолго до открытого разрыва Библейские истории снова и снова показывают механизмы, которые сначала выглядят менее драматично. Подозрение к Божьей доброте. В Быт. 3 змей ещё до прямого бунта внушает, что Божий запрет лишает человека настоящего блага. В Чис. 14 обещанная земля начинает казаться дорогой к смерти. Забвение после благословения. Вто…",
@@ -600,44 +613,6 @@
             "Чау"
           ],
           "sourceOwner": "src/components/article-pilots/hermenevtika/HermenevtikaBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "bytie:3:6",
-      "bookId": "bytie",
-      "testament": "OT",
-      "key": "3:6",
-      "kind": "verse",
-      "label": "Бытие 3:6",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "Его, и имя Его будет на челах их» (Откр. 22:4). Источники и сверка Писание. Синодальный перевод. Быт. 3:6, 17–19 · Иер. 17:9–10 · Рим. 7:24–25 и 8:15–26 · Флп. 1:23 и 3:20–21 · 1 Кор. 15:3–4, 26, 35–58 · Евр. 12:22–23 · 1 Ин. 3:1–3, 16–18 · Откр. 21:1–4 и 22:1–4. О воле. Августин,",
-          "anchor": "istochniki",
-          "raw": "Быт. 3:6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": ":3–4). Вот почему в конце главы он благодарит Бога за победу, дарованную нам через Христа. Уже в Эдеме за человеческим непослушанием последовал приговор о проклятой земле (Быт. 3:6, 17–19). В последнем видении Иоанна у реки растёт дерево жизни. Проклятия больше нет. Люди служат Богу и видят Его лицо (Откр. 22:1–4). И всякому, кто стоял у могилы близкого,…",
-          "anchor": "pobeda-nad-vragom",
-          "raw": "Быт. 3:6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -769,6 +744,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "bytie:3:8–24",
+      "bookId": "bytie",
+      "testament": "OT",
+      "key": "3:8–24",
+      "kind": "verse-range",
+      "label": "Бытие 3:8–24",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "Флп. 1:19–26 и 3:17–21 , Рим. 8:7–27 , Быт. 3:8–24 . Рассказ об адресе в кармане пиджака и беседа у постели больного придуманы для этой главы. Между смертью и воскресением. Лк. 23:39–43 ,",
+          "anchor": "istochniki",
+          "raw": "Быт. 3:8–24",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -11478,6 +11478,19 @@
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
+          "context": "гл. 5, §§ 2–4 . Бытовые ситуации в главе приведены для пояснения. Обложка. Иов просит взвесить его страдание. Оно оказалось бы тяжелее морского песка (Иов 6:2–3). Сердце на чаше весов добавлено в иллюстрации.",
+          "anchor": null,
+          "raw": "Иов 6:2–3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-skorb/SerdceSkorbBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-pod-skorbyu/",
+          "title": "Сердце под скорбью: страдание, провидение и плач",
           "context": "Ему хочется, чтобы взвесили его вопли. И чтобы вместе с ними на весы положили его страдание. Оно, говорит Иов, перевесило бы морской песок. Вот почему слова его так неистовы (Иов. 6:2–3). Как легко исполнить половину его просьбы! Со словами я управлюсь быстро. Вот эта фраза была опрометчива. Здесь он зашёл слишком далеко. Тут он должен был вспомнить, что…",
           "anchor": null,
           "raw": "Иов. 6:2–3",
@@ -12050,6 +12063,44 @@
             "справочник"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-spravochnik/SerdceSpravochnikBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:8:4–9",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "8:4–9",
+      "kind": "verse-range",
+      "label": "Псалтирь 8:4–9",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "его Господа (Пс. 109:1). В восьмом псалме человек поднимает глаза к ночному небу, удивляется, что Бог вообще помнит о нём, и поёт о делах рук Божиих, положенных под ноги человека (Пс. 8:4–9). Обе мысли сходятся у Павла в рассказе о победе Христа (1 Кор. 15:24–28). И один враг назван по имени. Положи мы в этой главе перо на том, что христианин, умирая, идё…",
+          "anchor": null,
+          "raw": "Пс. 8:4–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "1 Кор. 15 , особенно ст. 1–28 и 50–58. Сопоставьте Пс. 109:1 , Пс. 8:4–9 и Ис. 25:6–9 . Жан Кальвин, толкование 1 Кор. 15 , к ст. 56–58. Мысли толкователей переданы в пере",
+          "anchor": "istochniki",
+          "raw": "Пс. 8:4–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -14225,6 +14276,44 @@
             "Чау"
           ],
           "sourceOwner": "src/components/article-pilots/hermenevtika/HermenevtikaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "psaltir:109:1",
+      "bookId": "psaltir",
+      "testament": "OT",
+      "key": "109:1",
+      "kind": "verse",
+      "label": "Псалтирь 109:1",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "с телом человека, похороненного через много веков у нас в городе. Затем апостол говорит о царствовании Христа. У Давида Господь обещал положить врагов под ноги его Господа (Пс. 109:1). В восьмом псалме человек поднимает глаза к ночному небу, удивляется, что Бог вообще помнит о нём, и поёт о делах рук Божиих, положенных под ноги человека (Пс. 8:4–9). Обе м…",
+          "anchor": null,
+          "raw": "Пс. 109:1",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "1–3 . Последний враг. 1 Кор. 15 , особенно ст. 1–28 и 50–58. Сопоставьте Пс. 109:1 , Пс. 8:4–9 и Ис. 25:6–9 . Жан Кальвин, толкование 1 Кор. 15",
+          "anchor": "istochniki",
+          "raw": "Пс. 109:1",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -17127,6 +17216,44 @@
       ]
     },
     {
+      "id": "isaiya:25:6–9",
+      "bookId": "isaiya",
+      "testament": "OT",
+      "key": "25:6–9",
+      "kind": "verse-range",
+      "label": "Исаия 25:6–9",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "енно ст. 1–28 и 50–58. Сопоставьте Пс. 109:1 , Пс. 8:4–9 и Ис. 25:6–9 . Жан Кальвин, толкование 1 Кор. 15 , к ст. 56–58. Мысли толкователей переданы в пересказе. То же тело.",
+          "anchor": "istochniki",
+          "raw": "Ис. 25:6–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "оворил со смертью. В ст. 54 мы слышим, как исполнится обещание Исаии. В том месте, где Господь приготовил трапезу для народов и отрёт слёзы со всех лиц, Он поглотит смерть навеки (Ис. 25:6–9). А в ст. 55 у Павла достаёт смелости спросить саму смерть, куда девалось её жало. Если я намерен прочитать у постели больного эти слова, хорошо бы знать, отчего апос…",
+          "anchor": "pobeda-nad-vragom",
+          "raw": "Ис. 25:6–9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "isaiya:27:1",
       "bookId": "isaiya",
       "testament": "OT",
@@ -19754,8 +19881,8 @@
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "дет на челах их» (Откр. 22:4). Источники и сверка Писание. Синодальный перевод. Быт. 3:6, 17–19 · Иер. 17:9–10 · Рим. 7:24–25 и 8:15–26 · Флп. 1:23 и 3:20–21 · 1 Кор. 15:3–4, 26, 35–58 · Евр. 12:22–23 · 1 Ин. 3:1–3, 16–18 · Откр. 21:1–4 и 22:1–4. О воле. Августин,",
-          "anchor": "istochniki",
+          "context": "греческом тексте Уэсткотта и Хорта 1881 года. Вместе с ними. 1 Фес. 4:13–18 , Иер. 17:9–10 , Ин. 17:20–26 , Откр. 21:1–8, 27 и 22:1–5 . Обложка. Из пустой гроб",
+          "anchor": null,
           "raw": "Иер. 17:9–10",
           "topics": [
             "Богословие",
@@ -19767,7 +19894,7 @@
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "Выход: сердце, наконец успокоенное Мы начали с вопроса, кто может узнать человеческое сердце. Вслед за Иеремией мы услышали ответ Господа, Который испытывает его (Иер. 17:9–10). Иногда нам хотелось бы укрыться от этого взгляда. А в конце пути самое желанное для человека — самому увидеть лицо Божье. Вспомните, как Христос встречал немощных .",
+          "context": "ь Его пришествия. «И так всегда с Господом будем» (ст. 17). Книга о сердце началась с вопроса Иеремии, кто может узнать его. Ответил Сам Господь, Который испытывает сердце (Иер. 17:9–10). Сколько раз с тех пор нам хотелось, чтобы Он не видел того, что мы в себе обнаружили. Первые наши родители, услышав голос Господа, скрылись между деревьями сада. А о чём…",
           "anchor": "vyhod",
           "raw": "Иер. 17:9–10",
           "topics": [
@@ -21572,6 +21699,31 @@
       ]
     },
     {
+      "id": "iizikil:36:22–28",
+      "bookId": "iizikil",
+      "testament": "OT",
+      "key": "36:22–28",
+      "kind": "verse-range",
+      "label": "Иезекииль 36:22–28",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "ьному переводу. О свидетельстве совести см. Рим. 2:14–16 . Об обещании сердца нового и послушания см. Иез. 36:22–28 . Случай с поездками на собрание придуман для разбора. Крещение и перемена господства. Рим. 6:1–14, 17–23 , Рим. 7:",
+          "anchor": "istochniki",
+          "raw": "Иез. 36:22–28",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "iizikil:36:25–27",
       "bookId": "iizikil",
       "testament": "OT",
@@ -21720,32 +21872,6 @@
           "title": "Как меняется сердце: умерщвление греха и новая любовь",
           "context": "Новое сердце: замена, а не ремонт Возрождение — не ремонт старого, а новое рождение: «дам вам сердце новое» (Иез. 36:26). Фундамент всей серии. Нашли неточность?",
           "anchor": null,
-          "raw": "Иез. 36:26",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "о царствование. И от беспечности: «раз я верующий, грех уже не опасен» — нет, набеги реальны, и пробоина, если её не лечить, ширится. Новое сердце обещано («дам вам сердце новое», Иез. 36:26) и уже дано; но полностью очищенным оно станет лишь в славе. Не закон, а благодать Если перемену производит не воля, то что? Оуэн отвечает прямо: не закон, а благодат…",
-          "anchor": null,
-          "raw": "Иез. 36:26",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "воюет. А живому обещано, что Начавший — закончит. Источники и сверка Писание: Рим. 6:14; 7; 8:13; Иез. 36:26; Гал. 2:20; 5:16–17; Кол. 3:5–13; 2 Кор. 3:18; Флп. 1:6; 2:12–13. Труды об освящении: John Owen, A Treatise of the Dominion of Sin and Grace (посмертно, ок. 1683, на Рим. 6:14) — фрагмен",
-          "anchor": "istochniki",
           "raw": "Иез. 36:26",
           "topics": [
             "Богословие",
@@ -26966,6 +27092,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": ", §§ 2–5 . О продолжающейся борьбе см. гл. 13, §§ 2–3 . О любви к врагам см. Мф. 5:43–48 . Дети Божии и брат в нужде. 1 Ин. 1:5–10 , 2:1–6 и 3:1–18 . Сопоставьт",
+          "anchor": null,
+          "raw": "Мф. 5:43–48",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/nagornaya/chast-1/",
           "title": "Два текста, один Иисус — Нагорная проповедь, часть I",
           "context": "Любовь к врагам Вершина блока; совпадение с Лк 6:27 Мф 5:43–48 МакАртур: почему антитезы потрясли толпу",
@@ -29260,7 +29399,7 @@
         {
           "url": "/articles/serdce-i-yazyk/",
           "title": "Сердце и язык: первый выход сердца наружу",
-          "context": "Автор-редактор: Фёдор Милованов 12 июля 2026 ⏱ 19 мин Богословие Мф 12:34 Иногда пожалеешь о слове уже в ту минуту, когда его произносишь. Видишь, как у человека меняется лицо, и ещё можно было бы остановиться на полуслове. Но почему-то именно в эту минуту особенно х",
+          "context": "Автор-редактор: Фёдор Милованов 12 июля 2026 ⏱ 18 мин Богословие Мф 12:34 Иногда пожалеешь о слове уже в ту минуту, когда его произносишь. Видишь, как у человека меняется лицо, и ещё можно было бы остановиться на полуслове. Но почему-то именно в эту минуту особенно х",
           "anchor": null,
           "raw": "Мф 12:34",
           "topics": [
@@ -29286,7 +29425,7 @@
         {
           "url": "/articles/serdce-i-yazyk/",
           "title": "Сердце и язык: первый выход сердца наружу",
-          "context": "ёдор Милованов 19 Богословие Мф 12:34",
+          "context": "ёдор Милованов 18 Богословие Мф 12:34",
           "anchor": "main-content",
           "raw": "Мф 12:34",
           "topics": [
@@ -35705,6 +35844,19 @@
           ],
           "sourceOwner": "src/components/article-pilots/serdce-yazyk/SerdceYazykBody.astro",
           "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-yazyk/",
+          "title": "Сердце и язык: первый выход сердца наружу",
+          "context": "еди всех апостолов хоть один человек, в чьих устах это слово удивило бы нас больше? Вспомните теперь, что Пётр сам говорил Господу в ту ночь, когда Иисуса взяли под стражу (Лк. 22:31–34). Он был готов идти за Господом и в темницу, и на смерть. Иисус уже знал, что услышит от него во дворе первосвященника. И прежде, чем Пётр успел отречься хоть раз, сказал…",
+          "anchor": "vyhod",
+          "raw": "Лк. 22:31–34",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-yazyk/SerdceYazykBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -35903,6 +36055,44 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-hrista/SerdceHristaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "luki:23:39–43",
+      "bookId": "luki",
+      "testament": "NT",
+      "key": "23:39–43",
+      "kind": "verse-range",
+      "label": "Луки 23:39–43",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "нчится моя борьба с грехом, если я умру до пришествия Христа? Разбойнику, просившему вспомнить его в Царстве, Господь ответил, что в тот же день он будет с Ним в раю (Лк. 23:39–43). В Евр. 12:22–24, среди тех, к кому приступили верующие, названы и духи праведников, достигших совершенства. В этом же перечне назван Иисус, Ходатай нового завета. И там для на…",
+          "anchor": null,
+          "raw": "Лк. 23:39–43",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "ссказ об адресе в кармане пиджака и беседа у постели больного придуманы для этой главы. Между смертью и воскресением. Лк. 23:39–43 , Евр. 12:22–24 , Ин. 5:24–29 . Второе Лондонское баптистское исповедание,",
+          "anchor": "istochniki",
+          "raw": "Лк. 23:39–43",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -37027,6 +37217,31 @@
       ]
     },
     {
+      "id": "ioanna:5:24–29",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "5:24–29",
+      "kind": "verse-range",
+      "label": "Иоанна 5:24–29",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "ртью и воскресением. Лк. 23:39–43 , Евр. 12:22–24 , Ин. 5:24–29 . Второе Лондонское баптистское исповедание, гл. 31, §§ 1–3 . Последний враг. 1 Кор. 15",
+          "anchor": "istochniki",
+          "raw": "Ин. 5:24–29",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "ioanna:5:28–29",
       "bookId": "ioanna",
       "testament": "NT",
@@ -37046,6 +37261,32 @@
         "file": "data/bible/kassian/ioanna.json"
       },
       "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "ё четверояком состоянии», часть IV, глава о воскресении на Ин. 5:28–29 , в особенности довод о тождестве тела . Чарльз Сперджен,",
+          "anchor": null,
+          "raw": "Ин. 5:28–29",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "их воскресении в славе. От этого решения не зависит, воскреснут ли остальные. Господь говорит обо всех, кто в гробах, и различает воскресение жизни и воскресение осуждения (Ин. 5:28–29). В самой книге Откровения, где Бог отирает слёзы, есть слова и о второй смерти (Откр. 21:4, 8). Нельзя отдать человеку обещание быть со Христом навеки и при этом предложит…",
+          "anchor": null,
+          "raw": "Ин. 5:28–29",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
         {
           "url": "/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
           "title": "Благовестие мёртвым: что означает 1 Петра 4:5–6",
@@ -38360,6 +38601,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "о порядке просьб и предположения о том, что случилось с деньгами. Обложка. Живая ветвь разрывает сплетение терний. Это образ новой любви. В притче Христа в Ин. 15 речь идёт о виноградной лозе.",
+          "anchor": null,
+          "raw": "Ин. 15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
           "title": "Отступление от веры: Иуда, Евреям 6 и предупреждения всей Библии",
           "context": "вляет пространство для идеи, будто окончательная антихристианская апостасия является нормальной судьбой человека, который всё это время был внутренне «из нас». Иоанна 15: ветви «во Мне» и необходимость пребывать Образ лозы и ветвей заслуживает отдельного внимания: «всякую у Меня ветвь, не приносящую плода, Он отсекает» (Ин. 15:2), а не пребывающая ветвь з…",
@@ -38382,6 +38636,56 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-ot-very-iuda-evreyam-6.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "ioanna:15:1–12",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "15:1–12",
+      "kind": "verse-range",
+      "label": "Иоанна 15:1–12",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "кование Рим. 8:12–14 , замечание к ст. 13. Мысли богословов здесь и ниже переданы в пересказе. Общение со Христом. Ин. 15:1–12 и Еф. 4:25–32 . Уолтер Маршалл, «Еванге",
+          "anchor": "istochniki",
+          "raw": "Ин. 15:1–12",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "ioanna:15:1–5",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "15:1–5",
+      "kind": "verse-range",
+      "label": "Иоанна 15:1–5",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "без которого мне трудно было бы это понять. Ветвь на лозе действительно приносит плод. А чем она заслужила, чтобы к ней потёк сок лозы, когда на ней ещё не было ни одной ягоды? В Ин. 15:1–5 Иисус говорит ученикам и об их чистоте через Его слово, и о нужде пребывать в Нём, и о руке Отца, Который очищает уже плодоносящую ветвь. Разве теперь заповедь мне нич…",
+          "anchor": null,
+          "raw": "Ин. 15:1–5",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -38616,6 +38920,56 @@
             "Никея"
           ],
           "sourceOwner": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionConclusion.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "ioanna:17:20–26",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "17:20–26",
+      "kind": "verse-range",
+      "label": "Иоанна 17:20–26",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "Вместе с ними. 1 Фес. 4:13–18 , Иер. 17:9–10 , Ин. 17:20–26 , Откр. 21:1–8, 27 и 22:1–5 . Обложка. Из пустой гробницы видна созревшая нива. Колос у входа соединяет два о",
+          "anchor": null,
+          "raw": "Ин. 17:20–26",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "ioanna:17:24",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "17:24",
+      "kind": "verse",
+      "label": "Иоанна 17:24",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "Отца в ночь перед смертью Тот, Кто так хорошо знает нашу немощь ? О том, чтобы данные Ему были с Ним там, где Он, и видели славу Его (Ин. 17:24). Вот мы и дошли до конца. В городе Божием снова растёт дерево жизни. Люди уже не прячутся за деревьями от лица Господня. «И узрят лицо Его, и имя Его будет на челах их» (Откр. 22:4).",
+          "anchor": null,
+          "raw": "Ин. 17:24",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -38859,6 +39213,56 @@
       ]
     },
     {
+      "id": "ioanna:20:19–20",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "20:19–20",
+      "kind": "verse-range",
+      "label": "Иоанна 20:19–20",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "л с умершим Человеком, апостол уже отослал нас к тем, кто видел воскресшего Господа. А Иоанн написал, что Иисус показал ученикам Свои раны и что, увидев Господа, они обрадовались (Ин. 20:19–20). У Томаса Бостона в четвёртой части книги «Человеческая природа в её четверояком состоянии» есть простое замечание о нашем теле. Оно на протяжении земной жизни отд…",
+          "anchor": null,
+          "raw": "Ин. 20:19–20",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "ioanna:20:19–29",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "20:19–29",
+      "kind": "verse-range",
+      "label": "Иоанна 20:19–29",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "То же тело. 1 Кор. 2:12–16 , 6:12–20 , Ин. 20:19–29 . Иоанн Златоуст, беседа 41 на Первое послание к Коринфянам , начало. Томас Бостон, «Человеческая природа в её четверояком состоянии», часть IV,",
+          "anchor": null,
+          "raw": "Ин. 20:19–29",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "ioanna:20:28",
       "bookId": "ioanna",
       "testament": "NT",
@@ -39044,6 +39448,31 @@
           ],
           "sourceOwner": "src/content/articles/otstuplenie-ot-very-iuda-evreyam-6.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "ioanna:21:7–17",
+      "bookId": "ioanna",
+      "testament": "NT",
+      "key": "21:7–17",
+      "kind": "verse-range",
+      "label": "Иоанна 21:7–17",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/serdce-i-yazyk/",
+          "title": "Сердце и язык: первый выход сердца наружу",
+          "context": "да у огня сопоставлены по рассказу Иоанна. Лука передаёт слова молитвенного ободрения до падения Петра. Обложка. Второй огонь на берегу Тивериадского моря (Ин. 21:7–17). Иоанн рассказывает, как Пётр бросился в море. Мгновение между лодкой и берегом мы представили по этому рассказу.",
+          "anchor": null,
+          "raw": "Ин. 21:7–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-yazyk/SerdceYazykBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -39479,7 +39908,7 @@
         {
           "url": "/articles/serdce-i-yazyk/",
           "title": "Сердце и язык: первый выход сердца наружу",
-          "context": "Лк. 22:31–34, 54–62 , Ин. 18:15–18, 25–27 , Ин. 21:9–19 , Деян. 3:1–19 и 1 Пет. 2:21–25 . Два эпизода у огня сопоставлены по рассказу Иоанна. Лука передаёт слова молитвенного ободрения до падения Петра. Обложка. Караваджо.",
+          "context": "Лк. 22:31–34, 54–62 , Ин. 18:15–18, 25–27 , Ин. 21:9–19 , Деян. 3:1–19 и 1 Пет. 2:21–25 . Два эпизода у огня сопоставлены по рассказу Иоанна. Лука передаёт слова молитвенного ободрения до падения Петра. Обложка. Второй ого",
           "anchor": null,
           "raw": "Деян. 3:1–19",
           "topics": [
@@ -41648,6 +42077,56 @@
       ]
     },
     {
+      "id": "rimlyanam:2:14–15",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "2:14–15",
+      "kind": "verse-range",
+      "label": "Римлянам 2:14–15",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "зывается, что ту часть работы, от которой воздержался мой язык, мне очень хотелось бы поручить ей. Пускай она расскажет о нём всем, кому захочет. Моя совесть будет чиста. В Рим. 2:14–15 Павел пишет о людях, не имеющих Моисеева закона. Внутри у них идёт настоящее разбирательство. Одна мысль обвиняет, другая оправдывает. И если бы я стал утешать себя тем, ч…",
+          "anchor": null,
+          "raw": "Рим. 2:14–15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:2:14–16",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "2:14–16",
+      "kind": "verse-range",
+      "label": "Римлянам 2:14–16",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "ка Совесть и новое сердце. Здесь и далее библейские цитаты даны по Синодальному переводу. О свидетельстве совести см. Рим. 2:14–16 . Об обещании сердца нового и послушания см. Иез. 36:22–28 . Случай с поездками на собрание придуман для разбора. Крещение и перемена господства.",
+          "anchor": "istochniki",
+          "raw": "Рим. 2:14–16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "rimlyanam:2:15",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -43057,6 +43536,31 @@
       ]
     },
     {
+      "id": "rimlyanam:6:1–14",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "6:1–14",
+      "kind": "verse-range",
+      "label": "Римлянам 6:1–14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "Иез. 36:22–28 . Случай с поездками на собрание придуман для разбора. Крещение и перемена господства. Рим. 6:1–14, 17–23 , Рим. 7:7–13 , Рим. 8:1–17, 31–39 . Тот же вопрос о воздаянии обидчику см. в Рим. 12:14–21",
+          "anchor": "istochniki",
+          "raw": "Рим. 6:1–14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "rimlyanam:6:1–23",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -43128,6 +43632,19 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/kak-hranit/KakHranitBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "умножилась благодать? Казалось бы, ответить легко. Бог запретил грешить. Павел, однако, спрашивает, как нам жить в том, для чего мы умерли. И напоминает читателям об их крещении (Рим. 6:1–4). Когда в нашей церкви брат сходит в воду, собравшиеся слышат его исповедание веры в умершего и воскресшего Иисуса Христа. Представьте теперь, что на другой день этот…",
+          "anchor": "ostayushchiysya-i-carstvuyushchiy",
+          "raw": "Рим. 6:1–4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -43515,58 +44032,6 @@
       },
       "occurrences": [
         {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "; Кол. 3:5–13; 2 Кор. 3:18; Флп. 1:6; 2:12–13. Труды об освящении: John Owen, A Treatise of the Dominion of Sin and Grace (посмертно, ок. 1683, на Рим. 6:14) — фрагменты о различении господства и захвата греха и о бессилии закона; John Owen, Of the Mortification of Sin in Believers (гл. XIV) — о вере во Христа в борьбе с грехом; Walter Marshall, The Gospe…",
-          "anchor": "istochniki",
-          "raw": "Рим. 6:14",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "сердца. Мёртвое не воюет. А живому обещано, что Начавший — закончит. Источники и сверка Писание: Рим. 6:14; 7; 8:13; Иез. 36:26; Гал. 2:20; 5:16–17; Кол. 3:5–13; 2 Кор. 3:18; Флп. 1:6; 2:12–13. Труды об освящении: John Owen, A Treatise of the Dominion of Sin and Grace (посмертно, ок. 1683, на",
-          "anchor": "istochniki",
-          "raw": "Рим. 6:14",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "Начать нужно с различения, без которого всё остальное рушится. Джон Оуэн в трактате «О господстве греха и благодати» ( A Treatise of the Dominion of Sin and Grace , на Рим. 6:14) ставит его в центр. Грех в верующем остаётся — но уже не царствует . Это две совершенно разные вещи: Грех будет в нас; он будет вожделеть, воевать и соблазнять нас; но велик",
-          "anchor": "ostayushchiysya-i-carstvuyushchiy",
-          "raw": "Рим. 6:14",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "имся и царствующим грехом. В верующем грех остаётся и воюет, но уже не царствует. «Грех не должен над вами господствовать, ибо вы не под законом, но под благодатью» (Рим. 6:14). Двигатель перемены — не закон, а благодать. Закон повелевает, но не даёт си",
-          "anchor": "summary-title-auto",
-          "raw": "Рим. 6:14",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/articles/krajne-li-isporcheno-serdce/",
           "title": "Крайне ли испорчено сердце верующего?",
           "context": "остаточная порча В реформатском богословии: греховная склонность, остающаяся в возрождённом верующем после обращения. Грех не господствует над ним (Рим. 6:14), но продолжает присутствовать и требует постоянного умерщвления (Рим. 8:13; Гал. 5:17). У Кальвина близкая мысль раскрыта в учении о крещении и остаточной порче: грех остаётся, но не должен «править…",
@@ -43848,6 +44313,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/svoboda-vo-hriste/SvobodaVoHristeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:6:23",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "6:23",
+      "kind": "verse",
+      "label": "Римлянам 6:23",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "победы над гневом и решит, заслужил ли я вечную жизнь? В конце шестой главы Павел различает возмездие и дар. За службу греху человек получает смерть. Жизнь вечную Бог даёт даром (Рим. 6:23). Джон Оуэн начинает книгу «Об умерщвлении греха в верующих» с разбора именно этого трудного «если». Он различает причину, по которой нам дарована жизнь, и путь, которы…",
+          "anchor": "umershchvlenie",
+          "raw": "Рим. 6:23",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -45107,6 +45597,44 @@
       ]
     },
     {
+      "id": "rimlyanam:7:7–13",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "7:7–13",
+      "kind": "verse-range",
+      "label": "Римлянам 7:7–13",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "ние придуман для разбора. Крещение и перемена господства. Рим. 6:1–14, 17–23 , Рим. 7:7–13 , Рим. 8:1–17, 31–39 . Тот же вопрос о воздаянии обидчику см. в Рим. 12:14–21 . Жан Кальвин,",
+          "anchor": "istochniki",
+          "raw": "Рим. 7:7–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "ослабленный плотию». В седьмой главе он уже показал, что происходит с доброй заповедью, попавшей ко мне. Заповедь «не пожелай» дала греху повод произвести во мне всякое пожелание (Рим. 7:7–13). Грех ухитряется воспользоваться даже тем, что ему противоположно. И вот Бог сделал то, чего я никак не мог добиться новым обещанием вести себя лучше. Послал Сына.…",
+          "anchor": "ne-zakon-a-blagodat",
+          "raw": "Рим. 7:7–13",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "rimlyanam:7:7–25",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -45816,45 +46344,6 @@
       "canonicalSource": null,
       "occurrences": [
         {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "» (Откр. 22:4). Источники и сверка Писание. Синодальный перевод. Быт. 3:6, 17–19 · Иер. 17:9–10 · Рим. 7:24–25 и 8:15–26 · Флп. 1:23 и 3:20–21 · 1 Кор. 15:3–4, 26, 35–58 · Евр. 12:22–23 · 1 Ин. 3:1–3, 16–18 · Откр. 21:1–4 и 22:1–4. О воле. Августин,",
-          "anchor": "istochniki",
-          "raw": "Рим. 7:24–25",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "Христианин может годами бороться с одним и тем же грехом. Павел сам благодарит Бога за избавление во Христе и всё ещё ждёт искупления своего тела (Рим. 7:24–25 и 8:23). В этой жизни освящение остаётся незавершённым. Умерший во Христе пре",
-          "anchor": "summary-title-auto",
-          "raw": "Рим. 7:24–25",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "я человек! кто избавит меня от сего тела смерти?» Сразу вслед за этим он благодарит Бога через Иисуса Христа, но к концу того же стиха опять говорит о служении плоти закону греха (Рим. 7:24–25). Даже его благодарность не означает, что борьба уже позади. Какого же избавления он ещё ждёт? …и не только она, но и мы сами, имея начаток Духа, и мы в себе стенае…",
-          "anchor": "vopl-i-otvet",
-          "raw": "Рим. 7:24–25",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
           "title": "Римлянам 7: верующий, неверующий или человек под законом?",
           "context": "или маркер духовной надёжности — злоупотребление, которое сам текст не санкционирует. Пятая — забыть, что последнее слово принадлежит не войне, а Христу. Рим. 7:24–25 и Рим. 8:1 стоят рядом не случайно. Если разбор глав 6–8 оставляет читателя только в комнате внутреннего конфликта, разбор не выполнил своей задачи: Павел пишет не трактат о поражении, а дор…",
@@ -45958,6 +46447,19 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/chto-bibliya-nazyvaet-serdcem/ChtoBibliyaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": ", что я давно уже должен был за себя постоять и отплатить, я ничем не обязан. Где состоялся суд над грехом Вчитаемся в первые четыре стиха Рим. 8. Сначала Павел говорит об осуждении, которого нет тем, кто во Христе Иисусе. А два стиха спустя мы узнаём, что осуждение всё-таки состоялось. Бог послал Своего Сына в жертву за грех и «осудил грех во плоти» (ст.…",
+          "anchor": "ne-zakon-a-blagodat",
+          "raw": "Рим. 8",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
           "sourceKind": "astro-source"
         },
         {
@@ -46601,6 +47103,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "ремена господства. Рим. 6:1–14, 17–23 , Рим. 7:7–13 , Рим. 8:1–17, 31–39 . Тот же вопрос о воздаянии обидчику см. в Рим. 12:14–21 . Жан Кальвин, толкование Рим. 8:12–14 , зам",
+          "anchor": "istochniki",
+          "raw": "Рим. 8:1–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
           "title": "Римлянам 7: верующий, неверующий или человек под законом?",
           "context": "звучит как рабство, а Рим. 6 говорит, что верующий освобождён от рабства греха. Отсутствие Святого Духа. В Рим. 7:14–25 Дух не упоминается, а в Рим. 8:1–17 Он доминирует. Total defeat. Текст звучит не как борьба с отдельными падениями, а как полная неспособность исполнить добро. Закон как внешний стандарт. Павел показывае",
@@ -47106,6 +47621,19 @@
       },
       "occurrences": [
         {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "тупить. Его непослушание в саду нельзя объяснить тем, что Бог с самого начала создал его со злобой против Себя. А вот что я читаю о человеке, каким он стал после падения. В Рим. 8:7 вслед за словами, что плотские помышления закону Божию не покоряются, Павел прибавляет, что они и не могут покориться. Откуда это бессилие? Перечитайте начало стиха. Вражда пр…",
+          "anchor": null,
+          "raw": "Рим. 8:7",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
           "title": "Римлянам 7: верующий, неверующий или человек под законом?",
           "context": "«по внутреннему человеку» находит удовольствие в законе Божьем (7:22) и благодарит Бога через Иисуса Христа (7:25). Эти слова трудно приписать человеку, которого Павел в Рим. 8:7 описывает как враждебного Богу и неспособного покориться Божьему закону. Поэтому спор нельзя решить одной фразой. Нужна карта всего участка Рим. 6–8. II. Римлянам 6–8: три звена…",
@@ -47134,6 +47662,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-hrista/SerdceHristaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:8:7–27",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "8:7–27",
+      "kind": "verse-range",
+      "label": "Римлянам 8:7–27",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "итаты даны по Синодальному переводу. Флп. 1:19–26 и 3:17–21 , Рим. 8:7–27 , Быт. 3:8–24 . Рассказ об адресе в кармане пиджака и беседа у постели больного придуманы для этой главы. Между смертью и воскресением.",
+          "anchor": "istochniki",
+          "raw": "Рим. 8:7–27",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -47220,6 +47773,31 @@
       ]
     },
     {
+      "id": "rimlyanam:8:12",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "8:12",
+      "kind": "verse",
+      "label": "Римлянам 8:12",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "справлять то, что они по моей вине думают о брате. В восьмой главе появляется слово из области денежных расчётов. «Итак, братия, мы не должники плоти, чтобы жить по плоти» (Рим. 8:12). У меня есть долг перед стариками, я обещал за ними приехать. Есть долг перед братом, которому по моей вине нанесён ущерб. И только перед тем, кто громче всех напоминает мне…",
+          "anchor": null,
+          "raw": "Рим. 8:12",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "rimlyanam:8:12–13",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -47243,6 +47821,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iduh/SerdceIDuhBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:8:12–14",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "8:12–14",
+      "kind": "verse-range",
+      "label": "Римлянам 8:12–14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "вопрос о воздаянии обидчику см. в Рим. 12:14–21 . Жан Кальвин, толкование Рим. 8:12–14 , замечание к ст. 13. Мысли богословов здесь и ниже переданы в пересказе. Общение со Христом. Ин. 15:1–12 и Еф. 4",
+          "anchor": "istochniki",
+          "raw": "Рим. 8:12–14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -47308,7 +47911,7 @@
         {
           "url": "/articles/kak-menyaetsya-serdce/",
           "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "Автор-редактор: Фёдор Милованов 11 июля 2026 ⏱ 11 мин Богословие Рим 8:13 Бог обещал дать новое сердце . Почему же мне опять хочется того, что я давно признал своим идолом ? Стоит ли удвоить усилия",
+          "context": "Автор-редактор: Фёдор Милованов 11 июля 2026 ⏱ 23 мин Богословие Рим 8:13 Попробуйте вспомнить, как вы узнали, что человек, с которым вы помирились, опять кого-то обидел. Что вы почувствовали в первую секунду? Мне хотелось бы ответить, что я пожалел того, кого",
           "anchor": null,
           "raw": "Рим 8:13",
           "topics": [
@@ -47321,7 +47924,7 @@
         {
           "url": "/articles/kak-menyaetsya-serdce/",
           "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "Библейские цитаты даны по Синодальному переводу. Греческие формы и их разбор см. в Рим. 8:13 и Кол. 3:5 (греческий текст Уэсткотта и Хорта, 1881).",
+          "context": "3:1–17 , 4:1–9 . Для проверки форм глаголов см. Рим. 8:13 , Кол. 3:5 и Кол. 3:12 . Для сравнения греческих текстов здесь и далее выбрана строка издания Уэст",
           "anchor": null,
           "raw": "Рим. 8:13",
           "topics": [
@@ -47334,7 +47937,7 @@
         {
           "url": "/articles/kak-menyaetsya-serdce/",
           "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "й силой? Духом Божьим. Убрать из стиха одно это слово — и человек останется один на один с грехом. Убрать глагол — и он будет ждать, пока послушание совершится без него. В Рим. 8:13 стоит глагол в настоящем времени, θανατοῦτε («умерщвляете»). В Кол. 3:5 Павел употребляет другой глагол, νεκρώσατε («умертвите»), в форме аориста повелительного наклонения. Из…",
+          "context": "нал, добралась ли сестра до собрания. И спрашивает об этом он сам. Можно ли покончить с грехом раз и навсегда одним решением? В Рим. 8:13 Павел употребляет форму настоящего времени θανατοῦτε («умерщвляете»), в Кол. 3:5 даёт повеление в аористе νεκρώσατε («умертвите»). Один аорист ещё не определяет, сколько раз христ",
           "anchor": null,
           "raw": "Рим. 8:13",
           "topics": [
@@ -47347,8 +47950,8 @@
         {
           "url": "/articles/kak-menyaetsya-serdce/",
           "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "нничество; сиди и жди, пока переменят. Это звучит смиренно, но противоречит прямым повелениям Писания: «умертвите земные члены ваши» (Кол. 3:5), «духом умерщвляете дела плотские» (Рим. 8:13) — это глаголы действия, обращённые к верующему. Пассивность — не смирение, а отказ от боя, к которому призван всякий христианин. Верный ответ не посередине между ними…",
-          "anchor": "dva-nevernyh-otveta",
+          "context": "Что Оуэн называет умерщвлением греха. Джон Оуэн, «Об умерщвлении греха в верующих». Глава I об условии в Рим. 8:13, III о действии Духа, V и VI о мнимых и действите",
+          "anchor": null,
           "raw": "Рим. 8:13",
           "topics": [
             "Богословие",
@@ -47360,20 +47963,7 @@
         {
           "url": "/articles/kak-menyaetsya-serdce/",
           "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "(1692) — о союзе со Христом как источнике святости и о порядке благодати. Первоисточники (тезис): Of the Mortification of Sin in Believers (на Рим. 8:13) в целом — призыв к ежедневному умерщвлению греха силою Духа; краткая формула «умерщвляй грех — или он умертвит тебя» дана как традиционное резюме книги, а не как точная цитата. Thomas Chalmers, The Expul…",
-          "anchor": "istochniki",
-          "raw": "Рим. 8:13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "ёдор Милованов 11 Богословие Рим 8:13 Серия «Тайны человеческого сердца» · Глава III · Перелом и перемена",
+          "context": "ёдор Милованов 23 Богословие Рим 8:13",
           "anchor": "main-content",
           "raw": "Рим 8:13",
           "topics": [
@@ -47386,20 +47976,7 @@
         {
           "url": "/articles/kak-menyaetsya-serdce/",
           "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "грех. Оттого борьба с грехом ведётся не в стороне от Евангелия, а из его самого центра. Вслушайтесь в слова Павла: «если духом умерщвляете дела плотские, то живы будете» (Рим. 8:13). Кто умерщвляет? Сами люди, которым Павел пишет. Чьей силой? Духом Божьим. Убрать из стиха одно это слово — и человек останется один на один с грехом. Убрать глагол — и он буд…",
-          "anchor": "umershchvlenie",
-          "raw": "Рим. 8:13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "это, что человеку нечего делать? Ровно наоборот. Тот же Оуэн в другом, самом известном своём труде — «Об умерщвлении греха» ( Of the Mortification of Sin in Believers , на Рим. 8:13) — обращает к верующему настойчивый призыв, который вся традиция запомнила в короткой формуле: умерщвляй грех — или он умертвит тебя . Христианин призван ежедневно, сознательн…",
+          "context": "Почему сразу после угрозы слышно «Авва, Отче!» «Ибо если живёте по плоти, то умрёте, а если духом умерщвляете дела плотские, то живы будете» (Рим. 8:13). Охотно признаюсь, мне было бы легче читать этот стих, если бы первую половину Павел сказал кому-нибудь другому. Но он только что назвал нас братьями. Кому в начале главы было возвещено освобождение от ос…",
           "anchor": "umershchvlenie",
           "raw": "Рим. 8:13",
           "topics": [
@@ -47489,6 +48066,31 @@
             "справочник"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-spravochnik/SerdceSpravochnikBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:8:13–17",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "8:13–17",
+      "kind": "verse-range",
+      "label": "Римлянам 8:13–17",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "Мы читали, как Духом умерщвляем дела плоти и как этим же Духом взываем к Отцу. Но Павел продолжил. Если дети, то и наследники. Мы страдаем со Христом, чтобы с Ним и прославиться (Рим. 8:13–17). Что же составляет наше наследство? Ближе к середине главы апостол решается употребить второй раз слово, которое, казалось бы, уже сослужило ему службу. Те, кто пол…",
+          "anchor": "usynovlenie",
+          "raw": "Рим. 8:13–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -47642,19 +48244,6 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "искупления тела нашего (Рим. 8:23). Стихом выше Павел говорил о том, что стенает всё творение. А кто эти «мы»? Люди, которым Дух уже свидетельствует, что они дети Божии (Рим. 8:15–16). Как дети могут ещё ждать усыновления? Павел сам поясняет это последними словами стиха. Мы уже можем звать Бога Отцом, но пока ещё провожаем детей Божьих на кладбище. Воскре…",
-          "anchor": "vopl-i-otvet",
-          "raw": "Рим. 8:15–16",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
-          "sourceKind": "astro-source"
-        },
         {
           "url": "/articles/serdce-i-duh/",
           "title": "Сердце и Дух: как Бог живёт в том, что Сам оживил",
@@ -47949,31 +48538,6 @@
       ]
     },
     {
-      "id": "rimlyanam:8:22–26",
-      "bookId": "rimlyanam",
-      "testament": "NT",
-      "key": "8:22–26",
-      "kind": "verse-range",
-      "label": "Римлянам 8:22–26",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "тела. Прислушайтесь, как в этой главе меняется тот, о ком идёт речь. Стенает творение, стенаем мы, наконец Сам Дух ходатайствует за нас, когда мы не знаем, о чём молиться (Рим. 8:22–26). Человек, у которого в горе не осталось слов для молитвы, может прочесть этот отрывок и узнать в нём себя среди детей Божиих. Не бесплотное парение, а телесная слава У Павла",
-          "anchor": null,
-          "raw": "Рим. 8:22–26",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "rimlyanam:8:23",
       "bookId": "rimlyanam",
       "testament": "NT",
@@ -47986,8 +48550,21 @@
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": ". Какого же избавления он ещё ждёт? …и не только она, но и мы сами, имея начаток Духа, и мы в себе стенаем, ожидая усыновления, искупления тела нашего (Рим. 8:23). Стихом выше Павел говорил о том, что стенает всё творение. А кто эти «мы»? Люди, которым Дух уже свидетельствует, что они дети Божии (Рим. 8:15–16). Как дети могут ещё ждать усыновления? Павел…",
-          "anchor": "vopl-i-otvet",
+          "context": "ля братьев. В трёх местах, мимо которых мы сегодня прошли, стоит одно греческое слово ἀπαρχή . Сначала мы встретили людей, у которых есть «начаток Духа» (Рим. 8:23). Затем прочитали, что Христос «первенец из умерших» (1 Кор. 15:20). А кого ещё в Коринфе назвали словом, которым обозначались первые плоды урожая? Семейство Стефаново. Они «начаток Ахаии» (1 К…",
+          "anchor": null,
+          "raw": "Рим. 8:23",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "оды. 1 Кор. 16:1–4, 15–18 . Для проверки слова ἀπαρχή см. Рим. 8:23 , 1 Кор. 15:20 и 16:15 в греческом тексте Уэсткотта и Хорта 1881 года. Вм",
+          "anchor": null,
           "raw": "Рим. 8:23",
           "topics": [
             "Богословие",
@@ -48684,6 +49261,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-iduh/SerdceIDuhBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:8:34",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "8:34",
+      "kind": "verse",
+      "label": "Римлянам 8:34",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "м заканчивается та самая восьмая глава, в которой нам велено Духом умерщвлять дела плоти. Кто сейчас ходатайствует за нас? Христос, Который умер, воскрес и находится одесную Бога (Рим. 8:34). Сегодня утром, когда я молюсь о брате, за меня ходатайствует Тот, Кто знает всю цену моего прощения. Я смею просить Его и о том, чтобы в следующий раз мне была дорог…",
+          "anchor": "vyhod",
+          "raw": "Рим. 8:34",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -49601,6 +50203,31 @@
             "Нагорная проповедь"
           ],
           "sourceOwner": "src/components/nagornaya/chast-3/NagornayaChast3MainShell.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "rimlyanam:12:14–21",
+      "bookId": "rimlyanam",
+      "testament": "NT",
+      "key": "12:14–21",
+      "kind": "verse-range",
+      "label": "Римлянам 12:14–21",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "Рим. 7:7–13 , Рим. 8:1–17, 31–39 . Тот же вопрос о воздаянии обидчику см. в Рим. 12:14–21 . Жан Кальвин, толкование Рим. 8:12–14 , замечание к ст. 13. Мысли богословов здесь и ниже переданы в пересказе. Общение со Христом.",
+          "anchor": "istochniki",
+          "raw": "Рим. 12:14–21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -50590,6 +51217,56 @@
       ]
     },
     {
+      "id": "1korinfyanam:2:12–16",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "2:12–16",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 2:12–16",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "толкование 1 Кор. 15 , к ст. 56–58. Мысли толкователей переданы в пересказе. То же тело. 1 Кор. 2:12–16 , 6:12–20 , Ин. 20:19–29 . Иоанн Златоуст, беседа 41 на Первое послание к Коринф",
+          "anchor": null,
+          "raw": "1 Кор. 2:12–16",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:2:14",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "2:14",
+      "kind": "verse",
+      "label": "1 Коринфянам 2:14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "орый Сам даёт жизнь (ст. 45–49). Ещё во второй главе этого послания встречался душевный человек. Его затруднение состояло в том, что он не принимал того, что от Духа Божия (1 Кор. 2:14). А упомянутый следом духовный человек, конечно, имел и руки и ноги. Здесь, в пятнадцатой главе, речь идёт уже о воскресении. Но и здесь, называя тело духовным, Павел даёт…",
+          "anchor": null,
+          "raw": "1 Кор. 2:14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1korinfyanam:2:15",
       "bookId": "1korinfyanam",
       "testament": "NT",
@@ -51285,6 +51962,56 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:6:14",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "6:14",
+      "kind": "verse",
+      "label": "1 Коринфянам 6:14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "довод о тождестве тела . Чарльз Сперджен, «Воскресение мёртвых» , проповедь № 66 на 1 Кор. 6:14. Свобода воли. Августин, «О граде Божием», кн. XXII, гл. 30 , о зависти, бессмертии и свободе воли. Изложение четырёх состояний следует з",
+          "anchor": null,
+          "raw": "1 Кор. 6:14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:6:14–15",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "6:14–15",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 6:14–15",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "ывает на тление. Именно с ним и будет покончено в мгновение ока. Чарльз Сперджен, проповедуя о воскресении, предложил слушателям посмотреть на их руки, ноги и глаза в свете 1 Кор. 6:14–15. Если мои телесные члены принадлежат Христу, как далеко простирается Его право на них? У гроба особенно ясно, для чего в этой главе после слов о том, что тело для Господ…",
+          "anchor": null,
+          "raw": "1 Кор. 6:14–15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -52904,6 +53631,57 @@
       ]
     },
     {
+      "id": "1korinfyanam:15",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "15",
+      "kind": "chapter",
+      "label": "1 Коринфянам 15",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "21:1–8, 27 и 22:1–5 . Обложка. Из пустой гробницы видна созревшая нива. Колос у входа соединяет два образа из 1 Кор. 15, первый плод жатвы и посеянное зерно.",
+          "anchor": null,
+          "raw": "1 Кор. 15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "Пс. 8:4–9 и Ис. 25:6–9 . Жан Кальвин, толкование 1 Кор. 15 , к ст. 56–58. Мысли толкователей переданы в пересказе. То же тело. 1 Кор. 2:12–16 , 6:12–20 ,",
+          "anchor": "istochniki",
+          "raw": "1 Кор. 15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "тистское исповедание, гл. 31, §§ 1–3 . Последний враг. 1 Кор. 15 , особенно ст. 1–28 и 50–58. Сопоставьте Пс. 109:1 , Пс. 8:4–9 и Ис. 25:6–9 . Жан Кальвин,",
+          "anchor": "istochniki",
+          "raw": "1 Кор. 15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1korinfyanam:15:1–2",
       "bookId": "1korinfyanam",
       "testament": "NT",
@@ -52972,54 +53750,6 @@
       ]
     },
     {
-      "id": "1korinfyanam:15:3–4",
-      "bookId": "1korinfyanam",
-      "testament": "NT",
-      "key": "15:3–4",
-      "kind": "verse-range",
-      "label": "1 Коринфянам 15:3–4",
-      "canonicalText": "Ибо я передал вам во-первых то, что и принял: что Христос умер за грехи наши по Писаниям, и что Он был погребён, и что Он воздвигнут в третий день по Писаниям.",
-      "canonicalSource": {
-        "translation": "Перевод еп. Кассиана (Безобразова)",
-        "source": "сверено по открытым публикациям перевода через веб-поиск, 2026-07",
-        "sourceUrl": null,
-        "rights": null,
-        "rightsState": "RIGHTS_UNKNOWN",
-        "publicationState": "BLOCKED",
-        "holds": [],
-        "completeness": "full",
-        "file": "data/bible/kassian/1korinfyanam.json"
-      },
-      "occurrences": [
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "Источники и сверка Писание. Синодальный перевод. Быт. 3:6, 17–19 · Иер. 17:9–10 · Рим. 7:24–25 и 8:15–26 · Флп. 1:23 и 3:20–21 · 1 Кор. 15:3–4, 26, 35–58 · Евр. 12:22–23 · 1 Ин. 3:1–3, 16–18 · Откр. 21:1–4 и 22:1–4. О воле. Августин, «Об упрёк",
-          "anchor": "istochniki",
-          "raw": "1 Кор. 15:3–4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "обличает и те слова, которые я охотно списал бы на усталость. Как же мне встретить Судью? В начале этой главы Павел напомнил коринфянам, что Христос умер за наши грехи и воскрес (1 Кор. 15:3–4). Вот почему в конце главы он благодарит Бога за победу, дарованную нам через Христа. Уже в Эдеме за человеческим непослушанием последовал приговор о проклятой земл…",
-          "anchor": "pobeda-nad-vragom",
-          "raw": "1 Кор. 15:3–4",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "1korinfyanam:15:3–8",
       "bookId": "1korinfyanam",
       "testament": "NT",
@@ -53081,6 +53811,69 @@
             "Чау"
           ],
           "sourceOwner": "src/components/article-pilots/hermenevtika/HermenevtikaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:15:12–19",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "15:12–19",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 15:12–19",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "и Христос не воскрес? Каким образом то, что случится с нами в будущем, может поставить под сомнение уже совершившееся с Ним дело? Именно в таком порядке Павел рассуждает в 1 Кор. 15:12–19. Некоторые коринфяне говорят, что воскресения мёртвых нет. Было бы опрометчиво приписать им заодно и сознательное отречение от воскресения Иисуса. Если бы они уже сами э…",
+          "anchor": "pervenets",
+          "raw": "1 Кор. 15:12–19",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:15:20",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "15:20",
+      "kind": "verse",
+      "label": "1 Коринфянам 15:20",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": ", стоит одно греческое слово ἀπαρχή . Сначала мы встретили людей, у которых есть «начаток Духа» (Рим. 8:23). Затем прочитали, что Христос «первенец из умерших» (1 Кор. 15:20). А кого ещё в Коринфе назвали словом, которым обозначались первые плоды урожая? Семейство Стефаново. Они «начаток Ахаии» (1 Кор. 16:15). У каждого из этих трёх мест свой смысл. Здесь…",
+          "anchor": null,
+          "raw": "1 Кор. 15:20",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": ". Для проверки слова ἀπαρχή см. Рим. 8:23 , 1 Кор. 15:20 и 16:15 в греческом тексте Уэсткотта и Хорта 1881 года. Вместе с ними. 1 Фес. 4:13–18 ,",
+          "anchor": null,
+          "raw": "1 Кор. 15:20",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -53163,6 +53956,31 @@
       ]
     },
     {
+      "id": "1korinfyanam:15:24–28",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "15:24–28",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 15:24–28",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "ночному небу, удивляется, что Бог вообще помнит о нём, и поёт о делах рук Божиих, положенных под ноги человека (Пс. 8:4–9). Обе мысли сходятся у Павла в рассказе о победе Христа (1 Кор. 15:24–28). И один враг назван по имени. Положи мы в этой главе перо на том, что христианин, умирая, идёт ко Христу, пришлось бы признать, что последнего врага можно навеки…",
+          "anchor": null,
+          "raw": "1 Кор. 15:24–28",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1korinfyanam:15:26",
       "bookId": "1korinfyanam",
       "testament": "NT",
@@ -53172,19 +53990,6 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "му уже хорошо со Христом, почему христианин всё ещё ждёт воскресения? Потому что смерть и теперь остаётся врагом. Павел называет её последним врагом, которого предстоит истребить (1 Кор. 15:26). И только когда смертное облечётся в бессмертие, исполнится написанное: «поглощена смерть победою» (стих 54). Смерть! где твоё жало? ад! где твоя победа? Жало же с…",
-          "anchor": "pobeda-nad-vragom",
-          "raw": "1 Кор. 15:26",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
-          "sourceKind": "astro-source"
-        },
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
@@ -53282,7 +54087,7 @@
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "ние того, что Христос придёт и преобразит наше тело (Флп. 3:20–21). Первое не исчерпывает второго. Что происходит с телом, он объясняет на примере зерна, которое опускают в землю (1 Кор. 15:35–38). Так и при воскресении мёртвых: сеется в тлении, восстаёт в нетлении; сеется в уничижении, восстаёт в славе; сеется в немощи, восстаёт в силе; сеется тело душев…",
+          "context": "же тела? В Коринфе спросили и о возможности воскресения, и о том, в каком теле придут умершие. Павел предлагает своему собеседнику посмотреть, что тот делает во время сева (1 Кор. 15:35–38). Казалось бы, мы уже говорили о жатве. Но минуту назад нам важно было, что будет вслед за первым снопом. Теперь апостол даёт нам в руку одно голое зерно. Иоанн Златоус…",
           "anchor": "ne-besplotnoe-parenie",
           "raw": "1 Кор. 15:35–38",
           "topics": [
@@ -53345,56 +54150,6 @@
       ]
     },
     {
-      "id": "1korinfyanam:15:42–44",
-      "bookId": "1korinfyanam",
-      "testament": "NT",
-      "key": "15:42–44",
-      "kind": "verse-range",
-      "label": "1 Коринфянам 15:42–44",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "и воскресении мёртвых: сеется в тлении, восстаёт в нетлении; сеется в уничижении, восстаёт в славе; сеется в немощи, восстаёт в силе; сеется тело душевное, восстаёт тело духовное (1 Кор. 15:42–44). В первых трёх сопоставлениях ясно, что именно переменится. Тело, которое предают земле в уничижении и бессилии, восстанет в нетлении, славе и силе. А в последн…",
-          "anchor": "ne-besplotnoe-parenie",
-          "raw": "1 Кор. 15:42–44",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "1korinfyanam:15:44",
-      "bookId": "1korinfyanam",
-      "testament": "NT",
-      "key": "15:44",
-      "kind": "verse",
-      "label": "1 Коринфянам 15:44",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "ое исповедание веры, гл. 9, § 5 . Греческий текст. 1 Кор. 15:44 в издании Уэсткотта и Хорта (1881). Толкование выражения «тело духовное» опирается на ход мысли Павла в стихах 42–49.",
-          "anchor": null,
-          "raw": "1 Кор. 15:44",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "1korinfyanam:15:51–52",
       "bookId": "1korinfyanam",
       "testament": "NT",
@@ -53407,7 +54162,7 @@
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "приведены к совершенной святости и пребывают со Христом, ожидая воскресения тела (гл. 13, § 2 и гл. 31, § 1). А тех, кто встретит Господа живыми, Он изменит при Своём пришествии (1 Кор. 15:51–52). Человек может до последнего вздоха нуждаться в прощении и с надеждой вверять себя Спасителю. Победа над последним врагом Если умершему верующему уже хорошо со Х…",
+          "context": "назначать умирающему срок, к которому он должен ощутить в себе совершенную чистоту. А о тех, кого Господь застанет в живых, Павел говорит, что все мы изменимся, хотя умрём не все (1 Кор. 15:51–52). В обоих случаях наше упование на Господа простирается дальше последней минуты, в которую мы могли следить за состоянием своего сердца. Что, если мёртвые не вос…",
           "anchor": null,
           "raw": "1 Кор. 15:51–52",
           "topics": [
@@ -53448,21 +54203,59 @@
       ]
     },
     {
-      "id": "1korinfyanam:15:55–57",
+      "id": "1korinfyanam:15:56",
       "bookId": "1korinfyanam",
       "testament": "NT",
-      "key": "15:55–57",
-      "kind": "verse-range",
-      "label": "1 Коринфянам 15:55–57",
+      "key": "15:56",
+      "kind": "verse",
+      "label": "1 Коринфянам 15:56",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "Смерть! где твоё жало? ад! где твоя победа? Жало же смерти — грех; а сила греха — закон. Благодарение Богу, даровавшему нам победу Господом нашим Иисусом Христом! (1 Кор. 15:55–57) Почему между вызовом смерти и благодарностью Богу Павел вновь заговаривает о грехе? Потому что именно грех придаёт смерти её жало. Закон Божий обличает и те слова, которые я ох…",
+          "context": "ился их произнести. У того, кто меня позвал, есть вполне определённый ответ на вопрос, где жало. Да вот же оно. И следующий стих подтверждает его правоту. «Жало же смерти — грех» (1 Кор. 15:56). В толковании этого места Кальвин задерживается и на второй половине стиха, где силой греха назван закон. Попробуйте утешить человека тем, что с тех пор прошло сор…",
           "anchor": "pobeda-nad-vragom",
-          "raw": "1 Кор. 15:55–57",
+          "raw": "1 Кор. 15:56",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:16:1–4",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "16:1–4",
+      "kind": "verse-range",
+      "label": "1 Коринфянам 16:1–4",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "лм. 7, 12, 20 и греческий текст 1 Ин. 3:17 . Первые плоды. 1 Кор. 16:1–4, 15–18 . Для проверки слова ἀπαρχή см. Рим. 8:23 , 1 Кор. 15:20 и",
+          "anchor": null,
+          "raw": "1 Кор. 16:1–4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "ре для святых. В первый день недели каждому из них предстояло отложить у себя столько, сколько позволит достаток. Через некоторое время доверенные люди повезут их дар в Иерусалим (1 Кор. 16:1–4). Начался ответ на другой вопрос письма. Но подумайте, как близко друг к другу прозвучали на том собрании обещание бессмертия и просьба отложить деньги для братьев…",
+          "anchor": "kak-menyaet-borbu",
+          "raw": "1 Кор. 16:1–4",
           "topics": [
             "Богословие",
             "сердце"
@@ -53496,6 +54289,31 @@
             "Никея"
           ],
           "sourceOwner": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionLie2.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1korinfyanam:16:15",
+      "bookId": "1korinfyanam",
+      "testament": "NT",
+      "key": "16:15",
+      "kind": "verse",
+      "label": "1 Коринфянам 16:15",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": ", что Христос «первенец из умерших» (1 Кор. 15:20). А кого ещё в Коринфе назвали словом, которым обозначались первые плоды урожая? Семейство Стефаново. Они «начаток Ахаии» (1 Кор. 16:15). У каждого из этих трёх мест свой смысл. Здесь речь о людях, одними из первых в том краю уверовавших во Христа. Хотите знать, на что ушла их жизнь в ожидании жатвы? Они п…",
+          "anchor": null,
+          "raw": "1 Кор. 16:15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -54228,32 +55046,6 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "чит. Источники и сверка Писание: Рим. 6:14; 7; 8:13; Иез. 36:26; Гал. 2:20; 5:16–17; Кол. 3:5–13; 2 Кор. 3:18; Флп. 1:6; 2:12–13. Труды об освящении: John Owen, A Treatise of the Dominion of Sin and Grace (посмертно, ок. 1683, на Рим. 6:14) — фрагменты о различении господства и захвата греха и о",
-          "anchor": "istochniki",
-          "raw": "2 Кор. 3:18",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "вого. Вот почему апостол описывает освящение как взгляд , а не только борьбу: «мы же все… взирая на славу Господню, преображаемся в тот же образ от славы в славу» (2 Кор. 3:18). Мы становимся тем, на что смотрим с любовью. Изменить сердце — во многом значит переменить то, куда оно смотрит и чем дорожит. Где на самом деле идёт бой Из этого следует практичес",
-          "anchor": "novaya-lyubov",
-          "raw": "2 Кор. 3:18",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
         {
           "url": "/nagornaya/chast-5/",
           "title": "Закон, Евангелие и Нагорная проповедь — итог серии",
@@ -55707,32 +56499,6 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "ому обещано, что Начавший — закончит. Источники и сверка Писание: Рим. 6:14; 7; 8:13; Иез. 36:26; Гал. 2:20; 5:16–17; Кол. 3:5–13; 2 Кор. 3:18; Флп. 1:6; 2:12–13. Труды об освящении: John Owen, A Treatise of the Dominion of Sin and Grace (посмертно, ок. 1683, на Рим. 6:14) — фрагменты о различ",
-          "anchor": "istochniki",
-          "raw": "Гал. 2:20",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "большему количеству себя, а к большей опоре на Христа, в Котором уже есть и прощение за вчерашнее поражение, и сила для завтрашней битвы. «Уже не я живу, но живёт во мне Христос» (Гал. 2:20) — вот формула перемены: не «я стал лучше», а «Христос живёт во мне». И потому у этой войны известен исход. Тот, «начавший в вас доброе дело», доведёт его «даже до дня…",
-          "anchor": "vyhod",
-          "raw": "Гал. 2:20",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
         {
           "url": "/articles/tma-na-serdce/",
           "title": "Тьма на сердце: всегда ли уныние — это грех?",
@@ -58311,6 +59077,32 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "ящую ветвь. Разве теперь заповедь мне ничем не поможет? Я забыл, что у моего ближнего тоже есть имя, которое надо беречь. Читая Еф. 4:25–32, я узнаю, какое слово угодно Господу. Оно должно послужить назиданию и принести пользу тому, кто его услышит. Мне бы и в голову не пришло перед самым убедительным доводом в свою защиту задуматься, какую благодать он дос",
+          "anchor": null,
+          "raw": "Еф. 4:25–32",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "ословов здесь и ниже переданы в пересказе. Общение со Христом. Ин. 15:1–12 и Еф. 4:25–32 . Уолтер Маршалл, «Евангельская тайна освящения» , наставления II–III. Второе",
+          "anchor": "istochniki",
+          "raw": "Еф. 4:25–32",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/podrostok-za-kadrom-dvoynaya-zhizn/",
           "title": "Подросток за кадром: как рождается двойная жизнь",
           "context": "я запугивания, первоочередной вопрос — безопасность, а не победа в домашней богословской полемике. Иак. 1:19–20 запрещает считать человеческий гнев орудием Божьей правды. Павел в Еф. 4:25–32 связывает правдивость с отказом от злоречия и пагубной ярости; потому исповедание веры и повседневная речь не могут существовать в двух несвязанных мирах. Но ни один…",
@@ -58453,6 +59245,19 @@
           "url": "/articles/serdce-i-telo/",
           "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
           "context": "историю. Но как рано в этом стихе она у него кончается! «Кто крал, вперёд не кради, а лучше трудись, делая своими руками полезное, чтобы было из чего уделять нуждающемуся» (Еф. 4:28). Прочтём до последнего слова. На что теперь надеется человек, идя на работу? Ему хотелось бы, чтобы к концу недели в его руках осталось кое-что для другого. Когда-то ближний…",
+          "anchor": null,
+          "raw": "Еф. 4:28",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/serdce-telo/SerdceTeloBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/serdce-i-telo/",
+          "title": "Сердце и тело: члены как орудия, комфорт и аппетиты",
+          "context": "одрствовании. Мысли авторов переданы в пересказе. Обложка. Плотник делится хлебом. Ремесло и дар выбраны для иллюстрации слов Павла о труде своими руками в Еф. 4:28.",
           "anchor": null,
           "raw": "Еф. 4:28",
           "topics": [
@@ -59357,6 +60162,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "ющие, названы и духи праведников, достигших совершенства. В этом же перечне назван Иисус, Ходатай нового завета. И там для нас драгоценна Его кровь. Сопоставляя эти места с Флп. 1 и 3, наши братья во Втором Лондонском исповедании различили то, что Бог совершает при смерти праведного, и то, что совершит в последний день. Души умерших во Христе приведены к…",
+          "anchor": null,
+          "raw": "Флп. 1",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/steven-lawson-samoobman-i-publichnyy-golos/",
           "title": "Падение Стивена Лоусона: что должно говорить громче слов",
           "context": "Есть и шестое возражение, которое приходит не от защитников Лоусона, а из самого Писания: даже если мотивы человека небезупречны, Христос возвещается — и Павел в Филиппийцам 1 радовался этому, несмотря на корысть проповедовавших. Это сильный аргумент, но он отвечает на вопрос «полезна ли книга кому-то?», а не на вопрос «восстановлена ли достоверность авто…",
@@ -59453,32 +60271,6 @@
       "canonicalSource": null,
       "occurrences": [
         {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "Источники и сверка Писание: Рим. 6:14; 7; 8:13; Иез. 36:26; Гал. 2:20; 5:16–17; Кол. 3:5–13; 2 Кор. 3:18; Флп. 1:6; 2:12–13. Труды об освящении: John Owen, A Treatise of the Dominion of Sin and Grace (посмертно, ок. 1683, на Рим. 6:14) — фрагменты о различении господства и захвата греха и о бессилии",
-          "anchor": "istochniki",
-          "raw": "Флп. 1:6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "ла перемены: не «я стал лучше», а «Христос живёт во мне». И потому у этой войны известен исход. Тот, «начавший в вас доброе дело», доведёт его «даже до дня Иисуса Христа» (Флп. 1:6). Престол сердца, за который идёт бой, уже занят — не грехом, а Христом; оттого сражение, хотя и настоящее, ведётся не за победу, а от победы. Если ты узнал в этом описании себ…",
-          "anchor": "vyhod",
-          "raw": "Флп. 1:6",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/nagornaya/chast-5/",
           "title": "Закон, Евангелие и Нагорная проповедь — итог серии",
           "context": "мгновенный судебный акт Бога, дарующий праведность Христа верующему (Рим 5:1). Освящение — пожизненный процесс, в котором Дух Святой преображает верующего в образ Христа (Флп 1:6, 2 Кор 3:18). Герменевтика Нагорной проповеди оказалась в самом эпицентре одного из крупнейших богосло",
@@ -59494,21 +60286,71 @@
       ]
     },
     {
-      "id": "filippiytsam:1:23",
+      "id": "filippiytsam:1:12–18",
       "bookId": "filippiytsam",
       "testament": "NT",
-      "key": "1:23",
-      "kind": "verse",
-      "label": "Филиппийцам 1:23",
+      "key": "1:12–18",
+      "kind": "verse-range",
+      "label": "Филиппийцам 1:12–18",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "его ему недостаёт, — возможность свободно ходить к людям и проповедовать. Удивительно, с какой откровенностью Павел сообщает филиппийцам и о зависти этих людей, и о своей радости (Флп. 1:12–18). Он не убеждает себя, будто они желают ему добра. Павел прекрасно понимает, чего они хотят. Но чего хочет он сам? Чтобы людям был возвещён Христос. И поскольку они…",
+          "anchor": null,
+          "raw": "Флп. 1:12–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "filippiytsam:1:12–21",
+      "bookId": "filippiytsam",
+      "testament": "NT",
+      "key": "1:12–21",
+      "kind": "verse-range",
+      "label": "Филиппийцам 1:12–21",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "рассуждение о прощении и освящении . О радости Павла, послушании в его отсутствие и двух сотрудницах см. Флп. 1:12–21 , 2:1–16 , 4:1–3 . Новый человек и его ближний. Кол. 2:11–23 ,",
+          "anchor": null,
+          "raw": "Флп. 1:12–21",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "filippiytsam:1:19–26",
+      "bookId": "filippiytsam",
+      "testament": "NT",
+      "key": "1:19–26",
+      "kind": "verse-range",
+      "label": "Филиппийцам 1:19–26",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "Источники и сверка Писание. Синодальный перевод. Быт. 3:6, 17–19 · Иер. 17:9–10 · Рим. 7:24–25 и 8:15–26 · Флп. 1:23 и 3:20–21 · 1 Кор. 15:3–4, 26, 35–58 · Евр. 12:22–23 · 1 Ин. 3:1–3, 16–18 · Откр. 21:1–4 и 22:1–4. О воле. Августин,",
+          "context": "Источники и сверка Два ожидания апостола. Библейские цитаты даны по Синодальному переводу. Флп. 1:19–26 и 3:17–21 , Рим. 8:7–27 , Быт. 3:8–24 . Рассказ об адресе в кармане пиджака и беседа у постели б",
           "anchor": "istochniki",
-          "raw": "Флп. 1:23",
+          "raw": "Флп. 1:19–26",
           "topics": [
             "Богословие",
             "сердце"
@@ -59519,9 +60361,9 @@
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "ть в нём себя среди детей Божиих. Не бесплотное парение, а телесная слава У Павла есть и желание уйти из этой жизни и быть со Христом (Флп. 1:23), и ожидание того, что Христос придёт и преобразит наше тело (Флп. 3:20–21). Первое не исчерпывает второго. Что происходит с телом, он объясняет на примере зерна, которое опускают в землю (1 Кор. 15:35–38).",
-          "anchor": "ne-besplotnoe-parenie",
-          "raw": "Флп. 1:23",
+          "context": "з он закован в узы и размышляет о том, останется ли в живых. Во второй раз он говорит от лица целой церкви о том, Кого мы ждём с небес. Очень прошу вас прочитать оба места подряд (Флп. 1:19–26 и 3:17–21). В первом он хочет «разрешиться и быть со Христом, потому что это несравненно лучше». Чем дороже нам близкие, тем удивительнее читать дальше. Оказалось,…",
+          "anchor": "vopl-i-otvet",
+          "raw": "Флп. 1:19–26",
           "topics": [
             "Богословие",
             "сердце"
@@ -59676,20 +60518,7 @@
         {
           "url": "/articles/kak-menyaetsya-serdce/",
           "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "Павел призывает филиппийцев к послушанию именно потому, что Бог действует в них, давая им и желание, и силы исполнять Его волю (Флп. 2:12–13). Автор-редактор: Фёдор Милованов 11 июля 2026 ⏱ 11 мин Богосло",
-          "anchor": null,
-          "raw": "Флп. 2:12–13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "ругом письме Павел обращается к верующим с призывом: «со страхом и трепетом совершайте своё спасение, потому что Бог производит в вас и хотение и действие по Своему благоволению» (Флп. 2:12–13). Заметьте, какое основание для труда он даёт. Даже само желание примириться с тем, на кого я вчера сердился, — Божья милость. И вот, получив её, я должен сам пойти…",
+          "context": "покаяние и подвергнется первому испытанию. Прежде я наказывал его за проступок передо мной. Теперь я готов наказать его за то, что ему всё ещё больно от моего проступка. В Флп. 2:12–13 я много раз подчёркивал слова о том, что Бог производит в нас и хотение и действие. Но почему-то склонен был закончить чтение тринадцатым стихом. Апостол продолжает его сло…",
           "anchor": null,
           "raw": "Флп. 2:12–13",
           "topics": [
@@ -59781,21 +60610,21 @@
       ]
     },
     {
-      "id": "filippiytsam:3:20–21",
+      "id": "filippiytsam:3:21",
       "bookId": "filippiytsam",
       "testament": "NT",
-      "key": "3:20–21",
-      "kind": "verse-range",
-      "label": "Филиппийцам 3:20–21",
+      "key": "3:21",
+      "kind": "verse",
+      "label": "Филиппийцам 3:21",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "бесплотное парение, а телесная слава У Павла есть и желание уйти из этой жизни и быть со Христом (Флп. 1:23), и ожидание того, что Христос придёт и преобразит наше тело (Флп. 3:20–21). Первое не исчерпывает второго. Что происходит с телом, он объясняет на примере зерна, которое опускают в землю (1 Кор. 15:35–38). Так и при воскресении мёртвых: сеется в тл…",
-          "anchor": "ne-besplotnoe-parenie",
-          "raw": "Флп. 3:20–21",
+          "context": "уйти. Теперь мы все вместе ждём оттуда Спасителя, Господа Иисуса Христа. Что Он придёт сделать? «Уничижённое тело наше преобразит так, что оно будет сообразно славному телу Его» (Флп. 3:21). Два движения, и как по-разному в них участвует тело. К тому дню, когда братья понесут мой гроб, я уже буду со Христом. А в день, о котором Павел пишет в конце третьей…",
+          "anchor": null,
+          "raw": "Флп. 3:21",
           "topics": [
             "Богословие",
             "сердце"
@@ -59827,6 +60656,31 @@
             "Нагорная проповедь"
           ],
           "sourceOwner": "src/components/nagornaya/chast-1/NagornayaChast1MainShell.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "filippiytsam:4:2–3",
+      "bookId": "filippiytsam",
+      "testament": "NT",
+      "key": "4:2–3",
+      "kind": "verse-range",
+      "label": "Филиппийцам 4:2–3",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "не Божием, принявшем образ раба и смирившем Себя до крестной смерти. А в конце письма мы даже узнаём имена двух женщин, нуждавшихся в помощи, чтобы быть единомысленными в Господе (Флп. 4:2–3). Обе прежде подвизались вместе с Павлом в благовествовании. Когда мне кажется, будто сознаться перед двумя людьми в том, что я зря говорил о третьем, слишком унизите…",
+          "anchor": null,
+          "raw": "Флп. 4:2–3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -60459,6 +61313,31 @@
       ]
     },
     {
+      "id": "kolossyanam:2:11–23",
+      "bookId": "kolossyanam",
+      "testament": "NT",
+      "key": "2:11–23",
+      "kind": "verse-range",
+      "label": "Колоссянам 2:11–23",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "2:1–16 , 4:1–3 . Новый человек и его ближний. Кол. 2:11–23 , 3:1–17 , 4:1–9 . Для проверки форм глаголов см. Рим. 8:13 ,",
+          "anchor": null,
+          "raw": "Кол. 2:11–23",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "kolossyanam:2:12",
       "bookId": "kolossyanam",
       "testament": "NT",
@@ -60479,6 +61358,31 @@
           ],
           "sourceOwner": "src/content/articles/duhi-v-temnice-noi-kreshchenie-pobeda.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "kolossyanam:2:13–14",
+      "bookId": "kolossyanam",
+      "testament": "NT",
+      "key": "2:13–14",
+      "kind": "verse-range",
+      "label": "Колоссянам 2:13–14",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "дело, которое действительно было совершено однажды и которого нас нигде не просят повторить. Рукописание, свидетельствовавшее против нас, Бог взял от среды и пригвоздил ко кресту (Кол. 2:13–14). Читая о том, что ещё предстоит сделать мне, я опираюсь на то, что уже совершено за меня. Отчего Павел радуется успеху соперников Моя маленькая радость от чужого п…",
+          "anchor": null,
+          "raw": "Кол. 2:13–14",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -60522,6 +61426,19 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "у чувствовать, как горят уши. Зато всю неделю я охотно сравнивал то, что сделал я, с тем, чего не сделал другой. Какой из этих грехов я собираюсь принести Богу в молитве? В Кол. 3 Павел дважды говорит колоссянам «итак». В первый раз перед глазами у них Христос, сидящий одесную Бога. Их жизнь сокрыта с Ним. Они явятся с Ним во славе. Итак, умертвите то, чт…",
+          "anchor": null,
+          "raw": "Кол. 3",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        },
         {
           "url": "/articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/",
           "title": "Несовершенный человек в несовершенной церкви",
@@ -60697,7 +61614,7 @@
         {
           "url": "/articles/kak-menyaetsya-serdce/",
           "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "рехом. Убрать глагол — и он будет ждать, пока послушание совершится без него. В Рим. 8:13 стоит глагол в настоящем времени, θανατοῦτε («умерщвляете»). В Кол. 3:5 Павел употребляет другой глагол, νεκρώσατε («умертвите»), в форме аориста повелительного наклонения. Из одной этой формы нельзя заключить, будто достаточно единственного усилия. Прочтите дальше,…",
+          "context": "4:1–9 . Для проверки форм глаголов см. Рим. 8:13 , Кол. 3:5 и Кол. 3:12 . Для сравнения греческих текстов здесь и далее выбрана строка издания Уэсткотта и Хорта 1881 года. Ходатайство за Онисима.",
           "anchor": null,
           "raw": "Кол. 3:5",
           "topics": [
@@ -60710,21 +61627,8 @@
         {
           "url": "/articles/kak-menyaetsya-serdce/",
           "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "Рим. 8:13 и Кол. 3:5 (греческий текст Уэсткотта и Хорта, 1881).",
+          "context": "Можно ли покончить с грехом раз и навсегда одним решением? В Рим. 8:13 Павел употребляет форму настоящего времени θανατοῦτε («умерщвляете»), в Кол. 3:5 даёт повеление в аористе νεκρώσατε («умертвите»). Один аорист ещё не определяет, сколько раз христианину придётся исполнить заповедь. В Кол. 3:12 стоит ещё одно повеление в аористе, «облекитесь». Неу",
           "anchor": null,
-          "raw": "Кол. 3:5",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "ает благодать, то любое усилие человека — законничество; сиди и жди, пока переменят. Это звучит смиренно, но противоречит прямым повелениям Писания: «умертвите земные члены ваши» (Кол. 3:5), «духом умерщвляете дела плотские» (Рим. 8:13) — это глаголы действия, обращённые к верующему. Пассивность — не смирение, а отказ от боя, к которому призван всякий хри…",
-          "anchor": "dva-nevernyh-otveta",
           "raw": "Кол. 3:5",
           "topics": [
             "Богословие",
@@ -60807,56 +61711,6 @@
       ]
     },
     {
-      "id": "kolossyanam:3:5–13",
-      "bookId": "kolossyanam",
-      "testament": "NT",
-      "key": "3:5–13",
-      "kind": "verse-range",
-      "label": "Колоссянам 3:5–13",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "авший — закончит. Источники и сверка Писание: Рим. 6:14; 7; 8:13; Иез. 36:26; Гал. 2:20; 5:16–17; Кол. 3:5–13; 2 Кор. 3:18; Флп. 1:6; 2:12–13. Труды об освящении: John Owen, A Treatise of the Dominion of Sin and Grace (посмертно, ок. 1683, на Рим. 6:14) — фрагменты о различении господства и захв",
-          "anchor": "istochniki",
-          "raw": "Кол. 3:5–13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "kolossyanam:3:8–13",
-      "bookId": "kolossyanam",
-      "testament": "NT",
-      "key": "3:8–13",
-      "kind": "verse-range",
-      "label": "Колоссянам 3:8–13",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/kak-menyaetsya-serdce/",
-          "title": "Как меняется сердце: умерщвление греха и новая любовь",
-          "context": "Прочтите дальше, что именно предстоит оставить колоссянам. Среди прочего Павел называет гнев, злоречие и ложь, а затем велит облечься в милосердие и терпение и прощать друг друга (Кол. 3:8–13). Сколько раз за одну неделю близкому человеку понадобится наше терпение? В другом письме Павел обращается к верующим с призывом: «со страхом и трепетом совершайте с…",
-          "anchor": null,
-          "raw": "Кол. 3:8–13",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "kolossyanam:3:9",
       "bookId": "kolossyanam",
       "testament": "NT",
@@ -60903,6 +61757,82 @@
           ],
           "sourceOwner": "src/content/articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "kolossyanam:3:11",
+      "bookId": "kolossyanam",
+      "testament": "NT",
+      "key": "3:11",
+      "kind": "verse",
+      "label": "Колоссянам 3:11",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "подином и рабом. Чьей версии происшедшего мне легче поверить? Кому я позволю говорить дольше? О ком скажу, что от таких людей другого и ждать нельзя? Можно произнести все слова из Кол. 3:11 о том, что «всё и во всём — Христос», и по тому, как я веду разбирательство, будет ясно, что для меня по-прежнему всё решает общественное положение говорящего. В следу…",
+          "anchor": "odezhda",
+          "raw": "Кол. 3:11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "kolossyanam:3:12",
+      "bookId": "kolossyanam",
+      "testament": "NT",
+      "key": "3:12",
+      "kind": "verse",
+      "label": "Колоссянам 3:12",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "внутренности, здесь позволяет говорить о самой глубокой привязанности. В русском Синодальном переводе во всех трёх местах стоит «сердце» в единственном или множественном числе. В Кол. 3:12 то же греческое существительное входит в выражение, переведённое одним словом «милосердие». Тексты Флм. 12 различаются по длине. В греческом издании Уэсткотта и Хорта в…",
+          "anchor": null,
+          "raw": "Кол. 3:12",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "ерщвляете»), в Кол. 3:5 даёт повеление в аористе νεκρώσατε («умертвите»). Один аорист ещё не определяет, сколько раз христианину придётся исполнить заповедь. В Кол. 3:12 стоит ещё одно повеление в аористе, «облекитесь». Неужели однажды оказанного милосердия довольно на всю жизнь? В этом же письме у Павла нашлось дело, которое действительно было совершено…",
+          "anchor": null,
+          "raw": "Кол. 3:12",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "Рим. 8:13 , Кол. 3:5 и Кол. 3:12 . Для сравнения греческих текстов здесь и далее выбрана строка издания Уэсткотта и Хорта 1881 года. Ходатайство за Онисима. Флм. 1–25 . Греческий текст",
+          "anchor": null,
+          "raw": "Кол. 3:12",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -61300,6 +62230,56 @@
       ]
     },
     {
+      "id": "kolossyanam:4:1",
+      "bookId": "kolossyanam",
+      "testament": "NT",
+      "key": "4:1",
+      "kind": "verse",
+      "label": "Колоссянам 4:1",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "для меня по-прежнему всё решает общественное положение говорящего. В следующей главе Павел ещё обратится к господам. И напомнит им, что у них самих есть Господь на небесах (Кол. 4:1). А пока всем им вместе, как избранным Божиим, святым и возлюбленным, он велит облечься в милосердие, кротость и долготерпение. Вот и второе «итак», в ст. 12. И сразу оставлен…",
+          "anchor": "odezhda",
+          "raw": "Кол. 4:1",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "kolossyanam:4:9",
+      "bookId": "kolossyanam",
+      "testament": "NT",
+      "key": "4:9",
+      "kind": "verse",
+      "label": "Колоссянам 4:9",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "слесловие, до которого при чтении этой главы мы редко добираемся. Кто принесёт колоссянам известия о Павле? Тихик «с Онисимом, верным и возлюбленным братом нашим, который от вас» (Кол. 4:9). Возьмите теперь крохотное Послание к Филимону. Его легко прочесть целиком за то время, которое мы обычно тратим, рассказывая другу об одном чужом проступке. Прислушай…",
+          "anchor": "tverdo-ne-dubinkoy",
+          "raw": "Кол. 4:9",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "kolossyanam:4:14",
       "bookId": "kolossyanam",
       "testament": "NT",
@@ -61522,6 +62502,32 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "16:15 в греческом тексте Уэсткотта и Хорта 1881 года. Вместе с ними. 1 Фес. 4:13–18 , Иер. 17:9–10 , Ин. 17:20–26 , Откр. 21:1–8, 27 и 22:",
+          "anchor": null,
+          "raw": "1 Фес. 4:13–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "нькое слово понадобилось Павлу, чтобы утешить оставшихся в живых. Когда Господь сойдёт с неба и мёртвые во Христе воскреснут, мы будем восхищены «вместе с ними» навстречу Господу (1 Фес. 4:13–18). Те, кого мы с такой болью провожали одних, не будут оставлены позади в день Его пришествия. «И так всегда с Господом будем» (ст. 17). Книга о сердце началась с…",
+          "anchor": "vyhod",
+          "raw": "1 Фес. 4:13–18",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
         {
           "url": "/articles/serdce-pod-skorbyu/",
           "title": "Сердце под скорбью: страдание, провидение и плач",
@@ -66232,6 +67238,94 @@
       ]
     },
     {
+      "id": "filimonu:1–25",
+      "bookId": "filimonu",
+      "testament": "NT",
+      "key": "1–25",
+      "kind": "chapter-range",
+      "label": "Филимону 1–25",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "сравнения греческих текстов здесь и далее выбрана строка издания Уэсткотта и Хорта 1881 года. Ходатайство за Онисима. Флм. 1–25 . Греческий текст ст. 7 , 12 , 17 и",
+          "anchor": null,
+          "raw": "Флм. 1–25",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "filimonu:7",
+      "bookId": "filimonu",
+      "testament": "NT",
+      "key": "7",
+      "kind": "chapter",
+      "label": "Филимону 7",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "и средства и поставил на службу Онисиму всю дружбу, которой дорожил. Одно ли это слово в трёх стихах письма? В греческом тексте Флм. 7, 12 и 20 повторяется σπλάγχνα . Слово, обозначавшее внутренности, здесь позволяет говорить о самой глубокой привязанности. В русском Синодальном переводе во всех трёх местах стоит «сердце» в единствен",
+          "anchor": null,
+          "raw": "Флм. 7",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "1 Ин. 1:5–10 , 2:1–6 и 3:1–18 . Сопоставьте Флм. 7, 12, 20 и греческий текст 1 Ин. 3:17 . Первые плоды. 1 Кор. 16:1–4, 15–18 . Для проверки слова",
+          "anchor": null,
+          "raw": "Флм. 7",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "filimonu:12",
+      "bookId": "filimonu",
+      "testament": "NT",
+      "key": "12",
+      "kind": "chapter",
+      "label": "Филимону 12",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "местах стоит «сердце» в единственном или множественном числе. В Кол. 3:12 то же греческое существительное входит в выражение, переведённое одним словом «милосердие». Тексты Флм. 12 различаются по длине. В греческом издании Уэсткотта и Хорта в этом стихе нет отдельного повеления принять Онисима, которое мы читаем в Синодальном переводе. Тем отчётливее там…",
+          "anchor": null,
+          "raw": "Флм. 12",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "filimonu:24",
       "bookId": "filimonu",
       "testament": "NT",
@@ -69533,21 +70627,21 @@
       ]
     },
     {
-      "id": "evreyam:12:22–23",
+      "id": "evreyam:12:22–24",
       "bookId": "evreyam",
       "testament": "NT",
-      "key": "12:22–23",
+      "key": "12:22–24",
       "kind": "verse-range",
-      "label": "Евреям 12:22–23",
+      "label": "Евреям 12:22–24",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "сточники и сверка Писание. Синодальный перевод. Быт. 3:6, 17–19 · Иер. 17:9–10 · Рим. 7:24–25 и 8:15–26 · Флп. 1:23 и 3:20–21 · 1 Кор. 15:3–4, 26, 35–58 · Евр. 12:22–23 · 1 Ин. 3:1–3, 16–18 · Откр. 21:1–4 и 22:1–4. О воле. Августин, «Об упрёке и благодати», § 33 (с",
-          "anchor": "istochniki",
-          "raw": "Евр. 12:22–23",
+          "context": "с грехом, если я умру до пришествия Христа? Разбойнику, просившему вспомнить его в Царстве, Господь ответил, что в тот же день он будет с Ним в раю (Лк. 23:39–43). В Евр. 12:22–24, среди тех, к кому приступили верующие, названы и духи праведников, достигших совершенства. В этом же перечне назван Иисус, Ходатай нового завета. И там для нас драгоценна Его к…",
+          "anchor": null,
+          "raw": "Евр. 12:22–24",
           "topics": [
             "Богословие",
             "сердце"
@@ -69558,28 +70652,16 @@
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "щать умирающему, что ещё до смерти он непременно ощутит в себе эту совершенную чистоту. Послание к Евреям говорит о достигших совершенства духах праведников в небесном Иерусалиме (Евр. 12:22–23). Баптистское исповедание различает освящение, которое в земной жизни остаётся несовершенным, и участь умерших во Христе. Их души приведены к совершенной святости…",
-          "anchor": "ne-sposobno-greshit",
-          "raw": "Евр. 12:22–23",
+          "context": "ьного придуманы для этой главы. Между смертью и воскресением. Лк. 23:39–43 , Евр. 12:22–24 , Ин. 5:24–29 . Второе Лондонское баптистское исповедание, гл. 31, §§ 1–3 . Последний враг.",
+          "anchor": "istochniki",
+          "raw": "Евр. 12:22–24",
           "topics": [
             "Богословие",
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "evreyam:12:22–24",
-      "bookId": "evreyam",
-      "testament": "NT",
-      "key": "12:22–24",
-      "kind": "verse-range",
-      "label": "Евреям 12:22–24",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
+        },
         {
           "url": "/articles/strah-bozhij-rabskij-ili-synovnij/",
           "title": "Страх Божий: рабский или сыновний",
@@ -72247,7 +73329,7 @@
         {
           "url": "/articles/serdce-i-yazyk/",
           "title": "Сердце и язык: первый выход сердца наружу",
-          "context": "Ин. 18:15–18, 25–27 , Ин. 21:9–19 , Деян. 3:1–19 и 1 Пет. 2:21–25 . Два эпизода у огня сопоставлены по рассказу Иоанна. Лука передаёт слова молитвенного ободрения до падения Петра. Обложка. Караваджо.",
+          "context": "Ин. 18:15–18, 25–27 , Ин. 21:9–19 , Деян. 3:1–19 и 1 Пет. 2:21–25 . Два эпизода у огня сопоставлены по рассказу Иоанна. Лука передаёт слова молитвенного ободрения до падения Петра. Обложка. Второй огонь на берегу Тивериадского моря (Ин. 21:7–17). Иоанн расск",
           "anchor": null,
           "raw": "1 Пет. 2:21–25",
           "topics": [
@@ -74296,6 +75378,19 @@
       "canonicalSource": null,
       "occurrences": [
         {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "13, §§ 2–3 . О любви к врагам см. Мф. 5:43–48 . Дети Божии и брат в нужде. 1 Ин. 1:5–10 , 2:1–6 и 3:1–18 . Сопоставьте Флм. 7, 12, 20 и",
+          "anchor": null,
+          "raw": "1 Ин. 1:5–10",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
           "url": "/articles/serdce-i-iskushenie/",
           "title": "Когда сердце ведёт переговоры с искушением",
           "context": "Деян. 5:29–32 , Мк. 6:17–28 , 2 Кор. 7:8–11 , 1 Ин. 1:5–10 , 1 Ин. 2:1–2 , Евр. 2:14–18 и Евр. 4:12–16 . Томас Брукс,",
@@ -74488,6 +75583,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/ne-v-odinochku/NeVOdinochkuBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1ioanna:1:8–2:2",
+      "bookId": "1ioanna",
+      "testament": "NT",
+      "key": "1:8–2:2",
+      "kind": "cross-chapter",
+      "label": "1 Иоанна 1:8–2:2",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "меня обманщиком самого себя, если я скажу, что не имею греха. Он пишет детям, чтобы они не согрешали, и, если кто согрешит, указывает им на Праведника, нашего Ходатая пред Отцом (1 Ин. 1:8–2:2). Как же быть со словами третьей главы? Заметьте, о чьих детях идёт спор в ст. 8–10. Кому обязан человек тем, что он делает грех? Кому подражает? У чьих ног я выучи…",
+          "anchor": "tverdo-ne-dubinkoy",
+          "raw": "1 Ин. 1:8–2:2",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -74745,6 +75865,56 @@
       ]
     },
     {
+      "id": "1ioanna:2:9–17",
+      "bookId": "1ioanna",
+      "testament": "NT",
+      "key": "2:9–17",
+      "kind": "verse-range",
+      "label": "1 Иоанна 2:9–17",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "XIV о вере во Христа. Случай с мальчиком за столом иллюстрирует мысль Оуэна. Любовь и радость. 1 Ин. 2:9–17 и 4:7–12, 19–21 . Томас Чалмерс, «Вытесняющая сила новой привязанности», проповедь на 1 Ин. 2:15, особенно",
+          "anchor": null,
+          "raw": "1 Ин. 2:9–17",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1ioanna:2:12",
+      "bookId": "1ioanna",
+      "testament": "NT",
+      "key": "2:12",
+      "kind": "verse",
+      "label": "1 Иоанна 2:12",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "Это слышно уже в том, как Иоанн написал своё послание. Ещё за три стиха до запрета любить мир он объяснил детям, что пишет им, потому что им прощены грехи ради имени Христова (1 Ин. 2:12). В следующей фразе после самого запрета говорится о любви Отчей. А когда Иоанн взялся показать, в чём состоит любовь, он начал с того, что Бог послал Сына в умилостивлен…",
+          "anchor": null,
+          "raw": "1 Ин. 2:12",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "1ioanna:2:15",
       "bookId": "1ioanna",
       "testament": "NT",
@@ -74754,6 +75924,32 @@
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "1 Ин. 2:9–17 и 4:7–12, 19–21 . Томас Чалмерс, «Вытесняющая сила новой привязанности», проповедь на 1 Ин. 2:15, особенно рассуждение о прощении и освящении . О радости Павла, послушании в его отсутствие и двух сотрудницах см.",
+          "anchor": null,
+          "raw": "1 Ин. 2:15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "если я хочу от души пожелать брату успеха. Я привык узнавать, сколько я стою, сравнивая нас обоих. У Томаса Чалмерса есть замечательная проповедь на слова «Не любите мира» (1 Ин. 2:15). Он предлагает испробовать на человеке довод, который так часто кажется нам неотразимым. Докажите ему, как непрочно всё, за чем он гонится. Пускай он сам увидит, что ожидае…",
+          "anchor": "novaya-lyubov",
+          "raw": "1 Ин. 2:15",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
+          "sourceKind": "astro-source"
+        },
         {
           "url": "/articles/serdce-spravochnik/",
           "title": "Сердце: библейский справочник",
@@ -75124,31 +76320,6 @@
       ]
     },
     {
-      "id": "1ioanna:3:1–3",
-      "bookId": "1ioanna",
-      "testament": "NT",
-      "key": "3:1–3",
-      "kind": "verse-range",
-      "label": "1 Иоанна 3:1–3",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "а Писание. Синодальный перевод. Быт. 3:6, 17–19 · Иер. 17:9–10 · Рим. 7:24–25 и 8:15–26 · Флп. 1:23 и 3:20–21 · 1 Кор. 15:3–4, 26, 35–58 · Евр. 12:22–23 · 1 Ин. 3:1–3, 16–18 · Откр. 21:1–4 и 22:1–4. О воле. Августин, «Об упрёке и благодати», § 33 (сопоставление п",
-          "anchor": "istochniki",
-          "raw": "1 Ин. 3:1–3",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
       "id": "1ioanna:3:2",
       "bookId": "1ioanna",
       "testament": "NT",
@@ -75161,8 +76332,8 @@
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "замечательная сдержанность. Апостол признаёт, что нам ещё не открылось, чем мы будем, и тут же называет то, что мы знаем: «будем подобны Ему, потому что увидим Его, как Он есть» (1 Ин. 3:2). Мера этого подобия открывается уже в следующем стихе. Иоанн говорит о чистоте Самого Христа. Вестминстерское и Второе Лондонское баптистское исповедания делают отсюда…",
-          "anchor": "ne-sposobno-greshit",
+          "context": "чем очищать себя, если очищение довершит Христос У Иоанна есть два замечательных слова для людей, которые очень хотели бы знать, какими мы тогда будем. «Ещё не открылось» (1 Ин. 3:2). Апостол, которого Господь любил, не счёл постыдным остановиться здесь. И тут же написал, что мы знаем. Когда Христос откроется, мы будем подобны Ему, потому что увидим Его,…",
+          "anchor": "tverdo-ne-dubinkoy",
           "raw": "1 Ин. 3:2",
           "topics": [
             "Богословие",
@@ -75185,56 +76356,6 @@
             "справочник"
           ],
           "sourceOwner": "src/components/article-pilots/serdce-spravochnik/SerdceSpravochnikBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "1ioanna:3:2–3",
-      "bookId": "1ioanna",
-      "testament": "NT",
-      "key": "3:2–3",
-      "kind": "verse-range",
-      "label": "1 Иоанна 3:2–3",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "Иоанн связывает надежду увидеть Христа с тем, как мы сегодня относимся к брату, у которого нет необходимого (1 Ин. 3:2–3, 16–18). Автор-редактор: Фёдор Милованов 11 июля 2026 ⏱ 9 мин Б",
-          "anchor": null,
-          "raw": "1 Ин. 3:2–3",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
-          "sourceKind": "astro-source"
-        }
-      ]
-    },
-    {
-      "id": "1ioanna:3:3",
-      "bookId": "1ioanna",
-      "testament": "NT",
-      "key": "3:3",
-      "kind": "verse",
-      "label": "1 Иоанна 3:3",
-      "canonicalText": null,
-      "canonicalSource": null,
-      "occurrences": [
-        {
-          "url": "/articles/osvobozhdennoe-serdce/",
-          "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": ". В этих словах пропущено настоящее время. Иоанн пишет о человеке, который надеется однажды увидеть Христа: «И всякий, имеющий сию надежду на Него, очищает себя так, как Он чист» (1 Ин. 3:3). Тот, кто ждёт встречи со Христом, уже сегодня знает, чьему примеру хочет последовать. «Если бы Бог тебя изменил, ты бы давно перестал». Здесь у человека требуют уже…",
-          "anchor": "tverdo-ne-dubinkoy",
-          "raw": "1 Ин. 3:3",
-          "topics": [
-            "Богословие",
-            "сердце"
-          ],
-          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -75305,21 +76426,21 @@
       ]
     },
     {
-      "id": "1ioanna:3:16–18",
+      "id": "1ioanna:3:17",
       "bookId": "1ioanna",
       "testament": "NT",
-      "key": "3:16–18",
-      "kind": "verse-range",
-      "label": "1 Иоанна 3:16–18",
+      "key": "3:17",
+      "kind": "verse",
+      "label": "1 Иоанна 3:17",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "Как это меняет борьбу сегодня Ближе к концу той же главы Иоанн говорит о человеке, который видит своего брата в нужде и, хотя может помочь, затворяет от него сердце (1 Ин. 3:16–18). Любовь Христова здесь узнаётся по тому, чем я готов поступиться ради другого. Удобно часами разбирать, достаточно ли искренним было моё раскаяние, и всё это время обходить сто…",
-          "anchor": "kak-menyaet-borbu",
-          "raw": "1 Ин. 3:16–18",
+          "context": "3:1–18 . Сопоставьте Флм. 7, 12, 20 и греческий текст 1 Ин. 3:17 . Первые плоды. 1 Кор. 16:1–4, 15–18 . Для проверки слова ἀπαρχή см. Рим. 8:23",
+          "anchor": null,
+          "raw": "1 Ин. 3:17",
           "topics": [
             "Богословие",
             "сердце"
@@ -75618,6 +76739,31 @@
             "сердце"
           ],
           "sourceOwner": "src/components/article-pilots/strah-bozhij/StrahBozhijBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1ioanna:4:9–11",
+      "bookId": "1ioanna",
+      "testament": "NT",
+      "key": "4:9–11",
+      "kind": "verse-range",
+      "label": "1 Иоанна 4:9–11",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/articles/kak-menyaetsya-serdce/",
+          "title": "Как меняется сердце: умерщвление греха и новая любовь",
+          "context": "гда Иоанн взялся показать, в чём состоит любовь, он начал с того, что Бог послал Сына в умилостивление за наши грехи. И тут же сделал вывод о том, что теперь мы должны друг другу (1 Ин. 4:9–11). Насколько далеко это может зайти, видно в письме Павла из заключения. Некоторые проповедники надеются прибавить узнику скорби. У них есть то, чего ему недостаёт,…",
+          "anchor": null,
+          "raw": "1 Ин. 4:9–11",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/kak-menyaetsya/KakMenyaetsyaBody.astro",
           "sourceKind": "astro-source"
         }
       ]
@@ -77595,21 +78741,21 @@
       ]
     },
     {
-      "id": "otkrovenie:21:1–4",
+      "id": "otkrovenie:21:1–8",
       "bookId": "otkrovenie",
       "testament": "NT",
-      "key": "21:1–4",
+      "key": "21:1–8",
       "kind": "verse-range",
-      "label": "Откровение 21:1–4",
+      "label": "Откровение 21:1–8",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "ание. Синодальный перевод. Быт. 3:6, 17–19 · Иер. 17:9–10 · Рим. 7:24–25 и 8:15–26 · Флп. 1:23 и 3:20–21 · 1 Кор. 15:3–4, 26, 35–58 · Евр. 12:22–23 · 1 Ин. 3:1–3, 16–18 · Откр. 21:1–4 и 22:1–4. О воле. Августин, «Об упрёке и благодати», § 33 (сопоставление первой и последней своб",
-          "anchor": "istochniki",
-          "raw": "Откр. 21:1–4",
+          "context": "1 Фес. 4:13–18 , Иер. 17:9–10 , Ин. 17:20–26 , Откр. 21:1–8, 27 и 22:1–5 . Обложка. Из пустой гробницы видна созревшая нива. Колос у входа соединяет два образа из 1 Кор. 15, первый плод жатвы и посеянное зерно.",
+          "anchor": null,
+          "raw": "Откр. 21:1–8",
           "topics": [
             "Богословие",
             "сердце"
@@ -77632,7 +78778,7 @@
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "Автор-редактор: Фёдор Милованов 11 июля 2026 ⏱ 9 мин Богословие Откр 21:4 Представьте, что вы снова пришли просить прощения у того же человека за те же жестокие слова. Вчера, когда вы мирились, вы искренне хотели, чтобы это был последний такой разговор. Теперь стыдн",
+          "context": "Автор-редактор: Фёдор Милованов 11 июля 2026 ⏱ 23 мин Богословие Откр 21:4 В главе о скорби мы остановились у дверей дома, откуда после похорон разошлись люди. У человека впервые за много дней выдался свободный вечер. И теперь всё,",
           "anchor": null,
           "raw": "Откр 21:4",
           "topics": [
@@ -77645,7 +78791,7 @@
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "Люди служат Богу и видят Его лицо (Откр. 22:1–4). И всякому, кто стоял у могилы близкого, дано обещание, в котором слышна личная забота Бога: «И отрёт Бог всякую слезу с очей их» (Откр. 21:4). Твёрдо, но не дубинкой Вернёмся к человеку, который снова сорвался и наговорил жестоких слов. Его могут встретить двумя советами, и каждый, на первый взгляд, опирае…",
+          "context": "говорит обо всех, кто в гробах, и различает воскресение жизни и воскресение осуждения (Ин. 5:28–29). В самой книге Откровения, где Бог отирает слёзы, есть слова и о второй смерти (Откр. 21:4, 8). Нельзя отдать человеку обещание быть со Христом навеки и при этом предложить ему сегодня спокойно обойтись без Христа. Что посеяли в землю Я спрашивал о руке, к",
           "anchor": null,
           "raw": "Откр. 21:4",
           "topics": [
@@ -77658,9 +78804,22 @@
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "Фёдор Милованов 9 Богословие Откр 21:4 Серия «Тайны человеческого сердца» · Глава IV · Жизнь Духом",
+          "context": "ёдор Милованов 23 Богословие Откр 21:4",
           "anchor": "main-content",
           "raw": "Откр 21:4",
+          "topics": [
+            "Богословие",
+            "сердце"
+          ],
+          "sourceOwner": "src/components/article-pilots/osvobozhdennoe/OsvobozhdennoeBody.astro",
+          "sourceKind": "astro-source"
+        },
+        {
+          "url": "/articles/osvobozhdennoe-serdce/",
+          "title": "Конец войне: сердце, освобождённое навсегда",
+          "context": "Что останется от любви, если я уже не смогу изменить Господу? Дайте человеку, побывавшему у могилы жены, прочитать, что смерти уже не будет (Откр. 21:4). Едва ли он станет хлопотать о том, чтобы за ним и его близкими на всякий случай сохранили возможность ещё раз умереть. Как раз невозможность снова умереть делает обещанное бессмертие таким желанным. Этот…",
+          "anchor": "ne-sposobno-greshit",
+          "raw": "Откр. 21:4",
           "topics": [
             "Богословие",
             "сердце"
@@ -77671,21 +78830,21 @@
       ]
     },
     {
-      "id": "otkrovenie:22:1–4",
+      "id": "otkrovenie:21:27",
       "bookId": "otkrovenie",
       "testament": "NT",
-      "key": "22:1–4",
-      "kind": "verse-range",
-      "label": "Откровение 22:1–4",
+      "key": "21:27",
+      "kind": "verse",
+      "label": "Откровение 21:27",
       "canonicalText": null,
       "canonicalSource": null,
       "occurrences": [
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "ослушанием последовал приговор о проклятой земле (Быт. 3:6, 17–19). В последнем видении Иоанна у реки растёт дерево жизни. Проклятия больше нет. Люди служат Богу и видят Его лицо (Откр. 22:1–4). И всякому, кто стоял у могилы близкого, дано обещание, в котором слышна личная забота Бога: «И отрёт Бог всякую слезу с очей их» (Откр. 21:4). Твёрдо, но не дубин…",
+          "context": "ород не войдёт ничто нечистое. Что же будет с обитателями города, когда снимется всякое проклятие? Рабы Божии будут служить Ему, увидят лицо Его и будут царствовать во веки веков (Откр. 21:27 и 22:3–5). Подумайте, как много предстоит им делать. Сколько бы я ни перебирал в уме всё прекрасное, что может сделать человек, мне не удаётся понять, для какого из…",
           "anchor": null,
-          "raw": "Откр. 22:1–4",
+          "raw": "Откр. 21:27",
           "topics": [
             "Богословие",
             "сердце"
@@ -77708,8 +78867,8 @@
         {
           "url": "/articles/osvobozhdennoe-serdce/",
           "title": "Конец войне: сердце, освобождённое навсегда",
-          "context": "р стыдно. Он знал их, когда отдал за нас Свою жизнь. И когда мы увидим Его, в сердце уже не останется желания отвернуться от Него. «И узрят лицо Его, и имя Его будет на челах их» (Откр. 22:4). Источники и сверка Писание. Синодальный перевод. Быт. 3:6, 17–19 · Иер. 17:9–10 · Рим. 7:24–25 и 8:15–26 · Флп. 1:23 и 3:20–21 · 1 Кор.",
-          "anchor": "vyhod",
+          "context": "Вот мы и дошли до конца. В городе Божием снова растёт дерево жизни. Люди уже не прячутся за деревьями от лица Господня. «И узрят лицо Его, и имя Его будет на челах их» (Откр. 22:4). Источники и сверка Два ожидания апостола. Библейские цитаты даны по Синодальному переводу. Флп. 1:1",
+          "anchor": null,
           "raw": "Откр. 22:4",
           "topics": [
             "Богословие",

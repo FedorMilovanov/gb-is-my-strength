@@ -86,84 +86,53 @@
     }
   },
   "telo": {
-    "image": "/images/heart-milkmaid.webp",
-    "thumb": "/images/heart-milkmaid-600w.webp",
-    "alt": "Руки женщины, льющей молоко из кувшина в посуду рядом с хлебом. Фрагмент «Молочницы» Вермеера",
+    "image": "/images/heart-workshop.webp",
+    "thumb": "/images/heart-workshop-600w.webp",
+    "alt": "Плотник через верстак протягивает пожилому человеку половину хлеба",
     "source": {
-      "kind": "painting",
-      "rights": "Public domain",
-      "license": "https://creativecommons.org/publicdomain/mark/1.0/",
-      "edit": "Detail, resized and encoded as WebP",
-      "cropXYWH": [
-        0,
-        1425,
-        4000,
-        2100
-      ],
-      "subject": "Молочница",
-      "artist": "Ян Вермеер",
-      "credit": "Google Arts & Culture",
-      "date": "около 1660",
-      "collection": "Рейксмюсеум, Амстердам",
-      "accession": "SK-A-2344",
-      "museum": "https://www.rijksmuseum.nl/en/collection/object/The-Milkmaid--42dd0e658c2979aec8e144d2357c55c0",
-      "page": "https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg",
-      "original": "https://upload.wikimedia.org/wikipedia/commons/2/20/Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg",
-      "originalJpegSha256": "986a82a4de087a8e933516844b4192b5b68496119333496c059c1a1339631926"
+      "kind": "generated",
+      "subject": "Труд своими руками и помощь нуждающемуся. Еф. 4:28",
+      "originalPngSha256": "29074a2ef0fecb16bc1c8789415c83b978effc56d8ef108ddc82f80c8f807d82"
     }
   },
   "skorb": {
-    "image": "/images/heart-sorrow.webp",
-    "thumb": "/images/heart-sorrow-600w.webp",
-    "alt": "Седой человек в синей одежде закрыл лицо руками. Фрагмент картины Винсента ван Гога «У врат вечности»",
+    "image": "/images/heart-scales.webp",
+    "thumb": "/images/heart-scales-600w.webp",
+    "alt": "На морском берегу каменное сердце перевешивает полную чашу песка",
     "source": {
-      "kind": "painting",
-      "rights": "Public domain",
-      "license": "https://creativecommons.org/publicdomain/mark/1.0/",
-      "edit": "Detail, resized and encoded as WebP",
-      "cropXYWH": [
-        0,
-        20,
-        3845,
-        2019
-      ],
-      "subject": "Скорбящий старик. У врат вечности",
-      "artist": "Винсент ван Гог",
-      "credit": "Mefusbren69",
-      "date": "май 1890",
-      "collection": "Музей Крёллер-Мюллер, Оттерло",
-      "accession": "KM 111.041",
-      "museum": "https://www.krollermuller.nl/en/collection/vincent-van-gogh-sorrowing-old-man-at-eternity-s-gate",
-      "page": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Trauernder_alter_Mann.jpeg",
-      "original": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Van_Gogh_-_Trauernder_alter_Mann.jpeg",
-      "originalJpegSha256": "607b41d72f154954e60e845053cb44a56c64738e8bae97460c5b588f5e43e209"
+      "kind": "generated",
+      "subject": "Вопль Иова и песок морей. Иов 6:2–3",
+      "originalPngSha256": "07f69a6953bf6b3efe0c53dd631ae6e9f0ab7c654efaf780b965c5a5321c4035"
     }
   },
   "yazyk": {
-    "image": "/images/heart-peter.webp",
-    "thumb": "/images/heart-peter-600w.webp",
-    "alt": "Женщина указывает на Петра, который поднёс обе руки к груди. Фрагмент картины Караваджо «Отречение святого Петра»",
+    "image": "/images/heart-shore.webp",
+    "thumb": "/images/heart-shore-600w.webp",
+    "alt": "Пётр вброд выходит к берегу, где на углях уже жарится рыба. Рядом с огнём лежит хлеб",
     "source": {
-      "kind": "painting",
-      "rights": "Public domain",
-      "license": "https://creativecommons.org/publicdomain/mark/1.0/",
-      "edit": "Detail, resized and encoded as WebP",
-      "cropXYWH": [
-        85,
-        213,
-        3640,
-        1911
-      ],
-      "subject": "Отречение святого Петра",
-      "artist": "Караваджо",
-      "credit": "The Metropolitan Museum of Art, DT4190",
-      "date": "1610",
-      "collection": "Метрополитен-музей, Нью-Йорк",
-      "accession": "1997.167",
-      "museum": "https://www.metmuseum.org/art/collection/search/437986",
-      "page": "https://commons.wikimedia.org/wiki/File:The_Denial_of_Saint_Peter_MET_DT4190.jpg",
-      "original": "https://upload.wikimedia.org/wikipedia/commons/e/e5/The_Denial_of_Saint_Peter_MET_DT4190.jpg",
-      "originalJpegSha256": "5523b692cd0aad7687344f20a1e7c01606840c35fd1b4f29360a30393bf90306"
+      "kind": "generated",
+      "subject": "Утро у Тивериадского моря. Ин. 21:7–17",
+      "originalPngSha256": "dc9200349642fa34a66f8ae5e403cd1d9e16187d202f35b994a2a9b878c42a8c"
+    }
+  },
+  "menyaetsya": {
+    "image": "/images/heart-olive.webp",
+    "thumb": "/images/heart-olive-600w.webp",
+    "alt": "Из каменного сердца, оплетённого терниями, пробивается живая оливковая ветвь",
+    "source": {
+      "kind": "generated",
+      "subject": "Освящение и новая любовь. Рим. 8:13–15, Кол. 3:5–14",
+      "originalPngSha256": "25f87e4d3fb67e819fd0f56a21002b9d276aaa9cd233978928eb58fa713a7d8d"
+    }
+  },
+  "osvobozhdennoe": {
+    "image": "/images/heart-harvest-dawn.webp",
+    "thumb": "/images/heart-harvest-dawn-600w.webp",
+    "alt": "За отваленным камнем виднеется созревшая нива. У входа в пустую гробницу вырос один колос",
+    "source": {
+      "kind": "generated",
+      "subject": "Первенец из умерших и посеянное зерно. 1 Кор. 15:20, 35–38",
+      "originalPngSha256": "4e232f9c98789ca00b078fec572adff6a27a374375dfb1281c25ba0c1324937f"
     }
   }
 }
