@@ -4,7 +4,7 @@
  * Each spot includes a textual reading and a Scripture reference.
  */
 import { mealIcon } from './meals.mjs';
-export function folios({book, research, sequences, books, timeline, meals}) {
+export function folios({book, research, sequences, books, timeline, meals, echoes}) {
   const clean = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 
   const n = k => book[k]?.name.ru.replace(/ \(.+\)$/, '') || k;
@@ -640,7 +640,35 @@ export function folios({book, research, sequences, books, timeline, meals}) {
     const x=95+i*170;
     return cap(x,40,i?b:a,c,13)+t(x,93,i?n2:n1,21,c)+cut(x,132,c,4)+rail(x-34,132,x-10,132,'line',1)+rail(x+10,132,x+34,132,'line',1);
   });
+  const psRefs=[...new Set(echoes.map(r=>r.left.ref[2]))];
+  const ntIds=[...new Set(echoes.map(r=>r.right.ref[0]))].sort((a,b)=>a-b);
+  const links=psRefs.map(key=>echoes.filter(r=>r.left.ref[2]===key));
+  const refs=[...links.map(set=>set[0].left.ref),...echoes.map(r=>r.right.ref)];
+  all.push(page('echoes','Связи между книгами','Псалмы в Новом Завете',
+    'Где звучат слова псалма? Выберите стих слева или книгу справа и сравните оба текста.',
+    'В подборке '+echoes.length+' пар стихов. Нумерация псалмов дана по Синодальному переводу. В ряде изданий она отличается.',
+    refs,[],m=>{
+      const w=m?360:1000,step=m?65:42;
+      let s=cap(m?60:76,19,'Псалтирь',gold,m?11:14)+cap(m?245:690,19,'Новый Завет',green,m?11:14);
+      s+=row(links,(set,i)=>{
+        const y=53+i*step;
+        return rail(12,y-20,w-12,y-20,'rule',1)+note(m?12:22,y,set[0].left.ref[2],m?13:18,blue,'start')+
+          t(m?106:158,y,set[0].topic,m?13:17,ink,'face','start')+
+          row(set,(r,j)=>note(m?12+69*j:410+j*119,m?y+26:y,r.right.ref[2],m?11:16,green,'start'));
+      });
+      return [39+step*links.length,s];
+    }));
   const covers={
+    echoes:()=>{
+      const ps=['Пс 68:10','Пс 90:11','Пс 109:1','Пс 117:22'];
+      const ids=ntIds.filter(id=>echoes.some(r=>ps.includes(r.left.ref[2])&&r.right.ref[0]===id));
+      const y=i=>22+120*i/(ids.length-1);
+      return row(ps,(ref,i)=>{
+        const color=[blue,green,red,gold][i],at=32+i*33;
+        return note(20,at,ref,14,color,'start')+cut(100,at,color,4)+
+         row(echoes.filter(r=>r.left.ref[2]===ref),r=>sweep(100,at,269,y(ids.indexOf(r.right.ref[0])),color,1.35));
+      })+row(ids,(id,j)=>disk(269,y(j),3,green)+note(280,y(j),books[id-1].short,12,green,'start'));
+    },
     camp:()=>seal(180,82,42)+rose(180,53,5)+line('M148 91l32 -29 32 29h-64v13h64V91m-32 -29v42m-11 0l11 -17 11 17m-22 -13 22 -29 22 29m-36 0 14 -29 14 29m-38 0v13m48 -13v13m-42 -13v13m36 -13v13',gold,1.3)+
       row(camps,([dir,,,,,,,c],i)=>{
         const x=[285,180,75,180][i],y=[82,143,82,21][i];

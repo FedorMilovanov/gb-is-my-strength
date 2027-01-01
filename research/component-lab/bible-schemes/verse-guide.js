@@ -61,6 +61,11 @@ function catalogReturn(){
  });
 }
 function guideBranches(p,book,ch,v){
+ if(p.slug==='echoes'){
+   const label=book.short+' '+ch+':'+v;
+   const hit=source.echoes.find(r=>r.left.ref[2]===label||r.right.ref[2]===label);
+   return hit?[{label:hit.topic,passage:label,direct:true}]:[];
+ }
  if(p.slug==='psalms')return psalmBranch(book,ch,v);
  if(p.slug==='loaves')return mealBranch(book,ch,v);
  if(p.slug==='churches'){

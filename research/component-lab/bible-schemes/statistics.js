@@ -9,6 +9,7 @@ function statistics(){
  const origin=from?{...criteria(),pick:inRange(q.get('pick'),0,from.spots.length)||null,
    line:from.slug==='gospels'?namePositions(q.get('line'))?.join('.'):null,
    side:from.slug==='gospels'&&/^[01]$/.test(q.get('side'))?q.get('side'):null}:{};
+ if(from?.slug==='echoes')Object.assign(origin,echoParams(q));
  if(from?.slug==='psalms'){
    origin.pss=inRange(q.get('pss'),1,2);
    origin.psv=inRange(q.get('psv'),1,176);
@@ -107,8 +108,10 @@ function statistics(){
        (latestPair[0]===latestPair[1]?'Выбрана одна и та же глава':'Столько же стихов, сколько в '+other);
    });
    const paired=latestPair[0]!==latestPair[1];
-   const shared=paired&&[from,bySlug('gospels'),...catalog].find(p=>p&&slots.every(s=>citations.get(p).some(r=>r.code===s.book.code&&r.ch===s.no)));
-   const address=!shared?'':shared.slug==='loaves'?mealAddress(slots,shared===from?origin:null):shared===from?previous:'#'+shared.slug;
+   const echo=paired&&source.echoes.find(row=>[row.left,row.right].every(({ref:[id,ch]})=>slots.some(s=>s.book===books[id-1]&&s.no===ch)));
+   const shared=paired&&[from,bySlug('gospels'),...catalog].find(p=>p&&(p.slug==='echoes'?echo:slots.every(s=>citations.get(p).some(r=>r.code===s.book.code&&r.ch===s.no))));
+   const address=!shared?'':shared.slug==='echoes'?(origin.link===echo.key?previous:anchor('echoes',{link:echo.key})):
+     shared.slug==='loaves'?mealAddress(slots,shared===from?origin:null):shared===from?previous:'#'+shared.slug;
    $('#related').innerHTML=shared?'<a href="'+e(address)+'">Схема «'+e(shared.title)+'» →</a>':'<span>Общая шкала высоты · от нуля</span>';
    $('#read-pair').innerHTML=readIcon+(paired?'Читать рядом':'Читать главу');
  };

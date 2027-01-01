@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     page.evaluate('document.fonts.ready')
     print(page.title(),flush=True)
     slugs=page.evaluate('qa.sheets.map(p=>p.slug)')
-    assert len(set(slugs))==27
+    assert len(set(slugs))==28
     problems=[]
     for width,height in [(320,568),(390,844),(844,390),(1366,930)]:
         page.set_viewport_size(dict(width=width,height=height))
@@ -124,6 +124,8 @@ with sync_playwright() as pw:
                       }
                       if(slug==='loaves'){
                         if(document.querySelectorAll('.meal-fact').length!==4||document.querySelectorAll('.meal-text mark').length!==2)bad.push('missing meal proof');
+                      }else if(slug==='echoes'){
+                        if(document.querySelectorAll('.echo-proof blockquote mark').length!==2)bad.push('echo map');
                       }else if(slug==='psalms'){
                         if(document.querySelectorAll('[data-ps-v]').length!==176||document.querySelectorAll('[data-ps-short]').length!==2)bad.push('psalm map');
                       }else document.querySelector('[data-choice="-1"]').click();
@@ -136,7 +138,7 @@ with sync_playwright() as pw:
                       return bad;
                     }""")
                     if issues:problems.append((slug,width,issues))
-                    if os.getenv('FRAMES') and mode=='light' and width in [390,1366]:page.locator({'gospels':'#name-study','loaves':'#meal-study','psalms':'#ps-study'}.get(slug,'.canvas')).screenshot(path=dest/(str(width)+'-'+slug+'.png'))
+                    if os.getenv('FRAMES') and mode=='light' and width in [390,1366]:page.locator({'gospels':'#name-study','loaves':'#meal-study','psalms':'#ps-study','echoes':'#echo-study'}.get(slug,'.canvas')).screenshot(path=dest/(str(width)+'-'+slug+'.png'))
                 if mode=='light' and width==1366 and slug=='books':
                     page.select_option('#book0','PSA');page.select_option('#book1','JON')
                     page.locator('#chart0 .scrub').fill('118')
@@ -152,7 +154,7 @@ with sync_playwright() as pw:
                     page.fill('input','Иосиф')
                     assert page.locator('[data-sheet="josephs"]').count()==1
                     page.click('#clear')
-                    assert page.locator('.tile').count()==27
+                    assert page.locator('.tile').count()==28
             page.evaluate('window.gc?.()')
             print(width,mode,'tested',flush=True)
     # Book names, content, native selectors and layout near the header breakpoints.
@@ -526,7 +528,7 @@ with sync_playwright() as pw:
             for(let v=a;v<=b;v++){
               const ref=book.short+' '+ch+':'+v;
               let direct=witnesses.some(w=>w.verse[2]===ref);
-              if(p.slug==='psalms')direct=true;
+              if(['psalms','echoes'].includes(p.slug))direct=true;
               if(p.slug==='loaves')direct=id===40&&ch===16?[9,10].includes(v):id===41&&ch===8&&v>=14?[19,20].includes(v):true;
               if(p.slug==='gospels')direct=data.sequences.some(s=>s.occurrences.some(o=>o.ref===ref));
               if(p.slug==='churches')direct=p.spots.some(([,,,r])=>ch===r.ch&&
@@ -565,7 +567,7 @@ with sync_playwright() as pw:
             if(slug==='churches'&&+ch!==1){
               const letter=qa.sheets.find(p=>p.slug===slug).spots[pick-1][3];
               if(letter.ch!==+ch||i+1<letter.first||i+1>letter.last)throw Error('church '+ref);
-            }else if(!['gospels','loaves','psalms'].includes(slug)&&quoted&&data.witnesses[slug]?.[pick-1]?.verse[2]!==ref)throw Error('target '+ref);
+            }else if(!['gospels','loaves','psalms','echoes'].includes(slug)&&quoted&&data.witnesses[slug]?.[pick-1]?.verse[2]!==ref)throw Error('target '+ref);
           }
           for(const a of document.querySelectorAll('.alternative')){
             const [slug,q]=a.hash.slice(1).split('?'),args=new URLSearchParams(q);
@@ -581,8 +583,8 @@ with sync_playwright() as pw:
       return {total,slots,links,quotes,extras,chapters:byChapter.size,drawings:drawings.size};
     }""")
     print('Independent concordance of drawings',mapping,flush=True)
-    assert mapping['chapters']==51 and mapping['total']==673 and mapping['drawings']==27 and mapping['extras']==30
-    assert mapping['quotes']==367 and mapping['links']==800 and mapping['slots']==1766
+    assert mapping['chapters']==83 and mapping['total']==712 and mapping['drawings']==28 and mapping['extras']==30
+    assert mapping['quotes']==407 and mapping['links']==840 and mapping['slots']==2777
     assert page.evaluate("""()=>{
       const original=window.print;
       let calls=0;
@@ -594,7 +596,7 @@ with sync_playwright() as pw:
         }
       }finally{window.print=original}
       return calls;
-    }""")==27
+    }""")==28
     page.evaluate("history.replaceState(null,'','#library?view=verses');qa.render()")
     page.set_viewport_size(dict(width=1366,height=940))
     for sample in ['Мф 1:6','Быт 10:7','Лк 3:30','Мк 8:19','Откр 2:17']:
@@ -642,7 +644,7 @@ with sync_playwright() as pw:
               return bad;
             }""")
             if bad:problems.append(('guide',code,width,bad))
-    print('Guide navigation, 26 layouts and 27 print triggers tested',flush=True)
+    print('Guide navigation, 26 layouts and 28 print triggers tested',flush=True)
     # Each source can be read on either side. Check every ordered pair and every topic.
     page.evaluate("history.replaceState(null,'','#loaves');qa.render()")
     pairs=page.evaluate("""()=>{
@@ -815,6 +817,75 @@ with sync_playwright() as pw:
                 }""")
                 if bad:problems.append(('psalm',route,width,theme,bad))
     print('178 verse positions, 123 word hits, 110 stanza totals, navigation and 32 widths in both themes tested',flush=True)
+    # Walk every pair, each group and both layouts, including multiple links under one curve.
+    page.evaluate("history.replaceState(null,'','#echoes');qa.render()")
+    page.set_viewport_size(dict(width=1366,height=930))
+    assert page.evaluate("""()=>{
+      const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+      const {echoes,books}=JSON.parse($('#source').textContent);
+      const verify=pair=>{
+        const text=all('.echo-verse blockquote');
+        if(text.length!==2||all('.echo-l2').length!==1)throw Error('missing pair');
+        [pair.left,pair.right].forEach(({ref:[id,ch,label],verse,phrase},k)=>{
+          const mark=text[k].querySelector('mark');
+          const normalized=mark?.textContent.toLowerCase().replaceAll('ё','е').replace(/[^а-я]+/g,' ').trim();
+          if(text[k].textContent!==qa.chapterText(books[id-1],ch)[verse-1]||normalized!==phrase||
+             !text[k].previousElementSibling.textContent.includes(label))throw Error(label);
+        });
+      };
+      if(echoes.length!==27||all('[data-echo-ps]').length!==13||all('[data-echo-book]').length!==8)throw Error('counts');
+      for(const row of all('[data-echo-row]')){
+        $('[data-echo-layout=list]').click();row.click();$('[data-echo-layout=map]').click();
+        const pair=echoes[+row.dataset.echoRow];
+        verify(pair);
+        const url=new URL($('#compare-sources').href),q=new URLSearchParams(url.hash.split('?')[1]);
+        if(q.get('link')!==pair.key||q.get('a')!=='PSA.'+pair.left.ref[1]||q.get('b')!==pair.key.split('.').slice(0,2).join('.'))throw Error(pair.key);
+      }
+      for(const el of all('[data-echo-ps],[data-echo-book]')){
+        el.click();
+        const pair=echoes.find(r=>r.key===JSON.parse($('#echo-study').dataset.mode).link);
+        const expected=echoes.filter(r=>el.dataset.echoBook!=null?r.right.ref[0]===pair.right.ref[0]:r.left.ref[2]===pair.left.ref[2]);
+        if(el.getAttribute('aria-pressed')!=='true'||(all('[data-echo-link]').length||1)!==expected.length)throw Error('group '+el.textContent);
+        verify(pair);
+      }
+      return true;
+    }""")
+    for theme in ['light','dark']:
+        page.evaluate("v=>document.documentElement.dataset.theme=v",theme)
+        for width in guide_widths+[949,950,951,968,1140,1160]:
+            page.set_viewport_size(dict(width=width,height=820))
+            bad=page.evaluate("""()=>{
+              const nodes=[...document.querySelectorAll('.echo-map,.echo-ps,.echo-nt,.echo-net button,.echo-proof,.echo-head,.echo-frame,.echo-choices')];
+              const bad=nodes.filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.className||n.textContent);
+              if(document.documentElement.scrollWidth>innerWidth+1)bad.push('document');
+              const path=document.querySelector('.echo-l2'),matrix=path.getScreenCTM();
+              for(const [i,s] of ['ps','nt'].entries()){
+                const p=path.getPointAtLength(i*path.getTotalLength()).matrixTransform(matrix);
+                const r=document.querySelector('.echo-'+s+' [aria-pressed=true]').getBoundingClientRect();
+                if(Math.abs(p.y-r.top-r.height/2)>2||Math.abs(p.x-(i?r.left+8:r.right-8))>2)bad.push('path '+i);
+              }
+              return bad;
+            }""")
+            if bad:problems.append(('echoes',width,theme,bad))
+    page.focus('[data-echo-ps="0"]')
+    page.keyboard.press('End')
+    page.keyboard.press('Enter')
+    assert page.get_attribute('[data-echo-ps="12"]','aria-pressed')=='true'
+    page.focus('[data-echo-go="1"]')
+    page.keyboard.press('ArrowRight')
+    assert page.is_visible('.echo-proof')
+    page.emulate_media(media='print')
+    page.set_viewport_size(dict(width=1024,height=718))
+    assert page.evaluate("""()=>{
+      const $=s=>document.querySelector(s);
+      for(const row of document.querySelectorAll('[data-echo-row]')){
+        row.click();
+        if($('.echo-sheet').getBoundingClientRect().height>716||$('.echo-proof').offsetHeight===0||$('.echo-map').offsetHeight)throw Error('paper '+row.textContent);
+      }
+      return true;
+    }""")
+    page.emulate_media(media='screen')
+    print('All 27 pairs, 54 marked excerpts and 21 groups tested, including curve alignment at 32 widths',flush=True)
     browser.close()
     browser=launch()
     # Use the deliverable (no test hooks) for a touch flow, including browser history.
@@ -871,14 +942,14 @@ with sync_playwright() as pw:
     touch.select_option('#book-filter','LUK')
     tap('[data-layout=list]')
     found=touch.locator('.tile').evaluate_all('xs=>xs.map(el=>el.dataset.sheet)')
-    assert len(found)==6 and 'loaves' in found
+    assert len(found)==7 and 'loaves' in found
     tap('.tile')
     tap('[rel=next]')
     assert touch.evaluate('location.hash.split("?")[0]')=='#'+found[1]
     touch.keyboard.press('ArrowLeft')
     assert touch.evaluate('location.hash.split("?")[0]')=='#'+found[0]
     tap('[data-return]')
-    assert touch.locator('.grid.list .tile').count()==6
+    assert touch.locator('.grid.list .tile').count()==7
     assert touch.evaluate("document.activeElement.dataset.sheet")==found[0]
     tap('[data-sheet=josephs]')
     touch.go_back()
@@ -1449,7 +1520,7 @@ with sync_playwright() as pw:
     tap('#verse-link')
     assert touch.inner_text('#guide-ref')=='Ин 3:16' and not touch.locator('.source-link').count()
     tap('.guide-missing button:first-of-type')
-    assert touch.inner_text('#guide-ref')=='Ин 6:1'
+    assert touch.inner_text('#guide-ref')=='Ин 2:17'
     tap('#lookup')
     touch.fill('#find','Мф 1:6')
     tap('.hit')
@@ -1585,6 +1656,36 @@ with sync_playwright() as pw:
     touch.goto(file.as_uri()+'#psalms?pss=-2&psv=500&mask=unknown')
     assert touch.input_value('#ps-verse')=='1' and touch.get_attribute('#ps-study','data-mask')==''
     print('Psalm filtering, reading a stanza, verse comparison, guide, statistics and range searches tested',flush=True)
+    touch.goto(file.as_uri()+'#echoes?link=bad&axis=bad&q=Пс+68:10')
+    assert touch.inner_text('.echo-verse mark')=='ревность по доме Твоем снедает меня'
+    tap('.echo-choices button:last-child')
+    assert touch.inner_text('.echo-verse mark')=='злословия злословящих Тебя падают на меня'
+    tap('#echo-pair')
+    assert touch.locator('.parallel-text mark').count()==2
+    tap('#pair-full')
+    assert touch.locator('.paired .emphasis mark').count()==2
+    tap('#close')
+    touch.wait_for_selector('dialog',state='hidden')
+    tap('#echo-return')
+    tap('[data-echo-layout=list]')
+    tap('[data-echo-row="26"]')
+    chosen=touch.url
+    touch.reload()
+    assert touch.is_visible('.echo-list') and touch.url==chosen
+    tap('#compare-sources')
+    assert touch.input_value('#book0')=='PSA' and touch.input_value('#book1')=='1PE'
+    tap('.return-link')
+    assert touch.url==chosen and '1 Пет 2:7' in touch.inner_text('.echo-head')
+    tap('[data-echo-read="1"]')
+    assert touch.locator('#passage .emphasis[data-v="7"] mark').count()==1
+    tap('#close')
+    touch.wait_for_selector('dialog',state='hidden')
+    touch.goto(file.as_uri()+'#words?q=свят')
+    touch.fill('#phrase','<em>слово</em>')
+    assert not touch.locator('#word-totals em').count() and 'Нажмите' in touch.inner_text('#word-totals')
+    touch.fill('#phrase','')
+    assert 'Введите' in touch.inner_text('#word-totals')
+    print('Cross references, context, reload, return from statistics and search prompts tested',flush=True)
     browser.close()
     print('All verse positions and touch paths tested',flush=True)
     print('geometry:',problems,'errors:',errors,flush=True)
@@ -1598,6 +1699,7 @@ with sync_playwright() as pw:
     assert page.locator('#name-study').is_hidden() and page.locator('.gospel-sheet .canvas svg').is_visible()
     assert page.locator('#meal-study').is_hidden() and page.locator('.loaves-sheet .canvas svg').is_visible()
     assert page.locator('#ps-study').is_hidden() and page.locator('.ps-sheet .canvas svg').is_visible()
+    assert page.locator('#echo-study').is_hidden() and page.locator('.echo-sheet .canvas svg').is_visible()
     assert page.locator('.letter-work').is_hidden()
     assert page.locator('.letters .canvas svg').is_visible()
     assert page.locator('.letters .print-caption').is_visible()

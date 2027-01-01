@@ -34,6 +34,7 @@ const places={
  jeremiah:['JER 1:2|JER 1:1-3','2KI 25:9|2KI 25:8-12|JER 1:3'],
  jonah:['JON 1:3|JON 1:1-3|JON 1:14-16','JON 2:10|JON 2:1-11','JON 3:10|JON 3:1-5|JON 3:10','JON 4:11|JON 4:1-3|JON 4:10-11'],
  psalms:['PSA 116:2|PSA 116:1-2','PSA 118:176|PSA 118:1-8|PSA 118:169-176'],
+ echoes:[],
  loaves:['MRK 8:19|MRK 6:38-44|MRK 8:19','MRK 8:20|MRK 8:1-9|MRK 8:20']
 };
 const notes={

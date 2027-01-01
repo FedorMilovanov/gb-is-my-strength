@@ -33,6 +33,11 @@ function wordExplorer(){
    '<p>Доля стихов в книге показывает, сколько процентов её стихов содержат запрос хотя бы раз. Для двух Заветов и всех книг используется одна шкала цвета. Чем насыщеннее цвет, тем выше значение. Прочерк означает ноль. Проценты округлены до десятых.</p>'+
    '<p>Цифры относятся к этому изданию Синодального перевода. Для изучения смысла откройте стих и прочитайте его в контексте главы.</p></details></section>';
  const box=$('#phrase'),grid=$('#distribution'),results=$('#evidence'),summary=$('#word-totals');
+ function showHint(message){
+   const line=document.createElement('p');
+   line.textContent=message;
+   summary.replaceChildren(line);
+ }
  const state=()=>({q:term,dense:hideEmpty?1:0,mode:frequency?'share':'',in:subset,ch:chapter||null,double:onlyRepeats?1:null,page:page>1?page:null});
  const save=()=>replace('words',state());
  const jump=el=>{el.focus({preventScroll:true});el.scrollIntoView({block:'start'})};
@@ -44,7 +49,7 @@ function wordExplorer(){
    document.querySelectorAll('[data-term]').forEach(n=>n.setAttribute('aria-pressed',String(simplify(n.dataset.term)===q)));
    rows=q?phraseSearch(q):[];
    if(!rows.length){
-     summary.innerHTML='<p>'+(q?'Совпадений нет. Проверьте форму слова или сократите фразу.':'Введите слово или фразу из стиха.')+'</p>';
+     showHint(q?'Совпадений нет. Проверьте форму слова или сократите фразу.':'Введите слово или фразу из стиха.');
      grid.replaceChildren();results.replaceChildren();subset='';chapter=0;onlyRepeats=false;page=1;
      return;
    }
@@ -175,7 +180,7 @@ function wordExplorer(){
    pairLink(box.value.trim());
    const dirty=box.value.trim()!==term;
    grid.hidden=results.hidden=dirty;
-   if(dirty)summary.innerHTML=box.value.trim()?'<p>Нажмите «Найти», чтобы пересчитать.</p>':'<p>Введите слово или фразу из стиха.</p>';
+   if(dirty)showHint(box.value.trim()?'Нажмите «Найти», чтобы пересчитать.':'Введите слово или фразу из стиха.');
    else build();
    document.querySelectorAll('[data-term]').forEach(n=>n.setAttribute('aria-pressed',String(simplify(n.dataset.term)===simplify(box.value))));
  };
