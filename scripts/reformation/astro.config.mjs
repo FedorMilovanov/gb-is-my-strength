@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import { parse } from 'parse5';
+import desktop from '../lib/reader-desktop-dist.js';
 
 const source = fileURLToPath(new URL('./', import.meta.url));
 const root = resolve(source, '../..');
@@ -108,6 +109,19 @@ export default defineConfig({
         for (const name of ['css', 'fonts', 'icons', 'js', 'data/glossary.json', 'data/glossary-policy.json']) {
           cpSync(join(root, name), join(destination, name), { recursive: true });
         }
+        cpSync(join(source, 'plates'), join(destination, 'reformation/plates'), { recursive: true });
+        // Project the unmodified desktop Reader only onto reading pages.
+        // This local contract never registers routes on the public site.
+        const pilot = join(root, 'research/reader-w57-pilot');
+        const { files } = JSON.parse(readFileSync(join(pilot, 'MANIFEST.json'), 'utf8'));
+        const routes = pages.map(({ pathname }) => '/' + pathname.replace(/^\//, ''))
+          .filter(route => route !== '/reformation/');
+        if (new Set(routes).size !== 14) throw Error('Проверьте 14 адресов Reader.');
+        desktop.projectDesktopDist({
+          distDir: destination, sourceDir: join(pilot, 'assets'),
+          contract: { routes, styles: files.filter(a => a.name.endsWith('.css')),
+            scripts: files.filter(a => a.name.endsWith('.js')) }
+        });
         console.log('REFORMATION_PREVIEW=' + output);
       },
     },

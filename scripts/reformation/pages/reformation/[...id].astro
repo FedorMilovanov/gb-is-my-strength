@@ -4,6 +4,7 @@ import ReaderFloatingControlsRuntime from '@/components/reader-platform/ReaderFl
 import ReaderActionsRuntime from '@/components/reader-platform/ReaderActionsRuntime.astro';
 import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 import { assetUrl } from '@/lib/asset-version';
+import { plate } from '../../plates';
 import { loadBook } from '../../book';
 import { renderHub, renderPart } from '../../folio';
 import folioStyles from '../../folio.css?inline';
@@ -29,6 +30,7 @@ export async function getStaticPaths() {
 }
 
 const { book: { config, parts, cycles }, part } = Astro.props;
+const picture = plate(part?.id ?? 'title');
 const page = part ? config.pages[part.id] : undefined;
 const total = config.pages[parts[0].id].readingProgressTotalMin;
 const styles = ['fonts/fonts.css', 'css/site.css', 'css/command-palette.css',
@@ -44,6 +46,8 @@ const styles = ['fonts/fonts.css', 'css/site.css', 'css/command-palette.css',
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'" />
     <meta name="color-scheme" content="light dark" />
     <title>{part ? part.title + ' — ' + config.seriesTitle : config.seriesTitleFull}</title>
+    <meta property="og:image" content={picture.src} />
+    <meta property="og:image:alt" content={picture.alt} />
     <ReaderPreferencesHead />
     {styles.map((path) => <link rel="stylesheet" href={assetUrl(path)} />)}
     <style is:inline set:html={folioStyles}></style>

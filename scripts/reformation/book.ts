@@ -1,3 +1,4 @@
+import { plate } from './plates';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -80,16 +81,6 @@ const entries: [string, string, string, string, Link[]][] = [
 const marks = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const label = (n: number) => n === 0 ? 'Введение' : n === 13 ? 'Эпилог' : 'Глава ' + n;
 
-function cover(era: Part['era'], number: number) {
-  const bg = {ancient:'#194641', press:'#712636', hope:'#223754'}[era];
-  const mark = number === 0 ? 'Α' : number === 13 ? 'Ω' : String(number).padStart(2, '0');
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="220" viewBox="0 0 160 220">'+
-    '<path fill="'+bg+'" d="M0 0H160V220H0Z"/><g stroke="#dbbd88" fill="none">'+
-    '<path d="M11 11H149V209H11ZM15 15H145V205H15ZM47 110L80 49L113 110L80 171Z"/>'+
-    '<circle cx="80" cy="110" r="44"/></g><text x="80" y="122" font-family="serif" text-anchor="middle" fill="#fff1cd" font-size="35">'+mark+'</text></svg>';
-  return 'data:image/svg+xml,' + encodeURIComponent(svg);
-}
-
 export const paragraphId = (section: string, index: number) => section + '-p' + (index + 1);
 
 function asPart(n: number, body: string, next: string | undefined, sources: Map<string, string>): Part {
@@ -171,7 +162,7 @@ export function loadBook(checkout = process.env.GB_REFORMATION_RESEARCH) {
     items.push({id,mark,title:short,shortTitle:p.date,href,readingTime:minutes+' мин',tier:'core'});
     pages[id] = {id, title, label:short, mobileSection:label(n),partLabel:label(n),
       readingProgressDoneMin:done, readingProgressPartMin:minutes, readingProgressTotalMin:total,
-      railNowTitle:short,railCover:cover(p.era,n),partDialogLabel:'Оглавление · '+short,
+      railNowTitle:short,railCover:plate(id).src,partDialogLabel:'Оглавление · '+short,
       partToc:p.sections.map((s,i)=>({href:'#'+s.id,label:s.title,level:s.level,current:i===0}))};
     done+=minutes;
   }
