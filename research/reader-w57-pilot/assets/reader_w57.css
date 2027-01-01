@@ -952,7 +952,7 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
 /* Reading size and wrapping also apply to illustrated editions. Their actual
    typefaces, chapter art and colours stay with the publication. */
 @media screen and (min-width:1121px) {
- body.np-u-preview.np-w57-ready.np-u-argon-shell:not([data-gbs2-series="dzhon-gill"])
+ body.np-u-preview.np-w57-ready.np-u-argon-shell
  .gbs2-world[data-reader-engine=series] > .gbs-rail[data-reader-integrated-rail=series] {
   & #gbs2Toc a {font-size:15px;line-height:1.35;overflow-wrap:anywhere}
   & #gbs2Toc .gbs2-sub a {font-size:14px}
