@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s);
 const source=JSON.parse($('#source').textContent),sheets=folios(source);
-const {books,readings}=source,main=$('#content'),dialog=$('#reading');
+const {books}=source,main=$('#content'),dialog=$('#reading');
 const fmt=x=>x.toLocaleString('ru-RU'),sum=xs=>xs.reduce((a,b)=>a+b,0);
 const e=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const simplify=s=>s.toLocaleLowerCase('ru').replaceAll('ё','е').replace(/[^а-яa-z0-9]+/g,' ').trim();
@@ -34,7 +34,11 @@ const anchor=(page,params={})=>{
 };
 const target=()=>location.hash.slice(1).split('?')[0]||'home';
 const params=()=>new URLSearchParams(location.hash.slice(1).split('?')[1]||'');
-const replace=(name,data)=>history.replaceState(history.state,'',anchor(name,data));
+function replace(name,data){
+ const url=anchor(name,data);
+ history.replaceState(history.state,'',url);
+ if(name==='books'||name==='library')remembered['#'+name]=url;
+}
 let active=null,highlight=-1,filter=0,search='',sourceBook='',view='';
 const topics=['','numbers','family','gospels','structure'];
 const criteria=()=>({topic:topics[filter],q:search,in:sourceBook,view});
@@ -46,9 +50,8 @@ const verseNumbers=ref=>ref.split(':')[1].split(',').flatMap(chunk=>{
  return Array.from({length:1+r.at(-1)-r[0]},(_,i)=>r[0]+i);
 });
 const citations=new Map(catalog.map(p=>[p,p.refs.map(([id,ch,ref])=>{
- const b=books[id-1],long=b.name.replace(/^От /,'');
- return {code:b.code,ch,nums:verseNumbers(ref),names:[ref.replace(/\s*\d+:.*/,'') ,b.name,long,b.code,
-   ...({MAT:['Матфей','Мат'],LUK:['Лука','Лук'],MRK:['Марк','Мар'],PSA:['Псалом','Псалмы'],RUT:['Руф'],GEN:['Бытия']}[b.code]||[])].map(simplify)};
+ const b=books[id-1];
+ return {code:b.code,ch,nums:verseNumbers(ref),names:bookAliases(b).map(simplify)};
 })]));
 function matches(){
  const q=simplify(search);
@@ -59,8 +62,8 @@ function matches(){
    const sources=citations.get(p);
    if(sourceBook&&!sources.some(r=>r.code===sourceBook))return false;
    if(ref){
-     const key=simplify(ref[1]),a=+ref[3],b=+(ref[4]||a);
-     return sources.some(r=>r.names.includes(key)&&r.ch===+ref[2]&&(!ref[3]||(a>0&&r.nums.some(n=>n>=a&&n<=b))));
+     const key=bookKey(ref[1]),a=+ref[3],b=+(ref[4]||a);
+     return sources.some(r=>r.names.some(n=>bookKey(n)===key)&&r.ch===+ref[2]&&(!ref[3]||(a>0&&r.nums.some(n=>n>=a&&n<=b))));
    }
    return !q||parts.every(k=>index.get(p).includes(k))||sources.some(r=>r.names.includes(q));
  });
@@ -108,25 +111,32 @@ function library(){
  $('.view').onclick=ev=>{const b=ev.target.closest('button');if(b){view=b.dataset.layout;apply()}};
  apply(false);
 }
-function modal(title,message){
+function modal(title,message,mode=''){
+ dialog.className=mode;
  $('#dialog-title').textContent=title;
  $('#passage').innerHTML=message;
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
-function readPassage(r,context=false){
+function readPassage(r,context=false,returnToSearch=null){
  const [id,ch,ref]=r,book=books[id-1],selected=verseNumbers(ref),count=book.chapters[ch-1];
  const full=selected.length===count,heading=book.name+' · '+(book.code==='PSA'?'Псалом ':'Глава ')+ch;
  const show=all=>{
    const focus=new Set(selected),nums=all?Array.from({length:count},(_,i)=>i+1):selected;
    const lines=nums.map((j,i)=>{
-     const [label,verse]=readings[book.code+'.'+ch+'.'+j];
+     const verse=chapterText(book,ch)[j-1];
      const gap=i>0&&nums[i-1]+1<j?'<div class="gap" aria-label="Пропуск">···</div>':'';
-     return gap+'<p data-v="'+j+'"'+(all&&focus.has(j)?' class="emphasis"':'')+'><sup title="'+e(label)+'">'+j+'</sup>'+e(verse)+'</p>';
+     return gap+verseLine(book,ch,j,verse,all&&focus.has(j));
    }).join('');
-   modal(all?heading:ref,'<div class="read-tools"><span class="hint">Синодальный перевод</span>'+
+   const back=returnToSearch?'<button class="textlink" id="back-hits">← К поиску</button>':'<span class="hint">Синодальный перевод</span>';
+   const dest=returnToSearch?anchor('books',{a:book.code+'.'+ch,b:latestPair[1]===book.code+'.'+ch?latestPair[0]:latestPair[1]}):statsFor(book.code,ch);
+   const chart=target()==='books'&&!returnToSearch?'':'<a href="'+e(dest)+'">На диаграмме →</a>';
+   modal(all||full?heading:ref,'<div class="read-tools">'+back+
      (!full?'<button class="textlink" id="context" aria-pressed="'+all+'">'+(all?'Только отрывок':'Вся глава')+'</button>':'')+
-     (target()==='books'?'':'<a href="'+e(statsFor(book.code,ch))+'">На диаграмме →</a>')+'</div>'+lines);
+     chart+'</div>'+lines,'scripture');
+   if(returnToSearch)$('#back-hits').onclick=returnToSearch;
+   if(!chart&&full&&!returnToSearch)$('.read-tools').hidden=true;
+   if(returnToSearch)$('#back-hits').focus({preventScroll:true});
    dialog.style.setProperty('--reading-top',$('.dialogbar').offsetHeight+'px');
    if(!full)$('#context').onclick=()=>{show(!all);$('#context').focus({preventScroll:true})};
    if(all){
@@ -145,7 +155,7 @@ dialog.addEventListener('click',ev=>{
  if(ev.clientX<b.left||ev.clientX>b.right||ev.clientY<b.top||ev.clientY>b.bottom)dialog.close();
 });
 $('#close').onclick=()=>dialog.close();
-$('#about').onclick=()=>modal('Как считали стихи','<p>Использовано издание <a href="https://ebible.org/find/details.php?id=russyn">eBible.org RUSSYN</a> от 25 ноября 2022 года. В нём 66 книг Синодального перевода.</p><p>Мы посчитали каждую непустую запись с номером главы и стиха. Если надписание псалма имеет номер, как Пс 3:1, оно вошло в сумму. В других изданиях нумерация может отличаться. На обзорной шкале стихи идут в порядке книг этого издания. Автономная версия содержит числа для всех глав и полный текст 49 глав, связанных со схемами и отметками шкалы.</p><p>Ветхий Завет — 39 книг, 929 глав, 23 214 стихов. Новый Завет — 27 книг, 260 глав, 7 955 стихов.</p><p>Число стихов не равно объёму текста в словах или времени чтения.</p><p>Графика родословий использует гравюры из «Книги родов» ГБ. На листах с народами и хронологией основание расчёта указано отдельно.</p>');
+$('#about').onclick=()=>modal('Как считали стихи','<p>Использовано издание <a href="https://ebible.org/find/details.php?id=russyn">eBible.org RUSSYN</a> от 25 ноября 2022 года. В нём 66 книг Синодального перевода.</p><p>Мы посчитали каждую непустую запись с номером главы и стиха. Если надписание псалма имеет номер, как Пс 3:1, оно вошло в сумму. В других изданиях нумерация может отличаться. На обзорной шкале стихи идут в порядке книг этого издания. В автономную версию входит текст всех 1 189 глав. Поиск фразы учитывает форму и порядок слов, пропуская знаки препинания. Буквы «е» и «ё» считаются одинаковыми.</p><p>Ветхий Завет — 39 книг, 929 глав, 23 214 стихов. Новый Завет — 27 книг, 260 глав, 7 955 стихов.</p><p>Число стихов не равно объёму текста в словах или времени чтения.</p><p>Графика родословий использует гравюры из «Книги родов» ГБ. На листах с народами и хронологией основание расчёта указано отдельно.</p>');
 function positionNote(above=false){
  const note=$('.explanation'),canvas=$('.canvas');
  if(above){
@@ -221,7 +231,11 @@ let before;
 window.addEventListener('beforeprint',()=>{before=[highlight,document.documentElement.dataset.theme,active&&$('.explanation').nextElementSibling===$('.canvas')];setTheme(false);redrawPaper(true)});
 window.addEventListener('afterprint',()=>{if(before){setTheme(before[1]==='dark');highlight=before[0];redrawPaper(false);if(before[2])positionNote(true);before=null}});
 function statsFor(code,ch){
- if(!active)return $('#ord-chart').getAttribute('href');
+ if(!active){
+   if($('#ord-chart'))return $('#ord-chart').getAttribute('href');
+   const b=latestPair[1];
+   return anchor('books',{a:code+'.'+ch,b:b===code+'.'+ch?latestPair[0]:b});
+ }
  const other=active.refs.find(([id])=>books[id-1].code!==code)||active.refs.find(([,n])=>n!==ch);
  const b=other?books[other[0]-1].code+'.'+other[1]:code==='LUK'?'MAT.1':'LUK.3';
  return anchor('books',{a:code+'.'+ch,b,from:active.slug,pick:highlight+1||null,...criteria()});
@@ -241,6 +255,8 @@ $('#theme').onclick=()=>{
  savedTheme=document.documentElement.dataset.theme;
  try{localStorage.setItem('gb.schemes.theme',savedTheme)}catch{}
 };
+const remembered={};
+let latestPair=['MAT.1','LUK.3'];
 function render(){
  const hash=target(),p=bySlug(hash),area=p?'library':hash==='library'||hash==='books'?hash:'home',q=params();
  filter=Math.max(0,topics.indexOf(q.get('topic')));
@@ -248,6 +264,7 @@ function render(){
  view=q.get('view')==='list'?'list':'';
  sourceBook=cited.find(b=>b.code===q.get('in'))?.code||'';
  if(dialog.open)dialog.close();
+ if(hash==='books'||hash==='library')remembered['#'+hash]=location.hash;
  document.querySelectorAll('nav a').forEach(el=>{if(el.hash==='#'+area)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  active=null;highlight=-1;
  if(p)plate(p);else if(area==='library')library();else if(area==='books')statistics();else front();
@@ -257,7 +274,7 @@ function render(){
  if(back&&state.y==null)back.scrollIntoView({block:'center'});
  if(state?.y==null&&area==='home'&&q.has('n')){
    $('#sequence').scrollIntoView({block:'center'});
-   $('#number').focus({preventScroll:true});
+   $('#sequence').setAttribute('tabindex','-1');$('#sequence').focus({preventScroll:true});
  }
 }
 // Keep the address usable as a standalone link, and scroll positions local to the tab.
@@ -268,7 +285,10 @@ document.addEventListener('click',ev=>{
  ev.preventDefault();
  if(a.matches('.skip')){main.focus();main.scrollIntoView();return}
  history.replaceState({y:scrollY,tile:a.dataset.sheet},'');
- const url=a.getAttribute('href');
+ const raw=a.getAttribute('href'),here=target();
+ if(['library','books','home'].includes(here))remembered['#'+here]=location.hash;
+ // Only a section tab resumes a selection. Explicit links and resets retain their exact targets.
+ const url=a.closest('nav')&&remembered[raw]?remembered[raw]:raw;
  if(location.hash!==url)history.pushState({tile:a.dataset.return},'',url);
  else history.replaceState(null,'');
  render();
@@ -281,6 +301,7 @@ window.addEventListener('keydown',evt=>{
    evt.preventDefault();$(evt.key==='ArrowLeft'?'[rel="prev"]':'[rel="next"]')?.click();
  }
 });
+bindLookup();
 render();
 
 function paperIndex(){

@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     page.on('request',lambda r: errors.append(r.url[:70]) if r.url.startswith('http') else None)
     # A private copy makes module locals visible for geometry and paper tests.
     local=dest/'verify.html'
-    local.write_text(file.read_text().replace('\nrender();\n','\nrender();\nwindow.qa={sheets,render,diagram,sheetBody,paperIndex,library,statistics,selectSpot,locateVerse};\n'))
+    local.write_text(file.read_text().replace('\nrender();\n','\nrender();\nwindow.qa={sheets,render,diagram,sheetBody,paperIndex,library,statistics,selectSpot,locateVerse,chapterText,parseReference};\n'))
     page.goto(local.as_uri());page.wait_for_function('window.qa !== undefined')
     page.evaluate('document.fonts.ready')
     print(page.title(),flush=True)
@@ -94,7 +94,7 @@ with sync_playwright() as pw:
                 if mode=='light' and width==1366 and slug=='books':
                     page.select_option('#book0','PSA');page.select_option('#book1','JON')
                     page.locator('#chart0 .scrub').fill('118')
-                    assert '176' in page.locator('#chart0 .chosen').inner_text()
+                    assert '176' in page.locator('#chart0 .chosen b').inner_text()
                     page.select_option('#scope',index=2)
                     assert page.locator('.ranking button').count()==27
                     assert '7955' in ''.join(page.locator('.result').inner_text().split())
@@ -108,6 +108,83 @@ with sync_playwright() as pw:
                     page.click('#clear')
                     assert page.locator('.tile').count()==27
             print(width,mode,'tested',flush=True)
+    # Book names, content, native selectors and layout near the header breakpoints.
+    page.evaluate("history.replaceState(null,'','#books?a=2TH.3&b=PSA.118');qa.render()")
+    page.evaluate('document.fonts.ready')
+    for w in [320,360,375,390,412,520,560,750,751,768,820,850,851,925,926,970,994,1024,1366,1920]:
+        page.set_viewport_size(dict(width=w,height=870))
+        problems_here=page.evaluate("""()=>{
+          const rect=q=>document.querySelector(q).getBoundingClientRect(), bad=[];
+          const center=rect('nav');
+          if(Math.abs(center.x+center.width/2-innerWidth/2)>1)bad.push('nav');
+          if(document.documentElement.scrollWidth>innerWidth+1)bad.push('overflow');
+          if(innerWidth>750){
+            if(rect('.brand').right>center.left||rect('.utilities').left<center.right)bad.push('mast');
+            for(const metric of ['top','bottom']){
+              if(Math.abs(rect('#chart0 .bars')[metric]-rect('#chart1 .bars')[metric])>1)bad.push('axis');
+            }
+          }
+          for(const node of document.querySelectorAll('.volume,.chapter-grid,.navigator,.preset-list,.difference,.gaps,.parallel,.chosen,.book-picker,.chart-actions')){
+            if(node.scrollWidth>node.clientWidth+1&&node.clientWidth)bad.push(node.className);
+          }
+          if(rect('#chart1 .read-book').right+2>rect('#chart1 summary').left)bad.push('read actions');
+          return bad;
+        }""")
+        if problems_here:problems.append((w,problems_here))
+    page.set_viewport_size(dict(width=1366,height=930))
+    page.click('[data-pair="0"]')
+    page.hover('#chart0 .bars i:nth-child(2)')
+    assert 'Глава 2' in page.inner_text('#chart0 .chart-tip')
+    page.click('#read-pair')
+    page.click('#pair-jump')
+    assert page.locator('.paired [data-column="1"] .emphasis').first.get_attribute('data-v')=='23'
+    assert page.locator('.paired [data-column="0"] .emphasis').count()==17
+    page.click('#close')
+    page.select_option('#chart0 .chosen select','2')
+    page.click('#chart0 .read-book')
+    assert page.locator('#passage p[data-v]').count()==23
+    page.keyboard.press('Escape')
+    page.click('nav a[href="#home"]')
+    page.click('nav a[href="#books"]')
+    page.select_option('#chart0 .chosen select','2')
+    page.go_back()
+    page.wait_for_selector('.front')
+    page.click('nav a[href="#books"]')
+    assert page.input_value('#chart0 .chosen select')=='2'
+    page.click('nav a[href="#library"]')
+    page.click('nav a[href="#books"]')
+    assert page.input_value('#chart0 .chosen select')=='2'
+    page.keyboard.press('/')
+    page.fill('#find','1 Кор 13:4–7')
+    page.locator('.hit').first.click()
+    assert page.locator('.emphasis').count()==4
+    page.click('#back-hits')
+    page.fill('#find','блаженны миротворцы')
+    page.wait_for_function("document.querySelector('.hit')?.textContent.includes('Матфея 5:9')")
+    page.locator('.hit').first.click()
+    assert page.locator('.emphasis[data-v="9"]').is_visible()
+    page.click('#back-hits')
+    page.fill('#find','Ин 3:90')
+    page.wait_for_function("document.querySelector('.find-status').textContent.includes('Проверьте')")
+    assert page.locator('.hit').count()==0
+    page.fill('#find','Ин 3:16')
+    page.press('#find','Enter')
+    assert page.locator('.emphasis[data-v="16"]').is_visible()
+    page.click('#close')
+    assert page.evaluate("""()=>{
+        let verses=0,chapters=0;
+        for(const book of JSON.parse(document.querySelector('#source').textContent).books){
+          const ref=qa.parseReference(book.short+' 1:1');
+          if(ref?.book?.code!==book.code)return book.code;
+          for(const [k,n] of book.chapters.entries()){
+            const lines=qa.chapterText(book,k+1);
+            if(lines.length!==n||lines.some(v=>!v.trim()))return [book.code,k+1];
+            verses+=n;chapters++;
+          }
+        }
+        return verses===31169&&chapters===1189;
+    }""") is True
+    print('Lookup, book names, dual reading and 20 widths tested',flush=True)
     # Independent sequential enumeration checks the inverse lookup, including book boundaries.
     assert page.evaluate("""()=>{
       const books=JSON.parse(document.querySelector('#source').textContent).books;
@@ -143,7 +220,10 @@ with sync_playwright() as pw:
     touch.fill('#number','23214')
     tap('#jump')
     assert touch.text_content('#locator')=='Малахия 4:6'
-    assert touch.locator('#ord-text').is_hidden()
+    assert touch.locator('#ord-text').is_visible()
+    tap('#ord-text')
+    assert touch.locator('.emphasis[data-v="6"]').is_visible()
+    tap('#close')
     tap('nav a[href="#library"]')
     touch.fill('input','Быт 4')
     assert touch.locator('.tile').count()==1 and touch.locator('[data-sheet=names]').count()==1
@@ -166,7 +246,7 @@ with sync_playwright() as pw:
     assert touch.locator('#passage .emphasis').count()==9
     tap('.read-tools a')
     assert touch.locator('#book0').input_value()=='GEN'
-    assert '48' in touch.inner_text('#chart0 .chosen')
+    assert '48' in touch.inner_text('#chart0 .chosen label span')
     tap('.return-link')
     assert touch.locator('.lit strong').inner_text()=='Правая рука'
     tap('.topline [data-return]')
@@ -189,6 +269,28 @@ with sync_playwright() as pw:
     touch.wait_for_selector('.grid.list')
     assert touch.input_value('#book-filter')=='LUK'
     tap('nav a[href="#books"]')
+    tap('[data-pair="0"]')
+    tap('#read-pair')
+    tap('#pair-jump')
+    tap('[data-side="1"]')
+    assert touch.locator('.paired [data-column="1"] .emphasis').first.get_attribute('data-v')=='23'
+    pos=touch.locator('.paired [data-column="1"]').evaluate('el=>el.scrollTop')
+    assert pos>50
+    tap('[data-side="0"]')
+    tap('[data-side="1"]')
+    assert touch.locator('.paired [data-column="1"]').evaluate('el=>el.scrollTop')==pos
+    tap('#close')
+    tap('[data-pair="2"]')
+    tap('#read-pair')
+    tap('#pair-jump')
+    assert touch.locator('.paired [data-column="0"] .emphasis').first.get_attribute('data-v')=='38'
+    assert touch.locator('.paired [data-column="1"] .emphasis').first.get_attribute('data-v')=='1'
+    tap('#close')
+    tap('#lookup')
+    touch.fill('#find','Пс 118:176')
+    tap('.hit')
+    assert touch.locator('.emphasis[data-v="176"]').is_visible()
+    tap('#close')
     tap('[data-pair="1"]')
     assert '174' in touch.inner_text('.gaps') and '88' in touch.inner_text('.gaps')
     tap('#swap')
@@ -200,15 +302,15 @@ with sync_playwright() as pw:
     touch.reload()
     touch.wait_for_selector('#chart0')
     assert touch.get_attribute('html','data-theme')=='dark'
-    assert '119' in touch.inner_text('#chart0 .chosen') and '116' in touch.inner_text('#chart1 .chosen')
+    assert '119' in touch.inner_text('#chart0 .chosen label span') and '116' in touch.inner_text('#chart1 .chosen label span')
     touch.select_option('#assign',index=1)
     touch.fill('.booksearch','Иона')
     tap('.ranking [data-book=JON]')
     assert touch.input_value('#book0')=='PSA' and touch.input_value('#book1')=='JON'
     tap('#chart1 .bars i:nth-child(4)')
-    assert '11 стихов' in touch.inner_text('#chart1 .chosen')
+    assert '11 стихов' in touch.inner_text('#chart1 .chosen b')
     tap('#chart1 .extremes [data-no="3"]')
-    assert '10 стихов' in touch.inner_text('#chart1 .chosen')
+    assert '10 стихов' in touch.inner_text('#chart1 .chosen b')
     tap('#chart1 .extremes a')
     assert touch.locator('[data-sheet=jonah]').count()==1
     tap('[data-sheet=jonah]')

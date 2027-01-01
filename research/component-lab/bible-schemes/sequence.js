@@ -62,9 +62,7 @@ function sequence(){
    field.querySelectorAll('[data-ordinal]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.ordinal===pos)));
    $('.location').textContent=place+' · До него — '+fmt(pos-1)+', после — '+fmt(total-pos)+'.';
    $('#ord-chart').href=anchor('books',{a:book.code+'.'+ch,b:book.code==='PSA'&&ch===118?'PSA.116':'PSA.118'});
-   const available=readings[book.code+'.'+ch+'.'+v];
-   $('#ord-text').hidden=!available;
-   $('#ord-text').onclick=()=>readPassage([id+1,ch,available[0]],true);
+   $('#ord-text').onclick=()=>readPassage([id+1,ch,book.short+' '+ch+':'+v],true);
    if(save)history.replaceState(null,'',anchor('home',{n:pos}));
  }
  slider.oninput=()=>update(+slider.value);
