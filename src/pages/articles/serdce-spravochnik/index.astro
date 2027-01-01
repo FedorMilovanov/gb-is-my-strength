@@ -1,4 +1,6 @@
 ---
+import '../../../../css/series-heart.css';
+import covers from '@/components/article-pilots/_shared/heart/heartArticleCovers.json';
 import SerdceSpravochnikPageHead from '@/components/article-pilots/serdce-spravochnik/SerdceSpravochnikPageHead.astro';
 import SerdceSpravochnikBody from '@/components/article-pilots/serdce-spravochnik/SerdceSpravochnikBody.astro';
 import HeartSeriesSocialMeta from '@/components/article-pilots/_shared/heart/HeartSeriesSocialMeta.astro';
@@ -9,9 +11,9 @@ const p = HARD_TEXTS_SERIES.pages['spravochnik'];
 <html lang="ru">
   <head>
     <SerdceSpravochnikPageHead />
-    <HeartSeriesSocialMeta />
+    <HeartSeriesSocialMeta cover={covers.spravochnik} />
   </head>
-  <body class="gbs-world" data-gbs2-series="hard-texts" data-gbs2-done-min={p.readingProgressDoneMin} data-gbs2-part-min={p.readingProgressPartMin} data-gbs2-total-min={p.readingProgressTotalMin}>
+  <body class="gbs-world" data-series-theme={HARD_TEXTS_SERIES.theme} data-gbs2-series="hard-texts" data-gbs2-done-min={p.readingProgressDoneMin} data-gbs2-part-min={p.readingProgressPartMin} data-gbs2-total-min={p.readingProgressTotalMin}>
     <SerdceSpravochnikBody />
   </body>
 </html>

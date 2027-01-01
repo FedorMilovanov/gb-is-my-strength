@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/serdce-hrista-k-nemoshchnym/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('hrista');
 ---
 
 <meta charset="utf-8">
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -121,7 +123,7 @@ window.SITE_CONFIG = {
     theme: 'theology',
     published: '2026-07-11',
     modified: '2026-07-12',
-    readingTime: 44
+    readingTime: 26
   },
   features: {
     toc: true,
@@ -130,26 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'obraz-otca', label: '«Видевший Меня видел Отца»' },
-      { id: 'sovershennyj-chelovek', label: 'Единственный истинно человеческий Человек' },
-      { id: 'pot-krik-borenie', label: 'Пот, крик и борение: как Он это проходил' },
-      { id: 'dva-estestva-odno-lico', label: 'Два естества, одно Лицо: как это возможно' },
-      { id: 'umer-za-vragov', label: 'Умер за врагов, а не за уставших друзей' },
-      { id: 'plot-nepobedimyj-vrag', label: 'Плоть: враг, которого нам не одолеть в одиночку' },
-      { id: 'serdce-hrista', label: 'Единственное место, где Христос описал Своё сердце' },
-      { id: 'nadlomlennaya-trost', label: 'Надломленная трость и курящийся лён' },
-      { id: 'slabaya-vera', label: 'Слабая вера — всё же вера' },
-      { id: 'slabost-vs-uverennost', label: 'Слабая благодать и ложная уверенность' },
-      { id: 'plod-ne-spektakl', label: 'Плод, а не спектакль' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'kak-otlichit', label: 'Как отличить в себе' },
-      { id: 'vyhod', label: 'Выход: не крепость хватки, а крепость Спасателя' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

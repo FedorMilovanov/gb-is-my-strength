@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/kak-menyaetsya-serdce/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('menyaetsya');
 ---
 
 <meta charset="utf-8">
@@ -12,7 +14,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Как меняется сердце: умерщвление греха и новая любовь | Господь Бог — Сила Моя</title>
-<meta name="description" content="Сердце меняется не усилием воли и не пассивным ожиданием. Что Писание и реформатская традиция говорят об умерщвлении греха, союзе со Христом и силе новой любви — и почему грех побеждается благодатью, а не законом.">
+<meta name="description" content="Как Дух умерщвляет грех в нас и чему мы учимся радоваться вместо чужой неудачи? От Рим. 8 и Кол. 3 до просьбы Павла за Онисима.">
 <meta name="keywords" content="перемена сердца, умерщвление греха, освящение, Оуэн, Чалмерс, новая любовь">
 <meta name="author" content="Фёдор Милованов">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -20,7 +22,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <meta name="theme-color" content="#171411" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Как меняется сердце: умерщвление греха и новая любовь">
-<meta property="og:description" content="Сердце меняется не усилием воли и не пассивным ожиданием. Что Писание и реформатская традиция говорят об умерщвлении греха, союзе со Христом и силе новой любви — и почему грех побеждается благодатью, а не законом.">
+<meta property="og:description" content="Как Дух умерщвляет грех в нас и чему мы учимся радоваться вместо чужой неудачи? От Рим. 8 и Кол. 3 до просьбы Павла за Онисима.">
 <meta property="og:url" content="https://gospod-bog.ru/articles/kak-menyaetsya-serdce/">
 <meta property="og:site_name" content="Господь Бог — Сила Моя">
 <meta property="og:locale" content="ru_RU">
@@ -36,7 +38,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <meta name="twitter:site" content="@FedorMilovanov">
 <meta name="twitter:creator" content="@FedorMilovanov">
 <meta name="twitter:title" content="Как меняется сердце: умерщвление греха и новая любовь">
-<meta name="twitter:description" content="Сердце меняется не усилием воли и не пассивным ожиданием. Что Писание и реформатская традиция говорят об умерщвлении греха, союзе со Христом и силе новой любви — и почему грех побеждается благодатью, а не законом.">
+<meta name="twitter:description" content="Как Дух умерщвляет грех в нас и чему мы учимся радоваться вместо чужой неудачи? От Рим. 8 и Кол. 3 до просьбы Павла за Онисима.">
 
 <link rel="canonical" href="https://gospod-bog.ru/articles/kak-menyaetsya-serdce/">
 <link href="https://gospod-bog.ru/feed.xml" rel="alternate" title="Господь Бог — Сила Моя — RSS" type="application/rss+xml">
@@ -69,7 +71,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
       "@type": "Article",
       "@id": "https://gospod-bog.ru/articles/kak-menyaetsya-serdce/#article",
       "headline": "Как меняется сердце: умерщвление греха и новая любовь",
-      "description": "Сердце меняется не усилием воли и не пассивным ожиданием. Что Писание и реформатская традиция говорят об умерщвлении греха, союзе со Христом и силе новой любви — и почему грех побеждается благодатью, а не законом.",
+      "description": "Как Дух умерщвляет грех в нас и чему мы учимся радоваться вместо чужой неудачи? От Рим. 8 и Кол. 3 до просьбы Павла за Онисима.",
       "url": "https://gospod-bog.ru/articles/kak-menyaetsya-serdce/",
       "datePublished": "2026-07-11T00:00:00+03:00",
       "dateModified": "2026-07-11T00:00:00+03:00",
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -121,7 +123,7 @@ window.SITE_CONFIG = {
     theme: 'theology',
     published: '2026-07-11',
     modified: '2026-07-11',
-    readingTime: 27
+    readingTime: 24
   },
   features: {
     toc: true,
@@ -130,21 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'dva-nevernyh-otveta', label: 'Два неверных ответа' },
-      { id: 'ostayushchiysya-i-carstvuyushchiy', label: 'Остающийся грех и царствующий грех' },
-      { id: 'ne-zakon-a-blagodat', label: 'Не закон, а благодать' },
-      { id: 'umershchvlenie', label: 'Умерщвление: активно, но духом' },
-      { id: 'novaya-lyubov', label: 'Новая любовь, которая вытесняет старую' },
-      { id: 'gde-idyot-boj', label: 'Где на самом деле идёт бой' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'dlya-sebya', label: 'Как это проверить на себе' },
-      { id: 'vyhod', label: 'Выход: престол уже занят' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

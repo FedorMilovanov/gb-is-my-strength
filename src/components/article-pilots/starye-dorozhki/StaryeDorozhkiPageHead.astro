@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/starye-dorozhki-serdca/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('dorozhki');
 ---
 
 <meta charset="utf-8">
@@ -12,7 +14,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Старые дорожки сердца: привычка, «вторая натура», детство и стыд | Господь Бог — Сила Моя</title>
-<meta name="description" content="Почему грех бывает быстрее мысли — «я просто такой»? Что Писание говорит о привычке, ранах детства и стыде — без фатализма («так было всегда») и без наивности («просто перестань»).">
+<meta name="description" content="Как привычка становится второй натурой? Иуда дважды может вернуться к отцу без любимого брата. Что изменилось в нём за эти годы?">
 <meta name="keywords" content="привычка, вторая натура, детство, стыд, страх человека, Августин, формирование сердца">
 <meta name="author" content="Фёдор Милованов">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -20,7 +22,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <meta name="theme-color" content="#171411" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Старые дорожки сердца: привычка, «вторая натура», детство и стыд">
-<meta property="og:description" content="Почему грех бывает быстрее мысли — «я просто такой»? Что Писание говорит о привычке, ранах детства и стыде — без фатализма («так было всегда») и без наивности («просто перестань»).">
+<meta property="og:description" content="Как привычка становится второй натурой? Иуда дважды может вернуться к отцу без любимого брата. Что изменилось в нём за эти годы?">
 <meta property="og:url" content="https://gospod-bog.ru/articles/starye-dorozhki-serdca/">
 <meta property="og:site_name" content="Господь Бог — Сила Моя">
 <meta property="og:locale" content="ru_RU">
@@ -36,7 +38,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <meta name="twitter:site" content="@FedorMilovanov">
 <meta name="twitter:creator" content="@FedorMilovanov">
 <meta name="twitter:title" content="Старые дорожки сердца: привычка, «вторая натура», детство и стыд">
-<meta name="twitter:description" content="Почему грех бывает быстрее мысли — «я просто такой»? Что Писание говорит о привычке, ранах детства и стыде — без фатализма («так было всегда») и без наивности («просто перестань»).">
+<meta name="twitter:description" content="Как привычка становится второй натурой? Иуда дважды может вернуться к отцу без любимого брата. Что изменилось в нём за эти годы?">
 
 <link rel="canonical" href="https://gospod-bog.ru/articles/starye-dorozhki-serdca/">
 <link href="https://gospod-bog.ru/feed.xml" rel="alternate" title="Господь Бог — Сила Моя — RSS" type="application/rss+xml">
@@ -69,7 +71,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
       "@type": "Article",
       "@id": "https://gospod-bog.ru/articles/starye-dorozhki-serdca/#article",
       "headline": "Старые дорожки сердца: привычка, «вторая натура», детство и стыд",
-      "description": "Почему грех бывает быстрее мысли — «я просто такой»? Что Писание говорит о привычке, ранах детства и стыде — без фатализма («так было всегда») и без наивности («просто перестань»).",
+      "description": "Как привычка становится второй натурой? Иуда дважды может вернуться к отцу без любимого брата. Что изменилось в нём за эти годы?",
       "url": "https://gospod-bog.ru/articles/starye-dorozhki-serdca/",
       "datePublished": "2026-07-12T00:00:00+03:00",
       "dateModified": "2026-07-12T00:00:00+03:00",
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -121,7 +123,7 @@ window.SITE_CONFIG = {
     theme: 'theology',
     published: '2026-07-12',
     modified: '2026-07-12',
-    readingTime: 28
+    readingTime: 23
   },
   features: {
     toc: true,
@@ -130,23 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'ya-prosto-takoj', label: '«Я просто такой»: опасная фраза' },
-      { id: 'skorost-ne-napravlenie', label: 'Привычка объясняет скорость, но не направление' },
-      { id: 'vtoraya-natura', label: '«Вторая натура»: когда привычка застывает' },
-      { id: 'pamyat-i-telo', label: 'Где живёт старая дорожка: память и тело' },
-      { id: 'detstvo', label: 'Детская карта мира: серьёзно, но не окончательно' },
-      { id: 'styd', label: 'Стыд: старая рана, надевшая маску личности' },
-      { id: 'strah-cheloveka', label: 'Страх человека: колея, которая ловит' },
-      { id: 'bystrota-ne-prigovor', label: 'Быстрота — мера привычки, а не приговор' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'kak-otlichit', label: 'Как отличить в себе' },
-      { id: 'vyhod', label: 'Выход: не перепрошивка, а новое сердце' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

@@ -43,9 +43,6 @@ export interface HeartSeriesItem {
   /** Rail/sheet thumbnail image (…-600w.webp basename) or null → the roman
    *  placeholder tile (labels ignore this — they render a ribbon). */
   thumbImg: string | null;
-  /** Dedicated neighbour-card cover. Kept separate from rail/sheet imagery so
-   *  those surfaces can intentionally omit thumbnails without blanking cards. */
-  cardCoverImage?: string | null;
   /** Leather ribbon bookmark for label entries. */
   ribbon?: { word: string; ornament: 'lily' | 'book'; variant?: 'default' | 'reference' };
   /** Short mark shown in the rail .gbs2-pn prefix for labels («Пролог», «Справ.»). */
@@ -69,7 +66,7 @@ export const HEART_SERIES_ITEMS: HeartSeriesItem[] = [
     id: 'prolog',
     slug: 'chto-bibliya-nazyvaet-serdcem',
     kind: 'label',
-    minutes: 39,
+    minutes: 18,
     railTitle: 'Библейская кардиология',
     railSub: 'Что Библия называет сердцем',
     sheetTitle: 'Пролог · Библейская кардиология',
@@ -83,13 +80,12 @@ export const HEART_SERIES_ITEMS: HeartSeriesItem[] = [
     id: 'krajne',
     slug: 'krajne-li-isporcheno-serdce',
     kind: 'roman',
-    minutes: 41,
+    minutes: 43,
     railTitle: 'Испорчено ли сердце?',
     railSub: 'Иеремия 17',
     sheetTitle: 'Испорчено ли сердце верующего?',
     sheetSub: 'Иеремия 17',
     thumbImg: null,
-    cardCoverImage: 'og-krajne-isporcheno-600w.webp',
     cardTitle: 'Крайне ли испорчено сердце верующего?',
     cardDesc: 'Иеремия 17: исторический фон, два образа доверия и диагноз сердца, который нельзя выносить за скобки Евангелия.',
   },
@@ -97,13 +93,12 @@ export const HEART_SERIES_ITEMS: HeartSeriesItem[] = [
     id: 'rimlyanam',
     slug: 'rimlyanam-7-veruyushchiy-ili-neveruyushchiy',
     kind: 'roman',
-    minutes: 45,
+    minutes: 16,
     railTitle: 'Римлянам 7',
     railSub: 'Верующий или нет?',
     sheetTitle: 'Римлянам 7',
     sheetSub: 'Верующий или неверующий?',
     thumbImg: null,
-    cardCoverImage: 'og-rimlyanam-7-600w.webp',
     cardTitle: 'Римлянам 7: верующий, неверующий или человек под законом?',
     cardDesc: 'Три главные позиции, Ллойд-Джонс, TMSJ и пастырский вывод о войне внутри христианина.',
   },
@@ -111,7 +106,7 @@ export const HEART_SERIES_ITEMS: HeartSeriesItem[] = [
     id: 'novoe',
     slug: 'novoe-serdce',
     kind: 'roman',
-    minutes: 38,
+    minutes: 21,
     railTitle: 'Новое сердце',
     railSub: 'Иез. 36',
     sheetTitle: 'Новое сердце',
@@ -124,7 +119,7 @@ export const HEART_SERIES_ITEMS: HeartSeriesItem[] = [
     id: 'serdce-duh',
     slug: 'serdce-i-duh',
     kind: 'roman',
-    minutes: 42,
+    minutes: 24,
     railTitle: 'Закон духа жизни',
     railSub: 'Римлянам 8',
     sheetTitle: 'Закон духа жизни',
@@ -137,7 +132,7 @@ export const HEART_SERIES_ITEMS: HeartSeriesItem[] = [
     id: 'spravochnik',
     slug: 'serdce-spravochnik',
     kind: 'label',
-    minutes: 23,
+    minutes: 13,
     railTitle: 'Справочник',
     railSub: 'Индекс, словарь, цитаты',
     sheetTitle: 'Справочник',

@@ -1,6 +1,10 @@
 ---
-const image = 'https://gospod-bog.ru/images/og-series-heart.webp';
-const alt = 'Тайны человеческого сердца — богословская серия';
+interface Props {
+  cover: { image: string; alt: string };
+}
+const { cover } = Astro.props;
+const image = `https://gospod-bog.ru${cover.image}`;
+const alt = cover.alt;
 ---
 <meta property="og:image" content={image}>
 <meta property="og:image:width" content="1200">

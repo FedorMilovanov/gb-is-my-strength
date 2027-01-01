@@ -1,4 +1,7 @@
 ---
+import '../../../../css/series-heart.css';
+import HeartSeriesSocialMeta from '@/components/article-pilots/_shared/heart/HeartSeriesSocialMeta.astro';
+import covers from '@/components/article-pilots/_shared/heart/heartArticleCovers.json';
 import Rimlyanam7PageHead from '@/components/article-pilots/rimlyanam7/Rimlyanam7PageHead.astro';
 import Rimlyanam7Body from '@/components/article-pilots/rimlyanam7/Rimlyanam7Body.astro';
 import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
@@ -8,8 +11,9 @@ const p = HARD_TEXTS_SERIES.pages['rimlyanam'];
 <html lang="ru">
   <head>
     <Rimlyanam7PageHead />
+    <HeartSeriesSocialMeta cover={covers.rimlyanam} />
   </head>
-  <body class="gbs-world" data-gbs2-series="hard-texts" data-gbs2-done-min={p.readingProgressDoneMin} data-gbs2-part-min={p.readingProgressPartMin} data-gbs2-total-min={p.readingProgressTotalMin}>
+  <body class="gbs-world" data-series-theme={HARD_TEXTS_SERIES.theme} data-gbs2-series="hard-texts" data-gbs2-done-min={p.readingProgressDoneMin} data-gbs2-part-min={p.readingProgressPartMin} data-gbs2-total-min={p.readingProgressTotalMin}>
     <Rimlyanam7Body />
   </body>
 </html>

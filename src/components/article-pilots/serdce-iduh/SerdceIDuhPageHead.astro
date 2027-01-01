@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/serdce-i-duh/ (hard-texts series, part III). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('serdce-duh');
 ---
 
 <meta charset="utf-8">
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1781282355,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -121,7 +123,7 @@ window.SITE_CONFIG = {
     theme: 'theology',
     published: '2026-07-11',
     modified: '2026-07-12',
-    readingTime: 42
+    readingTime: 24
   },
   features: {
     toc: true,
@@ -130,24 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'net-osuzhdeniya', label: 'Нет осуждения' },
-      { id: 'pomyshleniya', label: 'Новый строй мыслей' },
-      { id: 'duh-zhivet', label: 'Дух живёт в вас' },
-      { id: 'duh-usynovleniya', label: 'Дух усыновления' },
-      { id: 'stenanie-tvari', label: 'Стенание твари' },
-      { id: 'sila-i-nemoshch', label: 'Дух ходатайствует в немощи' },
-      { id: 'zolotaya-cep', label: 'Золотая цепь спасения' },
-      { id: 'esli-bog-za-nas', label: 'Если Бог за нас' },
-      { id: 'dvoynoe-hodatajstvo', label: 'Двойное ходатайство' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'kak-uznat', label: 'Как узнать' },
-      { id: 'vyhod', label: 'Выход' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

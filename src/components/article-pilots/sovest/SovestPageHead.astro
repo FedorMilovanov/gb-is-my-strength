@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/sovest-vnutrenniy-sud/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('sovest');
 ---
 
 <meta charset="utf-8">
@@ -12,7 +14,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Совесть: судья, с которым сердце торгуется | Господь Бог — Сила Моя</title>
-<meta name="description" content="Совесть — не бог внутри и не сбойный инструмент, а свидетель под Богом. Как сердце ведёт с ней переговоры, чем ложный мир отличается от евангельского, и почему очищает совесть не молчание, а кровь Христа.">
+<meta name="description" content="Может ли совесть ошибиться? Павел за столом в Коринфе, две благодарственные молитвы в Риме и трудный разговор по дороге с похорон.">
 <meta name="keywords" content="совесть, самообман, ложный мир, покаяние, Эймс, Дайк, клеймёная совесть">
 <meta name="author" content="Фёдор Милованов">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -20,7 +22,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <meta name="theme-color" content="#171411" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Совесть: судья, с которым сердце торгуется">
-<meta property="og:description" content="Совесть — не бог внутри и не сбойный инструмент, а свидетель под Богом. Как сердце ведёт с ней переговоры, чем ложный мир отличается от евангельского, и почему очищает совесть не молчание, а кровь Христа.">
+<meta property="og:description" content="Может ли совесть ошибиться? Павел за столом в Коринфе, две благодарственные молитвы в Риме и трудный разговор по дороге с похорон.">
 <meta property="og:url" content="https://gospod-bog.ru/articles/sovest-vnutrenniy-sud/">
 <meta property="og:site_name" content="Господь Бог — Сила Моя">
 <meta property="og:locale" content="ru_RU">
@@ -36,7 +38,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <meta name="twitter:site" content="@FedorMilovanov">
 <meta name="twitter:creator" content="@FedorMilovanov">
 <meta name="twitter:title" content="Совесть: судья, с которым сердце торгуется">
-<meta name="twitter:description" content="Совесть — не бог внутри и не сбойный инструмент, а свидетель под Богом. Как сердце ведёт с ней переговоры, чем ложный мир отличается от евангельского, и почему очищает совесть не молчание, а кровь Христа.">
+<meta name="twitter:description" content="Может ли совесть ошибиться? Павел за столом в Коринфе, две благодарственные молитвы в Риме и трудный разговор по дороге с похорон.">
 
 <link rel="canonical" href="https://gospod-bog.ru/articles/sovest-vnutrenniy-sud/">
 <link href="https://gospod-bog.ru/feed.xml" rel="alternate" title="Господь Бог — Сила Моя — RSS" type="application/rss+xml">
@@ -69,7 +71,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
       "@type": "Article",
       "@id": "https://gospod-bog.ru/articles/sovest-vnutrenniy-sud/#article",
       "headline": "Совесть: судья, с которым сердце торгуется",
-      "description": "Совесть — не бог внутри и не сбойный инструмент, а свидетель под Богом. Как сердце ведёт с ней переговоры, чем ложный мир отличается от евангельского, и почему очищает совесть не молчание, а кровь Христа.",
+      "description": "Может ли совесть ошибиться? Павел за столом в Коринфе, две благодарственные молитвы в Риме и трудный разговор по дороге с похорон.",
       "url": "https://gospod-bog.ru/articles/sovest-vnutrenniy-sud/",
       "datePublished": "2026-07-12T00:00:00+03:00",
       "dateModified": "2026-07-12T00:00:00+03:00",
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -121,7 +123,7 @@ window.SITE_CONFIG = {
     theme: 'theology',
     published: '2026-07-12',
     modified: '2026-07-12',
-    readingTime: 30
+    readingTime: 21
   },
   features: {
     toc: true,
@@ -130,22 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'chto-takoe-sovest', label: 'Судья, а не бог: что такое совесть' },
-      { id: 'vnutrennyaya-advokatura', label: 'Внутренняя адвокатура: как сердце договаривается с судьёй' },
-      { id: 'tipologiya-sovesti', label: 'Три голоса, которые легко перепутать' },
-      { id: 'lozhnyj-mir', label: 'Ложный мир против евангельского мира' },
-      { id: 'ozhestochenie-vs-borba', label: 'Ожесточение — не то же самое, что тяжёлая, долгая борьба' },
-      { id: 'klejmo-i-krov', label: 'Клеймо и кровь: 1 Тим. 4:2 и Евр. 9:14; 10:22' },
-      { id: 'serdce-bolshe-serdca', label: '«Бог больше сердца нашего»: утешение или предупреждение?' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'kak-otlichit', label: 'Как отличить в себе' },
-      { id: 'vyhod', label: 'Выход: не заглушить совесть, а привести её ко Христу' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

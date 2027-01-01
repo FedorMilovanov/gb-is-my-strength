@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/kak-hranit-serdce/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('hranit');
 ---
 
 <meta charset="utf-8">
@@ -12,7 +14,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Как хранить сердце: Притчи 4:23 и средства благодати | Господь Бог — Сила Моя</title>
-<meta name="description" content="«Больше всего хранимого храни сердце» — не разовая победа, а ежедневная стража у источника. Что значит хранить сердце по сезонам жизни и почему средства благодати — дороги к Богу, а не магические кнопки.">
+<meta name="description" content="Пётр был готов умереть со Христом. Почему он не смог бодрствовать с Ним один час? О хранении сердца в Притчах, рассеянности в молитве и испытании себя перед Вечерей.">
 <meta name="keywords" content="хранение сердца, средства благодати, бодрствование, Флавел, Притчи 4:23, стража">
 <meta name="author" content="Фёдор Милованов">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -20,7 +22,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <meta name="theme-color" content="#171411" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Как хранить сердце: Притчи 4:23 и средства благодати">
-<meta property="og:description" content="«Больше всего хранимого храни сердце» — не разовая победа, а ежедневная стража у источника. Что значит хранить сердце по сезонам жизни и почему средства благодати — дороги к Богу, а не магические кнопки.">
+<meta property="og:description" content="Пётр был готов умереть со Христом. Почему он не смог бодрствовать с Ним один час? О хранении сердца в Притчах, рассеянности в молитве и испытании себя перед Вечерей.">
 <meta property="og:url" content="https://gospod-bog.ru/articles/kak-hranit-serdce/">
 <meta property="og:site_name" content="Господь Бог — Сила Моя">
 <meta property="og:locale" content="ru_RU">
@@ -36,7 +38,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <meta name="twitter:site" content="@FedorMilovanov">
 <meta name="twitter:creator" content="@FedorMilovanov">
 <meta name="twitter:title" content="Как хранить сердце: Притчи 4:23 и средства благодати">
-<meta name="twitter:description" content="«Больше всего хранимого храни сердце» — не разовая победа, а ежедневная стража у источника. Что значит хранить сердце по сезонам жизни и почему средства благодати — дороги к Богу, а не магические кнопки.">
+<meta name="twitter:description" content="Пётр был готов умереть со Христом. Почему он не смог бодрствовать с Ним один час? О хранении сердца в Притчах, рассеянности в молитве и испытании себя перед Вечерей.">
 
 <link rel="canonical" href="https://gospod-bog.ru/articles/kak-hranit-serdce/">
 <link href="https://gospod-bog.ru/feed.xml" rel="alternate" title="Господь Бог — Сила Моя — RSS" type="application/rss+xml">
@@ -69,7 +71,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
       "@type": "Article",
       "@id": "https://gospod-bog.ru/articles/kak-hranit-serdce/#article",
       "headline": "Как хранить сердце: Притчи 4:23 и средства благодати",
-      "description": "«Больше всего хранимого храни сердце» — не разовая победа, а ежедневная стража у источника. Что значит хранить сердце по сезонам жизни и почему средства благодати — дороги к Богу, а не магические кнопки.",
+      "description": "Пётр был готов умереть со Христом. Почему он не смог бодрствовать с Ним один час? О хранении сердца в Притчах, рассеянности в молитве и испытании себя перед Вечерей.",
       "url": "https://gospod-bog.ru/articles/kak-hranit-serdce/",
       "datePublished": "2026-07-12T00:00:00+03:00",
       "dateModified": "2026-07-12T00:00:00+03:00",
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -121,7 +123,7 @@ window.SITE_CONFIG = {
     theme: 'theology',
     published: '2026-07-12',
     modified: '2026-07-12',
-    readingTime: 26
+    readingTime: 18
   },
   features: {
     toc: true,
@@ -130,22 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'istochnik', label: 'Стража у источника: Притчи 4:23' },
-      { id: 'ne-razovaya-pobeda', label: 'Хранение — не разовая победа, а постоянная стража' },
-      { id: 'sezony', label: 'Сезоны хранения' },
-      { id: 'sredstva-blagodati', label: 'Средства благодати — дороги, а не кнопки' },
-      { id: 'slovo-v-serdce', label: 'Слово, сокрытое в сердце' },
-      { id: 'pamyat-strazh', label: 'Память как страж' },
-      { id: 'bditelnost', label: 'Бдительность: бодрствуйте и молитесь' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'kak-otlichit', label: 'Как это выглядит в жизни' },
-      { id: 'vyhod', label: 'Выход: Бог обещает не управление Собой, а Себя' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

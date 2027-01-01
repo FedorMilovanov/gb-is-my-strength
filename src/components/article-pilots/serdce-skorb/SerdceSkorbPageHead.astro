@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/serdce-pod-skorbyu/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('skorb');
 ---
 
 <meta charset="utf-8">
@@ -12,7 +14,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Сердце под скорбью: страдание, провидение и плач | Господь Бог — Сила Моя</title>
-<meta name="description" content="Страдание не создаёт сердце заново — оно выносит на поверхность то, на что сердце уже опиралось. Что Писание говорит о боли, провидении и плаче — без фатализма и без дешёвых ответов.">
+<meta name="description" content="Что меняется в сердце под скорбью? Иов просит взвесить его страдание, Павел ждёт Тита, а в Псалтири есть молитва, которая заканчивается одиночеством.">
 <meta name="keywords" content="страдание, скорбь, провидение, плач, Иов, испытание, утешение, Бостон">
 <meta name="author" content="Фёдор Милованов">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -20,7 +22,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <meta name="theme-color" content="#171411" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Сердце под скорбью: страдание, провидение и плач">
-<meta property="og:description" content="Страдание не создаёт сердце заново — оно выносит на поверхность то, на что сердце уже опиралось. Что Писание говорит о боли, провидении и плаче — без фатализма и без дешёвых ответов.">
+<meta property="og:description" content="Что меняется в сердце под скорбью? Иов просит взвесить его страдание, Павел ждёт Тита, а в Псалтири есть молитва, которая заканчивается одиночеством.">
 <meta property="og:url" content="https://gospod-bog.ru/articles/serdce-pod-skorbyu/">
 <meta property="og:site_name" content="Господь Бог — Сила Моя">
 <meta property="og:locale" content="ru_RU">
@@ -36,7 +38,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <meta name="twitter:site" content="@FedorMilovanov">
 <meta name="twitter:creator" content="@FedorMilovanov">
 <meta name="twitter:title" content="Сердце под скорбью: страдание, провидение и плач">
-<meta name="twitter:description" content="Страдание не создаёт сердце заново — оно выносит на поверхность то, на что сердце уже опиралось. Что Писание говорит о боли, провидении и плаче — без фатализма и без дешёвых ответов.">
+<meta name="twitter:description" content="Что меняется в сердце под скорбью? Иов просит взвесить его страдание, Павел ждёт Тита, а в Псалтири есть молитва, которая заканчивается одиночеством.">
 
 <link rel="canonical" href="https://gospod-bog.ru/articles/serdce-pod-skorbyu/">
 <link href="https://gospod-bog.ru/feed.xml" rel="alternate" title="Господь Бог — Сила Моя — RSS" type="application/rss+xml">
@@ -69,7 +71,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
       "@type": "Article",
       "@id": "https://gospod-bog.ru/articles/serdce-pod-skorbyu/#article",
       "headline": "Сердце под скорбью: страдание, провидение и плач",
-      "description": "Страдание не создаёт сердце заново — оно выносит на поверхность то, на что сердце уже опиралось. Что Писание говорит о боли, провидении и плаче — без фатализма и без дешёвых ответов.",
+      "description": "Что меняется в сердце под скорбью? Иов просит взвесить его страдание, Павел ждёт Тита, а в Псалтири есть молитва, которая заканчивается одиночеством.",
       "url": "https://gospod-bog.ru/articles/serdce-pod-skorbyu/",
       "datePublished": "2026-07-12T00:00:00+03:00",
       "dateModified": "2026-07-12T00:00:00+03:00",
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -121,7 +123,7 @@ window.SITE_CONFIG = {
     theme: 'theology',
     published: '2026-07-12',
     modified: '2026-07-12',
-    readingTime: 28
+    readingTime: 21
   },
   features: {
     toc: true,
@@ -130,21 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'stradanie-vskryvaet', label: 'Страдание вскрывает, а не создаёт' },
-      { id: 'ne-vsyakaya-bol-nakazanie', label: 'Не всякая боль — наказание' },
-      { id: 'ispytanie-ne-iskushenie', label: 'Испытание — не искушение' },
-      { id: 'plach-forma-very', label: 'Плач — форма веры, а не её отсутствие' },
-      { id: 'providenie-ne-molotok', label: 'Провидение: утешение, но не молоток' },
-      { id: 'uteshenie-bez-deshevyh-otvetov', label: 'Утешение без дешёвых ответов' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'kak-otlichit', label: 'Как отличить в себе' },
-      { id: 'vyhod', label: 'Выход: изгиб в уделе — в руке Отца' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

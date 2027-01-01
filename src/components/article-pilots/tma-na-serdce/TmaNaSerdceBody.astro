@@ -1,16 +1,21 @@
 ---
+import covers from '../_shared/heart/heartArticleCovers.json';
 import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
+const cover = covers.tma;
 ---
 
 <SeriesReaderChrome pageId="tma" config={HARD_TEXTS_SERIES}>
 <main class="article-main" id="main-content" tabindex="-1">
 <article data-pagefind-body>
+<span data-pagefind-meta="image" hidden>{cover.image}</span>
 <span data-pagefind-meta="author" hidden>Автор-редактор: Фёдор Милованов</span>
-<span data-pagefind-meta="readTime" hidden>34</span>
+<span data-pagefind-meta="readTime" hidden>18</span>
 <span data-pagefind-meta="category" hidden>Богословие</span>
 <span data-pagefind-meta="scripture" hidden>Пс 41:6</span>
-<figure class="gbs2-hero gbs2-noimg" data-n="5" id="gbs2Hero"><figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Глава II · Сердце на войне</figcaption></figure><header class="article-header article-header--no-border gbs2-head"><span aria-hidden="true" class="gbs2-kinetic gbs2-kinetic--compact">5</span>
+<figure class="gbs2-hero" data-n="5" id="gbs2Hero">
+<img src={cover.image} srcset={`${cover.thumb} 600w, ${cover.image} 1200w`} sizes="(max-width: 600px) 100vw, 900px" width="1200" height="630" alt={cover.alt} loading="eager" decoding="async" fetchpriority="high" />
+<figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Тайны человеческого сердца» · Глава II · Сердце на войне</figcaption></figure><header class="article-header article-header--no-border gbs2-head"><span aria-hidden="true" class="gbs2-kinetic gbs2-kinetic--compact">5</span>
 <h1>Тьма на сердце: всегда ли уныние — это грех?</h1>
 <section class="summary-card" aria-labelledby="summary-title-auto" data-speakable>
 <h2 id="summary-title-auto" class="summary-card__head">Коротко</h2>
@@ -23,7 +28,7 @@ import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/ha
 </ol>
 </section>
 <p class="article-byline"><span class="article-byline__strong">Автор-редактор: Фёдор Милованов</span></p>
-<div class="article-meta"><span>11 июля 2026</span><span>Обн. 30 июля 2026</span><span>⏱ 34 мин</span><span>Богословие</span><span>Пс 41:6</span></div>
+<div class="article-meta"><span>11 июля 2026</span><span>Обн. 30 июля 2026</span><span>⏱ 18 мин</span><span>Богословие</span><span>Пс 41:6</span></div>
 </header>
 
 <p>Эта статья продолжает разговор из <a href="../religioznoe-serdce/">«Религиозное сердце»</a>. Там речь шла о сердце, которому <em>слишком</em> спокойно, — о ложном мире набожности. Здесь — об обратном: о сердце, которому темно, и о вопросе, который мучает многих искренних верующих: <em>если мне так тяжело, может быть, я вообще не спасён?</em> Это необходимый противовес. Тему самообмана легко довести до того, что живой человек во тьме услышит: «значит, ты мёртв». Писание говорит иначе.</p>
@@ -124,32 +129,17 @@ import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/ha
 
 <p>Из предупреждения Гарнэлла следует ещё один важный вывод: отчаяние — не смирение. Оно кажется смиренным («я слишком плох»), но на деле бесчестит милость Божью, объявляя её слишком малой. Смирение говорит: «я недостоин — и потому уповаю на Христа»; отчаяние говорит: «я недостоин — и потому Христос не для меня». Первое — правда; второе — ложь, надевшая одежду правды.</p>
 
-<h2 id="tverdo-ne-dubinkoy">Твёрдо, но не дубинкой</h2>
+<h2 id="tverdo-ne-dubinkoy">Кто будет петь восемьдесят седьмой псалом</h2>
 
-<p>Эту тему, как и тему лицемерия, легко обратить не в ту сторону — и здесь тоже стоит прямо назвать три ошибки.</p>
-
-<p><strong>Первая — сделать утешение доказательством жизни.</strong> Тогда всякое спокойствие принимается за Божий мир, а всякую тьму объявляют болезнью веры. Но живой верующий может остаться без ощутимого утешения, а мёртвая уверенность — сиять, как ни в чём не бывало. Состояние сердца не измеряется одной лишь душевной ясностью.</p>
-
-<p><strong>Вторая — сделать страдание доказательством благодати.</strong> Это обратный перекос: будто чем темнее человеку, тем он духовнее, и уныние само по себе свято. Но горе — не возрождение, а отчаяние — не добродетель. Раненая совесть может по-прежнему отвергать Христа и покоиться на себе. Тьму нельзя ни презирать, ни романтизировать.</p>
-
-<p><strong>Третья — отдать всю власть одному объяснению.</strong> Одно упрощение говорит: «всё это личный грех» — и обвиняет там, где человек пострадал от болезни, утраты или чужого зла. Другое говорит: «всё это только клиника или химия» — и делает совесть, веру, надежду и нравственную реакцию несуществующими. Писание сначала определяет целого падшего человека перед Богом; медицина ограниченно описывает телесные и психические проявления и охраняет безопасность; пастырское различение отделяет страдание от вины, искушение от согласия и чувство оставленности от фактического отсутствия Бога.</p>
-
-<p>Твёрдость здесь не в том, чтобы поставить всем один диагноз, а в том, чтобы держаться Писания против обоих упрощений: тьма реальна, её нельзя оправдывать грехом и нельзя лечить лестью, — но и объявлять всякую тьму смертью или всякую скорбь святостью Писание не даёт.</p>
+<p>Боюсь, что я слишком хорошо научился обходиться с жалобами в Псалтири. Пока страдалец перечисляет свои беды, я жду того стиха, в котором он ободрится. С особенным удовольствием я указываю на этот стих человеку, который пришёл ко мне со своим горем. С восемьдесят седьмым псалмом у нас обоих будет затруднение. На этот раз к концу молитвы у молящегося исчезнет даже друг.</p>
+<p>Знакомые пропали из виду, но, прежде чем начать рассказ об этом, певец назвал Господа Богом своего спасения. В середине молитвы он ещё раз поднимет к Нему руки. И, что мне особенно дорого, слова о друзьях, которых уже не видно, дойдут до других людей в составе песни, порученной начальнику хора. Сколько раз мы рассуждали о том, что следует говорить человеку, которого постигла такая тьма. А Господь дал Своему народу слова этого человека, чтобы мы научились их петь.</p>
+<p>Когда в собрании читают эту молитву до конца, брат, который давно стыдится того, как мало он может сказать Богу, слышит перед «аминь» почти дословно свою жалобу. Возможно, он один из немногих, кому не понадобилось объяснять, как можно с такой надеждой обратиться к Господу в начале и всё ещё так горевать в конце. А мне после собрания придётся решить, куда я спешу. Второй раз за один псалом он сказал, что возле него никого не осталось.</p>
 
 <h2 id="so-svoej-tmoj">Как быть с собственной тьмой</h2>
 
-<p>Если тебя самого коснулась эта тема, несколько вопросов честнее прямого «спасён ли я»:</p>
-
-<ul>
-<li><strong>Куда гонит меня моя тьма — к Христу или от Него?</strong> Даже хромая, ползком — в какую сторону обращено сердце? Тьма, которая гонит ко Христу, ещё не приговор.</li>
-<li><strong>На чём я стою в свою худшую минуту — на себе или на милости?</strong> Мытарь бил себя в грудь во тьме — и ушёл оправданным. Дело не в силе чувства, а в направлении.</li>
-<li><strong>Есть ли конкретная вина — или я провожу над собой бесконечный суд без фактов?</strong> Реальный грех нужно исповедать; ложное обвинение нельзя подтверждать только потому, что оно звучит сурово.</li>
-<li><strong>Принимаю я мучающую мысль или сопротивляюсь ей?</strong> Само появление мысли и даже сильный страх перед ней не равны согласию; важно, принимает ли её воля, питает или отвергает и несёт ко Христу.</li>
-<li><strong>Не требую ли я от себя того, чего сейчас не могу?</strong> Если тело и душа истощены, Бог, накормивший Илию прежде слова, не жёстче меня к самому себе.</li>
-<li><strong>Не путаю ли я отсутствие уверенности с отсутствием Христа?</strong> Уильям Гатри в «Великом деле христианина» (<em>The Christian's Great Interest</em>) напоминал: уверенность — дар Божий, а не кнопка, которую нажимают по требованию. Можно принадлежать Христу и не иметь пока ощутимой уверенности в этом.</li>
-</ul>
-
-<p>Ни один из этих вопросов не выдаёт готового приговора. Они не для того, чтобы вынести себе вердикт, а для того, чтобы повернуться лицом в верную сторону.</p>
+<p>Случается, что мне всё время приходит на ум один разговор и ночью я едва дождусь утра, чтобы в нём разобраться. Тогда я могу спросить себя, что именно я сказал и кому причинил зло. Если я оклеветал человека, есть люди, до которых должна дойти правда. Просьба «помолись, мне очень тяжело» обойдётся мне гораздо дешевле, чем звонок одному из них. Пусть же брат, которому я решусь рассказать всё дело, помолится со мной и дождётся, пока я позвоню.</p>
+<p>Но бывает, что за ночь я десятки раз проверил, не мог ли кого-нибудь обидеть, и не знаю ни имени обиженного, ни слова, которым обидел. Тогда даже очень добросовестный друг может стать участником моей беды, если мы вдвоём примемся с начала ночи восстанавливать каждую мою фразу. Быть может, ему стоит посидеть со мной, пока я поем, помочь мне добраться до врача и в воскресенье сесть рядом со мной на том самом месте, которое я давно не решаюсь занять. Когда в Псалтири мне недостаёт слов, чтобы обратиться к Богу, я могу попросить друга прочесть их за меня.</p>
+<p>Если же ты сейчас один и уже перепробовал всё, что могли посоветовать тебе братья, послушай хотя бы начало этой песни. «Господи, Боже спасения моего!» (Пс. 87:2). Человек, который так помолился, оставил тебе и последние свои слова. Тебе позволено дойти до них вместе с ним. И завтра, если останутся силы произнести только первое слово, ты знаешь, к Кому оно обращено.</p>
 
 <h2 id="vyhod">Выход: не свет по требованию, а верность в темноте</h2>
 
@@ -174,10 +164,12 @@ import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/ha
 <p><strong>Современная классификация и оценка:</strong> Всемирная организация здравоохранения — материалы <a href="https://www.who.int/news-room/fact-sheets/detail/depression" target="_blank" rel="noopener">о депрессивном расстройстве</a> и <a href="https://www.who.int/standards/classifications/frequently-asked-questions/burn-out-an-occupational-phenomenon" target="_blank" rel="noopener">о выгорании как профессиональном феномене</a>; NICE — <a href="https://www.nice.org.uk/guidance/ng222/chapter/Recommendations" target="_blank" rel="noopener">рекомендации о комплексной оценке депрессии</a> и оценке возможного биполярного течения. Эти источники используются для разграничения терминов, тяжести, функционирования и безопасности, но не являются богословским авторитетом и не определяют вину, веру или состояние перед Богом.</p>
 <p><strong>Современное библейское душепопечение:</strong> Edward T. Welch, <a href="https://www.ccef.org/hope-depressed/" target="_blank" rel="noopener"><em>Hope for the Depressed</em></a> и <a href="https://www.ccef.org/book/depression-looking-stubborn-darkness/" target="_blank" rel="noopener"><em>Depression: Looking Up from the Stubborn Darkness</em></a>; официальный statement ACBC <a href="https://biblicalcounseling.com/about/beliefs/statements-from-the-board/mental-illness-and-medicine/" target="_blank" rel="noopener"><em>Mental Illness and Medicine</em></a>. Они используются как современные собеседники по различению тела, страдания, греха и духовной значимости, а не как замена Писанию или первичным пуританским текстам.</p>
 <p><strong>Оговорка о Бакстере и старой медицине:</strong> гуморальная рамка XVII века не переносится в статью как медицинская истина; используется пастырский принцип — не сводить всякую тьму ни к одному личному греху, ни к одному телесному механизму.</p>
-<p><strong>Оригинал (Пс. 41:6):</strong> значения еврейских глаголов שָׁחַח (<em>шахах</em>, «поникать, сгибаться до земли») и הָמָה (<em>хама</em>, «шуметь, бурлить, стонать»), а также вопросительного מַה (<em>ма</em>, «что?») сверены по лексическим данным HALOT и BDB; форма и синтаксис — по масоретскому тексту.</p>
+
+<p><strong>Молитва, которую поёт собрание.</strong> <a href="https://bible.by/syn/19/87/">Пс. 87:1–19</a> по Синодальному переводу, особенно надписание, ст. 2, 9–10, 14 и 19. В еврейской и большинстве английских Библий это псалом 88. Сопоставьте <a href="https://bible.by/syn/19/41/">Пс. 41:6, 12</a>.</p>
 <p>Все библейские цитаты — по Синодальному переводу; иноязычные названия трудов даны как идентификаторы источников. Богословская антропология определяет человека и смысл его тьмы; медицинская классификация остаётся ограниченным техническим свидетелем. Спорные утверждения не превращаются в уверенное суждение без проверки текста и локатора.</p>
+<p><strong>Обложка.</strong> Илия лёг под кустом в пустыне и заснул. Когда ангел разбудил пророка, у его изголовья были хлеб и вода. Впереди у Илии оставался долгий путь (3 Цар. 19:5–7).</p>
 </section>
-<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../rimlyanam-7-veruyushchiy-ili-neveruyushchiy/"><span class="gbs2-next-cover" style="background-image:url('../../images/og-rimlyanam-7-600w.webp')"></span><span><span class="gbs2-next-eyebrow">К части II · ~45 мин</span><span class="gbs2-next-title">Римлянам 7: верующий, неверующий или человек под законом?</span><span class="gbs2-next-desc">Три главные позиции, Августин и Ллойд-Джонс, военная метафора Рим. 7:23 и пастырский вывод о войне внутри христианина.</span></span></a></nav></article>
+<div aria-hidden="true" class="gbs2-vignette"></div><nav aria-label="К родительской части" class="gbs2-next"><a class="gbs2-next-card" href="../rimlyanam-7-veruyushchiy-ili-neveruyushchiy/"><span class="gbs2-next-cover" style={'background-image:url(' + HARD_TEXTS_SERIES.pages['rimlyanam'].railCover + ')'}></span><span><span class="gbs2-next-eyebrow">К части II · ~{HARD_TEXTS_SERIES.pages['rimlyanam'].readingProgressPartMin} мин</span><span class="gbs2-next-title">Римлянам 7: верующий, неверующий или человек под законом?</span><span class="gbs2-next-desc">Три главные позиции, Августин и Ллойд-Джонс, военная метафора Рим. 7:23 и пастырский вывод о войне внутри христианина.</span></span></a></nav></article>
 
 <section class="gb-accuracy-block" aria-label="Обратная связь">
 <div class="gb-accuracy-inner"><h2 class="gb-accuracy-title">Нашли неточность?</h2><p class="gb-accuracy-desc">Богословскую или техническую — напишите, исправим.</p><div class="gb-accuracy-actions"><a href="mailto:viktorcoy2012@gmail.com" class="gb-accuracy-btn gb-accuracy-btn--email" aria-label="Написать на Email">Email</a><a href="https://t.me/fedormilovanov" class="gb-accuracy-btn gb-accuracy-btn--tg" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram">Telegram</a></div></div>
@@ -185,8 +177,8 @@ import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/ha
 <section aria-label="Читайте также" class="related-articles">
 <h2 class="related-articles__heading">Читайте также</h2>
 <ul class="related-articles__list">
-<li class="related-articles__item"><div class="related-articles__img-wrap"><img alt="Иллюстрация к статье «Религиозное сердце»" class="related-articles__img" decoding="async" height="136" loading="lazy" src="../../images/og-series-heart-600w.webp" width="400"></div><div class="related-articles__body"><p class="related-articles__tag">Богословие · 26 мин</p><a class="related-articles__link" href="../religioznoe-serdce/">Религиозное сердце: когда благочестие становится маской</a><p class="related-articles__meta">Ред.: Фёдор Милованов · 2026</p></div></li>
-<li class="related-articles__item"><div class="related-articles__img-wrap"><img alt="Иллюстрация к статье «Крайне ли испорчено сердце верующего?»" class="related-articles__img" decoding="async" height="136" loading="lazy" src="../../images/og-krajne-isporcheno-600w.webp" width="400"></div><div class="related-articles__body"><p class="related-articles__tag">Богословие · 41 мин</p><a class="related-articles__link" href="../krajne-li-isporcheno-serdce/">Крайне ли испорчено сердце верующего?</a><p class="related-articles__meta">Ред.: Фёдор Милованов · 2026</p></div></li>
+<li class="related-articles__item"><div class="related-articles__img-wrap"><img alt="Иллюстрация к статье «Религиозное сердце»" class="related-articles__img" decoding="async" height="136" loading="lazy" src={HARD_TEXTS_SERIES.pages['religioznoe'].railCover} width="400"></div><div class="related-articles__body"><p class="related-articles__tag">Богословие · {HARD_TEXTS_SERIES.pages['religioznoe'].readingProgressPartMin} мин</p><a class="related-articles__link" href="../religioznoe-serdce/">Религиозное сердце: когда благочестие становится маской</a><p class="related-articles__meta">Ред.: Фёдор Милованов · 2026</p></div></li>
+<li class="related-articles__item"><div class="related-articles__img-wrap"><img alt="Иллюстрация к статье «Крайне ли испорчено сердце верующего?»" class="related-articles__img" decoding="async" height="136" loading="lazy" src={HARD_TEXTS_SERIES.pages['krajne'].railCover} width="400"></div><div class="related-articles__body"><p class="related-articles__tag">Богословие · {HARD_TEXTS_SERIES.pages['krajne'].readingProgressPartMin} мин</p><a class="related-articles__link" href="../krajne-li-isporcheno-serdce/">Крайне ли испорчено сердце верующего?</a><p class="related-articles__meta">Ред.: Фёдор Милованов · 2026</p></div></li>
 </ul>
 </section><div class="article-end-block article-end-sdg-wrap"><div class="article-end-sdg" itemscope="" itemtype="https://schema.org/CreativeWork"><meta itemprop="about" content="Soli Deo Gloria"><span class="sdg" itemprop="name">Soli Deo Gloria</span><svg width="52" height="70" viewBox="0 0 52 70" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><line x1="26" y1="3" x2="26" y2="67" stroke="currentColor" stroke-width="5" stroke-linecap="round"></line><line x1="6" y1="19" x2="46" y2="19" stroke="currentColor" stroke-width="5" stroke-linecap="round"></line></svg></div></div>
 </main>

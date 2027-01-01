@@ -6,6 +6,8 @@
  * three-part pilot model. The book-start CTA is derived from data/series.json,
  * so "Начать книгу" cannot silently skip the canonical first published item.
  */
+import covers from '@/components/article-pilots/_shared/heart/heartArticleCovers.json';
+import { HEART_SERIES_ITEMS } from '@/components/article-pilots/_shared/heartSeriesData';
 import seriesData from '../../../data/series.json';
 
 const hardTextsSeries = seriesData['hard-texts'];
@@ -15,7 +17,9 @@ if (!firstPublished) throw new Error('hard-texts: no published book-start item i
 const baseUrl = hardTextsSeries.baseUrl || '/articles/';
 const startHref = `${baseUrl}${firstPublished.slug}/`;
 const startLabel = firstPublished.n === 0 ? 'Пролог' : `Часть ${firstPublished.n}`;
-const startCover = `../images/og-${firstPublished.slug}-600w.webp`;
+const startItem = HEART_SERIES_ITEMS.find(item => item.slug === firstPublished.slug);
+if (!startItem) throw new Error(`Missing heart chapter for ${firstPublished.slug}`);
+const startCover = covers[startItem.id].thumb;
 ---
 <section class="h-section h-reveal gbs2-scope" style="padding-top:0;" aria-label="Карта книги о человеческом сердце">
   <section aria-label="Карта книги по главам" class="gbs2-timeline">

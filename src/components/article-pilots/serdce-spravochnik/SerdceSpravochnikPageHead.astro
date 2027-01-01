@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/serdce-spravochnik/ (hard-texts series, Справочник). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('spravochnik');
 ---
 
 <meta charset="utf-8">
@@ -12,15 +14,15 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Сердце: библейский справочник | Господь Бог — Сила Моя</title>
-<meta name="description" content="Настольный справочник по библейскому учению о сердце: полный индекс текстов Писания, словарь оригинала, ключевые цитаты, диагностические сетки, исповедный слой и выводы серии — без воды, для сверки и размышления.">
-<meta name="keywords" content="справочник, сердце, библейское богословие, лев, кардиа, HALOT, BDAG, дихотомия, исповедания, 1689, Каноны Дорта">
+<meta name="description" content="Тексты Писания о сердце, словарь еврейских и греческих слов, вопросы для самоиспытания и главы Второго Лондонского исповедания о перемене сердца.">
+<meta name="keywords" content="справочник, сердце, библейское богословие, лев, кардиа, Браун, Драйвер, Бриггс, Тейер, дихотомия, исповедания, 1689, Каноны Дорта">
 <meta name="author" content="Фёдор Милованов">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <meta name="theme-color" content="#fdfcf9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#171411" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Сердце: библейский справочник">
-<meta property="og:description" content="Полный библейский индекс сердца, словарь оригинала (лев, кардиа, нефеш, руах), сверенные цитаты, диагностические сетки, исповедный слой и сжатые выводы — настольный компаньон серии.">
+<meta property="og:description" content="Тексты Писания о сердце, словарь еврейских и греческих слов, вопросы для самоиспытания и главы Второго Лондонского исповедания о перемене сердца.">
 <meta property="og:url" content="https://gospod-bog.ru/articles/serdce-spravochnik/">
 <meta property="og:site_name" content="Господь Бог — Сила Моя">
 <meta property="og:locale" content="ru_RU">
@@ -36,7 +38,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 <meta name="twitter:site" content="@FedorMilovanov">
 <meta name="twitter:creator" content="@FedorMilovanov">
 <meta name="twitter:title" content="Сердце: библейский справочник">
-<meta name="twitter:description" content="Не пересказ статей, а инструмент: индекс, словарь оригинала, цитаты с локаторами, диагностические сетки, выводы без воды.">
+<meta name="twitter:description" content="Тексты Писания о сердце, словарь еврейских и греческих слов, вопросы для самоиспытания и главы Второго Лондонского исповедания о перемене сердца.">
 
 <link rel="canonical" href="https://gospod-bog.ru/articles/serdce-spravochnik/">
 <link href="https://gospod-bog.ru/feed.xml" rel="alternate" title="Господь Бог — Сила Моя — RSS" type="application/rss+xml">
@@ -69,7 +71,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
       "@type": "Article",
       "@id": "https://gospod-bog.ru/articles/serdce-spravochnik/#article",
       "headline": "Сердце: библейский справочник",
-      "description": "Настольный справочник по библейскому учению о сердце: полный индекс текстов Писания, словарь оригинала, ключевые цитаты, диагностические сетки, исповедный слой и выводы серии — без воды, для сверки и размышления.",
+      "description": "Тексты Писания о сердце, словарь еврейских и греческих слов, вопросы для самоиспытания и главы Второго Лондонского исповедания о перемене сердца.",
       "url": "https://gospod-bog.ru/articles/serdce-spravochnik/",
       "datePublished": "2026-07-12T00:00:00+03:00",
       "dateModified": "2026-07-12T00:00:00+03:00",
@@ -77,7 +79,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
       "publisher": { "@id": "https://gospod-bog.ru/#organization" },
       "mainEntityOfPage": { "@type": "WebPage", "@id": "https://gospod-bog.ru/articles/serdce-spravochnik/" },
       "articleSection": "Богословие",
-      "keywords": "справочник, сердце, библейское богословие, лев, кардиа, HALOT, BDAG, дихотомия, исповедания, 1689, Каноны Дорта",
+      "keywords": "справочник, сердце, библейское богословие, лев, кардиа, Браун, Драйвер, Бриггс, Тейер, дихотомия, исповедания, 1689, Каноны Дорта",
       "speakable": {
         "@type": "SpeakableSpecification",
         "cssSelector": [
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1781282355,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -121,7 +123,7 @@ window.SITE_CONFIG = {
     theme: 'theology',
     published: '2026-07-12',
     modified: '2026-07-12',
-    readingTime: 23
+    readingTime: 13
   },
   features: {
     toc: true,
@@ -130,21 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'formula', label: 'Формула' },
-      { id: 'indeks', label: 'Индекс сердца' },
-      { id: 'slovar', label: 'Словарь оригинала' },
-      { id: 'sostoyaniya', label: 'Четыре состояния' },
-      { id: 'setki', label: 'Диагностические сетки' },
-      { id: 'citaty', label: 'Основоположные цитаты' },
-      { id: 'ispovedanie', label: 'Исповедный слой' },
-      { id: 'vyvody', label: 'Выводы без воды' },
-      { id: 'seriya', label: 'Серия по порядку' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

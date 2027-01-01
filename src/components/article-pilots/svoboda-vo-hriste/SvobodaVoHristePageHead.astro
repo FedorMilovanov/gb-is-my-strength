@@ -1,7 +1,9 @@
 ---
+import { heartPageToc } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
 import { assetUrl } from '@/lib/asset-version';
 /** Native PageHead for /articles/svoboda-vo-hriste/ (hard-texts series). */
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+const heartSections = heartPageToc('svoboda');
 ---
 
 <meta charset="utf-8">
@@ -108,7 +110,7 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
     }
   ]
 }</script>
-<script is:inline>
+<script is:inline define:vars={{ heartSections }}>
 window.SITE_CONFIG = {
   version: 1,
   site: { id: 'gb-strength', name: 'Господь Бог — Сила Моя', baseUrl: 'https://gospod-bog.ru', locale: 'ru-RU', themeStorageKey: 'theme', debug: false },
@@ -121,7 +123,7 @@ window.SITE_CONFIG = {
     theme: 'theology',
     published: '2026-07-11',
     modified: '2026-07-11',
-    readingTime: 26
+    readingTime: 20
   },
   features: {
     toc: true,
@@ -130,21 +132,7 @@ window.SITE_CONFIG = {
     highlights: true,
     glossary: true
   },
-  toc: {
-    items: [
-      { id: 'korotko', label: 'Коротко' },
-      { id: 'vopros-pavla', label: 'Вопрос, который Павел задал за нас' },
-      { id: 'mehanizm', label: 'Механизм свободы: не усилие, а смерть со Христом' },
-      { id: 'prestol-ne-prisutstvie', label: 'От чего свободны: от престола, не от присутствия' },
-      { id: 'net-svobody-bez-hozyaina', label: 'Свободы «без хозяина» не бывает' },
-      { id: 'slova-hrista', label: 'Слова Самого Христа: раб греха и свобода Сына' },
-      { id: 'svoboda-dlya-lyubvi', label: 'Свобода не для плоти, а для любви' },
-      { id: 'tverdo-ne-dubinkoy', label: 'Твёрдо, но не дубинкой' },
-      { id: 'kak-menyaet-borbu', label: 'Как это меняет борьбу: «почитайте себя»' },
-      { id: 'vyhod', label: 'Выход: свобода начатая и свобода завершённая' },
-      { id: 'istochniki', label: 'Источники' }
-    ]
-  }
+  toc: { items: heartSections }
 };
 </script>
 <link rel="preload" href="../../fonts/Inter/inter-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>

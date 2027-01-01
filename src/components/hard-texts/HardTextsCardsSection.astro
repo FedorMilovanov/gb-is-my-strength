@@ -6,6 +6,8 @@
  * and the reference endpaper. Chapter extras remain available through the book
  * reader navigation. Times and publication state match the active contracts.
  */
+import covers from '@/components/article-pilots/_shared/heart/heartArticleCovers.json';
+import { heartItem } from '@/components/article-pilots/_shared/heartSeriesData';
 ---
 <section class="h-section h-reveal" aria-labelledby="seriesLabel">
   <p class="h-section-label" id="seriesLabel">Основа книги</p>
@@ -17,8 +19,7 @@
         <a href="../articles/chto-bibliya-nazyvaet-serdcem/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
-              <source srcset="../images/og-series-heart-600w.webp" type="image/webp" />
-              <img src="../images/og-series-heart.jpg" alt="Библейская кардиология: что Библия называет сердцем" decoding="async" loading="lazy" width="160" height="108" />
+              <img src={covers['prolog'].thumb} alt={covers['prolog'].alt} decoding="async" loading="lazy" width="160" height="108" />
             </picture>
           </div>
           <div class="h-article-body">
@@ -29,7 +30,7 @@
               <span class="h-meta-sep" aria-hidden="true">·</span>
               <span class="h-meta-time">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                39 мин
+                {heartItem('prolog').minutes} мин
               </span>
             </div>
             <p class="h-article-abstract">Мы слышим «сердце» как чувства — но Библия говорит иначе. Полный библейский портрет: центр мысли, воли, доверия, любви, совести и поклонения — фундамент всей серии.</p>
@@ -41,8 +42,7 @@
         <a href="../articles/krajne-li-isporcheno-serdce/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
-              <source srcset="../images/og-krajne-isporcheno-600w.webp" type="image/webp" />
-              <img src="../images/og-krajne-isporcheno.jpg" alt="Крайне ли испорчено сердце верующего?" decoding="async" loading="lazy" width="160" height="108" />
+              <img src={covers['krajne'].thumb} alt={covers['krajne'].alt} decoding="async" loading="lazy" width="160" height="108" />
             </picture>
           </div>
           <div class="h-article-body">
@@ -53,10 +53,10 @@
               <span class="h-meta-sep" aria-hidden="true">·</span>
               <span class="h-meta-time">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                41 мин
+                {heartItem('krajne').minutes} мин
               </span>
             </div>
-            <p class="h-article-abstract">Разбор Иеремии 17:9–10: что значит «сердце обманчиво более всего» — и относится ли это к верующему? Экзегеза, богословский синтез и пастырское применение.</p>
+            <p class="h-article-abstract">Разбор Иеремии 17:9–10: что значит «Лукаво сердце человеческое более всего» — и относится ли это к верующему? Экзегеза, богословский синтез и пастырское применение.</p>
           </div>
         </a>
       </li>
@@ -65,8 +65,7 @@
         <a href="../articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
-              <source srcset="../images/og-rimlyanam-7-600w.webp" type="image/webp" />
-              <img src="../images/og-rimlyanam-7.jpg" alt="Римлянам 7" decoding="async" loading="lazy" width="160" height="108" />
+              <img src={covers['rimlyanam'].thumb} alt={covers['rimlyanam'].alt} decoding="async" loading="lazy" width="160" height="108" />
             </picture>
           </div>
           <div class="h-article-body">
@@ -77,7 +76,7 @@
               <span class="h-meta-sep" aria-hidden="true">·</span>
               <span class="h-meta-time">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                45 мин
+                {heartItem('rimlyanam').minutes} мин
               </span>
             </div>
             <p class="h-article-abstract">Кто такой человек из Римлянам 7:14–25? Разбор главных экзегетических подходов и почему конфликт «внутреннего человека» и «плоти» важен для понимания освящения.</p>
@@ -89,8 +88,7 @@
         <a href="../articles/novoe-serdce/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
-              <source srcset="../images/ieremia-new-heart-600w.webp" type="image/webp" />
-              <img src="../images/ieremia-new-heart-600w.webp" alt="Новое сердце: Божье обетование обновления" decoding="async" loading="lazy" width="160" height="108" />
+              <img src={covers['novoe'].thumb} alt={covers['novoe'].alt} decoding="async" loading="lazy" width="160" height="108" />
             </picture>
           </div>
           <div class="h-article-body">
@@ -101,7 +99,7 @@
               <span class="h-meta-sep" aria-hidden="true">·</span>
               <span class="h-meta-time">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                38 мин
+                {heartItem('novoe').minutes} мин
               </span>
             </div>
             <p class="h-article-abstract">Между испорченным сердцем и борьбой с грехом — решающее звено: Бог даёт новое сердце. Не ремонт старого, а новое рождение: «возьму сердце каменное и дам сердце плотяное» (Иез. 36:26).</p>
@@ -113,8 +111,7 @@
         <a href="../articles/serdce-i-duh/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
-              <source srcset="../images/og-series-heart-600w.webp" type="image/webp" />
-              <img src="../images/og-series-heart-600w.webp" alt="Жизнь Духом: Римлянам 8" decoding="async" loading="lazy" width="160" height="108" />
+              <img src={covers['serdce-duh'].thumb} alt={covers['serdce-duh'].alt} decoding="async" loading="lazy" width="160" height="108" />
             </picture>
           </div>
           <div class="h-article-body">
@@ -125,7 +122,7 @@
               <span class="h-meta-sep" aria-hidden="true">·</span>
               <span class="h-meta-time">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                42 мин
+                {heartItem('serdce-duh').minutes} мин
               </span>
             </div>
             <p class="h-article-abstract">Римлянам 8: нет осуждения, помышления Духа, усыновление, помощь в немощи и неразлучная любовь Бога во Христе.</p>
@@ -137,8 +134,7 @@
         <a href="../articles/serdce-spravochnik/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
-              <source srcset="../images/og-serdce-spravochnik-600w.webp" type="image/webp" />
-              <img src="../images/og-serdce-spravochnik.jpg" alt="Сердце: библейский справочник" decoding="async" loading="lazy" width="160" height="108" />
+              <img src={covers['spravochnik'].thumb} alt={covers['spravochnik'].alt} decoding="async" loading="lazy" width="160" height="108" />
             </picture>
           </div>
           <div class="h-article-body">
@@ -149,7 +145,7 @@
               <span class="h-meta-sep" aria-hidden="true">·</span>
               <span class="h-meta-time">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                23 мин
+                {heartItem('spravochnik').minutes} мин
               </span>
             </div>
             <p class="h-article-abstract">Полный библейский индекс, словарь оригинала, сверенные цитаты, диагностические сетки и выводы — настольный компаньон книги.</p>
