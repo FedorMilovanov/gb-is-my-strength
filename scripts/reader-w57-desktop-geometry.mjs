@@ -10,9 +10,10 @@ const site = 'https://gospod-bog.ru';
 const browser = await engine.launch({ headless:true });
 const pages = ['krajne-li-isporcheno-serdce', 'hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki'];
 const curated='podrostok-za-kadrom-dvoynaya-zhizn';
-// Verify the same reading size across distinct skins. Only one of these
-// publications owns the Genesis VI inscription.
+const lateRail='/articles/diotrefy-nashego-vremeni/';
+// Only one of these publications owns the Genesis VI inscription.
 const editionPages=new Map([
+  [lateRail,false],
   ['/articles/dzhon-gill-chast-1-chelovek/',false],
   ['/articles/20-antisovetov-pastoru/',false],
   ['/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/',true]
@@ -32,10 +33,18 @@ try {
       return route.fulfill({ path:file });
     });
     const route=editionPages.has(slug)?slug:'/articles/'+slug+'/';
+    if(route===lateRail){
+      await page.setViewportSize({width:1121,height:900});
+      // Exercise a desktop rail with no measurable box at controller startup.
+      await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{
+        document.querySelector('.gbs2-rmid').style.setProperty('display','none','important');
+      },{once:true}));
+    }
     await page.goto(site+route, { waitUntil:'domcontentloaded' });
     await page.waitForSelector('body.np-w57-ready');
     const deny = page.getByRole('button', {name:'Отклонить',exact:true}).first();
     if (await deny.isVisible()) await deny.click();
+    if(route===lateRail)await checkLateRail(page);
     if(editionPages.has(slug)){
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
       const info=await page.locator('[data-reader-integrated-rail=series]').evaluate(rail=>({
@@ -347,4 +356,25 @@ async function checkCuratedOutline(page){
   assert.equal(await recent.getAttribute('data-np-u-goto'),id);
   assert.equal((await recent.innerText()).trim(),group.title);
   console.log('CURATED PASS',engine.name(),id,await links.count(),groups.length);
+}
+
+async function checkLateRail(page){
+  const mid=page.locator('.gbs2-rmid');
+  await page.evaluate(()=>document.fonts.ready.then(()=>true));
+  const top=await page.evaluate(()=>scrollY);
+  await mid.evaluate(el=>el.style.removeProperty('display'));
+  await page.waitForFunction(()=>{
+    const mid=document.querySelector('.gbs2-rmid'),bounds=mid.getBoundingClientRect();
+    const toc=document.getElementById('gbsTocToggle').getBoundingClientRect();
+    return mid.scrollTop>0&&toc.width>0&&toc.top>=bounds.top-1&&toc.bottom<=bounds.bottom+1;
+  },null,{timeout:5000});
+  assert.equal(await page.evaluate(()=>scrollY),top,'rail moved the page');
+  await mid.evaluate(el=>{
+    el.dispatchEvent(new WheelEvent('wheel',{bubbles:true,deltaY:-300}));
+    el.scrollTop=0;
+  });
+  await page.setViewportSize({width:1440,height:840});
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))));
+  assert.equal(await mid.evaluate(el=>el.scrollTop),0,'manual rail position lost');
+  console.log('LATE RAIL PASS',engine.name());
 }

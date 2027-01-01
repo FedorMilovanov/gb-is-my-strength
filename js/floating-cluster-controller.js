@@ -1529,18 +1529,47 @@
     }
 
     if (rmid) {
-      // Auto-centre the current-part card within the (possibly scrolling) rich
-      // column on load — only if the column actually overflows. Adjusts only
-      // rmid.scrollTop via rects, so the page/window never jumps.
+      // The desktop rail may first be hidden. Measure again once its real
+      // dimensions are known. Only the rail scrolls, never the document.
       if (current) {
-        requestAnimationFrame(function () {
-          if (rmid.clientHeight > 0 && rmid.scrollHeight > rmid.clientHeight + 4) {
-            var mRect = rmid.getBoundingClientRect();
-            var cRect = current.getBoundingClientRect();
-            var delta = (cRect.top - mRect.top) - (mRect.height - cRect.height) / 2;
-            rmid.scrollTop += delta;
-          }
+        var frame = 0, positioned = false, manual = false, sizes;
+        function stopPositioning() {
+          manual = true;
+          if (frame) cancelAnimationFrame(frame);
+          if (sizes) sizes.disconnect();
+        }
+        function positionCurrent() {
+          if (manual || frame) return;
+          frame = requestAnimationFrame(function () {
+            frame = 0;
+            if (manual || !rmid.clientHeight || rmid.scrollHeight <= rmid.clientHeight + 4) return;
+            var bounds = rmid.getBoundingClientRect();
+            var card = current.getBoundingClientRect();
+            var target = tocToggle ? tocToggle.getBoundingClientRect() : card;
+            if (!target.height || !target.width) return;
+            if (positioned && target.top >= bounds.top && target.bottom <= bounds.bottom) return;
+            // Keep the title above the toggle if the whole card cannot fit.
+            var top = card.height <= bounds.height
+              ? card.top - (bounds.height - card.height) / 2
+              : Math.max(card.top, target.bottom - bounds.height);
+            rmid.scrollTop += top - bounds.top;
+            positioned = true;
+          });
+        }
+        // A wheel, a touch, a scrollbar drag or keyboard navigation hands
+        // control to the reader, even if a font or the panel finishes late.
+        ['wheel', 'pointerdown', 'keydown'].forEach(function (type) {
+          addCleanListener(rmid, type, stopPositioning, { passive: true });
         });
+        if (abortCtrl) abortCtrl.signal.addEventListener('abort', stopPositioning, { once: true });
+        if (window.ResizeObserver) {
+          sizes = new ResizeObserver(positionCurrent);
+          sizes.observe(rmid);
+          sizes.observe(current);
+        }
+        addCleanListener(rail, 'gb:reader-rail-ready', positionCurrent);
+        if (document.fonts) addCleanListener(document.fonts, 'loadingdone', positionCurrent);
+        positionCurrent();
       }
 
       // Fade the premium scrollbar in while scrolling, out shortly after.

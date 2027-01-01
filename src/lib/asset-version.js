@@ -19,7 +19,7 @@ export const ASSET_VERSIONS = {
   'fonts/fonts.css': '14332eea',
   'js/bookmark-engine.js': 'e7d193e0',
   'js/enhancements.js': '72ed09b1',
-  'js/floating-cluster-controller.js': 'e18b5dc0',
+  'js/floating-cluster-controller.js': 'e7388f0d',
   'js/glossary.js': '008afe9f',
   'js/highlights.js': '4be4402a',
   'js/nagornaya-bar-extras.js': '0d09c638',

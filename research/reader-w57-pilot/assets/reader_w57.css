@@ -952,6 +952,15 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
 /* Reading size and wrapping also apply to illustrated editions. Their actual
    typefaces, chapter art and colours stay with the publication. */
 @media screen and (min-width:1121px) {
+ body.np-u-preview.np-w57-ready.np-u-argon-shell #npUniversalDemo #npUChapterList {
+  /* A permanent numeral column costs a full word on a narrow rail.
+     Reserve the chevron gutter only for headings with children. */
+  & .np-u-major-link {display:block;font-size:14px;line-height:1.38;text-wrap:pretty}
+  & .np-u-group:not(:has(> .np-u-sub)) .np-u-major-link {padding-right:7px}
+  & .np-u-numeral {display:inline;margin-right:.45em;font-size:12px}
+  & .np-u-major-name {display:inline;hyphens:auto;hyphenate-limit-chars:8 4 3}
+  & .np-u-child {font-size:13px;line-height:1.4}
+ }
  body.np-u-preview.np-w57-ready.np-u-argon-shell
  .gbs2-world[data-reader-engine=series] > .gbs-rail[data-reader-integrated-rail=series] {
   & #gbs2Toc a {font-size:15px;line-height:1.35;overflow-wrap:anywhere}
@@ -1003,13 +1012,7 @@ html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:i
    --rate-hover:var(--np-u-red-soft);--rate-active:var(--np-w57-edition-ink);
   }
   & #npUniversalDemo #npUChapterList {
-   /* A permanent numeral column costs a full word on a narrow rail.
-      Reserve the chevron gutter only for headings with children. */
-   & .np-u-major-link {display:block;font-size:14px;line-height:1.38;text-wrap:pretty}
-   & .np-u-group:not(:has(> .np-u-sub)) .np-u-major-link {padding-right:7px}
-   & .np-u-numeral {display:inline;margin-right:.45em;font-size:12px;color:var(--np-u-red)}
-   & .np-u-major-name {display:inline;hyphens:auto;hyphenate-limit-chars:8 4 3}
-   & .np-u-child {font-size:13px;line-height:1.4}
+   & .np-u-numeral {color:var(--np-u-red)}
    & .is-current .np-u-major-link {color:var(--np-u-red);background:var(--np-u-red-soft)}
   }
   & #npUniversalDemo #npUResearch {
