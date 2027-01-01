@@ -1,0 +1,54 @@
+---
+import { chapters, groups, series } from '../corpus';
+import { assetUrl } from '@/lib/asset-version';
+import '../veil.css';
+const study = chapters[15];
+const authors = study.toc.filter(row=>row.level===3 && /Прокопенко|Шульц|Уэр/.test(row.label));
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow,noarchive" />
+  <title>{series.seriesTitleFull}</title>
+  <link rel="stylesheet" href={assetUrl('fonts/fonts.css')} />
+</head>
+<body class="at-cover" data-series-theme="veil">
+<main>
+  <header class="at-title">
+    <img class="at-print" alt="" src="/veil.svg" width="1600" height="760" />
+    <div>
+      <p class="at-imprint">Господь Бог — Сила Моя</p>
+      <h1>Искупление</h1>
+      <p class="at-deck">Что совершил Христос на кресте<br/>и за кого Он отдал Свою жизнь?</p>
+      <a class="at-begin" href={chapters[0].href}>Начать чтение <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+  <div class="at-book">
+    <p class="at-colophon">Фёдор Милованов <span>Рукопись · {chapters.length} глав</span></p>
+    <aside class="at-focus" aria-labelledby="discussion">
+      <div>
+        <p class="at-kicker">Глава XVI · Разбор позиций</p>
+        <h2 id="discussion"><a href={study.href}>Если человек так и не уверовал, что Христос совершил для него?</a></h2>
+      </div>
+      <nav aria-label="Три ответа">{authors.map(row=>
+        <a href={study.href+row.href}>{row.label.split('.')[0]} <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M3 13 13 3M4 3h9v9"/></svg></span></a>)}</nav>
+    </aside>
+    <h2 id="contents">Оглавление</h2>
+    {groups.map(group=>(
+      <section class="at-group">
+        <header>
+          <p class="at-kicker">{group.passage}</p>
+          <h3>{group.title}</h3>
+          <p>{group.blurb}</p>
+        </header>
+        <ol start={group.start}>{chapters.filter(c=>c.group === group).map(c=>(
+          <li><a href={c.href}><span>{c.roman}</span>{c.title}<small>{c.minutes} мин</small></a></li>
+        ))}</ol>
+      </section>
+    ))}
+  </div>
+</main>
+</body>
+</html>

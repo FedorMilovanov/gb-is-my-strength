@@ -1,0 +1,62 @@
+---
+import { chapters, series } from '../../corpus';
+import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
+import { assetUrl } from '@/lib/asset-version';
+import '../../veil.css';
+
+export function getStaticPaths() {
+  return chapters.map(c => ({ params:{number:String(c.n).padStart(2,'0')}, props:{index:c.n-1} }));
+}
+const {index} = Astro.props;
+const c = chapters[index];
+const page = series.pages[c.id];
+const siteConfig = {
+  version:1, site:{id:'gb-strength', name:'Господь Бог — Сила Моя', baseUrl:Astro.url.origin, locale:'ru-RU', themeStorageKey:'theme', debug:false},
+  page:{ type:'article',id:c.id,title:c.title },
+  features:{themeToggle:{enabled:true},search:{enabled:false},share:{enabled:false}},
+};
+const next = chapters[index+1], previous = chapters[index-1];
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="robots" content="noindex,nofollow,noarchive" />
+  <meta name="color-scheme" content="light dark" />
+  <title>{c.title} · Искупление</title>
+  <ReaderPreferencesHead />
+  {['fonts/fonts.css','css/site.css','css/command-palette.css','css/mobile-hotfix.css','css/floating-cluster.css'].map(asset =>
+    <link rel="stylesheet" href={assetUrl(asset)} />)}
+  <script is:inline define:vars={{ siteConfig }}>window.SITE_CONFIG = siteConfig;</script>
+</head>
+<body class="gbs-world" data-series-theme={series.theme} data-gbs2-series={series.seriesId}
+  data-gbs2-done-min={page.readingProgressDoneMin} data-gbs2-part-min={page.readingProgressPartMin}
+  data-gbs2-total-min={page.readingProgressTotalMin}>
+  <SeriesReaderChrome pageId={c.id} config={series}>
+    <main class="article-main" id="main-content" tabindex="-1">
+      <article>
+        <header class="article-header gbs2-head at-head">
+          <div class="at-sigil" aria-hidden="true"><span>Искупление <i>{c.roman}</i></span><img src="/veil.svg" width="1600" height="760" alt="" /></div>
+          <p class="at-kicker">{c.group.title} · {c.roman} / XVIII</p>
+          <h1>{c.title}</h1>
+          <p class="article-byline"><span>Автор-редактор: Фёдор Милованов</span> <span>{c.minutes} мин · Черновик</span></p>
+        </header>
+        <div class="genesis6-prose" id="article-content" set:html={c.body} />
+        <nav class="at-neighbours" aria-label="Продолжение чтения">
+          <a href={previous?.href ?? '/'}>← {previous ? 'Глава '+previous.roman : 'К оглавлению'}</a>
+          <a href={next?.href ?? '/'}>{next ? 'Глава '+next.roman : 'К оглавлению'} →</a>
+        </nav>
+        <section class="author-card">
+          <div class="author-card-body">
+            <div class="author-card-label">Искупление · Рукопись</div>
+            <div class="author-card-name">Фёдор Милованов</div>
+            <p class="author-card-desc">Автор-редактор · Глава {c.n} из {chapters.length}</p>
+          </div>
+        </section>
+      </article>
+    </main>
+  </SeriesReaderChrome>
+</body>
+</html>
