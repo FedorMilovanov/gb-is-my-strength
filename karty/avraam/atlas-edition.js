@@ -86,10 +86,13 @@ function mountTerrain(main,study,plates) {
     timeout=setTimeout(()=>status.classList.remove('me-toast--visible'),4400)
   }
 
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let selected=-1, visible=[]
   function clear(sheet) {
     clearTimeout(sheet.timer)
     sheet.ticket++
+    sheet.reveal?.cancel()
+    sheet.reveal=null
     sheet.state='idle'
     const {image}=sheet
     image.onload=image.onerror=null
@@ -132,8 +135,20 @@ function mountTerrain(main,study,plates) {
         if(!current())return
         image.onload=image.onerror=null
         image.setAttribute('visibility','visible')
-        sheet.state='ready'
-        report()
+        // Release the backing relief only after the new pixels have painted.
+        // On interruption the ticket belongs to a different theme or frame.
+        function complete() {
+          if(!current())return
+          sheet.reveal=null
+          sheet.state='ready'
+          update()
+        }
+        if(reduced.matches||document.hidden||!image.animate)return complete()
+        sheet.state='revealing'
+        const reveal=image.animate([{opacity:0},{opacity:1}],{duration:210,easing:'ease-out'})
+        sheet.reveal=reveal
+        reveal.onfinish=complete
+        reveal.oncancel=complete
       }
       image.onerror=unavailable
       image.setAttribute('href',loaded.src)
@@ -154,14 +169,16 @@ function mountTerrain(main,study,plates) {
     // A close view entirely inside one local sheet needs no intermediate
     // image. Leave the 240 px feather clear. On failure allow the regional
     // relief through, without snapping the camera back to the overview.
-    const covered=blend===1&&sheets.some(s=>{
-      if(s.intermediate||s.state==='failed')return false
+    const covers=s=>{
+      if(blend<1||s.intermediate||s.state==='failed')return false
       const [cols,rows]=s.plate.size
       const dx=240*(s.right-s.left)/cols,dy=240*(s.bottom-s.top)/rows
       return view.x>=s.left+dx&&view.x+view.width<=s.right-dx&&
         view.y>=s.top+dy&&view.y+view.height<=s.bottom-dy
-    })
-    const middle=covered?0:fade((Math.min(zoom,1.35*density)-2)/1.45)
+    }
+    const covered=sheets.some(covers)
+    const painted=covered&&sheets.some(s=>s.state==='ready'&&covers(s))
+    const middle=painted?0:fade((Math.min(zoom,1.35*density)-2)/1.45)
     region.setAttribute('opacity',middle)
     land.setAttribute('opacity',blend)
     surface.setAttribute('opacity',blend)
@@ -170,7 +187,11 @@ function mountTerrain(main,study,plates) {
     for(const s of sheets) {
       const w=Math.min(s.right,view.x+view.width)-Math.max(s.left,view.x)
       const h=Math.min(s.bottom,view.y+view.height)-Math.max(s.top,view.y)
-      if((s.intermediate?middle:blend)>0&&w>0&&h>0) {
+      // A warm pan keeps its backing sheet during decode and the crossfade.
+      // A cold close-up still makes no extra regional request.
+      const skipCold=s.intermediate&&covered&&
+        (s.state==='idle'||s.state==='queued'||s.state==='failed')
+      if(!skipCold&&(s.intermediate?middle:blend)>0&&w>0&&h>0) {
         s.distance=Math.hypot(cx-(s.left+s.right)/2,cy-(s.top+s.bottom)/2)
         visible.push(s)
       } else if(s.state!=='idle')clear(s)

@@ -102,11 +102,16 @@ async function witness(page,width,index,plate='samaria',region=plate) {
     }
   }
   const diff=changed/all
-  if(plate==='ur'){
-    // Flat alluvial land cannot be judged by the contrast of mountain slopes.
-    // Reproject the actual source independently. Compare the stage to that
-    // reference, including subtle changes, away from the vector river.
-    const expected=await layer.evaluate(async (el,{box,w,h})=>{
+  // The Negev and Harran may differ only subtly from the backing
+  // relief, depending on the frame and font metrics. Check all three
+  // low-contrast areas against the independently projected WebP.
+  const projected={
+    ur:[45.5,31.38,1.2,.83],
+    negev:[34.36,31.4,1.38,.9],
+    harran:[38.32,37.46,1.26,.95]
+  }
+  if(projected[plate]){
+    const expected=await layer.evaluate(async (el,{box,w,h,bounds})=>{
       const img=new Image()
       await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=el.getAttribute('href')})
       const [x,y,width,height]=box.split(/\s+/).map(Number)
@@ -115,8 +120,9 @@ async function witness(page,width,index,plate='samaria',region=plate) {
       canvas.width=w
       canvas.height=h
       const ctx=canvas.getContext('2d')
-      ctx.drawImage(img,((45.5-27)*u-x)*w/width,((41.2-31.38)*v-y)*h/height,
-        1.2*u*w/width,.83*v*h/height)
+      const [west,north,dx,dy]=bounds
+      ctx.drawImage(img,((west-27)*u-x)*w/width,((41.2-north)*v-y)*h/height,
+        dx*u*w/width,dy*v*h/height)
       const rgba=ctx.getImageData(0,0,w,h).data
       const samples=[]
       for(let j=Math.ceil(h*.15);j<h*.85;j+=4){
@@ -126,7 +132,7 @@ async function witness(page,width,index,plate='samaria',region=plate) {
         }
       }
       return samples
-    },{box,w:a.width,h:a.height})
+    },{box,w:a.width,h:a.height,bounds:projected[plate]})
     let good=0,bad=0
     for(const [k,r,g,blue] of expected){
       const error=im=>Math.abs(im.data[k]-r)+Math.abs(im.data[k+1]-g)+Math.abs(im.data[k+2]-blue)
@@ -135,7 +141,7 @@ async function witness(page,width,index,plate='samaria',region=plate) {
       if(current>=4&&old<=current/2)bad++
     }
     console.log(label,'matches to projected source, detail/base/total',good,bad,expected.length)
-    assert(expected.length>1000&&good>expected.length*.05&&good>bad*3,'Check the plain against its source: '+label)
+    assert(expected.length>1000&&good>expected.length*.05&&good>bad*3,'Check the terrain against its source: '+label)
   }else assert(diff>.1,'Inset did not visibly change the terrain: '+label)
   console.log(label,box,'changed pixels in central crop',diff.toFixed(3))
 }
@@ -348,6 +354,45 @@ async function landscapes() {
     console.log('Regional failure and retry OK')
   }finally{failures=[];await broken.close()}
 }
+async function handoff() {
+  const page=await open(1440,900)
+  let resume
+  const gate=new Promise(done=>{resume=done})
+  try {
+    await page.route('**/hermon7-*.webp',async route=>{
+      await gate
+      await route.continue()
+    })
+    await page.selectOption('#area','view-bekaa')
+    await page.waitForFunction(()=>document.querySelector('#stage').dataset.terrainRegion==='ready')
+    const backing=page.locator('#lebanonDem')
+    const src=await backing.getAttribute('href')
+    assert(src?.includes('region-lebanon7-'))
+    await page.selectOption('#area','damascus')
+    await status(page,'loading')
+    assert.equal(await backing.getAttribute('href'),src,'Keep the decoded sheet under the pending close-up')
+    assert.equal(await backing.getAttribute('visibility'),'visible')
+    assert.equal(await backing.evaluate(el=>Number(el.parentElement.getAttribute('opacity'))),1)
+    const box=await view(page)
+    await page.screenshot({path:out+'/backing.png'})
+    resume()
+    await status(page,'hermon')
+    assert.equal(await backing.getAttribute('href'),null)
+    assert.equal(await view(page),box)
+    // In normal motion, even a running opacity animation from a cancelled
+    // request must not release or reveal the next palette in its place.
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await page.selectOption('#artwork',{index:5})
+    await page.waitForFunction(()=>document.querySelector('#hermonDem').getAnimations().length>0)
+    await page.selectOption('#artwork',{index:1})
+    await theme(page,1)
+    await status(page,'hermon')
+    assert((await page.locator('#hermonDem').getAttribute('href')).includes('hermon1-'))
+    assert.equal(await page.locator('[data-terrain-plate=regional] image[href]').count(),0)
+    assert.equal(await view(page),box)
+    console.log('Delayed Hermon tile, backing release, cancelled blend and palette change OK')
+  }finally{resume();await page.close()}
+}
 async function recovery() {
   failures=['/samaria7-']
   const p=await open(390,844,true)
@@ -381,7 +426,7 @@ try {
     await screen(390,844)
   }
   if(mode==='all'||mode==='wide')await screen(1440,900)
-  if(mode==='all'||mode==='faults')await recovery()
+  if(mode==='all'||mode==='faults'){await recovery();await handoff()}
   if(mode==='all'||mode==='stops')await stops()
   if(mode==='all'||mode==='regional')await landscapes()
   assert.deepEqual(errors,[])
