@@ -70,7 +70,7 @@ export function derivePullRequestDiffAuthority({
     throw new Error(`Checked PR merge ref must have exactly two parents; got ${parents.length}`);
   }
   if (parents[0] !== liveBase) {
-    throw new Error(`Checked PR merge ref base parent ${parents[0]} does not match live target ${liveBase}`);
+    throw new Error(`Stale PR merge reference. Checked PR merge ref base parent ${parents[0]} does not match live target ${liveBase}. Request a fresh PR check against the current base before merging.`);
   }
   if (parents[1] !== head) {
     throw new Error(`Checked PR merge ref head parent ${parents[1]} does not match current PR head ${head}`);

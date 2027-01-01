@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   analyzeCollisions,
   ownershipRoster,
+  certifyOwnership,
   addedRegistryRouteKeys,
   disjointRegistryRouteAdditions,
   isDerivedProjectionPath,
@@ -166,6 +167,27 @@ const current = { number: 1057, repo, baseRef: 'main' };
   assert.throws(() => ownershipRoster([row(current.number, 'd'.repeat(40)), earlier], snapshot), /Current PR head or target changed/);
   assert.throws(() => ownershipRoster([self, earlier, earlier], snapshot), /duplicate/);
   assert.throws(() => ownershipRoster([self, row(1056, '')], snapshot), /Missing immutable PR head/);
+
+  const before = [self, earlier];
+  const after = [self, row(1056, 'c'.repeat(40))];
+  const replay = async (sequence, expected, visits) => {
+    const seen = [];
+    const outcome = certifyOwnership(snapshot, async () => sequence.shift(), pulls => {
+      const sha = pulls[1].head.sha;
+      seen.push(sha[0]);
+      return sha[0] === 'c' ? 'collision' : 'clear';
+    });
+    if (expected instanceof RegExp) await assert.rejects(outcome, expected);
+    else assert.equal(await outcome, expected);
+    assert.deepEqual(seen, visits);
+    assert.equal(sequence.length, 0);
+  };
+  await replay([before, before], 'clear', ['b']);
+  await replay([before, after, after], 'collision', ['b', 'c']);
+  await replay([after, before, before], 'clear', ['c', 'b']);
+  await replay([before, after, before], /changed twice/, ['b', 'c']);
+  await replay([before, [row(current.number, 'd'.repeat(40)), earlier]], /Current PR head/, ['b']);
+  await replay([before, null], /Missing open PR roster/, ['b']);
 }
 assert.equal(normalizeRepoPath('./src/lib/asset-version.js'), 'src/lib/asset-version.js');
 assert.equal(isDerivedProjectionPath('data/legacy-reference-ledger/references-3.json'), true);

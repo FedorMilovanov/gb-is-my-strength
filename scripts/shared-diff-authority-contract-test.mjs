@@ -106,7 +106,7 @@ try {
     mergeParents: [originalPayloadBase, headAfterRefresh],
     mergeBaseSha: refreshedMergeBase,
     payloadBaseSha: originalPayloadBase,
-  }), /does not match live target/);
+  }), /Stale PR merge reference.*does not match live target.*fresh PR check/);
   assert.throws(() => derivePullRequestDiffAuthority({
     liveBaseSha: liveBaseAfterMove,
     headSha: headAfterRefresh,
@@ -232,6 +232,10 @@ try {
 }
 
 const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/shared-files-guard.yml'), 'utf8');
+assert.ok(workflow.includes("    name: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' && 'guard (branch push)' || 'guard' }}"),
+  'PR guard must retain its required name while branch pushes use a separate check context');
+assert.match(workflow, /id: collision\s+if: github\.event_name == 'pull_request'/,
+  'active lane ownership is checked on PRs');
 assert.match(workflow, /id: pr-authority/, 'Shared Files workflow must resolve one PR diff authority');
 assert.match(
   workflow,
