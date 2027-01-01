@@ -153,8 +153,10 @@ html[data-reader-theme="sepia"] .article-body table thead th {
   visibility: hidden;
 }
 .faq-accordion .faq-accordion__item > .faq-accordion__q[data-gb-faq-static]:disabled + .faq-accordion__body {
+  /* The unenhanced answer is static text. Keep its height independent
+     of grid track caching during font swaps and viewport changes. */
+  display: block;
   max-height: none;
-  grid-template-rows: 1fr;
   overflow: visible;
   pointer-events: auto;
   transition: none;
@@ -164,4 +166,959 @@ html[data-reader-theme="sepia"] .article-body table thead th {
   padding-bottom: 16px;
   pointer-events: auto;
   transition: none;
+}
+
+/* Keep punctuation inside the gap between adjacent items. At a line start
+   the gap is outside the byline. Never clip a focusable descendant. */
+.article-header .article-byline:has(> .article-byline__sep):not(:has(a, button, [tabindex])) {
+  --byline-half-gap: clamp(9px, 2vw, .5625rem);
+  gap: .4rem calc(2 * var(--byline-half-gap));
+  overflow: clip;
+  line-height: 1.45;
+}
+
+.article-header .article-byline:not(:has(a, button, [tabindex])) > .article-byline__sep {
+  display: none;
+}
+
+.article-header .article-byline:not(:has(a, button, [tabindex])) > .article-byline__sep + :is(span, time) {
+  position: relative;
+}
+
+.article-header .article-byline:not(:has(a, button, [tabindex])) > .article-byline__sep + :is(span, time)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--byline-half-gap));
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .6;
+}
+
+.article-header .article-byline__duration {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  white-space: nowrap;
+}
+
+.article-header .article-byline__badge {
+  max-width: 100%;
+  border-radius: .6rem;
+  padding-block: .25rem;
+  text-wrap: balance;
+}
+
+@media screen {
+  main .article-header > .article-byline:has(> .article-byline__sep ~ .article-byline__sep):not(:has(a, button, [tabindex])) {
+    container: article-byline / inline-size;
+    inline-size: 100%;
+    box-sizing: border-box;
+    font-size: max(13px, .8125rem);
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  main .article-header > .article-byline > .article-byline__updated {
+    font-size: inherit;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  main .article-header > .article-byline > .article-byline__duration svg {
+    flex: none;
+    width: 1.08em;
+    height: 1.08em;
+  }
+
+  main .article-header > .article-byline > .article-byline__badge {
+    font-size: max(12px, .75rem);
+    box-sizing: border-box;
+  }
+}
+
+@container article-byline (width < 38em) {
+  /* A trailing badge can share the second line with the update and
+     duration. A forced break after the author would cost a third line. */
+  .article-byline:has(> .article-byline__updated):not(:has(> .article-byline__badge)) > .article-byline__strong {
+    order: -1;
+    flex-basis: 100%;
+  }
+  main .article-header > .article-byline:has(> .article-byline__updated)
+    > :is(time, .article-byline__duration, .article-byline__updated) {
+    font-size: clamp(.75rem, 5cqi, .8125rem);
+  }
+}
+
+@container article-byline (width < 32em) {
+  .article-byline:not(:has(> .article-byline__updated, > .article-byline__badge)) > .article-byline__strong {
+    order: -1;
+    flex-basis: 100%;
+  }
+}
+
+@container article-byline (width < 18.5em) {
+  .article-byline:has(> .article-byline__updated) > time {
+    flex-basis: 100%;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  main .article-header > .article-byline:has(> .article-byline__updated):not(:has(a, button, [tabindex])) {
+    --byline-half-gap: .375rem;
+  }
+}
+
+/* A narrow desktop column still has the wider desktop separators.
+   Keep the update with the minutes when all three items cannot fit. */
+@media screen and (width > 480px) {
+  @container article-byline (width < 270px) {
+    .article-byline:has(> .article-byline__updated) > time {
+      flex-basis: 100%;
+    }
+  }
+}
+
+/* Chronology: align years and markers to the first line of each event.
+   The native article has no dependency on legacy .tl-visible observers. */
+.article-body .timeline-anim > li:has(> .tl-year + .tl-dot + .tl-text) {
+  --year-width: 4.125rem;
+  --event-gap: .625rem;
+  --event-line: 1.375rem;
+  display: grid;
+  grid-template-columns: var(--year-width) .5rem minmax(0, 1fr);
+  gap: var(--event-gap);
+  align-items: start;
+  padding: 0 0 1rem;
+  margin: 0;
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.article-body .timeline-anim > li:not(:last-child):has(> .tl-year + .tl-dot + .tl-text)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--year-width) + var(--event-gap) + .25rem);
+  top: calc(var(--event-line) / 2);
+  width: 1px;
+  height: 100%;
+  background: var(--color-border);
+}
+
+.article-body .timeline-anim > li > .tl-dot {
+  align-self: start;
+  margin-block-start: calc((var(--event-line, 1.375rem) - .5rem) / 2);
+  width: .5rem;
+  height: .5rem;
+  border: 0;
+  opacity: 1;
+  transition: none;
+}
+
+.article-body .timeline-anim > li > :is(.tl-year, .tl-text) {
+  min-width: 0;
+  line-height: var(--event-line, 1.375rem);
+  font-size: .9375rem;
+  overflow-wrap: anywhere;
+}
+
+.article-body .timeline-anim > li > .tl-year {
+  font-size: .875rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Base the key/value layout on the space inside an individual card. */
+.article-body .compare-cards > .compare-card {
+  min-width: 0;
+}
+
+.article-body .compare-cards .compare-card__head {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .75rem;
+  line-height: 1.5;
+}
+
+.article-body .compare-cards .compare-card__row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .2rem .5rem;
+  padding-block: .625rem;
+  font-size: .875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.article-body .compare-cards .compare-card__key {
+  flex: 0 1 5rem;
+  font-size: .8125rem;
+  min-width: 0;
+  padding-top: 0;
+}
+
+.article-body .compare-cards .compare-card__detail {
+  display: block;
+  margin-top: .35rem;
+  font-size: .8125rem;
+  color: var(--color-text-muted);
+}
+
+.article-body .compare-cards .compare-card__val:has(> .compare-card__detail) > :is(.badge-no, .badge-yes) {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .8125rem;
+  line-height: 1.35;
+  padding: .2rem .45rem;
+  border-radius: .35rem;
+}
+
+.article-body .compare-cards :is(.badge-no, .badge-yes) svg {
+  flex: none;
+}
+
+.article-body .compare-cards .compare-card__val {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+/* Two three-row comparisons share their baselines. When stacked, each
+   card spans its own five tracks. Other card structures keep natural flow. */
+@supports (grid-template-rows: subgrid) {
+  .article-body .compare-cards > .compare-card:has(> .compare-card__body > .compare-card__row:nth-child(3):last-child) {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 5;
+    row-gap: 0;
+  }
+
+  .article-body .compare-cards > .compare-card > .compare-card__body:has(> .compare-card__row:nth-child(3):last-child) {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: 0;
+  }
+}
+
+.article-body .flip-grid > .flip-card:only-child {
+  grid-column: 1 / -1;
+}
+
+.article-body :is(.flip-card, .error-flip-card) p {
+  text-align: start;
+  text-wrap: pretty;
+}
+
+/* Reserve space for the taller face even before the native handler binds.
+   Static print and reduced-motion layouts must still show both faces. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .article-body :is(.flip-card, .error-flip-card) {
+    animation: none;
+    min-height: 0;
+  }
+
+  .article-body :is(.flip-card-inner, .error-flip-inner) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .article-body :is(.flip-card-front, .flip-card-back, .error-flip-front, .error-flip-back) {
+    position: relative;
+    grid-area: 1 / 1;
+    height: auto;
+    min-height: 0;
+    justify-content: flex-start;
+    padding: 1rem 1.125rem;
+    border-radius: .625rem;
+  }
+
+  .article-body :is(.flip-card-front, .flip-card-back) > div > :is(h3, h4),
+  .article-body :is(.error-flip-label, .error-flip-label-fact) {
+    padding-inline-end: 1.5rem;
+    font-size: .75rem;
+    letter-spacing: .07em;
+    line-height: 1.4;
+  }
+
+  .article-body :is(.flip-card, .error-flip-card)[data-gb-reversible-card-bound] :is(.flip-card-front, .flip-card-back, .error-flip-front, .error-flip-back)::after {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    inset-inline-end: 1.125rem;
+    width: 1.0625rem;
+    height: 1.0625rem;
+    background: var(--color-text-muted);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 5v5h-5M4 19v-5h5M5 9a7.5 7.5 0 0 1 13-2l2 3M4 14l2 3a7.5 7.5 0 0 0 13-2'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
+/* Numbered references already draw their own numbers. Give the list a
+   single gutter and keep continuation lines aligned with the first line. */
+@media screen {
+  :is(main, .article-body) .sources-block > .sources-list:has(> li[data-num]) {
+    padding-inline-start: 0;
+  }
+
+  :is(main, .article-body) .sources-block > .sources-list > li[data-num] {
+    padding-inline-start: 2rem;
+    font-size: .875rem;
+    line-height: 1.55;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  :is(main, .article-body) .sources-block > .sources-list > li[data-num]::before {
+    inset-inline-start: 0;
+    width: 1.45rem;
+    text-align: end;
+    font-feature-settings: normal;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  :is(main, .article-body) .sources-block > .sources-list > li[data-num] + li[data-num] {
+    padding-block-start: .625rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  :is(main, .article-body) .sources-block > .sources-list a[href] {
+    color: var(--color-accent);
+    text-underline-offset: .18em;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+    overflow-wrap: anywhere;
+  }
+
+  :is(main, .article-body) .sources-block > .sources-list a[href]:is(:focus-visible, :hover) {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
+
+  :is(main, .article-body) .sources-block > :is(h2, .section-title, .source-list-title) {
+    font: 600 1.125rem/1.35 Lora, Georgia, serif;
+    color: var(--color-text);
+    text-transform: none;
+    letter-spacing: normal;
+    text-wrap: balance;
+    padding-bottom: 0;
+    margin-bottom: .875rem;
+  }
+
+  :is(main, .article-body) .sources-block > .section-title::after {
+    content: none;
+  }
+
+  :is(main, .article-body) .sources-block > ul.reading-list {
+    margin-top: 0;
+    color: var(--color-text);
+  }
+
+  :is(main, .article-body) .sources-block > ul.reading-list > li {
+    font-size: .9375rem;
+    text-wrap: pretty;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  :is(main, .article-body) .sources-block > ul.reading-list > li:first-child {
+    padding-top: 0;
+  }
+
+  :is(main, .article-body) .sources-block > p {
+    font-size: .9375rem;
+    line-height: 1.6;
+    text-align: start;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* Plain biographies have no avatar column. */
+  :is(main, .article-body) .author-card:has(> h2:first-child + p:last-child) {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  :is(main, .article-body) .author-card > h2:first-child:has(+ p:last-child) {
+    margin: 0 0 .625rem;
+    padding: 0;
+    border: 0;
+    font: 600 1.125rem/1.35 Lora, Georgia, serif;
+    text-wrap: balance;
+  }
+
+  :is(main, .article-body) .author-card > h2:first-child + p:last-child {
+    margin: 0;
+    font: .9375rem/1.55 'Source Sans 3', system-ui, sans-serif;
+    text-align: start;
+    text-wrap: pretty;
+  }
+
+  /* The global site.css rule forces 24px below article paragraphs with !important.
+     Edge spacing in these two structures belongs to the card padding. */
+  .author-card > .author-card-body > p.author-card-desc:last-child,
+  .author-card > h2:first-child + p:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  /* The quotation already includes its own guillemets. */
+  .article-body .pq-scripture:has(> .pq-scripture__text + .pq-scripture__ref) {
+    padding: 1rem 1.125rem;
+    border-inline-start: 3px solid var(--color-accent);
+    text-align: start;
+  }
+
+  .article-body .pq-scripture:has(> .pq-scripture__text + .pq-scripture__ref)::before {
+    content: none;
+  }
+
+  .article-body .pq-scripture > .pq-scripture__text {
+    text-wrap: pretty;
+  }
+
+  .article-body .pq-scripture > .pq-scripture__ref {
+    font-size: .8125rem;
+    letter-spacing: .025em;
+    font-feature-settings: normal;
+    font-variant-numeric: lining-nums;
+    text-transform: none;
+    color: var(--color-accent);
+  }
+}
+
+/* Some templates put the card after the article. Its own children define
+   the layout. Reserve the narrow byline for cards with a profile link. */
+@media screen and (max-width: 480px) {
+  :is(main, .article-body) .author-card:has(> .author-card-icon + .author-card-body > .author-card-name) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .125rem .75rem;
+    padding: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  :where(main, .article-body) .author-card:has(> .author-card-body > .author-card-desc > a[href$="/about/"]) {
+    --byline-icon-row: 1 / 3;
+    --byline-label-align: end;
+    --byline-name-column: 2;
+    --byline-name-gap: 0;
+  }
+
+  :where(main, .article-body) .author-card > .author-card-icon + .author-card-body:has(> .author-card-name) {
+    display: contents;
+  }
+
+  :where(main, .article-body) .author-card > .author-card-icon:has(+ .author-card-body > .author-card-name) {
+    grid-row: var(--byline-icon-row, auto);
+    align-self: center;
+  }
+
+  :where(main, .article-body) .author-card > .author-card-icon + .author-card-body:has(> .author-card-name) > .author-card-label {
+    align-self: var(--byline-label-align, center);
+    margin: 0;
+    font-size: .6875rem;
+    letter-spacing: .08em;
+    text-wrap: balance;
+  }
+
+  :where(main, .article-body) .author-card > .author-card-icon + .author-card-body > .author-card-name {
+    grid-column: var(--byline-name-column, 1 / -1);
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    margin: var(--byline-name-gap, .5rem) 0 0;
+    text-wrap: balance;
+  }
+
+  :where(main, .article-body) .author-card > .author-card-icon + .author-card-body:has(> .author-card-name) > .author-card-desc {
+    grid-column: 1 / -1;
+    margin: .625rem 0 0;
+    text-wrap: pretty;
+  }
+}
+
+/* Feedback can be a child of the article or its sibling. Keep article
+   paragraph and inline-link rules out of this component in either case. */
+@media screen {
+  main .gb-accuracy-block {
+    padding-inline: 0;
+  }
+
+  main .gb-accuracy-block > .gb-accuracy-inner {
+    padding: clamp(20px, 4vw, 36px) clamp(12px, 4vw, 32px);
+  }
+
+  main .gb-accuracy-inner > :is(.gb-accuracy-title, .gb-accuracy-desc) {
+    text-align: center;
+    text-wrap: balance;
+    hyphens: manual;
+    overflow-wrap: anywhere;
+    word-spacing: normal;
+  }
+
+  main .gb-accuracy-inner > .gb-accuracy-title {
+    margin: 0 0 .5rem;
+  }
+
+  main .gb-accuracy-inner > .gb-accuracy-desc {
+    text-wrap: pretty;
+    /* site.css forces a 24px paragraph margin inside article and .article-main. */
+    margin-bottom: 1.125rem !important;
+  }
+
+  /* Two equal columns only when both targets fit the actual container. */
+  main .gb-accuracy-inner > .gb-accuracy-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    max-inline-size: 21rem;
+    margin-inline: auto;
+    gap: .625rem;
+    align-items: stretch;
+  }
+
+  main .gb-accuracy-actions > a.gb-accuracy-btn {
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding: .625rem .75rem;
+    border-radius: 10px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  main .gb-accuracy-btn > .gb-accuracy-btn__label {
+    white-space: normal;
+  }
+
+  /* Preserve the full editorial warning above the contact options.
+     Match the explanatory section by structure, not the series name. */
+  main section[aria-labelledby]:has(> p + p + .gb-accuracy-block) > h2:first-child {
+    font: 600 1.125rem/1.35 Lora, Georgia, serif;
+    text-align: start;
+    text-wrap: balance;
+    margin-bottom: .875rem;
+  }
+
+  main section[aria-labelledby]:has(> p + p + .gb-accuracy-block) > p {
+    font: .9375rem/1.55 'Source Sans 3', system-ui, sans-serif;
+    text-align: start;
+    text-wrap: pretty;
+  }
+
+  main section[aria-labelledby] > p:has(> strong:first-child):has(+ .gb-accuracy-block) {
+    border-inline-start: 3px solid var(--color-accent);
+    padding-inline-start: .875rem;
+  }
+}
+
+/* Reserve the last inline fragment for the copy link, then put its hit
+   area in that space. The icon cannot break onto a line of its own.
+   Use only the named pair produced by the native heading module. */
+@media screen {
+  main :is(h2, h3, h4):has(> .heading-anchor__name + .heading-anchor[data-gb-heading-anchor-owner="native-v1"]) {
+    --heading-link-size: 28px;
+    --heading-link-gap: .5rem;
+    text-wrap: balance;
+  }
+
+  main :is(h2, h3, h4) > .heading-anchor__name {
+    padding-inline-end: calc(var(--heading-link-size, 0px) + var(--heading-link-gap, 0px));
+  }
+
+  main .heading-anchor__name + .heading-anchor[data-gb-heading-anchor-owner="native-v1"] {
+    inline-size: var(--heading-link-size);
+    block-size: var(--heading-link-size);
+    margin-inline-start: calc(-1 * var(--heading-link-size));
+    border-radius: 50%;
+  }
+
+  main .heading-anchor__name + .heading-anchor[data-gb-heading-anchor-owner="native-v1"]:is(:hover, :focus-visible) {
+    color: var(--color-accent);
+    transform: none;
+  }
+
+  main .heading-anchor__name + .heading-anchor[data-gb-heading-anchor-owner="native-v1"]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+    box-shadow: none;
+    background: color-mix(in srgb, currentColor 7%, transparent);
+  }
+}
+
+/* The existing compact series layout hides the link at this breakpoint. */
+@media screen and (max-width: 84.999em) {
+  [data-gill-v16] .heading-anchor__name:has(+ .heading-anchor[data-gb-heading-anchor-owner="native-v1"]) {
+    padding-inline-end: 0;
+  }
+}
+
+/* Only the static numbered list. Enhanced summary panels own their layout. */
+@media screen {
+  body:not(.nagornaya-page) main .summary-card:not([data-gb-summary-owner]):has(> ol.summary-card__body > li > .summary-card__num[data-num]) {
+    padding: clamp(14px, 3vw, 22px);
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface-quote, var(--color-surface));
+    box-shadow: none;
+  }
+
+  body:not(.nagornaya-page) main .summary-card:not([data-gb-summary-owner]):has(> ol.summary-card__body .summary-card__num[data-num])::after {
+    content: none;
+  }
+
+  body:not(.nagornaya-page) main .summary-card:not([data-gb-summary-owner]) > .summary-card__head:has(+ ol.summary-card__body .summary-card__num[data-num]) {
+    margin: 0 0 .75rem;
+    padding: 0;
+    border: 0;
+    color: var(--color-text);
+    font: 600 1.125rem/1.35 Lora, Georgia, serif;
+    letter-spacing: normal;
+    text-transform: none;
+    text-wrap: balance;
+  }
+
+  body:not(.nagornaya-page) main .summary-card:not([data-gb-summary-owner]) > ol.summary-card__body:has(> li > .summary-card__num[data-num]) {
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  body:not(.nagornaya-page) main .summary-card:not([data-gb-summary-owner]) > ol > .summary-card__item:has(> .summary-card__num[data-num]) {
+    display: grid;
+    grid-template-columns: 1.4rem minmax(0, 1fr);
+    gap: .625rem;
+    align-items: start;
+    margin: 0;
+    padding: .75rem 0;
+    border: 0;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  body:not(.nagornaya-page) main .summary-card:not([data-gb-summary-owner]) > ol > .summary-card__item:has(> .summary-card__num[data-num]):last-child {
+    padding-block-end: 0;
+  }
+
+  body:not(.nagornaya-page) main .summary-card:not([data-gb-summary-owner]) > ol .summary-card__num[data-num] {
+    width: auto;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font: 600 .875rem/1.45rem 'Source Sans 3', system-ui, sans-serif;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  body:not(.nagornaya-page) main .summary-card:not([data-gb-summary-owner]) > ol .summary-card__num[data-num]::before {
+    content: attr(data-num);
+    font: inherit;
+    font-variant-numeric: inherit;
+    color: inherit;
+  }
+
+  body:not(.nagornaya-page) main .summary-card:not([data-gb-summary-owner]) > ol .summary-card__num[data-num] + .summary-card__text {
+    /* site.css forces a 24px paragraph margin in plain article layouts. */
+    margin-bottom: 0 !important;
+    padding: 0;
+    font-size: .9375rem;
+    line-height: 1.55;
+    color: var(--color-text);
+    text-align: start;
+    text-wrap: pretty;
+  }
+}
+
+/* The FAQ's button owns the whole hit area. Keep the plus/minus on the
+   first line, with a consistent text column for longer questions. */
+@media screen {
+  main .faq-accordion .faq-accordion__q {
+    min-block-size: 48px;
+    padding: .95rem clamp(14px, 3vw, 20px);
+    align-items: flex-start;
+    gap: .625rem;
+    line-height: 1.5;
+    text-align: start;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  main .faq-accordion .faq-accordion__num {
+    flex: none;
+    white-space: nowrap;
+    color: var(--color-accent);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  main .faq-accordion .faq-accordion__icon {
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-block-start: max(0px, .75em - .6875rem);
+    background: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-accent);
+    transform: none;
+  }
+
+  main .faq-accordion .faq-accordion__q[aria-expanded="true"] .faq-accordion__icon {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    border-color: color-mix(in srgb, currentColor 36%, transparent);
+    transform: none;
+  }
+
+  main .faq-accordion .faq-accordion__q .faq-accordion__icon::before,
+  main .faq-accordion .faq-accordion__q .faq-accordion__icon::after {
+    background: currentColor;
+  }
+
+  main .faq-accordion .faq-accordion__q[aria-expanded="true"] .faq-accordion__icon::after {
+    transform: scaleY(0);
+  }
+
+  main .faq-accordion .faq-accordion__body-inner {
+    /* Keep the automatic minimum. Forcing zero lets WebKit reuse the old
+       row height when the answer wraps onto additional lines. */
+    padding-inline: clamp(14px, 3vw, 20px);
+    line-height: 1.6;
+    color: var(--color-text);
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  main .faq-accordion .faq-accordion__reference {
+    display: inline-block;
+    max-inline-size: 100%;
+  }
+
+  main .faq-accordion .faq-accordion__body-inner::before {
+    content: "";
+    display: block;
+    height: .625rem;
+  }
+
+  main .faq-accordion .faq-accordion__body-inner > p {
+    font: inherit;
+    text-align: inherit;
+    text-wrap: pretty;
+    /* Override the same global article paragraph spacing within answers. */
+    margin-bottom: .75rem !important;
+  }
+
+  main .faq-accordion .faq-accordion__body-inner > p:last-child {
+    margin-bottom: 0 !important;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  main .faq-accordion .faq-accordion__icon::after {
+    transition: transform .18s ease;
+  }
+}
+
+/* Related reading lives inside several different main layouts. Size the
+   columns by the actual list width, keeping the complete title at any zoom. */
+@media screen {
+  main .related-articles {
+    margin-block-start: 2rem;
+    padding-block-start: 1.5rem;
+  }
+
+  main .related-articles > .related-articles__heading {
+    margin: 0 0 1rem;
+    padding: 0;
+    font: 600 1.25rem/1.35 Lora, Georgia, serif;
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--color-text);
+  }
+
+  main .related-articles > .related-articles__heading::after {
+    content: none;
+  }
+
+  main .related-articles__list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    padding: 0;
+    margin: 0;
+  }
+
+  main .related-articles__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    transition: none;
+  }
+
+  main .related-articles__img-wrap {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.9;
+    background: var(--color-surface-muted);
+  }
+
+  main .related-articles__img-wrap picture {
+    display: block;
+    height: 100%;
+  }
+
+  main .related-articles__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: .5rem;
+    padding: .875rem 1rem 1rem;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  main .related-articles__body > :is(.related-articles__tag, .related-articles__meta) {
+    /* site.css forces a 24px paragraph margin in .article-main only. */
+    margin: 0;
+    margin-bottom: 0 !important;
+    text-align: start;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  main .related-articles__body > .related-articles__tag {
+    opacity: 1;
+    font-size: .75rem;
+    letter-spacing: .06em;
+  }
+
+  main .related-articles__body > .related-articles__link {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    text-wrap: balance;
+    color: var(--color-text);
+  }
+
+  main .related-articles__body > .related-articles__meta {
+    font-size: .8125rem;
+    margin-block-start: auto;
+  }
+
+  /* Keep the native link and its accessible name. Never cover another control. */
+  main .related-articles__item:not(:has(a:not(.related-articles__link), button, input, select, textarea, [tabindex], [role="button"]))
+    > .related-articles__body > a.related-articles__link:only-of-type::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  main .related-articles .related-articles__item:is(:hover, :focus-within) {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--color-accent);
+  }
+
+  main .related-articles .related-articles__item:is(:hover, :focus-within) .related-articles__img {
+    transform: none;
+  }
+
+  main .related-articles__item:is(:hover, :focus-within) .related-articles__link {
+    color: var(--color-accent);
+  }
+
+  main .related-articles__item:has(.related-articles__link:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  main .related-articles__item:has(.related-articles__link:focus-visible) .related-articles__link:focus-visible {
+    outline: none;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  main .related-articles__item {
+    transition: border-color .18s ease;
+  }
+}
+
+/* One series illustration for a set of independent article links. */
+@media screen {
+  main .related-articles__collection {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+  }
+
+  main .related-articles__collection > .related-articles__img-wrap {
+    border-radius: 14px;
+  }
+
+  main .related-articles__collection .related-articles__list {
+    /* A single column has no shared tracks. Size each item from the
+       current line wraps instead of retaining a previous grid row height. */
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    gap: .625rem;
+  }
+
+  main .related-articles__collection .related-articles__item > .related-articles__img-wrap {
+    display: none;
+  }
+
+  main .related-articles__collection .related-articles__body {
+    padding: .875rem 1rem;
+    gap: .375rem;
+  }
+
+  main .related-articles__collection .related-articles__tag {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+
+  main .related-articles__collection .related-articles__tag::after {
+    content: "";
+    flex: none;
+    width: .42rem;
+    height: .42rem;
+    margin-inline-end: .125rem;
+    border-block-start: 1.5px solid currentColor;
+    border-inline-end: 1.5px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  main .related-articles:has(> .related-articles__collection) {
+    container: recommendations / inline-size;
+  }
+
+  @container recommendations (min-width: 34rem) {
+    main .related-articles__collection {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 1rem;
+    }
+
+    main .related-articles__collection > .related-articles__img-wrap {
+      aspect-ratio: auto;
+      position: relative;
+    }
+
+    main .related-articles__collection > .related-articles__img-wrap img {
+      position: absolute;
+      inset: 0;
+    }
+  }
 }

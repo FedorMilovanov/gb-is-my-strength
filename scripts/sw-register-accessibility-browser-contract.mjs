@@ -85,6 +85,13 @@ async function runBrowser(browserName, browserType, server) {
     assert.ok(response?.ok(), `${browserName}: fixture failed to load`);
     await page.waitForFunction(() => typeof window.showToast === 'function');
 
+    // The stylesheet is attached dynamically. Check the settled accessibility tree
+    // even when the script runs before the first CSS response.
+    await page.waitForFunction(() => Boolean(document.querySelector('link[data-sw-toast-style]')?.sheet));
+    await page.locator('#gb-sw-toast').evaluate(async node => {
+      // Flush the initial visibility transition before querying the role.
+      await Promise.all(node.getAnimations().map(animation => animation.finished));
+    });
     const status = page.getByRole('status');
     assert.equal(await status.count(), 1, `${browserName}: expected one status live region`);
     const live = await status.evaluate((node) => ({

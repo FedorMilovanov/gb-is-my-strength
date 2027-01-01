@@ -80,6 +80,7 @@ async function geometryCase(browser, base, route, width, contextSpec) {
       const search = document.querySelector('#hCpBtnNav, #gbSearchBtn');
       const theme = document.getElementById('themeToggle');
       const menu = document.getElementById('astroNavToggle');
+      const brand = document.querySelector('.astro-header__brand');
       const appLink = document.querySelector('.astro-header__controls .gb-nav-action-icon[href="/app/"]');
       const favLink = document.querySelector('.astro-header__controls .gb-nav-action-icon[href="/izbrannoe/"]');
       const searchBox = box(search);
@@ -102,6 +103,7 @@ async function geometryCase(browser, base, route, width, contextSpec) {
         for (let j = i + 1; j < boxes.length; j += 1) overlap += pairOverlap(boxes[i], boxes[j]);
       }
       return {
+        brandClipped: brand ? brand.scrollWidth > brand.clientWidth + 1 : null,
         searchBox,
         themeBox,
         menuBox,
@@ -119,6 +121,7 @@ async function geometryCase(browser, base, route, width, contextSpec) {
     boxInsideViewport(metrics.searchBox, width, `${label}:search`);
     boxInsideViewport(metrics.themeBox, width, `${label}:theme`);
     if (route !== '/') {
+      assert.equal(metrics.brandClipped, false, `${label}: brand text is clipped`);
       boxInsideViewport(metrics.menuBox, width, `${label}:menu`);
       assert.equal(metrics.menuHit, true, `${label}: menu centre does not hit menu control`);
       if (width <= 460) {
@@ -353,6 +356,82 @@ async function headerControlInkCase(browser, base, route, width, colorScheme) {
   }
 }
 
+// Simulate the HTML received through the end of the bar, before the drawer
+// and its binding arrive. Compare against the same built page fully loaded.
+async function headerArrivalCase(browser, base, width) {
+  const page = await browser.newPage({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
+  const url = base + '/izbrannoe/';
+  const snapshot = async () => {
+    await page.goto(url, { waitUntil: 'load', timeout: 60_000 });
+    return page.evaluate(async () => {
+      await document.fonts.ready;
+      const rect = (selector) => {
+        const { x, y, width, height } = document.querySelector(selector).getBoundingClientRect();
+        return [x, y, width, height].map(Math.round);
+      };
+      return {
+        brand: rect('.astro-header__brand'),
+        search: rect('.astro-header .gb-nav-search-icon'),
+        theme: rect('.astro-header .theme-toggle'),
+        toggle: rect('#astroNavToggle'),
+      };
+    });
+  };
+  try {
+    const html = fs.readFileSync(path.join(dist, 'izbrannoe/index.html'), 'utf8');
+    const toggle = html.indexOf('astroNavToggle');
+    assert.ok(toggle >= 0, 'missing menu toggle in the built page');
+    const end = html.indexOf('</header>', toggle);
+    assert.ok(end > 0, 'missing shared header in the built page');
+    await page.route(url, (route) => route.fulfill({
+      contentType: 'text/html; charset=utf-8', body: html.slice(0, end + '</header>'.length),
+    }), { times: 1 });
+    const first = await snapshot();
+    const pending = await page.isDisabled('#astroNavToggle');
+    const ready = await snapshot();
+    assert.ok(ready.toggle[2] >= 44 && ready.toggle[3] >= 44, 'missing bound menu');
+    assert.deepEqual(first, ready, 'header moved during binding at ' + width + 'px');
+    assert.equal(pending, true, 'menu should wait for its handlers');
+    assert.equal(await page.isEnabled('#astroNavToggle'), true, 'bound menu not enabled');
+  } finally {
+    await page.close();
+  }
+}
+
+async function checkShortDrawer(page) {
+  const initial = page.viewportSize();
+  const toggle = page.locator('#astroNavToggle');
+  const links = page.locator('#astroNavDrawer .astro-nav-drawer__list a');
+  const openMenu = async () => {
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(
+      () => document.activeElement === document.querySelector('#astroNavDrawer .astro-nav-drawer__list a'),
+      null, { timeout: 5000 },
+    );
+  };
+  // Bounding boxes alone miss a link hidden under the drawer heading.
+  const exposed = (element) => {
+    const rect = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return rect.top >= 0 && rect.bottom <= innerHeight && element.contains(hit);
+  };
+
+  await page.setViewportSize({ width: 390, height: 310 });
+  await openMenu();
+  await links.last().focus();
+  await links.last().evaluate((link) => link.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  const closeVisible = await page.locator('#astroNavClose').evaluate(exposed);
+  await page.keyboard.press('Escape');
+  await openMenu();
+  const firstVisible = await links.first().evaluate(exposed);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize(initial);
+
+  assert.ok(firstVisible, 'short drawer: focused first link is obscured on reopen');
+  assert.ok(closeVisible, 'short drawer: close button scrolled away');
+}
+
 async function interactionCase(browser, base, contextSpec) {
   const context = await browser.newContext({ viewport: { width: 390, height: 900 }, ...contextSpec.extra });
   const page = await context.newPage();
@@ -431,6 +510,8 @@ async function interactionCase(browser, base, contextSpec) {
         && main?.inert === false && header?.inert === false
         && document.activeElement === toggle;
     }, null, { timeout: 5_000 });
+
+    await checkShortDrawer(page);
 
     // Home renders its own control cluster (HomePageChrome.astro). The theme
     // toggle focus indicator was reported missing site-wide, so the same
@@ -657,7 +738,7 @@ try {
     interactions.push(await interactionCase(browser, base, contextSpec));
   }
   for (const route of ['/izbrannoe/', '/updates/']) {
-    for (const width of [1280, 1440]) desktopHeader.push(await desktopHeaderCase(browser, base, route, width));
+    for (const width of [901, 1280, 1440]) desktopHeader.push(await desktopHeaderCase(browser, base, route, width));
   }
   for (const route of ['/izbrannoe/', '/updates/', '/hard-texts/genesis-6/']) {
     for (const width of [390, 1440]) {
@@ -666,6 +747,7 @@ try {
       }
     }
   }
+  for (const width of [320, 460, 461, 768]) await headerArrivalCase(browser, base, width);
   for (const mode of ['js-disabled', 'blocked-init']) {
     for (const route of ['/izbrannoe/', '/updates/']) {
       for (const width of [320, 390]) {

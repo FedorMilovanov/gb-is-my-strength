@@ -104,13 +104,44 @@ html.dark[data-gb-article-tooltips-owner="article-inline-tooltip"] .bref:focus-v
     overflow: visible;
   }
 
+  /* Release the desktop width. The floating layer provides the viewport
+     limit and both 16px insets before positionDesktop measures the card. */
   html[data-gb-article-tooltips-owner="article-inline-tooltip"] .btip.gb-floating-tip,
   html[data-gb-article-tooltips-owner="article-inline-tooltip"] .tooltip.gb-floating-tip {
     width: auto;
     max-width: none;
-    border: 0;
-    border-radius: 24px 24px 0 0;
+    padding: .9375rem 1rem;
+    border-radius: max(20px, 1.25rem);
   }
+
+  /* Keep the established reading measure for long passages on tablets.
+     The legacy bottom sheet also sets important limits on footnotes. */
+  html[data-gb-article-tooltips-owner="article-inline-tooltip"] .btip.gb-floating-tip {
+    max-width: min(460px, 90vw, calc(100vw - 32px)) !important;
+  }
+
+  html[data-gb-article-tooltips-owner="article-inline-tooltip"] .tooltip.gb-floating-tip {
+    max-width: min(34rem, calc(100vw - 32px)) !important;
+  }
+
+  /* An old fixed scrim was blurred over the open number. The separate
+     ::after touch target and route-specific dense marker rules stay intact. */
+  html[data-gb-article-tooltips-owner="article-inline-tooltip"] .article-body .fn-marker.is-open[aria-expanded="true"]::before {
+    content: none;
+  }
+}
+
+/* Reference marks use lining digits at both one and two figures. */
+html[data-gb-article-tooltips-owner="article-inline-tooltip"] .btip.gb-floating-tip .btip__reference,
+html[data-gb-article-tooltips-owner="article-inline-tooltip"] .article-body .fn-marker:not(.fn-marker--dove) {
+  font-feature-settings: normal;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+html[data-reader-theme="sepia"][data-gb-article-tooltips-owner="article-inline-tooltip"] :is(.btip, .tooltip).gb-floating-tip {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 12px 32px -10px rgb(61 43 20 / 24%), inset 0 0 0 1px var(--color-border);
 }
 
 @media (forced-colors: active) {

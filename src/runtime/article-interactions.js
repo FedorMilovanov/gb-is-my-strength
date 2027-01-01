@@ -8,6 +8,8 @@ import { installArticleFaqAccordions } from './article-faq-accordion.js';
 import { installArticleHeadingAnchors } from './article-heading-anchors.js';
 import { installArticleReversibleCards } from './article-reversible-cards.js';
 import { installArticleScrollableRegions } from './article-scrollable-regions.js';
+import { installArticleRelatedCovers } from './article-related.js';
+import { installArticleBylines } from './article-byline.js';
 
 const VERSION = 3;
 
@@ -21,6 +23,8 @@ function install() {
   const headingAnchors = installArticleHeadingAnchors();
   const reversibleCards = installArticleReversibleCards();
   const scrollableRegions = installArticleScrollableRegions();
+  installArticleRelatedCovers();
+  installArticleBylines();
   window.GBArticleInteractions = Object.freeze({
     version: VERSION,
     tooltips,

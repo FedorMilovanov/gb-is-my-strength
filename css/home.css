@@ -1267,19 +1267,24 @@ body.home-page .h-lion-label.is-roaring .h-lion-mouth{
 body.home-page .h-lion-label.is-roaring .h-lion-label__pulse{
   animation:h-lion-pulse 1.2s ease-out;
 }
-@keyframes h-lion-roar{
-  0%{transform:scale(1)}
-  12%{transform:translateY(-7px) scale(1.04)}
-  23%{transform:translateY(-3px) scale(1.09)}
-  36%{transform:translateX(-2px) scale(1.07)}
-  46%{transform:translateX(2px) scale(1.07)}
-  58%{transform:translateX(-1px) scale(1.05)}
-  100%{transform:scale(1)}
-}
-@keyframes h-lion-mouth{0%,100%{transform:scaleY(1)}25%,55%{transform:scaleY(1.85) translateY(1px)}}
-@keyframes h-lion-pulse{
-  0%{opacity:.9;transform:translateX(-50%) scale(1)}
-  100%{opacity:0;transform:translateX(-50%) scale(22)}
+@layer components {
+  @keyframes h-lion-roar {
+    0% { transform: scale(1); }
+    12% { transform: translateY(-7px) scale(1.04); }
+    23% { transform: translateY(-3px) scale(1.09); }
+    36% { transform: translateX(-2px) scale(1.07); }
+    46% { transform: translateX(2px) scale(1.07); }
+    58% { transform: translateX(-1px) scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  @keyframes h-lion-mouth {
+    0%, 100% { transform: scaleY(1); }
+    25%, 55% { transform: scaleY(1.85) translateY(1px); }
+  }
+  @keyframes h-lion-pulse {
+    0% { opacity: .9; transform: translateX(-50%) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) scale(22); }
+  }
 }
 
 /* Quiet roadmap belongs near the footer, never above published work. */
@@ -1617,4 +1622,52 @@ body.home-page .h-mobile-hero-hub{display:none!important}
   .h-navbar:has([data-gb-search-host="chrome"] [data-gb-search-injected]) .h-nav-links{display:none}
   .h-navbar:has([data-gb-search-host="chrome"] [data-gb-search-injected]) .h-mobile-menu-btn{display:flex}
   body:has(.h-navbar [data-gb-search-host="chrome"] [data-gb-search-injected]) .h-mobile-backdrop.open{display:block}
+}
+
+/* The landing shell supplies the outside gutters. Keep the 92vw reading
+   measure inside them, even when the viewport is narrower than both gutters. */
+@media screen {
+  .home-v20 .home-content > main:not([class]) {
+    max-width: 100%;
+  }
+  .home-v20 footer.h-footer a[href$="/about/"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block: 0;
+    padding-inline: 5px;
+  }
+  .home-v20 footer.h-footer a[href$="/about/"]:focus-visible,
+  .h-scroll-top:focus-visible {
+    outline: 2px solid var(--h-accent);
+    outline-offset: 2px;
+  }
+  /* Only the floating library consumes this space. Embedded Reader buttons
+     and the home page's single control keep their own layout. */
+  body:has(#hScrollTop) #gb-hl-fab:not(.gb-hl-fab--docked),
+  body:has(#gb-hl-fab:not(.gb-hl-fab--docked)) #hScrollTop {
+    right: max(14px, env(safe-area-inset-right, 0px));
+    width: 44px;
+    height: 44px;
+  }
+  body:has(#gb-hl-fab:not(.gb-hl-fab--docked)) #hScrollTop {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding: 0;
+  }
+  .h-scroll-top .h-progress-ring { width: 100%; height: 100%; }
+  /* Keep the last link outside the floating controls at the bottom of the page. */
+  body:has(#hScrollTop):has(#gb-hl-fab:not(.gb-hl-fab--docked)) footer.h-footer {
+    padding-block: 20px max(20px, env(safe-area-inset-bottom, 0px));
+    padding-right: max(0px, calc(76px + env(safe-area-inset-right, 0px) - (100vw - 100%) / 2));
+    gap: 4px 18px;
+  }
+}
+@media screen and (max-width: 700px) {
+  .home-v20 .home-content > main:not([class]) {
+    padding-inline: 0;
+  }
+  body:has(#hScrollTop):has(#gb-hl-fab:not(.gb-hl-fab--docked)) footer.h-footer {
+    justify-content: center;
+    text-align: center;
+  }
 }
