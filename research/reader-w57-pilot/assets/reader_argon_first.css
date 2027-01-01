@@ -438,7 +438,7 @@ body.np-u-preview.np-u-argon-shell > .page-wrap{
    Smooth clamp widths replace the abrupt 1320/1321 breakpoint. */
 @media(min-width:1121px) {
   body.np-u-preview.np-u-argon-shell:not(.np-u-compact){
-    --np-u-left:clamp(292px,22vw,328px)!important;
+    --np-u-left:var(--np-u-expanded-left)!important;
   }
   /* One symmetric corridor, independent of the research visibility.
      Keep the real rail width when folded: transform/inert own visibility.
@@ -448,7 +448,10 @@ body.np-u-preview.np-u-argon-shell > .page-wrap{
   body.np-u-preview.np-u-argon-shell.np-u-hide-right {
     --np-u-right:clamp(270px,22vw,390px)!important;
     --np-u-product-action-reserve:max(88px,calc(5vw + 56px));
-    --np-u-paper-reserve:max(var(--np-u-left),var(--np-u-right),var(--np-u-product-action-reserve));
+    /* Folding the controls must not rewrap the text and change the
+       current section. Reserve the expanded measure in both states. */
+    --np-u-expanded-left:clamp(292px,22vw,328px);
+    --np-u-paper-reserve:max(var(--np-u-expanded-left),var(--np-u-right),var(--np-u-product-action-reserve));
     --np-u-paper-width:min(1100px,calc(100vw - 2 * var(--np-u-paper-reserve) - 48px));
     --np-u-paper-left:calc((100vw - var(--np-u-paper-width)) / 2);
   }
@@ -516,7 +519,7 @@ body.np-u-preview.np-u-argon-shell .gbs2-world[data-gill-v16] article[data-reade
 /* Owner-approved W57 desktop composition: one integrated series rail from 1121px. */
 @media screen and (min-width:1121px){
  body.np-u-preview.np-u-argon-shell.np-u-native-series-rail{
-  --np-u-left:clamp(292px,22vw,328px)!important;
+  --np-u-left:var(--np-u-expanded-left)!important;
  }
  /* Native fragment navigation already includes the root sticky padding.
     Land just above ReaderState.getReadingLine() so adjacent H2/H3 headings

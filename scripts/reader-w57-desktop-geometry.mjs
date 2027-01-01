@@ -148,7 +148,10 @@ try {
       await page.emulateMedia({reducedMotion:'reduce'});
       await page.setViewportSize({width:1280,height:390});
       const toggle=page.locator('#npUOutline [data-reader-rail-toggle]');
+      const measure=()=>page.locator('main article').evaluate(el=>el.getBoundingClientRect().width);
+      const fullWidth=await measure();
       await toggle.click();
+      assert.equal(await measure(),fullWidth,'fold must not rewrap the article');
       await page.locator('.np-u-spine-item').last().click();
       await page.waitForSelector('.np-u-spine-item:last-child[aria-current="location"]');
       await toggle.click();
