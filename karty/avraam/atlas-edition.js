@@ -338,7 +338,7 @@ function attachEdition(map, data, study) {
     area.value='samaria'
     focusSamaria()
    }else map.flyTo(x,y-(innerWidth<=560?32:0),Math.max(w,260*ratio),420,{avoidControls:true})
-   document.querySelector('#jump').onclick=()=>{if(place)map.open(place.id);else{dlg.showModal();document.querySelectorAll('#steps section')[chapter].scrollIntoView()}}
+   document.querySelector('#jump').onclick=()=>{if(place)map.open(place.id,{preserveView:true});else{dlg.showModal();document.querySelectorAll('#steps section')[chapter].scrollIntoView()}}
   }
   document.querySelector('#previous').onclick=()=>travel(current-1)
   document.querySelector('#next').onclick=()=>travel(current+1)

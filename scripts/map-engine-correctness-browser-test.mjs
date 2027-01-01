@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { avraamRouteUrl } from './avraam-edition-source.mjs';
+import { avraamAssetBase, avraamRouteUrl } from './avraam-edition-source.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -88,6 +88,9 @@ async function createContext(browser, base, options = {}) {
     const request = requestRoute.request();
     const url = request.url();
     if (!url.startsWith(base) && !url.startsWith('data:') && !url.startsWith('blob:')) return requestRoute.abort();
+    // W13 validates the local relief images before it declares the map ready.
+    // Keep external requests blocked, and exercise the real rasters from dist.
+    if (request.resourceType() === 'image' && url.startsWith(base + avraamAssetBase)) return requestRoute.continue();
     if (['image', 'media', 'font'].includes(request.resourceType())) return requestRoute.abort();
     return requestRoute.continue();
   });

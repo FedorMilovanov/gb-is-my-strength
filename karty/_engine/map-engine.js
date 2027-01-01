@@ -15,8 +15,8 @@
  *   MapEngine.createMap(container, routeData, opts) -> MapInstance
  *
  *   MapInstance:
- *     .openPlace(id)           — open detail panel for a place
- *     .closePanel()            — close detail panel
+ *     .open(id, {preserveView}) — open a dossier, optionally retaining the reading frame
+ *     .close()                 — close detail panel
  *     .setStory(storyId)       — filter places by story
  *     .startTour() / .stopTour() — auto-advance through stages
  *     .flyTo(cx, cy, width, ms, {avoidControls}) — animate viewport
@@ -3653,7 +3653,7 @@ container.appendChild(panel);
 
     // ── Public API ──
     let panelOpenedAt=0;
-    function open(id){
+    function open(id, openOptions){
       try {
       const panelOpener = document.activeElement;
       const place=(route.places||[]).find(p=>p.id===id);
@@ -3689,7 +3689,10 @@ container.appendChild(panel);
           content.style.transform = 'translateY(0)';
         });
       }
-      if(hasRenderablePoint(place))flyTo(place.x,place.y,Math.min(view.w,800));
+      // A reading stop can already own the intended frame. Ordinary place
+      // selections still centre on the marker as before.
+      if(hasRenderablePoint(place) && openOptions?.preserveView !== true)
+        flyTo(place.x,place.y,Math.min(view.w,800));
       // Auto-scroll timeline to active stage
       const stageIndex=narrativeStage(route,place,activeStoryId);
       const timelineTrack = container.querySelector('.me-timeline__track');
@@ -4648,9 +4651,10 @@ container.appendChild(panel);
       } catch(e) {}
     }
     const origOpen = open;
-    open = function(id, tourStep=false) {
-      if(touring && !tourStep)stopTour();
-      origOpen(id);
+    open = function(id, options) {
+      // Only the engine's own tour supplies the legacy boolean true.
+      if(touring && options!==true)stopTour();
+      origOpen(id,options);
       saveState();
       return (route.places||[]).find(p => p.id === id);
     };
