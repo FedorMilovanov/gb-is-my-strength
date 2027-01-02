@@ -1,0 +1,169 @@
+/* Edition colours live on the common host, including the sibling study panel. */
+body.nagornaya-page[data-gbs2-series="nagornaya"] {
+  --rail-surface: #373c30;
+  --rail-bottom: #1e271f;
+  --rail-action: #f0cd90;
+  --reader-edition-ink: #814a21;
+  --reader-edition-light: #edbe84;
+}
+
+body.nagornaya-page [data-reader-engine="series"] {
+  --gbs2-rail: var(--rail-surface, #373c30);
+  --gbs2-rtext: #f4eedf;
+  --gbs2-accent: var(--reader-edition-ink);
+}
+
+html:is(.dark, [data-reader-theme="dark"]) body.nagornaya-page [data-reader-engine="series"] {
+  --gbs2-accent: var(--reader-edition-light);
+}
+
+/* Treat artwork, title and caption as one heading. Paragraph and stand-alone
+   H2 margins must not enter the icon row. Match the regular card text inset. */
+@media screen {
+  body.nagornaya-page #main-content {
+    --heading-inset: 33px;
+    --heading-icon: 25px;
+  }
+
+  body.nagornaya-page #main-content .group:has(> .flex > h2) {
+    margin-block: clamp(2rem, 5vw, 3.5rem) 1rem;
+  }
+
+  /* Only the opening prose card has to share the heading's text edge.
+     Leave tables, inset quotations and nested cards at their own widths. */
+  body.nagornaya-page #main-content .group:has(> .flex > h2) + .bg-white.border {
+    padding-inline: calc(var(--heading-inset) - 1px);
+  }
+
+  body.nagornaya-page #main-content .group > .flex:has(> h2) {
+    display: grid;
+    grid-template-columns: var(--heading-icon) minmax(0, 1fr);
+    gap: calc(var(--heading-inset) - var(--heading-icon));
+    align-items: start;
+    margin: 0;
+  }
+
+  body.nagornaya-page #main-content .group > .flex > div:has(+ h2) {
+    width: var(--heading-icon);
+    height: 28px;
+    font-size: min(17px, var(--heading-icon));
+    line-height: 1;
+    box-shadow: none;
+    border: 0;
+    background: transparent;
+  }
+
+  body.nagornaya-page #main-content .group > .flex > div:has(+ h2) svg {
+    width: min(21px, 100%);
+    height: auto;
+  }
+
+  body.nagornaya-page #main-content .group > .flex > h2 {
+    margin: 0 !important;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  body.nagornaya-page #main-content .group > p.ml-14 {
+    margin: 0.4rem 0 0 var(--heading-inset) !important;
+    font-size: .9em !important;
+    line-height: 1.45 !important;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 767px) {
+    body.nagornaya-page #main-content {
+      --heading-inset: 25px;
+      --heading-icon: 19px;
+    }
+  }
+}
+
+/* Authored comparison tables and glossary. The document itself must not clip. */
+body.nagornaya-page .gtip:not(.gb-floating-tip) {
+  display: none !important;
+}
+
+@media (max-width: 359px) {
+  body.nagornaya-page #main-content .overflow-x-auto {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    contain: inline-size layout paint;
+    isolation: isolate;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body.nagornaya-page #main-content .overflow-x-auto > table.min-w-96 {
+    inline-size: 100%;
+    min-inline-size: 100% !important;
+    table-layout: fixed;
+  }
+
+  body.nagornaya-page #main-content .overflow-x-auto > table.min-w-96 th,
+  body.nagornaya-page #main-content .overflow-x-auto > table.min-w-96 td {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  body.nagornaya-chast-3-page #main-content .grid.grid-cols-3.bg-stone-900 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  body.nagornaya-chast-3-page #main-content .grid.grid-cols-3.bg-stone-900 > * {
+    min-inline-size: 0;
+    padding-inline: 8px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  body.nagornaya-chast-3-page #main-content .grid.grid-cols-3:not(.bg-stone-900) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.nagornaya-chast-3-page #main-content .grid.grid-cols-3:not(.bg-stone-900) > * {
+    min-inline-size: 0;
+    padding-inline: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  body.nagornaya-chast-3-page #main-content .bg-purple-800 .space-y-4 > .flex {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  body.nagornaya-chast-3-page #main-content .bg-purple-800 .space-y-4 > .flex > span {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  body.nagornaya-chast-3-page #main-content .bg-purple-800 .space-y-4 > .flex > .w-32 {
+    inline-size: auto;
+  }
+
+  body.nagornaya-page #main-content .group,
+  body.nagornaya-page #main-content .group > .flex,
+  body.nagornaya-page #main-content .group > .flex > h2 {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body.nagornaya-page #main-content .group > .flex > h2 {
+    overflow-wrap: anywhere;
+  }
+
+  body.nagornaya-page #main-content .group > p.ml-14 {
+    inline-size: auto;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+}

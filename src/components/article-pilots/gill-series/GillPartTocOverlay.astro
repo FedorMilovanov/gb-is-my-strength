@@ -1,9 +1,9 @@
 ---
-import { GILL_SERIES, satellitesOf, chapterArticles, sectionLabel, type SeriesConfig } from '../_shared/series/seriesConfig';
+import { satellitesOf, chapterArticles, sectionLabel, type SeriesConfig } from '../_shared/series/seriesConfig';
 import GillMobileMarginalia from './GillMobileMarginalia.astro';
 
-interface Props { pageId: string; config?: SeriesConfig; }
-const { pageId, config = GILL_SERIES } = Astro.props;
+interface Props { pageId: string; config: SeriesConfig; }
+const { pageId, config } = Astro.props;
 const page = config.pages[pageId];
 /* Аккордеон показывает ВЕРХНИЙ УРОВЕНЬ серии (главы/форзацы/плоские части);
    спутники и статьи глав рендерятся строками ВНУТРИ своего родителя. */

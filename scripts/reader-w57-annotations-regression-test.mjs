@@ -497,8 +497,8 @@ const wGate=new Promise(resolve=>{releaseW=resolve});
 const actions={},wArea={value:'first',readOnly:false},wEditor={hidden:false},saveButton={disabled:false};
 const sectionMock={querySelector:key=>({get disabled(){return saveButton.disabled},set disabled(x){saveButton.disabled=x},addEventListener:(_,fn)=>{actions[key]=fn}})};
 const wSession=new Function('section','noteText','editor','entries','sameId','say','saveLinkedNote','repaint',
- 'let pendingNoteId="A",pendingNoteSnapshot={id:"A"};const noteSaves=new WeakSet();'+wHandlers+
- 'return {open:(id,snapshot)=>{pendingNoteId=id;pendingNoteSnapshot=snapshot;noteText.readOnly=false;editor.hidden=false;section.querySelector("#npW57SaveNote").disabled=false;},snapshot:()=>pendingNoteSnapshot};')(
+ 'let pendingNoteId="A",pendingNoteSnapshot={id:"A"};const noteSaves=new WeakSet();let clears=0;const forgetDraft=()=>clears++;'+wHandlers+
+ 'return {clears:()=>clears,open:(id,snapshot)=>{pendingNoteId=id;pendingNoteSnapshot=snapshot;noteText.readOnly=false;editor.hidden=false;section.querySelector("#npW57SaveNote").disabled=false;},snapshot:()=>pendingNoteSnapshot};')(
  sectionMock,wArea,wEditor,()=>[{id:'A'},{id:'B'}],(a,b)=>a===b,()=>{},async()=>{wCalls++;await wGate;return {ok:true,message:'saved'}},()=>{});
 const wPending=actions['#npW57SaveNote']();
 assert.equal(wArea.readOnly,true);
@@ -508,8 +508,11 @@ const wNew={id:'B'};wSession.open('B',wNew);wArea.value='new W57 draft';
 releaseW();await wPending;
 assert.equal(wSession.snapshot(),wNew);
 assert.equal(wArea.value,'new W57 draft');
+assert.equal(wSession.clears(),0,'earlier save must not remove the next session draft');
 assert.equal(wEditor.hidden,false);
 assert.equal(wArea.readOnly,false);
+actions['#npW57CancelNote']();
+assert.equal(wSession.clears(),1);
 console.log('Reader W57 notes: anchoring/edit/quota/rollback + W94a concurrent edit guards PASS');
 
 
@@ -1165,12 +1168,15 @@ console.log('W40: 6/6 Undo integrity cases PASS');
  const a=src.indexOf('    function onExternalLibraryStorage('),b=src.indexOf("    window.addEventListener('gb:library-committed'",a);
  assert.ok(a>=0&&b>a);
  const localStorage={},messages=[],commits=[];let listener;
- const api=new Function('window','localStorage','say','onLibraryCommit',
+ const undoHost={hidden:false,empty:false,replaceChildren(){this.empty=true}};
+ const api=new Function('window','localStorage','say','onLibraryCommit','undoHost',
   'let lastUndo={},pendingNoteId="note",noteText={value:"draft"};'+src.slice(a,b)+'return ()=>({lastUndo,pendingNoteId,draft:noteText.value});')(
-  {addEventListener:(_,fn)=>listener=fn},localStorage,x=>messages.push(x),k=>commits.push(k));
+  {addEventListener:(_,fn)=>listener=fn},localStorage,x=>messages.push(x),k=>commits.push(k),undoHost);
  listener({storageArea:{},key:null});assert.equal(commits.length,0);assert.ok(api().lastUndo);
  listener({storageArea:localStorage,key:'q'});assert.equal(commits.length,1);assert.ok(api().lastUndo);
+ assert.equal(undoHost.hidden,false);
  listener({storageArea:localStorage,key:null});assert.equal(commits.length,2);assert.equal(api().lastUndo,null);assert.equal(api().pendingNoteId,'note');assert.equal(api().draft,'draft');assert.equal(messages.length,1);
+ assert.equal(undoHost.hidden,true);assert.equal(undoHost.empty,true);
 }
 
 // W70: obsolete favorite Undo promises and timers cannot reinstall a button

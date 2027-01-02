@@ -49,14 +49,14 @@
 /* One reading-preferences owner: canonical Product properties; font family remains
    the one additional ARGON property, no forced pilot size or line-height values. */
 @media screen {
-body.np-u-preview.np-u-argon-shell.np-w57-ready article[data-reader-projection]
+body.np-u-preview.np-u-argon-shell article[data-reader-projection]
 :is(p,li,blockquote):not(:where(.notice *, .gtip *, .btip *, .summary-card *, .np-u-central-overview *, .np-u-central-contents *, figcaption *, .editorial-dateline, .biography-title)){
  font-size:calc(var(--np-u-reading-base,18px) * var(--gb-reader-font-scale,1))!important;
  line-height:var(--gb-reader-line-height,1.6)!important;
 }
-body.np-u-preview.np-u-argon-shell.np-w57-ready article[data-reader-projection] > p,
-body.np-u-preview.np-u-argon-shell.np-w57-ready article[data-reader-projection] > .article-header > p,
-body.np-u-preview.np-u-argon-shell.np-w57-ready article[data-reader-projection] > section > p{
+body.np-u-preview.np-u-argon-shell article[data-reader-projection] > p,
+body.np-u-preview.np-u-argon-shell article[data-reader-projection] > .article-header > p,
+body.np-u-preview.np-u-argon-shell article[data-reader-projection] > section > p{
  max-width:min(100%,var(--np-w57-reading-measure,688px))!important;
 }
 }
@@ -149,7 +149,7 @@ body.np-u-preview.np-w57-ready[data-np-u-width="narrow"]{--np-u-reading-measure:
 #npUniversalDemo .np-w57-palette button[aria-pressed="true"]{
  outline:2px solid var(--np-u-red,#855045);outline-offset:3px;
 }
-#npUniversalDemo .np-w57-palette button:focus-visible{outline:2px solid currentColor;outline-offset:3px;}
+#npUniversalDemo .np-w57-palette button:focus-visible{outline:2px solid var(--np-u-ink);outline-offset:3px;}
 #npUniversalDemo .np-w57-annotation-list{list-style:none;margin:0;padding:0;display:grid;gap:7px;}
 #npUniversalDemo .np-w57-annotation-list > .np-w57-annotation-card{
  box-sizing:border-box;min-width:0;padding:8px 10px 5px;
@@ -193,6 +193,9 @@ body.np-u-preview.np-w57-ready[data-np-u-width="narrow"]{--np-u-reading-measure:
  margin-inline-start:auto;justify-content:flex-end;
 }
 #npUniversalDemo .np-w57-annotation-card .np-w57-annotation-meta button[data-action=delete]{color:var(--np-u-muted)}
+#npUniversalDemo .np-w57-annotation-card .np-w57-annotation-meta button[data-action=note].is-match{
+ color:var(--np-u-ink);text-decoration:underline;text-underline-offset:3px;font-weight:650;
+}
 #npUniversalDemo .np-w57-annotation-card .np-w57-annotation-meta button:disabled{opacity:.55;cursor:default}
 #npUniversalDemo .np-w57-annotation-card .np-w57-anchor-warning{flex:1 0 100%;color:var(--np-u-muted);font-size:11px;padding:3px 0}
 #npUniversalDemo .np-w57-annotation-card :is(.np-w57-text-disclosure,.np-w57-annotation-meta button:not(:disabled)):hover{
@@ -241,7 +244,7 @@ body.np-u-preview.np-w57-ready[data-np-u-width="narrow"]{--np-u-reading-measure:
 #npUniversalDemo .np-w57-note-actions button{flex:1 1 110px;max-width:100%}
 #npW57SelectionToolbar{
  position:fixed;z-index:12080;display:flex;align-items:center;gap:0;
- max-width:calc(100vw - 18px);padding:5px;border:1px solid rgba(111,85,67,.19);
+ box-sizing:border-box;width:max-content;max-width:calc(100vw - 18px);flex-wrap:wrap;padding:5px;border:1px solid rgba(111,85,67,.19);
  background:rgba(255,252,248,.97);color:#332924;
  border-radius:10px;box-shadow:0 14px 35px rgba(32,24,18,.20);
  backdrop-filter:blur(12px);
@@ -253,7 +256,7 @@ body.np-w57-ready:has(>#npW57SelectionToolbar:not([hidden])) :is(.gtip,.btip).is
  visibility:hidden!important;pointer-events:none!important;
 }
 #npW57SelectionToolbar button{
- min-width:43px;min-height:36px;flex:1 1 auto;
+ min-width:44px;min-height:44px;flex:1 1 auto;
  border:0;border-radius:6px;background:transparent;color:inherit;
  padding:6px 9px;cursor:pointer;font:600 11px/1.3 'Source Sans 3',system-ui,sans-serif;
 }
@@ -293,30 +296,12 @@ html.dark #npW57SelectionToolbar button:hover{background:rgba(215,177,121,.13)}
  #npUniversalDemo .np-w57-accordion > summary:after{transition:none!important;translate:none!important}
 }
 
-/* Quiet irregular ink endpoints: additive decoration only, real text untouched. */
-#npW57EdgeLayer{position:absolute;top:0;left:0;width:0;height:0;
- pointer-events:none!important;z-index:4;overflow:visible}
-.np-w57-frayed-end{
- position:absolute;display:block;width:8px;
- background:var(--np-w57-fray-color,#eacb93);opacity:.43;
- mix-blend-mode:multiply;pointer-events:none!important;
- filter:blur(.12px);border-radius:.4px;
-}
-.np-w57-frayed-start{
- clip-path:polygon(42% 0,85% 5%,72% 17%,100% 28%,60% 42%,90% 55%,58% 70%,80% 88%,15% 100%,7% 83%,32% 65%,0 48%,26% 27%,0 13%);
-}
-.np-w57-frayed-end.np-w57-frayed-end:not(.np-w57-frayed-start){
- clip-path:polygon(0 6%,56% 0,100% 19%,72% 34%,100% 51%,65% 63%,100% 82%,47% 100%,12% 90%,25% 74%,0 61%,23% 42%,0 24%);
-}
-html[data-reader-theme="dark"] .np-w57-frayed-end,
-html.dark .np-w57-frayed-end{mix-blend-mode:screen;opacity:.30}
 /* The native print engine owns article content and pagination. ARGON's
    sibling shell, source-derived duplicate projections and personal workspace
    are screen UI only. Never hide the authored summary or article root. */
 @media print{
  html body.np-u-preview > #npUniversalDemo,
  html body.np-u-preview #npW57SelectionToolbar,
- html body.np-u-preview #npW57EdgeLayer,
  html body.np-u-preview .np-u-central-overview[data-np-u-central-overview="true"],
  html body.np-u-preview .np-u-central-contents,
  html body.np-u-preview.np-u-native-product-actions > #gbFloatingControls.np-u-native-legacy-float,
@@ -574,23 +559,127 @@ html[data-reader-theme="dark"] body.np-u-preview.np-u-argon-shell.np-w57-ready{
  --np-u-ink:#ebe2d5;--np-u-muted:#c1b5a9;--np-u-rule:#47403a;
  --np-u-red:#d8b58a;--np-u-red-soft:#342a22;
 }
-/* Keep the floating Product Play speed list on the same Argon pane surface
-   when Research is either open or folded. Preserve native rate labels. */
-html.dark body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand,
-html[data-reader-theme="dark"] body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand{
- background:var(--np-u-white);border-color:var(--np-u-rule);
-}
-html.dark body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand [data-speed]:not([aria-checked="true"]),
-html[data-reader-theme="dark"] body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand [data-speed]:not([aria-checked="true"]){
- color:#efe5d5!important;
-}
-html.dark body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand [data-speed][aria-checked="true"],
-html[data-reader-theme="dark"] body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand [data-speed][aria-checked="true"]{
- background:#79343e!important;color:#fff8ef!important;
- box-shadow:none!important;border-color:transparent!important;
-}
-html:not(.dark):not([data-reader-theme="dark"]) body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand{
- background:#fdfbf7!important;border-color:#ded8cf!important;
+/* One desktop speed control. Both the series rail and the article floater
+   keep Product's original button, rate badge, radiogroup and event owner. */
+@media screen and (min-width:1121px) {
+ body.np-u-preview.np-w57-ready.np-u-native-product-actions >
+ :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float) {
+  --rate-tip:var(--reader-edition-ink,var(--rail-surface,#255677));
+  --rate-paper:var(--reader-player-paper,var(--np-u-w40-canvas,#fdfcf9));
+  --rate-text:#283139;--rate-on:#fff;
+  --rate-edge:color-mix(in srgb,var(--rate-tip) 24%,var(--rate-paper));
+  --rate-hover:color-mix(in srgb,var(--rate-tip) 9%,var(--rate-paper));
+
+  /* Pin the centre of the text to the ring, independent of digit count.
+     The outer grid can be 36 or 40px wide, the inner Play stays 32px. */
+  & :is(.gbs-rail-spdbadge,.gb-ember-speed-echo) {
+   position:absolute!important;inset:calc(50% + 6px) auto auto calc(50% + 6px)!important;
+   translate:-50% 0!important;transform:none!important;animation:none!important;
+   display:grid!important;place-items:center!important;box-sizing:border-box!important;
+   min-width:20px!important;width:max-content!important;height:15px!important;
+   padding:0 4px!important;white-space:nowrap;pointer-events:none!important;
+   font:700 10px/15px "Source Sans 3",system-ui,sans-serif!important;
+   font-variant-numeric:lining-nums tabular-nums!important;
+   background:var(--rate-tip)!important;color:var(--rate-on)!important;
+   border:none!important;border-radius:10px!important;box-shadow:none!important;
+  }
+
+  /* The bottom of the visible badge extends 5px beyond the 32px button.
+     Let a pointer entering there reach the same native hover target. */
+  & .gb-ember-wrap::before {
+   content:"";position:absolute;top:100%;left:calc(50% - 11px);
+   width:34px;height:5px;
+  }
+
+  /* Desktop starts at 1121, including the 1121–1199 range where the
+     underlying layout defaults to a horizontal strip. */
+  & .gb-ember-wrap > .gb-ember-expand {
+   display:flex!important;flex-flow:column nowrap!important;align-items:stretch!important;
+   box-sizing:border-box!important;white-space:nowrap;gap:1px!important;
+   color:var(--rate-text)!important;background:var(--rate-paper)!important;
+   border:1px solid var(--rate-edge)!important;border-radius:10px!important;
+   box-shadow:0 5px 16px #28160c14!important;overflow:auto!important;
+   max-height:calc(100dvh - 78px)!important;overscroll-behavior:contain;
+   clip-path:none!important;transition:opacity .12s ease;
+  }
+  & .gb-ember-wrap > .gb-ember-expand:not(.is-open) {
+   visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+  }
+  & .gb-ember-expand [data-speed] {
+   flex:none!important;box-sizing:border-box!important;display:grid!important;
+   place-items:center!important;text-align:center!important;border:0!important;
+   font:600 13px/1.1 "Source Sans 3",system-ui,sans-serif!important;
+   font-variant-numeric:lining-nums tabular-nums!important;
+   color:var(--rate-text)!important;background:transparent!important;
+   border-radius:6px!important;text-shadow:none!important;box-shadow:none!important;
+   transition:background-color .1s ease,color .1s ease!important;
+  }
+  & .gb-ember-expand [data-speed]:hover {background:var(--rate-hover)!important}
+  & .gb-ember-expand [data-speed][aria-checked=true] {
+   background:var(--rate-tip)!important;color:var(--rate-on)!important;
+  }
+  & .gb-ember-expand [data-speed]:focus-visible {
+   outline:2px solid currentColor!important;outline-offset:-3px;
+  }
+ }
+ html:is(.dark,[data-reader-theme=dark]) body.np-u-preview.np-w57-ready.np-u-native-product-actions >
+ :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float) {
+  --rate-tip:var(--reader-edition-light,var(--rail-action,#a2d9fa));
+  --rate-paper:var(--reader-player-night,#1b232b);
+  --rate-text:#edf2f6;--rate-on:#161a21;
+ }
+ html[data-reader-theme=sepia] body.np-u-preview.np-w57-ready.np-u-native-product-actions >
+ :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float) {
+  --rate-tip:#724622;--rate-paper:#fbf1df;--rate-text:#362812;--rate-on:#fff;
+ }
+ /* Preserve the two existing anchors. Cover only the narrow pointer gap
+    between the ring and the open menu, including slow diagonal movements. */
+ body.np-u-preview.np-w57-ready.np-u-native-product-actions >
+ :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float)
+ .gb-ember-wrap:has(> .gb-ember-expand.is-open)::after {
+   content:"";position:absolute;inset:100% 0 auto;height:7px;
+ }
+ body.np-u-preview.np-w57-ready.np-u-inline-header-actions >
+ :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float)
+ .gb-ember-wrap > .gb-ember-expand {top:calc(100% + 6px)!important}
+ /* On two-row headers reserve the centre for the title. Keep all six
+    native rates below their existing opener, including short viewports. */
+ @media (min-width:1121px) and (max-width:1359px) {
+  body.np-u-preview.np-w57-ready.np-u-inline-header-actions.np-u-argon-shell
+  #npUniversalDemo.np-u-argon #npUResearch .np-u-right-head .np-u-argon-right-heading {
+   margin-left:calc(50% - 45px)!important;width:90px!important;justify-content:center!important;
+  }
+  body.np-u-preview.np-w57-ready.np-u-inline-header-actions >
+  :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float) {
+   & .gb-ember-wrap > .gb-ember-expand {
+    width:68px!important;min-width:68px!important;max-width:68px!important;padding:4px!important;
+   }
+   & .gb-ember-expand [data-speed] {width:100%!important;min-width:0!important}
+  }
+ }
+ @media (max-height:350px) {
+  body.np-u-preview.np-w57-ready.np-u-inline-header-actions >
+  :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float)
+  .gb-ember-wrap > .gb-ember-expand [data-speed] {height:25px!important;min-height:25px!important}
+ }
+ body.np-u-preview.np-w57-ready.np-u-hide-right.np-u-native-product-actions >
+ :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float) {
+  & .gb-ember-wrap > .gb-ember-expand {
+   inset:50% calc(100% + 9px) auto auto!important;transform:translateY(-50%)!important;
+   width:66px!important;min-width:66px!important;max-width:66px!important;padding:5px!important;
+  }
+  & .gb-ember-expand [data-speed] {
+   width:100%!important;min-width:0!important;height:28px!important;min-height:28px!important;
+  }
+  & .gb-ember-wrap:has(> .gb-ember-expand.is-open)::after {
+   inset:-75px 100% -75px auto;width:10px;height:auto;
+  }
+  @media(max-height:312px) {
+   & .gb-ember-wrap > .gb-ember-expand {
+    top:auto!important;bottom:0!important;transform:none!important;
+   }
+  }
+ }
 }
 html.dark body.np-u-preview.np-w57-ready #npUniversalDemo .np-w57-note-preview,
 html[data-reader-theme="dark"] body.np-u-preview.np-w57-ready #npUniversalDemo .np-w57-note-preview{
@@ -689,3 +778,459 @@ html body.np-u-preview.np-w57-ready #npUniversalDemo #npUFontPanel .np-u-type-op
  background:var(--np-w57-settings-selected);border-color:var(--np-w57-settings-rule);color:var(--np-w57-settings-ink)
 }
 html #npUFontPanel .np-w57-reset-icon{width:13px;height:13px;flex:none;display:inline-block;vertical-align:middle}
+
+/* Fine Orbit: keep the existing hit area, glyph, rate controls and native --p. */
+@media screen and (forced-colors:none) {
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember {
+  --orbit-ink:var(--rate-tip,#365775);
+  --orbit-track:color-mix(in srgb,var(--orbit-ink) 70%,var(--rate-paper,#fff));
+ }
+ html:is(.dark,[data-reader-theme=dark]) body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember {
+  --orbit-ink:var(--rate-tip,#d3e6f5);
+  --orbit-track:color-mix(in srgb,var(--orbit-ink) 70%,var(--rate-paper,#161a21));
+ }
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember .gb-ember__ring-track,
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember .gb-ember__ring-progress {
+  vector-effect:non-scaling-stroke;
+  fill:none!important;
+  stroke:var(--orbit-track)!important;
+  stroke-width:1.2px!important;
+  opacity:1!important;
+  filter:none!important;
+ }
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember .gb-ember__ring-progress {
+  stroke:var(--orbit-ink)!important;
+  stroke-width:1.65px!important;
+ }
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember .gb-ember__glyph path {fill:var(--orbit-ink)!important}
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember :is(.gb-ember__check,.gb-ember__pause) path {stroke:var(--orbit-ink)!important}
+ body.np-u-preview.np-w57-ready :is(#npUResearch,.gbs-theme-corner,.gb-floater) button.gb-ember::before {background:none!important;box-shadow:none!important}
+}
+/* The contents of the research panel follow the active section. */
+#npUniversalDemo #npUSectionHost .np-u-reading-context {
+ display:block;text-align:left;width:100%;padding:4px 2px 12px;min-height:36px;
+ border:0;background:transparent;color:var(--np-u-ink);cursor:pointer;
+ font:500 15px/1.45 'Lora',Georgia,serif;overflow-wrap:anywhere;text-wrap:pretty;
+}
+#npUniversalDemo #npUSectionHost .np-u-reading-context span {
+ color:var(--np-u-red);font-style:italic;margin-right:3px;
+}
+#npUniversalDemo #npUSectionHost .np-u-reading-context:hover {color:var(--np-u-red)}
+#npUniversalDemo #npUSectionHost .np-u-reading-context:focus-visible {
+ outline:2px solid var(--np-u-red);outline-offset:-2px;
+}
+#npUniversalDemo.np-u-research-focused #npUSectionHost .np-u-reading-context {display:none}
+#npUniversalDemo #npUResearch .np-u-classic-related .np-u-verse-chip[aria-current=true] {
+ background:var(--np-u-red-soft);box-shadow:inset 0 -2px var(--np-u-red);
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-summary-label {
+ display:inline-flex;align-items:center;gap:7px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-summary-label svg {color:var(--np-u-red)}
+#npUniversalDemo #npW57NotesDetails .np-w57-tool-help:empty {display:none}
+#npUniversalDemo #npW57NotesDetails .np-w57-palette {
+ gap:10px;margin:9px 3px 15px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-palette button {
+ border-radius:7px;box-shadow:none;border:1px solid rgba(0,0,0,.1)
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-palette button[aria-pressed=true] {
+ outline:2px solid var(--np-u-red);outline-offset:2px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-find {margin:0 0 12px}
+#npUniversalDemo #npW57NotesDetails .np-w57-find input {
+ box-sizing:border-box;width:100%;min-height:36px;border:1px solid var(--np-u-rule);
+ padding:6px 10px;background:var(--np-u-white);color:var(--np-u-ink);border-radius:6px;
+ font:400 14px/1.4 'Source Sans 3',system-ui,sans-serif;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-find input:focus-visible {
+ outline:2px solid var(--np-u-red);outline-offset:1px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-find output:not(:empty) {
+ display:block;margin-top:6px;font-size:13px;color:var(--np-u-muted)
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-heading,
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-color,
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-meta button,
+#npUniversalDemo #npW57NotesDetails .np-w57-text-disclosure {font-size:12px}
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-card {padding:11px 12px 6px}
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-quote {
+ font:400 14px/1.55 'Lora',Georgia,serif;overflow-wrap:anywhere;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-type::before {
+ flex-basis:15px;width:15px;
+}
+#npUniversalDemo #npW57NotesDetails [data-kind=marker] .np-w57-annotation-type::before {
+ transform:rotate(-4deg);clip-path:polygon(5% 13%,97% 0,92% 23%,100% 80%,4% 100%,9% 67%,0 40%);
+}
+#npW57SelectionToolbar button {font-size:13px}
+#npW57SelectionToolbar [data-w57-action=marker]::before,
+#npW57SelectionToolbar [data-w57-action=underline]::before {
+ content:'';display:inline-block;width:13px;height:8px;margin-right:5px;
+ background:var(--np-w57-ink);transform:rotate(-5deg);border-radius:2px;
+}
+#npW57SelectionToolbar [data-w57-action=underline]::before {height:3px;transform:none}
+
+/* W57 TOC. One visual vocabulary over the existing series and article
+   outlines. Keep native links, hit targets, hierarchy and progress owner. */
+@media screen and (forced-colors:none) {
+ body.np-u-preview.np-w57-ready #gbs2Toc {
+  --toc-base:var(--gbs2-rail,#191614);
+  --toc-future:#978978;
+  --toc-line:#51483f;
+  --toc-past:#bc8666;
+  --toc-now:#f0ad81;
+  --toc-axis:10px;
+  --toc-inset:22px;
+  padding-left:var(--toc-inset);
+ }
+ html:is(.dark,[data-reader-theme=dark]) body.np-u-preview.np-w57-ready #gbs2Toc {
+  --toc-past:#be9c70;
+  --toc-now:#f0cb93;
+ }
+ body.np-u-preview.np-w57-ready #gbs2Toc .gbs2-track {
+  left:calc(var(--toc-axis) - 1px);width:2px;background:var(--toc-line);
+ }
+ body.np-u-preview.np-w57-ready #gbs2Toc .gbs2-track i {
+  background:var(--toc-past);box-shadow:none;
+ }
+ body.np-u-preview.np-w57-ready #gbs2Toc .gbs2-dot {
+  top:50%;left:calc(var(--toc-axis) - var(--toc-inset) - var(--dot-radius));
+  margin-top:calc(0px - var(--dot-radius));
+  transform:none;transition:none;
+ }
+ body.np-u-preview.np-w57-ready #gbs2Toc .gbs2-sub .gbs2-dot {--dot-radius:3px}
+ body.np-u-preview.np-w57-ready #gbs2Toc a.gbs2-active {
+  box-shadow:none;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--toc-now) 14%,transparent),transparent);
+ }
+ body.np-u-preview.np-w57-ready #gbs2Toc a:focus-visible {
+  outline:2px solid var(--toc-now);outline-offset:-2px;
+ }
+
+ /* The article outline already knows its current group. The line grows
+    with expanded subsections and ends at the final group, never below it. */
+ body.np-u-preview.np-w57-ready #npUChapterList {
+  --toc-base:var(--np-u-paper);
+  --toc-future:var(--np-u-muted);
+  --toc-line:color-mix(in srgb,var(--np-u-muted) 34%,var(--np-u-paper));
+  --toc-past:color-mix(in srgb,var(--np-u-red) 76%,var(--np-u-paper));
+  --toc-now:var(--np-u-red);
+  --toc-axis:-5px;
+  --toc-center:18px;
+ }
+ body.np-u-preview.np-w57-ready #npUniversalDemo #npUChapterList .np-u-major::before {content:none}
+ body.np-u-preview.np-w57-ready #npUniversalDemo #npUChapterList > .np-u-group::before {
+  content:"";position:absolute;pointer-events:none;
+  top:calc(var(--toc-center) - var(--dot-radius));
+  left:calc(var(--toc-axis) - var(--dot-radius));z-index:1;
+ }
+ body.np-u-preview.np-w57-ready #npUniversalDemo #npUChapterList > .np-u-group:not(:last-child)::after {
+  content:"";position:absolute;pointer-events:none;
+  left:calc(var(--toc-axis) - 1px);width:2px;
+  top:var(--toc-center);height:calc(100% + 2px);background:var(--toc-line);
+ }
+ body.np-u-preview.np-w57-ready #npUniversalDemo #npUChapterList > .np-u-group:has(~ .is-current)::after {
+  background:var(--toc-past);
+ }
+ body.np-u-preview.np-w57-ready #gbs2Toc .gbs2-dot,
+ body.np-u-preview.np-w57-ready #npUniversalDemo #npUChapterList > .np-u-group::before {
+  --dot-radius:4px;
+  box-sizing:border-box;width:calc(2 * var(--dot-radius));height:calc(2 * var(--dot-radius));
+  background:var(--toc-base);border-radius:50%;border:1px solid var(--toc-future);
+  box-shadow:0 0 0 1px var(--toc-base);
+ }
+ body.np-u-preview.np-w57-ready #gbs2Toc .gbs2-passed .gbs2-dot,
+ body.np-u-preview.np-w57-ready #npUniversalDemo #npUChapterList > .np-u-group:has(~ .is-current)::before {
+  background:var(--toc-past);border-color:var(--toc-past);
+ }
+ body.np-u-preview.np-w57-ready #gbs2Toc a.gbs2-active .gbs2-dot,
+ body.np-u-preview.np-w57-ready #npUniversalDemo #npUChapterList > .np-u-group.is-current::before {
+  --dot-radius:6px;
+  background:var(--toc-now);border-color:var(--toc-now);
+  box-shadow:inset 0 0 0 2px var(--toc-base),0 0 0 1px var(--toc-base);
+ }
+}
+
+/* Reading size and wrapping also apply to illustrated editions. Their actual
+   typefaces, chapter art and colours stay with the publication. */
+@media screen and (min-width:1121px) {
+ body.np-u-preview.np-w57-ready.np-u-argon-shell #npUniversalDemo #npUOutline[data-reader-integrated-rail=article] {
+  & .np-u-left-full {padding:16px 14px 16px 18px}
+  & .reader-document {padding:7px 4px 17px;margin-bottom:16px;gap:7px}
+  & .reader-document strong {font-size:17px;line-height:1.35;text-wrap:pretty}
+  & #npUReadingPosition {color:var(--np-u-red);font:600 12px/1.35 'Source Sans 3',system-ui,sans-serif}
+  & .np-u-toc-head {border:0;padding:0 0 0 4px;margin-bottom:10px}
+  & .np-u-toc-label {gap:4px}
+  & .np-u-paper-title {font-size:11px;letter-spacing:.08em}
+  & .np-u-rail-stat {font-size:12px}
+  & #npUChapterList {
+   /* Reserve the progress track inside the scrollable list, including
+      the outside radius of the current marker. */
+   padding-left:10px;
+   & .np-u-major-link {
+    display:grid;grid-template-columns:minmax(20px,max-content) minmax(0,1fr);
+    gap:6px;align-content:start;padding-left:9px;font-size:14px;line-height:1.42;
+   }
+   & .np-u-group:not(:has(> .np-u-sub)) .np-u-major-link {padding-right:7px}
+   & .np-u-numeral {min-width:0;width:auto;margin:0;font:italic 14px/1.42 Georgia,serif;letter-spacing:-.03em}
+   & .np-u-major-name {display:block;text-wrap:pretty;hyphens:manual;overflow-wrap:anywhere}
+   & .np-u-children {margin:1px 3px 9px 18px;padding:0;border-color:var(--np-u-rule)}
+   & .np-u-child {font-size:13px;line-height:1.4;padding:6px 6px 6px 17px;margin-left:-1px;border-radius:0 5px 5px 0;text-wrap:pretty}
+   & .np-u-child.np-u-h4 {padding-left:24px}
+   & .np-u-child.np-u-h5 {padding-left:32px}
+   & .np-u-child.np-u-h6 {padding-left:40px}
+   & .np-u-child[aria-current=location] {background:linear-gradient(90deg,var(--np-u-red-soft),transparent);box-shadow:inset 2px 0 var(--np-u-red)}
+  }
+ }
+ body.np-u-preview.np-w57-ready.np-u-argon-shell
+ .gbs2-world[data-reader-engine=series] > .gbs-rail[data-reader-integrated-rail=series] {
+  & #gbs2Toc a {font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+  & #gbs2Toc .gbs2-sub a {font-size:14px}
+  & .gbs-rail-card__info b {
+   display:block;font-size:14px;line-height:1.35;
+   white-space:normal;overflow-wrap:anywhere;max-height:none;overflow:visible;
+  }
+ }
+}
+
+/* The study panel is a sibling of the book, so inherit edition tokens from
+   body. Never recolour the five user inks or override the sepia palette. */
+@media screen and (min-width:1121px) and (forced-colors:none) {
+ html:not([data-reader-theme=sepia]) body.np-w57-ready[data-gbs2-series] #npUniversalDemo #npUResearch {
+  --np-u-red:var(--reader-edition-ink,var(--rail-surface,#255677));
+  --np-u-red-soft:color-mix(in srgb,var(--np-u-red) 9%,var(--np-u-paper));
+  --np-w57-settings-accent:var(--np-u-red);
+ }
+ html:is(.dark,[data-reader-theme=dark]) body.np-w57-ready[data-gbs2-series] #npUniversalDemo #npUResearch {
+  --np-u-red:var(--reader-edition-light,var(--rail-action,#a2d9fa));
+ }
+}
+
+/* Edition-neutral desktop surfaces. Respect explicit themes on either host.
+   An edition can supply --reader-edition-ink (dark) and --reader-edition-light
+   (light) on body. The integrated rail palette is the next source. */
+@media screen and (min-width:1121px) and (forced-colors:none) {
+ html:not([data-reader-theme=sepia]) body.np-u-preview.np-w57-ready.np-u-argon-shell:not([data-gbs2-series="dzhon-gill"]):not([data-series-theme]):not(:has([data-reader-engine=series][data-series-theme])) {
+  --np-w57-edition-ink:var(--reader-edition-ink,var(--rail-surface,#255677));
+  --np-w57-edition-light:var(--reader-edition-light,var(--rail-action,#a2d9fa));
+  --np-u-paper:color-mix(in srgb,var(--np-w57-edition-ink) 5%,white);
+  --np-u-white:#fff;
+  --np-u-deep:color-mix(in srgb,var(--np-w57-edition-ink) 3%,white);
+  --np-u-ink:color-mix(in srgb,var(--np-w57-edition-ink) 28%,#141b25);
+  --np-u-muted:color-mix(in srgb,var(--np-w57-edition-ink) 28%,#576573);
+  --np-u-rule:color-mix(in srgb,var(--np-w57-edition-ink) 21%,white);
+  --np-u-red:var(--np-w57-edition-ink);
+  --np-u-red-soft:color-mix(in srgb,var(--np-w57-edition-ink) 10%,white);
+  &:is(.dark *,[data-reader-theme=dark] *) {
+   --np-u-paper:color-mix(in srgb,var(--np-w57-edition-ink) 20%,#10141a);
+   --np-u-deep:color-mix(in srgb,var(--np-w57-edition-ink) 26%,#191e25);
+   --np-u-white:color-mix(in srgb,var(--np-w57-edition-ink) 24%,#21262d);
+   --np-u-ink:#edf2f6;
+   --np-u-muted:color-mix(in srgb,var(--np-w57-edition-light) 30%,#b1bbc4);
+   --np-u-rule:color-mix(in srgb,var(--np-w57-edition-light) 23%,var(--np-u-paper));
+   --np-u-red:var(--np-w57-edition-light);
+   --np-u-red-soft:color-mix(in srgb,var(--np-w57-edition-light) 11%,var(--np-u-paper));
+  }
+  & #npUniversalDemo {
+   --np-w57-settings-ink:var(--np-u-ink);
+   --np-w57-settings-muted:var(--np-u-muted);
+   --np-w57-settings-rule:var(--np-u-rule);
+   --np-w57-settings-accent:var(--np-u-red);
+   --np-w57-settings-selected:var(--np-u-red-soft);
+   --np-w57-settings-panel:var(--np-u-paper);
+   --np-w57-settings-card:var(--np-u-white);
+  }
+  /* Keep the outline on the reading canvas. Scope its colours to the
+     two existing left rails so the study panel and player keep their palette. */
+  & :is(#npUOutline,.gbs-rail[data-reader-integrated-rail=series]) {
+   --np-u-paper:var(--np-u-w40-canvas,var(--bg));
+   --np-u-ink:color-mix(in srgb,var(--np-u-red) 10%,#303438);
+   --np-u-muted:color-mix(in srgb,var(--np-u-red) 15%,#656765);
+   --np-u-rule:color-mix(in srgb,var(--np-u-ink) 13%,var(--np-u-paper));
+   --np-u-red-soft:color-mix(in srgb,var(--np-u-red) 7%,var(--np-u-paper));
+   &:is(.dark *,[data-reader-theme=dark] *) {
+    --np-u-ink:color-mix(in srgb,var(--np-u-red) 10%,#dadcde);
+    --np-u-muted:color-mix(in srgb,var(--np-u-red) 12%,#aaafb6);
+   }
+   & :is(#gbs2Toc,#npUChapterList) {
+    --toc-base:var(--np-u-paper);
+    --toc-future:color-mix(in srgb,var(--np-u-muted) 84%,var(--np-u-paper));
+    --toc-line:color-mix(in srgb,var(--np-u-muted) 36%,var(--np-u-paper));
+    --toc-past:color-mix(in srgb,var(--np-u-red) 70%,var(--np-u-paper));
+    --toc-now:var(--np-u-red);
+   }
+   & #gbs2Toc .gbs2-track,
+   & #npUChapterList > .np-u-group:not(:last-child)::after {
+    width:1px;left:var(--toc-axis);
+   }
+  }
+  & :is(#npUChapterList,#gbs2Toc) {
+   & :is(a,summary):focus-visible {
+    outline:2px solid var(--np-u-red);outline-offset:-2px;border-radius:4px;
+   }
+   & :is(a,summary):active {background:var(--np-u-red-soft)}
+   @media (prefers-reduced-motion:no-preference) {
+    & :is(a,summary) {transition:color .14s ease-out,background-color .16s ease-out}
+    & .gbs2-dot,& > .np-u-group::before {
+     transition:background-color .16s ease-out,border-color .16s ease-out,box-shadow .16s ease-out;
+    }
+   }
+  }
+  & #npUniversalDemo #npUChapterList {
+   & .np-u-numeral {color:var(--np-u-muted)}
+   & .is-current .np-u-major-link {color:var(--np-u-red);background:transparent}
+   & .is-current .np-u-numeral {color:inherit}
+   & :is(.np-u-major-link,.np-u-child,summary):hover {color:var(--np-u-red);background:var(--np-u-red-soft)}
+   & .np-u-child[aria-current=location] {
+    color:var(--np-u-red);font-weight:600;
+   }
+  }
+  & #npUniversalDemo #npUResearch {
+   background:var(--np-u-paper);color:var(--np-u-ink);
+   & .np-u-research-module .np-u-window>summary strong,
+   & #npW57NotesDetails>summary {font-size:14px;line-height:1.35}
+   & .np-u-instrument-number,& .np-u-window-meta {font-size:12px}
+   & .np-u-reading-context {font-size:16px;line-height:1.4;text-wrap:pretty}
+   & :is(button,a,summary):focus-visible {outline-color:var(--np-u-red)}
+  }
+
+  /* Keep the native series navigation and its progress measurements. */
+  & .gbs2-world[data-reader-engine=series] > .gbs-rail[data-reader-integrated-rail=series] {
+   --gbs2-rail:var(--np-u-paper);--gbs2-rail2:var(--np-u-white);
+   --gbs2-rtext:var(--np-u-ink);--gbs2-rmuted:var(--np-u-muted);
+   --gbs2-rline:var(--np-u-rule);--gbs2-accent2:var(--np-u-red);
+   --rail-font:"Source Sans 3",system-ui,sans-serif;
+   --index-ink:var(--np-u-red);--index-muted:var(--np-u-muted);--index-tint:var(--np-u-red-soft);
+   background:var(--np-u-paper);color:var(--np-u-ink);
+   border-right-color:var(--np-u-rule);box-shadow:none;
+   & :is(.gbs-rail-topbar,.gbs-rail-foot,.gbs2-rprogress,.gbs2-toch) {
+    background:transparent;border-color:var(--np-u-rule);
+   }
+   & :is(.gbs-rail-back,.gbs-rail-home,.reader-rail-fold-toggle,.gbs-rail-foot__btn,.gbs2-toch-toggle,.gbs-rail-card__chevron) {color:var(--np-u-muted)}
+   & :is(button,a):focus-visible {outline:2px solid var(--np-u-red);outline-offset:-2px}
+   & :is(.gbs-rail-topbar,.gbs-rail-foot) :is(button,a):hover {color:var(--np-u-red);background:var(--np-u-red-soft)}
+   & .gbs2-ring .t {stroke:var(--np-u-rule)}
+   & .gbs2-ring .f {stroke:var(--np-u-red)}
+   & .gbs2-ring b {color:var(--np-u-ink);background:var(--np-u-paper);font:650 13px/1 var(--rail-font)}
+   & :is(.gbs2-rprogress small,.gbs2-current-label,.gbs2-toch>span:first-child,.gbs2-sats-lab) {
+    color:var(--np-u-muted);font:650 11.5px/1.35 var(--rail-font);letter-spacing:.075em;
+   }
+   & #gbs2Meta {color:var(--np-u-ink);font:500 14px/1.4 var(--rail-font)}
+   & .gbs2-current-body {background:transparent;border-radius:8px;box-shadow:none}
+   & :is(.gbs2-current-label,.gbs2-current-title) {text-shadow:none}
+   & .gbs2-current-title {color:var(--np-u-ink);font-size:18px;line-height:1.3;text-wrap:pretty}
+   & .gbs2-curbar {background:var(--np-u-rule);height:2px;margin-bottom:1px}
+   & .gbs2-curbar i {background:var(--np-u-red);box-shadow:none}
+   & .gbs2-count {color:var(--np-u-muted);background:transparent;box-shadow:none;font:600 12px/1.4 var(--rail-font)}
+   & :is(.gbs2-tocscroll,.gbs2-rmid) {scrollbar-color:var(--np-u-rule) transparent}
+   /* Soften clipped rows in the scroll padding, never a keyboard focus ring. */
+   & .gbs2-rmid:not(:has(:focus-visible)) {
+    mask-image:linear-gradient(transparent 8px,#000 14px,#000 calc(100% - 12px),transparent calc(100% - 3px));
+   }
+   & #gbs2Toc {
+    & a {
+     color:var(--np-u-ink);font:450 15px/1.35 var(--rail-font);
+     padding:8px 9px 8px 10px;letter-spacing:normal;
+    }
+    & .gbs2-sub a {font-size:14px;padding-left:22px;color:var(--np-u-muted)}
+    & a.gbs2-hold {color:var(--np-u-red);font-weight:600;background:none}
+    & a:hover {background:var(--np-u-red-soft);color:var(--np-u-red);border-radius:5px}
+    & a.gbs2-active {color:var(--np-u-red);background:transparent;font-weight:650}
+   }
+   & .gbs-rail-card {
+    display:grid;grid-template-columns:37px minmax(0,1fr) auto;grid-auto-flow:column;gap:8px;
+    align-items:center;padding:10px 6px;min-height:0;height:auto;color:var(--np-u-ink);
+   }
+   & .gbs-rail-card__info {min-width:0}
+   & .gbs-rail-card:hover {background:var(--np-u-red-soft)}
+   & .gbs-rail-card__num {
+    width:auto;height:auto;min-width:0;background:none;color:var(--np-u-muted);
+    border:0;box-shadow:none;text-shadow:none;-webkit-text-fill-color:currentColor;
+    font:600 16px/1.3 var(--rail-font);text-align:center;
+   }
+   & .gbs-rail-card__info small {color:var(--np-u-muted);font:600 11px/1.4 var(--rail-font);letter-spacing:.055em}
+   & .gbs-rail-card__info b {
+    color:var(--np-u-ink);font:550 14px/1.35 var(--rail-font);
+   }
+   /* The label is text. The original decorative SVG belongs to the leather edition. */
+   & .gbs-rail-card:has(.gblr-ribbon) {grid-template-columns:auto minmax(0,1fr) auto}
+   & .gblr-ribbon {filter:none;min-width:38px;max-width:84px;transform:none}
+   & .gb-series-mark--label {padding:4px 5px;background:transparent}
+   & .gblr-ribbon :is(svg,.gblr-ribbon__orn,.gblr-ribbon__div) {display:none}
+   & .gblr-ribbon__text {position:static;transform:none;padding:0}
+   & .gblr-ribbon__word {
+    background:none;color:var(--np-u-muted);-webkit-text-fill-color:currentColor;
+    filter:none;text-shadow:none;font:600 12px/1.4 var(--rail-font);
+    letter-spacing:0;text-transform:none;white-space:normal;overflow-wrap:anywhere;
+   }
+   & .gbs2-satrow:hover {background:var(--np-u-red-soft)}
+   & .gbs2-satrow {color:var(--np-u-ink);font:450 14px/1.35 var(--rail-font)}
+   & .gbs2-satrow-t {white-space:normal;overflow-wrap:anywhere}
+   & .gbs2-satrow-min {font-size:12px;color:var(--np-u-muted)}
+   & .gbs2-satrow.is-here {background:var(--np-u-red-soft);color:var(--np-u-red);font-weight:650}
+  }
+ }
+}
+
+/* Saved fragments use the same rail in standalone articles and series. */
+#npUniversalDemo #npW57NotesDetails .np-w57-find {margin-bottom:10px}
+#npUniversalDemo #npW57NotesDetails .np-w57-order:not([hidden]){
+ display:flex;gap:18px;border-bottom:1px solid var(--np-u-rule);margin-top:5px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-order button{
+ position:relative;min-height:34px;border:0;padding:2px 0;background:none;color:var(--np-u-muted);
+ font:500 13px/1.35 'Source Sans 3',system-ui,sans-serif;cursor:pointer;box-shadow:none;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-order button[aria-pressed=true]{
+ color:var(--np-u-red);font-weight:600;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-order button[aria-pressed=true]::after{
+ content:"";position:absolute;inset:auto 0 -1px;height:2px;background:currentColor;border-radius:2px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-order button:hover{color:var(--np-u-ink)}
+#npUniversalDemo #npW57NotesDetails .np-w57-order button:focus-visible,
+#npUniversalDemo #npW57NotesDetails #npW57Undo button:focus-visible{
+ outline:2px solid var(--np-u-red);outline-offset:2px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-section-name{
+ display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;
+ color:var(--np-u-muted);font:500 12px/1.4 'Source Sans 3',system-ui,sans-serif;
+ margin-bottom:5px;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-section-name.is-match{white-space:normal;overflow-wrap:anywhere}
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-list {grid-template-columns:minmax(0,1fr)}
+#npUniversalDemo #npW57NotesDetails .np-w57-annotation-card mark{
+ color:inherit;background:color-mix(in srgb,#ebb340 43%,transparent);
+ padding:0;border-radius:2px;box-decoration-break:clone;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-origin{
+ padding:1px 0 1px 9px;margin:6px 0 10px;border:0;border-left:2px solid var(--np-u-red);
+ font:400 13px/1.5 'Lora',Georgia,serif;color:var(--np-u-ink);overflow-wrap:anywhere;
+}
+#npUniversalDemo #npW57NotesDetails #npW57Undo:not([hidden]){
+ display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 9px;
+ margin:7px 0 12px;border-radius:6px;background:var(--np-u-red-soft);color:var(--np-u-ink);
+}
+#npUniversalDemo #npW57NotesDetails #npW57Undo button{
+ color:var(--np-u-red);font:600 13px 'Source Sans 3',system-ui,sans-serif;padding:4px;
+ background:none;border:0;cursor:pointer;min-height:34px;
+}
+@media (pointer:coarse),(max-width:1120px){
+ #npUniversalDemo #npW57NotesDetails .np-w57-order button,
+ #npUniversalDemo #npW57NotesDetails #npW57Undo button{min-height:44px}
+}
+::highlight(np-w57-arrival){
+ background-color:rgba(235,178,55,.34);text-decoration:underline solid #b67a29;
+}
+#npUniversalDemo #npW57NotesDetails .np-w57-comment{margin:12px 0 18px}
+#npUniversalDemo #npW57NotesDetails .np-w57-comment label{font-size:13px;font-weight:600;color:var(--np-u-ink)}
+#npUniversalDemo #npW57NotesDetails .np-w57-comment textarea{font-size:14px;min-height:94px}
+#npUniversalDemo #npW57NotesDetails .np-w57-note-actions button{font-size:13px;padding:7px;min-height:38px}
+#npUniversalDemo #npW57NotesDetails #npW57SaveNote{background:var(--np-u-red);color:var(--np-u-paper);border-color:var(--np-u-red)}
+#npUniversalDemo #npW57NotesDetails .np-w57-note-actions button:focus-visible{
+ outline:2px solid var(--np-u-red);outline-offset:2px
+}
+@media (pointer:coarse),(max-width:1120px){
+ #npUniversalDemo #npW57NotesDetails .np-w57-note-actions button{min-height:44px}
+}

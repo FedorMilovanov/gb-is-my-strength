@@ -1279,6 +1279,24 @@ html.dark [data-gill-v16] .gbs-rail-spdbadge{
 
 
 /* Pre-v16 GBS Gill desktop submenu restoration (2026-07-04). Historical witness: bcf6389f29ee0c89e9e96e7587e0226ecf251ae0. */
+/* Спутники текущей части (owner 2026-07-15): раскрываются ПРЯМО В РЕЙЛЕ, тем
+   же тумблером «Оглавление части» — без отдельной кнопки/попапа. Визуально
+   отделены от H2/H3-разделов лёгкой чертой + подписью-лейблом. */
+[data-gill-v16] .gbs2-sats{margin:6px 0 0;padding:9px 8px 0 22px;border-top:1px solid rgba(255,255,255,.1)}
+[data-gill-v16] .gbs2-sats-lab{display:block;margin:0 0 4px;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+[data-gill-v16] .gbs2-satrow{position:relative;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 26px;border-radius:9px;text-decoration:none;color:rgba(255,255,255,.68);font-family:var(--f-body,Lora,Georgia,serif);font-size:11.5px;line-height:1.25;transition:background .15s,color .15s}
+[data-gill-v16] .gbs2-satrow:hover{background:rgba(255,255,255,.06);color:#fff}
+[data-gill-v16] .gbs2-satmark{position:absolute;left:-2px;top:50%;margin-top:-10px;width:20px;height:20px;display:grid;place-items:center;border:0;font-family:var(--f-body,Lora,Georgia,serif);font-size:14px;font-weight:600;line-height:1;font-variant-numeric:oldstyle-nums;font-feature-settings:"onum" 1;color:var(--gbs2-accent2,#e8b878)}
+[data-gill-v16] .gbs2-satrow:hover .gbs2-satmark{color:#fff}
+/* Книжная серия: в блоке «В этой главе» текущая статья — не ссылка, а метка
+   «вы здесь»: тёплая подложка, полный заголовок, залитый бейдж номера. */
+/* «Вы здесь» — без залитой пилюли: жирная золотая цифра + светлый заголовок. */
+[data-gill-v16] .gbs2-satrow.is-here{background:transparent;color:#fff;cursor:default}
+[data-gill-v16] .gbs2-satrow.is-here .gbs2-satrow-t{font-weight:700}
+[data-gill-v16] .gbs2-satrow.is-here .gbs2-satmark{color:var(--gbs2-accent2,#e8b878);font-weight:700}
+[data-gill-v16] .gbs2-satrow-t{flex:1;min-width:0}
+[data-gill-v16] .gbs2-satrow-min{font-size:10px;color:rgba(255,255,255,.42);font-variant-numeric:tabular-nums;white-space:nowrap}
+
 @media (min-width:64em){
 /* flex:0 (was 1 1 auto): the card grew to fill .gbs2-rmid's leftover
    vertical space whenever a part's submenu was short (e.g. Часть II, 6
@@ -1342,23 +1360,6 @@ html.dark [data-gill-v16] .gbs2-track i{background:linear-gradient(180deg,#e6cba
    so the v16 parent uses its own class at a calmer intensity). */
 [data-gill-v16] .gbs2-toc a.gbs2-hold{background:rgba(122,46,46,.15);color:rgba(255,255,255,.88)}
 [data-gill-v16] .gbs2-toc a.gbs2-hold .gbs2-dot{border-color:rgba(232,184,120,.55)}
-/* Спутники текущей части (owner 2026-07-15): раскрываются ПРЯМО В РЕЙЛЕ, тем
-   же тумблером «Оглавление части» — без отдельной кнопки/попапа. Визуально
-   отделены от H2/H3-разделов лёгкой чертой + подписью-лейблом. */
-[data-gill-v16] .gbs2-sats{margin:6px 0 0;padding:9px 8px 0 22px;border-top:1px solid rgba(255,255,255,.1)}
-[data-gill-v16] .gbs2-sats-lab{display:block;margin:0 0 4px;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4)}
-[data-gill-v16] .gbs2-satrow{position:relative;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 26px;border-radius:9px;text-decoration:none;color:rgba(255,255,255,.68);font-family:var(--f-body,Lora,Georgia,serif);font-size:11.5px;line-height:1.25;transition:background .15s,color .15s}
-[data-gill-v16] .gbs2-satrow:hover{background:rgba(255,255,255,.06);color:#fff}
-[data-gill-v16] .gbs2-satmark{position:absolute;left:-2px;top:50%;margin-top:-10px;width:20px;height:20px;display:grid;place-items:center;border:0;font-family:var(--f-body,Lora,Georgia,serif);font-size:14px;font-weight:600;line-height:1;font-variant-numeric:oldstyle-nums;font-feature-settings:"onum" 1;color:var(--gbs2-accent2,#e8b878)}
-[data-gill-v16] .gbs2-satrow:hover .gbs2-satmark{color:#fff}
-/* Книжная серия: в блоке «В этой главе» текущая статья — не ссылка, а метка
-   «вы здесь»: тёплая подложка, полный заголовок, залитый бейдж номера. */
-/* «Вы здесь» — без залитой пилюли: жирная золотая цифра + светлый заголовок. */
-[data-gill-v16] .gbs2-satrow.is-here{background:transparent;color:#fff;cursor:default}
-[data-gill-v16] .gbs2-satrow.is-here .gbs2-satrow-t{font-weight:700}
-[data-gill-v16] .gbs2-satrow.is-here .gbs2-satmark{color:var(--gbs2-accent2,#e8b878);font-weight:700}
-[data-gill-v16] .gbs2-satrow-t{flex:1;min-width:0}
-[data-gill-v16] .gbs2-satrow-min{font-size:10px;color:rgba(255,255,255,.42);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Flow rail: the parts that FOLLOW the expanded current card. */
 [data-gill-v16] .gbs-rail-list--after{margin-top:2px}
 }

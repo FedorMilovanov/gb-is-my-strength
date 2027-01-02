@@ -183,3 +183,17 @@ window.SITE_CONFIG = {
   <link rel="stylesheet" href={assetUrl('css/command-palette.css')}>
     <link rel="stylesheet" href={assetUrl('css/mobile-hotfix.css')}>
   <link rel="alternate" type="application/rss+xml" title="Господь Бог — Сила Моя — RSS" href="https://gospod-bog.ru/feed.xml">
+
+<style is:inline>
+@media screen {
+body:has([data-reader-directory]) .home-v20 {display:block!important;box-sizing:border-box;width:auto!important;max-width:none!important;margin:0!important;padding:0!important}
+body:has([data-reader-directory]) .home-v20>.home-content {display:block!important;box-sizing:border-box;max-width:1020px!important;width:100%!important;margin:0 auto!important;padding:84px clamp(18px,4vw,60px) 36px!important}
+body:has([data-reader-directory]) .home-content main#main-content {box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+body:has([data-reader-directory]) .home-content main#main-content>.h-hero {padding-top:0!important}
+body:has([data-reader-directory]) .h-hero-title {white-space:normal!important;flex-wrap:wrap;font-size:clamp(28px,5vw,62px)!important}
+}
+@media screen and (min-width:1121px) {
+body:has([data-reader-directory]) .home-v20 {padding-left:var(--directory-width)!important}
+body:has([data-reader-directory]) .home-v20>.home-content {padding-top:44px!important}
+}
+</style>

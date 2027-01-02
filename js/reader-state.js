@@ -84,6 +84,11 @@
     try { return JSON.parse(value); } catch (_) { return null; }
   }
 
+  // The property getter itself can throw before getItem/setItem ever run.
+  function browserStorage(name) {
+    try { return window[name]; } catch (_) { return null; }
+  }
+
   function storageGet(storage, key) {
     try { return storage && storage.getItem ? storage.getItem(key) : null; } catch (_) { return null; }
   }
@@ -236,6 +241,12 @@
     return Math.max(1, Math.round(words / 200));
   }
 
+  function headingLabel(heading) {
+    // The accessible name of a summary stays stable as its counter and arrow change.
+    var summary = heading.closest && heading.closest('.summary-card,.summary-card__head');
+    return normalizeText((summary && heading.getAttribute('aria-label')) || heading.textContent);
+  }
+
   function measureGeometry() {
     if (!root) return range;
     var scrollY = window.scrollY || window.pageYOffset || 0;
@@ -255,7 +266,7 @@
       var rect = heading.getBoundingClientRect();
       return {
         id: heading.id || '',
-        title: normalizeText(heading.textContent),
+        title: headingLabel(heading),
         top: rect.top + scrollY,
         element: heading
       };
@@ -291,6 +302,18 @@
     } catch (_) {}
   }
 
+  // Match the reading line used by the TOC, even after the text reflows.
+  function sectionEnd(index) {
+    var next = sectionPositions[index + 1];
+    return next ? next.top : rootBounds.bottom;
+  }
+
+  function sectionRatio(index, y) {
+    var start = sectionPositions[index].top;
+    var span = sectionEnd(index) - start;
+    return span > 0 ? clamp((y - start) / span, 0, 1) : null;
+  }
+
   function createState() {
     if (!root) return null;
     var scrollY = Math.round(window.scrollY || window.pageYOffset || 0);
@@ -318,6 +341,7 @@
       sectionId: section.id,
       sectionTitle: section.title,
       sectionIndex: section.index,
+      sectionRatio: section.id ? sectionRatio(section.index, scrollY + readingLine) : null,
       sectionCount: section.count,
       completed: p.percent >= COMPLETE_AT,
       totalMinutes: totalMinutes,
@@ -395,6 +419,8 @@
       pageId: meta.pageId,
       title: normalizeText(input.title || document.title),
       sectionId: String(input.sectionId || ''),
+      sectionRatio: Number.isFinite(input.sectionRatio) && input.sectionRatio >= 0 && input.sectionRatio < 1
+        ? input.sectionRatio : null,
       sectionTitle: normalizeText(input.sectionTitle || ''),
       progress: clamp(progress, 0, 100),
       scrollY: Math.max(0, Math.round(Number.isFinite(scrollY) ? scrollY : 0)),
@@ -414,13 +440,13 @@
   }
 
   function loadSaved() {
-    var canonical = canonicalizeSaved(safeJsonParse(storageGet(window.localStorage, getCanonicalKey())), 'canonical');
+    var canonical = canonicalizeSaved(safeJsonParse(storageGet(browserStorage('localStorage'), getCanonicalKey())), 'canonical');
     if (canonical) return canonical;
-    var bookmark = safeJsonParse(storageGet(window.localStorage, legacyBookmarkKey()));
+    var bookmark = safeJsonParse(storageGet(browserStorage('localStorage'), legacyBookmarkKey()));
     var seriesKey = legacySeriesKey();
-    var series = seriesKey ? safeJsonParse(storageGet(window.localStorage, seriesKey)) : null;
+    var series = seriesKey ? safeJsonParse(storageGet(browserStorage('localStorage'), seriesKey)) : null;
     var migrated = migrateLegacyValues(bookmark, series);
-    if (migrated) storageSet(window.localStorage, getCanonicalKey(), JSON.stringify(migrated));
+    if (migrated) storageSet(browserStorage('localStorage'), getCanonicalKey(), JSON.stringify(migrated));
     return migrated;
   }
 
@@ -436,6 +462,7 @@
       title: normalizeText(document.title),
       sectionId: state.sectionId,
       sectionTitle: state.sectionTitle,
+      sectionRatio: state.sectionRatio,
       progress: state.progress,
       scrollY: state.scrollY,
       completed: state.completed,
@@ -459,7 +486,7 @@
     options = options || {};
     var snapshot = makeSnapshot();
     if (!shouldPersist(snapshot, options)) return snapshot;
-    storageSet(window.localStorage, getCanonicalKey(), JSON.stringify(snapshot));
+    storageSet(browserStorage('localStorage'), getCanonicalKey(), JSON.stringify(snapshot));
     return snapshot;
   }
 
@@ -480,7 +507,7 @@
     var wanted = normalizeText(saved.sectionTitle).toLowerCase();
     if (!wanted) return null;
     for (var i = 0; i < headings.length; i++) {
-      var title = normalizeText(headings[i].textContent).toLowerCase();
+      var title = headingLabel(headings[i]).toLowerCase();
       if (title === wanted || title.indexOf(wanted) >= 0 || wanted.indexOf(title) >= 0) return headings[i];
     }
     return null;
@@ -498,6 +525,18 @@
     measureGeometry();
     var target = findSection(saved);
     var behavior = options.behavior || (reducedMotion() ? 'auto' : 'smooth');
+    if (target && target.id === saved.sectionId && saved.sectionRatio !== null) {
+      var index = sectionPositions.findIndex(function (entry) { return entry.element === target; });
+      if (index >= 0) {
+        var start = sectionPositions[index].top;
+        var span = sectionEnd(index) - start;
+        if (span > 0) {
+          var y = start + saved.sectionRatio * span - getReadingLine();
+          window.scrollTo({ top: clamp(y, range.start, range.end), behavior: behavior });
+          return true;
+        }
+      }
+    }
     if (target && target.scrollIntoView) {
       target.scrollIntoView({ behavior: behavior, block: 'start' });
       return true;
@@ -513,18 +552,18 @@
   }
 
   function isResumeAcknowledged() {
-    return storageGet(window.sessionStorage, resumeSessionKey()) === '1';
+    return storageGet(browserStorage('sessionStorage'), resumeSessionKey()) === '1';
   }
 
   function markResumeAcknowledged() {
-    storageSet(window.sessionStorage, resumeSessionKey(), '1');
+    storageSet(browserStorage('sessionStorage'), resumeSessionKey(), '1');
   }
 
   function dismissResumeForDay() {
     var saved = loadSaved();
     if (!saved) return;
     saved.dismissedAt = Date.now();
-    storageSet(window.localStorage, getCanonicalKey(), JSON.stringify(saved));
+    storageSet(browserStorage('localStorage'), getCanonicalKey(), JSON.stringify(saved));
   }
 
   function configure(next) {

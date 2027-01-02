@@ -67,18 +67,23 @@ const CONTRACTS = [
   },
   {
     rel: 'nagornaya/index.html',
-    require: ['nagornaya-page', 'Desktop sidebar', 'Нагорная проповедь'],
-    forbid: ['astro-nagornaya-index', 'astro-card-grid'],
+    require: ['nagornaya-page', 'data-reader-directory="nagornaya"', 'Нагорная проповедь'],
+    forbid: ['astro-nagornaya-index', 'astro-card-grid', 'nag-sidebar-controls'],
   },
+  ...['istochniki','nakhodki'].map(slug => ({
+    rel: `nagornaya/${slug}/index.html`,
+    require: ['data-reader-directory="nagornaya"', 'data-reader-rail-bar="actions"', 'aria-current="page"'],
+    forbid: ['nag-sidebar-controls', 'data-reader-engine="series"'],
+  })),
   {
     rel: 'nagornaya/seriya/index.html',
-    require: ['nagornaya-page nagornaya-series-page', 'home-v20', 'h-hero-title', 'h-article-card'],
+    require: ['nagornaya-page nagornaya-series-page', 'data-reader-directory="nagornaya"', 'home-v20', 'h-hero-title', 'h-article-card'],
     forbid: ['astro-series-page', 'astro-card-grid'],
   },
   ...['chast-1', 'chast-2', 'chast-3', 'chast-4', 'chast-5'].map((part) => ({
     rel: `nagornaya/${part}/index.html`,
-    require: ['nagornaya-page', 'Desktop sidebar', 'nag-sidebar-controls'],
-    forbid: ['astro-article', 'astro-card-grid'],
+    require: ['nagornaya-page', 'data-reader-engine="series"', 'data-reader-series="nagornaya"', 'data-reader-rail-bar="actions"', 'data-reader-rail-settings'],
+    forbid: ['astro-article', 'astro-card-grid', 'nag-sidebar-controls', 'nagornaya-bar-extras'],
   })),
   ...[
     'dzhon-gill-istoricheskiy-kontekst',

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_VERSION = 'gb-v265-production-recovery-20261227';
+const CACHE_VERSION = 'gb-v267-reader-first-paint-20270101';
 const CACHE_STATIC = `${CACHE_VERSION}-static`;
 const CACHE_CONTENT = `${CACHE_VERSION}-content`;
 const CACHE_DATA = `${CACHE_VERSION}-data`;
@@ -22,26 +22,26 @@ const PRECACHE_ASSETS = [
   '/css/command-palette.css?v=ad690c3b',
   '/css/mobile-hotfix.css?v=7e8cac2e',
   '/css/nagornaya-mobile-toc.css?v=623e0845',
-  '/css/floating-cluster.css?v=9719796a',
+  '/css/floating-cluster.css?v=905bea1d',
   '/css/series-samizdat.css?v=6d9658bd',
   '/css/reader-preferences.css?v=731a0689',
   '/css/enhancements-runtime.css?v=d195a91d',
-  '/css/highlights-runtime.css?v=57a53df0',
+  '/css/highlights-runtime.css?v=658dc88f',
   '/css/sw-toast.css?v=2e540077',
   '/fonts/fonts.css?v=14332eea',
   '/nagornaya/tw.min.css?v=bee34e73',
   '/js/nagornaya-bar-extras.js?v=0d09c638',
   '/js/site.js?v=72a0db03',
-  '/js/site-consent.js?v=1e14c87f',
+  '/js/site-consent.js?v=43554a80',
   '/js/site-utils.js?v=0d89f0ab',
   '/js/scroll-perf.js?v=454d6f7b',
   '/js/bookmark-engine.js?v=e7d193e0',
   '/js/enhancements.js?v=72ed09b1',
-  '/js/highlights.js?v=2f8e5aba',
-  '/js/reader-library-ranges.js?v=2319a958',
+  '/js/highlights.js?v=4be4402a',
+  '/js/reader-library-ranges.js?v=c1f39cff',
   '/js/reader-library-storage.js?v=c5ca73c9',
   '/js/reader-library-record-transactions.js?v=ecb28bb6',
-  '/js/reader-library-presenter.js?v=bd492493',
+  '/js/reader-library-presenter.js?v=20afdcd9',
   '/js/reader-library-selection.js?v=9473eecd',
   '/js/reader-library-v3.js?v=37f4304d',
   '/js/reader-library-research-core.js?v=1ab03704',
@@ -49,10 +49,10 @@ const PRECACHE_ASSETS = [
   '/js/reader-library-dock.js?v=215fecef',
   '/js/sw-register.js?v=921dd6a2',
   '/js/nagornaya-mobile-toc.js?v=7423641d',
-  '/js/floating-cluster-controller.js?v=738ca853',
+  '/js/floating-cluster-controller.js?v=a86b5b01',
   '/js/reader-preferences-head.js?v=dd2cf999',
   '/js/reader-preferences.js?v=f7880f37',
-  '/js/reader-state.js?v=b5ffaed9',
+  '/js/reader-state.js?v=c306164c',
   '/pagefind/pagefind.js',
   '/favicon.ico',
   '/favicon-48.png',

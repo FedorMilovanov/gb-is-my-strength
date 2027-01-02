@@ -13,9 +13,9 @@
   "stats": {
     "manifestItems": 106,
     "indexedRoutes": 105,
-    "scannedSourceFiles": 572,
+    "scannedSourceFiles": 563,
     "references": 1398,
-    "occurrences": 3573,
+    "occurrences": 3557,
     "canonicalTextRecords": 148,
     "referencesWithoutCanonicalText": 1250,
     "chapterRanges": 45,
@@ -23113,20 +23113,6 @@
           "sourceKind": "astro-source"
         },
         {
-          "url": "/nagornaya/",
-          "title": "Нагорная проповедь — полная серия",
-          "context": "Увеличить шрифт Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": "nagFontInc",
-          "raw": "Мф 5–7",
-          "topics": [
-            "Лука 6",
-            "Матфей 5",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/index/NagornayaIndexPageChrome.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/nagornaya/chast-1/",
           "title": "Два текста, один Иисус — Нагорная проповедь, часть I",
           "context": "Материал помечен ссылкой: Мф 5–7",
@@ -23185,20 +23171,6 @@
         {
           "url": "/nagornaya/chast-1/",
           "title": "Два текста, один Иисус — Нагорная проповедь, часть I",
-          "context": "120+ источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Мф 5–7",
-          "topics": [
-            "Блаженства",
-            "Матфей 5",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/chast-1/NagornayaChast1PageChrome.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/nagornaya/chast-1/",
-          "title": "Два текста, один Иисус — Нагорная проповедь, часть I",
           "context": "I. Архитектура Матфея 5–7 Хиастическая структура с несколькими уровнями обрамления",
           "anchor": "i-архитектура-матфея-57",
           "raw": "Матфея 5–7",
@@ -23213,7 +23185,7 @@
         {
           "url": "/nagornaya/chast-1/",
           "title": "Два текста, один Иисус — Нагорная проповедь, часть I",
-          "context": "ов 16 Богословие Мф 5–7, Лк 6",
+          "context": "ов 16 Богословие Мф 5–7, Лк 6 Статья I",
           "anchor": "main-content",
           "raw": "Мф 5–7",
           "topics": [
@@ -23240,20 +23212,7 @@
         {
           "url": "/nagornaya/chast-2/",
           "title": "Нагорная проповедь II: синоптическая проблема и богодухновенность",
-          "context": "120+ источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Мф 5–7",
-          "topics": [
-            "Матфей 5",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/chast-2/NagornayaChast2PageChrome.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/nagornaya/chast-2/",
-          "title": "Нагорная проповедь II: синоптическая проблема и богодухновенность",
-          "context": "ов 11 Богословие Мф 5–7, Лк 6",
+          "context": "ов 11 Богословие Мф 5–7, Лк 6 Статья II",
           "anchor": "main-content",
           "raw": "Мф 5–7",
           "topics": [
@@ -23292,20 +23251,6 @@
           "sourceKind": "astro-source"
         },
         {
-          "url": "/nagornaya/chast-3/",
-          "title": "Нагорная проповедь: кому она адресована — Церкви или Израилю?",
-          "context": "120+ источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Мф 5–7",
-          "topics": [
-            "Закон",
-            "Матфей 5",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/chast-3/NagornayaChast3PageChrome.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/nagornaya/chast-4/",
           "title": "Можно ли доверять Евангелиям? Богодухновенность и Нагорная проповедь",
           "context": "кАртур постоянно проводит в своей пастырской деятельности: между информацией о Боге и встречей с Богом через Его Слово. Когда сегодня в России верующий открывает Евангелие от Матфея 5–7 на родном языке, он не получает «вторичную копию» древней проповеди. Святой Дух, Который дал этот текст, делает его в этот момент живой речью Воскресшего Господа, обращённ…",
@@ -23331,20 +23276,6 @@
             "Нагорная проповедь"
           ],
           "sourceOwner": "src/components/nagornaya/chast-4/NagornayaChast4MainShell.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/nagornaya/chast-4/",
-          "title": "Можно ли доверять Евангелиям? Богодухновенность и Нагорная проповедь",
-          "context": "120+ источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Мф 5–7",
-          "topics": [
-            "Матфей 6",
-            "Молитва",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/chast-4/NagornayaChast4PageChrome.astro",
           "sourceKind": "astro-source"
         },
         {
@@ -23398,19 +23329,6 @@
             "Нагорная проповедь"
           ],
           "sourceOwner": "src/components/nagornaya/chast-5/NagornayaChast5MainShell.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/nagornaya/chast-5/",
-          "title": "Закон, Евангелие и Нагорная проповедь — итог серии",
-          "context": "120+ источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Мф 5–7",
-          "topics": [
-            "Матфей 7",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/chast-5/NagornayaChast5PageChrome.astro",
           "sourceKind": "astro-source"
         },
         {
@@ -23471,20 +23389,6 @@
         {
           "url": "/nagornaya/istochniki/",
           "title": "Источники Нагорной проповеди",
-          "context": "120+ источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Мф 5–7",
-          "topics": [
-            "библиография",
-            "источники",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/istochniki/NagornayaIstochnikiPageChrome.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/nagornaya/istochniki/",
-          "title": "Источники Нагорной проповеди",
           "context": "ase TMSJ 24/1 (Spring 2013), pp. 125–136 18 перикоп в Мф 5–7; 57/107 стихов (53%) прямо направлены на применение.",
           "anchor": "sec-1",
           "raw": "Мф 5–7",
@@ -23522,20 +23426,6 @@
             "находки"
           ],
           "sourceOwner": "src/components/nagornaya/nakhodki/NagornayaNakhodkiMainShell.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/nagornaya/nakhodki/",
-          "title": "Находки Нагорной проповеди",
-          "context": "120+ источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Мф 5–7",
-          "topics": [
-            "исследования",
-            "Нагорная проповедь",
-            "находки"
-          ],
-          "sourceOwner": "src/components/nagornaya/nakhodki/NagornayaNakhodkiPageChrome.astro",
           "sourceKind": "astro-source"
         },
         {
@@ -29642,7 +29532,7 @@
         {
           "url": "/nagornaya/chast-3/",
           "title": "Нагорная проповедь: кому она адресована — Церкви или Израилю?",
-          "context": "ов 12 Богословие Мф 28:20",
+          "context": "ов 12 Богословие Мф 28:20 Статья III",
           "anchor": "main-content",
           "raw": "Мф 28:20",
           "topics": [
@@ -31318,7 +31208,7 @@
         {
           "url": "/nagornaya/chast-1/",
           "title": "Два текста, один Иисус — Нагорная проповедь, часть I",
-          "context": "16 Богословие Мф 5–7, Лк 6",
+          "context": "16 Богословие Мф 5–7, Лк 6 Статья I",
           "anchor": "main-content",
           "raw": "Лк 6",
           "topics": [
@@ -31346,7 +31236,7 @@
         {
           "url": "/nagornaya/chast-2/",
           "title": "Нагорная проповедь II: синоптическая проблема и богодухновенность",
-          "context": "11 Богословие Мф 5–7, Лк 6",
+          "context": "11 Богословие Мф 5–7, Лк 6 Статья II",
           "anchor": "main-content",
           "raw": "Лк 6",
           "topics": [
@@ -31467,20 +31357,6 @@
           "sourceKind": "astro-source"
         },
         {
-          "url": "/nagornaya/",
-          "title": "Нагорная проповедь — полная серия",
-          "context": "величить шрифт Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": "nagFontInc",
-          "raw": "Лк 6:17–49",
-          "topics": [
-            "Лука 6",
-            "Матфей 5",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/index/NagornayaIndexPageChrome.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/nagornaya/chast-1/",
           "title": "Два текста, один Иисус — Нагорная проповедь, часть I",
           "context": "Материал помечен ссылкой: Лк 6:17–49",
@@ -31537,20 +31413,6 @@
           "sourceKind": "astro-source"
         },
         {
-          "url": "/nagornaya/chast-1/",
-          "title": "Два текста, один Иисус — Нагорная проповедь, часть I",
-          "context": "120+ источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Лк 6:17–49",
-          "topics": [
-            "Блаженства",
-            "Матфей 5",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/chast-1/NagornayaChast1PageChrome.astro",
-          "sourceKind": "astro-source"
-        },
-        {
           "url": "/nagornaya/chast-2/",
           "title": "Нагорная проповедь II: синоптическая проблема и богодухновенность",
           "context": "Материал помечен ссылкой: Лк 6:17–49",
@@ -31562,88 +31424,6 @@
           ],
           "sourceOwner": "data/search-manifest.json",
           "sourceKind": "manifest-metadata"
-        },
-        {
-          "url": "/nagornaya/chast-2/",
-          "title": "Нагорная проповедь II: синоптическая проблема и богодухновенность",
-          "context": "120+ источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Лк 6:17–49",
-          "topics": [
-            "Матфей 5",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/chast-2/NagornayaChast2PageChrome.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/nagornaya/chast-3/",
-          "title": "Нагорная проповедь: кому она адресована — Церкви или Израилю?",
-          "context": "120+ источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Лк 6:17–49",
-          "topics": [
-            "Закон",
-            "Матфей 5",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/chast-3/NagornayaChast3PageChrome.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/nagornaya/chast-4/",
-          "title": "Можно ли доверять Евангелиям? Богодухновенность и Нагорная проповедь",
-          "context": "120+ источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Лк 6:17–49",
-          "topics": [
-            "Матфей 6",
-            "Молитва",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/chast-4/NagornayaChast4PageChrome.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/nagornaya/chast-5/",
-          "title": "Закон, Евангелие и Нагорная проповедь — итог серии",
-          "context": "120+ источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Лк 6:17–49",
-          "topics": [
-            "Матфей 7",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/chast-5/NagornayaChast5PageChrome.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/nagornaya/istochniki/",
-          "title": "Источники Нагорной проповеди",
-          "context": "источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Лк 6:17–49",
-          "topics": [
-            "библиография",
-            "источники",
-            "Нагорная проповедь"
-          ],
-          "sourceOwner": "src/components/nagornaya/istochniki/NagornayaIstochnikiPageChrome.astro",
-          "sourceKind": "astro-source"
-        },
-        {
-          "url": "/nagornaya/nakhodki/",
-          "title": "Находки Нагорной проповеди",
-          "context": "источников Мф 5–7 · Лк 6:17–49 TMS · Chou · MacArthur Chicago Statement · TMSJ",
-          "anchor": null,
-          "raw": "Лк 6:17–49",
-          "topics": [
-            "исследования",
-            "Нагорная проповедь",
-            "находки"
-          ],
-          "sourceOwner": "src/components/nagornaya/nakhodki/NagornayaNakhodkiPageChrome.astro",
-          "sourceKind": "astro-source"
         },
         {
           "url": "/nagornaya/seriya/",

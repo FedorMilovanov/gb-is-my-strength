@@ -12,16 +12,17 @@ import GillAnalyticsStudy from '../../gill-series/GillAnalyticsStudy.astro';
 import GillReaderSettingsSheet from '../../gill-series/GillReaderSettingsSheet.astro';
 import GillSeriesImagePremium from '../../gill-series/GillSeriesImagePremium.astro';
 import GillSeriesResponsiveStyles from '../../gill-series/GillSeriesResponsiveStyles.astro';
-import { GILL_SERIES, type SeriesConfig } from './seriesConfig';
+import { type SeriesConfig } from './seriesConfig';
 
 
 interface Props {
   pageId: string;
-  config?: SeriesConfig;
+  config: SeriesConfig;
 }
 
-const { pageId, config = GILL_SERIES } = Astro.props;
+const { pageId, config } = Astro.props;
 const page = config.pages[pageId];
+if (!page || page.id !== pageId) throw new Error('Reader: unknown page ' + config.seriesId + '/' + pageId);
 ---
 <GillSeriesImagePremium />
 <GillSeriesResponsiveStyles />
@@ -38,7 +39,7 @@ const page = config.pages[pageId];
 
 <SiteSectionsMenu />
 
-<div class="gbs2-world" data-reader-engine="series" data-reader-shape={config.shape ?? 'flat'} data-gill-v16={pageId} data-series-theme={config.theme}>
+<div class="gbs2-world" data-reader-engine="series" data-reader-series={config.seriesId} data-reader-shape={config.shape ?? 'flat'} data-gill-v16={pageId} data-series-theme={config.theme}>
   <GillSeriesRail pageId={pageId} config={config} />
 
   <div class="page-wrap" id="content">
@@ -62,7 +63,7 @@ const page = config.pages[pageId];
 <!-- One canonical Search owner: ReaderPreferencesHead loads Pagefind on demand.
      Reader's handoff listener below attaches to that same palette instance. -->
 <script is:inline defer src={assetUrl('js/highlights.js')}></script>
-<!-- Gill routes are fully owned by the native article interaction modules below.
+<!-- Series routes are fully owned by the native article interaction modules below.
      The legacy enhancements bundle is intentionally absent: loading both owners
      recreated reader controls and competed for glossary/quiz interaction state. -->
 <ReaderFloatingControlsRuntime />

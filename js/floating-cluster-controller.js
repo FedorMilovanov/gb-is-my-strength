@@ -1529,18 +1529,47 @@
     }
 
     if (rmid) {
-      // Auto-centre the current-part card within the (possibly scrolling) rich
-      // column on load — only if the column actually overflows. Adjusts only
-      // rmid.scrollTop via rects, so the page/window never jumps.
+      // The desktop rail may first be hidden. Measure again once its real
+      // dimensions are known. Only the rail scrolls, never the document.
       if (current) {
-        requestAnimationFrame(function () {
-          if (rmid.clientHeight > 0 && rmid.scrollHeight > rmid.clientHeight + 4) {
-            var mRect = rmid.getBoundingClientRect();
-            var cRect = current.getBoundingClientRect();
-            var delta = (cRect.top - mRect.top) - (mRect.height - cRect.height) / 2;
-            rmid.scrollTop += delta;
-          }
+        var frame = 0, positioned = false, manual = false, sizes;
+        function stopPositioning() {
+          manual = true;
+          if (frame) cancelAnimationFrame(frame);
+          if (sizes) sizes.disconnect();
+        }
+        function positionCurrent() {
+          if (manual || frame) return;
+          frame = requestAnimationFrame(function () {
+            frame = 0;
+            if (manual || !rmid.clientHeight || rmid.scrollHeight <= rmid.clientHeight + 4) return;
+            var bounds = rmid.getBoundingClientRect();
+            var card = current.getBoundingClientRect();
+            var target = tocToggle ? tocToggle.getBoundingClientRect() : card;
+            if (!target.height || !target.width) return;
+            if (positioned && target.top >= bounds.top && target.bottom <= bounds.bottom) return;
+            // Keep the title above the toggle if the whole card cannot fit.
+            var top = card.height <= bounds.height
+              ? card.top - (bounds.height - card.height) / 2
+              : Math.max(card.top, target.bottom - bounds.height);
+            rmid.scrollTop += top - bounds.top;
+            positioned = true;
+          });
+        }
+        // A wheel, a touch, a scrollbar drag or keyboard navigation hands
+        // control to the reader, even if a font or the panel finishes late.
+        ['wheel', 'pointerdown', 'keydown'].forEach(function (type) {
+          addCleanListener(rmid, type, stopPositioning, { passive: true });
         });
+        if (abortCtrl) abortCtrl.signal.addEventListener('abort', stopPositioning, { once: true });
+        if (window.ResizeObserver) {
+          sizes = new ResizeObserver(positionCurrent);
+          sizes.observe(rmid);
+          sizes.observe(current);
+        }
+        addCleanListener(rail, 'gb:reader-rail-ready', positionCurrent);
+        if (document.fonts) addCleanListener(document.fonts, 'loadingdone', positionCurrent);
+        positionCurrent();
       }
 
       // Fade the premium scrollbar in while scrolling, out shortly after.
@@ -2205,7 +2234,11 @@
         wrap.style.setProperty('--gb-speed-bridge-w', Math.round(Math.max(0,right-left))+'px');
         wrap.style.setProperty('--gb-speed-bridge-h', Math.round(Math.max(0,bottom-top))+'px');
       }
+      // Selecting a rate and leaving the panel have separate delays. Neither
+      // may close a newly opened menu when the reader immediately returns.
+      var selectionTimer = null;
       function openPanel() {
+        clearTimeout(selectionTimer);
         // For a relocated Grok focus rail, anchor the SAME speed panel to the
         // live Play control rather than to a hard-coded viewport position.
         // This survives viewport resize and a scrolled 68px utility rail.
@@ -2259,6 +2292,8 @@
         });
       }
       function closePanel() {
+        clearTimeout(selectionTimer);
+        clearTimeout(leaveTimer);
         panel.classList.remove('is-open');
         ember.setAttribute('aria-expanded', 'false');
         panel.style.removeProperty('--gb-ember-shift');
@@ -2368,7 +2403,8 @@
           // existing mouseleave timer (below) closes it once the pointer
           // actually leaves; on touch there's no hover, so force-close here.
           try { btn.blur(); } catch (_) {}
-          setTimeout(closePanel, HOVER_CAPABLE ? 160 : 220);
+          clearTimeout(selectionTimer);
+          selectionTimer = setTimeout(closePanel, HOVER_CAPABLE ? 160 : 220);
           return;
         }
       });
@@ -2405,6 +2441,7 @@
         // pill that immediately regains focus.
         addCleanListener(wrap, 'focusin', function() {
           clearTimeout(leaveTimer);
+          clearTimeout(selectionTimer);
         });
       }
       addCleanListener(document, 'click', function(e) {
@@ -2843,6 +2880,9 @@
     // visible one by scroll progress. railKick() drives a short rAF loop so the
     // spine + fill follow the expand/collapse animation frame-by-frame.
     var _gbs2ActiveGrp = null, _railKickUntil = 0, _railKicking = false;
+    // Signed distances from the same reading line that selects the current row.
+    // Reuse during the fold animation instead of remeasuring article headings.
+    var railDistances = new Map();
     function _nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
 
     /* SYS-GILL-NAV-COLLAPSED-FOCUS-EXPOSURE: folded regions must leave Tab/AX.
@@ -2900,8 +2940,8 @@
       var tgt = function (idx) { var id = (links[idx].getAttribute('href') || '').slice(1); return id ? document.getElementById(id) : null; };
       var ta = tgt(ai), tn = ni < dots.length ? tgt(ni) : null;
       if (ta && tn) {
-        var secStart = ta.offsetTop, secEnd = tn.offsetTop;
-        var secProg = secEnd > secStart ? Math.max(0, Math.min(1, (window.scrollY - secStart + 120) / (secEnd - secStart))) : 0;
+        var secStart = railDistances.get(ta), secEnd = railDistances.get(tn);
+        var secProg = secEnd > secStart ? Math.max(0, Math.min(1, -secStart / (secEnd - secStart))) : 0;
         fill.style.height = (curH + (center(ni) - curH) * secProg) + 'px';
       } else {
         fill.style.height = curH + 'px';
@@ -2987,6 +3027,14 @@
         hideT = setTimeout(function () { hide(false); }, 6500);
       }
     }
+
+    // A scroll inside the outline belongs to the reader until the next
+    // section. Invalidate delayed corrections from the previous selection.
+    var followedLink = null, followRevision = 0, followHeight = 0;
+    var outlineScroll = qs('.gbs2-tocscroll');
+    ['wheel', 'pointerdown', 'keydown'].forEach(function (type) {
+      addCleanListener(outlineScroll, type, function () { followRevision++; }, { passive: true });
+    });
 
     function renderReaderState(reader) {
       if (!reader) return;
@@ -3080,11 +3128,13 @@
         var scrollRoot = document.scrollingElement || document.documentElement;
         var scrollPadding = parseFloat(getComputedStyle(scrollRoot).scrollPaddingTop) || 0;
         var activeIdx = phase === 'after-content' ? represented.length - 1 : 0;
+        railDistances.clear();
         if (phase !== 'before-content' && phase !== 'after-content') {
           for (var ri = 0; ri < represented.length; ri++) {
             var targetTop = represented[ri].target.getBoundingClientRect().top + (window.scrollY || 0);
             var scrollMargin = parseFloat(getComputedStyle(represented[ri].target).scrollMarginTop) || 0;
             var railLine = scrollY + Math.max(readingLine, scrollPadding + scrollMargin);
+            railDistances.set(represented[ri].target, targetTop - (railLine + 2));
             if (targetTop <= railLine + 2) activeIdx = ri;
           }
         }
@@ -3144,6 +3194,8 @@
 
         var activeRow = activeIdx >= 0 ? represented[activeIdx] : null;
         var scroller = qs('.gbs2-tocscroll');
+        var integrated = document.body.classList.contains('np-u-native-series-rail');
+        var revision = followRevision;
         function railFollowTarget() {
           // .gbs2-tocscroll is the scroll container, .gbs2-toc is the offsetParent of a
           // row: offsetTop is therefore measured from the list box, i.e. 2px padding of
@@ -3168,6 +3220,7 @@
             // место в оглавлении. Доводим позицию детерминированно, если строка
             // всё ещё вне видимой области.
             window.setTimeout(function () {
+              if (revision !== followRevision && document.body.classList.contains('np-u-native-series-rail')) return;
               if (!activeRow.a.classList.contains('gbs2-active')) return;
               var ar2 = activeRow.a.getBoundingClientRect();
               var sr2 = scroller.getBoundingClientRect();
@@ -3177,13 +3230,19 @@
             }, 420);
           }
         }
-        if (activeRow && scroller) {
-          keepActiveRowVisible('smooth');
+        if (activeRow && scroller && (!integrated || activeRow.a !== followedLink ||
+            scroller.clientHeight !== followHeight)) {
+          followedLink = integrated ? activeRow.a : null;
+          followHeight = scroller.clientHeight;
+          revision = ++followRevision;
+          var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          keepActiveRowVisible(reduced ? 'instant' : 'smooth');
           // Expanding the new sub-group and collapsing the previous one can
           // move the active row after the immediate scroll has completed.
           // Re-check once the 560ms rail follow loop has settled, but only
           // if this row is still the canonical active row.
           if (activeGroupChanged) window.setTimeout(function () {
+            if (revision !== followRevision && document.body.classList.contains('np-u-native-series-rail')) return;
             if (activeRow.a.classList.contains('gbs2-active')) keepActiveRowVisible('auto');
           }, 620);
         }

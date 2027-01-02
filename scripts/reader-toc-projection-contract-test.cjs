@@ -32,7 +32,9 @@ require.extensions['.ts'] = (mod, filename) => {
 const { projectSeriesReaderToc, projectStandaloneReaderToc } =
   require(path.join(root, 'src/components/article-pilots/_shared/series/readerTocProjection.ts'));
 const { GILL_SERIES } =
-  require(path.join(root, 'src/components/article-pilots/_shared/series/seriesConfig.ts'));
+  require(path.join(root, 'src/components/article-pilots/_shared/series/gillSeriesConfig.ts'));
+const { NAGORNAYA_SERIES } =
+  require(path.join(root, 'src/components/article-pilots/_shared/series/nagornayaSeriesConfig.ts'));
 const { BAPTIST_SERIES } =
   require(path.join(root, 'src/components/article-pilots/_shared/series/baptistSeriesConfig.ts'));
 const { GENESIS6_SERIES } =
@@ -55,6 +57,18 @@ function check(label, run) {
 function flatten(items) {
   return items.flatMap((item) => [item, ...flatten(item.children)]);
 }
+
+check('Sermon chapters project their own links, including Unicode fragments', () => {
+  assert.equal(NAGORNAYA_SERIES.items.length, 5);
+  for (const item of NAGORNAYA_SERIES.items) {
+    const result = projectSeriesReaderToc(NAGORNAYA_SERIES, item.id);
+    assert.deepEqual(result.nodes.map(row => row.href), NAGORNAYA_SERIES.items.map(row => row.href));
+    const active = result.nodes.find(row => row.key === result.currentPageKey);
+    assert.equal(active.href, item.href);
+    assert.deepEqual(flatten(active.children).map(row => decodeURIComponent(row.href)),
+      NAGORNAYA_SERIES.pages[item.id].partToc.map(row => item.href + row.href));
+  }
+});
 
 const gillBefore = JSON.stringify(GILL_SERIES);
 const baptistBefore = JSON.stringify(BAPTIST_SERIES);

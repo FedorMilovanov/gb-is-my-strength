@@ -13,6 +13,13 @@
  const article=c.articleRoot(document);
  const main=article?.matches('main')?article:article?.closest('main');
  if(!article||!main)return;
+ const nativeSeriesRail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
+ const articleRail=document.querySelector('aside.hrail');
+ // Never fabricate a fallback toolbar when served stale or incomplete markup.
+ const frame=nativeSeriesRail||articleRail;
+ if(!frame?.querySelector('[data-reader-rail-bar="navigation"] [data-reader-rail-toggle]')||
+    !frame.querySelector('[data-reader-rail-bar="actions"] [data-reader-rail-settings]')||
+    (!nativeSeriesRail&&!document.getElementById('gbFloatingControls')))return;
  if(article.matches('article'))article.setAttribute('data-reader-projection','');
  main.classList.add('np-u-reader-main');
  // W40 opt-in A/B visual mode, real Product controls unchanged.
@@ -27,24 +34,20 @@
  const types={'article':'СТАТЬЯ','series-chapter':'ГЛАВА СЕРИИ','book-chapter':'ГЛАВА КНИГИ','reference':'СПРАВОЧНИК'};
  const plural=(n,a,b,c)=>{const rem=n%100;const v=n%10;return rem>10&&rem<20?c:v===1?a:v>=2&&v<=4?b:c;};
  const sections=model.groups;
- const compact=model.compactOutline||sections.slice(0,7);
+ // Keep authored title text for identity. Show its ordinal only once in the UI.
+ const sectionLabel=s=>s.title.replace(new RegExp('^'+s.numeral+'\\s*[.):]\\s+','i'),'');
  const h1=document.querySelector('h1');
  const pageTitle=h1?.textContent?.replace(/\s+/g,' ').trim()||document.title;
  const draftTitle=model.kind==='reference'?'Разделы справочника':model.kind==='article'?'Оглавление статьи':'Оглавление главы';
  const outlineEntries=sections.map((s,i)=>({s,i,sub:s.items.filter(t=>t.id!==s.id)}));
- const navCards=outlineEntries.map(({s,i,sub})=>
-  '<div class="np-u-group" data-np-u-group="'+i+'"><div class="np-u-major"><span class="np-u-numeral">'+escape(s.numeral)+'</span><a href="#'+escape(s.id)+'" class="np-u-major-link" data-np-u-goto="'+escape(s.id)+'">'+escape(s.title)+'</a></div>'+
-  (sub.length?'<details class="np-u-sub"'+(sections.length<=3?' open':'')+'><summary>'+sub.length+' '+plural(sub.length,'подпункт','подпункта','подпунктов')+' <span aria-hidden="true">⌄</span></summary><div class="np-u-children">'+sub.map(t=>'<a href="#'+escape(t.id)+'" data-np-u-goto="'+escape(t.id)+'" class="np-u-child np-u-h'+t.level+'">'+escape(t.label)+'</a>').join('')+'</div></details>':'')+'</div>').join('');
- const spine=compact.map(s=>'<button type="button" class="np-u-spine-item" data-np-u-goto="'+escape(s.id)+'" title="'+escape(s.title)+'" aria-label="Раздел '+escape(s.numeral)+': '+escape(s.title)+'">'+escape(s.numeral)+'</button>').join('');
- const appx=model.appendices?.length?'<details class="np-u-appendices"><summary>Дополнительные материалы</summary><div>'+model.appendices.map(t=>'<a data-np-u-goto="'+escape(t.id)+'" href="#'+escape(t.id)+'">'+escape(t.label)+'</a>').join('')+'</div></details>':'';
+ const spine=nativeSeriesRail?'':sections.map(s=>'<button type="button" class="np-u-spine-item" data-np-u-goto="'+escape(s.id)+'" title="'+escape(sectionLabel(s))+'" aria-label="Раздел '+escape(s.numeral)+': '+escape(sectionLabel(s))+'">'+escape(s.numeral)+'</button>').join('');
  root.innerHTML=
+ (nativeSeriesRail?'<div id="npUOutline" hidden></div>':
  '<aside id="npUOutline" aria-label="'+escape(draftTitle)+'" class="np-u-left">'+
-  '<header class="np-u-left-head"><span class="np-u-monogram">GB</span><div class="np-u-left-title"><span class="np-u-eyebrow">'+escape(types[model.kind]||'МАТЕРИАЛ')+'</span><strong>'+escape(draftTitle)+'</strong></div><button type="button" id="npUFold" class="np-u-fold" aria-label="Свернуть оглавление" aria-expanded="true" title="Свернуть оглавление">'+
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2.2"/><path d="M9.4 4.6v14.8m6.1-10.5-3.1 3.1 3.1 3.1"/></svg></button></header>'+
   '<div class="np-u-left-full"><div class="np-u-paper-title">'+escape(pageTitle)+'</div><div class="np-u-rail-stat">'+model.counts.headings+' заголовков · '+sections.length+' узлов</div>'+
-    '<nav class="np-u-nav" aria-label="'+escape(draftTitle)+'">'+navCards+appx+'</nav></div>'+
+    '<nav class="np-u-nav" aria-label="'+escape(draftTitle)+'"></nav></div>'+
   '<div class="np-u-rail-spine"><div class="np-u-spine-line" aria-hidden="true"></div>'+spine+'</div>'+
-  '<footer class="np-u-left-foot"><span>Навигация Reader</span><span class="np-u-foot-mark">I — '+escape(compact.at(-1)?.numeral||'I')+'</span></footer></aside>'+
+  '</aside>')+
  '<aside id="npUResearch" aria-label="Аналитика" class="np-u-right"><header class="np-u-right-head"><div><span class="np-u-eyebrow">АНАЛИТИКА · '+escape(types[model.kind]||'МАТЕРИАЛ')+'</span><strong>Исследовательский контекст</strong></div><button type="button" id="npUCloseRight" aria-label="Свернуть Аналитика" title="Свернуть Аналитика"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2.2"/><path d="M15 4.6v14.8m-3.3-10.5 3.1 3.1-3.1 3.1"/></svg></button></header>'+
  '<div class="np-u-right-scroll"><div id="npUSectionHost"></div><div id="npUOtherHost"></div>'+
   '<div class="np-u-source-note">Фрагменты и ссылки — из текста этой статьи.</div></div></aside>'+
@@ -54,15 +57,12 @@
  // ARGON UPDATE: actual source-based visual structure, no new article content.
  const argonSvg=(id)=>{
   const paths={
-   'panel-left-close':'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m7-12-3 3 3 3"/>',
-   'panel-left-open':'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m4-9 3 3-3 3"/>',
    'panel-right-close':'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18m-7-12 3 3-3 3"/>',
    'panel-right-open':'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18m-4-9-3 3 3 3"/>',
    'list':'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
    'book-open':'<path d="M12 7v14M3 18V5c3-1 6-1 9 1v14c-3-2-6-2-9-1zM21 18V5c-3-1-6-1-9 1v14c3-2 6-2 9-1z"/>',
    'chevron-down':'<path d="m6 9 6 6 6-6"/>',
    'chevron-right':'<path d="m9 18 6-6-6-6"/>',
-   'bookplate':'<path d="M12 3v18M7.5 7.5h9M5 19.5c2.2-1.1 4.5-1.1 7 0 2.5-1.1 4.8-1.1 7 0V5.5c-2.2-1.1-4.5-1.1-7 0-2.5-1.1-4.8-1.1-7 0v14z"/>',
    'play':'<path d="m8 5 11 7-11 7V5z"/>',
    'pause':'<path d="M8 5v14M16 5v14"/>',
    'notebook-pen':'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18m3-10 5-5 2 2-5 5-3 1 1-3Z"/>',
@@ -73,15 +73,14 @@
  };
  root.classList.add('np-u-argon');
  document.body.classList.add('np-u-argon-shell');
- root.querySelector('.np-u-left-head').innerHTML=
-  '<span class="np-u-argon-bookmark">'+argonSvg('bookplate')+'</span>'+
-  '<div class="np-u-left-title"><strong class="np-u-argon-wordmark">Господь Бог<span>Сила моя</span></strong><span class="np-u-argon-library">Богословская библиотека</span></div>'+
-  '<button type="button" id="npUFold" class="np-u-fold" aria-label="Свернуть оглавление" aria-expanded="true" title="Свернуть оглавление">'+argonSvg('panel-left-close')+'</button>';
- root.querySelector('.np-u-paper-title').textContent='Оглавление';
- root.querySelector('.np-u-rail-stat').textContent=sections.length+' '+plural(sections.length,'глава','главы','глав')+' · '+model.counts.headings+' §';
+ const tocBody=root.querySelector('.np-u-left-full');
+ const toc=root.querySelector('.np-u-nav');
+ let tocPeek;
+ if(toc){
+ root.querySelector('.np-u-paper-title').textContent=draftTitle;
+ root.querySelector('.np-u-rail-stat').textContent=sections.length+' '+plural(sections.length,'раздел','раздела','разделов')+' · '+model.counts.headings+' §';
  // The ORIGINAL ARGON BookTOC has independent nested chapter toggles. Add
  // a lightweight top-level TOC disclosure, distinct from closing the rail.
- const tocBody=root.querySelector('.np-u-left-full');
  const tocHead=document.createElement('div');
  tocHead.className='np-u-toc-head';
  const tocText=document.createElement('div');tocText.className='np-u-toc-label';
@@ -94,29 +93,30 @@
  tocToggle.setAttribute('aria-controls','npUChapterList');
  tocToggle.innerHTML=argonSvg('chevron-down');
  tocHead.append(tocText,tocToggle);tocBody.prepend(tocHead);
- const tocPeek=document.createElement('div');
+ tocPeek=document.createElement('div');
  tocPeek.className='np-u-toc-peek';
  tocPeek.innerHTML='<span class="np-u-peek-eyebrow">СЕЙЧАС ЧИТАЕТЕ</span>'+
    '<a href="#" class="np-u-peek-current" data-np-u-toc-peek data-np-u-goto=""></a>'+
-   '<button type="button" id="npUTocPeekExpand">Показать все главы '+argonSvg('chevron-right')+'</button>';
+   '<button type="button" id="npUTocPeekExpand">Показать все разделы '+argonSvg('chevron-right')+'</button>';
  tocHead.after(tocPeek);
  tocPeek.querySelector('#npUTocPeekExpand').addEventListener('click',()=>tocToggle.click());
  root.querySelector('.np-u-nav').id='npUChapterList';
  tocToggle.addEventListener('click',()=>{
    const closed=tocBody.classList.toggle('np-u-toc-closed');
    tocToggle.setAttribute('aria-expanded',String(!closed));
+   if(!closed)syncOutline(outlineIndex,outlineTarget,true);
    tocToggle.setAttribute('aria-label',closed?'Развернуть разделы оглавления':'Свернуть разделы оглавления');
  });
 
- const toc=root.querySelector('.np-u-nav');
  toc.innerHTML=outlineEntries.map(({s,i,sub})=>
   '<div class="np-u-group" data-np-u-group="'+i+'"><div class="np-u-major">'+
    '<a href="#'+escape(s.id)+'" class="np-u-major-link" data-np-u-goto="'+escape(s.id)+'">'+
-   '<span class="np-u-numeral">'+escape(s.numeral)+'.</span><span class="np-u-major-name">'+escape(s.title)+'</span></a>'+
+   '<span class="np-u-numeral">'+escape(s.numeral)+'.</span><span class="np-u-major-name">'+escape(sectionLabel(s))+'</span></a>'+
    '</div>'+
-   (sub.length?'<details class="np-u-sub"'+(i===0?' open':'')+'><summary aria-label="Раскрыть подпункты '+escape(s.numeral)+'" title="Подразделы">'+argonSvg('chevron-right')+'</summary>'+
+   (sub.length?'<details class="np-u-sub"'+(i===0?' open':'')+'><summary aria-label="Подразделы — '+escape(sectionLabel(s))+'" title="Подразделы">'+argonSvg('chevron-right')+'</summary>'+
       '<div class="np-u-children">'+sub.map(t=>'<a href="#'+escape(t.id)+'" data-np-u-goto="'+escape(t.id)+'" class="np-u-child np-u-h'+t.level+'">'+escape(t.label)+'</a>').join('')+'</div></details>':'')+
   '</div>').join('');
+ }
  root.querySelector('.np-u-right-head').innerHTML=
   '<div class="np-u-argon-right-heading"><strong>Аналитика</strong><span>Работа с текстом</span></div>'+
   '<div class="np-u-right-actions" role="group" aria-label="Инструменты панели">'+
@@ -135,14 +135,22 @@
   if(index<0||index>=sections.length)return;
   const section=sections[index];
   if(historyTrail.at(-1)?.id===section.id)return;
-  historyTrail.push({id:section.id,label:section.title,number:section.numeral});
+  historyTrail.push({id:section.id,label:sectionLabel(section),number:contextNumber(section)});
   if(historyTrail.length>12)historyTrail.shift();
   historyDrawer.innerHTML='<strong>История чтения</strong>'+
    '<ol>'+historyTrail.slice().reverse().map(item=>
-    '<li><button type="button" data-np-u-goto="'+escape(item.id)+'"><span>'+escape(item.number)+'.</span>'+escape(item.label)+'</button></li>').join('')+'</ol>';
+    '<li><button type="button" data-np-u-goto="'+escape(item.id)+'">'+numberMarkup(item.number)+escape(item.label)+'</button></li>').join('')+'</ol>';
  }
  const historyButton=root.querySelector('#npUHistoryButton');
+ historyDrawer.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||historyDrawer.hidden)return;
+  event.preventDefault();event.stopPropagation();
+  historyDrawer.hidden=true;
+  historyButton.setAttribute('aria-expanded','false');
+  historyButton.focus({preventScroll:true});
+ });
  historyButton.addEventListener('click',()=>{
+  if(historyDrawer.hidden)recordHistory(browserStore.active);
   historyDrawer.hidden=!historyDrawer.hidden;
   historyButton.setAttribute('aria-expanded',String(!historyDrawer.hidden));
   if(!historyDrawer.hidden)historyDrawer.querySelector('button')?.focus({preventScroll:true});
@@ -177,18 +185,20 @@
  },true);
  let followEnabled=true;
  followToggle.addEventListener('click',event=>{
+  // The hoverable explanation sits above Notes. Once the control has been
+  // used, free the next target until a new hover or focus interaction.
+  follow.setAttribute('data-hint-dismissed','');
   followEnabled=!followEnabled;
   event.currentTarget.setAttribute('aria-pressed',String(followEnabled));
   event.currentTarget.lastChild.textContent=followEnabled?' Следует за чтением':' Ручной выбор';
   follow.querySelector('#npUFollowHint').textContent=followEnabled?'Контекст обновляется при чтении. Нажмите, чтобы закрепить текущий раздел.':'Контекст закреплён. Нажмите, чтобы снова следовать за чтением.';
-  if(followEnabled)show(currentGroupIndex());
+  if(followEnabled)show(outlineIndex,false,outlineTarget);
  });
 
  const tocMobile=root.querySelector('#npUOpenToc');
  const rightMobile=root.querySelector('#npUOpenResearch');
  tocMobile.innerHTML=argonSvg('list')+'<span>Оглавление</span>';
  rightMobile.innerHTML=argonSvg('book-open')+'<span>Аналитика</span>';
- root.querySelector('.np-u-left-foot > span:first-child').textContent='Чтение';
 
  // Left controls are views of the site-wide canonical preferences only.
  // W57's one-time legacy migration remains in reader_w57.js.
@@ -228,21 +238,16 @@
   '<button type="button" data-np-u-type-motion="reduced">Спокойная</button></div></div>'+
   '<div class="np-u-type-group np-u-type-options">'+
   '<button type="button" data-np-u-type-reset><svg class="np-w57-reset-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.65 6.36 M3 5v7h7"/></svg>Сбросить настройки</button></div>';
- const fullFontButton=document.createElement('button');
- fullFontButton.type='button';fullFontButton.className='np-u-type-open';
- fullFontButton.textContent='Аа · Настройки';fullFontButton.setAttribute('aria-label','Настройки чтения');
- const compactFontButton=document.createElement('button');
- compactFontButton.type='button';compactFontButton.className='np-u-type-compact';
- compactFontButton.textContent='Аа';compactFontButton.setAttribute('aria-label','Настройки чтения');
- // Only the opt-in preview replaces the native settings action. Keep its
- // presentation and position, not its listener/ARIA binding to the old sheet.
- const nativeSettings=[...document.querySelectorAll('[data-gill-settings-open]')].map(original=>{
+ // The same server-rendered settings button opens the desktop typography panel
+ // in every reading family. Retire only its binding to the native mobile sheet.
+ const fontToggles=[...document.querySelectorAll('[data-gill-settings-open],[data-reader-rail-settings]')].map(original=>{
   const trigger=original.cloneNode(true);
   trigger.removeAttribute('data-gill-settings-open');
+  trigger.removeAttribute('aria-haspopup');
+  if(trigger.hasAttribute('data-reader-rail-settings'))trigger.id='railSettingsBtn';
   original.replaceWith(trigger);
   return trigger;
  });
- const fontToggles=[fullFontButton,compactFontButton,...nativeSettings];
  let fontOpener=null;
  const restoreFontFocus=()=>fontOpener?.focus({preventScroll:true});
  for(const b of fontToggles){
@@ -254,8 +259,6 @@
    if(fontPanel.hidden)restoreFontFocus();
   },true);
  }
- root.querySelector('.np-u-left-foot').prepend(fullFontButton);
- root.querySelector('.np-u-rail-spine').append(compactFontButton);
  // The mobile TOC has aria-modal=true. Reparent the SAME popup into it;
  // on desktop keep it outside the clipped left rail.
  const fontScrim=document.createElement('div');
@@ -358,41 +361,48 @@
  });
  // Canonical bootstrap and W57 subscription set the initial presentation.
 
- // Optional native Product adapter for older hrail/FloatingControls pages.
- // Move the original controls, not copies. Core event owners and TTS state remain
- // unchanged; suppress duplicated visual navigation ONLY after all controls dock.
- function collectReaderUtilityActions(host){
-  return ['#hMobileMenuBtn','[data-action="print"]','[data-action="share"]']
-   .map(selector=>host.querySelector(':scope > '+selector)).filter(Boolean);
- }
- function dockLegacyChrome(){
+ // Use the Reader frame in both projections. Only the middle changes:
+ // authored article groups or the series/book navigation with its progress.
+ function dockArticleFrame(){
   if(document.body.classList.contains('np-u-legacy-chrome-docked'))return true;
-  const legacy=document.querySelector('aside.hrail');
+  const legacy=articleRail;
   const floater=document.getElementById('gbFloatingControls');
-  const bottom=legacy?.querySelector('.hrail-bottom');
-  if(!legacy||!floater||!bottom)return false;
+  const top=legacy?.querySelector('[data-reader-rail-bar="navigation"]');
+  const bottom=legacy?.querySelector('[data-reader-rail-bar="actions"]');
+  if(!legacy||!floater||!top||!bottom)return false;
   const left=root.querySelector('#npUOutline');
-  const header=left?.querySelector('.np-u-left-head');
-  const foot=left?.querySelector('.np-u-left-foot');
-  if(!header||!foot)return false;
   const shelf=document.createElement('section');
   shelf.id='npUNativeTools';
   shelf.className='np-u-native-tools';
   shelf.setAttribute('aria-label','Инструменты чтения');
   shelf.innerHTML='<div class="np-u-native-tools-title">ИНСТРУМЕНТЫ ЧТЕНИЯ</div><div class="np-u-native-toolrows"></div>';
   const actions=shelf.querySelector('.np-u-native-toolrows');
-  left.insertBefore(shelf,foot);
-  actions.append(floater,bottom);
-  // The native tools shelf is hidden by ARGON product mode. Keep the actual
-  // menu/share/export owners in the permanent left utility row instead.
-  const utilityActions=collectReaderUtilityActions(bottom);
-  if(utilityActions.length){
-    const utility=document.createElement('div');
-    utility.className='np-u-legacy-utility-actions';
-    utility.setAttribute('role','group');utility.setAttribute('aria-label','Меню сайта и действия с чтением');
-    left.insertBefore(utility,foot);
-    utility.append(...utilityActions);
-  }
+  left.append(shelf);
+  actions.append(floater);
+  // Preserve native Back, Home, menu, PDF and Share, including their listeners.
+  // Discard the native-only fold binding before moving into the integrated frame.
+  const nativeFold=top.querySelector('[data-reader-rail-toggle]');
+  const frameFold=nativeFold.cloneNode(true);
+  frameFold.id='npUFold';
+  frameFold.className='reader-rail-fold-toggle';
+  frameFold.hidden=false;
+  frameFold.setAttribute('aria-controls','npUArticleContents');
+  nativeFold.replaceWith(frameFold);
+  const contents=left.querySelector('.np-u-left-full');
+  contents.id='npUArticleContents';
+  contents.setAttribute('data-reader-fold-content','');
+  left.dataset.readerIntegratedRail='article';
+  left.dataset.readerPalette=legacy.dataset.readerPalette;
+  const identity=document.createElement('div');
+  identity.className='reader-document';
+  const position=document.createElement('span');
+  position.id='npUReadingPosition';
+  const title=document.createElement('strong');
+  title.textContent=pageTitle;
+  identity.append(position,title);
+  contents.prepend(identity);
+  left.prepend(top);
+  left.append(bottom);
   // ARGON LEFTNAV: the REAL Product Play, its rate buttons, a compact
   // audio caption and an inline speed chooser. All Product handlers persist.
   const playWrap=floater.querySelector('.gb-ember-playwrap');
@@ -413,7 +423,9 @@
     floater.insertBefore(caption,favorite);
     floater.insertBefore(trigger,favorite);
     floater.appendChild(speeds);
+    // A stashed dock trigger no longer owns the desktop Product menu.
     const toggle=(isOpen)=>{
+      if(trigger.dataset.npUNativeStash==='1')return;
       floater.classList.toggle('np-u-argon-rate-open',!!isOpen);
       trigger.setAttribute('aria-expanded',String(!!isOpen));
       speeds.inert=!isOpen;
@@ -428,6 +440,7 @@
       if(floater.classList.contains('np-u-argon-rate-open')&&speeds.inert)speeds.inert=false;
     }).observe(speeds,{attributes:true,attributeFilter:['inert']});
     speeds.addEventListener('click',event=>{
+      if(trigger.dataset.npUNativeStash==='1')return;
       if(event.target.closest('[data-speed],[data-fc-action="stop"]')){
         requestAnimationFrame(()=>toggle(false));
         trigger.focus({preventScroll:true});
@@ -475,13 +488,6 @@
       if(toc)left.insertBefore(researchActions,toc);
     }
   }
-  const back=legacy.querySelector('.hrail-back');
-  if(back){
-    // Argon has exactly ONE folding button in its header. Keep native Back
-    // functional, but put it in the existing Product utility row.
-    back.classList.add('np-u-native-back');
-    bottom.append(back);
-  }
   legacy.inert=true;
   legacy.setAttribute('aria-hidden','true');
   legacy.dataset.npPilotDocked='true';
@@ -496,15 +502,14 @@
   // when a previously folded rail is restored on navigation. Find both
   // direct and nested ownership: this must work on EVERY series chapter.
   const nativeSeriesRoot=document.querySelector('.gbs2-world .gbs-theme-corner[data-fc-root]');
- const nativeSeriesRail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
- const nativeSeriesFooter=nativeSeriesRail?.querySelector('.gbs-rail-foot');
-  const nativeSeriesUtilityActions=nativeSeriesFooter?collectReaderUtilityActions(nativeSeriesFooter):[];
-  function syncNativeSeriesUtilityActions(){
-   // Owner-approved W57 composition: keep original action nodes in the native
-   // series rail footer at every desktop width; never create a second outline slot.
-   if(nativeSeriesFooter&&nativeSeriesUtilityActions.length)
-    nativeSeriesFooter.append(...nativeSeriesUtilityActions);
-  }
+ // A curated series outline may skip a preface or combine several headings.
+ // Keep every source section for navigation, search and notes. Only display
+ // generated numbers beside the native outline if its anchors agree in order.
+ const nativeEntries=nativeSeriesRail?.querySelectorAll('#gbs2Toc > li:not(.gbs2-sub) > a[href^="#"]');
+ const curatedOutline=!!nativeEntries?.length&&(nativeEntries.length!==sections.length||
+   sections.some((s,i)=>nativeEntries[i].getAttribute('href')!=='#'+s.id));
+ const contextNumber=s=>curatedOutline&&sectionLabel(s)===s.title?'':s.numeral;
+ const numberMarkup=n=>n?'<span>'+escape(n)+'.</span> ':'';
   const nativeLegacyRoot=document.getElementById('gbFloatingControls');
  const nativeLegacyHome=nativeLegacyRoot?.parentElement;
  function dockSeriesChrome(){
@@ -548,7 +553,7 @@
     shelf.setAttribute('data-fc-controls',nativeAudioScope.getAttribute('data-fc-controls'));
    }
    const wrap=document.createElement('div');wrap.className='np-u-native-toolrows';
-   shelf.append(wrap);left.insertBefore(shelf,left.querySelector('.np-u-left-foot'));
+   shelf.append(wrap);left.append(shelf);
    wrap.append(audio);
    // Product's Stop command was delegated to the original .gbs-theme-corner.
    // Moving the authentic playwrap preserves direct Play/rate handlers, but
@@ -602,7 +607,7 @@
    }
    audio.classList.remove('np-u-wave15-speed-open');
    const popup=audio.querySelector('.gb-ember-expand');
-   if(popup)popup.inert=false;
+   if(popup)popup.inert=!popup.classList.contains('is-open');
    nativeSeriesRoot.insertBefore(theme,top);
    nativeSeriesRoot.insertBefore(search,top);
    nativeSeriesRoot.insertBefore(audio,top);
@@ -671,7 +676,7 @@
    }
    if(popup){
     (audio.querySelector('.gb-ember-wrap')||audio).append(popup);
-    popup.inert=false;
+    popup.inert=!popup.classList.contains('is-open');
    }
    nativeLegacyRoot.classList.remove('np-u-argon-audio','np-u-argon-rate-open');
    nativeLegacyRoot.insertBefore(theme,audio);
@@ -719,7 +724,7 @@
    restoreFocus();
    return true;
   }
-  const host=isMobile()?$('.np-u-mobilebar-title',root):$('.np-u-left-foot',root);
+  const host=isMobile()?$('.np-u-mobilebar-title',root):$('[data-reader-rail-bar="actions"]',root);
   if(!host)return false;
   if(fab.parentElement!==host)host.prepend(fab);
   fab.classList.remove('gb-hl-fab--docked','hrail-bottom-btn','hmbar-btn','gb-icon','bar-icon-btn');
@@ -754,12 +759,10 @@
 
  // W29B: Native Product's compact rail hides [data-reader-fold-content].
  // Display chapter shortcuts using the REAL Product card hrefs, not replicas.
- function mountNativeCompactRomans(){
+ function mountSeriesShortcuts(){
    const rail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
    if(!rail||rail.querySelector(':scope > .np-u-native-roman-compact'))return;
-   // W53: preserve this opt-in Reader across ALL authentic Gill series links,
-   // not only the compact I-IV shortcuts. This keeps the native full rail
-   // and editorial series cards on the same Reader design after navigation.
+   // Carry explicit preview parameters on same-site chapter links.
    const pilotArgs=new URLSearchParams(location.search);
    if(pilotArgs.get('reader-pilot')==='1'){
      for(const link of document.querySelectorAll(
@@ -774,49 +777,29 @@
        link.href=target.pathname+target.search+target.hash;
      }
    }
-   const entries=[];
-   for(const card of rail.querySelectorAll('a.gbs-rail-card')){
-     const mark=card.querySelector('.gb-roman');
-     const roman=mark?.textContent?.trim();
-     const href=card.getAttribute('href');
-     if(!/^[IVXLCDM]+$/.test(roman||'')||!href)continue;
-     entries.push({roman,href,title:card.querySelector('.gbs-rail-card__info b')?.textContent?.trim()||card.textContent.trim(),active:false});
-   }
-   const current=rail.querySelector('.gbs2-current');
-   const match=current?.textContent?.match(/Часть\s+([IVXLCDM]+)\./i);
-   if(match)entries.push({roman:match[1],href:null,title:(document.querySelector('main h1')?.textContent?.replace(/\s+/g,' ').trim()||current.textContent.trim().slice(0,90)),active:true});
-   if(entries.length<2)return;
-   const romanValue=s=>{
-     const values={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};
-     let sum=0,previous=0;
-     for(let i=s.length-1;i>=0;i--){const value=values[s[i]];sum+=value<previous?-value:value;previous=value;}
-     return sum;
-   };
-   entries.sort((a,b)=>romanValue(a.roman)-romanValue(b.roman));
-   const unique=new Map();
-   for(const item of entries)if(!unique.has(item.roman)||item.active)unique.set(item.roman,item);
+   // The authored rail supplies the marks, parent chapter and order. A
+   // translated heading, a satellite or a lettered part needs no title parser.
+   const parts=rail.querySelectorAll('#gbsRailMid [data-reader-mark]');
+   if(parts.length<2)return;
    const nav=document.createElement('nav');
    nav.className='np-u-native-roman-compact';
-   nav.setAttribute('aria-label','Части серии: компактная навигация');
-   for(const item of unique.values()){
-     const el=document.createElement(item.href?'a':'span');
-     el.className='np-u-roman-shortcut';
-     el.textContent=item.roman;
-     el.title=item.title;
-     if(item.href){
-        const target=new URL(item.href,location.href);
-        if(target.origin===location.origin&&new URLSearchParams(location.search).get('reader-pilot')==='1'){
-          target.searchParams.set('reader-pilot','1');
-          const paper=new URLSearchParams(location.search).get('paper');
-          if(paper==='space'||paper==='book')target.searchParams.set('paper',paper);
-        }
-        el.href=target.pathname+target.search+target.hash;
-        el.setAttribute('aria-label','Глава '+item.roman+': '+item.title);
-      }
-     if(item.active)el.setAttribute('aria-current','page');
-     nav.append(el);
+   nav.setAttribute('aria-label','Разделы серии');
+   for(const part of parts){
+     const current=part.matches('.gbs2-current');
+     const mark=part.dataset.readerMark.trim();
+     const label=part.dataset.readerKindMark==='label';
+     const title=part.dataset.readerPartTitle||part.querySelector('.gbs-rail-card__info b')?.textContent.trim()||mark;
+     const item=document.createElement(current?'span':'a');
+     item.className='np-u-roman-shortcut';
+     item.textContent=label&&mark.length>4?mark.slice(0,3)+'…':mark;
+     if(label||mark.length>4)item.classList.add('np-u-short-label');
+     item.title=title;
+     item.setAttribute('aria-label',mark===title?title:mark+' · '+title);
+     if(current)item.setAttribute('aria-current','page');
+     else item.href=part.href;
+     nav.append(item);
    }
-   rail.append(nav);
+   rail.querySelector('[data-reader-rail-bar="actions"]').before(nav);
  }
 
  // W15: adapt only the existing Product audio elements. The original play,
@@ -840,6 +823,7 @@
    trigger.setAttribute('aria-expanded','false');
    host.append(trigger);
    const toggle=open=>{
+    if(trigger.dataset.npUNativeStash==='1')return;
     host.classList.toggle('np-u-wave15-speed-open',open);
     trigger.setAttribute('aria-expanded',String(open));
     popup.inert=!open;
@@ -850,8 +834,13 @@
     toggle(!host.classList.contains('np-u-wave15-speed-open'));
    });
    popup.addEventListener('click',e=>{
+    if(trigger.dataset.npUNativeStash==='1')return;
     if(e.target.closest('[data-speed],[data-fc-action="stop"]')){
-     requestAnimationFrame(()=>{toggle(false);trigger.focus({preventScroll:true})});
+     requestAnimationFrame(()=>{
+      // A resize can hand ownership back to Product before this frame.
+      if(trigger.dataset.npUNativeStash==='1')return;
+      toggle(false);trigger.focus({preventScroll:true});
+     });
     }
    });
    document.addEventListener('pointerdown',e=>{
@@ -906,10 +895,10 @@
   shelf.dataset.npW15Audio='1';
  }
 
- dockLegacyChrome();
- dockSeriesChrome();
- syncNativeSeriesUtilityActions();
- mountNativeCompactRomans();
+ if(nativeSeriesRail)dockSeriesChrome();
+ else dockArticleFrame();
+
+ mountSeriesShortcuts();
  mountWave15Audio();
  syncNativeSeriesControlMode();
  syncNativeLegacyControlMode();
@@ -951,10 +940,11 @@
   }).observe(nativeLegacyHome,{childList:true});
  }
  const left=$('#npUOutline',root),right=$('#npUResearch',root),sectionHost=$('#npUSectionHost',root);
- const backdrop=$('#npUBackdrop',root), fold=$('#npUFold',root);
+ const backdrop=$('#npUBackdrop',root), fold=(nativeSeriesRail||root).querySelector('[data-reader-rail-toggle]');
  // Reuse the original Product series rail when its native desktop layout exists.
  // Its real progress, chapter links and persisted selection stay owned by Product.
  const seriesRail=nativeSeriesRail;
+ if(left.dataset.readerIntegratedRail==='article')document.dispatchEvent(new Event('gb:reader-frame-mounted'));
  // One native series rail at every W57 desktop width. The progress ring,
  // chapter links and footer stay with their original handlers across resize.
  if(seriesRail){
@@ -968,8 +958,7 @@
    if(useNativeSeriesRail()){
      if(shelf.parentElement!==right)right.append(shelf);
    }else{
-     const foot=left.querySelector('.np-u-left-foot');
-     if(foot&&shelf.parentElement!==left)left.insertBefore(shelf,foot);
+     if(shelf.parentElement!==left)left.append(shelf);
    }
  }
  function positionProductGlobalActions(){
@@ -1166,7 +1155,11 @@
  function installArgonCentralOverview(){
   if(document.querySelector('[data-np-u-central-overview],.np-u-central-contents'))return;
   const host=article;
-  const authoredCards=[...host.querySelectorAll(':scope > .summary-card, :scope > header.article-header > .summary-card')];
+  // A masthead may sit inside a single layout wrapper. It owns the
+  // authored summary even when it uses a div instead of a header.
+  const inArticleHeader=host.querySelector(':scope > .article-header, :scope > div > .article-header');
+  const authoredCards=[...host.querySelectorAll(':scope > .summary-card'),
+   ...(inArticleHeader?.querySelectorAll(':scope > .summary-card')||[])];
   const source=authoredCards.length===1?authoredCards[0]:null;
   const hasAuthored=authoredCards.length>0;
   if(authoredCards.length>1)console.warn('[Reader W57] ambiguous authored summary slots');
@@ -1274,7 +1267,7 @@
   };
   const completeGroups=outlineEntries.map(({s,sub})=>{
     const mainId=resolveTocId(s.id,s.title);
-    const mainLabel='<span class="np-u-toc-roman">'+escape(s.numeral)+'.</span><strong>'+escape(s.title)+'</strong>';
+    const mainLabel='<span class="np-u-toc-roman">'+escape(s.numeral)+'.</span><strong>'+escape(sectionLabel(s))+'</strong>';
     const header=mainId?'<a class="np-u-toc-chapter-link" href="#'+escape(mainId)+'">'+mainLabel+'</a>':
       '<span class="np-u-toc-chapter-link">'+mainLabel+'</span>';
     const children=sub.filter(t=>t.id&&t.label&&t.id!==s.id);
@@ -1290,7 +1283,6 @@
     '<ol class="np-u-toc-chapters">'+completeGroups.join('')+'</ol></details>';
   // Article layouts differ: some keep their masthead inside article,
   // others have hero/header siblings above it.
-  const inArticleHeader=host.querySelector(':scope > header.article-header');
   if(source&&source.parentElement===host){
    // Keep the authored card exactly where its author placed it, inside the
    // projection root. Place the adjacent TOC after that same original node.
@@ -1385,6 +1377,48 @@
  // The native Product tooltip is the only authority for biblical text and
  // translation. Read it through the SAME original verse-button controller,
  // then close the temporary popup; do not fabricate verses or copy ARGON demo.
+ // A verse can occur several times. Retain the exact source on the real
+ // option so pinning (which snapshots the markup) keeps the return address.
+ function scriptureSource(pick){
+  const option=pick?.selectedOptions?.[0];
+  if(!option)return null;
+  const matches=$$('button.bref[data-ref]',article).filter(el=>el.dataset.ref===option.value);
+  const occurrence=option.dataset.npUOccurrence;
+  if(occurrence!==undefined&&matches[Number(occurrence)])return matches[Number(occurrence)];
+  const index=Number(pick.dataset.npUSourceGroup);
+  if(matches.length>1&&sections[index]){
+   const start=document.getElementById(sections[index].id);
+   const end=sections[index+1]?document.getElementById(sections[index+1].id):null;
+   const local=matches.find(el=>inRange(el,start,end));
+   if(local)return local;
+  }
+  return matches[0]||null;
+ }
+ async function revealScriptureSource(native){
+  closeMobile();
+  // A clipped FAQ answer still has DOM coordinates. Ask its existing
+  // disclosure to open it before scrolling, including when a pin survives.
+  const answer=native.closest('.faq-accordion__body');
+  if(answer){
+   const question=answer.closest('.faq-accordion__item')?.querySelector('.faq-accordion__q');
+   if(question?.getAttribute('aria-expanded')==='false')question.click();
+   const transitions=answer.getAnimations?.().filter(a=>a.transitionProperty)||[];
+   if(transitions.length)await Promise.allSettled(transitions.map(a=>a.finished));
+   if(!native.isConnected||question?.getAttribute('aria-expanded')==='false')return;
+  }
+  native.scrollIntoView({behavior:'instant',block:'center'});
+  // Native Product opens a tooltip on FOCUS, not just on click.
+  // Focus the contextual paragraph instead, keeping the source
+  // discoverable without opening a second floating Bible reader.
+  const paragraph=native.closest('p,blockquote')||native.parentElement;
+  paragraph.setAttribute('tabindex','-1');
+  paragraph.focus({preventScroll:true});
+  // Highlight the exact original citation. Do NOT reopen a second long
+  // tooltip over the article: the full passage is already in «Писание».
+  article.querySelector('button.bref.np-u-source-flash')?.classList.remove('np-u-source-flash');
+  void native.offsetWidth;
+  native.classList.add('np-u-source-flash');
+ }
  function renderScriptureAt(module,index){
   const pick=module?.querySelector('[data-np-u-scripture-picker]');
   if(!pick||!pick.options.length)return;
@@ -1394,12 +1428,16 @@
   const ref=pick.value;
   const counter=module.querySelector('[data-np-u-scripture-count]');
   if(counter)counter.textContent=(n+1)+' / '+pick.options.length;
+  for(const chip of module.querySelectorAll('.np-u-classic-related [data-np-u-ref]')){
+   if(chip.dataset.npURef===ref)chip.setAttribute('aria-current','true');
+   else chip.removeAttribute('aria-current');
+  }
   for(const button of module.querySelectorAll('[data-np-u-scripture-step]')){
    button.disabled=n+Number(button.dataset.npUScriptureStep)<0||
     n+Number(button.dataset.npUScriptureStep)>=pick.options.length;
   }
   const spot=module.querySelector('[data-np-u-scripture-reading]');
-  const native=$$('button.bref[data-ref]',article).find(el=>el.dataset.ref===ref);
+  const native=scriptureSource(pick);
   // Read Product's ALREADY-RENDERED, inert citation source directly.
   // Opening/closing the native tooltip as a data API caused giant
   // transient overlays, stale popups and jank on both browser engines.
@@ -1418,7 +1456,7 @@
   }:null;
   if(!spot)return;
   if(!passage?.text){
-   spot.innerHTML='<p class="np-u-muted">Текст отрывка не загружен штатным источником. Откройте ссылку в статье.</p>';
+   spot.innerHTML='<p class="np-u-muted">Текст отрывка недоступен. Перейдите к ссылке в статье.</p>';
    spot.dataset.npUScriptureText='';
    spot.dataset.npUScriptureCredit='';
   }else{
@@ -1433,7 +1471,7 @@
   const note=module.querySelector('[data-np-u-scripture-scroll-note]');
   if(note)note.hidden=!passage?.text||passage.text.length<=480;
   const copy=module.querySelector('[data-np-u-scripture-copy]');
-  if(copy)copy.textContent='Копировать текст';
+  if(copy){copy.disabled=!passage?.text;copy.textContent='Копировать текст';}
   if(pinnedMarkup.has('scripture'))pinnedMarkup.set('scripture',module.outerHTML);
  }
  function renderLexiconAt(module,index){
@@ -1582,13 +1620,13 @@
   const snippets=data.extracts.length?excerpt(data.extracts[0]):'';
   const extraCount=Math.min(Math.max(0,data.extracts.length-1),2);
   const extras=extraCount?'<details class="np-u-source-extra"><summary>Читать ещё '+extraCount+' '+plural(extraCount,'фрагмент','фрагмента','фрагментов')+'</summary>'+data.extracts.slice(1,3).map(excerpt).join('')+'</details>':'';
-  const heading=group.title.replace(new RegExp('^'+group.numeral+'[.)]\\s+','i'),'');
+  const heading=sectionLabel(group),ordinal=contextNumber(group);
   const stats=[];
   if(data.refs.length)stats.push('<span>'+data.refs.length+' '+plural(data.refs.length,'ссылка','ссылки','ссылок')+' Писания</span>');
   if(data.notes.length)stats.push('<span>'+data.notes.length+' '+plural(data.notes.length,'сноска','сноски','сносок')+'</span>');
   if(group.items.length>1)stats.push('<span>'+String(group.items.length-1)+' '+plural(group.items.length-1,'подраздел','подраздела','подразделов')+'</span>');
   if(data.figures.length)stats.push('<span>'+data.figures.length+' '+plural(data.figures.length,'иллюстрация','иллюстрации','иллюстраций')+'</span>');
-  const body='<div class="np-u-section-kicker">РАЗДЕЛ '+escape(group.numeral)+' · '+escape(types[model.kind]||'')+'</div>'+
+  const body='<div class="np-u-section-kicker">РАЗДЕЛ'+(ordinal?' '+escape(ordinal):'')+' · '+escape(types[model.kind]||'')+'</div>'+
     '<h3>'+escape(heading)+'</h3>'+
     (snippets?'<p class="np-u-source-heading">Из текста '+(model.kind==='book-chapter'||model.kind==='series-chapter'?'главы':'статьи')+'</p>':'')+
     (snippets+extras||'<p class="np-u-muted">Начало раздела — по заголовку в тексте.</p>')+
@@ -1596,28 +1634,33 @@
     '<button type="button" class="np-u-jump" data-np-u-goto="'+escape(group.id)+'">Перейти к разделу <span aria-hidden="true">↗</span></button>';
   // ARGON UPDATE's order: scripture, lexicon, thought trajectory.
   // Every entry is grounded in the actual opened article, never demo data.
-  let html='';
+  let html='<button type="button" class="np-u-reading-context" data-np-u-goto="'+escape(group.id)+'" title="Перейти к разделу">'+
+   numberMarkup(ordinal)+escape(heading)+'</button>';
   // The three ARGON research windows stay in a stable order. If this
   // section has no tags, show sourced article-wide research immediately
   // rather than three empty windows. Provenance is displayed explicitly.
-  const studyRefs=data.refs.length?data.refs:articleStudyRefs;
+  // For the article-wide fallback, prefer a printed book and chapter that
+  // literally begin the heading. Never synthesize a passage or change its scope.
+  const fromHeading=ref=>ref.includes(':')&&heading.startsWith(ref.split(':')[0]+':');
+  const studyRefs=data.refs.length?data.refs:
+   [...articleStudyRefs].sort((a,b)=>Number(fromHeading(b))-Number(fromHeading(a)));
   const studyTerms=data.terms.length?data.terms:(collectArticleTerms(),articleStudyTerms);
   const scriptureScope=data.refs.length?'Места текущего раздела':'Из других разделов этой статьи';
   const lexiconScope=data.terms.length?'Понятия текущего раздела':'Понятия из всей статьи';
   const scriptureContent=studyRefs.length
    ?'<p class="np-u-research-data-caption">'+scriptureScope+'</p>'+
     '<div class="np-u-study-picker"><label for="npUScripturePick">Место Писания</label>'+
-    '<div class="np-u-study-picker-row"><select id="npUScripturePick" data-np-u-scripture-picker aria-label="Выбрать место Писания">'+
+    '<div class="np-u-study-picker-row"><select id="npUScripturePick" data-np-u-scripture-picker data-np-u-source-group="'+index+'" aria-label="Выбрать место Писания">'+
       studyRefs.map(ref=>'<option value="'+escape(ref)+'">'+escape(ref)+'</option>').join('')+
     '</select><span class="np-u-study-picker-counter" data-np-u-scripture-count>1 / '+studyRefs.length+'</span>'+
     '<button type="button" data-np-u-scripture-step="-1" aria-label="Предыдущее место Писания">‹</button>'+
     '<button type="button" data-np-u-scripture-step="1" aria-label="Следующее место Писания">›</button></div></div>'+
-    '<div class="np-u-scripture-reading" data-np-u-scripture-reading aria-live="off"><p class="np-u-muted">Выберите место Писания, чтобы прочитать текст здесь.</p></div>'+
+    '<div class="np-u-scripture-reading" data-np-u-scripture-reading aria-live="off"><p class="np-u-muted">Выберите ссылку, чтобы прочитать отрывок.</p></div>'+
     '<div class="np-u-scripture-scroll-note" data-np-u-scripture-scroll-note hidden><span>Продолжение отрывка — прокрутите текст.</span><button type="button" data-np-u-reading-expand data-np-u-focus="scripture" aria-pressed="false">Читать в большом окне ↗</button></div>'+
-    '<p class="np-u-research-data-caption np-u-related-caption">Другие связанные ссылки</p>'+
+    '<p class="np-u-research-data-caption np-u-related-caption">Ссылки на Писание</p>'+
     '<div class="np-u-classic-related">'+studyRefs.slice(0,5).map(ref=>
       '<button type="button" class="np-u-verse-chip" data-np-u-ref="'+escape(ref)+'">'+escape(ref)+'</button>').join('')+'</div>'+
-    '<div class="np-u-study-actions"><button type="button" data-np-u-scripture-source>Найти в статье ↗</button>'+
+    '<div class="np-u-study-actions"><button type="button" data-np-u-scripture-source>Найти в статье</button>'+
     '<button type="button" data-np-u-scripture-copy>Копировать текст</button></div>'
    :'<p class="np-u-muted">В этом разделе нет размеченных ссылок на Писание.</p>';
   html+=sectionCard('Писание',scriptureContent,!!studyRefs.length,studyRefs.length?String(studyRefs.length):'—','scripture');
@@ -1668,7 +1711,7 @@
   const editorial=verifiedEditorialRoute(index,thoughtNodes);
   const argumentFlow=thoughtN?
    '<div class="np-u-argument-intro"><span class="np-u-argument-eyebrow">'+
-    (editorial?'Редакционная карта аргумента':'Маршрут чтения')+' · Раздел '+escape(group.numeral)+'</span>'+
+    (editorial?'Редакционная карта аргумента':'Маршрут чтения')+(ordinal?' · Раздел '+escape(ordinal):'')+'</span>'+
     '<strong>'+escape(heading)+'</strong>'+
     '<p>'+thoughtN+' '+plural(thoughtN,'узел','узла','узлов')+
       (editorial?'. Подписи поясняют ход текста; выдержки ниже взяты из публикации.':
@@ -1702,7 +1745,7 @@
    '<div id="npUThoughtArgument" class="np-u-thought-pane" role="tabpanel" data-np-u-thought-pane="argument">'+argumentFlow+'</div>'+
    '<div id="npUThoughtAnalysis" class="np-u-thought-pane" role="tabpanel" data-np-u-thought-pane="analysis" hidden>'+analysis+'</div>'+
    '<div id="npUThoughtLinks" class="np-u-thought-pane" role="tabpanel" data-np-u-thought-pane="links" hidden>'+connections+'</div>';
-  html+=sectionCard('Ход мысли',thought,shortExpanded,group.numeral+' / '+sections.length,'section');
+  html+=sectionCard('Ход мысли',thought,shortExpanded,ordinal?ordinal+' / '+sections.length:'','section');
   if(data.notes.length){
     const noteButtons=data.notes.slice(0,20).map((note,i)=>{
       const id=note.id;
@@ -1711,7 +1754,7 @@
       const label=note.getAttribute('aria-label')?.trim()||'Открыть сноску '+number;
       return '<button type="button" class="np-u-note-link" data-np-u-note="'+escape(id)+'"><span>'+escape(number)+'</span><span>'+escape(label)+'</span></button>';
     }).join('');
-    if(noteButtons)html+=sectionCard('Сноски','<p class="np-u-muted">Открой исходное примечание в тексте.</p><div class="np-u-note-list">'+noteButtons+'</div>',false,String(data.notes.length),'notes');
+    if(noteButtons)html+=sectionCard('Сноски','<p class="np-u-muted">Выберите сноску, чтобы перейти к ней в тексте.</p><div class="np-u-note-list">'+noteButtons+'</div>',false,String(data.notes.length),'notes');
   }
   if(data.figures.length){
     const rows=data.figures.map((f,i)=>{
@@ -1765,17 +1808,10 @@
    // follow the single-open-card accordion policy.
    if(keepAnnotationsOpen)
     for(const card of sectionHost.querySelectorAll('.np-u-research-module > details.np-u-window[open]'))card.open=false;
-   root.querySelector('#npUFollowChapter').textContent='Раздел '+group.numeral;
-   const peek=tocPeek.querySelector('[data-np-u-toc-peek]');
-   peek.textContent=group.numeral+'. '+group.title;
-   peek.href='#'+group.id;
-   peek.dataset.npUGoto=group.id;
+   root.querySelector('#npUFollowChapter').textContent=ordinal?'Раздел '+ordinal:'Текущий раздел';
    syncModuleFocus();
    const scriptureModule=sectionHost.querySelector('.np-u-research-module[data-np-u-module="scripture"]');
    if(scriptureModule!==keptScripture&&scriptureModule&&!pinnedMarkup.has('scripture'))renderScriptureAt(scriptureModule,0);
-   const sourceIndex=sections.length?index:0;
-  $$('.np-u-group',root).forEach((el,i)=>el.classList.toggle('is-current',i===sourceIndex));
-  $$('.np-u-spine-item',root).forEach(el=>el.classList.toggle('is-current',el.dataset.npUGoto===group.id));
  }
  function supplemental(){
   let html='';
@@ -1786,33 +1822,130 @@
    $('#npUOtherHost',root).innerHTML=html;
    syncModuleFocus();
   }
- function show(i,preserveStudyFocus=false){
-  if(i<0||i>=sections.length)return;
-  if(i!==browserStore.active){
-   browserStore.active=i;makeSection(i,preserveStudyFocus);recordHistory(i);
-   // Argon BookTOC: follow the current chapter and collapse unrelated branches.
-   $$('.np-u-group',root).forEach((group,j)=>{
-    const branch=group.querySelector('.np-u-sub');
-    if(branch)branch.open=j===i;
-    const link=group.querySelector('.np-u-major-link');
-    if(link){
-      if(j===i)link.setAttribute('aria-current','location');
-      else link.removeAttribute('aria-current');
+ // The outline follows the text even when the study pane is pinned.
+ const outlineGroups=toc?$$('.np-u-group',toc):[];
+ let outlineIndex=-1,outlineTarget='';
+ const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
+ const shortcuts=nativeSeriesRail?.querySelector('.np-u-native-roman-compact')||root.querySelector('.np-u-rail-spine');
+ // Never move the reading page to reveal an item in the navigation.
+ function revealRow(panel,row,instant=false){
+  if(!row?.offsetWidth||!panel.clientHeight)return;
+  const r=row.getBoundingClientRect(),box=panel.getBoundingClientRect();
+  const pad=Math.min(8,Math.max(0,(panel.clientHeight-r.height)/2));
+  const delta=r.top<box.top+pad?r.top-box.top-pad:Math.max(0,r.bottom-box.bottom+pad);
+  if(Math.abs(delta)>0.5)panel.scrollBy({top:delta,behavior:instant||reducedMotion.matches?'instant':'smooth'});
+ }
+ // Restore the active row on reveal, including a persisted fold on reload.
+ // Reflow while browsing an already open panel must not undo manual scrolling.
+ if(typeof ResizeObserver==='function'){
+  const heights=new Map();
+  const onReveal=new ResizeObserver(entries=>{
+   for(const {target,contentRect} of entries){
+    if(!contentRect.height||!contentRect.width){heights.delete(target);continue;}
+    const before=heights.get(target);
+    heights.set(target,target.clientHeight);
+    // A shorter window can clip a previously visible shortcut. Preserve
+    // deliberate manual scrolling when the active item was already offscreen.
+    if(before&&target.clientHeight>=before)continue;
+    const row=target.querySelector('[aria-current]');
+    if(before&&row){
+     const top=row.getBoundingClientRect().top-target.getBoundingClientRect().top;
+     if(top<0||top>=before)continue;
     }
+    revealRow(target,row,true);
+   }
+  });
+  if(shortcuts)onReveal.observe(shortcuts);
+  if(tocBody)onReveal.observe(tocBody);
+ }
+ function syncOutline(i,id,refresh=false){
+  if(nativeSeriesRail){outlineIndex=i;outlineTarget=id;return;}
+  const group=outlineGroups[i];
+  if(!group||(!refresh&&outlineIndex===i&&outlineTarget===id))return;
+  const changed=outlineIndex!==i;
+  outlineTarget=id;
+  if(changed){
+   outlineIndex=i;
+   const position=root.querySelector('#npUReadingPosition');
+   if(position)position.textContent='Раздел '+(i+1)+' из '+sections.length;
+   const section=sections[i],ordinal=contextNumber(section);
+   const peek=tocPeek.querySelector('[data-np-u-toc-peek]');
+   peek.textContent=(ordinal?ordinal+'. ':'')+sectionLabel(section);
+   peek.href='#'+section.id;
+   peek.dataset.npUGoto=section.id;
+   outlineGroups.forEach((item,j)=>{
+    item.classList.toggle('is-current',j===i);
+    const branch=item.querySelector('.np-u-sub');
+    if(branch)branch.open=j===i;
    });
+   const old=shortcuts.querySelector('[aria-current]');
+   old?.classList.remove('is-current');
+   old?.removeAttribute('aria-current');
+   const button=shortcuts.querySelectorAll('.np-u-spine-item')[i];
+   button.classList.add('is-current');
+   button.setAttribute('aria-current','location');
+   revealRow(shortcuts,button);
+  }
+  const link=$$('.np-u-sub[open] .np-u-child',group).find(a=>a.dataset.npUGoto===id)||
+    group.querySelector('.np-u-major-link');
+  const previous=toc.querySelector('[aria-current="location"]');
+  if(previous!==link){
+   previous?.removeAttribute('aria-current');
+   link.setAttribute('aria-current','location');
+  }else if(!refresh)return;
+  revealRow(tocBody,link);
+ }
+ toc?.addEventListener('toggle',event=>{
+  if(!event.target.matches('.np-u-group.is-current > .np-u-sub'))return;
+  syncOutline(outlineIndex,outlineTarget,true);
+ },true);
+ function show(i,preserveStudyFocus=false,id=sections[i]?.id){
+  if(i<0||i>=sections.length)return;
+  syncOutline(i,id);
+  if(i!==browserStore.active){
+   browserStore.active=i;makeSection(i,preserveStudyFocus);
+   if(!preserveStudyFocus&&!navigating)recordHistory(i);
   }
  }
- function updateScroll(state){if(followEnabled)show(currentGroupIndex(state),true);}
+ // Reconcile cached headings after layout has settled. Use the existing
+ // ReaderState subscription, and keep transient chapters out of the trail.
+ let settleTimer=0,lastReadingY=null,navigating=false,settledReading=null;
+ function settleReading(){
+  clearTimeout(settleTimer);
+  settleTimer=setTimeout(()=>{
+   const explicit=navigating;
+   navigating=false;
+   settledReading=readerState.measure?.();
+   if(followEnabled||explicit)recordHistory(browserStore.active);
+  },200);
+ }
+ function updateScroll(state){
+  // A smooth jump can cross many headings. Keep the chosen destination
+  // stable until ReaderState measures where the browser actually stopped.
+  if(!navigating){
+   const i=currentGroupIndex(state);
+   if(followEnabled)show(i,true,state.sectionId);
+   else syncOutline(i,state.sectionId);
+  }
+  if(lastReadingY!==state.scrollY){
+   if(innerWidth===layoutWidth&&!navigating)settledReading=state;
+   lastReadingY=state.scrollY;
+   settleReading();
+  }
+ }
  function navigate(id){
   const el=document.getElementById(id);
   if(!el)return;
+  settledReading=null;
   // Update the research panel synchronously with TOC navigation. Waiting
   // for a passive scroll event left one frame of stale research content,
   // which could be clicked on WebKit immediately after a chapter change.
   const sectionIndex=sections.findIndex(group=>group.id===id||
    group.items?.some(item=>item.id===id));
-  if(sectionIndex>=0)show(sectionIndex);
-  el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+  navigating=sectionIndex>=0&&!reducedMotion.matches;
+  if(sectionIndex>=0)show(sectionIndex,false,id);
+  el.scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth',block:'start'});
+  settleReading();
   // Preserve the direct link for copying and bookmarking, without adding a
   // new history entry for every chapter click or resetting scroll position.
   const next='#'+encodeURIComponent(id);
@@ -1861,7 +1994,7 @@
   document.body.classList.toggle('np-u-inline-header-actions',
    !mobile&&!rightHidden&&!!((nativeSeriesRoot||nativeLegacyRoot)?.dataset.npUNativeFloating==='1'));
   for(const [el,visible] of [
-    [left,!mobile||leftOpen],
+    [left,!nativeSeriesRail&&(!mobile||leftOpen)],
     [right,mobile?rightOpen:!rightHidden]
   ]){
     el.inert=!visible;
@@ -1902,19 +2035,6 @@
   $('#npUOpenResearch',root).setAttribute('aria-expanded',String(side==='right'));
   syncInteractivity();
   if(side==='left')fold?.focus({preventScroll:true});else $('#npUCloseRight',root)?.focus({preventScroll:true});
- }
- function toggleLeft(){
-  if(isMobile()){
-    if(root.classList.contains('np-u-show-left'))closeMobile();
-    else openMobile('left');
-    return;
-  }
-  document.body.classList.toggle('np-u-compact');
-  const expanded=!document.body.classList.contains('np-u-compact');
-  fold.setAttribute('aria-expanded',String(expanded));
-  fold.innerHTML=argonSvg(expanded?'panel-left-close':'panel-left-open');
-  fold.title=expanded?'Свернуть оглавление':'Развернуть оглавление';
-  fold.setAttribute('aria-label',fold.title);
  }
  root.addEventListener('click',event=>{
   const target=event.target.closest('button,a');
@@ -1975,7 +2095,10 @@
    return;
   }
   const goto=target.dataset.npUGoto;
-  if(goto){event.preventDefault();navigate(goto);return;}
+  if(goto){
+   if(target.matches('a[href]')&&(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return;
+   event.preventDefault();navigate(goto);return;
+  }
   const step=target.dataset.npUScriptureStep;
   if(step!==undefined){
    const module=target.closest('.np-u-research-module');
@@ -1992,23 +2115,8 @@
   }
   if(target.matches('[data-np-u-scripture-source]')){
    const module=target.closest('.np-u-research-module');
-   const ref=module?.querySelector('[data-np-u-scripture-picker]')?.value;
-   const native=$$('button.bref[data-ref]',article).find(el=>el.dataset.ref===ref);
-   if(native){
-    closeMobile();
-    native.scrollIntoView({behavior:'instant',block:'center'});
-    // Native Product opens a tooltip on FOCUS, not just on click.
-    // Focus the contextual paragraph instead, keeping the source
-    // discoverable without opening a second floating Bible reader.
-    const paragraph=native.closest('p,blockquote')||native.parentElement;
-    paragraph.setAttribute('tabindex','-1');
-    paragraph.focus({preventScroll:true});
-    // Highlight the exact original citation. Do NOT reopen a second long
-    // tooltip over the article: the full passage is already in «Писание».
-    native.classList.remove('np-u-source-flash');
-    void native.offsetWidth;
-    native.classList.add('np-u-source-flash');
-   }
+   const native=scriptureSource(module?.querySelector('[data-np-u-scripture-picker]'));
+   if(native)revealScriptureSource(native);
    return;
   }
   if(target.matches('[data-np-u-scripture-copy]')){
@@ -2080,8 +2188,8 @@
  // Product's original tooltip markup remains untouched and is read-only.
  // The same exact source coverage governs native tooltip delegation and
  // explicit study activation. Sources outside the projection stay native.
- function scriptureGroupIndex(ref){
-  const matches=$$('button.bref[data-ref]',article).filter(el=>el.dataset.ref===ref);
+ function scriptureGroupIndex(ref,citation){
+  const matches=citation?[citation]:$$('button.bref[data-ref]',article).filter(el=>el.dataset.ref===ref);
   return sections.findIndex((group,i)=>{
    const start=document.getElementById(group.id),end=sections[i+1]?document.getElementById(sections[i+1].id):null;
    return matches.some(el=>inRange(el,start,end));
@@ -2113,7 +2221,7 @@
    if(meta)meta.textContent=String(pick.options.length);
   }
   if(idx<0){
-   const groupIndex=scriptureGroupIndex(ref);
+   const groupIndex=scriptureGroupIndex(ref,citation);
    if(groupIndex<0)return false;
    show(groupIndex);
    mod=sectionHost.querySelector('.np-u-research-module[data-np-u-module="scripture"]');
@@ -2126,6 +2234,8 @@
   window.GBArticleTooltips?.close?.('argon-study');
   focusedModule=null;syncModuleFocus();
   mod.querySelector(':scope>details').open=true;
+  const occurrences=$$('button.bref[data-ref]',article).filter(el=>el.dataset.ref===ref);
+  pick.options[idx].dataset.npUOccurrence=String(occurrences.indexOf(citation));
   renderScriptureAt(mod,idx);
   if(isMobile())openMobile('right');
   else setRightOpen(true);
@@ -2167,12 +2277,11 @@
   tabs[index]?.focus({preventScroll:true});
   tabs[index]?.click();
  },true);
- $('#npUFold',root).addEventListener('click',toggleLeft);
  const setRightOpen=(isOpen)=>{
   manualRightChoice=true;
   root.classList.toggle('np-u-hide-right',!isOpen);
   document.body.classList.toggle('np-u-hide-right',!isOpen);
-  syncInteractivity();
+  syncInteractivity();settleReading();
  };
  // Only the edge button is visible on desktop, in both states.
  edgeToggle.addEventListener('click',()=>{
@@ -2218,6 +2327,11 @@
  },true);
  document.addEventListener('focusin',()=>{lostResponsiveFocus=null;},true);
  function resizeReader(){
+  // The text reflows before resize. Use the last settled section and ratio,
+  // not the old pixel offset or a URL fragment the reader has scrolled past.
+  const reading=layoutWidth!==innerWidth&&!isMobile()&&!navigating&&!mobileOpener&&
+   !matchMedia('print').matches&&document.body.style.position!=='fixed'&&
+   !document.documentElement.matches('[data-scroll-locked="1"]')&&settledReading;
   const before=document.activeElement;
   const previous=(before===document.body||before===document.documentElement)?lostResponsiveFocus||before:before;
   lostResponsiveFocus=null;layoutWidth=innerWidth;layoutHeight=innerHeight;
@@ -2233,9 +2347,14 @@
   syncFontDialog(false);
   if(!isMobile()&&hadMobilePanel)closeMobile(false);
   syncNativeSeriesControlMode();syncNativeLegacyControlMode();
-  syncNativeSeriesUtilityActions();
+
   positionProductGlobalActions();positionSeriesAudio();applyIntermediateWidth();syncInteractivity();
   requestAnimationFrame(dockNativeLibrary);
+  if(reading?.sectionId&&reading.phase==='active-section'&&Number.isFinite(reading.sectionRatio)&&
+     reading.scrollY>0){
+   readerState.restoreSnapshot(reading,{ignoreHash:true,behavior:'instant'});
+   settleReading();
+  }
   // Only repair displaced focus. Never take it from an unrelated active dialog.
   const active=document.activeElement;
   if(active!==previous&&active!==document.body&&active!==document.documentElement&&responsiveFocusVisible(active))return;
@@ -2256,6 +2375,7 @@
  installArgonCentralOverview();
  supplemental();show(currentGroupIndex());
  const unsubscribeReadingState=readerState.subscribe(updateScroll,{immediate:false});
+ document.fonts?.ready.then(settleReading);
  // Keep the subscription on BFCache entry; only a permanently leaving
  // document relinquishes the presenter subscription.
  const glossaryReady=new MutationObserver(records=>{if(records.some(glossaryMutation))scheduleLexiconRefresh();});
@@ -2266,14 +2386,15 @@
   if(deferredScripture?.live.contains(event.target))requestAnimationFrame(()=>flushDeferredScripture());
  });
  window.addEventListener('pagehide',event=>{
+  clearTimeout(settleTimer);navigating=false;
   if(lexiconFrame)cancelAnimationFrame(lexiconFrame);
   lexiconFrame=0;
   if(!event.persisted){unsubscribeReadingState();glossaryReady.disconnect();}
  });
- window.addEventListener('pageshow',event=>{if(event.persisted)scheduleLexiconRefresh();});
+ window.addEventListener('pageshow',event=>{if(event.persisted){scheduleLexiconRefresh();settleReading()}});
  window.__NP_UNIVERSAL_PREVIEW__={
   ready:true,source:'real-article',kind:model.kind,counts:model.counts,
-  groups:sections.map(s=>({id:s.id,roman:s.numeral})),
+  groups:sections.map(s=>({id:s.id,roman:s.numeral,displayNumber:contextNumber(s),title:sectionLabel(s)})),
   features:model.supports,hasNativeReader:model.supports.nativeRail,
   ownsScriptureCitation,
   // Single research owner for desktop and mobile; do not clone panels.

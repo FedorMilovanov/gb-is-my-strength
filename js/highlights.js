@@ -17,9 +17,9 @@
   // Lazy range owner, synchronous once loaded.
   function ensureRanges() {
     if (rangeRuntime) return Promise.resolve(rangeRuntime);
-    return rangeLoad ||= import('/js/reader-library-ranges.js?v=2319a958')
+    return rangeLoad ||= import('/js/reader-library-ranges.js?v=c1f39cff')
       .then(m=>{
-        const runtime=m.createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighlightKey,MARK_COLORS,cancelScheduledPaint,rememberShareText});
+        const runtime=m.createRangeRuntime({normalizeText,quotes,annotationKind,annotationColor,gbHighlightPath,gbHighlightKey,MARK_COLORS,cancelScheduledPaint,rememberShareText});
         GBReaderAnchors=runtime.GBReaderAnchors;
         rangeRuntime=runtime;
         window.GBReaderAnchors=GBReaderAnchors;
@@ -146,13 +146,27 @@
     } catch {}
     return '';
   }
+  function annotationKind(item) {
+    const kind = item.annotation?.version === 1 ? item.annotation.kind : null;
+    if (kind === 'marker' || kind === 'underline' || kind === 'quote') return kind;
+    if (item.kind === 'underline' || item.kind === 'marker' || item.kind === 'quote') return item.kind;
+    // Records predating typed annotations could only mark a passage by color.
+    return item.annotation?.kind === 'marker' || annotationColor(item) ? 'marker' : 'quote';
+  }
+  function annotationColor(item) {
+    const color = item.annotation?.version === 1 ? item.annotation.color : null;
+    if (MARK_COLORS.includes(color)) return color;
+    const fallback = item.color || item.annotation?.color;
+    return MARK_COLORS.includes(fallback) ? fallback : '';
+  }
   function all() {
     const q = quotes().map((x) => ({
       id: String(x.id),
       type: 'quote', recordSnapshot: JSON.stringify(x),
-      /* Preserve marker color/type. */
-      kind: (x.kind === 'marker' || x.annotation?.kind === 'marker') ? 'marker' : 'quote',
-      color: MARK_COLORS.includes(String(x.color || x.annotation?.color || '')) ? String(x.color || x.annotation?.color) : '',
+      // W57 annotates new records without top-level kind/color. Keep the
+      // storage bucket and record snapshot unchanged for linked notes and undo.
+      kind: annotationKind(x),
+      color: annotationColor(x),
       text: String(x.text || ''), before: String(x.before || ''), after: String(x.after || ''),
       title: String(x.articleTitle || 'Статья'), url: localUrl(x.url), savedAt: Number(x.savedAt) || 0,
     }));
@@ -180,7 +194,7 @@
     if (presenter) return Promise.resolve(presenter);
     if (!presenterPromise) {
       presenterPromise = Promise.all([
-        import('/js/reader-library-presenter.js?v=bd492493'),
+        import('/js/reader-library-presenter.js?v=20afdcd9'),
         import('/js/reader-library-v3.js?v=37f4304d'),
         ensureRanges(),
       ]).then(([module,researchModule,{currentTitle,uid}]) => {
@@ -199,7 +213,7 @@
   const stylesheet = document.createElement('link');
   stylesheet.id = 'gbHlRuntimeCss';
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = '/css/highlights-runtime.css?v=57a53df0';
+  stylesheet.href = '/css/highlights-runtime.css?v=658dc88f';
   if (!document.getElementById(stylesheet.id)) document.head.appendChild(stylesheet);
 
   function element(tag, cls, value) {

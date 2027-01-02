@@ -53,8 +53,8 @@ function assertBookPaperChrome(pdf,label) {
 }
 const ROOTS = [
   {path:'/baptisty-rossii/',open:'#gbs2Bbar',owner:'gbs2-sheet',label:'baptists-book'},
-  {path:'/nagornaya/chast-1/',open:'#barSectionBtn',owner:'nagornaya-btoc',label:'nagornaya-toc'},
-  {path:'/nagornaya/chast-1/',open:'#menuBtn',owner:'nagornaya-menu',label:'nagornaya-menu'},
+  {path:'/nagornaya/chast-1/',open:'#mobPartTocBtn',owner:'gill-part-toc',label:'nagornaya-toc'},
+  {path:'/nagornaya/chast-1/',open:'#mobSettingsBtn',owner:'gill-settings',label:'nagornaya-settings'},
   {path:'/articles/dzhon-gill-istoricheskiy-kontekst/',open:'#mobPartTocBtn',owner:'gill-part-toc',label:'gill'},
   {path:'/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/',open:'#hmSectionBtn',owner:'hermenevtika-toc',label:'hermenevtika'},
   {path:'/baptisty-rossii/noch-na-kure/',open:'#mobPartTocBtn',owner:'gill-part-toc',label:'baptists'},
@@ -200,11 +200,14 @@ async function assertState(page,owner,locked,context) {
      await page.waitForFunction(owner=>!window.OverlayRuntime.isOpen(owner)&&!document.documentElement.hasAttribute('data-scroll-locked'),item.owner);
      await assertState(page,item.owner,false,item.label+' after Escape');
      let repeatFocus=0;
-     if(item.owner==='nagornaya-btoc'||item.owner==='nagornaya-menu'){
-      const panel=item.owner==='nagornaya-btoc'?'#btocPanel':'#mobileMenu';
+     if(item.label==='nagornaya-toc'||item.label==='nagornaya-settings'){
+      const panel=item.label==='nagornaya-toc'?'#partTocOverlay':'#gillSettingsOverlay';
       const opener=page.locator(item.open);
+      // Settings live in the auto-hiding top bar. Scroll up to reveal it.
+      await page.evaluate(()=>{ document.activeElement?.blur(); scrollTo({top:940,behavior:'instant'}); });
+      await page.waitForFunction(()=>scrollY>=939 && document.querySelector('.gbs2-world.gbs2-tbhidden'),undefined,{timeout:5000});
       await page.evaluate(()=>scrollTo({top:640,behavior:'instant'}));
-      await page.waitForFunction(()=>scrollY>=639);
+      await page.waitForFunction(()=>Math.abs(scrollY-640)<=1 && !document.querySelector('.gbs2-world.gbs2-tbhidden'),undefined,{timeout:5000});
       const position=await page.evaluate(()=>scrollY);
       for(let round=0;round<3;round++){
        // Use actual pointer activation; WebKit does not implicitly focus a

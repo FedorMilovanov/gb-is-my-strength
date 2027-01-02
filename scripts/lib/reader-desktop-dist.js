@@ -21,6 +21,17 @@ function projectDesktopDist({ distDir, sourceDir, contract }) {
         html.includes('/__reader_w57__/') || html.includes(PREFIX)) {
       throw new Error('Invalid or duplicate desktop head: ' + route);
     }
+    if (contract.seriesRoutes?.includes(route)) {
+      const wrappers = html.match(/<div\b[^>]*\bdata-reader-engine="series"[^>]*>/gi) || [];
+      const series = wrappers[0]?.match(/\bdata-reader-series="([^"]+)"/)?.[1];
+      const body = html.match(/<body\b[^>]*\bdata-gbs2-series="([^"]+)"/i)?.[1];
+      if (wrappers.length !== 1 || !series || (body && body !== series) ||
+          (html.match(/\bdata-reader-integrated-rail="series"/g) || []).length !== 1 ||
+          (html.match(/<main\b/gi) || []).length !== 1 ||
+          /\bid="bottomBar"|src="[^"]*\/nagornaya-(?:bar-extras|mobile-toc)\.js/.test(html)) {
+        throw new Error('Expected one shared series Reader without legacy controls: ' + route);
+      }
+    }
     const { links, bootstrap } = delivery.headFor(route);
     const markup = links.map(({href,media}) =>
       '<link rel="stylesheet" data-gb-reader-desktop-css media="'+media+'" href="'+href+'">').join('') +

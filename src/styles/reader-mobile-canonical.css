@@ -93,7 +93,7 @@
   padding:0;border:0;background:transparent;box-shadow:none;
 }
 [data-reader-mobile-speed] .reader-mobile-play[data-state="idle"] .gb-ember__ring-svg {
-  opacity:0;
+  opacity:1;
 }
 [data-reader-mobile-speed] .reader-mobile-play:focus-visible {
   outline:2px solid var(--color-accent,#7a2e2e);outline-offset:2px;
@@ -184,4 +184,41 @@ html[data-reader-theme="sepia"] [data-reader-mobile-speed] .reader-mobile-speedr
   [data-reader-mobile-speed] .reader-mobile-speed-rate {
     transition:none;
   }
+}
+
+/* Fine Orbit: keep the existing hit area, glyph, rate controls and native --p. */
+@media screen and (forced-colors:none) {
+ [data-reader-mobile-speed] .reader-mobile-play-group .gb-ember.reader-mobile-play {
+  --orbit-track:#748da3;
+  --orbit-ink:#365775;
+ }
+ html:is(.dark,[data-reader-theme=dark]) [data-reader-mobile-speed] .reader-mobile-play-group .gb-ember.reader-mobile-play {
+  --orbit-track:#91abc2;
+  --orbit-ink:#d3e6f5;
+ }
+ [data-reader-mobile-speed] .reader-mobile-play-group .gb-ember.reader-mobile-play .gb-ember__ring-track,
+ [data-reader-mobile-speed] .reader-mobile-play-group .gb-ember.reader-mobile-play .gb-ember__ring-progress {
+  vector-effect:non-scaling-stroke;
+  fill:none!important;
+  stroke:var(--orbit-track)!important;
+  stroke-width:1.2px!important;
+  opacity:1!important;
+  filter:none!important;
+ }
+ [data-reader-mobile-speed] .reader-mobile-play-group .gb-ember.reader-mobile-play .gb-ember__ring-progress {
+  stroke:var(--orbit-ink)!important;
+  stroke-width:1.65px!important;
+ }
+ [data-reader-mobile-speed] .reader-mobile-play-group .gb-ember.reader-mobile-play .gb-ember__glyph path {fill:var(--orbit-ink)!important}
+ [data-reader-mobile-speed] .reader-mobile-play-group .gb-ember.reader-mobile-play :is(.gb-ember__check,.gb-ember__pause) path {stroke:var(--orbit-ink)!important}
+ [data-reader-mobile-speed] .reader-mobile-play-group .gb-ember.reader-mobile-play::before {background:none!important;box-shadow:none!important}
+}
+
+@media screen and (forced-colors:none) {
+ [data-reader-mobile-speed] .reader-mobile-play-group .reader-mobile-speed-badge .reader-mobile-speed-chip {
+  background:#405c73;color:#fff;
+ }
+ html:is(.dark,[data-reader-theme=dark]) [data-reader-mobile-speed] .reader-mobile-play-group .reader-mobile-speed-badge .reader-mobile-speed-chip {
+  background:#863c49;color:#fff8ef;
+ }
 }

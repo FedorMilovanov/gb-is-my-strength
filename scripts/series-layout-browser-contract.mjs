@@ -9,7 +9,9 @@ import path from 'node:path';
 import http from 'node:http';
 import { chromium, firefox, webkit } from 'playwright';
 import readerDesktop from './lib/reader-desktop-contract.js';
-const desktopRoutes = new Set(readerDesktop.buildDesktopReaderContract().routes);
+const contract = readerDesktop.buildDesktopReaderContract();
+const desktopRoutes = new Set(contract.routes);
+const builtSeries = new Set();
 
 // CSS relative colors serialize as color(srgb ... / alpha) in modern engines.
 // Check both syntaxes so opacity regressions cannot hide behind serialization.
@@ -44,16 +46,18 @@ let readerPages = 0;
 for (const file of walk(dist)) {
   const html = fs.readFileSync(file, 'utf8'), route = routeFor(file);
   if (html.includes('data-reader-landing="book"')) discoveredLandings.add(route);
-  if (!html.includes('data-gill-v16=')) continue;
+  if (!html.includes('data-reader-engine="series"')) continue;
+  builtSeries.add(route);
   readerPages++;
   if (!html.includes('data-reader-engine="series"') ||
       !/data-reader-shape="(?:flat|book)"/.test(html)) missingSemanticOwners.push(route);
   const series = html.match(/<body[^>]*\bdata-gbs2-series="([^"]+)"/)?.[1];
-  if (series && !readerBySeries.has(series)) readerBySeries.set(series, route);
+  assert.ok(series, 'Missing series identity on ' + route);
+  if (!readerBySeries.has(series)) readerBySeries.set(series, route);
 }
-assert.ok(readerPages >= 68, 'Expected full shared series corpus; found ' + readerPages);
+assert.deepEqual([...builtSeries].sort(), [...contract.seriesRoutes].sort(), 'Built series must exactly match all registered Reader chapters');
 assert.deepEqual(missingSemanticOwners, [], 'Every shared series reader needs semantic owner/shape');
-assert.ok(readerBySeries.size >= 7, 'Expected all seven shared series families; found ' + readerBySeries.size);
+assert.ok(readerBySeries.size && readerPages === builtSeries.size, 'Every chapter must be unique and identify its series');
 // Existing public book landings remain mandatory fixtures. New landing routes
 // join the same contract automatically through data-reader-landing="book".
 const landingRoutes = [...new Set(['/hard-texts/', '/baptisty-rossii/', ...discoveredLandings])];
@@ -79,6 +83,103 @@ const server = http.createServer((req, res) => {
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
+// Navigation is a graph, not a count. Each additional page must render the
+// identical sequence of destinations, with exactly one current URL.
+async function checkDirectory(browser, engine) {
+  const overview = '/nagornaya/';
+  const chapters = contract.seriesRoutes.filter(route => route.startsWith(overview)).sort();
+  const related = ['/nagornaya/seriya/', '/nagornaya/nakhodki/', '/nagornaya/istochniki/'];
+  assert.equal(chapters.length, 5);
+  for (const width of [390, 1440, 2550]) {
+    const page = await browser.newPage({ viewport:{ width, height:844 }, serviceWorkers:'block', reducedMotion:'reduce' });
+    page.setDefaultTimeout(7500);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route('**/*', r => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
+    try {
+      for (const route of [overview, ...related]) {
+        const response = await page.goto(origin+route, {waitUntil:'domcontentloaded'});
+        assert.equal(response.status(), 200, route);
+        const rail = page.locator('[data-reader-directory="nagornaya"]');
+        assert.equal(await rail.count(), 1, route);
+        if (width < 1121) await rail.locator('#menuBtn').click();
+        const links = rail.locator('#gbsRailMid a');
+        await links.first().waitFor({state:'visible'});
+        assert.deepEqual(await links.evaluateAll(xs=>xs.map(x=>x.pathname)), [overview,...chapters,...related], route);
+        assert.equal(await rail.locator('[aria-current=page]').evaluate(x=>x.pathname),route);
+        assert.equal(await page.locator('#npUResearch,#gbs2Ring,.nag-sidebar-controls').count(),0);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),route);
+        if (route === '/nagornaya/seriya/' && width >= 1121) {
+          await page.evaluate(() => document.fonts.ready);
+          const layout = await page.evaluate(() => {
+            const start = document.querySelector('[data-reader-directory] #mobileMenu').getBoundingClientRect().right;
+            const main = document.querySelector('main#main-content').getBoundingClientRect();
+            const available = document.documentElement.clientWidth - start;
+            return { width: main.width, available, offset: main.x + main.width / 2 - start - available / 2 };
+          });
+          assert.ok(layout.width >= Math.min(720, layout.available * .8), JSON.stringify(layout));
+          assert.ok(Math.abs(layout.offset) <= 3, JSON.stringify(layout));
+        }
+        if (route === overview) {
+          await rail.locator('[data-directory-theme=sepia]').click();
+          await rail.locator('#nagFontInc').click();
+          await rail.locator('a[href="'+chapters[0]+'"]').click();
+          await page.waitForURL(origin+chapters[0]);
+          if (width >= 1121) await page.waitForSelector('#npW57Palette button',{state:'attached'});
+          await page.locator('a[href="'+overview+'"]:visible').first().click();
+          await page.waitForURL(origin+overview);
+          await page.waitForFunction(()=>window.GBReaderPreferences?.get().theme==='sepia' &&
+            window.GBReaderPreferences.get().fontScale===1.05);
+        } else if (width < 1121) {
+          await page.keyboard.press('Escape');
+          await page.waitForFunction(()=>document.activeElement?.id==='menuBtn' &&
+            document.activeElement.getAttribute('aria-expanded')==='false');
+        }
+      }
+      assert.deepEqual(errors, [],engine+' directory '+width);
+    } finally { await page.close(); }
+  }
+}
+
+async function checkSlowChapter(browser) {
+  const page = await browser.newPage({ viewport:{width:1440,height:910}, serviceWorkers:'block', reducedMotion:'reduce' });
+  let delayed = false;
+  try {
+    await page.route('**/*',async r=>{
+      const url=new URL(r.request().url());
+      if (url.origin!==origin) return r.abort();
+      if (url.pathname.endsWith('/reader-desktop/reader_universal_preview.js')) {
+        delayed=true;
+        await new Promise(resolve=>setTimeout(resolve,1900));
+      }
+      await r.continue();
+    });
+    await page.addInitScript(()=>{
+      window.headingFrames=[];
+      const sample=()=>{
+        const h=document.querySelector('main h1');
+        if(h && getComputedStyle(h).visibility==='visible'){
+          const {x,y,width}=h.getBoundingClientRect();
+          window.headingFrames.push([x,y,width]);
+        }
+        requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
+    await page.goto(origin+'/nagornaya/chast-4/',{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>window.__NP_W57_ANNOTATIONS__?.ready);
+    await page.evaluate(()=>document.fonts.ready);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    assert.ok(delayed);
+    const frames=await page.evaluate(()=>window.headingFrames);
+    assert.ok(frames.length>1);
+    assert.ok(frames.every(frame=>frame.every((n,i)=>Math.abs(n-frames[0][i])<=1)), 'H1 shifted after first display');
+    assert.equal(await page.locator('main .summary-card').count(),1);
+    assert.equal(await page.locator('main .np-u-central-overview').count(),0);
+    assert.equal(await page.locator('main .np-u-central-contents').count(),1);
+  } finally { await page.close(); }
+}
+
 const drivers = { chromium, firefox, webkit };
 const selectedEngines = (process.env.GB_LAYOUT_ENGINES || 'chromium,firefox,webkit').split(',').map((name) => name.trim());
 assert.ok(selectedEngines.length > 0 && selectedEngines.every((name) => name in drivers),
@@ -98,6 +199,8 @@ try {
       } : {}),
     });
     try {
+      await checkDirectory(browser,engine);
+      await checkSlowChapter(browser);
       for (const width of widths) {
         const context = await browser.newContext({
           viewport: { width, height: width <= 768 ? 844 : 900 }, isMobile: width <= 768,
@@ -120,7 +223,17 @@ try {
               const owner = await page.evaluate(() => {
                 const visible = el => !!el && el.getBoundingClientRect().width > 2 &&
                   el.getBoundingClientRect().height > 2 && getComputedStyle(el).visibility !== 'hidden';
+                const study = document.querySelector('#npUResearch');
+                const token = (el,key) => el && getComputedStyle(el).getPropertyValue(key).trim();
+                const dark = document.documentElement.matches('.dark,[data-reader-theme=dark]');
                 return {
+                  accent:token(study,'--np-u-red'),
+                  edition:token(document.body,dark?'--reader-edition-light':'--reader-edition-ink') ||
+                    token(document.body,dark?'--rail-action':'--rail-surface'),
+                  sepia:document.documentElement.dataset.readerTheme === 'sepia',
+                  studyOwners:['npUResearch','npUFollowToggle','npUHistoryButton','npULibraryButton','npW57Palette']
+                    .every(id=>document.querySelectorAll('#'+id).length===1),
+                  inks:[...document.querySelectorAll('#npW57Palette button')].map(b=>b.dataset.color).sort(),
                   explicit: new URLSearchParams(location.search).has('reader-pilot'),
                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
                   rails: [...document.querySelectorAll('[data-gill-v16] .gbs-rail')].filter(visible)
@@ -139,6 +252,9 @@ try {
                assert.equal(await page.locator('.np-u-narrow-series-actions').count(), 0,
                  'W57 must never create a second midrange action slot');
               assert.deepEqual([owner.top, owner.bottom], [false, false], 'no duplicate native mobile bars in desktop ARGON');
+              assert.ok(owner.studyOwners,'one shared research panel, follow, history, library and palette');
+              assert.deepEqual(owner.inks,['amber','blue','lime','rose','sage'],'all annotation colours');
+              if (!owner.sepia && owner.edition) assert.equal(owner.accent, owner.edition, 'study accent follows edition');
               defaultCases++;
               // The established native breakpoint assertions below are a
               // separate Classic comparison, not an expectation of ARGON.
@@ -378,6 +494,17 @@ try {
             waitUntil: 'domcontentloaded', timeout: 13000,
           });
           assert.equal(response?.status(), 200, 'Heart route HTTP status: ' + route);
+          if (route === '/articles/serdce-i-duh/') {
+            const html = await response.text();
+            const settings = html.indexOf('id="railSettingsBtn"');
+            assert.ok(settings >= 0 && settings < html.indexOf('id="hMobileMenuBtn"'), 'Settings must precede menu before hydration');
+            const rows = page.locator('.gbs2-satrow');
+            await rows.first().waitFor({ state: 'attached' });
+            assert.ok(await rows.evaluateAll(nodes => nodes.every(node =>
+              ['flex', 'grid'].includes(getComputedStyle(node).display)
+            )), 'Related chapters must be separate rows at ' + width);
+            assert.equal(await page.locator('.gbs-rail-foot button').first().getAttribute('id'), 'railSettingsBtn');
+          }
           const nav = page.getByRole('navigation', { name: 'Соседние части серии' });
           await nav.waitFor({ state: 'visible' });
           const cards = nav.locator('a.gbs2-next-card');

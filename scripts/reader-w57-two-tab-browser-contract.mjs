@@ -232,6 +232,17 @@ async function run(engine, name) {
     assert.equal((await quoteState(A))[0].annotation.noteId,null,
       'stale write must not alter the positional quote link');
     await A.screenshot({path:resolve(OUT,name+'-delete-conflict.png'),animations:'disabled'});
+    // A real reload of the deleted note must retain a copy-only draft.
+    // Finish this scenario explicitly before seeding the opposite direction.
+    await A.reload({waitUntil:'domcontentloaded'}); await ready(A);
+    const recovered = A.locator('#npW57NoteText');
+    await recovered.waitFor({state:'visible'});
+    assert.equal(await recovered.inputValue(),'Не воскрешать удалённую заметку');
+    assert.equal(await recovered.evaluate(el => el.readOnly),true);
+    assert.equal(await A.locator('#npW57SaveNote').isDisabled(),true);
+    await waitNoteState(A, {none:true}, 'recovery keeps the deletion intact');
+    await A.locator('#npW57CancelNote').click();
+    await A.locator('#npW57NoteEditor').waitFor({state:'hidden'});
     // Reverse direction: Product opens, W57 writes, Product must retain draft.
     const resetNote=await A.evaluate(({nid,qid,initial}) => {
       const notes = [{id:nid,quoteId:qid,text:initial,quoteText:'fixture',

@@ -3,8 +3,9 @@
  * @deprecated Route-local wrapper kept intentionally thin while all Gill chrome
  * is routed through ../_shared/series/SeriesReaderChrome.astro.
  */
+import { GILL_SERIES } from '@/components/article-pilots/_shared/series/gillSeriesConfig';
 import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
 ---
-<SeriesReaderChrome pageId="spravochnik">
+<SeriesReaderChrome config={GILL_SERIES} pageId="spravochnik">
   <slot />
 </SeriesReaderChrome>

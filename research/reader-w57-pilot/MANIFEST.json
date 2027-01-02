@@ -3,13 +3,13 @@
   "files": [
     {
       "name": "reader_universal_preview.css",
-      "sha256": "2ad26d4a715a5093b014febd33afc510ed048c3888ac35b1276f0624770b384b",
-      "bytes": 35758
+      "sha256": "22213fee8af8606c7083488d4e66ee8222fe218de83088a202717caf9a154829",
+      "bytes": 32934
     },
     {
       "name": "reader_argon_first.css",
-      "sha256": "df763beb233af0cc32862393ed3098050eb13bafae63d563e4ad9c7b5fd24816",
-      "bytes": 155948
+      "sha256": "5c507c7bd815fd209e4de626446468d3003554af3fdd03b94756b5cd4d729e15",
+      "bytes": 151426
     },
     {
       "name": "reader_editorial_refinement.css",
@@ -18,28 +18,28 @@
     },
     {
       "name": "reader_editorial_consolidation.css",
-      "sha256": "82111b9760f91c676a7cd5c30f568db3c515cb288ad528e0e7927993827f9129",
-      "bytes": 5617
+      "sha256": "f62707d155d6f467b94c0edc6bc4c4e54a1de69b61787408936cc1939c3ef3d6",
+      "bytes": 5609
     },
     {
       "name": "reader_editorial_w51.css",
-      "sha256": "7aea5858665ba9bf15e8ce04cb9a00a306d3b149f0f60f528c6989e4b0b07424",
-      "bytes": 21438
+      "sha256": "72641688213d389422e2eb761ae2f5a769e0b5ef3f7dc4e5d56551139ad9ca48",
+      "bytes": 19452
     },
     {
       "name": "reader_w57.css",
-      "sha256": "a0b5cf204542b9a2c87a6770aff373f24c68ca8413276c3f6ab025673e4ceb54",
-      "bytes": 43732
+      "sha256": "e5180942e159f274e4656c381d34135cd86ec6f106eebf6e14373278dc238693",
+      "bytes": 73266
     },
     {
       "name": "reader_universal_contract.js",
-      "sha256": "3c378ae7eccd0c90b3288d5b1acf021b608f39dbf36bf6af60aefe068cda22e0",
-      "bytes": 9790
+      "sha256": "f26f77f43535efcb0e27c4226a8e55a7e9b3de3bdf3393871472ac09b50d36a4",
+      "bytes": 10078
     },
     {
       "name": "reader_universal_preview.js",
-      "sha256": "705e20dbc535ea43f6b87d1e8e11a8e5184315a121a1ced60ced53c9ba7eb5df",
-      "bytes": 156584
+      "sha256": "803fb476c3157823b06e03655c56c79c0c45796c44df17b9d8e0e4801305efca",
+      "bytes": 160508
     },
     {
       "name": "reader_editorial_refinement.js",
@@ -53,13 +53,13 @@
     },
     {
       "name": "reader_w57.js",
-      "sha256": "2adbaf3ae9abb1ef55c35634ce417fab9f6bff06550afa156cf4d76fc17ef7bb",
-      "bytes": 4836
+      "sha256": "2b41da2a8111cb0bd8b42fd7417d9fc97e0805f218ff3eeb33587afbbd0d8b7d",
+      "bytes": 4894
     },
     {
       "name": "reader_w57_annotations.js",
-      "sha256": "f0bf95df7feb0f10c117a0bacb8d5deea3acbda2d411ffd874c9cc547c405fe5",
-      "bytes": 33662
+      "sha256": "5aa271179f94de54998fd3ed9f786eef2f0986e061192994e6e50102b934e760",
+      "bytes": 46006
     }
   ],
   "normalization": "SHA-256 and UTF-8 byte counts from exact pilot sources; W94a W57 note editor concurrency guard and checksum reconciled. Screenshot/browser QA and canonical Product port still release HOLD. W121 removes old Learning UI declarations; no authored content, approved geometry or notes storage changed. W268 reconciles the cumulative candidate preview and lazy annotation owner hashes; not visual acceptance or production approval."

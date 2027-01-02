@@ -21,7 +21,9 @@
     // If user selected a non-default ARGON font in the old pilot, migrate once,
     // but never erase an explicit canonical choice.
     const migrationKey='np-w57-prefs-migrated-v1';
-    if(!localStorage.getItem(migrationKey)){
+    let migrate=false;
+    try{migrate=!localStorage.getItem(migrationKey)}catch(_){}
+    if(migrate){
       let legacy=null;
       try{legacy=JSON.parse(localStorage.getItem('np-u-argon-reading-v1')||'null')}catch(_){}
       const current=canon.get();

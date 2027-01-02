@@ -3,10 +3,10 @@ import SaveButton from '@/components/ui/floating-cluster/SaveButton.astro';
 import PlayEmber from '@/components/ui/floating-cluster/PlayEmber.astro';
 import SeriesMark from './SeriesMark.astro';
 import ReaderTocHeading from '../_shared/ReaderTocHeading.astro';
-import ReaderIntegratedRailToggle from '../_shared/ReaderIntegratedRailToggle.astro';
+import ReaderRailFrame from '../_shared/ReaderRailFrame.astro';
 import GillLeatherDefs from './GillLeatherDefs.astro';
 import GillLeatherRibbon from './GillLeatherRibbon.astro';
-import { GILL_SERIES, satellitesOf, chapterArticles, topLevelItems, sectionLabel, coreStepMeta, type SeriesConfig } from '../_shared/series/seriesConfig';
+import { satellitesOf, chapterArticles, topLevelItems, sectionLabel, coreStepMeta, type SeriesConfig } from '../_shared/series/seriesConfig';
 
 // Leather bookmark treatment for the two label rows (kind: 'label'):
 //   «Введение» → lily ornament, warm leather;  «Справочник» → book ornament,
@@ -20,10 +20,10 @@ const leatherFor = (id: string) =>
 
 interface Props {
   pageId: string;
-  config?: SeriesConfig;
+  config: SeriesConfig;
 }
 
-const { pageId, config = GILL_SERIES } = Astro.props;
+const { pageId, config } = Astro.props;
 const page = config.pages[pageId];
 // Верхний уровень рельса: главы + форзацы + плоские части. Спутники живут в
 // аккордеоне «Оглавление части», статьи глав (mark 'arabic') — внутри своей
@@ -99,19 +99,7 @@ const kidsLabel = currentItem?.tier === 'chapter' ? 'В этой главе' : '
 
 <aside class="gbs-rail" data-reader-integrated-rail="series" aria-label={`Серия «${config.seriesTitle}»`}>
   <GillLeatherDefs />
-  <!-- Верх рейла: только назад + домой. Поиск/PLAY/скорости уехали в
-       gbs-theme-corner (owner: "внизу останется стрелочка назад только,
-       и значок домой еще можно"). -->
-  <div class="gbs-rail-topbar">
-    <button class="gbs-rail-back" type="button" aria-label="Назад" data-home-href={config.railBackHref}>
-      <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-    </button>
-    <a class="gbs-rail-home" href="/" aria-label="На главную">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8" /><path d="M5 10v10h4v-6h6v6h4V10" /></svg>
-    </a>
-    <ReaderIntegratedRailToggle controls="gbsRailMid" />
-  </div>
-
+  <ReaderRailFrame kind="series" backHref={config.railBackHref}>
   <!-- Прогресс СЕРИИ (не только текущей части) — восстановлен по образцу
        серии «Сердце» (krajne): .gbs2-rprogress/.gbs2-ring/#gbs2Ring/#gbs2Pct
        взяты 1-в-1 (та же разметка, тот же r=18/circ=113 в CSS). Раньше это
@@ -136,7 +124,7 @@ const kidsLabel = currentItem?.tier === 'chapter' ? 'В этой главе' : '
     {partsBefore.length > 0 && (
       <nav class="gbs-rail-list" aria-label="Предыдущие части серии">
         {partsBefore.map((item) => { const leather = item.ribbon ?? (item.mark.kind === 'label' ? leatherFor(item.id) : null); return (
-          <a class="gbs-rail-card" href={item.href}>
+          <a class="gbs-rail-card" href={item.href} data-reader-mark={item.mark.value} data-reader-kind-mark={item.mark.kind}>
             {leather
               ? <GillLeatherRibbon word={leather.word} ornament={leather.ornament} variant={leather.variant} className="gbs-rail-card__num" />
               : <SeriesMark kind={item.mark.kind} value={item.mark.value} className="gbs-rail-card__num" />}
@@ -149,6 +137,9 @@ const kidsLabel = currentItem?.tier === 'chapter' ? 'В этой главе' : '
 
     <section
       class="gbs2-current"
+      data-reader-mark={currentItem?.mark.value}
+      data-reader-kind-mark={currentItem?.mark.kind}
+      data-reader-part-title={currentItem?.title}
       aria-label="Текущая часть"
       aria-current="page"
       style={`--gbs2-cover:url('${page.railCover}')`}
@@ -205,7 +196,7 @@ const kidsLabel = currentItem?.tier === 'chapter' ? 'В этой главе' : '
     {partsAfter.length > 0 && (
       <nav class="gbs-rail-list gbs-rail-list--after" aria-label="Следующие части серии">
         {partsAfter.map((item) => { const leather = item.ribbon ?? (item.mark.kind === 'label' ? leatherFor(item.id) : null); return (
-          <a class="gbs-rail-card" href={item.href}>
+          <a class="gbs-rail-card" href={item.href} data-reader-mark={item.mark.value} data-reader-kind-mark={item.mark.kind}>
             {leather
               ? <GillLeatherRibbon word={leather.word} ornament={leather.ornament} variant={leather.variant} className="gbs-rail-card__num" />
               : <SeriesMark kind={item.mark.kind} value={item.mark.value} className="gbs-rail-card__num" />}
@@ -215,31 +206,15 @@ const kidsLabel = currentItem?.tier === 'chapter' ? 'В этой главе' : '
         ); })}
       </nav>
     )}
+    {config.directory && (
+      <nav class="series-directory-links" aria-label="Обзор и материалы серии">
+        <a href={config.railBackHref}>Обзор серии</a>
+        {config.directory.links.map(link => <a href={link.href}>{link.title}</a>)}
+      </nav>
+    )}
   </div>
 
-  <div class="gbs-rail-foot" data-fc-root data-fc-variant="gill" data-fc-mode="series-rich">
-    <!-- Real site-sections menu (owner, said several times: this icon must
-         open the menu, not search) — reuses the exact canon dropdown already
-         wired site-wide (#hMobileMenuBtn/#hMobileNav/#hMobileBackdrop, JS in
-         site.js, markup+links pattern from PastorSeriesPageChrome.astro),
-         rendered once by canonical SeriesReaderChrome.astro. Search stays a
-         click away via the corner-cluster magnifying glass. -->
-    <button class="gbs-rail-foot__btn gbs-rail-menu-btn" type="button" id="hMobileMenuBtn" aria-label="Открыть меню" aria-expanded="false" data-tip="Меню сайта"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line class="burger-top" x1="4" y1="7" x2="20" y2="7" /><line class="burger-mid" x1="4" y1="12" x2="20" y2="12" /><line class="burger-bottom" x1="4" y1="17" x2="20" y2="17" /></svg></button>
-    <!-- Настройки чтения (owner: собрать A-/A+ + тему в одно меню, «как на
-         телефоне»): открывает ТОТ ЖЕ GillReaderSettingsSheet, что и мобильный
-         mobSettingsBtn — второй триггер на тот же оверлей, не дублирующий
-         логику (floating-cluster-controller.js слушает ЛЮБОЙ элемент с
-         [data-gill-settings-open], а не только id). Ширина текста в листе
-         на десктопе спрятана (owner: «не меняем» ширину статьи). -->
-    <button class="gbs-rail-foot__btn" type="button" id="railSettingsBtn" data-gill-settings-open aria-label="Настройки чтения" aria-expanded="false" aria-controls="gillSettingsOverlay" data-tip="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg></button>
-    <!-- Скачать: тот же data-action="print" → window.print() (тот же глобальный
-         обработчик, что и в футере part-TOC) — системный диалог печати даёт
-         выбрать «Сохранить как PDF» или реальный принтер. Иконка — классическая
-         «скачать» (стрелка в лоток), не принтер: то же действие, другой смысл
-         для читателя (owner: скачать, а не распечатать). -->
-    <button class="gbs-rail-foot__btn" type="button" data-action="print" aria-label="Скачать страницу" data-tip="Скачать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /><polyline points="7 10 12 15 17 10" /><path d="M5 21h14" /></svg></button>
-    <button class="gbs-rail-foot__btn" data-action="share" aria-label="Поделиться" data-tip="Поделиться"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" /><path d="M8.3 10.7l7.4-4.2M8.3 13.3l7.4 4.2" /></svg></button>
-  </div>
+  </ReaderRailFrame>
 </aside>
 
 <!-- Единый вертикальный кластер — позиция, которую раньше держала только
@@ -281,3 +256,8 @@ const kidsLabel = currentItem?.tier === 'chapter' ? 'В этой главе' : '
        data-fc-action="scroll-top" → scrollTop(). -->
   <button class="gb-icon" data-fc-action="scroll-top" aria-label="Наверх" data-tip="Наверх"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5" /><polyline points="5 12 12 5 19 12" /></svg></button>
 </div>
+
+<style>
+  .series-directory-links {display:flex;flex-wrap:wrap;gap:0 12px;border-top:1px solid currentColor;margin:12px 12px 0;padding-top:5px}
+  .series-directory-links a {display:inline-flex;align-items:center;min-height:44px;color:var(--rail-action);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+</style>

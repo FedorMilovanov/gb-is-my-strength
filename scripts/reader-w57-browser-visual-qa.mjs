@@ -222,16 +222,27 @@ async function seriesChrome(page){
   assert.equal(await rail.locator(selector).isVisible(),true,'missing native series control '+selector);
  }
  const [box,paper,play]=await Promise.all([rail.boundingBox(),page.locator('main.np-u-reader-main').boundingBox(),
-  page.locator('.gbs-theme-corner .gbs-rail-playwrap:visible').boundingBox()]);
+  page.locator('.gbs-theme-corner .gb-ember-wrap:visible').boundingBox()]);
  assert.ok(box.width>=290&&box.x+box.width<=paper.x+1,'rail must not cover the paper');
  assert.ok(Math.abs(paper.x+paper.width/2-page.viewportSize().width/2)<=2,'paper remains centered');
  const badge=page.locator('.gbs-theme-corner .gbs-rail-spdbadge:visible');
  const rect=await badge.boundingBox();
- assert.ok(rect.x>=play.x+play.width/2+7&&rect.x+rect.width<=page.viewportSize().width,'rate overlaps Play or runs off screen');
+ const dx=rect.x+rect.width/2-(play.x+play.width/2);
+ const dy=rect.y+rect.height/2-(play.y+play.height/2);
+ assert.ok(Math.abs(dx-6)<=1&&Math.abs(dy-13.5)<=1&&rect.x+rect.width<=page.viewportSize().width,
+  'rate must stay on the lower right of the play ring '+JSON.stringify({dx,dy}));
+ assert.equal(await badge.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+ assert.match(await badge.evaluate(el=>getComputedStyle(el).fontVariantNumeric),/tabular-nums/);
  const {width,height,data}=require('pngjs').PNG.sync.read(await badge.screenshot({animations:'disabled'}));
  let first=height,last=-1;
- for(let y=1;y<height-1;y++)for(let x=4;x<width-4;x++){
-  if(data[4*(y*width+x)]>150){first=Math.min(first,y);last=Math.max(last,y);}
+ // Ignore the light page visible in the rounded corners, especially when
+ // a fractional CSS origin expands the captured bitmap by one pixel.
+ const radius=height/2;
+ for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){
+  const cx=Math.max(0,Math.abs(x+.5-width/2)-(width/2-radius));
+  if(Math.hypot(cx,y+.5-radius)>radius-1.25)continue;
+  const pixel=4*(y*width+x);
+  if(data[pixel]>150&&data[pixel+1]>150&&data[pixel+2]>150){first=Math.min(first,y);last=Math.max(last,y);}
  }
  const bottom=height-1-last;
  assert.ok(last>first&&first>=2&&bottom>=2&&Math.abs(first-bottom)<=2,
@@ -265,10 +276,11 @@ async function sectionFollowChecks(browser,name){
   await page.waitForFunction(()=>!document.body.classList.contains('np-u-hide-right'));
   const spacing=await page.evaluate(()=>{
    const root=document.querySelector('#npUResearch .np-u-right-scroll');
-   const cards=[...root.querySelectorAll('#npW57NotesDetails,.np-u-research-module')].filter(el=>el.getClientRects().length);
-   return {supplemental:cards.some(el=>el.dataset.npUModule==='sources'),
+   const cards=[...root.querySelectorAll('#npW57NotesDetails,.np-u-reading-context,.np-u-research-module')].filter(el=>el.getClientRects().length);
+   return {context:cards.filter(el=>el.matches('.np-u-reading-context')).length,supplemental:cards.some(el=>el.dataset.npUModule==='sources'),
     gaps:cards.slice(1).map((el,i)=>el.getBoundingClientRect().top-cards[i].getBoundingClientRect().bottom)};
   });
+  assert.equal(spacing.context,1,'one visible research heading between notes and modules');
   assert.ok(spacing.supplemental,'fixture must include supplemental sources');
   assert.ok(spacing.gaps.length>1&&spacing.gaps.every(g=>Math.abs(g-9)<1),
    'research stack gaps, including notes and sources: '+JSON.stringify(spacing));
@@ -347,30 +359,32 @@ async function sectionFollowChecks(browser,name){
     return state?.sectionId===id&&Math.abs(scrollY-y)<3;
    },{id,y},{timeout:10000});
   };
-  const active=()=>page.locator('#npUOutline .np-u-major-link[aria-current="location"]');
+  // The visible research heading owns the pinned group. Independently
+  // verify that the single active TOC link follows the actual reading line.
+  const active=()=>page.locator('#npUSectionHost .np-u-reading-context');
   const verifyGroup=async id=>{
    const expected=fixture.groups.indexOf(id);
    assert.ok(expected>=0);
-   await page.waitForFunction(({id,index})=>{
-    const link=document.querySelector('#npUOutline .np-u-major-link[aria-current="location"]');
-    const group=window.__NP_UNIVERSAL_PREVIEW__.groups[index];
-    // W55 moved history/library into the follow row and hid its duplicate
-    // chapter label. The visible thought-module summary now owns the numeral.
+   await page.waitForFunction(({id,index,native})=>{
+    const groups=window.__NP_UNIVERSAL_PREVIEW__.groups,group=groups[index];
+    const heading=document.querySelector('#npUSectionHost .np-u-reading-context');
     const legacy=document.querySelector('#npUFollowChapter');
     const summary=document.querySelector('#npUSectionHost [data-np-u-module="section"] > details > summary');
-    // When pinned, the research group stays fixed but the native reading
-    // marker must continue to track the visible article in both directions.
-    const toc=document.querySelector('.gbs-rail #gbs2Toc');
     const state=window.ReaderState.getSnapshot();
+    const toc=document.querySelector(native?'.gbs-rail #gbs2Toc':'#npUOutline');
     const current=toc?.querySelectorAll('a[aria-current="location"]');
-    const visibleOwner=toc ? toc.getClientRects().length>0&&current.length===1&&
-     (state.phase==='before-content'||current[0].hash==='#'+state.sectionId)
-     : link?.getClientRects().length>0;
-    return link?.dataset.npUGoto===id&&visibleOwner&&
-     legacy?.hidden&&legacy.textContent==='Раздел '+group.roman&&
+    const followsText=current?.length===1&&current[0].getClientRects().length&&
+     (state.phase==='before-content'||current[0].hash==='#'+state.sectionId);
+    // A curated series TOC can skip primary headings. It must not be
+    // assigned artificial section numbers from an unrelated outline.
+    const number=native?'':group.roman;
+    return followsText&&group.displayNumber===number&&
+     heading?.getClientRects().length&&heading.dataset.npUGoto===id&&
+     heading.textContent.trim()===(number?number+'. ':'')+group.title&&
+     legacy?.hidden&&legacy.textContent===(number?'Раздел '+number:'Текущий раздел')&&
      summary?.getClientRects().length>0&&
-     summary.textContent.replace(/\s+/g,' ').includes(group.roman+' / '+window.__NP_UNIVERSAL_PREVIEW__.groups.length);
-   },{id,index:expected},{timeout:5000});
+     summary.querySelector('.np-u-window-meta')?.textContent===(number?number+' / '+groups.length:'');
+   },{id,index:expected,native:fixture.suffix==='gill'},{timeout:5000});
    assert.equal(await active().count(),1);
    assert.equal(await active().getAttribute('data-np-u-goto'),id);
   };
@@ -585,7 +599,7 @@ try{
   assert.equal(native.status,200,route+' native comparison');
   assert.equal(await native.text(),html,route+' comparison must serve identical static bytes');
  }
- for(const path of ['/hard-texts/','/hard-texts/genesis-6/','/articles/','/baptisty-rossii/','/nagornaya/seriya/','/nagornaya/chast-1/','/updates/','/journal/dossiers/g3/']){
+ for(const path of ['/hard-texts/','/hard-texts/genesis-6/','/articles/','/baptisty-rossii/','/nagornaya/seriya/','/nagornaya/istochniki/','/nagornaya/nakhodki/','/updates/','/journal/dossiers/g3/']){
   const response=await fetch(BASE+path+'?reader-pilot=1');
   assert.equal(response.status,200,path);
   assert.ok(!(await response.text()).includes(prefix),'Excluded route must not load pilot: '+path);
@@ -845,8 +859,13 @@ try{
   assert.equal(next.length,1);assert.equal(next[0].id,prev[0].id);
   d.item.note={count:next.length,idPreserved:true};
   const card=d.page.locator('#npW57NotesList li[data-id]').first();
-  assert.deepEqual(await card.locator('[data-action]').evaluateAll(nodes=>nodes.map(n=>n.dataset.action).sort()),['delete','goto']);
+  assert.deepEqual(await card.locator('[data-action]').evaluateAll(nodes=>nodes.map(n=>n.dataset.action).sort()),['delete','goto','note']);
   assert.equal(await card.locator('.np-w57-note-preview-text').count(),0);
+  await card.locator('[data-action="note"]').click();
+  await d.page.locator('#npW57NoteEditor').waitFor({state:'visible'});
+  assert.equal(await d.page.locator('#npW57NoteText').inputValue(),next[0].text);
+  await d.page.locator('#npW57CancelNote').click();
+  await d.page.locator('#npW57NoteEditor').waitFor({state:'hidden'});
   await snap(d.page,'desktop-saved-note');
   // Choosing a palette color alone must not rewrite any saved fragment.
   const before=await d.page.evaluate(()=>localStorage.getItem('gb-highlights-v1'));
@@ -863,8 +882,9 @@ try{
   await snap(d.page,'desktop-lime-highlight');
   await d.page.locator('#npW57NotesList li[data-id] [data-action="delete"]').first().click();
   await waitW57Store(d.page,'gb-highlights-v1',{count:0,positional:true});
-   await d.page.locator('#npW57NotesStatus button').click();
-   await waitW57Store(d.page,'gb-highlights-v1',{count:1,positional:true,color:'lime'});
+  await d.page.locator('#npW57Undo button').click();
+  await d.page.locator('#npW57Undo').waitFor({state:'hidden'});
+  await waitW57Store(d.page,'gb-highlights-v1',{count:1,positional:true,color:'lime'});
   assert.equal(await d.page.evaluate(()=>JSON.parse(localStorage.getItem('gb-highlights-v1')||'[]').filter(x=>x.annotation?.version===1).length),1);
  });
  const library='#gb-hl-panel';
@@ -996,9 +1016,7 @@ try{
   // instead use the author-visible textual projection.
   const paragraph=await saltersParagraph(d.page);
   await paragraph.locator('.gterm[data-term="диссентер"] .gtip').waitFor({state:'attached',timeout:15000});
-  // Let the source scroll settle before selecting. The annotation controller
-  // intentionally dismisses its toolbar on scroll; a selection created in the
-  // same task as scrollIntoView races that queued scroll event on Linux.
+  // Measure settled source lines before testing the selection toolbar.
   await paragraph.scrollIntoViewIfNeeded();
   await d.page.evaluate(async selector=>{
    document.querySelector(selector).scrollIntoView({block:'center',behavior:'instant'});

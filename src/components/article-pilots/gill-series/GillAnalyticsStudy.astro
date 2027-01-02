@@ -1,7 +1,7 @@
 ---
-import { GILL_SERIES, type SeriesConfig } from '../_shared/series/seriesConfig';
-interface Props { pageId: string; config?: SeriesConfig; }
-const { pageId, config = GILL_SERIES } = Astro.props as Props;
+import { type SeriesConfig } from '../_shared/series/seriesConfig';
+interface Props { pageId: string; config: SeriesConfig; }
+const { pageId, config } = Astro.props as Props;
 const studyData = JSON.stringify({
   pageId,
   seriesId: config.seriesId,

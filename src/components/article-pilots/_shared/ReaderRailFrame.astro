@@ -1,0 +1,54 @@
+---
+/** One frame for a reading page. The slot is the document-specific navigation.
+ * Historical hooks stay on the original buttons for native and mobile fallback. */
+import ReaderIntegratedRailToggle from './ReaderIntegratedRailToggle.astro';
+import ReaderPdfIcon from './ReaderPdfIcon.astro';
+import ReaderShareIcon from './ReaderShareIcon.astro';
+
+interface Props {
+  kind: 'series' | 'article';
+  backHref: string;
+  settingsTrigger?: 'hm' | 'gill';
+  nativeFold?: boolean;
+  directory?: boolean;
+}
+const { kind, backHref, settingsTrigger = 'hm', nativeFold = false, directory = false } = Astro.props;
+const series = kind === 'series';
+const seriesSheet = series || settingsTrigger === 'gill';
+const buttonClass = series ? 'gbs-rail-foot__btn' : 'hrail-bottom-btn';
+---
+<div class={series ? 'gbs-rail-topbar' : 'hrail-top'} data-reader-rail-bar="navigation">
+  {directory ? <a href={backHref} class="gbs-rail-back" aria-label="К статьям">←</a> :
+  <button class={series ? 'gbs-rail-back' : 'hrail-back'} type="button" aria-label="Назад" data-home-href={backHref}>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+  </button>}
+  <a class={series ? 'gbs-rail-home' : 'hrail-home'} href="/" aria-label="На главную">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8" /><path d="M5 10v10h4v-6h6v6h4V10" /></svg>
+  </a>
+  <ReaderIntegratedRailToggle controls={series ? 'gbsRailMid' : 'hrailToc'} article={!series} nativeFold={nativeFold} />
+</div>
+<slot />
+{directory ? <div data-reader-rail-bar="actions" data-reader-fold-content><slot name="directory-tools" /></div> :
+<div class={series ? 'gbs-rail-foot' : 'hrail-bottom'} data-reader-rail-bar="actions"
+  data-fc-root={series ? '' : undefined} data-fc-variant={series ? 'gill' : undefined}
+  data-fc-mode={series ? 'series-rich' : undefined}>
+  {nativeFold && <div class="grok-compact-tools" id="grokCompactTools" aria-label="Инструменты чтения" />}
+  <button class={buttonClass} type="button" data-reader-rail-settings
+    id={series ? 'railSettingsBtn' : seriesSheet ? undefined : 'hrailSettingsBtn'}
+    data-gill-settings-open={seriesSheet ? '' : undefined}
+    aria-label="Настройки чтения" aria-expanded="false" aria-haspopup="dialog"
+    aria-controls={seriesSheet ? 'gillSettingsOverlay' : 'hmSettings'} data-tip="Настройки">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg>
+  </button>
+  <button class:list={[buttonClass, { 'gbs-rail-menu-btn': series }]} type="button"
+    id="hMobileMenuBtn" aria-label="Открыть меню" aria-expanded="false" aria-controls="hMobileNav" data-tip="Меню сайта">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line class="burger-top" x1="4" y1="7" x2="20" y2="7" /><line class="burger-mid" x1="4" y1="12" x2="20" y2="12" /><line class="burger-bottom" x1="4" y1="17" x2="20" y2="17" /></svg>
+  </button>
+  <button class={buttonClass} type="button" data-action="print" aria-label="Скачать PDF" data-tip="Скачать">
+    <ReaderPdfIcon />
+  </button>
+  <button class={buttonClass} type="button" data-action="share" aria-label="Поделиться" data-tip="Поделиться"
+    id={series ? undefined : 'hrailShare'}>
+    <ReaderShareIcon />
+  </button>
+</div>}

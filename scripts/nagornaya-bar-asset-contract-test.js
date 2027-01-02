@@ -79,7 +79,7 @@ function assertRuntimeFooterContract(rel) {
   assert(!source.includes(ASSET), `${rel}: shared runtime assets must not be duplicated in route footers`);
 }
 
-const compact = read(COMPACT_COMPONENT);
+const compact = read(COMPACT_COMPONENT) + '\n' + read('css/series-nagornaya.css');
 const chast3Page = read(CHAST3_PAGE);
 assert.match(chast3Page, /<body\s+class="[^"]*\bnagornaya-chast-3-page\b/, `${CHAST3_PAGE}: Part III route owner class is missing`);
 assert.match(compact, /\.gtip:not\(\.gb-floating-tip\)[\s\S]*?display:\s*none\s*!important/, `${COMPACT_COMPONENT}: closed glossary cards must not contribute layout width`);
@@ -103,8 +103,8 @@ assert.match(compact, /body\.nagornaya-chast-3-page #main-content \.bg-purple-80
 assert.match(compact, /body\.nagornaya-chast-3-page #main-content \.bg-purple-800 \.space-y-4 > \.flex > \.w-32[\s\S]*?inline-size:\s*auto/, `${COMPACT_COMPONENT}: Part III summary labels must release their fixed 128px width`);
 assert.match(compact, /#main-content \.group > \.flex > h2[\s\S]*?min-width:\s*0/, `${COMPACT_COMPONENT}: long flex headings must be shrinkable`);
 assert.match(compact, /#main-content \.group > \.flex > h2[\s\S]*?overflow-wrap:\s*anywhere/, `${COMPACT_COMPONENT}: long section headings need a narrow-screen wrap fallback`);
-assert.match(compact, /#main-content \.group > p\.ml-14[\s\S]*?margin-left:\s*0\s*!important/, `${COMPACT_COMPONENT}: decorative subtitle indentation must collapse on iPhone 320`);
-assert.match(compact, /#main-content \.group > p\.ml-14[\s\S]*?inline-size:\s*100%/, `${COMPACT_COMPONENT}: narrow subtitles must own the full available inline width`);
+assert.match(compact, /#main-content \.group > p\.ml-14[\s\S]*?margin:[^;]*var\(--heading-inset\)\s*!important/, `${COMPACT_COMPONENT}: subtitle must share the heading inset`);
+assert.match(compact, /#main-content \.group > p\.ml-14[\s\S]*?inline-size:\s*auto/, `${COMPACT_COMPONENT}: narrow subtitles must leave room for their inset`);
 assert.match(compact, /#main-content \.group > p\.ml-14[\s\S]*?overflow-wrap:\s*anywhere/, `${COMPACT_COMPONENT}: glossary-enhanced subtitles must wrap on iPhone 320`);
 assert.match(compact, /\.nag-bar-controls[\s\S]*?padding:\s*0\s*!important/, `${COMPACT_COMPONENT}: cloned controls must shed sidebar padding`);
 assert.match(compact, /\.gb-ember-expand[\s\S]*?position:\s*fixed\s*!important/, `${COMPACT_COMPONENT}: narrow speed sheet must be viewport-fixed`);
@@ -115,6 +115,10 @@ assertAssetContract(RUNTIME_COMPONENT);
 for (let part = 1; part <= 5; part += 1) {
   const footer = `src/components/nagornaya/chast-${part}/NagornayaChast${part}PageFooter.astro`;
   const route = `/nagornaya/chast-${part}/`;
+  const chapter = read('src/pages' + route + 'index.astro');
+  assert.match(chapter, /<SeriesReaderChrome\s+pageId=\{page.id\} config=\{series\}>/);
+  assert(chapter.includes('css/series-nagornaya.css'));
+  assert.doesNotMatch(chapter, /PageChrome|PageFooter|nagornaya-bar-extras/);
   assertRuntimeFooterContract(footer);
   assertCompactFooterContract(footer);
   assertAssetContract(`${route} retained reference`, readLegacyRoute(route));
@@ -141,4 +145,4 @@ const clean = spawnSync(process.execPath, [path.join(ROOT, 'scripts/cache-bust.j
 });
 assert.strictEqual(clean.status, 0, `clean cache-bust failed:\n${clean.stdout}\n${clean.stderr}`);
 
-console.log(`✅ Nagornaya bar asset contract: shared Astro runtime owner, 5 native mounts, 5 resolver-backed retained references, revision ${expectedHash}, shared glossary, <=359px heading/subtitle/table containment, Part III matrix/summary stacking, priority and speed-sheet contracts, adversarial v=1 rejected`);
+console.log(`✅ Nagornaya bar asset contract: 5 shared Reader chapters, legacy footer isolated, 5 resolver-backed retained references, revision ${expectedHash}, shared glossary, <=359px heading/subtitle/table containment, Part III matrix/summary stacking, priority and speed-sheet contracts, adversarial v=1 rejected`);

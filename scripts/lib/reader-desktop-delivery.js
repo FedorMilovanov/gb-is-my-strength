@@ -79,7 +79,7 @@ function createDesktopDelivery(contract) {
   // The original links are inert until every required CSS resource is ready.
   // A failed script may already have reparented controls: only a fresh Classic
   // document is a safe rollback, not an attempt to undo another runtime's DOM.
-  // Preserve cold FAQ and sources fragments through the desktop shell's one-time reflow.
+  // Preserve cold FAQ, sources and chapter fragments through the desktop shell's one-time reflow.
   // Never compete with a reader who has already interacted with the document.
   var coldHash = window.location.hash;
   var fragmentIntent = new AbortController();
@@ -107,7 +107,8 @@ function createDesktopDelivery(contract) {
     if (target.matches('section.sources-block')) {
       target = target.querySelector(':scope > h2');
       if (!target || target.closest('[inert],[hidden]')) return;
-    } else if (!target.closest('.faq-accordion__body')) return;
+    } else if (!target.closest('.faq-accordion__body') &&
+        !target.matches('main[data-reader-kind="series-chapter"] :is(h2,h3,figure)[id]')) return;
     var rect = target.getBoundingClientRect();
     if (rect.height > 0 && (rect.top < 0 || rect.top >= window.innerHeight - 24)) {
       target.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
@@ -123,6 +124,7 @@ function createDesktopDelivery(contract) {
     fragmentIntent.abort();
     clearTimeout(deadline);
     clearTimeout(poll);
+    reveal();
     nativeStyles();
     console.error('Reader desktop: '+reason+'; restoring Classic');
     var next = new URL(window.location.href);
@@ -143,11 +145,37 @@ function createDesktopDelivery(contract) {
       clearTimeout(deadline);
       window.removeEventListener('error',assetError);
       if (coldHash) requestAnimationFrame(settleColdFragment);
+      if (curtain) requestAnimationFrame(reveal);
       return;
     }
     poll = setTimeout(ready,50);
   }
   var scripts = ${JSON.stringify(contract.scripts.map(assetUrl))};
+  // Start all transfers from the head. Execution remains ordered by onload.
+  // Leave consent and skip links available during the column transition.
+  var curtain;
+  var revealTimer;
+  function reveal() {
+    if (!started) preparePaper();
+    clearTimeout(revealTimer);
+    if (curtain) { curtain.remove(); curtain = null; }
+  }
+  if (document.head) {
+    curtain = document.createElement('style');
+    curtain.media = 'screen and ${MEDIA}';
+    curtain.textContent = 'body :is(main,.gbs2-world,.hrail,#npUniversalDemo,#gbFloatingControls){visibility:hidden}body :is(main,.gbs2-world,.hrail,#npUniversalDemo,#gbFloatingControls):focus-within{visibility:visible}';
+    document.head.appendChild(curtain);
+    revealTimer = setTimeout(reveal, 1400);
+    document.addEventListener('focusin',reveal,{once:true});
+    document.addEventListener('pointerdown',reveal,{once:true,passive:true});
+    scripts.forEach(function(url) {
+      var hint = document.createElement('link');
+      hint.rel = 'preload';
+      hint.as = 'script';
+      hint.href = url;
+      document.head.appendChild(hint);
+    });
+  }
   function load(index) {
     if (stopped) return;
     if (index === scripts.length) { ready(); return; }
@@ -160,6 +188,25 @@ function createDesktopDelivery(contract) {
     script.onerror = function(){ fallback('required script failed: '+scripts[index]); };
     document.body.appendChild(script);
   }
+  // Some pages have slow deferred native scripts. Waiting for DOMContentLoaded
+  // can expose a different column after the fail-open timer has already fired.
+  function preparePaper() {
+    if (stopped || !desktop.matches || !document.body) return;
+    // Resolve the final column with the actual Reader CSS before any slow
+    // script transfer. No copied dimensions, second article or fake ready flag.
+    var main = document.querySelector('main');
+    if (main) {
+      main.classList.add('np-u-reader-main');
+      var article = main.querySelector('article');
+      if (article) article.setAttribute('data-reader-projection','');
+      var paper = new URLSearchParams(window.location.search).get('paper');
+      document.body.classList.add('np-u-preview', 'np-u-argon-shell',
+        paper === 'book' ? 'np-u-w40-book' : 'np-u-w40-space');
+      if (document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]')) {
+        document.body.classList.add('np-u-native-series-rail');
+      }
+    }
+  }
   function mount() {
     if (stopped || started || !desktop.matches || !cssReady || !domReady) return;
     started = true;
@@ -168,6 +215,7 @@ function createDesktopDelivery(contract) {
       fallback('canonical ReaderState unavailable');
       return;
     }
+    preparePaper();
     load(0);
   }
   function stylesReady() {
@@ -175,6 +223,7 @@ function createDesktopDelivery(contract) {
     if (Array.from(links).every(function(link){ return !!link.sheet; })) {
       cssReady = true;
       links.forEach(function(link){ link.media = '${MEDIA}'; });
+      if (!domReady && document.readyState === 'interactive') preparePaper();
       mount();
     }
   }
@@ -184,6 +233,9 @@ function createDesktopDelivery(contract) {
     link.addEventListener('error',function(){ fallback('required stylesheet failed: '+link.href); },{once:true});
   });
   if (!domReady) document.addEventListener('DOMContentLoaded',function(){ domReady = true; mount(); },{once:true});
+  if (!domReady) document.addEventListener('readystatechange',function(){
+    if (document.readyState === 'interactive' && cssReady) preparePaper();
+  },{once:true});
   stylesReady();
 })();`;
   const bootstrap = { code, sha256: sha256(code) };

@@ -7,14 +7,30 @@
  'use strict';
  if(window.GBReaderContract?.version==='1.0.0')return;
  const normalize=(s)=>String(s??'').replace(/\s+/g,' ').trim();
- const numerals=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
- const entry=(el,level)=>({id:el.id,level:level||Number(el.tagName.slice(1)),label:normalize(el.textContent)});
+ function roman(value){
+  if(value<1||value>3999)return String(value);
+  let result='';
+  for(const [unit,glyph] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],
+    [50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]){
+   result+=glyph.repeat(Math.floor(value/unit));value%=unit;
+  }
+  return result;
+ }
+ const numerals=Array.from({length:20},(_,i)=>roman(i+1));
+ function entry(el,level){
+  // Authored cards keep their own fragment ID. Counters and chevrons are UI.
+  const summary=el.id==='summary-title-auto'||!!el.closest?.('.summary-card,.summary-card__head');
+  return {id:el.id,level:level||Number(el.tagName.slice(1)),
+   label:normalize((summary&&el.getAttribute('aria-label'))||el.textContent),
+   ...(summary?{summary:true}:{})};
+ }
  function escapeBookHeading(h){
   return /^(?:\d+[\.\)]\s*|(?:часть|глава)\s+[IVXLCDM\d]+[:.\s—–-]*)/i.test(h.label);
  }
  function supplemental(h){
   const s=h.label.toLowerCase(),id=h.id;
-  return /^summary-title-auto$|^sec-quiz$|^spravka$|^gbrelations|^gill-search-p-(?:0\d\d|1\d\d)$|^read-next-/.test(id) && /содержан|вопрос|проверь|источник|сверк|связ|чита|исследован|литератур|тест/i.test(s)
+  // The disclosure adds its count and chevron after hydration. It is not chapter I.
+  return h.summary||id==='summary-title-auto'||/^sec-quiz$|^spravka$|^gbrelations|^gill-search-p-(?:0\d\d|1\d\d)$|^read-next-/.test(id) && /содержан|вопрос|проверь|источник|сверк|связ|чита|исследован|литератур|тест/i.test(s)
     || /^(?:краткое содержание|часто задаваемые вопросы|проверь себя|источники|источники и сверка|источники и литература|продолжить исследование|контекст и связи|читателю|похожие материалы)/i.test(s)
     || /^sources-|^bibliography-|^footnotes-|^endnotes-/.test(id);
  }
@@ -45,7 +61,7 @@
   return null;
  }
  function properRoman(label){
-  const match=/^\s*(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX)\s*[.)\:]\s+/i.exec(label);
+  const match=/^\s*((?=[IVXLCDM])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))\s*[.):]\s+/i.exec(label);
   return match?.[1].toUpperCase()||null;
  }
  function buildGroups(items,kind){
@@ -53,24 +69,19 @@
   let primary=items.filter(h=>h.level===2&&!supplemental(h));
   if(!primary.length)primary=items.filter(h=>!supplemental(h));
   if(!primary.length)return [];
-  const romanAlready=primary.every(h=>properRoman(h.label));
-  // Do not invent 6 chapters for a 2-part biography or a 9-part reference work.
-  // The full TOC is exhaustive; the collapsed rail must never carry 20
-  // individual nodes. Preserve explicit Roman chapters as authored.
-  const groupLimit=romanAlready?primary.length:primary.length>8?7:primary.length;
-  const chunkSize=Math.ceil(primary.length/groupLimit);
-  const out=[];
-  for(let i=0;i<primary.length;i+=chunkSize){
-   const part=primary.slice(i,i+chunkSize);
-   const first=part[0],end=primary[i+chunkSize];
-   const startIndex=items.findIndex(h=>h.id===first.id);
-   const endIndex=end?items.findIndex(h=>h.id===end.id):items.length;
-   const children=items.slice(startIndex,endIndex).filter(h=>!supplemental(h));
-   const numeral=romanAlready?properRoman(first.label):(numerals[out.length]||String(out.length+1));
-   out.push({id:first.id,numeral,title:first.label,grouped:part.length>1,
-     primaryIds:part.map(h=>h.id),items:children,kind});
-  }
-  return out;
+  // Only compactNodes may sample headings. Merging adjacent H2s here also
+  // merges their Scripture, reading history, glossary and annotation context.
+  const positions=new Map(items.map((h,i)=>[h,i]));
+  const authored=primary.map(h=>properRoman(h.label));
+  const mixed=authored.some((n,i)=>n&&n!==roman(i+1));
+  return primary.map((first,i)=>{
+   const next=primary[i+1];
+   const children=items.slice(positions.get(first),next?positions.get(next):items.length)
+    .filter(h=>!supplemental(h));
+   const numeral=authored[i]||(!mixed&&roman(i+1))||String(i+1);
+   return {id:first.id,numeral,title:first.label,grouped:false,
+     primaryIds:[first.id],items:children,kind};
+  });
  }
  function hermeneuticsGroups(items){
   const ids=['sec-definitions','sec-explanation','sec-assessment','sec-consequences','sec-sufficiency','sec-conclusion'];
@@ -81,7 +92,7 @@
    const start=items.findIndex(h=>h.id===major[i].id);
    const end=i+1<major.length?items.findIndex(h=>h.id===major[i+1].id):items.length;
    const nodes=items.slice(start,end).filter(h=>!supplemental(h));
-   out.push({id:major[i].id,numeral:numerals[i],title:major[i].label,
+   out.push({id:major[i].id,numeral:roman(i+1),title:major[i].label,
      grouped:false,primaryIds:[major[i].id],items:nodes,kind:'article'});
   }
   return out;

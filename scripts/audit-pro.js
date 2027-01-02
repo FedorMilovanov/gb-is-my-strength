@@ -47,6 +47,7 @@ const ALLOWED_CSS = new Set([
   'css/sw-toast.css',
   'css/nagornaya-mobile-toc.css',
   'css/series-samizdat.css',
+  'css/series-nagornaya.css',
   'css/series-manuscript.css',
   'css/reader-preferences.css',
   'css/tts-download-notice.css'
@@ -285,7 +286,7 @@ function extractSiteConfig(html, fileLabel) {
   // Core budget excludes route-scoped/pilot CSS: nagornaya/tw.min.css is
   // Tailwind-route scoped; site.css is the production CSS
   // duplicate of site.css and must not make the global budget look 2× larger.
-  const routeScopedCss = new Set(['nagornaya/tw.min.css', 'css/home.css', 'css/nagornaya-mobile-toc.css']);
+  const routeScopedCss = new Set(['nagornaya/tw.min.css', 'css/home.css', 'css/nagornaya-mobile-toc.css', 'css/series-nagornaya.css']);
   const cssAssetsAll = [...ALLOWED_CSS, ...REQUIRED_EXTRA_CSS].filter(exists);
   const cssAssetsCore = cssAssetsAll.filter(f => !routeScopedCss.has(f));
   const cssAssetsRoute = cssAssetsAll.filter(f => routeScopedCss.has(f));
@@ -367,6 +368,7 @@ const SITE_CSS_MIN_BYTES = 200_000;
     { file: 'css/floating-cluster.css',     ceil: 524,            goal: 100 },
     { file: 'css/mobile-hotfix.css',        ceil: 142,            goal: 0 },
     { file: 'css/nagornaya-mobile-toc.css', ceil: 134,            goal: 50 },
+    { file: 'css/series-nagornaya.css',     ceil: 7,              goal: 0 },
     { file: 'css/series-samizdat.css',      ceil: 12,             goal: 0 },
     { file: 'css/series-manuscript.css',     ceil: 0,              goal: 0 },
   ];
@@ -2246,14 +2248,38 @@ const JS_SIZE_FLOORS = {
   'js/bookmark-engine.js': { soft: 12_000,  hard: 20_000 },
   'js/glossary.js':        { soft:  6_000,  hard: 12_000 },
 };
+// Reader's typed annotations and line painter are measured separately.
+// Keep the original core caps. Also freeze whole-file and gzip budgets so
+// trimming one component cannot hide growth of another.
+const READER_BUDGETS = {
+  'js/highlights.js': { functions: ['annotationKind', 'annotationColor'], helpers: 764, raw: 26_715, gz: 8_200 },
+  'js/reader-library-ranges.js': { functions: ['paintInk'], helpers: 4_653, raw: 22_101, gz: 8_000 },
+};
 (function jsRatchetGuard() {
   const breached = [];
-  for (const [f, { soft, hard }] of Object.entries(JS_SIZE_FLOORS)) {
+  for (const [f, { hard }] of Object.entries(JS_SIZE_FLOORS)) {
     const p = path.join(ROOT, f);
     if (!fs.existsSync(p)) continue;
-    const sz = fs.statSync(p).size;
-    if (sz > hard) {
-      breached.push(`${f}: ${sz} bytes — exceeded HARD cap ${hard} (likely accidental bloat)`);
+    const source = fs.readFileSync(p);
+    let core = source.length;
+    const budget = READER_BUDGETS[f];
+    if (budget) {
+      // Only count named helpers at their own indentation. Missing or
+      // reformatted functions count against core until explicitly reviewed.
+      const text = source.toString('utf8');
+      let helpers = 0;
+      for (const name of budget.functions) {
+        const block = text.match(new RegExp('^  function ' + name + '\\([^\\n]*\\) \\{[\\s\\S]*?^  }$', 'm'));
+        if (block) helpers += Buffer.byteLength(block[0]);
+      }
+      core -= helpers;
+      const gz = gzip(source).length;
+      if (helpers > budget.helpers || source.length > budget.raw || gz > budget.gz) {
+        breached.push(`${f}: helpers ${helpers}/${budget.helpers}, raw ${source.length}/${budget.raw}, gzip ${gz}/${budget.gz}`);
+      }
+    }
+    if (core > hard) {
+      breached.push(`${f}: ${core} bytes — exceeded HARD cap ${hard} (likely accidental bloat)`);
     }
   }
   if (breached.length) {

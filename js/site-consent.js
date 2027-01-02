@@ -374,7 +374,9 @@
   installShim();
   read();
   if (state.analytics) load();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render, { once: true }); else render();
+  if (document.body && document.currentScript?.hasAttribute('data-gb-first-flow')) render();
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render, { once: true });
+  else render();
   window.addEventListener('online', function () { if (state.analytics && !sdkReady) load(); });
   window.addEventListener('popstate', trackPageview);
   window.addEventListener('hashchange', trackPageview);

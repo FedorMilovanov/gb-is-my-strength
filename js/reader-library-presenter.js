@@ -22,19 +22,21 @@ function button(action, label, text) {
   return b;
 }
 
+  function itemLabel(item) {
+    if (item.type === 'favorite') return 'Статья';
+    if (item.type === 'note') return 'Заметка';
+    if (item.kind === 'underline') return 'Подчёркнуто';
+    return item.kind === 'marker' ? 'Маркер' : 'Цитата';
+  }
+
   function renderItem(item, expanded) {
     const card = element('article', 'gb-hl-item');
     card.dataset.type = item.type; card.dataset.id = item.id;
-    /* P2: помета остаётся записью типа quote, но в списке она должна читаться
-       как помета и нести свой цвет — иначе в библиотеке всё выглядит цитатой. */
-    const marker = item.type === 'quote' && item.kind === 'marker';
     const COLORS = { amber: 'янтарный', sage: 'шалфейный', blue: 'голубой', lime: 'лаймовый', rose: 'розовый' };
     const typeRow = element('div', 'gb-hl-type',
-      (item.type === 'favorite' ? 'Статья' : marker ? 'Помета' : item.type === 'quote' ? 'Цитата' : 'Заметка') +
+      itemLabel(item) +
       (item.savedAt ? ' · ' + savedDate(item.savedAt) : ''));
-    /* Цвет может быть и у цитаты (пользователь выделил уже сохранённую
-       цитату) — точка показывается всегда, когда цвет есть. */
-    if (item.color) {
+    if (item.color && item.type === 'quote' && item.kind !== 'quote') {
       const dot = element('span', 'gb-hl-mark-dot');
       dot.dataset.color = item.color;
       dot.setAttribute('role', 'img');
@@ -138,10 +140,8 @@ function button(action, label, text) {
     const lines = ['# Моя библиотека · Господь Бог — Сила Моя', ''];
     for (const x of items) {
       const COLORS = { amber: 'янтарный', sage: 'шалфейный', blue: 'голубой', lime: 'лаймовый', rose: 'розовый' };
-      const kindLabel = x.type === 'note' ? 'Заметка'
-        : x.type === 'quote' ? (x.kind === 'marker' ? 'Помета' : 'Цитата')
-        : 'Статья';
-      const colorLabel = x.type === 'quote' && x.color ? ' (' + (COLORS[x.color] || x.color) + ')' : '';
+      const kindLabel = itemLabel(x);
+      const colorLabel = x.type === 'quote' && x.kind !== 'quote' && x.color ? ' (' + (COLORS[x.color] || x.color) + ')' : '';
       lines.push('## ' + kindLabel + colorLabel + ' — ' + x.title);
       lines.push('');
       lines.push(x.type === 'quote' ? '> ' + x.text.replace(/\n/g, '\n> ') : x.text);
