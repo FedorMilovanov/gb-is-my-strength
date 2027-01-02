@@ -1326,3 +1326,28 @@ summary:hover {
     white-space: nowrap;
   }
 }
+
+.node.distant:not(:hover, :focus-visible) {
+  color: #775638;
+  text-shadow:
+    0 0 3px #ffe6bf,
+    0 0 6px #ffebc4;
+}
+.node.distant:not(:hover, :focus-visible)::before {
+  opacity: 0;
+}
+:host(.night) .node.distant:not(:hover, :focus-visible) {
+  color: #c4aa85;
+  text-shadow: 0 0 4px #190e08;
+}
+.node.pale.relative::before,
+:host(.night) .node.pale.relative::before {
+  background: radial-gradient(ellipse at 42% 34%, #fffae2, #ffdf94 86%);
+  border-color: #61340e;
+  box-shadow:
+    0 1px 5px #3416016b,
+    0 0 13px #ffb01680;
+}
+.node.relative small {
+  font-size: 10.5px;
+}

@@ -1,8 +1,9 @@
+import { branches, illuminate } from './lens.js';
 import { olives } from './olive.js';
 import { motherOf, mothers } from './family.js';
 import { cartography, clamp, mix, ease, spread, stars, dist, order, key } from './map.js';
 import { artist } from './render.js';
-import { spots, paperGrain, daub } from './illumination.js';
+import { spots, glints, paperGrain, daub } from './illumination.js';
 import style from './book.css';
 import paper from './paper.webp';
 import gold from './seal.webp';
@@ -268,7 +269,7 @@ function fly(goal, instant = false, anchor = '') {
   step(begin);
 }
 function aim(id, scale = 0, instant = false) {
-  const [a, b] = target();
+  let [a, b] = target();
   const familyScale = () => {
     if (!m.main.has(id) && degree(id) < 2) return V ? 2.4 : 3.1;
     if (m.main.has(id) && !priority.includes(id)) return V ? 11 : 7;
@@ -291,6 +292,23 @@ function aim(id, scale = 0, instant = false) {
   // Selection moves only the camera. Never pull a reader out of a close-up.
   const n = scale || Math.max(z, familyScale(), V ? (id === 'noah' ? 1.52 : 1.86) : 1.65);
   const [u, v] = m.locate(id, spread(n));
+  if (!scale && !path.length && focus === id && z < 1.5) {
+    // Share the viewport with off-centre branches without moving a single
+    // vertex. Preserve the existing close-up and gesture pivot on a tap.
+    const group = neighbors(id)
+      .filter((t) => !d.interpretation(t.e))
+      .map((t) => m.locate(t.id, spread(n)));
+    if (group.length >= 3) {
+      const centre = (origin, axis, near, far, margin) => {
+        const list = group.map((p) => (p[axis] - origin) * fit * n);
+        const mid = (near + far - Math.min(0, ...list) - Math.max(0, ...list)) * 0.5;
+        const radius = Math.max(0, (far - near) * 0.5 - margin);
+        return (near + far) * 0.5 + clamp(mid - (near + far) * 0.5, -radius * 0.6, radius * 0.6) * 0.85;
+      };
+      a = centre(u, 0, stacked() ? 0 : leaf.offsetWidth + padLeft(), W, 95);
+      b = centre(v, 1, lo, H - hi - (stacked() ? leaf.offsetHeight + 7 : 0), 65);
+    }
+  }
   fly({ x: a - u * fit * n, y: b - v * fit * n, z: n }, instant, id);
 }
 function limit() {
@@ -330,7 +348,15 @@ function magnify(k, at, delta = [0, 0], id = '') {
   renderSoon();
 }
 function buttonsScale(k) {
-  const here = focus || '',
+  const here =
+      focus &&
+      pts[focus] &&
+      pts[focus][0] > 0 &&
+      pts[focus][0] < W &&
+      pts[focus][1] > lo &&
+      pts[focus][1] < H - hi
+        ? focus
+        : '',
     center = (here && pts[here]) || target();
   const nz = clamp(z * k, 1, 42),
     old = cam();
@@ -398,21 +424,22 @@ function highlight(a, b, line, opacity = 1, fade = false, fixed = false) {
   ctx.globalAlpha = 1;
   ctx.setLineDash([]);
 }
-function adorn(chosen, zoom) {
+function adorn(chosen, zoom, family, lit) {
   ctx.setTransform(density, 0, 0, density, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  if (!path.length) olives(ctx, m, chosen, { W, H, x, y, zoom, z, night, top: lo, bottom: hi });
-  spots(ctx, m, chosen, { W, H, x, y, zoom, z, night });
-  if (focus || path.length) {
-    if (path.length && !focus && section < 0) {
+  if (family) illuminate(ctx, family, { W, H, zoom, z, night });
+  if (!path.length) olives(ctx, m, chosen, { W, H, x, y, zoom, z, night, top: lo, bottom: hi, lit });
+  if (family) glints(ctx, family, chosen.get(focus));
+  else spots(ctx, m, chosen, { W, H, x, y, zoom, z, night });
+  if (path.length) {
+    if (!focus && section < 0) {
       ctx.fillStyle = night ? '#140e094c' : '#f7ddac55';
       ctx.fillRect(0, 0, W, H);
     }
     const activeSet = new Set(path.slice(1).flatMap((b, i) => [key(path[i], b), key(b, path[i])]));
     for (const aux of m.auxiliaries) {
       const isRoute = activeSet.has(aux.k);
-      if (!isRoute && aux.a !== focus && aux.b !== focus) continue;
-      if (!isRoute && !aux.faint && degree(focus) > 3) continue;
+      if (!isRoute) continue;
       if (d.conflict(aux.e)) continue;
       if (aux.qualified) {
         ctx.setLineDash([2, 5]);
@@ -423,21 +450,14 @@ function adorn(chosen, zoom) {
         ctx.lineTo(...pts[aux.b]);
         ctx.stroke();
         ctx.setLineDash([]);
-      } else
-        highlight(
-          aux.a,
-          aux.b,
-          aux.line,
-          isRoute ? 1 : 0.84,
-          !aux.companion && d.status(aux.e) !== 'Сверено',
-        );
+      } else highlight(aux.a, aux.b, aux.line, 1, !aux.companion && d.status(aux.e) !== 'Сверено');
     }
     for (const r of m.tracks) {
       const l = r.ids.length - 1;
       for (let i = 0; i < l; i++) {
         let a = r.ids[i],
           b = r.ids[i + 1];
-        if (activeSet.has(key(a, b)) || a === focus || b === focus)
+        if (activeSet.has(key(a, b)))
           highlight(
             a,
             b,
@@ -458,7 +478,7 @@ function adorn(chosen, zoom) {
     const on = m.main.has(id);
     if (chosen.has(id)) {
       const q = chosen.get(id);
-      if (q.lead) {
+      if (q.lead && (!lit || lit.has(id))) {
         ctx.beginPath();
         ctx.moveTo(px, py);
         ctx.quadraticCurveTo(
@@ -482,7 +502,20 @@ function adorn(chosen, zoom) {
     const r = (on ? 2.45 : 6.25) * q * clamp(z ** 0.55, 1, 2.4);
     if (on && z < 1.2 && !focus) continue;
     ctx.globalAlpha = on ? clamp(0.06 + (z - 1) * 0.43, 0.08, 1) : 1;
-    daub(ctx, px, py, r, id, night, on);
+    if (lit && !lit.has(id)) ctx.globalAlpha *= 0.24;
+    const twig = !on && m.tips.get(id);
+    let angle = 0;
+    if (twig) {
+      const i = Math.max(0, twig.line.length - 7),
+        t = i / (twig.line.length - 1);
+      const [a, b] = twig.line[i];
+      const delta = 1 - spread(z);
+      angle = Math.atan2(
+        py - y - zoom * (b + delta * mix(twig.da[1], twig.db[1], t)),
+        px - x - zoom * (a + delta * mix(twig.da[0], twig.db[0], t)),
+      );
+    }
+    daub(ctx, px, py, r, id, night, on, angle);
     ctx.globalAlpha = 1;
   }
   if (z < 1.12 && !focus && !path.length && H > 500 && !V && W > 870) {
@@ -610,6 +643,27 @@ function paint() {
   $('[data-do=out]').disabled = z <= 1.00001;
   $('[data-do=in]').disabled = z >= 41.9999;
   const kin = new Map(neighbors(focus).map((e) => [e.id, e.e]));
+  const camera = { x, y, z, zoom };
+  const visible = (u, v) => u >= -35 && u < W + 35 && v >= lo - 35 && v <= H - hi + 35;
+  let family = focus && !path.length ? branches(m, pts, camera, (a, b) => a === focus || b === focus) : null;
+  // When the reader drags well beyond the selected branch, let them
+  // browse the new part of the sheet in full colour without losing the note.
+  if (
+    family &&
+    !visible(...pts[focus]) &&
+    !family.some(({ points }) => points.some(([u, v]) => visible(u, v)))
+  )
+    family = null;
+  const lit = family ? new Set([focus, ...family.flatMap(({ a, b }) => [a, b])]) : null;
+  const caption = (id) => {
+    if (!kin.has(id) || d.interpretation(kin.get(id))) return '';
+    const e = kin.get(id);
+    if (focus === 'jacob' && e.from === focus && e.kind === 'parent') {
+      const mother = motherOf(B, id);
+      if (mother) return 'Сын ' + mother.genitive;
+    }
+    return rel(e, id);
+  };
   const household = [...kin.keys()].sort((a, b) => score(b) - score(a));
   const trace = path.length && !focus && threadCode() === 'kin' ? path : [];
   const passage = section >= 0 ? path : [];
@@ -637,7 +691,7 @@ function paint() {
   let taken = [],
     chosen = new Map();
   const tiny = W < 600 || H < 500;
-  const gap = tiny ? 4 : 6;
+  const gap = family && V && W < 390 ? 2.5 : tiny ? 4 : 6;
   // Admission is determined by available area, not a hard cap on name count.
   const overlap = (a, b) =>
     Math.abs(a.x - b.x) * 2 < a.w + b.w + gap * 2 && Math.abs(a.y - b.y) * 2 < a.h + b.h + gap * 2;
@@ -660,7 +714,72 @@ function paint() {
       r.y - v > cardBounds.bottom + 4
     );
   };
+  function guides() {
+    const inset = V ? 10 : 17;
+    const left = cardBounds && !stacked() ? cardBounds.right + 5 : inset;
+    const bottom = cardBounds && stacked() ? cardBounds.top - 5 : H - hi;
+    const edge = (x, y, dx = 0, dy = 0) =>
+      x < left + dx || x > W - inset - dx || y < lo + dy || y > bottom - dy;
+    const candidates = [];
+    // At very high magnification one whole branch can traverse the viewport
+    // without either end visible. Guide both ways along the actual stroke.
+    const through = z >= 4 && (!chosen.size || (family && !chosen.has(focus)));
+    const strokes = family || branches(m, pts, camera, (a, b) => through || chosen.has(a) !== chosen.has(b));
+    for (const { a, b, points } of strokes) {
+      if (!chosen.has(b) && (through || chosen.has(a))) candidates.push({ start: a, id: b, points });
+      if (!chosen.has(a) && (through || chosen.has(b)))
+        candidates.push({ start: b, id: a, points: points.slice().reverse() });
+    }
+    candidates.sort(
+      (a, b) =>
+        Number(b.id === focus) - Number(a.id === focus) ||
+        score(b.start) - score(a.start) ||
+        score(b.id) - score(a.id),
+    );
+    let count = 0;
+    for (const { id, points } of candidates) {
+      if (count >= (V ? 6 : 9)) break;
+      if (chosen.has(id) || !edge(...pts[id], 40, 23)) continue;
+      const font = V ? 17 : 19,
+        role = family ? caption(id) : '',
+        w = Math.max(width(short(id), font) + 36, width(role, 10, true) * 1.13 + 16),
+        h = (V ? 32 : 34) + (role ? 14 : 0);
+      const [a, b] = pts[id];
+      let entered = false;
+      for (let j = points.length - 1; j >= 0; j--) {
+        const [px, py] = points[j];
+        if (!entered && edge(px, py)) continue;
+        entered = true;
+        const margin = Math.min(px - left + inset, W - px, py - lo, bottom - py);
+        if (margin > Math.min(96, W * 0.25) || margin < 0) break;
+        const guide =
+          Math.abs(a - px) > Math.abs(b - py) ? (a < px ? 'left' : 'right') : b < py ? 'top' : 'bottom';
+        const q = {
+          id,
+          x: px,
+          y: py,
+          w,
+          h,
+          font,
+          guide,
+          big: false,
+          role,
+          description: (role ? role + '. ' : '') + 'Продолжение ветви за границей экрана. Открыть семью.',
+        };
+        if (!fits(q) || collisions(q) || margin < inset) continue;
+        taken.push(q);
+        chosen.set(id, q);
+        count++;
+        break;
+      }
+    }
+  }
+  let remaining = !!family && z >= 1.48;
   for (const id of priorityList) {
+    if (remaining && id !== focus && id !== locked && !kin.has(id)) {
+      guides();
+      remaining = false;
+    }
     const [ax, ay] = pts[id];
     if (ax < -180 || ax > W + 180 || ay < -110 || ay > H + 110) continue;
     const isFocus = id === focus,
@@ -671,7 +790,8 @@ function paint() {
     const single = id === 'isaac' && !focus && !path.length && z <= 2.4;
     const reading = passage.includes(id);
     const next = focus && path.length && (path[pos - 1] === id || path[pos + 1] === id);
-    const big = main || isFocus || (trace.length && [trace[0], trace.at(-1)].includes(id));
+    const distant = lit && !lit.has(id);
+    const big = (main && !lit) || isFocus || (trace.length && [trace[0], trace.at(-1)].includes(id));
     const small = V || tiny;
     let font =
       reading && !big
@@ -684,16 +804,15 @@ function paint() {
     if (!reading && (!focus || (main && isFocus)) && !path.length && big)
       font += Math.round((small ? 11 : 16) * ease((z - 1.6) / 3.2));
     const tex = short(id);
-    let role = K && z > 1.32 ? rel(kin.get(id), id) : '';
-    if (K && focus === 'jacob' && kin.get(id).from === focus && kin.get(id).kind === 'parent') {
-      const mother = motherOf(B, id);
-      if (mother) role = 'Сын ' + mother.genitive;
-    }
-    if (son || (focus === 'david' && ['solomon', 'nathan_prince'].includes(id))) {
+    let role = K ? caption(id) : '';
+    const scripture =
+      !focus && !path.length && z >= 3.65 ? (d.readingRef(id) || '').split(/[·;,]/)[0].trim() : '';
+    if (scripture && scripture.length <= 16) role = scripture;
+    if (son || (path.length && focus === 'david' && ['solomon', 'nathan_prince'].includes(id))) {
       role = son && W <= 340 ? (id === 'solomon' ? 'Мф 1' : 'Лк 3') : id === 'solomon' ? 'Матфей' : 'Лука';
     }
-    if (focus && !path.length && !K && !isFocus && !main) font = Math.max(14, font - 3);
-    if (role.length > 13 && small) role = '';
+    if (distant) font = Math.max(15, font - 4);
+
     const p = priority.indexOf(id);
     const strut = big ? font * (V ? 1.67 : 1.75) : font * 1.25;
     const bw =
@@ -703,7 +822,12 @@ function paint() {
     const rect = { x: ax, y: ay, w: bw, h: bh, id, font, big, role };
     // Keep an existing name in place when only the new kinship caption
     // would disappear beneath the note. Preserve the spoken relationship.
-    if (role && K && !fits(rect) && fits({ ...rect, h: bh - 14 })) {
+    if (scripture && role && (!fits(rect) || collisions(rect))) {
+      rect.w = width(tex, font) + (big ? (small ? 26 : 36) : small ? 20 : 25);
+      rect.role = '';
+      rect.h -= 14;
+    }
+    if (role && K && !lit && !fits(rect) && fits({ ...rect, h: bh - 14 })) {
       rect.description = role;
       rect.role = '';
       rect.h -= 14;
@@ -805,8 +929,29 @@ function paint() {
         // Keep the true join on the genealogy. Only the name may leave it.
         const theta = Math.atan2(ay - pts[focus][1], ax - pts[focus][0]);
         let first = false;
-        for (const extension of [29, 52, 80, 109, 141]) {
-          for (const angle of [0, 0.48, -0.48, 0.9, -0.9, 1.3, -1.3]) {
+        // A line of closely spaced siblings can be a few pixels short
+        // of a full label. Try the nearest clear baseline on that branch
+        // before sending a long leader across another person's name.
+        if (family && V) {
+          const left = clamp(ax, 4 + bw / 2, W - 4 - bw / 2);
+          const slots = [
+            ay,
+            ...taken.flatMap((q) => {
+              const d = (q.h + bh) * 0.5 + gap + 0.1;
+              return [q.y - d, q.y + d];
+            }),
+          ].sort((a, b) => Math.abs(a - ay) - Math.abs(b - ay));
+          for (const y of slots) {
+            const r = { ...rect, x: left, y };
+            if (Math.abs(y - ay) > bh * 0.43 || !fits(r) || collisions(r)) continue;
+            Object.assign(rect, r, { lead: Math.abs(left - ax) > bw * 0.42 });
+            first = true;
+            break;
+          }
+        }
+        for (const extension of [13, 25, 36, 52, 69, 84, 105]) {
+          if (first) break;
+          for (const angle of [0, 0.48, -0.48, 0.9, -0.9, 1.3, -1.3, 1.64, -1.64, 2, -2]) {
             const tryLabel = {
               ...rect,
               x: ax + extension * Math.cos(theta + angle),
@@ -815,11 +960,10 @@ function paint() {
             if (!fits(tryLabel) || collisions(tryLabel)) continue;
             rect.x = tryLabel.x;
             rect.y = tryLabel.y;
-            rect.lead = true;
+            rect.lead = Math.abs(rect.x - ax) > rect.w * 0.42 || Math.abs(rect.y - ay) > rect.h * 0.42;
             first = true;
             break;
           }
-          if (first) break;
         }
       }
       if (!fits(rect)) continue;
@@ -854,60 +998,22 @@ function paint() {
       if (!fits(rect)) continue;
     }
     if (collisions(rect)) continue;
+    if (
+      distant &&
+      family.some((link) =>
+        link.points.some(
+          ([u, v]) => Math.abs(u - rect.x) < rect.w / 2 + 6 && Math.abs(v - rect.y) < rect.h / 2 + 7,
+        ),
+      )
+    )
+      continue;
     taken.push(rect);
     chosen.set(id, rect);
   }
-  if ((z >= 2.9 || (focus && z >= 1.48)) && !path.length) {
-    // Follow the current interpolated centre line up to
-    // the first visible part of a relative's branch near the boundary.
-    const inset = V ? 10 : 17;
-    const left = cardBounds && !stacked() ? cardBounds.right + 5 : inset;
-    const bottom = cardBounds && stacked() ? cardBounds.top - 5 : H - hi;
-    const edge = (x, y) => x < left || x > W - inset || y < lo || y > bottom;
-    const candidates = m.auxiliaries
-      .filter(
-        (r) =>
-          r.line &&
-          !r.qualified &&
-          (!focus || r.a === focus || r.b === focus) &&
-          chosen.has(r.a) !== chosen.has(r.b),
-      )
-      .map((r) => {
-        const forward = chosen.has(r.a);
-        return { start: forward ? r.a : r.b, id: forward ? r.b : r.a, line: r.line, forward };
-      })
-      .sort((a, b) => score(b.start) - score(a.start) || score(b.id) - score(a.id));
-    let count = 0;
-    for (const { start, id, line, forward } of candidates) {
-      if (count >= (V ? 5 : 7)) break;
-      if (chosen.has(id) || chosen.get(start)?.guide || !edge(...pts[id])) continue;
-      const font = V ? 17 : 19,
-        w = width(short(id), font) + 36,
-        h = V ? 32 : 34;
-      const [a, b] = pts[id];
-      let entered = false;
-      for (let j = 0; j < line.length; j++) {
-        const [u, v] = line[forward ? line.length - 1 - j : j];
-        const t = j / (line.length - 1);
-        const offset = (k) =>
-          mix(pts[start][k] - zoom * m.P[start].p[k], pts[id][k] - zoom * m.P[id].p[k], t);
-        const px = offset(0) + u * zoom,
-          py = offset(1) + v * zoom;
-        if (!entered && edge(px, py)) continue;
-        entered = true;
-        const margin = Math.min(px - left + inset, W - px, py - lo, bottom - py);
-        if (margin > Math.min(96, W * 0.25) || margin < 0) break;
-        const guide =
-          Math.abs(a - px) > Math.abs(b - py) ? (a < px ? 'left' : 'right') : b < py ? 'top' : 'bottom';
-        const q = { id, x: px, y: py, w, h, font, guide, big: false, role: '' };
-        if (!fits(q) || collisions(q) || margin < inset) continue;
-        taken.push(q);
-        chosen.set(id, q);
-        count++;
-        break;
-      }
-    }
-  }
+  if (remaining || (!family && !path.length && z >= 2.9)) guides();
+  if (lit)
+    for (const [id, q] of chosen)
+      q.emphasis = lit.has(id) ? (id === focus ? 'chosen' : 'relative') : 'distant';
   applyLabels(chosen);
   shown = taken.slice();
   intervals(chosen, (r) => {
@@ -915,7 +1021,7 @@ function paint() {
     taken.push({ ...r, id: null });
     return true;
   });
-  adorn(chosen, zoom);
+  adorn(chosen, zoom, family, lit);
 }
 
 function applyLabels(chosen) {
@@ -938,7 +1044,8 @@ function applyLabels(chosen) {
     }
     if (rec.description || rec.role) el.setAttribute('aria-description', rec.description || rec.role);
     else if (!rec.guide) el.removeAttribute('aria-description');
-    const cls = 'node ' + (big ? 'dark' : 'pale') + (id === focus ? ' chosen' : '');
+    const cls =
+      'node ' + (big ? 'dark' : 'pale') + (rec.emphasis ? ' ' + rec.emphasis : id === focus ? ' chosen' : '');
     if (el.className !== cls) el.className = cls;
     if (el.hidden) el.hidden = false;
     const sub = el.lastElementChild;
@@ -1390,7 +1497,7 @@ function showSources() {
 function help() {
   openDialog(
     'Как читать древо',
-    '<p>Ведите по листу, чтобы перемещаться. Разведите пальцы над именем или используйте колесо. Число на золотой ветви показывает, сколько имён свёрнуто. Нажмите на него или приблизьте ветвь. Раскроются промежуточные имена и боковые ветви. Для возврата нажмите «Обзор».</p><h3>Золотая линия</h3><p>Порядок имён в евангельских перечнях. После Давида верхняя ветвь на широком листе и левая на узком идёт через Соломона. Другая проходит через Нафана. Многим поколениям на общем плане соответствует один штрих. Золото не означает биологическое отцовство или статус сверки.</p><h3>Чернильные ветви</h3><p>Семьи и связи в срезе GB. Нажмите на имя. В листке человека видны роли, источник и статус каждой связи. Точки на ветви раскрываются при приближении. У края листа стрелка возле имени ведёт к родственнику за пределами экрана. Толкования не участвуют в поиске пути.</p><h3>Большая семья</h3><p>Если в книге указаны трое детей или больше, вокруг выбранного имени раскрывается семья. Подписи объясняют родство с человеком в центре. У Иакова кнопка «12 сыновей» показывает, кто родился от каждой матери, и открывает стихи Быт 35. Закройте сведения, чтобы снова увидеть ветвь на общем листе.</p><h3>Клавиатура</h3><p>Поиск открывается клавишей /. Стрелки сдвигают лист, + и − меняют масштаб. Home возвращает обзор. Escape закрывает окно или возвращает к прежнему месту.</p><div class="acts">' +
+    '<p>Ведите по листу, чтобы перемещаться. Разведите пальцы над именем или используйте колесо. Число на золотой ветви показывает, сколько имён свёрнуто. Нажмите на него или приблизьте ветвь. Раскроются промежуточные имена и боковые ветви. Для возврата нажмите «Обзор».</p><h3>Золотая линия</h3><p>Порядок имён в евангельских перечнях. После Давида верхняя ветвь на широком листе и левая на узком идёт через Соломона. Другая проходит через Нафана. Многим поколениям на общем плане соответствует один штрих. Золото не означает биологическое отцовство или статус сверки.</p><h3>Чернильные ветви</h3><p>Семьи и связи в срезе GB. Нажмите на имя. В листке человека видны роли, источник и статус каждой связи. Листья на концах ветвей обозначают свёрнутые имена. Чтобы прочитать имя, приблизьте лист или коснитесь его. У края листа стрелка возле имени ведёт к родственнику за пределами экрана. Толкования не участвуют в поиске пути.</p><h3>Большая семья</h3><p>После выбора имени яркие линии ведут к ближайшим родным. Под именами указано, кем они приходятся выбранному человеку. Остальные ветви остаются на листе. При сильном увеличении без выбора имени появляются ссылки на Писание. У Иакова кнопка «12 сыновей» показывает, кто родился от каждой матери, и открывает стихи Быт 35. Закройте сведения, чтобы снова увидеть ветвь на общем листе.</p><h3>Клавиатура</h3><p>Поиск открывается клавишей /. Стрелки сдвигают лист, + и − меняют масштаб. Home возвращает обзор. Escape закрывает окно или возвращает к прежнему месту.</p><div class="acts">' +
       btn('lines', 'book', 'Перечни', 'edge') +
       btn('two', 'branch', 'Схема 2D', 'edge') +
       '</div>',

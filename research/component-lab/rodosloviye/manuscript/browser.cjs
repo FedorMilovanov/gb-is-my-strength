@@ -67,6 +67,8 @@ async function familyMatrix(p, uri) {
         for (const [i, node] of nodes.entries()) {
           const a = node.getBoundingClientRect();
           const name = node.dataset.id;
+          const state = name === id ? 'chosen' : expected.includes(name) ? 'relative' : 'distant';
+          if (!node.classList.contains(state)) issues.push([id, name, 'wrong emphasis', state]);
           if (a.x < 0 || a.y < 0 || a.right > innerWidth || a.bottom > innerHeight || intersects(a, card))
             issues.push([id, name, 'obstructed']);
           for (const other of nodes.slice(0, i))
@@ -189,6 +191,7 @@ async function check(p) {
         return [b[0] - a[0], b[1] - a[1]];
       };
       const before = await offset();
+      assert.match(await el('.node[data-id=judah] small').textContent(), /Быт/);
       const surface = await el('#gpu canvas').elementHandle();
       const scale = await el('#pct').textContent();
       await el('.node[data-id=jacob]').tap();
@@ -199,6 +202,8 @@ async function check(p) {
       assert(Math.hypot(tapped[0] - u, tapped[1] - v) < 1);
       const after = await offset();
       assert(Math.hypot(after[0] - before[0], after[1] - before[1]) < 2, JSON.stringify([before, after]));
+      assert.equal(await el('.node[data-id=judah] small').textContent(), 'Сын Лии');
+      assert(await el('.node.relative[data-guide]:visible').isVisible());
       await shot('pinch-selected');
       await click('back');
       await wait();
@@ -258,6 +263,13 @@ async function check(p) {
         .sort();
     assert.deepEqual(await relatives(), direct('jacob'));
     assert((await visible()).includes('jacob'));
+    if (width === 390 || width === 1440) {
+      const bright = await el('#labels').evaluate((c) =>
+        [...c.querySelectorAll('.relative:not([hidden])')].map((e) => e.dataset.id).sort(),
+      );
+      assert.deepEqual(bright, direct('jacob'));
+      assert(await el('.node.distant:visible').isVisible());
+    }
     const rects = await el('#labels').evaluate((c) =>
       [...c.querySelectorAll('button:not([hidden])')].map((n) => {
         const r = n.getBoundingClientRect();

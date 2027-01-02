@@ -103,10 +103,10 @@ function cut(index, night) {
   return c;
 }
 
-export function olives(ctx, m, chosen, { x, y, zoom, z, W, H, night, top, bottom }) {
+export function olives(ctx, m, chosen, { x, y, zoom, z, W, H, night, top, bottom, lit }) {
   if (!m.sprigs?.length) return;
-  const show = ease((z - 1.07) / 0.92);
-  if (!show) return;
+  const show = 0.72 + 0.28 * ease((z - 1.07) / 0.92);
+
   const occupied = [];
   const pen = zoom * nibScale(z);
   ctx.save();
@@ -116,6 +116,7 @@ export function olives(ctx, m, chosen, { x, y, zoom, z, W, H, night, top, bottom
   ctx.imageSmoothingQuality = 'high';
   for (const item of m.sprigs) {
     const { id, line } = item;
+    if (lit && (!lit.has(id) || !lit.has(item.parent))) continue;
     const n = line.length - 1;
     // At intermediate zoom the non-axial names slide out from the
     // folded position. Use exactly the interpolation of the vertex shader.
@@ -125,7 +126,7 @@ export function olives(ctx, m, chosen, { x, y, zoom, z, W, H, night, top, bottom
         ? line[i]
         : line[i].map((v, k) => v + delta * ((1 - i / n) * item.da[k] + (i / n) * item.db[k]));
     const size = dist(at(0), at(n)) * zoom;
-    if (size < 55) continue;
+    if (size < 36) continue;
     const seed = random([...id].reduce((v, ch) => (v * 31 + ch.charCodeAt(0)) | 0, 452));
     const side = seed() < 0.5 ? 1 : -1;
     const slots = [0.39 + 0.16 * seed(), 0.65 + 0.11 * seed(), 0.22 + 0.08 * seed(), 0.86];
@@ -135,13 +136,13 @@ export function olives(ctx, m, chosen, { x, y, zoom, z, W, H, night, top, bottom
       const angle = sign * (0.48 + seed() * 0.63);
       const length =
         (26 + 11 * (1 - ease((z - 1.9) / 2.8))) * z ** 0.56 * (0.8 + seed() * 0.55) * (j ? 0.79 : 1);
-      const a = show * ease((size - 52 - j * 103) / 72);
+      const a = show * ease((size - 36 - j * 103) / 57);
       if (!a) continue;
       const i = Math.round(n * slots[j]);
       const [u, v] = at(i),
         px = x + zoom * u,
         py = y + zoom * v;
-      const l = Math.min(138, size * 0.4, length);
+      const l = Math.min(138, size * 0.47, length);
       if (px < -l || px > W + l || py < -l || py > H + l) continue;
       const b = at(Math.min(i + 4, n)),
         c = at(Math.max(0, i - 4));

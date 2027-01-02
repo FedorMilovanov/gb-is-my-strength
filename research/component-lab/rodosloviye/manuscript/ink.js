@@ -403,10 +403,10 @@ export function geometry(m) {
       p,
       p.map(
         (_, i) =>
-          (v ? 1.12 : 1.78) *
+          (v ? 0.84 : 1.21) *
           40 *
           Math.min(1, 0.16 + i * 0.18) *
-          (1 - i / 53) ** 0.8 *
+          (1 - i / 53) ** 1.35 *
           (1 + 0.14 * sin(i * 0.19 + j)),
       ),
       [0, 0],
@@ -458,6 +458,42 @@ export function geometry(m) {
         if (tilt < 0.12) c2 = pair(moved(to, d, run * 0.93), from, 0.25);
       }
     }
+    // Give siblings a rising shoulder before the sweep outwards.
+    // Avoid the hairpin when an outer branch grows back towards the margin.
+    const dx = to[0] - from[0],
+      dy = to[1] - from[1];
+    if (thick && m.main.has(r.a) && r.a !== 'jacob') {
+      if (v) {
+        const lift = Math.min(48, l * 0.49);
+        c1 = [from[0] + dx * 0.12, from[1] - lift * (dy > 0 ? 0.36 : 1)];
+        c2 = [from[0] + dx * 0.48, to[1] + (dy > 0 ? -1 : 1) * Math.min(16, Math.abs(dy) * 0.18)];
+      } else if (dx < 0 || dy > 0) {
+        c1 = [from[0] + dx * 0.075, from[1] + dy * 0.44];
+        c2 = [to[0] - dx * 0.47, to[1] - dy * 0.057];
+      }
+    }
+    if (thick && !m.main.has(r.a)) {
+      const bearing = m.P[m.parent.get(r.a)]?.p;
+      if (bearing) {
+        const span = dist(from, bearing) || 1;
+        const carry = Math.min(l * 0.32, v ? 37 : 82);
+        const dir = [(from[0] - bearing[0]) / span, (from[1] - bearing[1]) / span];
+        const away = (dir[0] * dx + dir[1] * dy) / l;
+        if (away < 0.24 || r.a === 'ham' || r.a === 'japheth') {
+          const drift = moved(from, dir, carry * (0.74 + 0.28 * away));
+          c1 = pair(drift, to, 0.12);
+          const reach = pair(from, to, 0.52);
+          c2 = moved(reach, dir, carry * (0.67 + 0.14 * s));
+          if (v) c2[1] += dy * 0.27;
+          else c2[0] += dx * 0.24;
+        }
+      }
+    }
+    if (thick) {
+      radius *= 0.81;
+      radius = Math.min(radius, l * 0.22);
+      if (r.a === 'amram' || r.a === 'kohath') radius *= 0.63;
+    }
     // Sweep each bough with the grain of the trunk before turning towards
     // the outer name. The handles live in the same world as the full trace.
     if (thick && r.a === 'jacob') {
@@ -466,8 +502,16 @@ export function geometry(m) {
       const lift = Math.min(1, l / (v ? 130 : 215));
       radius *= heavy ? 0.72 : 0.74;
       if (v) {
-        c1 = [from[0] + dx * 0.055, from[1] - (dy > 0 ? 11 : lift * 63)];
-        c2 = [from[0] + dx * 0.37, to[1] + (dy > 0 ? -9 : 5)];
+        const upper = dy < 0;
+        const shoulder = Math.min(1, Math.abs(dy) / 80);
+        c1 = [from[0] + dx * (upper ? 0.32 : 0.41), from[1] - (upper ? lift * 34 : -6)];
+        c2 = [from[0] + dx * (upper ? 0.4 + shoulder * 0.18 : 0.54), to[1] + (upper ? 9 : -12)];
+        // Leave Judah his own run along the gold. Take the eastern
+        // branches around its name, even when the family is folded.
+        if (upper && dx > 0) {
+          c1 = [from[0] + dx * (0.34 + 0.3 * shoulder), from[1] - lift * 15];
+          c2 = [from[0] + dx * (0.53 + 0.16 * shoulder), to[1] + Math.min(31, -dy * 0.24)];
+        }
       } else {
         c1 = [from[0] + 35 * lift, from[1] - lift * (dy < 0 ? 94 : 6)];
         c2 = [to[0] + (dx < 0 ? 54 : -72) * m.stretch, to[1] - dy * 0.08];
@@ -487,7 +531,7 @@ export function geometry(m) {
     });
     if (thick) keepClear(p, m, r);
     r.line = p;
-    if (thick) m.sprigs.push({ id: r.b, line: p, da: diff(r.a), db: diff(r.b) });
+    if (thick) m.sprigs.push({ id: r.b, parent: r.a, line: p, da: diff(r.a), db: diff(r.b) });
     write(
       p,
       p.map((_, i) => {
@@ -496,7 +540,7 @@ export function geometry(m) {
         return (
           socket *
           radius *
-          (0.125 + 0.87 * (1 - t) ** 1.68 + 0.1 * Math.exp(-(((1 - t) * 9) ** 2))) *
+          (0.081 + 0.91 * (1 - t) ** 1.42 + 0.08 * Math.exp(-(((1 - t) * 9) ** 2))) *
           (1 + 0.105 * sin(11 * t + q) + 0.052 * cos(23 * t + 2 * q) + 0.018 * sin(53 * t + q))
         );
       }),
@@ -506,6 +550,7 @@ export function geometry(m) {
       heavy ? 10 : thick ? 5 : 0,
     );
   }
+  m.tips = new Map(m.sprigs.map((r) => [r.id, r]));
   // One continuous strip through all patriarchs, including its UV coordinate.
   // A new name on the same trunk must not reset the fibres.
   let line = source.slice(),

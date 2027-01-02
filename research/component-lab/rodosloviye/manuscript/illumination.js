@@ -42,49 +42,76 @@ function impression(night, index) {
   c.width = c.height = 72;
   const g = c.getContext('2d');
   g.translate(36, 36);
-  g.rotate(0.97 * rng() - 0.47);
-  g.scale(1, 0.68 + rng() * 0.27);
-  const dark = night ? '#8f5b27' : '#2a150b',
-    light = night ? '#f8c46e' : '#c89662';
-  g.fillStyle = dark;
-  g.beginPath();
-  const r = 20 + rng() * 3;
-  for (let j = 0; j < 26; j++) {
-    const a = (j / 26) * Math.PI * 2;
-    const d = (0.88 + 0.23 * rng()) * r;
-    g.lineTo(Math.cos(a) * d, Math.sin(a) * d);
-  }
-  g.fill();
-  for (let j = 0; j < 13; j++) {
+  // The missing name sits at the midrib of a tapered terminal leaf.
+  // Shallow veins and an ochre edge survive the transition into macro view.
+  const tip = 27 + 4 * rng(),
+    bend = rng() * 12 - 6,
+    base = -26;
+  const mid = (t) => Math.sin(t * Math.PI) * bend;
+  const point = (t, side) => [
+    base + (tip - base) * t,
+    mid(t) + side * 13 * Math.sin(t * Math.PI) ** 0.86 * (1.18 - 0.48 * t),
+  ];
+  const colors = night ? ['#7d471f', '#efbd6e', '#ad6c2a'] : ['#321c0c', '#956736', '#46280f'];
+  for (const side of [-1, 1]) {
     g.beginPath();
-    g.ellipse(
-      6 * rng() - 3,
-      5 * rng() - 2.5,
-      r * (0.65 + rng() * 0.58),
-      r * (0.58 + rng() * 0.59),
-      rng(),
-      rng() * 5,
-      5 + rng() * 3,
-    );
-    g.lineWidth = rng() * 2.2 + 0.65;
-    g.strokeStyle = j % 4 === 0 ? light : dark;
+    for (let i = 0; i <= 24; i++) g.lineTo(...point(i / 24, side));
+    for (let i = 24; i >= 0; i--) g.lineTo(...point(i / 24, 0));
+    const shade = g.createLinearGradient(-24, 0, 23, side * 11);
+    shade.addColorStop(0, colors[0]);
+    shade.addColorStop(0.58, colors[side > 0 ? 2 : 1]);
+    shade.addColorStop(1, colors[0]);
+    g.fillStyle = shade;
+    g.fill();
+    g.lineWidth = 1.5;
+    g.strokeStyle = night ? '#ffd687' : '#381808';
     g.stroke();
+    for (let j = 0; j < 21; j++) {
+      const t = rng() * 0.82;
+      g.beginPath();
+      g.moveTo(...point(t, 0));
+      g.quadraticCurveTo(...point(t + 0.13, side * 0.56), ...point(t + 0.17, side));
+      g.strokeStyle = j % 3 === 0 ? '#faca80a1' : '#190e0788';
+      g.lineWidth = 0.85;
+      g.stroke();
+    }
   }
-  for (let j = 0; j < 330; j++) {
-    const a = rng() * Math.PI * 2,
-      b = rng() * 32;
-    g.fillStyle = rng() > 0.3 ? dark : light;
-    g.globalAlpha = rng() * 0.68;
-    g.fillRect(Math.cos(a) * b, Math.sin(a) * b, 1 + rng() * 4, 1 + rng() * 2);
-  }
+  g.beginPath();
+  g.moveTo(-34, 0);
+  for (let i = 0; i <= 26; i++) g.lineTo(...point(i / 26, 0));
+  g.lineWidth = 1.7;
+  g.strokeStyle = night ? '#ffeb95' : '#f0b451';
+  g.stroke();
   return c;
 }
-export function daub(ctx, x, y, r, id, night, on) {
+export function daub(ctx, x, y, r, id, night, on, angle = 0) {
+  if (on) {
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.79, 0, Math.PI * 2);
+    ctx.fillStyle = night ? '#ffd991' : '#491e07';
+    ctx.fill();
+    return;
+  }
   const i = (id.charCodeAt(1) + id.length) % 11;
   const k = 11 * Number(night) + i;
   if (!cache.has(k)) cache.set(k, impression(night, i));
-  const w = r * (on ? 1.4 : 1.58 + (0.42 * (i % 4)) / 3);
-  ctx.drawImage(cache.get(k), x - w, y - w, w * 2, w * 2);
+  const w = r * (1.73 + 0.16 * (i % 4));
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  if (i % 3 !== 0) {
+    // A small pair of lateral blades, always meeting the same petiole.
+    const flip = i % 2 === 0 ? 1 : -1;
+    ctx.save();
+    ctx.translate(-0.78 * w, 0);
+    ctx.rotate(0.67 * flip);
+    ctx.drawImage(cache.get(k), -0.11 * w, -0.72 * w, w * 1.44, w * 1.44);
+    ctx.rotate(-1.48 * flip);
+    ctx.drawImage(cache.get(k), -0.13 * w, -0.57 * w, w * 1.14, w * 1.14);
+    ctx.restore();
+  }
+  ctx.drawImage(cache.get(k), -w, -w, w * 2, w * 2);
+  ctx.restore();
 }
 
 function pool(ctx, x, y, w, h, angle, alpha) {
@@ -165,25 +192,39 @@ export function spots(ctx, m, chosen, { W, H, x, y, zoom, z, night }) {
       const q = chosen.get(id);
       if (!q?.big || q.lead) continue;
       const points = t.line;
-      let prev = null;
-      for (let i = 0; i < points.length; i++) {
-        const p = points[end ? points.length - 1 - i : i],
-          px = x + p[0] * zoom,
-          py = y + p[1] * zoom;
-        const d = Math.hypot(((px - q.x) * 2) / q.w, ((py - q.y) * 2) / q.h);
-        if (d >= 0.99 && prev) {
-          const a = Math.atan2(py - prev[1], px - prev[0]);
-          const r = clamp(q.h * 0.67, 20, 69);
-          const u = (0.99 - prev[2]) / (d - prev[2]);
-          const cx = prev[0] + u * (px - prev[0]),
-            cy = prev[1] + u * (py - prev[1]);
-          pool(ctx, cx, cy, r * 1.36, r * 0.92, a, 0.68);
-          pool(ctx, cx, cy, r * 0.83, r * 0.19, a, 1);
-          break;
-        }
-        prev = [px, py, d];
-      }
+      contact(ctx, q, points, end, x, y, zoom);
     }
   }
   ctx.globalCompositeOperation = 'source-over';
+}
+
+// The selected branch reflects light into the same bezel as the main axis.
+// Only illuminate the points where an actual relation meets the name.
+export function glints(ctx, family, q) {
+  if (!q || q.guide || q.lead) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const axial = family.filter((r) => r.axis);
+  for (const r of axial.length ? axial : family.slice(0, 2)) contact(ctx, q, r.points, r.b === q.id, 0, 0, 1);
+  ctx.restore();
+}
+function contact(ctx, q, points, end, x, y, zoom) {
+  let prev = null;
+  for (let i = 0; i < points.length; i++) {
+    const p = points[end ? points.length - 1 - i : i],
+      px = x + p[0] * zoom,
+      py = y + p[1] * zoom;
+    const d = Math.hypot(((px - q.x) * 2) / q.w, ((py - q.y) * 2) / q.h);
+    if (d >= 0.99 && prev) {
+      const a = Math.atan2(py - prev[1], px - prev[0]);
+      const r = clamp(q.h * 0.67, 20, 69);
+      const u = (0.99 - prev[2]) / (d - prev[2]);
+      const cx = prev[0] + u * (px - prev[0]),
+        cy = prev[1] + u * (py - prev[1]);
+      pool(ctx, cx, cy, r * 1.36, r * 0.92, a, 0.68);
+      pool(ctx, cx, cy, r * 0.83, r * 0.19, a, 1);
+      break;
+    }
+    prev = [px, py, d];
+  }
 }

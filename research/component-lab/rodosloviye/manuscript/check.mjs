@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { cartography, dist, spread, key, stars } from './map.js';
+import { branches } from './lens.js';
 import { mothers, motherOf } from './family.js';
 import { geometry, nibScale } from './ink.js';
 function payload(path) {
@@ -70,6 +71,28 @@ for (const shape of [
     assert(Number.isFinite(nibScale(z)) && nibScale(z) > 0);
     const points = ids.map((id) => layout.locate(id, spread(z)));
     assert(points.flat().every(Number.isFinite));
+    const camera = { x: 105, y: -42, zoom: z * 0.83, z };
+    const screen = Object.fromEntries(
+      ids.map((id, i) => [id, points[i].map((p, k) => p * camera.zoom + (k ? camera.y : camera.x))]),
+    );
+    const relevant = edges.filter(
+      (e) => !data.conflict(e) && e.evidence.assertion !== 'editorial-harmonization',
+    );
+    for (const id of ids) {
+      const lines = branches(layout, screen, camera, (a, b) => a === id || b === id);
+      const wanted = relevant.filter((e) => e.from === id || e.to === id);
+      assert.deepEqual(
+        lines.map((l) => key(l.a, l.b)).sort(),
+        wanted.map((e) => key(e.from, e.to)).sort(),
+        id,
+      );
+      for (const { a, b, points: line } of lines) {
+        assert(
+          dist(line[0], screen[a]) < 1e-5 && dist(line.at(-1), screen[b]) < 1e-5,
+          'Detached light at ' + id,
+        );
+      }
+    }
     for (let i = 0; i < points.length; i++) {
       for (let j = 0; j < i; j++) assert(dist(points[i], points[j]) > 0.001, ids[i] + ' vs ' + ids[j]);
     }
