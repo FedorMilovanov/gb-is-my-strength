@@ -39,3 +39,6 @@ dist/
 
 # OpenBible geocoding data local cache (atlas-enrich-places.js)
 .cache/
+
+# снимки визуальной приёмки (AGENTS.md §4.2)
+.visual-acceptance/

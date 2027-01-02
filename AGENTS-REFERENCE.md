@@ -33,6 +33,7 @@ The complete pre-split reference remains byte-preserved for provenance. Do not u
 | Evidence / source policy | `docs/EDITORIAL-SOURCE-POLICY.md` |
 | Reader-facing quality | `docs/CONTENT-QUALITY-STANDARD.md` |
 | Search/index publication | `docs/SEARCH_INDEX_POLICY.md` and current search registries |
+| **Visual acceptance: любая видимая правка** | **`AGENTS.md` §4.2**, `scripts/visual-blast-radius.mjs`, `scripts/visual-acceptance-check.mjs` |
 | Reference transfer / visual parity | `docs/REFERENCE_TRANSFER_POLICY.md` |
 | Release/live evidence | `docs/RELEASE-LIVE-EVIDENCE.md` |
 | External tooling | `audit/external-checks/README.md` |
