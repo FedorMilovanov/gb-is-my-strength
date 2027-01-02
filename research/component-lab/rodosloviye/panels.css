@@ -1,0 +1,157 @@
+.rpLink, .readingPanel .rpCard {
+  display:flex; align-items:center; gap:12px; width:100%; min-height:48px;
+  padding:10px 12px; margin:14px 0; text-align:left; color:var(--green);
+  font:600 14px/1.35 var(--ui); border:1px solid var(--rule); border-radius:7px; background:var(--surface);
+}
+.rpLink svg:last-child, .rpCard svg { margin-left:auto }
+.rpLink small { display:block; font:500 12px/1.45 var(--ui); color:var(--muted) }
+.rpLink:hover, .readingPanel .rpCard:hover { border-color:var(--green); color:var(--green) }
+.rpJump { display:none }
+dialog.readingPanel {
+  width:min(940px,96vw); max-width:none; padding:0; max-height:94dvh;
+  font:15px/1.5 var(--ui); background:var(--header); color:var(--ink);
+  --rpAccent:var(--gold);
+}
+.rpBar {
+  position:sticky; top:0; z-index:2; background:var(--header); display:flex;
+  align-items:center; justify-content:space-between; padding:3px 22px;
+  color:var(--green); border-bottom:1px solid var(--rule);
+}
+.rpBar label, .rpBar button {
+  position:relative; display:flex; align-items:center; gap:8px;
+  min-height:44px; font:600 14px var(--ui);
+}
+.rpBar [data-rp-print] { justify-content:center; width:44px; margin:0 12px 0 auto }
+.rpBar label::after { content:''; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg) }
+.rpBar select { position:absolute; inset:0; width:100%; height:100%; cursor:pointer; opacity:0; font-size:16px }
+.rpBar label:focus-within { outline:2px solid var(--blue); outline-offset:1px }
+.rpBar option { color:var(--ink); background:var(--surface) }
+.rpBody { padding:24px 32px 32px }
+.rpBody h2 { margin:0; color:var(--ink); font:600 clamp(30px,4.2vw,44px)/1.07 var(--display); outline:none }
+.rpBody>p { max-width:67ch; margin:9px 0 22px; color:var(--muted) }
+.rpGrid { display:grid; grid-template-columns:minmax(0,1.14fr) minmax(0,1fr); gap:28px; align-items:start }
+.rpDrawing {
+  padding:14px; background:var(--paper); border-block:1px solid var(--rule);
+  border-radius:2px; font:500 15px/1.35 var(--serif);
+}
+.rpPick {
+  display:grid; align-items:center; font:inherit; width:100%; min-height:46px;
+  padding:6px; border:1px solid transparent; border-radius:6px;
+}
+.rpPick[aria-pressed=true], .rpPick:hover {
+  border-color:var(--rpAccent);
+  background:color-mix(in srgb,var(--rpAccent) 9%,var(--surface)); color:var(--ink)
+}
+.rpPick[aria-pressed=true] { box-shadow:inset 3px 0 var(--rpAccent) }
+.rpPick b { color:var(--rpAccent); font-weight:600 }
+.rpDrawing small { font:500 13px/1.35 var(--ui); color:var(--muted) }
+.rpOrder { grid-template-columns:1fr .95fr 1fr; row-gap:4px; padding:9px 2px }
+.rpOrder + .rpOrder { margin-top:4px }
+.rpOrder small { grid-column:1/-1 }
+.rpOrder b, .rpNation b { display:flex; align-items:center; justify-content:center; gap:5px }
+.rpOrder b:before,.rpOrder b:after,.rpNation b:before {
+  content:''; height:1px; min-width:5px; background:var(--line); flex:auto
+}
+.rpParallel,.rpHands>div { display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center }
+.rpParallel strong,.rpNation strong,.rpHands strong { color:var(--muted); font:600 14px/1.45 var(--ui) }
+.rpParallel>div { display:flex; flex-direction:column; align-items:center; gap:18px }
+.rpParallel button,.rpHands button { color:var(--rpAccent); background-color:var(--surface); border-color:var(--rule) }
+.rpParallel button { position:relative; font-weight:600 }
+.rpParallel button:before,.rpParallel button:last-of-type:after { content:'↓'; position:absolute; top:-21px; left:50%; transform:translateX(-50%); color:var(--muted); font:16px/18px var(--ui) }
+.rpParallel button:last-of-type:after { top:calc(100% + 1px) }
+.rpTeal,.rpMother1 { --rpAccent:var(--green) }
+.rpMother2 { --rpAccent:var(--blue) }
+.rpMother3 { --rpAccent:var(--purple) }
+.rpBirths { display:grid; grid-template-rows:repeat(7,auto); grid-template-columns:1fr 1fr; grid-auto-flow:column; column-gap:10px }
+.rpBirths button { grid-template-columns:30px 1fr; text-align:left; padding:3px 5px }
+.rpBirths small { grid-row:1/3; text-align:center; font-variant-numeric:tabular-nums }
+.rpBirths span { font:13px/1.2 var(--ui); color:var(--muted) }
+.rpHands strong { display:block; text-align:center; color:var(--ink); font:600 26px/1.25 var(--display); margin-bottom:18px }
+.rpHands small { display:block }
+.rpHands span { color:var(--green) }
+.rpHands span+span { color:var(--gold) }
+.rpHands svg { width:100%; display:block; margin:5px 0 }
+.rpHands g { stroke-width:2; color:var(--gold) }
+.rpHands g+g { color:var(--green) }
+.rpHands .rpLit { stroke-width:4 }
+.rpHands button { min-height:58px }
+.rpNation+.rpNation { margin-top:12px; border-top:1px solid var(--rule); padding-top:12px }
+.rpNation strong { display:block; margin:0 10px 5px }
+.rpNation button { padding:6px 10px; grid-template-columns:auto 1fr; gap:6px }
+.rpText h3 { margin:0 0 14px; font:600 20px/1.25 var(--serif); color:var(--green) }
+.rpText blockquote { margin:12px 0; padding:0 0 0 15px; border-left:2px solid var(--line); font:16px/1.62 var(--serif) }
+.rpText cite { display:block; margin:0 0 4px; color:var(--gold); font:600 13px/1.4 var(--ui) }
+.rpText mark { color:var(--ink); background:color-mix(in srgb,var(--line) 26%,transparent); font-weight:600 }
+.rpText p { color:var(--muted); line-height:1.55 }
+.rpText summary { min-height:44px; padding:10px 0; cursor:pointer; color:var(--green); font:600 14px/1.5 var(--ui) }
+@media (max-width:850px) and (min-height:541px), (max-width:699px) {
+  .rpJump {
+    display:block; min-height:44px; margin:0 auto; padding:6px 12px;
+    color:var(--green); font:600 14px var(--ui);
+  }
+  dialog.readingPanel { width:min(540px,97vw); max-height:97dvh }
+  .rpBody { padding:18px 16px 14px }
+  .rpGrid { display:block }
+  .rpText { margin-top:18px }
+  .rpBody>p { margin:7px 0 14px; font-size:14px }
+  .rpBar { padding:1px 15px }
+  .rpDrawing { padding:8px 6px }
+  .rpText h3 { font-size:18px; margin-bottom:8px }
+}
+@media (max-width:420px), (min-width:700px) and (max-width:850px) {
+  .rpDrawing { font-size:14px }
+  .rpOrder { padding:7px 0 }
+  .rpOrder b { gap:3px }
+  .rpBirths { column-gap:4px }
+  .rpBirths button { grid-template-columns:25px 1fr; padding:3px }
+}
+@media (max-width:365px) {
+  .rpBody { padding-inline:10px }
+  .rpOrder span { font-size:13px }
+  .rpBar { padding-inline:10px }
+  .rpBirths button { grid-template-columns:22px 1fr }
+  .rpDrawing { padding-inline:3px }
+}
+@media (max-height:540px) and (min-width:700px) {
+  dialog.readingPanel { max-height:98dvh }
+  .rpBody { padding:6px 14px 12px; display:grid; grid-template-columns:1fr 1.4fr; gap:8px 18px; align-items:center }
+  .rpGrid { grid-column:1/-1; gap:18px }
+  .rpBar { padding:0 14px }
+  .rpBody>p { margin:0; max-width:none; font-size:13px }
+  .rpBody h2 { font-size:26px }
+  .rpDrawing { padding:5px }
+  .rpOrder { row-gap:1px; padding:4px 0 }
+  .rpParallel>div { gap:17px }
+  .rpHands strong { margin-bottom:5px }
+  .rpHands svg { height:76px }
+  .rpText h3 { font-size:17px; margin-bottom:7px }
+  .rpText blockquote { margin:6px 0; font-size:15px; line-height:1.45 }
+  .rpText p { font-size:14px; line-height:1.38 }
+  .rpText .rpCard { margin:8px 0 0 }
+  .rpText { position:sticky; top:51px }
+}
+
+@media print {
+  #paper.rpPrint {
+    --rpAccent:var(--gold);
+    box-sizing:border-box; width:100%; min-height:186mm; padding:3mm 6mm;
+    display:flex; flex-direction:column; text-align:left; font:15px/1.45 var(--ui);
+  }
+  .rpPrintBar {
+    display:flex; justify-content:space-between; color:var(--green);
+    border-bottom:1px solid var(--line); padding-bottom:3mm; font:600 13px var(--ui);
+  }
+  .rpPrintBar:last-child { margin-top:auto; border-top:1px solid var(--line); border-bottom:none; padding:3mm 0 0 }
+  #paper.rpPrint h2 { font:600 42px/1.15 var(--display); margin:5mm 0 2mm }
+  #paper.rpPrint p { font:15px/1.5 var(--ui); margin:0 0 6mm; color:var(--muted) }
+  #paper.rpPrint .rpGrid { display:grid; gap:9mm; align-items:start }
+  .rpPrint .rpDrawing { padding:2mm; font-size:16px }
+  .rpPrint .rpHands svg { height:104px }
+  .rpPrint .rpBirths button { min-height:42px }
+  .rpPrint .rpText { margin-top:1mm }
+  .rpPrint .rpText blockquote { font-size:17px }
+  .rpCompare { margin:5mm 0 0; font:600 16px var(--ui); color:var(--green) }
+  .rpPrintRefs { display:flex; gap:7mm; margin:2mm 0 3mm }
+  .rpPrintRefs blockquote { flex:1; font:15px/1.45 var(--serif); margin:0 }
+  .rpPrintRefs cite { display:block; font:600 13px/1.6 var(--ui); color:var(--gold) }
+}

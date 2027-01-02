@@ -1,0 +1,996 @@
+/* Fold the common part of the route into the endpoints and draw only the fork. */
+dialog:has(.forkReading) {
+  max-width: min(94vw, 560px);
+}
+.forkReading {
+  font-family: var(--ui);
+  font-size: 13px;
+}
+.forkEnds,
+.forkSummary,
+.forkTitle,
+.forkGo,
+.forkGo button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.forkEnds {
+  padding: 14px 0 16px;
+  border-block: 1px solid var(--rule);
+}
+.forkEnds span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.forkEnds span:last-child {
+  text-align: right;
+}
+.forkEnds b {
+  font: 600 clamp(20px, 4vw, 27px) / 1.1 var(--display);
+}
+.forkEnds small,
+.forkTitle small,
+.forkChoice small {
+  display: block;
+  color: var(--muted);
+  font: 500 12px/1.35 var(--ui);
+  margin-top: 4px;
+}
+.forkEnds button {
+  font: 400 23px var(--ui);
+  color: var(--green);
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--shade);
+}
+.forkTitle {
+  margin: 16px 0 9px;
+  font: 600 17px var(--serif);
+}
+.forkTitle small {
+  margin-top: 0;
+}
+.forkPlot {
+  position: relative;
+  display: grid;
+  grid-auto-rows: 1fr;
+  isolation: isolate;
+}
+.forkChoice {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  min-height: 62px;
+  padding: 3px 0;
+}
+.forkChoice svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  stroke: var(--line);
+  stroke-width: 1;
+  fill: none;
+  opacity: 0.5;
+}
+.forkChoice span {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 71%;
+  padding: 6px;
+  border-radius: 9px;
+  border: 1px solid var(--rule);
+  background: var(--header);
+}
+.forkChoice b {
+  font: 600 17px/1.22 var(--serif);
+  overflow-wrap: anywhere;
+}
+.forkChoice[aria-pressed='true'] span,
+.forkGo button:first-child {
+  background: var(--green);
+  color: var(--header);
+  border-color: transparent;
+}
+.forkChoice[aria-pressed='true'] small {
+  color: inherit;
+}
+.forkChoice[aria-pressed='true'] svg {
+  stroke: var(--green);
+  stroke-width: 2.5;
+  opacity: 1;
+}
+.forkChoice:hover span,
+.forkGo button:hover {
+  border-color: var(--green);
+}
+.forkSummary {
+  margin: 14px 0 9px;
+  color: var(--muted);
+  font: 500 12px var(--ui);
+}
+.forkGo button {
+  flex: 1;
+  padding: 9px;
+  min-height: 44px;
+  justify-content: center;
+  color: var(--green);
+  font: 600 14px var(--ui);
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+}
+.forkCaption,
+.forkReading p {
+  margin: 13px 0 8px;
+  color: var(--muted);
+  font: 400 13px/1.45 var(--ui);
+}
+.forkTrail .entry {
+  color: var(--green);
+  font-size: 18px;
+}
+.forkTrail .entry small {
+  white-space: normal;
+  text-align: right;
+  max-width: 48%;
+}
+.forkTrail .entry svg {
+  flex: none;
+}
+.forkTrail .step {
+  margin-left: 7px;
+  padding: 6px 0 6px 14px;
+}
+.forkTrail .step .relBasis,
+.forkTrail .step p {
+  font: 400 12px/1.4 var(--ui);
+}
+.forkTrail .step b {
+  font: 600 13px/1.4 var(--ui);
+}
+@media (max-width: 355px) {
+  .forkEnds b {
+    font-size: 18px;
+  }
+  .forkChoice span {
+    width: 76%;
+  }
+  .forkGo button {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .forkTrail .entry {
+    font-size: 16px;
+  }
+}
+
+/* One searchable list for name lookup, both endpoints and the time spread. */
+
+dialog[open]:has(.nameFinder) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+dialog:has(.nameFinder) .capline {
+  flex: none;
+}
+dialog .nameFinder {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 70px;
+}
+dialog .nameFinder .lookupBar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--header);
+  padding: 3px 4px 9px;
+}
+.nameFinder .lookupBar input {
+  margin: 0;
+  border-color: var(--rule);
+  min-height: 44px;
+  font: 400 16px var(--ui);
+}
+.nameFinder .route-start {
+  font: 500 13px var(--ui);
+  min-height: 40px;
+  margin-bottom: 6px;
+}
+.nameFinder .route-start button {
+  min-height: 40px;
+}
+.nameFinder .filterPills {
+  margin: 6px 0;
+  gap: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.nameFinder .filterPills button {
+  border-radius: 6px;
+  padding: 4px 3px;
+  min-height: 40px;
+  font-size: 12px;
+  line-height: 1.24;
+}
+.nameCount {
+  font: 600 12px/1.35 var(--ui);
+  color: var(--gold);
+  padding: 10px 0;
+}
+#results .entry {
+  min-height: 52px;
+  padding: 8px 4px;
+  gap: 11px;
+}
+#results .entry:hover {
+  background: var(--shade);
+}
+#results .entry small {
+  white-space: normal;
+  line-height: 1.35;
+}
+#results .nameEntry b {
+  font: 600 18px/1.18 var(--serif);
+}
+#results .nameEntry small {
+  display: block;
+  margin: 3px 0 0;
+  font: 400 13px/1.4 var(--ui);
+}
+#results .nameEntry em {
+  font: 500 12px var(--ui);
+  margin: 0;
+  color: var(--green);
+}
+#results .nameEntry span:not(.portrait) {
+  flex: 1;
+}
+#results .entry svg {
+  flex: none;
+  color: var(--green);
+}
+.timeSpread .xDuet .namePick {
+  grid-row: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  font: 600 clamp(17px, 1.65vw, 31px) / 1.13 var(--display);
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  min-height: 42px;
+}
+.namePick svg {
+  flex: none;
+  color: var(--green);
+}
+.timeSpread .xPair {
+  gap: 6px;
+}
+.timeSpread .xPair button {
+  padding: 0 10px;
+  gap: 6px;
+}
+@media (max-width: 420px) {
+  .timeSpread .xPair button {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .nameFinder .filterPills button {
+    font-size: 11px;
+  }
+  .timeSpread .xDuet .namePick {
+    font-size: 17px;
+  }
+}
+@media (max-width: 355px) {
+  .timeSpread .xPair button {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .timeSpread .xPair button svg {
+    width: 13px;
+  }
+}
+@media (max-height: 500px) {
+  dialog[open]:has(.nameFinder) {
+    max-height: 96dvh;
+  }
+  dialog:has(.nameFinder) .capline {
+    padding: 3px 0;
+  }
+  .nameFinder .lookupBar:has(.route-start) {
+    display: flex;
+    gap: 10px;
+  }
+  .nameFinder .route-start {
+    flex: none;
+    margin: 0;
+    gap: 7px;
+  }
+}
+
+.searchScope {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+  color: var(--muted);
+  font: 500 13px var(--ui);
+}
+.searchScope select {
+  font: 600 14px var(--ui);
+  height: 44px;
+  background: var(--header);
+  color: var(--green);
+  border: 0;
+  min-width: 0;
+  padding: 0 2px;
+  text-align: right;
+}
+.nameFinder .nameEntry em {
+  flex: none;
+}
+.nameFinder #results .nameEntry span {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nameFinder #results .nameEntry svg {
+  width: 13px;
+}
+#results .nameEntry.isKeyboardActive {
+  background: var(--shade);
+  box-shadow: inset 3px 0 var(--green);
+}
+#results .nameEntry.isKeyboardActive span {
+  padding-left: 6px;
+}
+@media (max-width: 355px) {
+  dialog:has(.nameFinder) .capline h2 {
+    font-size: 21px;
+  }
+  .nameFinder #results .nameEntry {
+    gap: 7px;
+  }
+}
+
+@media (min-width: 720px) and (max-height: 520px), (min-width: 960px) {
+  dialog:has(.forkReading) {
+    max-width: min(95vw, 960px);
+    padding-bottom: 18px;
+  }
+  .forkReading {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(20px, 3vw, 42px);
+    align-items: start;
+  }
+  .forkMap {
+    position: sticky;
+    top: 66px;
+  }
+  .forkMap:has(.forkChoice:nth-child(4)) {
+    position: static;
+  }
+  .forkProof {
+    border-left: 1px solid var(--rule);
+    padding-left: clamp(16px, 2vw, 28px);
+  }
+  .forkEnds {
+    border-top: none;
+    padding-top: 0;
+  }
+}
+@media (min-width: 720px) and (max-height: 520px) {
+  dialog:has(.forkReading) {
+    max-height: 96dvh;
+    padding-inline: 16px;
+  }
+  dialog:has(.forkReading) .capline {
+    padding: 2px 0;
+  }
+  .forkMap {
+    position: static;
+  }
+  .forkEnds {
+    padding-bottom: 6px;
+  }
+  .forkEnds b {
+    font-size: 19px;
+  }
+  .forkTitle {
+    margin: 6px 0 3px;
+  }
+  .forkChoice {
+    min-height: 50px;
+  }
+  .forkChoice span {
+    padding: 3px;
+  }
+  .forkSummary {
+    margin: 5px 0;
+  }
+  .forkCaption {
+    margin: 6px 0;
+  }
+}
+
+dialog:has(.trailReading:not(.hasForks)) {
+  max-width: min(94vw, 560px);
+}
+.trailReading:not(.hasForks) {
+  display: block;
+}
+.trailReading {
+  font-variant-numeric: tabular-nums;
+}
+.trailReading .forkEnds {
+  padding-block: 6px 12px;
+}
+.trailReading .forkEnds b {
+  font-size: clamp(20px, 4vw, 25px);
+}
+.trailReading .forkTitle {
+  margin: 12px 0 2px;
+}
+.trailFork {
+  padding: 7px 0 7px 14px;
+  position: relative;
+}
+.trailFork:before {
+  content: '';
+  position: absolute;
+  inset: 15px auto -15px 3px;
+  border-left: 1px solid var(--rule);
+}
+.trailFork:last-child:before {
+  display: none;
+}
+.trailFork:after {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: var(--header);
+  border: 1px solid var(--line);
+}
+.readingHere:after {
+  background: var(--line);
+}
+.trailFork > div:first-child,
+.trailIndex,
+.trailKey,
+.trailCount,
+.trailButtons,
+.trailCursor,
+.trailCursor > div,
+.trailIndex label,
+.trailCursor > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.trailFork > div:first-child {
+  font: 600 14px/1.3 var(--serif);
+  margin-bottom: 5px;
+}
+.trailFork > div:first-child small,
+.trailKey,
+.trailCount,
+.trailCursor small,
+.trailButtons small {
+  font: 500 12px/1.22 var(--ui);
+  color: var(--muted);
+}
+.trailFork > div:first-child small {
+  white-space: nowrap;
+}
+.trailButtons {
+  align-items: stretch;
+}
+.trailButtons button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 4px;
+  overflow-wrap: anywhere;
+}
+.trailButtons b {
+  font: 600 16px/1.12 var(--serif);
+}
+.trailButtons small,
+.trailCursor small {
+  display: block;
+  margin-top: 3px;
+}
+.trailButtons button[aria-pressed='true'] {
+  color: var(--header);
+  background: var(--green);
+  border-color: transparent;
+}
+.trailButtons button[aria-pressed='true'] small {
+  color: inherit;
+}
+.trailButtons button:hover {
+  border-color: var(--green);
+}
+.trailButtons.stacked {
+  display: grid;
+}
+.trailButtons.stacked button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 6px;
+  padding: 5px 10px;
+}
+.trailButtons.stacked b {
+  font-size: 15px;
+}
+.trailButtons.stacked small {
+  flex: none;
+  text-align: right;
+  max-width: 37%;
+  margin: 0;
+}
+.trailCount {
+  padding: 11px 1px;
+  border-bottom: 1px solid var(--rule);
+}
+.trailCount span:before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 16px;
+  border-top: 3px solid var(--green);
+  margin-right: 6px;
+}
+.trailCount span + span:before {
+  border-top: 2px dashed var(--gold);
+}
+.trailIndex b {
+  font: 600 16px var(--serif);
+}
+.trailIndex label {
+  position: relative;
+  min-height: 42px;
+  padding: 0 6px;
+  font: 600 13px var(--ui);
+  color: var(--green);
+}
+.trailIndex select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font: 16px var(--ui);
+}
+.trailIndex label:focus-within,
+.trailGraph:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.trailGraph {
+  position: relative;
+  height: clamp(59px, 9dvh, 102px);
+  color: var(--green);
+}
+.trailGraph svg {
+  width: 100%;
+  height: 100%;
+}
+.trailGraph input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  padding: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.traceLine {
+  stroke-width: 2.6;
+  stroke: var(--green);
+}
+.traceLine .waiting {
+  stroke-dasharray: 4 2;
+  stroke: var(--gold);
+}
+.traceKnots {
+  fill: var(--header);
+  stroke: var(--green);
+  stroke-width: 1.75;
+}
+.tracePin {
+  stroke: var(--wine);
+  fill: var(--header);
+  stroke-width: 3;
+}
+.tracePin path:first-child {
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+.tracePin path + path {
+  stroke-width: 4;
+}
+.trailKey {
+  justify-content: center;
+  gap: 14px;
+  padding: 3px 0 5px;
+}
+.trailCursor {
+  padding: 5px 0 10px;
+  gap: 3px;
+}
+.trailCursor > button {
+  width: 42px;
+  height: 44px;
+  justify-content: center;
+  color: var(--green);
+  border-radius: 6px;
+  background: var(--shade);
+}
+.trailCursor > button:disabled {
+  opacity: 0.33;
+}
+.trailCursor > div {
+  flex: 1;
+  color: var(--gold);
+  gap: 1px;
+}
+.trailCursor [data-person] {
+  min-height: 48px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--green);
+}
+.trailCursor b {
+  font: 600 clamp(17px, 4.6vw, 22px) / 1.1 var(--serif);
+}
+.trailCursor [data-person]:hover b {
+  text-decoration: underline;
+}
+.trailDetail {
+  margin: 14px 0 8px;
+  padding: 1px 0 0 11px;
+  border-left: 2px solid var(--line);
+  font-size: 13px;
+}
+.trailDetail .relBasis,
+.trailDetail p {
+  font: 400 13px/1.45 var(--ui);
+}
+.trailDetail .proof {
+  padding: 3px 0;
+}
+.trailAll {
+  border-block: 1px solid var(--rule);
+}
+.trailAll > summary {
+  padding: 15px 1px;
+  font: 600 14px var(--ui);
+  color: var(--green);
+  cursor: pointer;
+}
+.trailReadout .action {
+  margin: 6px 0;
+}
+@media (min-width: 960px), (min-width: 720px) and (max-height: 520px) {
+  .trailReading.hasForks .trailReadout {
+    border-left: 1px solid var(--rule);
+    padding-left: clamp(16px, 2vw, 28px);
+  }
+  .trailReading.hasForks .trailOverview {
+    position: sticky;
+    top: 68px;
+  }
+  .trailReading.hasForks .trailCount {
+    border: 0;
+  }
+}
+@media (max-width: 480px) {
+  dialog:has(.trailReading) {
+    max-height: 94dvh;
+    padding-inline: 16px;
+    padding-bottom: 14px;
+  }
+  dialog:has(.trailReading) .capline {
+    padding-block: 5px;
+  }
+  .trailFork {
+    padding-block: 5px;
+  }
+  .trailButtons button {
+    padding-block: 4px;
+  }
+  .trailReading .forkEnds {
+    padding-block: 0 8px;
+  }
+  .trailCount {
+    padding-block: 7px;
+  }
+}
+@media (max-width: 355px) {
+  dialog:has(.trailReading) {
+    padding-inline: 10px;
+  }
+  .trailCursor > button {
+    width: 36px;
+  }
+  .trailKey {
+    gap: 8px;
+    font-size: 11px;
+  }
+  .trailFork {
+    padding-left: 12px;
+  }
+  .trailButtons.stacked b {
+    font-size: 14px;
+  }
+}
+@media (max-height: 630px) {
+  .trailReading.hasForks .trailOverview {
+    position: static;
+  }
+  .trailGraph {
+    height: 55px;
+  }
+  .trailCursor {
+    padding-block: 2px;
+  }
+  .trailIndex label {
+    min-height: 34px;
+  }
+}
+.trailChoices > summary {
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 3px;
+  min-height: 42px;
+  padding: 6px 0;
+  font: 600 16px/1.26 var(--serif);
+  color: var(--ink);
+}
+.trailChoices > summary::-webkit-details-marker {
+  display: none;
+}
+.trailChoices > summary small,
+.trailDone,
+.stepMenu,
+.trailKey span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.trailChoices > summary small,
+.trailDone {
+  color: var(--green);
+  font: 600 12px var(--ui);
+}
+.trailChoices[open] > summary svg {
+  transform: rotate(90deg);
+}
+.trailChoices > summary b {
+  grid-column: 1/-1;
+  color: var(--muted);
+  font: 500 13px/1.35 var(--ui);
+}
+.trailChoices[open] > summary b,
+.trailDone {
+  display: none;
+}
+.trailKey svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+}
+.stepMenu {
+  position: relative;
+  cursor: pointer;
+  min-height: 36px;
+}
+.stepMenu select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font: 16px var(--ui);
+}
+.stepMenu:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.trailButtons.stacked small {
+  text-wrap: balance;
+}
+.trailFork > div:first-child small {
+  font-size: 11.5px;
+}
+.trailChoices .trailButtons.stacked button {
+  min-height: 48px;
+}
+.trailChoices .trailButtons.stacked button b {
+  line-height: 1.3;
+}
+@media (max-width: 719px) and (max-height: 730px),
+  (max-width: 959px) and (min-height: 521px) and (max-height: 795px) {
+  .trailDone {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    min-height: 42px;
+    font-size: 14px;
+    color: var(--green);
+    background: var(--shade);
+    border-radius: 8px;
+    margin: 6px 0;
+  }
+  .trailDone svg {
+    transform: rotate(90deg);
+  }
+}
+@media (min-width: 555px) and (max-width: 719px) and (max-height: 520px) {
+  dialog:has(.trailReading) {
+    padding-inline: 13px;
+    max-width: 97vw;
+    max-height: 96dvh;
+  }
+  .trailReading.hasForks {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .trailReading.hasForks .trailReadout {
+    border-left: 1px solid var(--rule);
+    padding-left: 12px;
+  }
+  .trailReading.hasForks .trailFork {
+    padding-left: 11px;
+  }
+  .trailReading.hasForks .trailCursor b {
+    font-size: 16px;
+  }
+  .trailReading.hasForks .forkEnds b {
+    font-size: 18px;
+  }
+  .trailReading.hasForks .trailCursor > button {
+    width: 34px;
+  }
+  .trailReading .forkGo button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .trailKey {
+    font-size: 11px;
+    gap: 6px;
+  }
+}
+@media (max-height: 520px) {
+  dialog:has(.trailReading) .capline {
+    padding-block: 3px;
+  }
+  .trailReading .forkEnds {
+    padding-block: 0 6px;
+  }
+  .trailReading .trailCount {
+    padding-block: 5px;
+  }
+  .trailReading.hasForks .trailIndex b {
+    font-size: 14px;
+  }
+  .trailReading.hasForks .trailIndex label {
+    font-size: 12px;
+  }
+}
+@media (forced-colors: active) {
+  .trailButtons button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+  .traceLine path,
+  .traceKnots circle {
+    stroke: CanvasText;
+  }
+  .tracePin path,
+  .tracePin circle {
+    stroke: Highlight;
+  }
+}
+.trailGraph input {
+  appearance: none;
+  inset: 0 auto 0 calc(var(--rail-inset) - 8px);
+  width: calc(100% - var(--rail-inset) - var(--rail-inset) + 16px);
+  border: 0;
+}
+.trailGraph input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 24px;
+}
+.trailGraph input::-moz-range-thumb {
+  width: 16px;
+  height: 24px;
+  border: 0;
+}
+#field #legend .framePath {
+  font: 600 13px var(--ui);
+  gap: 6px;
+  color: var(--header);
+  background: var(--green);
+  padding-inline: 12px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+}
+#field:has(.passage) .joint.routeEnd {
+  border-color: #65c7b9;
+  background: #123431;
+  color: #dbfff7;
+  box-shadow: 0 1px 5px #06191891;
+}
+#field:has(.passage) .joint.pathName {
+  background: #fff5d8;
+  color: #35200d;
+  border-color: #95632c;
+  box-shadow: 0 2px 6px #100f0a88;
+}
+@media (max-width: 370px), (max-height: 520px) {
+  #field #legend .framePath {
+    font-size: 12px;
+    padding-inline: 8px;
+    min-height: 32px;
+  }
+}
+@media (max-width: 359px) {
+  #field #legend .framePath svg {
+    display: none;
+  }
+}
+
+#field #legend .framePath {
+  text-shadow: none;
+  border-radius: 6px;
+  box-shadow: 0 1px 5px var(--lift);
+  border: 1px solid var(--rule);
+}
+#field #legend .framePath:hover {
+  outline: 1px solid var(--green);
+}
+#field:has(.passage) .joint.routeEnd small,
+#field:has(.passage) .joint.pathName small {
+  color: inherit;
+}

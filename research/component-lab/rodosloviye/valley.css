@@ -1,0 +1,2228 @@
+/* Three speeds below the engraved foreground. Never use scenery behind a printed diagram. */
+.depth,
+.slope,
+.firmament,
+.air {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+.depth,
+.air {
+  inset: 0;
+}
+.depth {
+  z-index: -2;
+  overflow: hidden;
+  --ridge: #fff1ce;
+  color: #955631;
+  opacity: 0.42;
+  mask-image: linear-gradient(to right, #000, #0006 29%, #0003 52%, #0007 75%, #000);
+}
+.slope {
+  width: 110%;
+  left: -5%;
+  bottom: -1%;
+  height: min(38vh, 34vw);
+  transform: translate3d(calc(var(--land-x, 0px) * var(--pan)), calc(var(--land-y, 0px) * var(--pan)), 0);
+}
+.far {
+  --pan: 0.16;
+  opacity: 0.39;
+}
+.middle {
+  --pan: 0.4;
+  opacity: 0.42;
+  color: #8f6446;
+}
+.close {
+  --pan: 0.68;
+  opacity: 0.4;
+  color: #695c48;
+}
+.firmament {
+  display: none;
+  top: 0;
+  width: 100%;
+  height: 68%;
+  fill: #ffedbb;
+  opacity: 0.49;
+}
+.air {
+  background: linear-gradient(transparent 62%, #ffe8b744 78%, transparent 93%);
+}
+[data-theme='dark'] .depth {
+  color: #80c8d6;
+  --ridge: #fdcf8370;
+}
+[data-theme='dark'] .middle {
+  color: #326a7c;
+}
+[data-theme='dark'] .close {
+  color: #04141d;
+  opacity: 0.85;
+}
+[data-theme='dark'] .air {
+  background: linear-gradient(transparent 66%, #9ee3e711 78%, transparent 94%);
+}
+.space #field {
+  background:
+    radial-gradient(ellipse at 32% 38%, #fffdfa 1%, transparent 56%),
+    radial-gradient(ellipse at 62% 66%, #fff8df 10%, transparent 60%),
+    linear-gradient(#e7d4ae, #f5eac9 65%, #ddba86 85%, #f2e3c9);
+}
+[data-theme='dark'] .space #field {
+  background:
+    radial-gradient(ellipse at 48% 58%, #224a54 0%, transparent 57%),
+    radial-gradient(ellipse at 79% 70%, #1f516580 2%, transparent 55%),
+    linear-gradient(175deg, #050e19, #0e273b 59%, #254654 78%, #081925 95%);
+}
+.space .depth {
+  opacity: 0.93;
+  mask-image: linear-gradient(90deg, black, #0009 30%, #0004 54%, #000b 80%, black);
+}
+.space .slope {
+  height: 45%;
+}
+.space #field > .land {
+  opacity: 0.67;
+}
+[data-theme='dark'] .space .firmament {
+  display: block;
+}
+[data-theme='dark'] .space #field > .land {
+  opacity: 0.52;
+  filter: invert() sepia(0.75) hue-rotate(135deg);
+}
+.space .joint {
+  background: color-mix(in srgb, var(--header) 97%, transparent);
+  color: var(--ink);
+  box-shadow: 0 1px 5px #34190638;
+  backdrop-filter: none;
+  font-size: 15px;
+  line-height: 1.16;
+  min-height: 27px;
+}
+.space .joint.primary {
+  font-size: 23px;
+  border-color: var(--line);
+}
+.space .joint small {
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+.space .joint:is(:hover, :focus-visible) {
+  background: var(--header);
+  box-shadow: 0 0 0 2px var(--gold);
+  z-index: 1;
+}
+[data-theme='dark'] .space .joint {
+  box-shadow: 0 2px 6px #0009;
+  border-color: #95b9b693;
+}
+[data-theme='dark'] .space .joint.primary {
+  border-color: #d4a654;
+}
+.space .callouts .chart .twig {
+  stroke-width: 1.4;
+  opacity: 1;
+  filter: drop-shadow(0 1px 1px #0005);
+}
+:not(.space) #field .world .chart .twig {
+  stroke-width: 1.28;
+  opacity: 0.95;
+}
+#field .world .chart text {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-opacity: 0.72;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+#field .world .chart .note {
+  font-weight: 500;
+}
+#field .caption {
+  text-shadow:
+    0 1px 3px var(--paper),
+    0 0 8px var(--paper);
+}
+.kingsMode .depth,
+.atlasMode .depth {
+  display: none;
+}
+@media (max-width: 780px) {
+  .slope {
+    height: 30%;
+  }
+  .space .slope {
+    height: 42%;
+  }
+  .space .joint {
+    font-size: 13px;
+    min-height: 26px;
+    padding: 2px 6px;
+  }
+  .space .joint.primary {
+    font-size: 18px;
+    padding: 2px 8px;
+  }
+  .space .joint small {
+    font-size: 10.5px;
+  }
+  .space #field > .land {
+    background-size: 120% auto;
+  }
+  .space .depth {
+    opacity: 0.79;
+  }
+  .detail .depth {
+    opacity: 0.36;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slope {
+    transform: none;
+  }
+}
+@media print {
+  .depth {
+    display: none;
+  }
+}
+.space .depth {
+  mask-image: linear-gradient(90deg, #000a, black 27%, #0004 54%, #000b 80%, #000b);
+}
+.space .air {
+  background: linear-gradient(transparent 62%, #ffe8b766 77%, #ffebc588 85%, transparent);
+}
+[data-theme='dark'] .space .air {
+  background: linear-gradient(transparent 61%, #83c8d10d 75%, #18374577 84%, transparent);
+}
+.space .exhibit p {
+  text-shadow:
+    0 0 4px var(--paper),
+    0 0 10px var(--paper);
+}
+.space .exhibit .comparison {
+  text-shadow: 0 0 4px var(--paper);
+}
+.space #field::before {
+  content: '';
+  inset: 0;
+  position: absolute;
+  z-index: -3;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 60% 19%, #ffea9c7d, transparent 28%);
+}
+[data-theme='dark'] .space #field::before {
+  background: radial-gradient(ellipse at 60% 19%, #f3d87c24, transparent 28%);
+}
+@media (max-width: 780px) {
+  .space #field::before {
+    transform: translateX(-10%);
+  }
+  .space .slope {
+    height: 37%;
+    width: 145%;
+    left: -20%;
+  }
+  .space.detail .layerNote {
+    white-space: normal;
+    line-height: 1.08;
+    justify-content: center;
+    text-align: center;
+    padding: 2px 6px;
+  }
+  .space.detail .layerNote svg {
+    display: none;
+  }
+}
+.familyView {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  border-radius: 20px;
+  color: var(--green);
+  font: 600 12px var(--ui);
+  background: var(--header);
+  box-shadow: 0 0 0 1px var(--rule);
+  padding: 3px 12px;
+}
+.familyView:hover {
+  background: var(--paper);
+}
+@media (max-width: 780px) {
+  .familyView {
+    right: 10px;
+    top: 7px;
+    width: 36px;
+    padding: 0;
+  }
+  .familyView span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.chart .lineage {
+  font: 600 12px var(--ui);
+  letter-spacing: 0.025em;
+}
+/* Opening spread. Keep the text column and the clickable names above the atmospheric planes. */
+.opening .depth {
+  z-index: -1;
+  opacity: 0.81;
+  mask-image: linear-gradient(90deg, #0003, #0005 35%, #000b 54%, #0005 72%, black);
+}
+.opening .slope {
+  height: 48%;
+}
+.opening .air {
+  background: linear-gradient(transparent 62%, #ffe4a653 82%, #c9914720);
+}
+[data-theme='dark'] .opening .firmament {
+  display: block;
+}
+[data-theme='dark'] #bookGuide .opening {
+  background:
+    radial-gradient(ellipse at 68% 17%, #ffe1a01a, transparent 24%),
+    radial-gradient(ellipse at 69% 63%, #265365, transparent 64%),
+    linear-gradient(#071524, #0e2736 73%, #112c39);
+}
+[data-theme='dark'] #bookGuide .opening .land {
+  filter: invert() sepia(0.75) hue-rotate(135deg);
+}
+#bookGuide .opening .land {
+  background-size: max(100%, 560px) min(33vw, 55%);
+}
+.opening .orbit canvas {
+  filter: none;
+}
+.opening .orbitNode {
+  background: color-mix(in srgb, var(--header) 97%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 2px 6px #24180338;
+  letter-spacing: -0.01em;
+  line-height: 1.04;
+}
+.opening .orbitNode:is(:focus-visible, :hover) {
+  background: var(--header);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+@media (max-width: 780px) {
+  .opening .depth {
+    mask-image: linear-gradient(90deg, #000a, #0005 54%, #000a);
+  }
+  .opening .slope {
+    height: 53%;
+  }
+  #bookGuide .opening .land {
+    background-size: 120% auto;
+  }
+  .opening .orbitNode {
+    min-height: 28px;
+    padding: 2px 9px;
+  }
+}
+/* Feather the upper edge relative to the painted panorama, not the height of the phone. */
+#bookGuide .opening .landDepth {
+  mask-image: linear-gradient(
+    transparent calc(100% - min(31vw, 49%)),
+    #0009 calc(100% - min(13vw, 20%)),
+    black 99%
+  );
+}
+@media (max-width: 780px) {
+  #bookGuide .opening .landDepth {
+    mask-image: linear-gradient(transparent calc(100% - 37vw), #0009 calc(100% - 14vw), black);
+  }
+  .opening .coverActions .textAction {
+    background: var(--header);
+    padding-inline: 13px;
+    border-radius: 6px;
+  }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  #bookGuide[data-chapter='book'] {
+    grid-template-rows: minmax(430px, calc(100dvh - 78px)) auto;
+  }
+}
+
+.space .joint.tracing {
+  color: var(--ink);
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  z-index: 5;
+}
+.space .hoverTip {
+  max-width: min(18rem, 75vw);
+  white-space: normal;
+}
+.space .hoverTip small {
+  color: var(--ink);
+}
+.space .joint {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.space .exhibit .traceHelp {
+  min-height: 3.24em;
+}
+.space #mast .eyebrow {
+  overflow-wrap: anywhere;
+}
+
+/* Keep magnified boughs out of the typeset index and its controls. */
+.space #stage.treeCrop canvas {
+  mask-image: linear-gradient(transparent, black 7%, black 93%, transparent);
+}
+.space #stage.treeStudy {
+  --side-shade: linear-gradient(
+    to right,
+    transparent calc(4% + 206px),
+    #000 calc(4% + 286px),
+    #000 calc(100% - 135px),
+    transparent calc(100% - 63px)
+  );
+}
+.space #stage.treeStudy .callouts > .chart {
+  mask-image: var(--side-shade);
+}
+.space #stage.treeStudy canvas {
+  mask-image: var(--side-shade), linear-gradient(transparent, black 7%, black 93%, transparent);
+  mask-composite: intersect;
+}
+.space .joint.tracing:focus-visible {
+  border-radius: 24px;
+}
+@media (max-width: 364px), (max-height: 430px) and (max-width: 960px) {
+  .space .joint.primary {
+    font-size: 16px;
+    padding: 2px 6px;
+    min-height: 26px;
+  }
+  .opening .orbitNode {
+    font-size: 15px;
+    padding: 2px 6px;
+  }
+}
+
+.familyLinks,
+.kinHome {
+  display: none;
+}
+@media screen and (max-width: 780px), screen and (max-aspect-ratio: 9/11) {
+  header .tools button[data-act='info'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  header .tools button[data-act='print'] {
+    display: none;
+  }
+}
+@media screen and (max-width: 780px),
+  screen and (max-aspect-ratio: 9/11),
+  screen and (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+  .kinHeader > .caps {
+    display: none;
+  }
+  .kinHeader .kinHome {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    font: 600 13px var(--ui);
+    color: var(--green);
+  }
+  .kinHeader .expandBtn {
+    min-height: 34px;
+  }
+  .familyLinks {
+    display: grid;
+    gap: 6px;
+    margin: 2px 0 12px;
+  }
+  .familyLinks .kinPair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .familyLinks button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 46px;
+    padding: 4px 10px 5px;
+    text-align: left;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--shade);
+    overflow-wrap: anywhere;
+  }
+  .familyLinks button.waiting {
+    border: 1px dashed var(--muted);
+  }
+  .familyLinks button:only-child {
+    grid-column: 1/-1;
+  }
+  .familyLinks button b {
+    font: 600 18px/1.12 var(--serif);
+  }
+  .familyLinks button small {
+    color: var(--muted);
+    font: 500 11px/1.22 var(--ui);
+  }
+  .familyLinks button svg {
+    grid-column: 2;
+    grid-row: 1/3;
+    color: var(--green);
+  }
+  .familyLinks summary {
+    cursor: pointer;
+    padding: 9px 10px;
+    min-height: 39px;
+    background: var(--shade);
+    border-radius: 7px;
+    color: var(--green);
+    font: 600 14px/1.5 var(--ui);
+  }
+  .familyLinks details[open] summary {
+    margin-bottom: 6px;
+  }
+  .familyLinks .kinKey {
+    font: 11px/1.35 var(--ui);
+    color: var(--muted);
+  }
+  .familyLinks :is(button, summary):active {
+    background: var(--rule);
+  }
+  body.detail:not(.kingsMode) main.readerExpanded #field {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+  main.readerExpanded:has(.kinHeader) #field :is(#stage, #legend, #lens) {
+    display: none;
+  }
+  main.readerExpanded:has(.kinHeader) #mast {
+    padding-bottom: 10px;
+  }
+}
+@media screen and (max-width: 365px) {
+  header .tools button[data-act='info'] {
+    padding: 1px;
+    width: 25px;
+    min-width: 25px;
+  }
+  body.detail:not(.kingsMode) #reader {
+    padding-inline: 12px;
+  }
+  .familyLinks .kinPair button {
+    padding-inline: 7px;
+  }
+}
+@media screen and (max-height: 700px) and (orientation: portrait) {
+  body.detail:not(.kingsMode) main:not(.readerExpanded) #reader:has(.kinHeader) {
+    height: max(39%, min(209px, 47%));
+  }
+  .kinHeader {
+    padding-block: 3px;
+  }
+  .familyLinks {
+    gap: 4px;
+  }
+  .familyLinks button {
+    min-height: 44px;
+    padding-block: 2px;
+  }
+}
+
+.familyLinks .returnKin {
+  background: color-mix(in srgb, var(--green) 14%, var(--header));
+  border-color: var(--green);
+  box-shadow: inset 3px 0 var(--green);
+}
+@media screen and (orientation: landscape) and (max-height: 540px) {
+  body.detail:not(.kingsMode) #reader:has(.kinHeader) {
+    padding-inline: 10px;
+    max-height: 100%;
+  }
+  .kinHeader {
+    gap: 3px;
+    padding-block: 2px;
+  }
+  .kinHeader .kinHome {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .kinHeader .expandBtn {
+    padding-inline: 6px;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+  .familyLinks .kinPair {
+    gap: 4px;
+  }
+  .familyLinks .kinPair button {
+    padding-inline: 6px;
+  }
+  .familyLinks button b {
+    font-size: 16px;
+  }
+  .familyLinks summary {
+    font-size: 13px;
+    padding: 8px;
+  }
+}
+@media screen and (orientation: landscape) and (max-height: 540px) and (max-width: 780px) {
+  body.detail main.readerExpanded:has(.kinHeader) {
+    flex-direction: column;
+  }
+  main.readerExpanded:has(.kinHeader) #reader {
+    width: 100%;
+    height: auto;
+    flex: 1;
+  }
+}
+@media screen and (orientation: landscape) and (max-height: 540px) and (max-width: 610px) {
+  .kinHeader .kinHome svg {
+    display: none;
+  }
+}
+#reader:has(.kinHeader) {
+  scroll-padding-block: 54px 8px;
+}
+@media screen and (orientation: landscape) and (max-height: 540px) and (max-width: 780px) {
+  main.readerExpanded:has(.kinHeader) #mast {
+    top: 0;
+    min-height: 46px;
+    padding: 8px 0;
+  }
+  main.readerExpanded:has(.kinHeader) #mast .familyView {
+    top: 5px;
+  }
+  main.readerExpanded:has(.kinHeader) #mast .back {
+    top: 5px;
+  }
+}
+/* One pair at a time in the atlas and on the tree. */
+#field #mast:has(.passage) {
+  padding: 4px 8px 6px;
+  top: 0;
+  pointer-events: auto;
+  background: linear-gradient(var(--header), transparent);
+}
+.passage {
+  width: min(100%, 620px);
+  margin: auto;
+  color: var(--ink);
+  font: 500 13px var(--ui);
+}
+.passage button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  color: inherit;
+}
+.passHead,
+.passPair {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+}
+.passHead {
+  color: var(--green);
+}
+.passHead > button:first-child {
+  font-size: 21px;
+}
+#field #mast .passage h1 {
+  margin: 0;
+  font: 600 14px/1.1 var(--ui);
+  letter-spacing: 0;
+}
+.passPair {
+  grid-template-columns: 42px minmax(0, 1fr) 16px minmax(0, 1fr) 42px;
+}
+.passPair [data-walk] {
+  width: 40px;
+  height: 40px;
+  color: var(--green);
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+  background: var(--header);
+}
+.passPair [data-walk]:disabled {
+  opacity: 0.33;
+}
+.passPair [data-person] {
+  flex-direction: column;
+  gap: 3px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.passPair b {
+  font: 600 clamp(19px, 4.8vw, 28px) / 1.08 var(--serif);
+}
+.passPair small {
+  color: var(--muted);
+  font: 500 12px/1.1 var(--ui);
+}
+.passPair span {
+  color: var(--gold);
+  font-size: 17px;
+}
+.passKey {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 6px;
+  color: var(--green);
+  font: 600 12px var(--ui);
+}
+.passKey input {
+  min-width: 40px;
+  flex: 1;
+  accent-color: var(--green);
+  height: 32px;
+  margin: 0;
+}
+.passKey button {
+  gap: 5px;
+  font: inherit;
+}
+.passKey span {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.passKey i {
+  height: 1px;
+  background: var(--rule);
+  flex: 1;
+}
+#field:has(.passage)
+  :is(
+    .exhibit,
+    .eraRuler,
+    .sectionToggle,
+    .labelMeter,
+    .atlasStats,
+    .eraJump,
+    #legend [data-act='atlas-thread'],
+    #legend [data-act='sheets']
+  ) {
+  display: none;
+}
+#field .pathName {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 2px var(--header),
+    0 4px 14px #0005;
+}
+#field svg.atlas .onPassage > rect {
+  stroke: var(--green);
+  stroke-width: 2.4;
+  fill: color-mix(in srgb, var(--green) 12%, var(--header));
+}
+.pathExamples {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font: 500 13px var(--ui);
+  margin: 8px 0;
+}
+.pathExamples button {
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--shade);
+  color: var(--green);
+}
+@media (max-width: 600px) {
+  .passage .passKey {
+    gap: 6px;
+    font-size: 11px;
+  }
+  .passPair small {
+    font-size: 11px;
+  }
+  .passHead button {
+    min-height: 34px;
+  }
+  #field:has(.passage) #legend [data-act='export-svg'] {
+    display: none;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .passage {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    max-width: none;
+    width: 100%;
+    column-gap: 10px;
+  }
+  .passHead {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .passKey {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 10px;
+    gap: 4px;
+  }
+  .passPair {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .passPair b {
+    font-size: 19px;
+  }
+  .passage button {
+    min-height: 30px;
+  }
+  .passKey input {
+    height: 24px;
+  }
+}
+#field:has(#lineage) {
+  grid-template-columns: clamp(335px, 31%, 465px) minmax(0, 1fr);
+}
+#field:has(#lineage) :is(#mast, #legend) {
+  grid-column: 1/-1;
+}
+#field:has(#lineage) #stage {
+  grid-row: 2;
+  grid-column: 2;
+}
+#lineage {
+  grid-column: 1;
+  grid-row: 2;
+  position: relative;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-inline-end: 1px solid var(--rule);
+  scrollbar-width: thin;
+  background: color-mix(in srgb, var(--header) 82%, transparent);
+  display: flex;
+  flex-direction: column;
+}
+.lineFlow {
+  margin: auto;
+  width: min(100%, 430px);
+  padding: 22px 18px 22px 23px;
+}
+.lineFlow button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  position: relative;
+}
+.linePerson {
+  gap: 20px;
+  min-height: 66px;
+  color: var(--ink);
+}
+.linePerson b {
+  font: 600 24px/1.1 var(--serif);
+}
+.linePerson small {
+  display: block;
+  color: var(--muted);
+  font: 500 12px/1.35 var(--ui);
+}
+.linePerson i {
+  font: normal 22px var(--serif);
+  margin-left: auto;
+  color: var(--gold);
+}
+.linePerson[aria-current] b {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.linePerson:not([aria-current]) .portrait {
+  filter: saturate(0.55);
+}
+.lineEdge {
+  min-height: 54px;
+  padding: 4px 0 4px 66px;
+  gap: 8px;
+  font: 500 12px/1.35 var(--ui);
+  color: var(--muted);
+}
+.lineEdge:before,
+.lineEdge:after {
+  content: '';
+  position: absolute;
+  left: 22px;
+  color: var(--gold);
+}
+.lineEdge:before {
+  top: -3px;
+  bottom: -3px;
+  border-left: 1.5px solid;
+}
+.lineEdge.pending:before {
+  border-left-style: dashed;
+}
+.lineEdge:after {
+  width: 7px;
+  height: 7px;
+  background: var(--header);
+  border: 1px solid;
+  transform: translateX(-4px) rotate(45deg);
+}
+.lineEdge small {
+  font-size: 11px;
+}
+.lineEdge[aria-current],
+.lineEdge[aria-current]:before,
+.lineEdge[aria-current]:after {
+  color: var(--green);
+  font-weight: 700;
+}
+.lineEdge[aria-current]:after {
+  background: var(--green);
+}
+.lineEdge:hover span,
+.linePerson:hover b {
+  text-decoration: underline;
+}
+#field:has(#lineage) #legend .toggleLine {
+  display: none;
+}
+#field:has(.passage) .joint {
+  font-size: clamp(16px, 1.52vw, 22px);
+  min-height: 30px;
+  padding: 4px 10px;
+  background: var(--header);
+}
+#field:has(.passage) .joint.primary {
+  font-size: clamp(17px, 1.55vw, 23px);
+}
+#field:has(.passage) .callouts {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 24%,
+    color-mix(in srgb, var(--header) 28%, transparent) 100%
+  );
+}
+@media screen and (max-width: 920px) {
+  #field:has(#lineage) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #field:has(#lineage) #stage {
+    grid-column: 1;
+  }
+  #field:not(.mapOpen):has(#lineage) #stage {
+    visibility: hidden;
+  }
+  #field:not(.mapOpen):has(#lineage) #lens,
+  #field.mapOpen #lineage {
+    display: none;
+  }
+  #field:has(#lineage) #legend .toggleLine {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--green);
+    font-weight: 600;
+  }
+  #field:not(.mapOpen):has(#lineage) #legend button:not(.toggleLine) {
+    display: none;
+  }
+  #field:has(#lineage) #legend {
+    width: 100%;
+    mask-image: none;
+    min-height: 46px;
+    padding: 3px 128px 3px 10px;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  #field:not(.mapOpen):has(#lineage) #legend {
+    padding: 2px 6px;
+    justify-content: center;
+  }
+  #field:has(#lineage) #lens {
+    bottom: 4px;
+  }
+  #field:has(#lineage) #legend :is([data-act='atlas-orient'], [data-act='export-svg']) {
+    display: none;
+  }
+  #field:has(#lineage) #legend button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  #lineage {
+    border: 0;
+    background: linear-gradient(to bottom, var(--header), transparent);
+  }
+  .linePerson b {
+    font-size: 22px;
+  }
+  .lineEdge {
+    min-height: 46px;
+  }
+}
+@media (max-width: 380px), (max-height: 430px) {
+  .linePerson {
+    min-height: 59px;
+    gap: 14px;
+  }
+  .linePerson .portrait {
+    scale: 0.86;
+  }
+  .lineEdge {
+    min-height: 37px;
+    padding-left: 60px;
+    font-size: 11px;
+  }
+  .lineFlow {
+    padding: 10px 12px;
+  }
+  .linePerson b {
+    font-size: 19px;
+  }
+  .linePerson i {
+    font-size: 17px;
+  }
+}
+#field:has(.passage) #stage canvas {
+  mask-image: linear-gradient(transparent, black 7%, black 92%, transparent);
+}
+#field:has(.passage) svg.atlas .dim {
+  opacity: 0.5;
+}
+#field:has(.passage) #legend {
+  min-height: 44px;
+}
+#field:has(.passage) #legend .labelMeter {
+  display: none;
+}
+#field:has(.passage) .linePerson span:nth-child(2) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#field:has(.passage) .passKey button {
+  overflow-wrap: anywhere;
+}
+@media (min-height: 740px) and (min-width: 370px) {
+  .lineFlow.shortFlow .linePerson {
+    min-height: 87px;
+    gap: 26px;
+  }
+  .shortFlow .linePerson b {
+    font-size: 26px;
+  }
+  .shortFlow .linePerson .portrait {
+    scale: 1.26;
+  }
+  .shortFlow .linePerson small {
+    font-size: 13px;
+  }
+  .lineFlow.shortFlow {
+    padding-inline: 29px;
+  }
+  .shortFlow .lineEdge {
+    min-height: 61px;
+    padding-left: 72px;
+    font-size: 13px;
+  }
+  .shortFlow .lineEdge:before {
+    top: -6px;
+    bottom: -6px;
+  }
+}
+.passHead h1 button {
+  gap: 8px;
+}
+.passHead h1 button svg {
+  flex: none;
+}
+.passPair {
+  min-height: 62px;
+}
+.passPair [data-person] {
+  justify-content: flex-start;
+}
+.passHead h1 button:hover,
+.passKey button:hover,
+.passPair [data-person]:hover b {
+  text-decoration: underline;
+}
+@media (max-width: 365px) {
+  #field:has(.passage) #legend button[data-act='atlas-fit'] {
+    display: none;
+  }
+  .passPair {
+    min-height: 68px;
+  }
+  .passPair small {
+    font-size: 10.75px;
+  }
+  .passPair b {
+    font-size: 18px;
+  }
+  .pathExamples span {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .passPair {
+    min-height: 64px;
+  }
+  .passKey button {
+    font-size: 10px;
+  }
+  #field:has(.passage) .passHead h1 button {
+    font-size: 12px;
+  }
+  .passHead h1 button svg {
+    display: none;
+  }
+}
+.edgeReading {
+  border-block-start: 1px solid var(--rule);
+  margin-top: 5px;
+}
+.edgeReading summary {
+  font: 600 14px/1.35 var(--ui);
+  color: var(--green);
+  padding: 12px 0;
+}
+.edgeReading blockquote {
+  margin: 0 0 12px;
+  padding: 11px 15px;
+  border-radius: 4px;
+  background: var(--shade);
+}
+.edgeReading blockquote p {
+  margin: 0;
+  padding: 3px 0;
+  font: 400 16px/1.65 var(--serif);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.edgeReading sup {
+  font: 600 11px var(--ui);
+  color: var(--green);
+}
+.edgeReading cite,
+.orderContext {
+  display: block;
+  font: 500 12px/1.5 var(--ui);
+  color: var(--muted);
+  margin: 9px 0 3px;
+}
+@media (max-width: 400px) {
+  .journey:has(.edgeReading) {
+    padding-inline: 16px;
+  }
+  .journey .step:has(.edgeReading) {
+    margin-inline-start: 2px;
+    padding: 8px 0 8px 12px;
+  }
+  .edgeReading blockquote {
+    padding: 8px 11px;
+  }
+  .edgeReading blockquote p {
+    font-size: 15px;
+  }
+}
+
+/* A compact directory for the names hidden by the projection. */
+.exhibit h2 .expandBranches {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  font: inherit;
+}
+.expandBranches svg {
+  color: var(--green);
+}
+#lens .familyJump {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  border-radius: 8px;
+  padding: 0 12px;
+  font: 600 13px var(--ui);
+  background: var(--header);
+  color: var(--green);
+  box-shadow: 0 2px 10px var(--lift);
+  border: 1px solid var(--rule);
+}
+@media (max-width: 1110px), (max-height: 610px) {
+  #lens .familyJump {
+    display: flex;
+  }
+}
+dialog.families {
+  width: min(480px, 97vw);
+  padding: 0 16px 14px;
+  max-height: 80dvh;
+  scroll-padding-top: 62px;
+}
+.families .capline {
+  padding: 9px 0;
+}
+.branchTabs,
+.branchPairs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.branchTabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 16px var(--serif);
+  min-height: 48px;
+  gap: 10px;
+  padding: 5px 2px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.branchTabs [aria-pressed='true'] {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 11%, var(--header));
+  color: var(--green);
+}
+.branchOpen {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin: 12px 0 6px;
+  padding: 2px 0;
+  min-height: 44px;
+}
+.branchOpen b {
+  font: 600 26px var(--display);
+}
+.branchOpen span {
+  display: flex;
+  align-items: center;
+  color: var(--green);
+  font: 600 13px var(--ui);
+}
+.branchPairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+.branchPairs button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14px;
+  text-align: left;
+  min-height: 54px;
+  border-top: 1px solid var(--rule);
+  padding: 7px 3px 6px 12px;
+  position: relative;
+  align-items: center;
+}
+.branchPairs button:before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  border-left: 2px solid var(--green);
+}
+.branchPairs .waiting:before {
+  border-left: 2px dashed var(--gold);
+}
+.branchPairs svg {
+  grid-column: 2;
+  grid-row: 1/3;
+  color: var(--muted);
+}
+.branchPairs b {
+  font: 600 18px var(--serif);
+}
+.branchPairs span,
+.branchOutline p {
+  color: var(--muted);
+  font: 12px/1.35 var(--ui);
+}
+.branchOutline p {
+  margin: 9px 0 0;
+}
+.families button:hover,
+.familyJump:hover,
+.expandBranches:hover {
+  color: var(--green);
+  background: var(--shade);
+}
+@media (max-width: 600px) {
+  dialog.families {
+    margin: auto auto 0;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    width: 100%;
+    max-width: 100%;
+  }
+}
+@media (max-width: 389px) {
+  .branchTabs button {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .branchTabs .portrait {
+    zoom: 0.79;
+  }
+  dialog.families {
+    padding-inline: 11px;
+  }
+  .branchPairs {
+    column-gap: 9px;
+  }
+}
+#legend .miniSheets {
+  display: none;
+}
+@media (max-width: 480px) {
+  #legend .miniSheets {
+    display: inline;
+  }
+  #legend .allSheets {
+    display: none;
+  }
+  #legend:has(.miniSheets) {
+    gap: 10px;
+    padding-left: 9px;
+  }
+  #legend:has(.miniSheets) button {
+    min-height: 36px;
+  }
+}
+@media (max-width: 760px) and (orientation: landscape) and (max-height: 540px) {
+  #lens .familyJump {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  #lens .familyJump svg {
+    display: none;
+  }
+  #lens:has(.familyJump) {
+    gap: 3px;
+  }
+  #lens:has(.familyJump) .lensbar button {
+    min-width: 31px;
+    width: 31px;
+  }
+}
+
+.branchOutline summary {
+  color: var(--green);
+  font: 600 13px/1.35 var(--ui);
+  cursor: pointer;
+  padding: 13px 0;
+  border-block: 1px solid var(--rule);
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .space #field:has(.familyJump) .viewAbove span {
+    display: none;
+  }
+}
+@media (min-width: 781px) and (max-width: 1110px) {
+  .space #field:has(.familyJump) #legend {
+    padding-inline: 58px 322px;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .space #field:has(.familyJump) .viewAbove span,
+  .space #field:has(.familyJump) .leaves span,
+  .space #field:has(.familyJump) .labelMeter {
+    display: none;
+  }
+}
+
+@media (max-width: 500px) {
+  header .brand {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  #stage .world:has([data-run]) .seat {
+    min-height: 28px;
+  }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #field:has(.miniSheets) #mast {
+    top: 0;
+  }
+}
+.chart .compactBook {
+  stroke: var(--surface);
+  paint-order: stroke;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.families :is(.branchPairs button, .branchOpen):focus {
+  background: color-mix(in srgb, var(--green) 14%, var(--header));
+  border-radius: 5px;
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+.families .branchPairs button:focus:before {
+  left: 5px;
+}
+
+/* Named joints stay legible in a dense canopy and during a two-person reading. */
+.space .joint {
+  text-shadow: none;
+  background: var(--header);
+}
+#field:has(.passage) .joint:not(.primary) {
+  font-size: clamp(16px, 1.26vw, 20px);
+  padding: 4px 9px;
+}
+@media (max-width: 780px) {
+  .space .joint:not(.primary) {
+    font-size: 15.5px;
+    font-weight: 600;
+    min-height: 30px;
+  }
+  .space.detail .joint:not(.primary) {
+    font-size: 15px;
+    padding: 2px 5px;
+  }
+  .space .joint small {
+    line-height: 1.18;
+    font-size: 12px;
+    color: var(--ink);
+  }
+}
+@media (max-width: 364px), (max-height: 480px) {
+  .space.detail .joint:not(.primary) {
+    font-size: 14px;
+    min-height: 25px;
+    padding: 2px 4px;
+  }
+}
+
+#mast:has(.parentPeek:not([hidden])) > :is(h1, .eyebrow) {
+  opacity: 0;
+}
+.parentPeek:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  align-items: baseline;
+  column-gap: 20px;
+  font: 600 clamp(17px, 1.65vw, 23px) / 1.14 var(--serif);
+  white-space: nowrap;
+}
+.parentPeek strong {
+  width: 100%;
+  color: var(--gold);
+  font: 600 12px/1.55 var(--ui);
+  letter-spacing: 0.06em;
+}
+.parentPeek small,
+.parentPeek em {
+  color: var(--muted);
+  font: 500 0.72em/1.24 var(--ui);
+  margin-right: 5px;
+}
+.parentPeek em {
+  color: var(--gold);
+  display: block;
+  font-size: 11px;
+  margin-right: 0;
+}
+@media (max-width: 364px) {
+  .parentPeek:not([hidden]) {
+    column-gap: 10px;
+    font-size: 16px;
+  }
+}
+
+/* The return address belongs to the current person, even with the card closed. */
+.detail:not(.kingsMode) #mast .back {
+  min-height: 40px;
+  max-width: 24%;
+  text-align: left;
+  font: 600 13px/1.2 var(--ui);
+  color: var(--green);
+}
+.detail:not(.kingsMode) .back span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detail .back small {
+  display: block;
+  color: var(--muted);
+  font-weight: 500;
+}
+.detail .back svg {
+  flex: none;
+}
+.kinHeader .expandBtn {
+  gap: 4px;
+  font-size: 12px;
+}
+.kinHeader .expandBtn svg {
+  transform: rotate(-90deg);
+}
+.kinHeader .expandBtn[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+@media screen and (max-width: 780px) and (orientation: portrait) {
+  .detail:not(.kingsMode) #mast {
+    padding-top: 0;
+  }
+  .detail:not(.kingsMode) #mast h1 {
+    min-height: 46px;
+    display: grid;
+    place-items: center;
+    font-size: clamp(20px, 6.1vw, 27px);
+    line-height: 1.04;
+    margin: 0 23%;
+    overflow-wrap: anywhere;
+  }
+  .detail:not(.kingsMode) #mast .back {
+    top: 3px;
+    left: 3px;
+    gap: 2px;
+    padding: 3px 1px 3px 5px;
+    font-size: 12px;
+  }
+  .detail:not(.kingsMode) #mast .back span {
+    display: block;
+  }
+  .detail .familyView {
+    top: 4px;
+    right: 6px;
+    padding: 0 6px;
+    width: auto;
+    min-height: 38px;
+    font-size: clamp(11px, 3vw, 13px);
+  }
+  .detail .familyView span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .detail .familyView svg {
+    display: none;
+  }
+  .detail .kinHeader [data-act='back'] {
+    display: none;
+  }
+  .detail #reader:has(.kinHeader) {
+    z-index: 2;
+    border-radius: 17px 17px 0 0;
+    box-shadow: 0 -4px 16px #2b1d0c12;
+    overflow-anchor: none;
+  }
+  .detail:not(.kingsMode) main:has(.kinHeader) {
+    background: var(--shade);
+  }
+  .kinHeader {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: ns-resize;
+    padding-block: 8px 3px;
+  }
+  .kinHeader:before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    width: 39px;
+    height: 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--muted) 55%, transparent);
+    left: calc(50% - 19.5px);
+  }
+  .kinHeader :is(.kinHome, .expandBtn) {
+    min-height: 38px;
+  }
+  .movingSheet .kinHeader:before {
+    background: var(--green);
+  }
+  body.detail:not(.kingsMode) main.movingSheet #reader:has(.kinHeader) {
+    flex: none;
+    height: var(--pull-height);
+    max-height: none;
+  }
+  body.detail:not(.kingsMode) main.movingSheet #field {
+    flex: 1;
+    min-height: 0;
+  }
+  main.readerExpanded:has(.kinHeader) #mast {
+    padding-bottom: 0;
+  }
+}
+@media screen and (max-width: 365px) and (orientation: portrait) {
+  .kinHeader {
+    padding-block: 5px 1px;
+  }
+  .detail .kinHeader :is(.kinHome, .expandBtn) {
+    min-height: 36px;
+  }
+}
+.detail .back small.needsReview {
+  text-decoration: underline dashed;
+  text-underline-offset: 2px;
+  padding-bottom: 2px;
+}
+.birthLine {
+  min-width: 0;
+  padding: 4px 0;
+}
+.familyLinks {
+  grid-template-columns: minmax(0, 1fr);
+}
+.birthLine > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--green);
+  font: 600 13px/1.35 var(--ui);
+  margin: 0 1px 5px;
+}
+.birthLine > div:first-child span {
+  font: 500 11px var(--ui);
+  color: var(--muted);
+}
+.brothers {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.brothers button {
+  display: flex;
+  gap: 6px;
+  flex: none;
+  min-height: 44px;
+  align-items: center;
+  scroll-snap-align: center;
+  border-radius: 12px;
+  background: transparent;
+  font: 600 17px var(--serif);
+}
+.brothers button span {
+  color: var(--green);
+  font: 600 12px var(--ui);
+}
+.brothers button[aria-current] {
+  color: var(--header);
+  background: var(--green);
+  border-color: var(--header);
+}
+.brothers button[aria-current] span {
+  color: inherit;
+}
+.brothers button:focus-visible {
+  outline-offset: -4px;
+}
+@media screen and (orientation: landscape) and (max-height: 540px) {
+  body.detail:not(.kingsMode) #mast:has(.familyView) {
+    padding: 0;
+    top: 0;
+    min-height: 42px;
+  }
+  body.detail:not(.kingsMode) #mast:has(.familyView) h1 {
+    margin: 0 24%;
+    display: grid;
+    place-items: center;
+    min-height: 42px;
+    font-size: clamp(17px, 2.4vw, 23px);
+    line-height: 1.04;
+    overflow-wrap: anywhere;
+  }
+  body.detail:not(.kingsMode) #mast .familyView {
+    right: 6px;
+    top: 3px;
+    padding: 0 6px;
+  }
+  body.detail:not(.kingsMode) #mast .back {
+    left: 4px;
+    top: 1px;
+    gap: 3px;
+    padding: 2px;
+  }
+  body.detail:not(.kingsMode) #mast .back span {
+    display: block;
+  }
+}
+@media screen and (max-width: 365px) and (orientation: portrait) {
+  .detail:not(.kingsMode) #mast h1 {
+    min-height: 40px;
+  }
+  .detail:not(.kingsMode) #mast .back {
+    top: 0;
+  }
+  .detail .familyView {
+    top: 2px;
+    min-height: 36px;
+  }
+}
+.brothers {
+  --left-gap: 0px;
+  --right-gap: 0px;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black var(--left-gap),
+    black calc(100% - var(--right-gap)),
+    transparent
+  );
+}
+.brothers.moreLeft {
+  --left-gap: 26px;
+}
+.brothers.moreRight {
+  --right-gap: 26px;
+}
+.brothers button.waiting {
+  border: 1px solid var(--rule);
+}
+.brothers button.waiting span {
+  border-bottom: 1px dashed currentColor;
+}
+.brothers button[aria-current] {
+  border-color: transparent;
+}
+main.readerExpanded:has(.kinHeader) .land {
+  opacity: 0.18;
+}
+@media screen and (orientation: landscape) and (max-height: 540px) {
+  body.detail:not(.space) #legend {
+    padding: 0 115px 0 8px;
+    justify-content: flex-start;
+    gap: 2px 9px;
+  }
+  body.detail:not(.space) #legend .key {
+    display: inline-flex;
+    font-size: 10.5px;
+  }
+  body.detail:not(.space) #legend .key:before {
+    width: 13px;
+  }
+  .kinHeader [data-act='back'] {
+    display: none;
+  }
+}
+
+/* One reference person per family, even if a parent is a landmark on the whole tree. */
+.space .joint.primary.chosen,
+[data-theme='dark'] .space .joint.primary.chosen {
+  background: var(--green);
+  color: var(--paper);
+  border: 1.5px solid var(--header);
+  box-shadow: 0 1px 5px #1a1b1844;
+}
+
+/* Frame one complete relation when the browser leaves little room for the list. */
+#lineage:has(.lineFlow) {
+  container: passage-list / size;
+}
+@container passage-list (height < 158px) {
+  .lineFlow {
+    width: min(100%, 520px);
+    padding: 6px 12px;
+    flex: none;
+  }
+  .lineFlow .linePerson {
+    min-height: 36px;
+    gap: 12px;
+  }
+  .lineFlow .linePerson .portrait {
+    scale: none;
+    width: 32px;
+    height: 32px;
+    font: 600 18px/32px var(--display);
+  }
+  .lineFlow .linePerson span:nth-child(2) {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .lineFlow .linePerson b {
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  .lineFlow .linePerson small {
+    font-size: 11px;
+  }
+  .lineFlow .linePerson i {
+    font-size: 16px;
+  }
+  .lineFlow .lineEdge {
+    min-height: 30px;
+    padding: 2px 0 2px 44px;
+  }
+  .lineFlow .lineEdge::before,
+  .lineFlow .lineEdge::after {
+    left: 16px;
+  }
+  .lineFlow .lineEdge::before {
+    inset-block: -2px;
+  }
+}
+
+/* A held relative is a two-person reading, outside the camera transform. */
+.detail #stage [data-person] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#kinPreview {
+  position: absolute;
+  z-index: 18;
+  inset: 5px 0 auto;
+  width: min(394px, 100% - 14px);
+  margin-inline: auto;
+  padding: 9px 10px 7px;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(22px, 10vw, 55px) minmax(0, 1fr);
+  align-items: center;
+  text-align: center;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 15px;
+  box-shadow: 0 4px 24px #130a002b;
+}
+#kinPreview.below {
+  inset-block: auto 5px;
+}
+#kinPreview strong {
+  display: block;
+  font: 600 clamp(14px, 4vw, 18px) / 1.32 var(--serif);
+  overflow-wrap: anywhere;
+}
+#kinPreview span {
+  font: 600 12px/1.35 var(--ui);
+  color: var(--green);
+}
+#kinPreview i {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--green);
+  font: 18px/1 var(--serif);
+}
+#kinPreview i::before,
+#kinPreview i::after {
+  content: '';
+  border-block-start: 1.5px solid currentColor;
+  flex: 1;
+}
+#kinPreview.uncertain i::before,
+#kinPreview.uncertain i::after {
+  border-block-start-style: dashed;
+}
+#kinPreview small {
+  grid-column: 1 / -1;
+  margin-top: 5px;
+  color: var(--muted);
+  font: 500 12px/1.35 var(--ui);
+}
+#kinPreview.uncertain :is(span, i, small) {
+  color: var(--gold);
+}
+#field:has(#kinPreview:not(.below)) #mast :is(h1, .eyebrow),
+#field:has(#kinPreview.below) #legend {
+  visibility: hidden;
+}
+#field:has(#kinPreview.narrow:not(.below)) #mast,
+#field:has(#kinPreview:not(.below)) #mast .branchKey,
+#field:has(#kinPreview.narrow.below) #lens {
+  visibility: hidden;
+}
+#kinPreview.slim {
+  padding: 4px 6px;
+  border-radius: 10px;
+  line-height: 1;
+}
+#kinPreview.slim :is(small, span) {
+  font-size: 11px;
+}
+#kinPreview.slim small {
+  margin-top: 2px;
+}
+#kinPreview.slim strong {
+  font-size: 14px;
+}
+#kinPreview.slim:not(.narrow) {
+  width: min(458px, 100% - 212px);
+  grid-template-columns: 1fr 30px 1fr 1.15fr;
+  inset-block-start: 2px;
+}
+#kinPreview.slim:not(.narrow).below {
+  inset-block: auto 2px;
+}
+#kinPreview.slim:not(.narrow) small {
+  grid-column: 4;
+  padding-inline: 5px;
+  border-inline-start: 1px solid var(--rule);
+}
+.chart .kinStroke {
+  display: none;
+  pointer-events: none;
+}
+@media screen {
+  /* Dim the ink rather than the whole label. Busy leaves must never
+     show through a neighbouring name, even in the light palette. */
+  #field:has(#kinPreview) #stage .joint:not(.kinPeer) {
+    background: var(--header);
+    color: var(--muted);
+    box-shadow: none;
+  }
+  #field:has(#kinPreview) #stage .joint.kinPeer.tracing {
+    box-shadow: none;
+    outline-offset: 1px;
+  }
+  #field:has(#kinPreview) #stage .seat:not(.kinPeer) {
+    opacity: 0.62;
+  }
+  #field:has(#kinPreview) #stage .chart > g:has(+ g[data-person]:not(.kinPeer)) {
+    opacity: 0.84;
+  }
+  #field:has(#kinPreview) #stage .world .chart :is(.wire, .dot):not(.kinPeer) {
+    opacity: 0.26;
+  }
+  #field #stage .chart .kinStroke.kinPeer {
+    display: block;
+    color: var(--gold);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-width: 2.6;
+  }
+  #field #stage .chart .kinStroke.kinPeer.waiting {
+    stroke-dasharray: 4 5;
+  }
+  #field #stage .chart g.kinPeer .hit {
+    stroke: var(--gold);
+    fill: var(--shade);
+    stroke-width: 1.7;
+  }
+}
+@media print {
+  #kinPreview {
+    display: none;
+  }
+}
+
+/* One family selection in the diagram and the sculpture. */
+.branchKey button[data-branch=''] {
+  --swatch: var(--green);
+  font-family: var(--ui);
+  font-size: 12px;
+}
+.branchKey button[data-branch='']::before {
+  display: none;
+}
+.branchKey button[aria-pressed='true'] {
+  color: var(--green);
+}
+.familyStats {
+  font: 600 12px/1.2 var(--ui);
+  min-height: 34px;
+  color: var(--green);
+}
+.layerChoice {
+  --family-ink: var(--green);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 7px 12px;
+  padding: 14px 6px;
+}
+.layerChoice[data-layer='unknown'] {
+  --family-ink: var(--gold);
+}
+.layerChoice[data-layer='leah'] {
+  --family-ink: #24769a;
+}
+[data-theme='dark'] .layerChoice[data-layer='leah'] {
+  --family-ink: #73cbea;
+}
+.layerChoice :is(strong,b) {
+  color: var(--family-ink);
+}
+.layerChoice b {
+  font: 600 13px/1.25 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.layerChoice :is(i,span) {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.layerChoice i {
+  height: 6px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--family-ink) var(--share), var(--rule) var(--share));
+}
+.layerChoice:is(:hover, :focus-visible, [aria-pressed='true']) {
+  background: color-mix(in srgb, var(--family-ink) 9%, transparent);
+}
+.layerChoice[aria-pressed='true'] strong::before {
+  content: '✓ ';
+}
+dialog .recordNote {
+  font: 13px/1.45 var(--ui);
+  color: var(--muted);
+}
+@media (max-width: 780px) {
+  .branchKey {
+    gap: clamp(5px, 2.4vw, 14px);
+  }
+  .branchKey button {
+    min-height: 36px;
+  }
+  .branchKey button[data-branch=''] {
+    font-size: 11px;
+  }
+  .detail .familyStats {
+    max-width: 109px;
+    font-size: 11px;
+    padding: 2px 6px;
+    white-space: normal;
+    gap: 4px;
+  }
+  .detail:not(.space) #legend:has(.familyStats) .key.pending {
+    display: inline-flex;
+    font-size: 11px;
+  }
+}
+@media (max-width: 359px) {
+  .branchKey {
+    gap: 4px;
+  }
+  .branchKey button {
+    gap: 3px;
+  }
+  .branchKey button::before {
+    display: none;
+  }
+}
+
+.layerChoice .witness {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+.layerChoice .witness small {
+  color: var(--gold);
+  font-size: 12px;
+}
+@media (max-width: 364px) {
+  .detail:not(.space) #legend:has(.familyStats) .key.pending {
+    gap: 4px;
+    font-size: 10px;
+  }
+  .detail:not(.space) #legend:has(.familyStats) .key.pending::before {
+    width: 10px;
+  }
+}
+/* A short laptop or landscape phone has room for the full comparison label.
+   The 94px cap for the old branch note clips the text beside the chart icon. */
+@media (min-width: 781px) and (max-height: 700px) {
+  .space.detail #legend .familyStats {
+    max-width: none;
+    font-size: 12px;
+  }
+}
+
+@media screen and (orientation: portrait) and (max-height: 735px) {
+  /* Keep the first row of parents, reserve the rest for the diagram. */
+  body.detail:not(.space) main:not(.readerExpanded,.movingSheet) #reader[data-name='jacob'] {
+    height: clamp(97px, 100dvh - 520px, 194px);
+  }
+}
+@media (max-width: 400px) {
+  .branchKey { gap: clamp(3px, 1.65vw, 7px); }
+  .branchKey button { white-space: nowrap; gap: 3px; }
+  .branchKey button::before { display: none; }
+}
+#mast h1 [data-act='hidden-names'] {
+  margin-left: 5px;
+  vertical-align: middle;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding-inline: 5px;
+  min-height: 28px;
+  min-width: 30px;
+  font: 600 12px var(--ui);
+  color: var(--green);
+  background: var(--surface);
+}
+
+/* An orbit changes the count, never the number of title rows. */
+body.space.detail:not(.kingsMode) #mast:has(.familyView) h1:has([data-act='hidden-names']) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@media screen and (orientation: portrait) and (min-height: 550px) and (max-height: 603px) {
+  /* Keep the grip and Details action visible. A partly visible row is hard to tap. */
+  body.detail:not(.space) main:not(.readerExpanded,.movingSheet):has(.branchKey [data-branch=''][aria-pressed='true']) #reader[data-name='jacob'] {
+    height: 52px;
+    overflow: hidden;
+  }
+  body.detail:not(.space) main:not(.readerExpanded,.movingSheet):has(.branchKey [data-branch=''][aria-pressed='true']) #reader[data-name='jacob'] > :not(.kinHeader) {
+    display: none;
+  }
+}
+
+
+/* One fixed relationship, across the printed plate and a freely rotating tree. */
+#reader .branchStart, dialog .branchStart {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  width:100%;
+  border:1px solid var(--rule);
+  border-radius:10px;
+  margin:7px 0;
+  min-height:44px;
+  font:600 14px var(--ui);
+  color:var(--green);
+  background:color-mix(in srgb,var(--green) 6%,transparent);
+}
+body.branchStudy.detail #field #mast { padding:0 6px; height:auto; top:0; margin:0; display:block; min-height:0 }
+.branchWalk { width:100%; max-width:440px; margin:auto; font:500 13px var(--ui) }
+.branchWalk > div, .branchWalk nav, .branchWalk button {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px;
+}
+.branchWalk > div { border-bottom:1px solid var(--rule) }
+.branchWalk button { min-height:44px; padding:0 6px; color:var(--green); font-size:12px }
+.branchWalk nav > button { width:46px; height:46px; justify-content:center; border-radius:9px }
+body.branchStudy.detail #mast .branchWalk h1 {
+  margin:0;
+  padding:0;
+  display:block;
+  line-height:1;
+  max-width:none;
+  flex:1;
+  min-width:0;
+}
+.branchWalk h1 button {
+  width:100%;
+  justify-content:center;
+  flex-direction:column;
+  gap:1px;
+  padding:5px 0;
+  color:var(--ink);
+  white-space:normal;
+}
+.branchWalk h1 span { font:600 21px/1.4 var(--serif); color:var(--green) }
+.branchWalk h1 small { font:500 12px/1.35 var(--ui); letter-spacing:0 }
+.branchWalk h1 small:last-child { color:var(--muted) }
+.branchWalk button:hover, .branchStart:hover { background-color:var(--shade) }
+.branchStudy #stage .joint.branchTip { outline:2px solid var(--gold); outline-offset:2px }
+@media screen {
+  .branchStudy #stage .seat:not(.kinPeer) { opacity:.64 }
+  .branchStudy #stage .world .chart :is(.wire, .dot):not(.kinPeer) { opacity:.23 }
+}
+@media (max-height:520px) and (min-width:472px) {
+  .branchWalk { display:flex; max-width:850px; align-items:center; gap:15px }
+  .branchWalk > div { flex-direction:column; gap:0; border:0 }
+  .branchWalk > div button { min-height:36px }
+  .branchWalk nav { flex:1 }
+}
+
+@media (min-width:920px) and (min-height:521px) {
+  .branchWalk { max-width:1100px; position:relative }
+  .branchWalk > div { position:absolute; inset:0; border:0 }
+  .branchWalk nav { position:relative; margin:auto; width:410px }
+  .branchWalk h1 span { font-size:26px }
+  .branchWalk h1 small, .branchWalk button { font-size:14px }
+}
+@media (max-width:380px) {
+  .branchWalk h1 span { font-size:19px }
+  .branchWalk h1 small { font-size:11.5px }
+  .branchWalk > div button { padding:0 3px }
+}
+@media print {
+  #printgraph .chart .kinStroke.kinPeer {
+    display:block;
+    stroke-width:3;
+    stroke-linejoin:round;
+    color:#995407;
+  }
+  #printgraph .chart .kinStroke.kinPeer.waiting { stroke-dasharray:5 4 }
+  #printgraph .chart g.kinPeer .hit { stroke:#995407; stroke-width:1.6 }
+}
+
+@media print {
+  #paper.branchPrint { padding:0 }
+  #paper.branchPrint h1 { margin:0; font-size:30px }
+  #paper.branchPrint #printgraph { height:394px; margin:0 auto }
+  #paper.branchPrint section { break-before:auto; padding:10px 20px; border-top:1px solid var(--rule) }
+  #paper.branchPrint p { margin:4px 0; font:13px/1.5 var(--serif) }
+  #paper.branchPrint figure { margin:6px 0; padding:0 0 0 10px }
+  #paper.branchPrint blockquote { margin:0; font:15px/1.5 var(--serif) }
+}
+
+.chart .cellOutline { display:none; fill:var(--shade) }
+:is(#field #stage, #printgraph) .chart g:has(.cellOutline) .hit { stroke:none; fill:transparent }
+:is(#field #stage, #printgraph) .chart g:is(.kinPeer, :focus-visible, :hover) .cellOutline {
+  display:block;
+  stroke:var(--gold);
+  stroke-width:1.6;
+}
+
+.edgeParents p { margin:0; padding:9px 0; border-bottom:1px solid var(--rule); font:500 14px/1.5 var(--ui) }
+.familyVerseLabel { font:600 13px/1.4 var(--ui); color:var(--green) }
+@media print {
+  #printgraph .portrait.printCrop::before { content:none }
+  #printgraph .printCrop canvas { display:block; width:100%; height:100%; border-radius:50% }
+  #paper.branchPrint section p strong { font:600 14px/1.35 var(--ui) }
+  #paper.branchPrint section .familyVerseLabel { font-size:12px; margin-top:9px }
+}
+
+.space:not(.detail) #mast h1 [data-act='hidden-names'] {
+  margin-inline-start:8px;
+  min-height:32px;
+  font:500 13px var(--ui);
+  padding:0 10px;
+}
+@media (max-width:620px) {
+  .space:not(.detail) #mast h1 [data-act='hidden-names'] {
+    font-size:12px;
+    padding:0 6px;
+    min-height:29px;
+    margin-inline-start:4px;
+  }
+}
