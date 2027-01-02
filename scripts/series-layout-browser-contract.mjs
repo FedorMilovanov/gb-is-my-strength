@@ -494,6 +494,17 @@ try {
             waitUntil: 'domcontentloaded', timeout: 13000,
           });
           assert.equal(response?.status(), 200, 'Heart route HTTP status: ' + route);
+          if (route === '/articles/serdce-i-duh/') {
+            const html = await response.text();
+            const settings = html.indexOf('id="railSettingsBtn"');
+            assert.ok(settings >= 0 && settings < html.indexOf('id="hMobileMenuBtn"'), 'Settings must precede menu before hydration');
+            const rows = page.locator('.gbs2-satrow');
+            await rows.first().waitFor({ state: 'attached' });
+            assert.ok(await rows.evaluateAll(nodes => nodes.every(node =>
+              ['flex', 'grid'].includes(getComputedStyle(node).display)
+            )), 'Related chapters must be separate rows at ' + width);
+            assert.equal(await page.locator('.gbs-rail-foot button').first().getAttribute('id'), 'railSettingsBtn');
+          }
           const nav = page.getByRole('navigation', { name: 'Соседние части серии' });
           await nav.waitFor({ state: 'visible' });
           const cards = nav.locator('a.gbs2-next-card');

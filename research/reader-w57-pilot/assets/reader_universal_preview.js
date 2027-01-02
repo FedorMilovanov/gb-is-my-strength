@@ -363,10 +363,6 @@
 
  // Use the Reader frame in both projections. Only the middle changes:
  // authored article groups or the series/book navigation with its progress.
- function alignReaderActions(footer){
-  const settings=footer?.querySelector('[data-reader-rail-settings]');
-  if(settings)footer.prepend(settings);
- }
  function dockArticleFrame(){
   if(document.body.classList.contains('np-u-legacy-chrome-docked'))return true;
   const legacy=articleRail;
@@ -406,7 +402,6 @@
   identity.append(position,title);
   contents.prepend(identity);
   left.prepend(top);
-  alignReaderActions(bottom);
   left.append(bottom);
   // ARGON LEFTNAV: the REAL Product Play, its rate buttons, a compact
   // audio caption and an inline speed chooser. All Product handlers persist.
@@ -515,8 +510,6 @@
    sections.some((s,i)=>nativeEntries[i].getAttribute('href')!=='#'+s.id));
  const contextNumber=s=>curatedOutline&&sectionLabel(s)===s.title?'':s.numeral;
  const numberMarkup=n=>n?'<span>'+escape(n)+'.</span> ':'';
- const nativeSeriesFooter=nativeSeriesRail?.querySelector('.gbs-rail-foot');
- alignReaderActions(nativeSeriesFooter);
   const nativeLegacyRoot=document.getElementById('gbFloatingControls');
  const nativeLegacyHome=nativeLegacyRoot?.parentElement;
  function dockSeriesChrome(){

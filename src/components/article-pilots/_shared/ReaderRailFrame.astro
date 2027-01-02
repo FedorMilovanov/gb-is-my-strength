@@ -33,16 +33,16 @@ const buttonClass = series ? 'gbs-rail-foot__btn' : 'hrail-bottom-btn';
   data-fc-root={series ? '' : undefined} data-fc-variant={series ? 'gill' : undefined}
   data-fc-mode={series ? 'series-rich' : undefined}>
   {nativeFold && <div class="grok-compact-tools" id="grokCompactTools" aria-label="Инструменты чтения" />}
-  <button class:list={[buttonClass, { 'gbs-rail-menu-btn': series }]} type="button"
-    id="hMobileMenuBtn" aria-label="Открыть меню" aria-expanded="false" aria-controls="hMobileNav" data-tip="Меню сайта">
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line class="burger-top" x1="4" y1="7" x2="20" y2="7" /><line class="burger-mid" x1="4" y1="12" x2="20" y2="12" /><line class="burger-bottom" x1="4" y1="17" x2="20" y2="17" /></svg>
-  </button>
   <button class={buttonClass} type="button" data-reader-rail-settings
     id={series ? 'railSettingsBtn' : seriesSheet ? undefined : 'hrailSettingsBtn'}
     data-gill-settings-open={seriesSheet ? '' : undefined}
     aria-label="Настройки чтения" aria-expanded="false" aria-haspopup="dialog"
     aria-controls={seriesSheet ? 'gillSettingsOverlay' : 'hmSettings'} data-tip="Настройки">
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg>
+  </button>
+  <button class:list={[buttonClass, { 'gbs-rail-menu-btn': series }]} type="button"
+    id="hMobileMenuBtn" aria-label="Открыть меню" aria-expanded="false" aria-controls="hMobileNav" data-tip="Меню сайта">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line class="burger-top" x1="4" y1="7" x2="20" y2="7" /><line class="burger-mid" x1="4" y1="12" x2="20" y2="12" /><line class="burger-bottom" x1="4" y1="17" x2="20" y2="17" /></svg>
   </button>
   <button class={buttonClass} type="button" data-action="print" aria-label="Скачать PDF" data-tip="Скачать">
     <ReaderPdfIcon />
